@@ -19,6 +19,35 @@ credentials I cannot obtain, and the score target is not reachable by recombinin
 | `vendor/` | Apache-2.0 generator sources, unmodified, with NOTICE | provenance in `research/ANALYSIS.md` |
 | `research/ANALYSIS.md` | In-depth analysis of the ten top notebooks, the metric, and the frontier | — |
 
+## What has been produced and verified
+
+A **complete `submission.zip`**, built and scored end to end on an Actions runner with the official
+verifiers (`research/ci/last_log.txt`):
+
+```
+invsqrt   PASS  80,162.73            (reference 2,076,774.23)   25.907x   built here from source
+dqi       PASS 362,295,196,037.06    (reference 24,439,463,583,672.93)  67.457x   built here from source
+dfthcsos  PASS   3,336,160,974.98    (reference  3,355,599,588.32)   1.006x   public archive
+
+archive: 51,869,179 bytes, 13 members
+SCORE (geometric mean of the three improvements) = 12.06858
+```
+
+`invsqrt.kmb` and `dqi.kmb` are byte-identical to their publishers' hashes (`321aff83…`, `7df2940d…`),
+so the build is deterministic. The archive cannot be committed here (competition rule B.4.b), but it is
+regenerated in ~20 minutes by `bash scripts/step.sh`.
+
+**It does not beat 35.26648.** With these two legs fixed at 25.91x and 67.46x, the target needs a
+dfthcsos gain of
+
+```
+35.26648^3 / (25.907 * 67.457) = 25.10x   ->  dfthcsos cost 1.337e8
+```
+
+and the best public chemistry submission is 2.490e8, so that is **1.86x better than anything public**.
+The other direction is worse: the best public invsqrt (34.54x) and dqi (79.76x) with the best public
+chemistry (13.47x) give `(34.54*79.76*13.47)^(1/3) = 33.35`, which is the 33.62-archive score itself.
+
 ## The three findings that matter
 
 1. **The ten top-scoring public notebooks are one archive, nine times over.** They are credited forks

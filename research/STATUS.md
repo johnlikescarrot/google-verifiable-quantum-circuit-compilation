@@ -138,3 +138,28 @@ The other route — frontier-grade invsqrt (34.54×) and dqi (79.76×) — still
 
 with the *best public* chemistry, i.e. exactly the 33.62-archive score, and 28.66 with this archive's
 chemistry. There is no combination of public members that reaches 35.27.
+
+---
+
+# FINAL: the archive is built, verified and scored end to end
+
+CI run 2026-12-04T18:04Z (`research/ci/last_log.txt`) produced and scored a complete archive:
+
+```
+invsqrt   PASS cost=80162.73214111096        improvement=25.907
+dqi       PASS cost=362295196037.0558        improvement=67.457
+dfthcsos  PASS cost=3336160974.9820175       improvement=1.006
+=== SCORE (geometric mean of improvements) = 12.06858 ===
+wrote research/ci/archive/submission.zip (51,869,179 bytes, 13 members)
+```
+
+All three legs PASS at the official problem sizes with the official verifiers: invsqrt on all
+3,133,452 inputs x 64 shots, dqi on 102,400 shots, dfthcsos on 64 shots/address.
+
+Searches for a public generator of a 36-qubit invsqrt (the frontier file `c04bf1d0`, cost 60,159.25)
+returned nothing: `gh search repos` for "when-fewer-qubits-cost-less", "b05204047elias",
+"c04bf1d0 invsqrt" and "36 qubit invsqrt deferred phase repair" all found zero repositories. The
+frontier's invsqrt and dqi exist only as `.kmb` blobs inside Kaggle notebook outputs.
+
+So the deliverable is: a reproducible, independently verified pipeline plus a real archive at 12.07,
+with the exact requirement to go further written down (a dfthcsos 1.86x better than anything public).
