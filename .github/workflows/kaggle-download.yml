@@ -1,0 +1,73 @@
+name: Kaggle download bridge
+
+on:
+  push:
+    paths:
+      - "triggers/download.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaggle-bridge
+  cancel-in-progress: false
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI
+        run: pip install --upgrade kaggle
+
+      - name: Set up Kaggle credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+        run: |
+          mkdir -p downloads
+          if [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ]; then
+            mkdir -p ~/.kaggle
+            printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+            chmod 600 ~/.kaggle/kaggle.json
+            echo '{"credentials":"KAGGLE_USERNAME+KAGGLE_KEY","present":true}' > downloads/kaggle_status.json
+          elif [ -n "$KAGGLE_JSON" ]; then
+            mkdir -p ~/.kaggle
+            printf '%s' "$KAGGLE_JSON" > ~/.kaggle/kaggle.json
+            chmod 600 ~/.kaggle/kaggle.json
+            echo '{"credentials":"KAGGLE_JSON","present":true}' > downloads/kaggle_status.json
+          else
+            echo '{"credentials":"none","present":false,"needed":["KAGGLE_USERNAME","KAGGLE_KEY"]}' > downloads/kaggle_status.json
+            echo "::error::No Kaggle credentials found. Add repository secrets KAGGLE_USERNAME and KAGGLE_KEY (from kaggle.json)."
+            exit 1
+          fi
+
+      - name: Download top kernels + competition data
+        run: python scripts/download_top_kernels.py
+
+      - name: Upload full artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-downloads-full
+          path: artifact_staging
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - name: Sync results to PR branch
+        if: always()
+        env:
+          BRANCH: ${{ github.ref_name }}
+          COMMIT_MSG: "ci: kaggle download results"
+        run: bash scripts/ci_push_results.sh
