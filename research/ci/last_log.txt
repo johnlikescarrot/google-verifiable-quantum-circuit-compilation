@@ -1,30 +1,30 @@
-=== step.sh 2026-12-04T17:27:38Z on x86_64, 4 cpu ===
+=== step.sh 2026-12-04T17:43:42Z on x86_64, 4 cpu ===
 Python 3.13.18
                total        used        free      shared  buff/cache   available
 Mem:              15           1          13           0           1          14
 cloning maxoubvd/google-quantum-ai (depth 1, blob-filtered)...
 --- fetched:
 total 1088
-drwxr-xr-x 5 runner runner    4096 Dec  4 17:27 .
-drwxr-xr-x 3 runner runner    4096 Dec  4 17:27 ..
-drwxr-xr-x 2 runner runner    4096 Dec  4 17:27 kickmix
-drwxr-xr-x 3 runner runner    4096 Dec  4 17:27 sample_submission
--rw-r--r-- 1 runner runner 1092999 Dec  4 17:27 verifiable_circuit_compilation.pdf
-drwxr-xr-x 5 runner runner    4096 Dec  4 17:27 verifiers
+drwxr-xr-x 5 runner runner    4096 Dec  4 17:43 .
+drwxr-xr-x 3 runner runner    4096 Dec  4 17:43 ..
+drwxr-xr-x 2 runner runner    4096 Dec  4 17:43 kickmix
+drwxr-xr-x 3 runner runner    4096 Dec  4 17:43 sample_submission
+-rw-r--r-- 1 runner runner 1092999 Dec  4 17:43 verifiable_circuit_compilation.pdf
+drwxr-xr-x 5 runner runner    4096 Dec  4 17:43 verifiers
 3.1M	work/comp/kickmix
 872M	work/comp/sample_submission
 1.1M	work/comp/verifiable_circuit_compilation.pdf
 35M	work/comp/verifiers
-=== assemble the candidate archive from the build outputs
+=== 1. build invsqrt + dqi from vendored sources
 === dqi: Syed Asad Ali v12 generator (unchanged) + QV-DQI-1 inverse pass
 == 1. Syed Asad Ali's v12 DQI generator (unchanged)
-build.sh: building dqi.kmb in /tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY (about 3 minutes)
-{"command": ["/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13", "-B", "/tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/root/controller_work/after_v3/integration_v7/build_v7.py", "--output", "/tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/out/dqi.kmb", "--log-directory", "/tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/build-v6"], "cwd": "/tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/root", "start_unix": 1796405269.2918143, "rss_soft": 4000000000, "available_reserve": 4000000000, "peak_rss": 1039921152, "status": "complete", "stopped": false, "save_policy": "Completed-stage logs remain on disk; split the interrupted stage before retry.", "process_group": 2315, "elapsed_seconds": 71.46152710914612, "current_rss": 160624640, "available_bytes": 15254626304, "exit_code": 0}
+build.sh: building dqi.kmb in /tmp/tmp.NvwZadlLrv/gen/dqi_build.rQUprH (about 3 minutes)
+{"command": ["/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13", "-B", "/tmp/tmp.NvwZadlLrv/gen/dqi_build.rQUprH/root/controller_work/after_v3/integration_v7/build_v7.py", "--output", "/tmp/tmp.NvwZadlLrv/gen/dqi_build.rQUprH/out/dqi.kmb", "--log-directory", "/tmp/tmp.NvwZadlLrv/gen/dqi_build.rQUprH/build-v6"], "cwd": "/tmp/tmp.NvwZadlLrv/gen/dqi_build.rQUprH/root", "start_unix": 1796406232.1254368, "rss_soft": 4000000000, "available_reserve": 4000000000, "peak_rss": 1039880192, "status": "complete", "stopped": false, "save_policy": "Completed-stage logs remain on disk; split the interrupted stage before retry.", "process_group": 2316, "elapsed_seconds": 100.14213347434998, "current_rss": 161632256, "available_bytes": 15233318912, "exit_code": 0}
 BUILT dqi.kmb 7cbe8ecf6f6e9743529b574f019504bb1712ce06fbb570c719ce9d9e2c914cd9
-build.sh: 455590024 bytes in 71s; build logs in /tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/build-v6
+build.sh: 455590024 bytes in 100s; build logs in /tmp/tmp.NvwZadlLrv/gen/dqi_build.rQUprH/build-v6
 == 2. inverse pass
 {
- "target": "/tmp/tmp.CqL8Z5bO3J/v12out/dqi.kmb",
+ "target": "/tmp/tmp.NvwZadlLrv/v12out/dqi.kmb",
  "old_template": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/templates/gf64_inverse20_old.kmb",
  "new_leaf": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/templates/gf64_inverse19_records.kmb",
  "occurrences": 108,
@@ -38,41 +38,155 @@ BUILT dqi.kmb 7df2940d0122544dfa956428a5c122c545aa2cf0c8f889a5f6c8585647122919
 matches /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/releases/2026-11-19-qv-dqi-1.json
 === invsqrt: Syed Asad Ali v12 generator (unchanged)
 python 3.13.18 (linux x86_64), numpy 2.5.5
-relocated 11 files to /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.xPb7l0/tree
-build: s15k7a at Q46, 26 patch args, work tree /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.xPb7l0/tree
-generator done (6 s)
-pipeline done (30 s)
-post pass done (42 s)
+relocated 11 files to /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.SkD5Ae/tree
+build: s15k7a at Q46, 26 patch args, work tree /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.SkD5Ae/tree
+generator done (8 s)
+pipeline done (44 s)
+post pass done (62 s)
 proof: PASS_EXACT_NATIVE_TEXT_ALL_REQUESTED_INPUTS_ALL_HMR_TRANSCRIPTS
-wall time 42 s; work tree /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.xPb7l0
+wall time 62 s; work tree /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.SkD5Ae
 BUILT invsqrt.kmb 321aff83636214196daa9cbc9dcc9c5e12a155bcff8d9989e98b8cee40935177
 === built:
--rw-r--r-- 1 runner runner 455942424 Dec  4 17:29 work/cand/sc/dqi.kmb
--rw-r--r-- 1 runner runner    291626 Dec  4 17:29 work/cand/sc/invsqrt.kmb
+-rw-r--r-- 1 runner runner 455942424 Dec  4 17:45 work/cand/sc/dqi.kmb
+-rw-r--r-- 1 runner runner    291626 Dec  4 17:46 work/cand/sc/invsqrt.kmb
 7df2940d0122544dfa956428a5c122c545aa2cf0c8f889a5f6c8585647122919  work/cand/sc/dqi.kmb
 321aff83636214196daa9cbc9dcc9c5e12a155bcff8d9989e98b8cee40935177  work/cand/sc/invsqrt.kmb
-=== score the built circuits
-  baseline invsqrt: 2076774.233715  (249.7s)
-  baseline dqi: 24439463583672.929688  (71.5s)
-invsqrt   PASS cost=80162.73214111096 (199.3s) improvement=25.907
-dqi       PASS cost=362295196037.0558 (44.7s) improvement=67.457
+-rw-r--r-- 1 runner runner 455942424 Dec  4 17:45 work/cand/sc/dqi.kmb
+-rw-r--r-- 1 runner runner    291626 Dec  4 17:46 work/cand/sc/invsqrt.kmb
+7df2940d0122544dfa956428a5c122c545aa2cf0c8f889a5f6c8585647122919  work/cand/sc/dqi.kmb
+321aff83636214196daa9cbc9dcc9c5e12a155bcff8d9989e98b8cee40935177  work/cand/sc/invsqrt.kmb
+=== 2. fetch a dfthcsos leg (public Apache-2.0 source; placeholder, weak)
+total 28468
+drwxr-xr-x 2 runner runner    4096 Dec  4 17:46 .
+drwxr-xr-x 3 runner runner    4096 Dec  4 17:46 ..
+-rw-rw---- 1 runner runner 2231383 Nov 13 00:15 angle_k_0.kmx
+-rw-rw---- 1 runner runner 2221292 Nov 13 00:15 angle_k_1.kmx
+-rw-rw---- 1 runner runner 2223049 Nov 13 00:15 angle_k_2.kmx
+-rw-rw---- 1 runner runner 2228214 Nov 13 00:15 angle_k_3.kmx
+-rw-rw---- 1 runner runner 2612888 Nov 13 00:15 angle_k_4.kmx
+-rw-rw---- 1 runner runner 2606167 Nov 13 00:15 angle_k_5.kmx
+-rw-rw---- 1 runner runner 2605556 Nov 13 00:15 angle_k_6.kmx
+28M	work/cand/df/dfthcsos
+=== 3. verify the two built circuits at the official sizes
+  baseline invsqrt: 2076774.233715  (364.0s)
+  baseline dqi: 24439463583672.929688  (104.0s)
+invsqrt   PASS cost=80162.73214111096 (289.8s) improvement=25.907
+dqi       PASS cost=362295196037.0558 (67.8s) improvement=67.457
 
 === SCORE (geometric mean of improvements) = 41.80449 ===
-=== package + self-check
+=== 4. assemble the complete archive from the built members
+{
+ "files": {
+  "invsqrt": {
+   "name": "invsqrt.kmb",
+   "bytes": 291626,
+   "qubits": 46,
+   "toffoli_like": 1599
+  },
+  "dqi": {
+   "name": "dqi.kmb",
+   "bytes": 455942424,
+   "qubits": 889,
+   "toffoli_like": 383903
+  },
+  "dfthcsos_angles": [
+   {
+    "name": "angle_k_0.kmx",
+    "bytes": 2231383,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_1.kmx",
+    "bytes": 2221292,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_2.kmx",
+    "bytes": 2223049,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_3.kmx",
+    "bytes": 2228214,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_4.kmx",
+    "bytes": 2612888,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_5.kmx",
+    "bytes": 2606167,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_6.kmx",
+    "bytes": 2605556,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_7.kmx",
+    "bytes": 2632697,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_8.kmx",
+    "bytes": 2615876,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_9.kmx",
+    "bytes": 2612412,
+    "qubits": 119,
+    "toffoli_like": 3974
+   }
+  ],
+  "dfthcsos_npz": {
+   "name": "submission.npz",
+   "bytes": 4537436
+  }
+ }
+}
+
+wrote /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/research/ci/archive/submission.zip  (51,869,179 bytes, 13 members)
+sha256 e6f6bd05345012460f2b01b76393fefff30e9f319f2acd249e04a5cc94a5992e
+=== 5. score the assembled archive end to end
 Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/make_submission.py", line 156, in <module>
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_submission.py", line 260, in <module>
     raise SystemExit(main())
                      ~~~~^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/make_submission.py", line 126, in main
-    shutil.copytree(src, root)
-    ~~~~~~~~~~~~~~~^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/shutil.py", line 591, in copytree
-    with os.scandir(src) as itr:
-         ~~~~~~~~~~^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/inzainos'
-PACK rc=1
-=== score the SELF-BUILT archive (the deliverable), dqi only here (invsqrt is 8 min)
-dqi       FAIL cost=inf (0.0s)
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_submission.py", line 223, in main
+    ref = {} if args.no_baseline else ref_costs(args.salt, args.tasks)
+                                      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_submission.py", line 192, in ref_costs
+    r = run_task(task, REF_SUBMISSION, salt)
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_submission.py", line 171, in run_task
+    return dfthcsos_verify.verify(
+           ~~~~~~~~~~~~~~~~~~~~~~^
+        circuits, npz, tree, salt=salt,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        shots_per_address=max(1, dfthcsos_verify.SHOTS_PER_ADDRESS),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/comp/verifiers/dfthcsos/verify.py", line 653, in verify
+    inputs = load_inputs(factorization)
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/comp/verifiers/dfthcsos/verify.py", line 219, in load_inputs
+    ref = load_reference(check_fcidump())
+                         ~~~~~~~~~~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/comp/verifiers/dfthcsos/scoreinfra/reference.py", line 97, in check_fcidump
+    raise FileNotFoundError(f"FCIDUMP not found: {path}")
+FileNotFoundError: FCIDUMP not found: /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/comp/verifiers/dfthcsos/FeMoCo76o113e.fcidump
 SCORE2 rc=1
-=== done 2026-12-04T17:39:18Z
+=== done 2026-12-04T18:00:49Z
 STEP_EXIT_CODE=0
