@@ -19,7 +19,7 @@ kickmix source: official bundle (cp313)
  "worst_x": 231,
  "circuit_sha256": "d0227f3c548ae7f1a409159a143cf4a401de56a2414a5230a3efc4b38e0a8160"
 }
-[invsqrt] 384s rc=0
+[invsqrt] 197s rc=0
 
 === dqi: dqi.kmb ===
   $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/data/comp/verifiers/dqi/verify_submission_dqi.py /home/runner/work/_temp/sub/dqi.kmb --salt 
@@ -63,7 +63,7 @@ kickmix source: official bundle (cp313)
  "num_bits": 66729,
  "circuit_sha256": "bb9bf415cbdd1cd40a7a31f65cc23c8e0a1f916cc43778d6e4aac30801d4e0dd"
 }
-[dqi] 79s rc=0
+[dqi] 48s rc=0
 
 === dfthcsos: dfthcsos ===
   $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/data/comp/verifiers/dfthcsos/verify.py /home/runner/work/_temp/sub/dfthcsos --salt 
@@ -109,8 +109,8 @@ kickmix source: official bundle (cp313)
   "angles_within_cap": true
  },
  "metrics": {
-  "error_1": 0.019999999799999762,
-  "error_2": 0.019999999799999967,
+  "error_1": 0.019999999799999744,
+  "error_2": 0.0199999998,
   "Lambda": 283.1439644065389,
   "E_SOS": -22144.188248003116,
   "E_gap": 3.914898003116832,
@@ -118,7 +118,7 @@ kickmix source: official bundle (cp313)
   "gap_in_domain": true
  }
 }
-[dfthcsos] 14s rc=0
+[dfthcsos] 9s rc=0
 
 --- ratios ---
   invsqrt   ref       2076774.2337 / ours         74405.6724 = 27.911504
