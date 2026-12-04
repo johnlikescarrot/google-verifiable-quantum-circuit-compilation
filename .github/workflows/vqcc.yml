@@ -22,6 +22,10 @@ on:
       batch_size:
         description: "verifier batch size (0 = verifier default)"
         default: "0"
+      submit:
+        description: "submit the verified archive to Kaggle (needs KAGGLE_USERNAME/KAGGLE_KEY secrets)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -158,3 +162,61 @@ jobs:
           git add -A reports
           git commit -m "vqcc: pipeline reports (run ${{ github.run_id }})" || echo "nothing to commit"
           git push origin HEAD:${{ github.ref_name }} || echo "push skipped"
+
+  kaggle-io:
+    name: kaggle probe / harvest / submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    needs: [build]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install kaggle CLI
+        run: python -m pip install --upgrade pip && python -m pip install "kaggle>=1.6.17"
+
+      - name: Download the validated archive from the build job
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: vqcc-submission-${{ github.run_id }}
+          path: work/out
+
+      - name: Probe Kaggle access (no-op without secrets)
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python scripts/kaggle_io.py probe --work work
+
+      - name: Harvest the top-10 score-sorted notebooks (no-op without secrets)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          python scripts/kaggle_io.py harvest --work work --top-n 10
+          python scripts/kaggle_io.py analyze --work work
+
+      - name: Submit the validated archive (no-op without secrets)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.submit == 'true'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python scripts/kaggle_io.py submit --work work --zip work/out/submission.zip --message "vqcc pipeline ${{ github.sha }}"
+
+      - name: Upload harvest evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-kaggle-${{ github.run_id }}
+          path: |
+            work/kaggle/**
+            work/kaggle_io*.json
+          retention-days: 5
+          if-no-files-found: ignore
