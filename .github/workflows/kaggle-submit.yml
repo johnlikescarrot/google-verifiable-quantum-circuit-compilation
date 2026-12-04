@@ -1,0 +1,60 @@
+name: Kaggle submit bridge
+
+on:
+  push:
+    paths:
+      - "triggers/submit.json"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaggle-bridge
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI
+        run: pip install --upgrade kaggle
+
+      - name: Set up Kaggle credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+        run: |
+          if [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ]; then
+            mkdir -p ~/.kaggle
+            printf '{"username":"%s","key":"%s"}' "$KAGGLE_USERNAME" "$KAGGLE_KEY" > ~/.kaggle/kaggle.json
+            chmod 600 ~/.kaggle/kaggle.json
+          elif [ -n "$KAGGLE_JSON" ]; then
+            mkdir -p ~/.kaggle
+            printf '%s' "$KAGGLE_JSON" > ~/.kaggle/kaggle.json
+            chmod 600 ~/.kaggle/kaggle.json
+          else
+            echo "::error::No Kaggle credentials found. Add repository secrets KAGGLE_USERNAME and KAGGLE_KEY."
+            exit 1
+          fi
+
+      - name: Submit and poll score
+        run: python scripts/kaggle_submit.py
+
+      - name: Sync results to PR branch
+        if: always()
+        env:
+          BRANCH: ${{ github.ref_name }}
+          COMMIT_MSG: "ci: kaggle submission result"
+        run: bash scripts/ci_push_results.sh
