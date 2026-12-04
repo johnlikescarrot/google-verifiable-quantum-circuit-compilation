@@ -140,6 +140,8 @@ def main() -> int:
     gen_root = args.generators.resolve()
     out_root = args.out.resolve()
     receipt: dict = {"python": sys.version, "generators": str(gen_root),
+                     "kickmix_dir": str(args.kickmix),
+                     "verifiers_dir": str(args.verifiers),
                      "kickmix_sha256": None, "tasks": {}}
     km = args.kickmix.resolve() / "kickmix.so"
     if km.exists():
@@ -153,6 +155,8 @@ def main() -> int:
             continue
         out = out_root / task
         rec = run_build(task, gen, args.kickmix, args.verifiers, out, log)
+        log[-1]["kickmix_dir_exists"] = (args.kickmix / "kickmix.so").exists()
+        log[-1]["verifiers_dir_exists"] = (args.verifiers / "invsqrt").exists()
         found = list(out.rglob("invsqrt.kmb")) + list(out.rglob("dqi.kmb")) \
             + list(out.rglob("submission.npz"))
         search_root = out
@@ -171,9 +175,15 @@ def main() -> int:
         flat, args.kickmix, args.verifiers,
         {"dqi": args.dqi_shots, "invsqrt_max_x": args.invsqrt_max_x,
          "invsqrt_shots": args.invsqrt_shots})
+    receipt["build_log"] = log
 
     dest = out_root.parent / "syed_receipt.json"
-    dest.write_text(json.dumps(receipt, indent=2))
+    try:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(json.dumps(receipt, indent=2))
+    except Exception as err:  # noqa: BLE001
+        print("receipt write failed:", repr(err), file=sys.stderr)
+        pathlib.Path("syed_receipt.json").write_text(json.dumps(receipt, indent=2))
     print(json.dumps({"kickmix_sha256": receipt["kickmix_sha256"],
                       "pins": {t: r.get("pins_ok") for t, r in receipt["tasks"].items()
                                if isinstance(r, dict)},

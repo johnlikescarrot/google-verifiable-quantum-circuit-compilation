@@ -42,6 +42,7 @@ jobs:
           ls /tmp/gqai/google-verifiable-quantum-circuit-compilation/ 2>/dev/null | head
           sha256sum /tmp/gqai/google-verifiable-quantum-circuit-compilation/kickmix/kickmix.so 2>/dev/null || true
           pip install numpy 2>&1 | tail -1
+          python -c "import numpy; print('numpy', numpy.__version__)" || echo "NUMPY_IMPORT_FAIL"
       - name: Build Syed generator set + verify
         continue-on-error: true
         run: |
