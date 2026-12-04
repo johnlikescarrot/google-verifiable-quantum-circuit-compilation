@@ -1,0 +1,93 @@
+name: Submit to Kaggle
+
+on:
+  push:
+    branches: ['arena/100778a2-google-verifiable-quantum-circ']
+    paths:
+      - '.github/workflows/submit.yml'
+      - 'submit_trigger.json'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: submit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref }}', fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Read trigger config
+        id: cfg
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          cfg = json.loads(pathlib.Path('submit_trigger.json').read_text()) if pathlib.Path('submit_trigger.json').exists() else {}
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f"run_id={cfg.get('build_run_id','')}\n")
+              f.write(f"artifact={cfg.get('artifact','built-circuits')}\n")
+              f.write(f"message={cfg.get('message','VQCC best-of-breed submission')}\n")
+              f.write(f"dry_run={str(cfg.get('dry_run', True)).lower()}\n")
+          print(cfg)
+          PY
+      - name: Check Kaggle credentials
+        id: creds
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ]; then
+            echo "has_creds=true" >> $GITHUB_OUTPUT
+            mkdir -p ~/.kaggle
+            python3 -c 'import json,os; json.dump({"username":os.environ["KAGGLE_USERNAME"],"key":os.environ["KAGGLE_KEY"]}, open(os.path.expanduser("~/.kaggle/kaggle.json"),"w"))'
+            chmod 600 ~/.kaggle/kaggle.json
+          else
+            echo "has_creds=false" >> $GITHUB_OUTPUT
+            echo "::warning::KAGGLE_USERNAME / KAGGLE_KEY secrets are not set; cannot submit."
+          fi
+      - name: Download submission artifact
+        if: ${{ steps.cfg.outputs.run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ steps.cfg.outputs.artifact }}
+          run-id: ${{ steps.cfg.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: incoming/
+      - name: Locate submission.zip
+        id: loc
+        run: |
+          P=$(find incoming -name 'submission.zip' | head -1)
+          echo "sub=$P" >> $GITHUB_OUTPUT
+          ls -la "$P" 2>/dev/null || echo "no submission.zip found"
+          sha256sum "$P" 2>/dev/null || true
+      - name: Install Kaggle CLI
+        if: ${{ steps.creds.outputs.has_creds == 'true' }}
+        run: pip install kaggle
+      - name: Submit
+        if: ${{ steps.creds.outputs.has_creds == 'true' && steps.cfg.outputs.dry_run == 'false' && steps.loc.outputs.sub != '' }}
+        run: |
+          kaggle competitions submit -c google-verifiable-quantum-circuit-compilation \
+            -f "${{ steps.loc.outputs.sub }}" -m "${{ steps.cfg.outputs.message }}" 2>&1 | tee reports/submit_log.txt
+      - name: Report
+        if: always()
+        run: |
+          mkdir -p reports
+          {
+            echo "has_creds=${{ steps.creds.outputs.has_creds }}"
+            echo "dry_run=${{ steps.cfg.outputs.dry_run }}"
+            echo "submission=${{ steps.loc.outputs.sub }}"
+          } > reports/submit_status.txt
+      - name: Commit status
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "submit: status [skip ci]" && git pull --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }})

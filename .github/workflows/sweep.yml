@@ -1,0 +1,51 @@
+name: DQI cutoff sweep
+
+on:
+  push:
+    branches: ['arena/100778a2-google-verifiable-quantum-circ']
+    paths:
+      - '.github/workflows/sweep.yml'
+      - 'scripts/dqi_sweep.py'
+      - 'sweep_trigger.txt'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: sweep-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: '${{ github.ref }}', fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.13'}
+      - name: Set up competition data + kickmix
+        run: bash scripts/setup_env.sh
+      - name: Sweep DQI cutoffs
+        run: |
+          mkdir -p reports
+          COMP_DATA=/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation
+          python scripts/dqi_sweep.py --comp-data "$COMP_DATA" \
+            --gen /tmp/vqcc/cdata/generators/dqi --work /tmp/vqcc \
+            --cutoffs 17,18,19,20,22,24 --out reports/dqi_sweep.json 2>&1 | tee reports/sweep_log.txt
+      - name: Upload sweep circuits
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dqi-sweep-circuits
+          path: /tmp/vqcc/dqi_sweep/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Commit results
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports scripts .github 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "sweep: dqi cutoff results [skip ci]" && git pull --rebase origin ${{ github.ref_name }} && git push origin HEAD:${{ github.ref_name }})

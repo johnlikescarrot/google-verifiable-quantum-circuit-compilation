@@ -1,0 +1,38 @@
+kickmix OK
+score failed for /tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/sample_submission: num_shots must be a multiple of batch_size=256, got 12533808.
+Traceback (most recent call last):
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/assemble.py", line 24, in safe_score
+    return sl.score_submission(comp_data, d, km, div, salt)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 66, in score_submission
+    r = iv.verify(inv_c, inv_spec, salt=salt)
+  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/invsqrt/verify_submission_invsqrt.py", line 248, in verify
+    raise ValueError(f'num_shots must be a multiple of batch_size={batch_size}, got {num_shots}.')
+ValueError: num_shots must be a multiple of batch_size=256, got 12533808.
+BASELINE: {}
+== scoring syed ==
+score failed for /tmp/vqcc/built/syed: num_shots must be a multiple of batch_size=256, got 12533808.
+Traceback (most recent call last):
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/assemble.py", line 24, in safe_score
+    return sl.score_submission(comp_data, d, km, div, salt)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 66, in score_submission
+    r = iv.verify(inv_c, inv_spec, salt=salt)
+  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/invsqrt/verify_submission_invsqrt.py", line 248, in verify
+    raise ValueError(f'num_shots must be a multiple of batch_size={batch_size}, got {num_shots}.')
+ValueError: num_shots must be a multiple of batch_size=256, got 12533808.
+skip tonylica: incomplete ([])
+BEST: {}
+{
+  "shot_divisor": 16,
+  "baseline": {},
+  "portfolios": {
+    "syed": {
+      "costs": {},
+      "score": null,
+      "ratios": null
+    }
+  },
+  "best": {},
+  "src_for": {}
+}
