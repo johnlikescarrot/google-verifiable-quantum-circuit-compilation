@@ -92,8 +92,49 @@ Note the published `321aff83` invsqrt (46 qubits, 1,511.57 Toffoli-equivalents) 
 i.e. **25.9×**, which is *worse* than the frontier's 60,127.79 (36 qubits, 34.54×). Quibit width again
 decides: 46 → 36 qubits is the whole difference.
 
-Remaining leg: `dfthcsos`. The only complete public archive I have is the weak Inzainos one
-(its own CHANGELOG records 5.00379 verified on Kaggle); its angle circuits are 119 qubits with 3,974
-Toffolis each, versus the frontier's 405 qubits / 13,108 Toffolis total — and its `submission.npz`
-carries a different `angle_words` convention that the verifier does not accept, which is the failure
-to chase next.
+Remaining leg: `dfthcsos`.
+
+**Correction to an earlier note in this file:** the Inzainos `dfthcsos` leg does *not* fail. From its
+ANGLE circuits alone the official verifier recovers `brot=12`, `batch_size=8`, `J=8`, 79,480 Toffolis
+per shot over both passes, and scores
+
+```
+error_1 = 3.3404 mHa   error_2 = 19.3706 mHa   Lambda = 308.3689   E_gap = 3.9205   lam_eff = 49.0158
+T_total = 93,237        Q_total = 730          cost = 3,336,160,974.98   (reference 3,355,599,588.32)
+```
+
+so it passes and is marginally *better* than the reference (1.0058x). An earlier probe of its
+`submission.npz` reported absurd errors because it evaluated the npz's stored `angle_words` array, which
+is not the table the circuits encode; the circuits are authoritative and that is what the verifier uses.
+
+## Assembled archive — what it actually scores
+
+| member | source | cost | gain |
+|---|---|---:|---:|
+| invsqrt | built here from Syed Asad Ali v12 | 80,162.73 | 25.91× |
+| dqi | built here, v12 + QV-DQI-1 pass | 362,295,196,037.06 | 67.46× |
+| dfthcsos | public Inzainos archive | 3,336,160,974.98 | 1.0058× |
+
+geometric mean = **12.07**. The dfthcsos leg is 13.4× short of the public frontier (13.47×), and that
+single leg is what holds the archive down.
+
+## Why 35.26648 is out of reach from public material — the exact requirement
+
+Holding invsqrt at 25.91× and dqi at 67.46×, the dfthcsos gain needed for a geometric mean of 35.26648 is
+
+```
+35.26648^3 / (25.907 * 67.457) = 25.10x
+```
+
+i.e. a dfthcsos cost of **1.337e8**. The best public chemistry submission is 2.490e8. So the requirement
+is a dfthcsos **1.86x better than anything public**, on top of two circuits that already match their
+publishers' hashes byte for byte.
+
+The other route — frontier-grade invsqrt (34.54×) and dqi (79.76×) — still only reaches
+
+```
+(34.54 * 79.76 * 13.47)^(1/3) = 33.35
+```
+
+with the *best public* chemistry, i.e. exactly the 33.62-archive score, and 28.66 with this archive's
+chemistry. There is no combination of public members that reaches 35.27.
