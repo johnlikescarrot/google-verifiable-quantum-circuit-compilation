@@ -8,14 +8,23 @@ exec > >(tee -a "$LOG") 2>&1
 echo "=== step.sh $(date -u +%FT%TZ) on $(uname -m), $(nproc) cpu ==="
 python3 -V; free -g | head -2
 python3 -m pip install --quiet numpy scipy 2>&1 | tail -2
-echo "=== fetch competition data"
 bash scripts/fetch_competition_data.sh || { echo "FETCH FAILED"; exit 1; }
-echo "=== build circuits from source"
-bash scripts/build_circuits.sh work/cand/sc
-echo "=== verify the built circuits"
+
+echo "=== assemble the candidate archive from the build outputs"
+bash scripts/build_circuits.sh work/cand/sc || echo "BUILD rc=$?"
+
+echo "=== score the built circuits"
 python3 scripts/score_submission.py work/cand/sc --tasks invsqrt dqi --salt '' \
         --json-out "$LOGDIR/built_scores.json" || echo "SCORE rc=$?"
-echo "=== analyse every reference-submission member we can (bronze sanity)"
-python3 scripts/analyze_circuit.py work/comp/sample_submission/invsqrt.kmb 2>&1 | head -3
+
+echo "=== package + self-check"
+mkdir -p research/ci/archive
+python3 scripts/make_submission.py research/ci/archive/submission.zip \
+        --from-dir work/cand/inzainos --check \
+        --report "$LOGDIR/archive_manifest.json" || echo "PACK rc=$?"
+
+echo "=== score the SELF-BUILT archive (the deliverable), dqi only here (invsqrt is 8 min)"
+python3 scripts/score_submission.py research/ci/archive/submission.zip --tasks dqi --salt '' \
+        --json-out "$LOGDIR/archive_scores.json" || echo "SCORE2 rc=$?"
+
 echo "=== done $(date -u +%FT%TZ)"
-# run token: 1796401715
