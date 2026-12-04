@@ -38,18 +38,7 @@ jobs:
         run: |
           cd /tmp/out && sha256sum invsqrt.kmb dqi.kmb dfthcsos/* > /tmp/members.sha256
           cat /tmp/members.sha256 > data/manifests/submission_members.sha256
-          python - <<'PY'
-          import hashlib, json, pathlib, zipfile
-          z = zipfile.ZipFile('/tmp/submission.zip')
-          doc = {
-              "zip_bytes": pathlib.Path('/tmp/submission.zip').stat().st_size,
-              "zip_sha256": hashlib.sha256(pathlib.Path('/tmp/submission.zip').read_bytes()).hexdigest(),
-              "members": [{"name": i.filename, "bytes": i.file_size, "crc": i.CRC} for i in z.infolist()],
-              "verification": "reports/gen_verify.json (invsqrt 61696.23, dqi 305041647011.4, dfthcsos 255214794.21 -> geomean 32.85306)",
-          }
-          pathlib.Path('data/manifests/submission_v3285306.json').write_text(json.dumps(doc, indent=2) + "\n")
-          print(doc["zip_sha256"], doc["zip_bytes"])
-          PY
+          python scripts/zip_manifest.py /tmp/submission.zip data/manifests/submission_v3285306.json
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
         with:
