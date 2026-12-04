@@ -314,10 +314,17 @@ try:
     if task == "invsqrt":
         mod = load_module("verify_invsqrt", ver_dir / "invsqrt" / "verify_submission_invsqrt.py")
         circuit = km.Circuit.from_file(str(artifact))
-        spec = mod.ProblemSpecInvSqrt.for_n_p(int(opts.get("n_p") or 10),
-                                              shots_per_x=int(opts.get("shots_per_x") or mod.DEFAULT_SHOTS_PER_X))
+        shots_per_x = int(opts.get("shots_per_x") or mod.DEFAULT_SHOTS_PER_X)
+        spec = mod.ProblemSpecInvSqrt.for_n_p(int(opts.get("n_p") or 10), shots_per_x=shots_per_x)
+        # num_shots = shots_per_x * max_x (3,133,452) must be a multiple of the batch size.
+        if shots_per_x == 1:
+            batch = 12
+        else:
+            batch = int(opts.get("batch_size") or mod.DEFAULT_BATCH_SIZE)
+            while batch > 1 and spec.num_shots % batch:
+                batch -= 1
         payload = mod.verify(circuit, spec, salt=opts.get("salt", ""), seed=opts.get("seed"),
-                             batch_size=int(opts.get("batch_size") or mod.DEFAULT_BATCH_SIZE))
+                             batch_size=batch)
     elif task == "dqi":
         mod = load_module("verify_dqi", ver_dir / "dqi" / "verify_submission_dqi.py")
         circuit = km.Circuit.from_file(str(artifact))
