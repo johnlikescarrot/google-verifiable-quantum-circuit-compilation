@@ -6,13 +6,20 @@ on:
       - arena/378fbafa-google-verifiable-quantum-circ
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   probe-and-fetch:
+    if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: arena/378fbafa-google-verifiable-quantum-circ
+          fetch-depth: 0
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -34,10 +41,20 @@ jobs:
         run: |
           python3 scripts/kaggle_fetch.py
 
-      - name: Upload probe artifacts
+      - name: Commit and push results to PR branch
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: kaggle-probe-output
-          path: data/top10_kernels/
-          if-no-files-found: warn
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -d "data/top10_kernels" ]; then
+            find data/top10_kernels -type f -size +45M -print > data/top10_kernels/_oversized_files.txt || true
+            # Stage all files <= 45MB
+            find data/top10_kernels -type f -size -45M -exec git add -f {} +
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync Kaggle probe/fetch output [skip ci]"
+            git pull --rebase origin arena/378fbafa-google-verifiable-quantum-circ
+            git push origin arena/378fbafa-google-verifiable-quantum-circ
+          else
+            echo "No new changes to commit."
+          fi
