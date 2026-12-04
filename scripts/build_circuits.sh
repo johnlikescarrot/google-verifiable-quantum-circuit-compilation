@@ -30,15 +30,12 @@ ENGINE_DIR="$COMP/kickmix" VERIFIERS_DIR="$COMP/verifiers" PY="$PY" \
        "$HERE/vendor/qvcc-voodoo/releases/2026-11-19-qv-dqi-1.json"
 
 echo "=== invsqrt: Syed Asad Ali v12 generator (unchanged)"
-WORK="$OUT/work_invsqrt" PY="$PY" bash "$HERE/vendor/syed-asad-ali-v12/build.sh" \
-  "$COMP/kickmix" "$COMP/verifiers" "$OUT" <<<"" || {
-    # invsqrt_source.zip is vendored as a zip, not unpacked; unpack and run from there.
-    TMP="$(mktemp -d)"
-    unzip -q "$HERE/vendor/syed-asad-ali-v12/invsqrt_source.zip" -d "$TMP"
-    WORK="$OUT/work_invsqrt" PY="$PY" bash "$TMP/invsqrt_source/build.sh" \
-      "$COMP/kickmix" "$COMP/verifiers" "$OUT"
-    rm -rf "$TMP"
-  }
+# invsqrt_source.zip is vendored as a zip; unpack it and run the pinned build.sh from there.
+TMP="$(mktemp -d)"
+unzip -q "$HERE/vendor/qvcc-voodoo/vendor/syed-asad-ali-v12/invsqrt_source.zip" -d "$TMP"
+WORK="$OUT/work_invsqrt" PY="$PY" bash "$TMP/invsqrt_source/build.sh" \
+  "$COMP/kickmix" "$COMP/verifiers" "$OUT"
+rm -rf "$TMP"
 
 echo "=== built:"
 ls -la "$OUT"/*.kmb 2>/dev/null
