@@ -36,10 +36,24 @@ def sha(p: Path) -> str:
 def find_kits() -> dict[str, Path]:
     """Locate the two vendored generator kits inside the fetched assets."""
     out: dict[str, Path] = {}
-    for cand in (ROOT / "data" / "assets").rglob("tonylica-32-85306-task-generators"):
-        out.setdefault("tonylica", cand)
-    for cand in (ROOT / "data" / "assets").rglob("thembones-milestone-generators-v2"):
-        out.setdefault("thembones", cand)
+    import os
+    roots = [ROOT / "data" / "assets"]
+    # follow a cached clone's sparse checkout list when the directories are absent
+    for d in (ROOT / "data" / "assets").iterdir() if (ROOT / "data" / "assets").exists() else []:
+        try:
+            proc = subprocess.run(["git", "-C", str(d), "rev-parse", "--show-toplevel"],
+                                  capture_output=True, text=True)
+            if proc.returncode == 0:
+                roots.append(d)
+        except Exception:
+            pass
+    for root in roots:
+        for cand in root.rglob("tonylica-32-85306-task-generators"):
+            if cand.is_dir() and (cand / "chemistry").is_dir():
+                out.setdefault("tonylica", cand)
+        for cand in root.rglob("thembones-milestone-generators-v2"):
+            if cand.is_dir() and (cand / "chem").is_dir():
+                out.setdefault("thembones", cand)
     return out
 
 
@@ -51,7 +65,9 @@ def main() -> int:
 
     kits = find_kits()
     if not {"tonylica", "thembones"} <= set(kits):
-        print(f"kits not fetched yet: {kits}", file=sys.stderr)
+        print(f"kits not found (looked under data/assets): {list(kits)}", file=sys.stderr)
+        missing = {"tonylica", "thembones"} - set(kits)
+        print(f"missing: {missing}", file=sys.stderr)
         return 2
 
     t = kits["tonylica"] / "chemistry"

@@ -29,13 +29,14 @@ jobs:
         run: python -m pip install -q --upgrade pip numpy scipy
       - name: Fetch kits + official bundle
         run: |
-          python scripts/fetch_public_assets.py --only official_bundle,tonylica_generators,thembones_generators,maxoubvd_frontier --no-inventory
           python scripts/fetch_official_bundle.py
+          python scripts/fetch_public_assets.py --only official_bundle,tonylica_generators,thembones_generators,maxoubvd_frontier --no-inventory
+          ls data/assets/*/ | head -20
       - name: Loader census (both kits)
         run: |
           mkdir -p reports
           set -o pipefail
-          python scripts/inspect_circuits.py \
+          PYTHONPATH="$PWD/data/comp/kickmix" python scripts/inspect_circuits.py \
             data/assets/tonylica_generators/third_party/tonylica-32-85306-task-generators/chemistry/loaders_kmx/angle_k_*.kmx \
             data/assets/thembones_generators/third_party/thembones-milestone-generators-v2/chem/loaders_kmx/angle_k_*.kmx \
             2>&1 | tee reports/chem_loader_census.txt | tail -40
