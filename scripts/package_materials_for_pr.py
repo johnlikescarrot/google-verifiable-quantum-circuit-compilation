@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Inventory kaggle_downloads/, unzip competition_data, and copy lightweight
-notebooks, scripts, logs, metadata, verifiers, and SOTA invsqrt/chem circuits
-into materials/ for PR sync.
+notebooks, scripts, logs, metadata, verifiers, starter_kit, generators,
+and SOTA invsqrt/chem circuits into materials/ for PR sync.
 """
+import lzma
 import shutil
 import zipfile
 from pathlib import Path
 
 SRC = Path("kaggle_downloads")
 DST = Path("materials")
-MAX_FILE_BYTES = 5 * 1024 * 1024   # 5 MB per file
-MAX_TOTAL_BYTES = 45 * 1024 * 1024 # 45 MB total cap
+MAX_FILE_BYTES = 5 * 1024 * 1024    # 5 MB per regular file
+MAX_TOTAL_BYTES = 65 * 1024 * 1024  # 65 MB total cap
 
 TEXT_EXTS = {
     ".ipynb", ".py", ".md", ".txt", ".log", ".json", ".csv", ".tsv",
@@ -45,9 +46,9 @@ def build_inventory():
     return header + "\n".join(lines) + "\n"
 
 
-def copy_safe(src_file: Path, dst_file: Path, running_total: list[int]):
+def copy_safe(src_file: Path, dst_file: Path, running_total: list[int], max_bytes: int = MAX_FILE_BYTES):
     sz = src_file.stat().st_size
-    if sz > MAX_FILE_BYTES:
+    if sz > max_bytes:
         return False
     if running_total[0] + sz > MAX_TOTAL_BYTES:
         return False
@@ -77,7 +78,14 @@ def main():
     if probe.exists():
         copy_safe(probe, DST / "competition" / "probe_data_list.txt", running_total)
 
-    # Copy top 10 kernel notebooks, metadata, logs, and text outputs
+    # 1. Copy 05_ozertuu's SOTA invsqrt.kmb + dfthcsos/ (~7.5 MB total)
+    sota_sub = SRC / "kernels" / "05_ozertuu__google-quantum-ai-vqcc-33-62344-sota-apex" / "output" / "submission"
+    if sota_sub.exists():
+        for p in sorted(sota_sub.rglob("*")):
+            if p.is_file() and p.name != "dqi.kmb":
+                copy_safe(p, DST / "sota_33_62344" / p.relative_to(sota_sub), running_total)
+
+    # 2. Copy top 10 kernel notebooks, metadata, logs, and text outputs
     k_root = SRC / "kernels"
     if k_root.exists():
         for kdir in sorted(k_root.iterdir()):
@@ -93,14 +101,7 @@ def main():
                 if p.suffix.lower() in TEXT_EXTS or rel.name == "kernel-metadata.json":
                     copy_safe(p, out_kdir / rel, running_total)
 
-    # Copy 05_ozertuu's SOTA invsqrt.kmb + dfthcsos/ (~7.5 MB total)
-    sota_sub = SRC / "kernels" / "05_ozertuu__google-quantum-ai-vqcc-33-62344-sota-apex" / "output" / "submission"
-    if sota_sub.exists():
-        for p in sorted(sota_sub.rglob("*")):
-            if p.is_file() and p.name != "dqi.kmb":
-                copy_safe(p, DST / "sota_33_62344" / p.relative_to(sota_sub), running_total)
-
-    # Copy referenced kernels (code/metadata/logs)
+    # 3. Copy referenced kernels (code/metadata/logs)
     rk_root = SRC / "referenced_kernels"
     if rk_root.exists():
         for kdir in sorted(rk_root.iterdir()):
@@ -114,27 +115,52 @@ def main():
                 if p.suffix.lower() in TEXT_EXTS or rel.name == "kernel-metadata.json":
                     copy_safe(p, out_kdir / rel, running_total)
 
-    # Copy verifiers/ from competition_data/extracted if present
-    comp_ext = SRC / "competition_data" / "extracted"
-    if comp_ext.exists():
-        pdf = comp_ext / "verifiable_circuit_compilation.pdf"
-        if pdf.exists():
-            copy_safe(pdf, DST / "competition" / "verifiable_circuit_compilation.pdf", running_total)
-        vdir = comp_ext / "verifiers"
-        if vdir.exists():
-            for p in sorted(vdir.rglob("*")):
-                if p.is_file() and p.suffix.lower() in TEXT_EXTS | {".npz", ".json"}:
-                    copy_safe(p, DST / "competition" / "verifiers" / p.relative_to(vdir), running_total)
-
-    # Copy datasets text/code/npz files under 5 MB
+    # 4. Priority datasets: sohier starter_kit, tonylica generators, prvsiyan/code, syed3000 generators
     ds_root = SRC / "datasets"
-    if ds_root.exists():
-        for ddir in sorted(ds_root.iterdir()):
-            if not ddir.is_dir():
+    sohier = ds_root / "sohier__verifiable-circuit-compilation-starter-kit" / "extracted"
+    if sohier.exists():
+        sk = sohier / "starter_kit"
+        for p in sorted(sk.rglob("*")):
+            if not p.is_file():
                 continue
-            for p in sorted(ddir.rglob("*")):
-                if p.is_file() and p.suffix.lower() in TEXT_EXTS | {".npz"}:
-                    copy_safe(p, DST / "datasets" / ddir.name / p.relative_to(ddir), running_total)
+            rel = p.relative_to(sk)
+            if rel.parts[0] in {"verifier", "dfthc", "starter"} or rel.name in {"systems.toml", "pyproject.toml"}:
+                copy_safe(p, DST / "datasets" / "sohier__starter_kit" / rel, running_total)
+        fs = sohier / "FeMoCo76o113e.fixed_shifts.npz"
+        if fs.exists():
+            copy_safe(fs, DST / "datasets" / "sohier__starter_kit" / "FeMoCo76o113e.fixed_shifts.npz", running_total)
+        fcidump = sohier / "FeMoCo76o113e.fcidump"
+        if fcidump.exists():
+            xz_out = DST / "datasets" / "sohier__starter_kit" / "FeMoCo76o113e.fcidump.xz"
+            xz_out.parent.mkdir(parents=True, exist_ok=True)
+            data = lzma.compress(fcidump.read_bytes(), preset=1)
+            if len(data) <= 30 * 1024 * 1024 and running_total[0] + len(data) <= MAX_TOTAL_BYTES:
+                xz_out.write_bytes(data)
+                running_total[0] += len(data)
+                print(f"Compressed FeMoCo76o113e.fcidump -> {len(data)/(1024**2):.2f} MB", flush=True)
+
+    # Copy tonylica, rupam2020, rithvikredrouthu, prvsiyan/code, syed3000 generators
+    for dname in [
+        "tonylica__quantum-ai-32-85306-task-generators",
+        "prvsiyan__vqcc-verified-best-of-circuits-1106a",
+        "syed3000__vqcc-own-circuit-portfolio",
+        "ozertuu__quantum-sim-linalg-cache",
+        "konradbhopenottaken__qcc-light-mu-selector-dqi",
+    ]:
+        ddir = ds_root / dname
+        if not ddir.exists():
+            continue
+        for p in sorted(ddir.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = p.relative_to(ddir)
+            srel = str(rel)
+            if dname == "prvsiyan__vqcc-verified-best-of-circuits-1106a" and "/alt_" in f"/{srel}":
+                continue
+            if p.suffix.lower() in {".py", ".c", ".cc", ".h", ".md", ".txt", ".toml", ".sh"}:
+                copy_safe(p, DST / "datasets" / dname / rel, running_total, max_bytes=1024 * 1024)
+            elif p.suffix.lower() == ".json":
+                copy_safe(p, DST / "datasets" / dname / rel, running_total, max_bytes=300 * 1024)
 
     print(f"Packaged materials/ total bytes: {running_total[0]} ({running_total[0] / (1024**2):.2f} MB)")
 

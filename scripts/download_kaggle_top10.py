@@ -39,6 +39,10 @@ PRIORITY_KERNELS = [
     "maoxin123/qcc-33-314-37-qubit-invsqrt-at-60-639",
     "maoxin123/qcc-v27-a-44-qubit-invsqrt-on-the-28-09-frontier",
     "boristown/vqcc-33-102-lb-dag-splicing-visual-guide",
+    "tonylica/quantum-ai-32-85306-ready",
+    "b05204047elias/vqcc-33-40-sota-deferred-phase-repair",
+    "marculera/df-thc-10x-compact-groups-from-the-hamiltonian",
+    "rithvikredrouthu/shut-up-and-calculate-vqcc-32-86114",
 ]
 
 PRIORITY_DATASETS = [
@@ -48,6 +52,9 @@ PRIORITY_DATASETS = [
     "konradbhopenottaken/qcc-light-mu-selector-dqi",
     "syed3000/vqcc-own-circuit-portfolio",
     "prvsiyan/vqcc-verified-best-of-circuits-1106a",
+    "tonylica/quantum-ai-32-85306-task-generators",
+    "rupam2020/qcc-no-bodies-milestone",
+    "rithvikredrouthu/qcc-milestone-set",
 ]
 
 
