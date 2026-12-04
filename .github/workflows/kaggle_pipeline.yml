@@ -3,56 +3,41 @@ name: VQCC Kaggle Probe & Sync
 on:
   push:
     branches:
-      - arena/378fbafa-google-verifiable-quantum-circ
+      - '**'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  fetch-outputs-and-logs:
+  probe-datasets:
     if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: arena/378fbafa-google-verifiable-quantum-circ
-          fetch-depth: 0
+          ref: ${{ github.ref_name }}
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: '3.12'
 
       - name: Install dependencies
         run: |
-          python -m pip install --upgrade pip
-          pip install kaggle six numpy requests
-          pip install kickmix || true
+          pip install --quiet kagglehub six numpy requests
 
-      - name: Download all 10 kernel outputs & logs and inspect
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+      - name: Probe and sync public Kaggle datasets
         run: |
-          python3 scripts/fetch_all_materials.py
+          python3 scripts/probe_public_datasets.py
 
       - name: Commit and push results to PR branch
-        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -d "data/top10_kernels" ]; then
-            find data/top10_kernels -type f -size -20M -exec git add -f {} +
-          fi
-          if ! git diff --cached --quiet; then
-            git commit -m "Sync top 10 kernel logs, small outputs, and archive inventories [skip ci]"
-            git pull --rebase origin arena/378fbafa-google-verifiable-quantum-circ
-            git push origin arena/378fbafa-google-verifiable-quantum-circ
+          git add data/public_datasets/
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
           else
-            echo "No new changes to commit."
+            git commit -m "Sync public Kaggle datasets inventory and source files [skip ci]"
+            git push origin HEAD:${{ github.ref_name }}
           fi
