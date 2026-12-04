@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Probe Kaggle credential availability and attempt to download:
+Probe Kaggle credential availability and attempt to list & download:
 1. Competition metadata and files for `google-verifiable-quantum-circuit-compilation` (competitionId=161954)
 2. Top 10 highest-scoring public kernels (notebooks/scripts, outputs, logs, metadata)
 """
@@ -31,9 +31,9 @@ def run_cmd(cmd):
     p = subprocess.run(cmd, capture_output=True, text=True)
     print(f"  exit={p.returncode}")
     if p.stdout:
-        print("  stdout:", p.stdout[:2000])
+        print("  stdout:", p.stdout[:4000])
     if p.stderr:
-        print("  stderr:", p.stderr[:2000])
+        print("  stderr:", p.stderr[:4000])
     return p
 
 
@@ -54,7 +54,6 @@ def try_kaggle_cli(status):
     else:
         print("No Kaggle credentials found in environment secrets.")
 
-    # Try official CLI even if unauthenticated just to observe exact response
     (OUT_DIR / "cli").mkdir(parents=True, exist_ok=True)
     p = run_cmd([
         "kaggle", "kernels", "list",
@@ -65,32 +64,44 @@ def try_kaggle_cli(status):
     ])
     if p.returncode == 0:
         (OUT_DIR / "cli" / "kernels_list.csv").write_text(p.stdout)
-        return True
-    return False
+    p2 = run_cmd([
+        "kaggle", "competitions", "files",
+        "-c", COMP_SLUG,
+        "--csv",
+    ])
+    if p2.returncode == 0:
+        (OUT_DIR / "cli" / "competition_files.csv").write_text(p2.stdout)
+    return p.returncode == 0
 
 
 def get_kaggle_web_session():
     s = requests.Session()
     s.headers.update({
         "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
-        "Accept": "application/json, text/plain, */*",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     })
     url = f"https://www.kaggle.com/competitions/{COMP_SLUG}/code?competitionId={COMP_ID}&sortBy=scoreDescending&excludeNonAccessedDatasources=true"
     r = s.get(url, timeout=30)
     print(f"GET {url} -> status={r.status_code}, len={len(r.text)}")
-    (OUT_DIR / "web_code_page.html").write_text(r.text[:500000])
     print("Cookies:", list(s.cookies.keys()))
     xsrf = s.cookies.get("XSRF-TOKEN")
     if xsrf:
         s.headers["X-XSRF-TOKEN"] = urllib.parse.unquote(xsrf)
         print("Captured XSRF-TOKEN cookie.")
+
+    # Extract embedded Kaggle.State.push blobs
+    pushes = re.findall(r"Kaggle\.State\.push\((\{.*?\})\);", r.text, flags=re.DOTALL)
+    print(f"Found {len(pushes)} Kaggle.State.push blobs in HTML")
+    for i, blob in enumerate(pushes[:5]):
+        (OUT_DIR / f"state_push_{i}.json").write_text(blob[:200000])
+        print(f"  state_push_{i} len={len(blob)} preview={blob[:300]}")
     return s, r.text
 
 
 def try_internal_api(s):
     (OUT_DIR / "api_probes").mkdir(parents=True, exist_ok=True)
+    s.headers["Accept"] = "application/json, text/plain, */*"
 
-    # Probe v1 unauthenticated / authenticated
     v1_urls = [
         f"https://www.kaggle.com/api/v1/kernels/list?competition={COMP_SLUG}&sortBy=scoreDescending&pageSize=20",
         f"https://www.kaggle.com/api/v1/competitions/data/list/{COMP_SLUG}",
@@ -99,14 +110,15 @@ def try_internal_api(s):
         try:
             r = s.get(u, timeout=30)
             print(f"GET {u} -> {r.status_code} ({len(r.text)} bytes)")
+            print("  preview:", r.text[:400])
             name = re.sub(r"[^a-zA-Z0-9._-]+", "_", u)[:80]
             (OUT_DIR / "api_probes" / f"{name}.txt").write_text(r.text[:200000])
         except Exception as e:
             print(f"GET {u} error: {e}")
 
-    # Probe Kaggle internal web API endpoints
     internal_endpoints = [
         (
+            "list_kernels",
             "https://www.kaggle.com/api/i/kernels.KernelsService/ListKernels",
             {
                 "competitionId": COMP_ID,
@@ -116,20 +128,22 @@ def try_internal_api(s):
             },
         ),
         (
+            "get_competition",
             "https://www.kaggle.com/api/i/competitions.CompetitionService/GetCompetition",
             {"competitionName": COMP_SLUG},
         ),
         (
+            "list_data_files",
             "https://www.kaggle.com/api/i/competitions.CompetitionService/ListDataFiles",
             {"competitionId": COMP_ID},
         ),
     ]
-    for idx, (url, payload) in enumerate(internal_endpoints):
+    for name, url, payload in internal_endpoints:
         try:
             r = s.post(url, json=payload, timeout=30)
             print(f"POST {url} -> {r.status_code} ({len(r.text)} bytes)")
-            print("  preview:", r.text[:500])
-            (OUT_DIR / "api_probes" / f"internal_{idx}.json").write_text(r.text[:500000])
+            print("  preview:", r.text[:600])
+            (OUT_DIR / "api_probes" / f"{name}.json").write_text(r.text[:500000])
         except Exception as e:
             print(f"POST {url} error: {e}")
 

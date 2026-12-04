@@ -6,12 +6,20 @@ on:
       - arena/9f6adc59-google-verifiable-quantum-circ
   workflow_dispatch:
 
+permissions:
+  contents: write
+  pull-requests: write
+
 jobs:
   kaggle-probe-sync:
+    if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: arena/9f6adc59-google-verifiable-quantum-circ
+          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -30,12 +38,17 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
         run: |
-          python scripts/kaggle_probe_and_download.py
+          mkdir -p kaggle_downloads
+          python -u scripts/kaggle_probe_and_download.py 2>&1 | tee kaggle_downloads/probe_report.txt
 
-      - name: Upload probe and downloaded bundle
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: vqcc-kaggle-bundle-9f6adc59
-          path: kaggle_downloads
-          retention-days: 7
+      - name: Sync probe results back to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kaggle_downloads
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync Kaggle probe results [skip ci]"
+            git push origin HEAD:arena/9f6adc59-google-verifiable-quantum-circ
+          else
+            echo "No changes to sync."
+          fi
