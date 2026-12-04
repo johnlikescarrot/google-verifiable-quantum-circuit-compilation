@@ -7,12 +7,8 @@ on:
         description: "collect | submit | check_submissions"
         required: true
         default: "collect"
-      release_tag:
-        description: "Release tag for bundle/submission exchange"
-        required: false
-        default: "vqcc-6657a519-cache"
-      submission_asset:
-        description: "Asset filename in release to submit (for submit action)"
+      submission_path:
+        description: "Path in repo to submission.zip (for submit action)"
         required: false
         default: "submission.zip"
       submission_message:
@@ -43,6 +39,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: arena/6657a519-google-verifiable-quantum-circ
+          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -52,89 +49,182 @@ jobs:
       - name: Install Kaggle CLI & dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install kaggle kagglehub requests numpy scipy
+          pip install six kaggle kagglehub requests numpy scipy sympy kickmix
+          kaggle --version
 
       - name: Execute action
         run: |
           ACTION="${{ github.event.inputs.action || 'collect' }}"
-          TAG="${{ github.event.inputs.release_tag || 'vqcc-6657a519-cache' }}"
-          echo "Running ACTION=$ACTION TAG=$TAG"
+          echo "Running ACTION=$ACTION"
 
           if [ "$ACTION" = "collect" ]; then
-            mkdir -p logs release_out
+            mkdir -p logs gha_sync
             python3 scripts/gha_kaggle_collect.py 2>&1 | tee logs/collect.log
 
-            # Sync lightweight logs & manifests directly to current branch (git fetch works over github.com!)
-            mkdir -p gha_sync
             cp logs/collect.log gha_sync/collect.log || true
             cp kaggle_bundle/inventory.json gha_sync/inventory.json || true
             cp kaggle_bundle/top10_manifest.json gha_sync/top10_manifest.json || true
             cp kaggle_bundle/kaggle_cli_kernels_list.csv gha_sync/kaggle_cli_kernels_list.csv || true
 
-            # Also copy downloaded top10 notebooks/logs if <= 80MB total
-            TOP10_KB=$(du -sk kaggle_bundle/top10_submissions 2>/dev/null | awk '{print $1}' || echo 999999)
-            echo "top10_submissions size KB: $TOP10_KB" | tee -a gha_sync/collect.log
-            if [ "$TOP10_KB" -lt 80000 ]; then
-              rm -rf gha_sync/top10_submissions
-              cp -r kaggle_bundle/top10_submissions gha_sync/top10_submissions || true
+            # Copy all top10 notebooks (.ipynb/.py), metadata, logs, receipts, small outputs (<20MB per file)
+            rm -rf gha_sync/top10_submissions
+            mkdir -p gha_sync/top10_submissions
+            rsync -av --max-size=20m kaggle_bundle/top10_submissions/ gha_sync/top10_submissions/ || true
+
+            # Also extract exactly ONE canonical copy of the 33.62344 SOTA 18-member submission.zip (e.g. from ozertuu or kozykappa or dennis6886)
+            python3 - << 'PY'
+import hashlib, json, shutil, zipfile
+from pathlib import Path
+
+sync_best = Path("gha_sync/best_public_33_62344")
+sync_best.mkdir(parents=True, exist_ok=True)
+
+# Find any submission.zip in top10_submissions/*/output
+zips = sorted(Path("kaggle_bundle/top10_submissions").rglob("submission.zip"))
+print("Found output submission.zips:", [(str(z), z.stat().st_size) for z in zips])
+manifest = {}
+for z in zips:
+    try:
+        with zipfile.ZipFile(z) as zf:
+            names = sorted(zf.namelist())
+            deets = {n: [zf.getinfo(n).file_size, zf.getinfo(n).CRC] for n in names}
+        manifest[str(z)] = {"zip_size": z.stat().st_size, "members": deets}
+    except Exception as e:
+        manifest[str(z)] = {"error": str(e)}
+(sync_best / "top10_output_zips_audit.json").write_text(json.dumps(manifest, indent=2))
+
+# Also extract unique circuit/npz artifacts across BOTH top10_submissions AND referenced_inputs!
+artifacts_dir = Path("kaggle_bundle/unique_top10_members")
+artifacts_dir.mkdir(parents=True, exist_ok=True)
+seen_hashes = {}
+# 1) Canonical 18 members from the first valid 18-member submission.zip (33.62344 SOTA)
+for z in zips:
+    try:
+        with zipfile.ZipFile(z) as zf:
+            names = [n for n in zf.namelist() if not n.endswith("/")]
+            if len(names) == 18:
+                for name in names:
+                    data = zf.read(name)
+                    h = hashlib.sha256(data).hexdigest()
+                    key = f"{Path(name).name}__{h[:8]}"
+                    if key not in seen_hashes:
+                        seen_hashes[key] = {"member": name, "sha256": h, "size": len(data), "from": str(z)}
+                        (artifacts_dir / key).write_bytes(data)
+                break
+    except Exception as e:
+        print("Skip zip:", z, e)
+
+# 2) Any OTHER unique small/medium members (<150MB) across all other zips so we keep all variants of invsqrt, angle_k, submission.npz without 5x 1GB DQI bloat
+for z in zips:
+    try:
+        with zipfile.ZipFile(z) as zf:
+            for name in zf.namelist():
+                if name.endswith("/"):
+                    continue
+                info = zf.getinfo(name)
+                if info.file_size > 150_000_000:
+                    continue
+                data = zf.read(name)
+                h = hashlib.sha256(data).hexdigest()
+                key = f"{Path(name).name}__{h[:8]}"
+                if key not in seen_hashes:
+                    seen_hashes[key] = {"member": name, "sha256": h, "size": len(data), "from": str(z)}
+                    (artifacts_dir / key).write_bytes(data)
+    except Exception as e:
+        print("Skip zip:", z, e)
+
+(sync_best / "unique_members_index.json").write_text(json.dumps(seen_hashes, indent=2))
+print("Unique members extracted:", len(seen_hashes))
+PY
+
+            # Compress unique_top10_members with zstd -19 and split into 45MB chunks so git pull brings EVERYTHING cleanly into the workspace!
+            if [ -d "kaggle_bundle/unique_top10_members" ]; then
+              rm -rf gha_sync/unique_members_chunks
+              mkdir -p gha_sync/unique_members_chunks
+              tar -cf - -C kaggle_bundle unique_top10_members | zstd -19 -T0 | split -b 45M - gha_sync/unique_members_chunks/part_
+              ls -lh gha_sync/unique_members_chunks/
             fi
 
-            # Copy verifiers & starter_kit (excluding >20MB binaries if needed, or split)
+            # Sync competition verifiers, paper, starter_kit, leaderboard, and sample_submission (compressed & split <=45MB)
             if [ -d "kaggle_bundle/competition" ]; then
-              mkdir -p gha_sync/competition
-              rsync -av --max-size=45m kaggle_bundle/competition/ gha_sync/competition/ || true
+              rm -rf gha_sync/competition_chunks
+              mkdir -p gha_sync/competition_chunks
+              # First copy small text/code/npz files directly for easy browsing
+              mkdir -p gha_sync/competition_files
+              rsync -av --max-size=15m --exclude='*.kmb' --exclude='*.kmx' kaggle_bundle/competition/ gha_sync/competition_files/ || true
+              # Also pack verifiers + starter_kit + leaderboard + paper completely
+              tar -cf - -C kaggle_bundle/competition . | zstd -19 -T0 | split -b 45M - gha_sync/competition_chunks/part_
+              ls -lh gha_sync/competition_chunks/
+              # Keep git size reasonable: if competition_chunks > 250MB, only pack extracted/verifiers, extracted/kickmix, extracted/verifiable_circuit_compilation.pdf, starter_kit, leaderboard
+              COMP_CHUNK_KB=$(du -sk gha_sync/competition_chunks | awk '{print $1}')
+              echo "Competition chunks total KB: $COMP_CHUNK_KB"
+              if [ "$COMP_CHUNK_KB" -gt 250000 ]; then
+                rm -rf gha_sync/competition_chunks/*
+                tar -cf - -C kaggle_bundle/competition \
+                  extracted/verifiers \
+                  extracted/kickmix \
+                  extracted/verifiable_circuit_compilation.pdf \
+                  starter_kit \
+                  leaderboard \
+                  2>/dev/null | zstd -19 -T0 | split -b 45M - gha_sync/competition_chunks/part_
+                ls -lh gha_sync/competition_chunks/
+              fi
             fi
+
+            # Also record summaries of referenced_inputs (notebook sources, scripts, datasets)
+            if [ -d "kaggle_bundle/referenced_inputs" ]; then
+              mkdir -p gha_sync/referenced_inputs_code
+              rsync -av --max-size=10m \
+                --include='*/' \
+                --include='*.py' \
+                --include='*.ipynb' \
+                --include='*.md' \
+                --include='*.json' \
+                --include='*.txt' \
+                --include='*.log' \
+                --exclude='*' \
+                kaggle_bundle/referenced_inputs/ gha_sync/referenced_inputs_code/ || true
+            fi
+
+            du -sh gha_sync/* || true
 
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git pull --rebase origin arena/6657a519-google-verifiable-quantum-circ || true
             git add -f gha_sync/
-            git commit -m "Sync GHA Kaggle collection outputs & logs [skip ci]" || true
-            git push origin arena/6657a519-google-verifiable-quantum-circ || true
-            # Package lightweight code/notebooks/logs/verifiers/sample_submission archive first for immediate analysis
-            tar -czf release_out/top10_sources_and_logs.tar.gz \
-              kaggle_bundle/top10_manifest.json \
-              kaggle_bundle/inventory.json \
-              kaggle_bundle/web_kernels_raw.json \
-              kaggle_bundle/kaggle_cli_kernels_list.csv \
-              kaggle_bundle/top10_submissions \
-              2>/dev/null || tar -czf release_out/top10_sources_and_logs.tar.gz kaggle_bundle/top10_manifest.json kaggle_bundle/inventory.json kaggle_bundle/top10_submissions
-
-            if [ -d "kaggle_bundle/competition" ]; then
-              tar -czf release_out/competition_data.tar.gz kaggle_bundle/competition
-            fi
-
-            if [ -d "kaggle_bundle/referenced_inputs" ]; then
-              # Split if > 1.8GB so GitHub 2GB release asset limit is never hit
-              tar -czf - kaggle_bundle/referenced_inputs | split -b 1800M - release_out/referenced_inputs.tar.gz.part_
-            fi
-
-            cp kaggle_bundle/inventory.json release_out/inventory.json || true
-            cp kaggle_bundle/top10_manifest.json release_out/top10_manifest.json || true
-            ls -lh release_out/
-
-            gh release view "$TAG" >/dev/null 2>&1 || \
-              gh release create "$TAG" --target arena/6657a519-google-verifiable-quantum-circ --title "VQCC 6657a519 Cache" --notes "Automated Kaggle top-10 & competition data cache" --prerelease
-
-            gh release upload "$TAG" release_out/* --clobber
+            git commit -m "Sync full top-10 Kaggle submissions, logs, verifiers, and artifacts [skip ci]" || true
+            git push origin arena/6657a519-google-verifiable-quantum-circ
 
           elif [ "$ACTION" = "submit" ]; then
             python3 -c "import scripts.gha_kaggle_collect as m; m.setup_kaggle_auth()"
-            ASSET="${{ github.event.inputs.submission_asset || 'submission.zip' }}"
+            SUB_PATH="${{ github.event.inputs.submission_path || 'submission.zip' }}"
             MSG="${{ github.event.inputs.submission_message || 'VQCC optimized submission' }}"
-            mkdir -p sub_dl
-            gh release download "$TAG" -p "$ASSET" -D sub_dl --clobber
-            ls -lh "sub_dl/$ASSET"
-            kaggle competitions submit -c google-verifiable-quantum-circuit-compilation -f "sub_dl/$ASSET" -m "$MSG"
+            if [ ! -f "$SUB_PATH" ] && [ -d "submission_chunks" ]; then
+              cat submission_chunks/part_* > /tmp/submission.zip
+              SUB_PATH="/tmp/submission.zip"
+            fi
+            ls -lh "$SUB_PATH"
+            mkdir -p gha_sync
+            kaggle competitions submit -c google-verifiable-quantum-circuit-compilation -f "$SUB_PATH" -m "$MSG" 2>&1 | tee gha_sync/last_submit.log
             sleep 5
-            kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation -v > sub_dl/submissions_status.csv || true
-            cat sub_dl/submissions_status.csv || true
-            gh release upload "$TAG" sub_dl/submissions_status.csv --clobber || true
+            kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation -v > gha_sync/submissions_status.csv 2>&1 || true
+            cat gha_sync/submissions_status.csv || true
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase origin arena/6657a519-google-verifiable-quantum-circ || true
+            git add -f gha_sync/last_submit.log gha_sync/submissions_status.csv
+            git commit -m "Record Kaggle submission status [skip ci]" || true
+            git push origin arena/6657a519-google-verifiable-quantum-circ
 
           elif [ "$ACTION" = "check_submissions" ]; then
             python3 -c "import scripts.gha_kaggle_collect as m; m.setup_kaggle_auth()"
-            mkdir -p sub_dl
-            kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation -v > sub_dl/submissions_status.csv
-            cat sub_dl/submissions_status.csv
-            gh release upload "$TAG" sub_dl/submissions_status.csv --clobber
+            mkdir -p gha_sync
+            kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation -v > gha_sync/submissions_status.csv 2>&1
+            cat gha_sync/submissions_status.csv
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase origin arena/6657a519-google-verifiable-quantum-circ || true
+            git add -f gha_sync/submissions_status.csv
+            git commit -m "Update Kaggle submissions status [skip ci]" || true
+            git push origin arena/6657a519-google-verifiable-quantum-circ
           fi

@@ -276,6 +276,11 @@ def main():
         all_kernels.update(kr)
 
     print("=== Step 4: Downloading Referenced Input Datasets & Upstream Kernels ===", flush=True)
+    # Also include the core open circuit builder datasets referenced in the top-10 notebooks
+    all_datasets.update([
+        "aaronflouro/vqcc-33-62172-bundle",
+        "ozertuu/quantum-sim-linalg-cache",
+    ])
     print(f"Referenced datasets ({len(all_datasets)}): {sorted(all_datasets)}", flush=True)
     print(f"Referenced kernels ({len(all_kernels)}): {sorted(all_kernels)}", flush=True)
 
@@ -289,7 +294,7 @@ def main():
             continue
         target = ds_root / ds.replace("/", "__")
         target.mkdir(parents=True, exist_ok=True)
-        run(["kaggle", "datasets", "download", "-d", ds, "-p", str(target), "--unzip"], timeout=600)
+        run(["kaggle", "datasets", "download", "-d", ds, "-p", str(target), "--unzip"], timeout=300)
 
     already_pulled = {x["ref"] for x in selected[:10]}
     for kr in sorted(all_kernels):
@@ -297,9 +302,7 @@ def main():
             continue
         target = kr_root / kr.replace("/", "__")
         (target / "source").mkdir(parents=True, exist_ok=True)
-        (target / "output").mkdir(parents=True, exist_ok=True)
-        run(["kaggle", "kernels", "pull", kr, "-p", str(target / "source"), "-m"], timeout=300)
-        run(["kaggle", "kernels", "output", kr, "-p", str(target / "output")], timeout=600)
+        run(["kaggle", "kernels", "pull", kr, "-p", str(target / "source"), "-m"], timeout=180)
 
     # Write full file inventory summary
     inventory = []
