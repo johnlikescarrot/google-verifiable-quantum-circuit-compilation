@@ -1,0 +1,297 @@
+{
+ "status": "PASS",
+ "archive_sha256": "83549b4bf8cc1a5b12120f3b28c485e3e2a60b77a5ef6f9fb812787d73323f9b",
+ "geometric_mean": 33.57213274000492,
+ "score_floor": 33.25,
+ "per_task": {
+  "invsqrt": {
+   "score": 60127.786384860774,
+   "unit": "6eb84a6c9fd8",
+   "places": [
+    "vqcc-frontier-components/invsqrt_19ac00a3/invsqrt_19ac00a3",
+    "qcc-shorter-chemistry-loaders-lb-33-29024",
+    "qcc-cost-surface-and-phase-checks"
+   ]
+  },
+  "dqi": {
+   "score": 306423123329.58777,
+   "unit": "0af7b819b629",
+   "places": [
+    "vqcc-frontier-components/dqi_3fb3bafb/dqi_3fb3bafb",
+    "qcc-shorter-chemistry-loaders-lb-33-29024",
+    "qcc-cost-surface-and-phase-checks"
+   ]
+  },
+  "chem": {
+   "score": 244296667.9699962,
+   "unit": "6d4fa6f692a2",
+   "places": [
+    "vqcc-frontier-components/chem_e7e71e75/chem_e7e71e75"
+   ]
+  }
+ },
+ "verified_on_the_archive_as_written": {
+  "invsqrt": {
+   "status": "PASS",
+   "score": 60127.786384860774,
+   "toffoli_count": 1433.2505200833618,
+   "num_qubits": 36,
+   "num_ops": 35426,
+   "verified_shots": 200540928
+  },
+  "dqi": {
+   "status": "PASS",
+   "score": 306423123329.58777,
+   "verified_shots": 102400,
+   "value_errors": 1,
+   "phase_errors": 0,
+   "repetition_factor": 1.1967314991687559,
+   "toffoli_count": 316111.1348046875,
+   "num_ops": 132046043,
+   "num_qubits": 900
+  },
+  "chem": {
+   "status": "PASS",
+   "score": 244296667.9699962,
+   "lambda_eff": 46.86153273062715,
+   "toffoli_count": 12872.0,
+   "num_qubits": 405,
+   "num_ops": 587606,
+   "verified_shots": 78016,
+   "error_1": 0.019999996060354925,
+   "error_2": 0.019999999244556418
+  }
+ },
+ "reference_costs": {
+  "invsqrt": 2076774.233715282,
+  "dqi": 24439463583672.93,
+  "chem": 3355599588.3155365
+ },
+ "members": [
+  {
+   "name": "dfthcsos/angle_k_0.kmb",
+   "sha256": "f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea",
+   "size": 408314
+  },
+  {
+   "name": "dfthcsos/angle_k_1.kmb",
+   "sha256": "0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5",
+   "size": 406293
+  },
+  {
+   "name": "dfthcsos/angle_k_10.kmb",
+   "sha256": "4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2",
+   "size": 327237
+  },
+  {
+   "name": "dfthcsos/angle_k_11.kmb",
+   "sha256": "3ace884bffd5159058789b58301950bccda4235952a6b88499995d44c7272c7f",
+   "size": 422904
+  },
+  {
+   "name": "dfthcsos/angle_k_12.kmb",
+   "sha256": "21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e",
+   "size": 341666
+  },
+  {
+   "name": "dfthcsos/angle_k_13.kmb",
+   "sha256": "88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15",
+   "size": 326757
+  },
+  {
+   "name": "dfthcsos/angle_k_14.kmb",
+   "sha256": "0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
+   "size": 326605
+  },
+  {
+   "name": "dfthcsos/angle_k_2.kmb",
+   "sha256": "e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107",
+   "size": 337876
+  },
+  {
+   "name": "dfthcsos/angle_k_3.kmb",
+   "sha256": "6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1",
+   "size": 330913
+  },
+  {
+   "name": "dfthcsos/angle_k_4.kmb",
+   "sha256": "15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2",
+   "size": 334041
+  },
+  {
+   "name": "dfthcsos/angle_k_5.kmb",
+   "sha256": "7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373",
+   "size": 414805
+  },
+  {
+   "name": "dfthcsos/angle_k_6.kmb",
+   "sha256": "29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a",
+   "size": 341278
+  },
+  {
+   "name": "dfthcsos/angle_k_7.kmb",
+   "sha256": "b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf",
+   "size": 416588
+  },
+  {
+   "name": "dfthcsos/angle_k_8.kmb",
+   "sha256": "7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b",
+   "size": 338912
+  },
+  {
+   "name": "dfthcsos/angle_k_9.kmb",
+   "sha256": "9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176",
+   "size": 330782
+  },
+  {
+   "name": "dfthcsos/submission.npz",
+   "sha256": "e7e71e75a2df54bf4eca6f42eafc2bc3dc1da3fd520e347d6ef8731384a5a2e8",
+   "size": 1855700
+  },
+  {
+   "name": "dqi.kmb",
+   "sha256": "3fb3bafb43fe78f55c2d3f8b8ca996dd20738f177992cef3fca227b481ffcc0f",
+   "size": 1014609960
+  },
+  {
+   "name": "invsqrt.kmb",
+   "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+   "size": 300783
+  }
+ ],
+ "units": [
+  {
+   "kind": "chem",
+   "key": "6d4fa6f692a2",
+   "places": [
+    "vqcc-frontier-components/chem_e7e71e75/chem_e7e71e75"
+   ],
+   "state": "PASS",
+   "cost": 244296667.9699962,
+   "mean": 244296667.9699962,
+   "failed": [
+    0
+   ],
+   "sha": {
+    "dfthcsos/angle_k_0.kmb": "f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea",
+    "dfthcsos/angle_k_1.kmb": "0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5",
+    "dfthcsos/angle_k_2.kmb": "e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107",
+    "dfthcsos/angle_k_3.kmb": "6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1",
+    "dfthcsos/angle_k_4.kmb": "15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2",
+    "dfthcsos/angle_k_5.kmb": "7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373",
+    "dfthcsos/angle_k_6.kmb": "29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a",
+    "dfthcsos/angle_k_7.kmb": "b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf",
+    "dfthcsos/angle_k_8.kmb": "7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b",
+    "dfthcsos/angle_k_9.kmb": "9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176",
+    "dfthcsos/angle_k_10.kmb": "4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2",
+    "dfthcsos/angle_k_11.kmb": "3ace884bffd5159058789b58301950bccda4235952a6b88499995d44c7272c7f",
+    "dfthcsos/angle_k_12.kmb": "21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e",
+    "dfthcsos/angle_k_13.kmb": "88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15",
+    "dfthcsos/angle_k_14.kmb": "0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
+    "dfthcsos/submission.npz": "e7e71e75a2df54bf4eca6f42eafc2bc3dc1da3fd520e347d6ef8731384a5a2e8"
+   }
+  },
+  {
+   "kind": "dqi",
+   "key": "0af7b819b629",
+   "places": [
+    "vqcc-frontier-components/dqi_3fb3bafb/dqi_3fb3bafb",
+    "qcc-shorter-chemistry-loaders-lb-33-29024",
+    "qcc-cost-surface-and-phase-checks"
+   ],
+   "state": "PASS",
+   "cost": 306423123329.58777,
+   "mean": 306901122453.33093,
+   "failed": [
+    1,
+    1,
+    2,
+    2,
+    1
+   ],
+   "sha": {
+    "dqi.kmb": "3fb3bafb43fe78f55c2d3f8b8ca996dd20738f177992cef3fca227b481ffcc0f"
+   }
+  },
+  {
+   "kind": "invsqrt",
+   "key": "6eb84a6c9fd8",
+   "places": [
+    "vqcc-frontier-components/invsqrt_19ac00a3/invsqrt_19ac00a3",
+    "qcc-shorter-chemistry-loaders-lb-33-29024",
+    "qcc-cost-surface-and-phase-checks"
+   ],
+   "state": "PASS",
+   "cost": 60127.786384860774,
+   "mean": 60127.786384860774,
+   "failed": [
+    0
+   ],
+   "sha": {
+    "invsqrt.kmb": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1"
+   }
+  },
+  {
+   "kind": "chem",
+   "key": "f7b128e93247",
+   "places": [
+    "qcc-shorter-chemistry-loaders-lb-33-29024"
+   ],
+   "state": "PASS",
+   "cost": 244309440.86447397,
+   "mean": 244309440.86447397,
+   "failed": [
+    0
+   ],
+   "sha": {
+    "dfthcsos/angle_k_0.kmb": "f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea",
+    "dfthcsos/angle_k_1.kmb": "0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5",
+    "dfthcsos/angle_k_2.kmb": "e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107",
+    "dfthcsos/angle_k_3.kmb": "6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1",
+    "dfthcsos/angle_k_4.kmb": "15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2",
+    "dfthcsos/angle_k_5.kmb": "7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373",
+    "dfthcsos/angle_k_6.kmb": "29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a",
+    "dfthcsos/angle_k_7.kmb": "b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf",
+    "dfthcsos/angle_k_8.kmb": "7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b",
+    "dfthcsos/angle_k_9.kmb": "9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176",
+    "dfthcsos/angle_k_10.kmb": "4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2",
+    "dfthcsos/angle_k_11.kmb": "3ace884bffd5159058789b58301950bccda4235952a6b88499995d44c7272c7f",
+    "dfthcsos/angle_k_12.kmb": "21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e",
+    "dfthcsos/angle_k_13.kmb": "88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15",
+    "dfthcsos/angle_k_14.kmb": "0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
+    "dfthcsos/submission.npz": "91b65cdf2beee3c2bde8e87c240db34b4f686a9f6d7e056a607df4c1be6c7167"
+   }
+  },
+  {
+   "kind": "chem",
+   "key": "9d462cd1e1c9",
+   "places": [
+    "qcc-cost-surface-and-phase-checks"
+   ],
+   "state": "PASS",
+   "cost": 244297358.21253973,
+   "mean": 244297358.21253973,
+   "failed": [
+    0
+   ],
+   "sha": {
+    "dfthcsos/angle_k_0.kmb": "f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea",
+    "dfthcsos/angle_k_1.kmb": "0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5",
+    "dfthcsos/angle_k_2.kmb": "e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107",
+    "dfthcsos/angle_k_3.kmb": "6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1",
+    "dfthcsos/angle_k_4.kmb": "15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2",
+    "dfthcsos/angle_k_5.kmb": "7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373",
+    "dfthcsos/angle_k_6.kmb": "29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a",
+    "dfthcsos/angle_k_7.kmb": "b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf",
+    "dfthcsos/angle_k_8.kmb": "7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b",
+    "dfthcsos/angle_k_9.kmb": "9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176",
+    "dfthcsos/angle_k_10.kmb": "4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2",
+    "dfthcsos/angle_k_11.kmb": "3ace884bffd5159058789b58301950bccda4235952a6b88499995d44c7272c7f",
+    "dfthcsos/angle_k_12.kmb": "21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e",
+    "dfthcsos/angle_k_13.kmb": "88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15",
+    "dfthcsos/angle_k_14.kmb": "0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
+    "dfthcsos/submission.npz": "55772e2fe3ff9f174016fd7b92a7bb0d6e3331d71cf51a221c667f7919c3a03e"
+   }
+  }
+ ]
+}
