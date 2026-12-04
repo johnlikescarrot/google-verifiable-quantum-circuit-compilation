@@ -1,13 +1,20 @@
 kickmix imported OK
+invsqrt cost=2.07677e+06 (109.9s)
+dqi cost=4.61196e+13 (12.0s)
 Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 129, in <module>
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 131, in <module>
     main()
     ~~~~^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 104, in main
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 106, in main
     base = score_submission(comp_data, sample, km, args.shot_divisor, args.salt)
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 66, in score_submission
-    r = iv.verify(inv_c, inv_spec, salt=salt)
-  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/invsqrt/verify_submission_invsqrt.py", line 248, in verify
-    raise ValueError(f'num_shots must be a multiple of batch_size={batch_size}, got {num_shots}.')
-ValueError: num_shots must be a multiple of batch_size=256, got 12533808.
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 78, in score_submission
+    r = dfv.verify(str(df_dir), salt=salt, shots_per_address=max(1, dfv.SHOTS_PER_ADDRESS // shot_divisor))
+  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 653, in verify
+    inputs = load_inputs(factorization)
+  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 219, in load_inputs
+    ref = load_reference(check_fcidump())
+                         ~~~~~~~~~~~~~^^
+  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/scoreinfra/reference.py", line 97, in check_fcidump
+    raise FileNotFoundError(f"FCIDUMP not found: {path}")
+FileNotFoundError: FCIDUMP not found: /tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/FeMoCo76o113e.fcidump
 
