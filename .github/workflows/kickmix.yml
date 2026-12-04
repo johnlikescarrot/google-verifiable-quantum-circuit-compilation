@@ -52,10 +52,14 @@ jobs:
           set -x
           mkdir -p build
           cd /tmp/gqai/third_party/tonylica-32-85306-task-generators
-          python generate.py all --output "$GITHUB_WORKSPACE/build/tonylica" 2>&1 | tail -20
+          python generate.py all --output "$GITHUB_WORKSPACE/build/tonylica" > "$GITHUB_WORKSPACE/build/tonylica_build.log" 2>&1
+          BUILD_RC=$?
+          tail -30 "$GITHUB_WORKSPACE/build/tonylica_build.log"
+          echo "generate.py exit=$BUILD_RC"
           cd "$GITHUB_WORKSPACE/build"
           ls -la tonylica 2>/dev/null || true
-          sha256sum tonylica/dqi.kmb tonylica/invsqrt.kmb tonylica/dfthcsos/*.kmb 2>/dev/null || true
+          sha256sum tonylica/dqi.kmb tonylica/invsqrt.kmb tonylica/dfthcsos/*.kmb > build_sha256.txt 2>/dev/null || true
+          cat build_sha256.txt 2>/dev/null || true
       - name: Verify with official verifiers
         if: always()
         run: |
@@ -71,11 +75,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p kaggle_data/extracted
           # Keep only small evidence artifacts in git; never commit big .kmb files.
-          find build -name '*.log' -o -name '*.json' -o -name '*.txt' 2>/dev/null | while read -r f; do
-            cp "$f" "kaggle_data/extracted/$(echo "$f" | tr '/' '_')" 2>/dev/null || true
+          for f in build/tonylica_build.log build/build_sha256.txt build/verify.log build/tonylica/frontier_receipt.json build/tonylica/expected_sha256.json; do
+            [ -f "$f" ] && cp "$f" "kaggle_data/extracted/$(basename $(dirname $f))__$(basename $f)"
           done
-          find build -name '*.sha256' -exec cp {} kaggle_data/extracted/ \; 2>/dev/null || true
-          git add -A kaggle_data 2>/dev/null || true
+          ls -la kaggle_data/extracted/ | head -20
+          git add -A kaggle_data || true
           git status --porcelain | head -20
           if ! git diff --cached --quiet; then
             git commit -m "chore: kickmix rebuild/verify run ${GITHUB_RUN_ID}"
