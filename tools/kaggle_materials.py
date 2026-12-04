@@ -59,6 +59,10 @@ def kernel_ref(item: dict[str, Any]) -> str:
     return f"{item['author']}/{item['slug']}"
 
 
+def kernel_url(item: dict[str, Any]) -> str:
+    return item.get("url") or f"https://www.kaggle.com/code/{kernel_ref(item)}"
+
+
 def write_json(path: Path, value: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
@@ -383,6 +387,7 @@ def download_one(
     download_inputs: bool,
 ) -> dict[str, Any]:
     ref = kernel_ref(item)
+    item = {**item, "url": kernel_url(item)}
     folder = root / "notebooks" / safe_name(ref)
     result: dict[str, Any] = {
         **item,
@@ -675,10 +680,14 @@ def download(args: argparse.Namespace) -> int:
         write_json(args.report, summary)
     print(json.dumps(summary, indent=2), flush=True)
     if args.require_complete:
+        valid_sources = {"scraped-html", "official-archive", "public-api-archive"}
+        valid_outputs = {"official-archive", "public-api-archive"}
         incomplete = [
             row["kernel"]
             for row in manifest["notebooks"]
-            if row.get("source") == "missing" or row.get("output") == "missing"
+            if row.get("source") not in valid_sources
+            or row.get("output") not in valid_outputs
+            or row.get("logs") not in {"scraped-page", "output-file"}
         ]
         if incomplete:
             print("Incomplete notebook downloads: " + ", ".join(incomplete), file=sys.stderr)
@@ -709,7 +718,9 @@ def summarize(manifest: dict[str, Any]) -> dict[str, Any]:
         "complete_source_and_output": sum(
             1
             for row in manifest.get("notebooks", [])
-            if row.get("source") != "missing" and row.get("output") != "missing"
+            if row.get("source") in {"scraped-html", "official-archive", "public-api-archive"}
+            and row.get("output") in {"official-archive", "public-api-archive"}
+            and row.get("logs") in {"scraped-page", "output-file"}
         ),
     }
 
