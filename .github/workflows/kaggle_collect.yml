@@ -8,6 +8,7 @@ on:
     paths:
       - '.github/workflows/kaggle_collect.yml'
       - 'scripts/collect_kaggle.py'
+      - 'scripts/collect_kaggle_playwright.py'
       - '.trigger-collect'
 
 permissions:
@@ -18,142 +19,88 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  collect:
+  collect-http:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
       - name: Install dependencies
-        run: pip install --quiet requests kaggle beautifulsoup4 lxml playwright
-
-      - name: Preflight (egress + credentials)
+        run: |
+          set -x
+          pip install requests kaggle beautifulsoup4 lxml 2>&1 | tail -3
+      - name: Collect (requests-based, anonymous + credentialed)
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
-          python - <<'EOF'
-          import os, requests
-          u = os.environ.get("KAGGLE_USERNAME", "").strip()
-          k = os.environ.get("KAGGLE_KEY", "").strip()
-          print(f"Kaggle credentials present: {bool(u and k)}")
-          for url in [
-              "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/code",
-              "https://www.kaggle.com/api/v1/competitions/list",
-          ]:
-              try:
-                  r = requests.get(url, timeout=30, auth=(u, k) if u and k else None)
-                  print(f"{url} -> {r.status_code} ({len(r.content)} bytes)")
-              except Exception as e:
-                  print(f"{url} -> EXC {e!r}")
-          EOF
-
-      - name: Collect Kaggle materials (anonymous + credentialed)
+          set -x
+          mkdir -p kaggle_raw
+          { python scripts/collect_kaggle.py || echo "COLLECT_FAILED exit=$?"; } 2>&1 | tee kaggle_raw/collect_http.log | tail -60
+      - name: Sync results to branch
+        if: always()
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: python scripts/collect_kaggle.py
-
-      - name: Install Playwright chromium
-        run: python -m playwright install --with-deps chromium
-
-      - name: Collect rendered kernel pages with Playwright
-        continue-on-error: true
         run: |
-          python scripts/collect_kaggle_playwright.py > kaggle_raw/pw_run.log 2>&1
-          echo "playwright_exit=$?" >> kaggle_raw/pw_run.log
-          tail -50 kaggle_raw/pw_run.log || true
-
-      - name: Compress Playwright captures for committing
-        if: always()
-        run: |
-          find kaggle_raw/pw -name '*.json' -exec gzip -f {} \; 2>/dev/null || true
-          find kaggle_raw/pw -name '*.html' -exec gzip -f {} \; 2>/dev/null || true
-          ls -laR kaggle_raw/pw 2>/dev/null | head -40 || true
-
-      - name: CI diagnostics (committed for remote visibility)
-        if: always()
-        run: |
-          {
-            echo "== date =="; date -u
-            echo "== pip (relevant) =="; pip list 2>/dev/null | grep -i -E "playwright|kaggle|requests|lxml|beautifulsoup" || true
-            echo "== playwright version =="; python -m playwright --version 2>&1 || true
-            echo "== chromium cache =="; ls -la "$HOME/.cache/ms-playwright" 2>/dev/null || echo "no ms-playwright cache"
-            echo "== pw_run.log (tail 80) =="; tail -80 kaggle_raw/pw_run.log 2>/dev/null || echo "no pw_run.log"
-            echo "== kaggle_raw tree =="; find kaggle_raw -type f 2>/dev/null | head -200
-            echo "== kaggle_data tree =="; find kaggle_data -type f 2>/dev/null | head -100
-            echo "== egress check =="; curl -sS -o /dev/null -w "kaggle code tab: %{http_code} %{size_download}B\n" -A "Mozilla/5.0" "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/code" || true
-          } > kaggle_raw/ci_diagnostics.txt 2>&1
-          cat kaggle_raw/ci_diagnostics.txt | head -60
-
-      - name: Show manifest summary
-        if: always()
-        run: |
-          python - <<'EOF'
-          import json, pathlib
-          p = pathlib.Path("kaggle_raw/manifest.json")
-          if p.exists():
-              m = json.loads(p.read_text())
-              for f in m["fetched"]:
-                  print(f"{f['status']:>12}  {f['url'][:110]}")
-              for n in m["note"]:
-                  print("NOTE:", n)
-          else:
-              print("no manifest produced")
-          EOF
-
-      - name: Upload raw Kaggle materials
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: kaggle-raw
-          path: |
-            kaggle_raw/
-            kaggle_data/extracted/
-          retention-days: 30
-          if-no-files-found: warn
-
-      - name: Commit extracted sources back to the branch
-        if: always()
-        run: |
+          set -x
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          shopt -s nullglob
-          files=(
-            kaggle_data/extracted/*
-            kaggle_raw/manifest.json
-            kaggle_raw/top_kernels.json
-            kaggle_raw/diagnostics/*.json
-            kaggle_raw/code_tab.html.gz
-            kaggle_raw/kernels/*/*.html.gz
-            kaggle_raw/kernels/*/page.html.gz
-            kaggle_raw/kernels/*/*/*.html.gz
-            kaggle_raw/kernels/*/*/*/*.html.gz
-            kaggle_raw/datasets/*/*.html.gz
-            kaggle_raw/datasets/*/*.zip.gz
-            kaggle_raw/pw/summary.json
-            kaggle_raw/pw/*/*.json.gz
-            kaggle_raw/pw/*/network/*.json.gz
-            kaggle_raw/pw/*/network/all_responses.txt
-            kaggle_raw/pw/*/page_rendered.html.gz
-            kaggle_raw/pw_run.log
-            kaggle_raw/ci_diagnostics.txt
-          )
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "nothing to commit"
-            exit 0
-          fi
-          git add "${files[@]}" || true
-          # Keep the committed tree small: drop uncompressed duplicates.
-          find kaggle_raw -name '*.html' -delete 2>/dev/null || true
-          find kaggle_raw -name 'download_response.bin' -delete 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "no changes"
+          # Compress bulky HTML so the git tree stays small.
+          find kaggle_raw -name '*.html' -size +40k -exec gzip -f {} \; 2>/dev/null || true
+          find kaggle_raw -name '*.bin' -delete 2>/dev/null || true
+          git add -A kaggle_raw kaggle_data 2>/dev/null || true
+          git status --porcelain > /tmp/status.txt 2>&1 || true
+          cat /tmp/status.txt | head -40
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync Kaggle collection (http) run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}"
+            git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
           else
-            git commit -m "chore: sync Kaggle collection results from Actions run ${GITHUB_RUN_ID}"
-            git push origin HEAD:${GITHUB_REF_NAME}
+            echo "NO_CHANGES_TO_COMMIT"
+          fi
+          {
+            echo "== run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT} =="
+            echo "== git status =="; cat /tmp/status.txt
+            echo "== last commit =="; git log --oneline -2
+          } > /tmp/dbg.txt
+          git add -A kaggle_raw 2>/dev/null || true
+          git commit -m "chore: collect-http debug ${GITHUB_RUN_ID}" --allow-empty -q 2>/dev/null || true
+          git push origin HEAD:${GITHUB_REF_NAME} 2>&1 | tail -2 || true
+
+  collect-pw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          set -x
+          pip install playwright 2>&1 | tail -2
+          python -m playwright install chromium 2>&1 | tail -3
+          python -m playwright --version
+      - name: Collect rendered kernel pages with Playwright
+        run: |
+          set -x
+          mkdir -p kaggle_raw
+          { python scripts/collect_kaggle_playwright.py || echo "PW_FAILED exit=$?"; } 2>&1 | tee kaggle_raw/pw_run.log | tail -80
+      - name: Compress + sync results to branch
+        if: always()
+        run: |
+          set -x
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          find kaggle_raw/pw -name '*.json' -exec gzip -f {} \; 2>/dev/null || true
+          find kaggle_raw/pw -name '*.html' -exec gzip -f {} \; 2>/dev/null || true
+          git add -A kaggle_raw kaggle_data 2>/dev/null || true
+          git status --porcelain | head -40
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync Kaggle collection (playwright) run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}"
+            git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
+          else
+            echo "NO_CHANGES_TO_COMMIT"
           fi
