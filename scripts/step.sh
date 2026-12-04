@@ -33,3 +33,4 @@ python3 scripts/score_submission.py research/ci/archive/submission.zip --salt ''
         --json-out "$LOGDIR/archive_scores.json" || echo "SCORE2 rc=$?"
 
 echo "=== done $(date -u +%FT%TZ)"
+# token 1796407480

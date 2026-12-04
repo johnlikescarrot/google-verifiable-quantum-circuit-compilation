@@ -32,9 +32,14 @@ cp -r "$TMP/repo/$MIRROR_PATH"/{verifiers,kickmix,sample_submission} "$DEST"/ 2>
 [ -f "$TMP/repo/$MIRROR_PATH/verifiable_circuit_compilation.pdf" ] && \
   cp "$TMP/repo/$MIRROR_PATH/verifiable_circuit_compilation.pdf" "$DEST"/ || true
 
-# sample_submission ships dqi.kmb.xz to keep the mirror small.
+# The mirror keeps two large files xz-compressed; the verifiers want them raw.
 if [ -f "$DEST/sample_submission/dqi.kmb.xz" ] && [ ! -f "$DEST/sample_submission/dqi.kmb" ]; then
   xz -dk "$DEST/sample_submission/dqi.kmb.xz"
+fi
+# dfthcsos.scoreinfra.reference.check_fcidump verifies this file's size and sha256 before reading it.
+if [ -f "$DEST/verifiers/dfthcsos/FeMoCo76o113e.fcidump.xz" ] \
+   && [ ! -f "$DEST/verifiers/dfthcsos/FeMoCo76o113e.fcidump" ]; then
+  xz -dk "$DEST/verifiers/dfthcsos/FeMoCo76o113e.fcidump.xz"
 fi
 
 echo "--- fetched:"
