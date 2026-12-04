@@ -63,7 +63,9 @@ def score_submission(comp_data, sub_dir, km, shot_divisor=1, salt="local-eval-sa
     out = {}
     t0 = time.time()
     inv_spec = iv.ProblemSpecInvSqrt.for_n_p(10, shots_per_x=max(1, iv.DEFAULT_SHOTS_PER_X // shot_divisor))
-    r = iv.verify(inv_c, inv_spec, salt=salt)
+    # num_shots must be a multiple of batch_size; pick the largest power-of-2 divisor <= 256.
+    inv_batch = math.gcd(inv_spec.num_shots, iv.DEFAULT_BATCH_SIZE)
+    r = iv.verify(inv_c, inv_spec, salt=salt, batch_size=inv_batch)
     out['invsqrt'] = {'cost': float(r['score']), 'seconds': time.time() - t0, 'detail': {k: r[k] for k in r if k not in ('score',)}}
     print(f"invsqrt cost={out['invsqrt']['cost']:.6g} ({out['invsqrt']['seconds']:.1f}s)", flush=True)
 
