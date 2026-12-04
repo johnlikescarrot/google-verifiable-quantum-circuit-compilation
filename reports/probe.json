@@ -1,0 +1,70 @@
+{
+  "python": "3.11.18 (main, Oct 26 2026, 02:48:29) [GCC 15.2.0]",
+  "hostname": "runnervm5g69j",
+  "creds": {
+    "KAGGLE_USERNAME": false,
+    "KAGGLE_KEY": false,
+    "KAGGLE_API_TOKEN": false,
+    "KAGGLE_CONFIG_DIR": false,
+    "GH_TOKEN": false,
+    "GITHUB_TOKEN": false
+  },
+  "kaggle_json_exists": false,
+  "probes": {
+    "kaggle_www": {
+      "url": "https://www.kaggle.com/",
+      "status": 200,
+      "ok": true,
+      "bytes": 2048,
+      "head": "\r\n\r\n<!DOCTYPE html>\r\n<html lang=\"en\">\r\n\r\n<head>\r\n  <title>Kaggle: The World&#x2019;s AI Proving Ground</title>\r\n  <meta charset=\"utf-8\" />\r\n    <meta name=\"robots\" content=\"index, "
+    },
+    "kaggle_api": {
+      "url": "https://www.kaggle.com/api/v1/competitions/list",
+      "ok": false,
+      "error": "HTTPError: HTTP Error 401: Unauthorized"
+    },
+    "kaggle_kernels": {
+      "url": "https://www.kaggle.com/api/v1/kernels/list?pageSize=1",
+      "ok": false,
+      "error": "HTTPError: HTTP Error 401: Unauthorized"
+    },
+    "github": {
+      "url": "https://github.com/",
+      "status": 200,
+      "ok": true,
+      "bytes": 2048,
+      "head": "\n\n\n\n\n\n\n\n<!DOCTYPE html>\n<html\n  lang=\"en\"\n  \n  data-color-mode=\"light\" data-light-theme=\"light\" data-dark-theme=\"dark\"\n  data-a11y-animated-images=\"system\" data-a11y-link-underline"
+    },
+    "pypi": {
+      "url": "https://pypi.org/simple/kaggle/",
+      "status": 200,
+      "ok": true,
+      "bytes": 2048,
+      "head": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta name=\"pypi:repository-version\" content=\"1.4\">\n<meta name=\"pypi:project-status\" content=\"active\">    <title>Links for kaggle</tit"
+    },
+    "raw_github": {
+      "url": "https://raw.githubusercontent.com/quantumlib/Qualtran/main/README.md",
+      "status": 200,
+      "ok": true,
+      "bytes": 2048,
+      "head": "<!-- # Qualtran (title omitted because our logo acts as the title) -->\n\n<div align=\"center\">\n<img alt=\"Qualtran logo\" width=\"340px\" src=\"https://raw.githubusercontent.com/quantumli"
+    },
+    "arxiv": {
+      "url": "https://arxiv.org/abs/2610.23832",
+      "status": 200,
+      "ok": true,
+      "bytes": 2048,
+      "head": "<!DOCTYPE html>\n<html lang=\"en\">\n\n<head><script>document.documentElement.classList.add('js');</script>  <title>[2610.23832] Leveraging verifiable structure in quantum circuits to f"
+    }
+  },
+  "dns": {
+    "www.kaggle.com": "35.244.233.98",
+    "api.kaggle.com": "34.54.168.202",
+    "storage.googleapis.com": "142.251.215.91",
+    "pypi.org": "151.101.0.223"
+  },
+  "pip_kaggle": {
+    "rc": 0,
+    "err": ""
+  }
+}
