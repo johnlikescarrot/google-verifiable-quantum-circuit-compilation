@@ -99,8 +99,12 @@ def main() -> int:
         return 1
 
     env = dict(os.environ)
-    if (COMP / "kickmix" / "kickmix.so").exists():
-        env["PYTHONPATH"] = str(COMP) + (":" + env["PYTHONPATH"] if ":" in env.get("PYTHONPATH", "") or env.get("PYTHONPATH") else "")
+    # kickmix lives in data/comp/kickmix (the official bundle) or is installed
+    # from PyPI; put both on the path so the official binary wins when present.
+    paths = [str(COMP / "kickmix"), str(COMP)]
+    if env.get("PYTHONPATH"):
+        paths.append(env["PYTHONPATH"])
+    env["PYTHONPATH"] = ":".join(paths)
 
     results: dict[str, dict] = {}
     for task in tasks:
