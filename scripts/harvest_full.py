@@ -207,7 +207,8 @@ def signed_url_for_dataset(owner: str, slug: str) -> tuple[str | None, dict]:
     except Exception as e:  # noqa: BLE001
         rec["error"] = repr(e)
         return None, rec
-    if final.startswith("https://storage.googleapis.com/"):
+    # signed URLs come back as https://storage.googleapis.com:443/... (explicit port)
+    if final.startswith("https://storage.googleapis.com"):
         rec["signed_ok"] = True
         return final, rec
     return None, rec
