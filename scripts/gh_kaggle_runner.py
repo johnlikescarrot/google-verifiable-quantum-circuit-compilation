@@ -703,6 +703,256 @@ def submit_to_kaggle(cmd_cfg: Dict[str, Any], has_auth: bool) -> None:
     )
 
 
+def download_generators_and_refs(has_auth: bool) -> None:
+    """Download starter kit, FeMoCo inputs, all milestone/public circuit generators, and lineage notebooks."""
+    dl = KagglePublicDownloader(has_auth=has_auth)
+    info_dir = REPO_ROOT / "kaggle_info"
+    info_dir.mkdir(parents=True, exist_ok=True)
+    if WORK_RAW.exists():
+        shutil.rmtree(WORK_RAW)
+    WORK_RAW.mkdir(parents=True, exist_ok=True)
+
+    target_datasets = [
+        "sohier/verifiable-circuit-compilation-starter-kit",
+        "syed3000/vqcc-own-circuit-portfolio",
+        "tonylica/quantum-ai-32-85306-task-generators",
+        "rupam2020/qcc-no-bodies-milestone",
+        "mliston/vqcc-milestone-generators-32-30740",
+        "danishlynxthembones/vqcc-thembones-milestone-generators",
+        "almondlabs/almond-labs-qcc-31-70105-demonstrable-advantage",
+        "aaronflouro/vqcc-33-62172-bundle",
+        "konradbhopenottaken/qcc-light-mu-selector-dqi",
+        "ahmedberatozer/vqcc-v12-889q-verified-portfolio",
+        "zongaobian/quantum-circuits-signed-digits-bmpsi-and-qrom",
+        "iwanttorungemma9b/vqcc-dfthc-soft-word-loaders",
+        "kozykappa/quantum-ai-dataset",
+        "somejoint/qcc-ladder-parts",
+        "somejoint/qcc-our-chemistry-b143-c60-xor2",
+        "asteriospanoras/qcc-circuit-atlas",
+    ]
+
+    gen_ds_root = WORK_RAW / "generator_datasets"
+    gen_ds_root.mkdir(parents=True, exist_ok=True)
+    ds_manifests: Dict[str, Any] = {}
+    seen_fcidump = False
+
+    for ds_ref in target_datasets:
+        safe = ds_ref.replace("/", "__")
+        dest = gen_ds_root / safe
+        dest.mkdir(parents=True, exist_ok=True)
+        zip_tmp = WORK_RAW / f"_{safe}.zip"
+        url = f"https://www.kaggle.com/api/v1/datasets/download/{ds_ref}"
+        if dl.download_url_guarded(url, zip_tmp, max_mb=650, label=f"ds:{ds_ref}"):
+            try:
+                with zipfile.ZipFile(zip_tmp, "r") as z:
+                    members_info = [{"name": zi.filename, "size": zi.file_size} for zi in z.infolist()]
+                    ds_manifests[ds_ref] = members_info
+                    (dest / "_zip_manifest.json").write_text(json.dumps(members_info, indent=2))
+                    for zi in z.infolist():
+                        if zi.is_dir():
+                            continue
+                        fn_low = zi.filename.lower()
+                        # Keep source/scripts/docs (<15MB), one FeMoCo .fcidump (<150MB), small .npz (<4MB), small .kmb (<3MB)
+                        if fn_low.endswith(".fcidump"):
+                            keep = (not seen_fcidump) and (zi.file_size <= 150 * 1024 * 1024)
+                            if keep:
+                                seen_fcidump = True
+                        else:
+                            keep = (
+                                (
+                                    fn_low.endswith(
+                                        (
+                                            ".py",
+                                            ".ipynb",
+                                            ".cpp",
+                                            ".c",
+                                            ".h",
+                                            ".hpp",
+                                            ".rs",
+                                            ".sh",
+                                            ".md",
+                                            ".txt",
+                                            ".json",
+                                            ".csv",
+                                            ".toml",
+                                            ".yaml",
+                                            ".yml",
+                                        )
+                                    )
+                                    and zi.file_size <= 15 * 1024 * 1024
+                                )
+                                or (fn_low.endswith((".npz", ".npy")) and zi.file_size <= 4 * 1024 * 1024)
+                                or (fn_low.endswith((".kmb", ".kmx")) and zi.file_size <= 3 * 1024 * 1024)
+                            )
+                        # Also unpack nested .tar.gz / .tgz / .zip if small (<10 MB), e.g., code bundles (skip submission.zip)
+                        if (
+                            not keep
+                            and fn_low.endswith((".tar.gz", ".tgz", ".zip"))
+                            and "submission" not in fn_low
+                            and zi.file_size <= 10 * 1024 * 1024
+                        ):
+                            keep = True
+                        if keep:
+                            z.extract(zi, dest)
+                        elif fn_low.endswith(".kmb") and zi.file_size <= 1300 * 1024 * 1024:
+                            # X-ray large .kmb (like dqi.kmb) in /tmp and save compact stats + flame chart!
+                            try:
+                                import hashlib as _hl
+                                import kickmix as km
+
+                                tmp_kmb = Path("/tmp/_inspect.kmb")
+                                with z.open(zi) as src_f, open(tmp_kmb, "wb") as dst_f:
+                                    h = _hl.sha256()
+                                    while True:
+                                        blk = src_f.read(4 * 1024 * 1024)
+                                        if not blk:
+                                            break
+                                        h.update(blk)
+                                        dst_f.write(blk)
+                                c = km.Circuit.from_file(str(tmp_kmb), format="kmb")
+                                st = c.operation_statistics()
+                                stats_dict = {
+                                    "filename": zi.filename,
+                                    "file_size": zi.file_size,
+                                    "sha256": h.hexdigest(),
+                                    "num_qubits": int(c.num_qubits),
+                                    "num_bits": int(getattr(c, "num_bits", 0)),
+                                }
+                                for attr in dir(st):
+                                    if not attr.startswith("_"):
+                                        val = getattr(st, attr)
+                                        if isinstance(val, (int, float, str, bool)):
+                                            stats_dict[attr] = val
+                                safe_kmb = zi.filename.replace("/", "__")
+                                (dest / f"_xray_{safe_kmb}.json").write_text(json.dumps(stats_dict, indent=2))
+                                try:
+                                    svg = c.flame_chart_svg()
+                                    if len(svg) <= 2 * 1024 * 1024:
+                                        (dest / f"_flame_{safe_kmb}.svg").write_text(svg)
+                                except Exception:
+                                    pass
+                                tmp_kmb.unlink(missing_ok=True)
+                            except Exception as k_exc:
+                                log(f"X-ray skipped for {zi.filename}: {k_exc}")
+                        elif fn_low.endswith(".zip") and zi.file_size <= 450 * 1024 * 1024:
+                            try:
+                                import hashlib as _hl
+                                import kickmix as km
+
+                                tmp_iz = Path("/tmp/_inner.zip")
+                                with z.open(zi) as sf, open(tmp_iz, "wb") as df:
+                                    shutil.copyfileobj(sf, df, length=4 * 1024 * 1024)
+                                with zipfile.ZipFile(tmp_iz, "r") as iz:
+                                    im = [{"name": ii.filename, "size": ii.file_size} for ii in iz.infolist()]
+                                    (dest / f"_inner_{zi.filename.replace('/', '__')}.json").write_text(
+                                        json.dumps(im, indent=2)
+                                    )
+                                    for ii in iz.infolist():
+                                        if ii.filename.lower().endswith(".kmb") and ii.file_size > 3 * 1024 * 1024:
+                                            tmp_kmb = Path("/tmp/_inspect_in.kmb")
+                                            h = _hl.sha256()
+                                            with iz.open(ii) as ksf, open(tmp_kmb, "wb") as kdf:
+                                                while True:
+                                                    blk = ksf.read(4 * 1024 * 1024)
+                                                    if not blk:
+                                                        break
+                                                    h.update(blk)
+                                                    kdf.write(blk)
+                                            c = km.Circuit.from_file(str(tmp_kmb), format="kmb")
+                                            st = c.operation_statistics()
+                                            sd = {
+                                                "filename": ii.filename,
+                                                "sha256": h.hexdigest(),
+                                                "num_qubits": int(c.num_qubits),
+                                                "num_bits": int(getattr(c, "num_bits", 0)),
+                                                "num_toffoli_like": int(st.num_toffoli_like),
+                                            }
+                                            (dest / f"_xray_in_{ii.filename.replace('/', '__')}.json").write_text(
+                                                json.dumps(sd, indent=2)
+                                            )
+                                            tmp_kmb.unlink(missing_ok=True)
+                                tmp_iz.unlink(missing_ok=True)
+                            except Exception as iz_exc:
+                                log(f"Inner zip inspect skipped for {zi.filename}: {iz_exc}")
+            except Exception as exc:
+                log(f"Warning extracting {ds_ref}: {exc}")
+            finally:
+                zip_tmp.unlink(missing_ok=True)
+
+    (info_dir / "generator_datasets_manifests.json").write_text(json.dumps(ds_manifests, indent=2))
+
+    # Also pull key lineage/generator notebooks
+    lineage_kernels = [
+        "aaronflouro/pushing-the-limits-bundle-apache-2-0",
+        "b05204047elias/vqcc-33-40-sota-deferred-phase-repair",
+        "almondlabs/almond-labs-qcc-31-69692-demonstrable-advantage",
+        "almondlabs/almond-labs-qcc-31-69054-demonstrable-advantage",
+        "varianceofx/vqcc-three-t-phase-compiler",
+        "maoxin123/qcc-33-17-3-357-toffoli-chemistry-loaders",
+        "jeffemerson/vqcc-milestone-thembones-cheaper-chem-loaders",
+    ]
+    # Search for any additional generator notebooks in the competition via ListKernels
+    for search_term in ["generator", "milestone", "tonylica", "mliston", "reed-solomon", "chien", "invsqrt"]:
+        sr = dl.post_web_api(
+            "kernels.KernelsService/ListKernels",
+            {
+                "kernelFilterCriteria": {
+                    "search": search_term,
+                    "listRequest": {
+                        "competitionId": COMP_ID,
+                        "sortBy": "VOTE_COUNT",
+                        "pageSize": 20,
+                        "page": 1,
+                    },
+                },
+                "detailFilterCriteria": {
+                    "deletedAccessBehavior": "RETURN_NOTHING",
+                    "unauthorizedAccessBehavior": "RETURN_NOTHING",
+                },
+            },
+        )
+        if isinstance(sr, dict):
+            for k in sr.get("kernels") or []:
+                su = k.get("scriptUrl", "")
+                if su.startswith("/code/"):
+                    kref = su[len("/code/") :].strip("/")
+                    if kref not in lineage_kernels:
+                        lineage_kernels.append(kref)
+
+    lineage_dir = info_dir / "lineage_generators_code"
+    for kref in lineage_kernels[:45]:
+        safe_k = kref.replace("/", "__")
+        if (REPO_ROOT / "kaggle_info" / "upstream_kernels_code" / safe_k).exists():
+            continue
+        dl.pull_kernel_complete(
+            ref=kref,
+            code_dir=lineage_dir / safe_k,
+            out_dir=lineage_dir / safe_k / "logs",
+            download_outputs=False,
+        )
+
+    # Pack generator_datasets into archives/generator_datasets.tar.xz
+    archives_dir = REPO_ROOT / "archives"
+    archives_dir.mkdir(parents=True, exist_ok=True)
+    if any(p.is_file() for p in gen_ds_root.rglob("*")):
+        tar_xz = archives_dir / "generator_datasets.tar.xz"
+        env = os.environ.copy()
+        env["XZ_OPT"] = "-6 -T0"
+        subprocess.run(
+            ["tar", "-cJf", str(tar_xz), "generator_datasets"],
+            cwd=str(WORK_RAW),
+            env=env,
+            check=True,
+        )
+        sz = tar_xz.stat().st_size
+        log(f"Created {tar_xz.name}: {sz / (1024*1024):.2f} MB")
+        if sz > 35 * 1024 * 1024:
+            run_cmd(["split", "-b", "35m", "-d", str(tar_xz), str(tar_xz) + ".part"], check=True)
+            tar_xz.unlink()
+
+    shutil.rmtree(WORK_RAW, ignore_errors=True)
+
+
 def main() -> None:
     cmd_path = REPO_ROOT / "actions_cmd.json"
     if not cmd_path.exists():
@@ -717,6 +967,8 @@ def main() -> None:
     has_auth = setup_kaggle_auth()
     if action == "download_all":
         run_download_all(has_auth=has_auth)
+    elif action == "download_generators":
+        download_generators_and_refs(has_auth=has_auth)
     elif action == "submit":
         submit_to_kaggle(cmd_cfg, has_auth=has_auth)
     elif action == "check_subs":
