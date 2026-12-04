@@ -86,48 +86,67 @@ one.
 
 ## Where the remaining 4.89% can come from
 
-The audit of all ten archives (`materials/portfolio-audits.json`) reproduces the
-same counted quantities everywhere:
+Reference costs are now exact, from a notebook that reads the verifier
+receipts (prvsiyan, `verifier-guided-quantum-circuit-optimization` v76):
+
+| Task | Reference cost |
+|---|---|
+| `invsqrt` | 2,076,774.233715 |
+| `dqi` | 24,439,463,583,672.93 |
+| `dfthcsos` | 3,355,599,588.3155365 |
+
+With those constants the score reproduces exactly: the public 33.62344 set is
+`invsqrt` 60,127.7864 (34.5393x), `dqi` 3.05023e11 (80.1233x) and chemistry
+244,296,667.97 (13.7358x), whose geometric mean is **33.62342**. The earlier
+rounded reconstruction in this repository (33.60532) was low only because it
+used approximate reference constants.
+
+### The counted quantities
 
 | Task | Q | counted Toffoli-like | note |
 |---|---|---|---|
-| `invsqrt` | 36 | 1,762 gates, 1,433.2538 executed per shot | 48 gates never execute; 1-ULP rotation refit is worth 0.000139 |
-| `dqi` | 900 | 318,962 | \(Q^2 T = 2.5836\times10^{11}\) |
+| `invsqrt` | 36 | 1,762 gates, 1,433.2538 executed per shot | 48 gates never execute; a 1-ULP rotation refit is worth 0.000139 |
+| `dqi` | 900 | 318,962 | static \(Q^2T = 2.5836\times10^{11}\) |
 | `dfthcsos` | 128 max | 3,225 total over 15 loaders | bit-identical in every archive |
 
-For `dqi` the published cost is \(3.05023\times10^{11}\), while \(Q^2T\) alone is
-\(2.5836\times10^{11}\). The ratio is
+The scored `dqi` cost is \(1.181\times\) the *static* \(Q^2T\). That ratio is
+**not** a failure penalty: \(R(\epsilon)=\ln 2-\ln(\tfrac12+2\epsilon)\) is
+*decreasing* in \(\epsilon\), already below 1.0 at \(\epsilon=0.1\), so it cannot
+multiply a cost upward. The ratio simply reflects that the verifier's per-shot
+Toffoli count differs from the static gate count (about 271.6k versus 319k).
 
-$$\frac{3.05023\times10^{11}}{900^2\times318{,}962} = 1.1806.$$
+### What the DQI failure draw is actually worth
 
-So the decoder currently pays a **1.18\times multiplicative penalty** through
-\(R(\epsilon_+)\): the upper confidence bound on its failure rate is what
-dominates, not its gate count. That single factor is larger than the whole
-4.89% target:
+prvsiyan measured the same `dqi` file on two salts: **306,423,123,329.59** when
+it draws one or two failed shots, and **305,023,195,110** on the board's clean
+draw. That is a 0.459% cost difference, i.e. only **+0.153%** on the score
+(1.00153x). Eliminating the DQI failures entirely is worth about 0.15% of the
+4.89% target, so it cannot carry the submission.
 
-- if \(R\) were driven to 1.0 with the circuit unchanged, `dqi` would gain
-  1.1806x and the score would become **35.54**, above the 35.26648 frontier;
-- \(R\) only has to improve by about 12.9% (to \(\approx1.046\)) for `dqi`
-  alone to reach the target;
-- by contrast, `invsqrt` alone would need to become **13.3% cheaper**
-  (60,127.79 → 52,109), and its measured local headroom is 0.000139, i.e. nine
-  orders of magnitude short.
+### Where the gap actually has to come from
 
-This reframes the task: the frontier is not gate-count limited on `dqi`, it is
-**confidence-bound limited**. Two routes follow, and both need the competition
-verifier to settle:
+Because the score is a geometric mean, a single task must improve by
+\((35.26648/33.62342)^3 = 1.15455\times\) on its own. Equivalently:
 
-1. **Lower the failure rate** of the `dqi` decoder without changing \(Q\) or
-   \(T\) -- e.g. remove a salt-dependent failure mode. `prvsiyan` reports the
-   public DQI has salt-dependent failures, and `alexchilton` studied which
-   circuits survive private salts; that is exactly the evidence needed.
-2. **Raise the confidence bound's precision** by running more shots, which is
-   not available to a submitter — the metric fixes the shot count — so route 1
-   is the only viable one.
+- `invsqrt` would have to drop **13.4%** (60,127.79 → 52,109), while its
+  measured local headroom is 0.000139;
+- `dqi` would have to drop **13.4%** from 3.0502e11 to 2.6417e11, i.e. about
+  42,700 of its ~319k counted Toffolis, a 13.4% gate-count cut on a decoder
+  that already has a salt-dependent failure mode;
+- chemistry would have to drop **13.4%** from 244,296,668, while 0 of 3,225
+  Toffolis were removable across all 1,219 addresses and the 15 loaders are
+  byte-identical in all ten archives.
 
-Chemistry cannot supply the gap: the 15 loaders are byte-identical in every
-archive and 0 of 3,225 Toffolis were removable over all 1,219 addresses, so a
-chemistry contribution requires re-synthesis, not selection.
+or the same 13.4% could be spread over the three tasks (about 4.3% each). There
+is no arithmetic combination of the *available* public components that gets
+there: the corpus offers only one alternate invsqrt (worth $2\times10^{-7}$)
+and two alternate factorizations that do not change the counted loaders.
+
+**Conclusion: a competitive submission requires new synthesis, not selection.**
+The highest-leverage target is the `dqi` decoder, because it is the largest
+single cost term, it is gate-count dominated rather than confidence-bound, and
+13.4% of 319k Toffolis is a concrete engineering goal; `invsqrt` and chemistry
+are demonstrably at local optima.
 
 ## What the top notebooks already establish
 
