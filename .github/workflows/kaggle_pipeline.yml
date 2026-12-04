@@ -1,16 +1,16 @@
-name: Kaggle Quantum Compilation Pipeline
+name: Kaggle Quantum Compilation Pipeline (bdadffed)
 
 on:
   push:
     branches:
-      - 'arena/**'
+      - 'arena/bdadffed-google-verifiable-quantum-circ'
 
 permissions:
   contents: write
   pull-requests: write
 
 concurrency:
-  group: kaggle-pipeline-${{ github.ref }}
+  group: kaggle-pipeline-bdadffed
   cancel-in-progress: false
 
 jobs:
@@ -45,25 +45,21 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /tmp/kaggle_cache
-          key: kaggle-cache-v1-${{ github.run_number }}
+          key: kaggle-cache-bdadffed-${{ github.run_number }}
           restore-keys: |
-            kaggle-cache-v1-
+            kaggle-cache-bdadffed-
 
       - name: Install dependencies
         if: steps.cfg.outputs.mode != 'noop'
         run: |
           python3 -m pip install --upgrade pip
-          python3 -m pip install kaggle six requests kickmix numpy scipy pandas
+          python3 -m pip install kaggle kagglehub six requests kickmix numpy scipy pandas
 
       - name: Run pipeline script
         if: steps.cfg.outputs.mode != 'noop'
         env:
-          KAGGLE_API_TOKEN_RAW: ${{ secrets.KAGGLE_API_TOKEN }}
-          KAGGLE_TOKEN_RAW: ${{ secrets.KAGGLE_TOKEN }}
-          KAGGLE_ACCESS_TOKEN_RAW: ${{ secrets.KAGGLE_ACCESS_TOKEN }}
-          KAGGLE_USERNAME_RAW: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY_RAW: ${{ secrets.KAGGLE_KEY }}
-          KAGGLE_JSON_RAW: ${{ secrets.KAGGLE_JSON }}
+          ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
+          ALL_VARS_JSON: ${{ toJSON(vars) }}
         run: |
           set -o pipefail
           mkdir -p logs

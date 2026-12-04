@@ -5,26 +5,23 @@ logs, metadata, upstream kernels, datasets, competition data & verifiers) from:
 https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/code?competitionId=161954&sortBy=scoreDescending&excludeNonAccessedDatasources=true
 """
 import hashlib
-import io
 import json
 import os
 import pathlib
 import re
 import shutil
 import sys
-import tarfile
 import traceback
 import zipfile
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 import requests
 
-# Ensure local script imports work
 SCRIPT_DIR = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
-from kaggle_auth_helper import get_authenticated_api  # noqa: E402
+from kaggle_auth_helper import get_kaggle_api_and_status  # noqa: E402
 
 COMP_SLUG = "google-verifiable-quantum-circuit-compilation"
 COMP_ID = 161954
@@ -64,6 +61,32 @@ def create_web_session() -> Tuple[requests.Session, str]:
     xsrf = sess.cookies.get("XSRF-TOKEN", "")
     print(f"[web] Initial GET status={resp.status_code}, has_xsrf={bool(xsrf)}")
     return sess, xsrf
+
+
+def fetch_web_leaderboard(sess: requests.Session, xsrf: str) -> List[Dict[str, Any]]:
+    headers = {"X-XSRF-TOKEN": xsrf, "Content-Type": "application/json"} if xsrf else {}
+    for ep, payload in [
+        (
+            "https://www.kaggle.com/api/i/competitions.LeaderboardService/GetLeaderboard",
+            {"competitionId": COMP_ID, "leaderboardMode": "DEFAULT", "limit": 100},
+        ),
+        (
+            "https://www.kaggle.com/api/i/competitions.CompetitionsService/GetLeaderboard",
+            {"competitionId": COMP_ID},
+        ),
+    ]:
+        try:
+            r = sess.post(ep, headers=headers, json=payload, timeout=30)
+            print(f"[web-lb] {ep.split('/')[-1]} status={r.status_code}")
+            if r.status_code == 200:
+                d = r.json()
+                rows = d.get("teams") or d.get("submissions") or d.get("leaderboard") or d.get("entries") or []
+                if rows:
+                    return rows
+                return [d]
+        except Exception as exc:
+            print(f"[web-lb] {ep.split('/')[-1]} err: {exc}")
+    return []
 
 
 def fetch_web_top_kernels(sess: requests.Session, xsrf: str) -> List[Dict[str, Any]]:
@@ -109,8 +132,7 @@ def fetch_web_top_kernels(sess: requests.Session, xsrf: str) -> List[Dict[str, A
                 if kernels:
                     print(f"[web] Retrieved {len(kernels)} kernels via web ListKernels RPC!")
                     return kernels
-                else:
-                    print(f"[web] Response keys: {list(data.keys())}")
+                print(f"[web] Response keys: {list(data.keys())}")
             else:
                 print(f"[web] Response preview: {r.text[:300]}")
         except Exception as exc:
@@ -119,7 +141,6 @@ def fetch_web_top_kernels(sess: requests.Session, xsrf: str) -> List[Dict[str, A
 
 
 def fetch_web_kernel_details(sess: requests.Session, xsrf: str, owner: str, slug: str) -> Dict[str, Any]:
-    """Fetch web kernel metadata (including pinned/best-scoring version info if exposed)."""
     headers = {"X-XSRF-TOKEN": xsrf, "Content-Type": "application/json"} if xsrf else {}
     info: Dict[str, Any] = {}
     for endpoint, payload in [
@@ -130,6 +151,10 @@ def fetch_web_kernel_details(sess: requests.Session, xsrf: str, owner: str, slug
         (
             "https://www.kaggle.com/api/i/kernels.KernelsService/ViewKernel",
             {"userName": owner, "kernelSlug": slug},
+        ),
+        (
+            "https://www.kaggle.com/api/i/kernels.KernelsService/ListKernelVersions",
+            {"userName": owner, "kernelSlug": slug, "pageSize": 30},
         ),
     ]:
         try:
@@ -146,19 +171,22 @@ def fetch_sdk_top_kernels(api) -> List[Dict[str, Any]]:
     from kagglesdk.kernels.types.kernels_enums import KernelsListSortType
 
     results: List[Dict[str, Any]] = []
-    with api.build_kaggle_client() as client:
-        for page in [1, 2]:
-            req = ApiListKernelsRequest()
-            req.competition = COMP_SLUG
-            req.sort_by = KernelsListSortType.SCORE_DESCENDING
-            req.page_size = 50
-            req.page = page
-            resp = client.kernels.kernels_api_client.list_kernels(req)
-            batch = [k.to_dict() for k in (resp.kernels or []) if k is not None]
-            results.extend(batch)
-            if len(batch) < 50:
-                break
-    print(f"[sdk] Retrieved {len(results)} kernels sorted by SCORE_DESCENDING")
+    try:
+        with api.build_kaggle_client() as client:
+            for page in [1, 2]:
+                req = ApiListKernelsRequest()
+                req.competition = COMP_SLUG
+                req.sort_by = KernelsListSortType.SCORE_DESCENDING
+                req.page_size = 50
+                req.page = page
+                resp = client.kernels.kernels_api_client.list_kernels(req)
+                batch = [k.to_dict() for k in (resp.kernels or []) if k is not None]
+                results.extend(batch)
+                if len(batch) < 50:
+                    break
+        print(f"[sdk] Retrieved {len(results)} kernels sorted by SCORE_DESCENDING")
+    except Exception as exc:
+        print(f"[sdk] list_kernels warning: {exc}")
     return results
 
 
@@ -176,12 +204,16 @@ def normalize_ref_from_web_kernel(wk: Dict[str, Any]) -> Optional[str]:
 
 def pull_kernel_version(
     api,
+    sess: requests.Session,
+    xsrf: str,
     owner: str,
     slug: str,
     version_num: Optional[int],
     dest_dir: pathlib.Path,
+    script_version_id: Optional[int] = None,
 ) -> Dict[str, Any]:
-    """Download notebook/script source, metadata, execution logs, and ALL output files for a kernel version."""
+    """Download notebook/script source, metadata, execution logs, and ALL output files via SDK + kagglehub + web RPC."""
+    import kagglehub
     from kagglesdk.kernels.types.kernels_api_service import (
         ApiGetKernelRequest,
         ApiGetKernelSessionLogsStreamRequest,
@@ -193,6 +225,7 @@ def pull_kernel_version(
         "owner": owner,
         "slug": slug,
         "requested_version": version_num,
+        "script_version_id": script_version_id,
         "source_file": None,
         "log_file": None,
         "output_files": [],
@@ -216,23 +249,63 @@ def pull_kernel_version(
             if gk.blob is not None:
                 blob_dict = gk.blob.to_dict()
                 src = blob_dict.get("source") or ""
-                lang = str((summary["metadata"] or {}).get("language") or blob_dict.get("language") or "python").lower()
-                ktype = str((summary["metadata"] or {}).get("kernelType") or blob_dict.get("kernelType") or "notebook").lower()
-                ext = ".ipynb" if "notebook" in ktype or src.lstrip().startswith("{") else (".R" if lang == "r" else ".py")
-                src_path = dest_dir / f"{slug}{ext}"
-                src_path.write_text(src, encoding="utf-8")
-                summary["source_file"] = src_path.name
-                summary["source_bytes"] = len(src.encode("utf-8"))
+                if src:
+                    lang = str((summary["metadata"] or {}).get("language") or blob_dict.get("language") or "python").lower()
+                    ktype = str((summary["metadata"] or {}).get("kernelType") or blob_dict.get("kernelType") or "notebook").lower()
+                    ext = ".ipynb" if "notebook" in ktype or src.lstrip().startswith("{") else (".R" if lang == "r" else ".py")
+                    src_path = dest_dir / f"{slug}{ext}"
+                    src_path.write_text(src, encoding="utf-8")
+                    summary["source_file"] = src_path.name
+                    summary["source_bytes"] = len(src.encode("utf-8"))
         except Exception as exc:
             err = f"GetKernel(v={version_num}) failed: {exc}"
             print(f"  [warn] {owner}/{slug}: {err}")
             summary["errors"].append(err)
 
-        # 2. Session Output Files + Log via ListKernelSessionOutput (paginated)
+        # Web fallback for source if GetKernel required auth or returned empty blob
+        if not summary["source_file"]:
+            headers = {"X-XSRF-TOKEN": xsrf, "Content-Type": "application/json"} if xsrf else {}
+            try:
+                wpayload: Dict[str, Any] = {"userName": owner, "kernelSlug": slug}
+                if version_num is not None:
+                    wpayload["versionNumber"] = int(version_num)
+                r = sess.post(
+                    "https://www.kaggle.com/api/i/kernels.KernelsService/GetKernelBlob",
+                    headers=headers,
+                    json=wpayload,
+                    timeout=30,
+                )
+                if r.status_code == 200:
+                    bd = r.json()
+                    src = bd.get("source") or (bd.get("blob") or {}).get("source") or ""
+                    if src:
+                        ext = ".ipynb" if src.lstrip().startswith("{") else ".py"
+                        src_path = dest_dir / f"{slug}{ext}"
+                        src_path.write_text(src, encoding="utf-8")
+                        summary["source_file"] = src_path.name
+                        summary["source_bytes"] = len(src.encode("utf-8"))
+            except Exception:
+                pass
+
+        if not summary["source_file"] and script_version_id:
+            try:
+                dl = sess.get(f"https://www.kaggle.com/kernels/scriptcontent/{script_version_id}/download", timeout=30)
+                if dl.status_code == 200 and dl.content:
+                    txt = dl.text
+                    ext = ".ipynb" if txt.lstrip().startswith("{") else ".py"
+                    src_path = dest_dir / f"{slug}{ext}"
+                    src_path.write_bytes(dl.content)
+                    summary["source_file"] = src_path.name
+                    summary["source_bytes"] = len(dl.content)
+            except Exception:
+                pass
+
+        # 2. Session Output Files + Log via ListKernelSessionOutput
         out_dir = dest_dir / "output"
         out_dir.mkdir(parents=True, exist_ok=True)
         page_token: Optional[str] = None
         saved_log = False
+        sdk_output_succeeded = False
         while True:
             try:
                 oreq = ApiListKernelSessionOutputRequest()
@@ -244,6 +317,7 @@ def pull_kernel_version(
                 if page_token:
                     oreq.page_token = page_token
                 oresp = client.kernels.kernels_api_client.list_kernel_session_output(oreq)
+                sdk_output_succeeded = True
 
                 if oresp.log and not saved_log:
                     log_path = dest_dir / f"{slug}.log"
@@ -268,31 +342,54 @@ def pull_kernel_version(
                                 for chunk in dl.iter_content(chunk_size=1024 * 1024):
                                     if chunk:
                                         wf.write(chunk)
-                    fsize = target.stat().st_size
-                    fsha = sha256_file(target)
-                    fentry: Dict[str, Any] = {
-                        "file_name": fname,
-                        "size_bytes": fsize,
-                        "sha256": fsha,
-                    }
-                    if fname.endswith(".zip") and zipfile.is_zipfile(target):
-                        with zipfile.ZipFile(target, "r") as zf:
-                            fentry["zip_members"] = [
-                                {"name": zi.filename, "size": zi.file_size, "crc": zi.CRC}
-                                for zi in zf.infolist()
-                            ]
-                    summary["output_files"].append(fentry)
-
                 page_token = oresp.next_page_token
                 if not page_token:
                     break
             except Exception as exc:
-                err = f"ListKernelSessionOutput(v={version_num}) failed: {exc}"
-                print(f"  [warn] {owner}/{slug}: {err}")
+                err = f"ListKernelSessionOutput(v={version_num}) warning: {exc}"
+                print(f"  [info] {owner}/{slug}: {err}")
                 summary["errors"].append(err)
                 break
 
-        # 3. Fallback log stream if log wasn't populated
+        # 2b. Fallback/supplement via kagglehub.notebook_output_download (works anonymously!)
+        if not sdk_output_succeeded or not any(out_dir.rglob("*")):
+            handle = f"{owner}/{slug}/versions/{version_num}" if version_num is not None else f"{owner}/{slug}"
+            try:
+                print(f"  [kagglehub] Downloading notebook output for {handle}...")
+                kh_dir = out_dir / "_kh_tmp"
+                if kh_dir.exists():
+                    shutil.rmtree(kh_dir)
+                kagglehub.notebook_output_download(handle, output_dir=str(kh_dir), force_download=True)
+                for p in sorted(kh_dir.rglob("*")):
+                    if p.is_file() and p.name != ".complete":
+                        rel = p.relative_to(kh_dir)
+                        dst = out_dir / rel
+                        dst.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.move(str(p), str(dst))
+                shutil.rmtree(kh_dir, ignore_errors=True)
+            except Exception as exc:
+                err = f"kagglehub.notebook_output_download({handle}) warning: {exc}"
+                print(f"  [info] {err}")
+                summary["errors"].append(err)
+
+        # Index all downloaded output files
+        for p in sorted(out_dir.rglob("*")):
+            if p.is_file() and p.name != ".complete":
+                rel = str(p.relative_to(out_dir))
+                fentry: Dict[str, Any] = {
+                    "file_name": rel,
+                    "size_bytes": p.stat().st_size,
+                    "sha256": sha256_file(p),
+                }
+                if p.suffix.lower() == ".zip" and zipfile.is_zipfile(p):
+                    with zipfile.ZipFile(p, "r") as zf:
+                        fentry["zip_members"] = [
+                            {"name": zi.filename, "size": zi.file_size, "crc": zi.CRC}
+                            for zi in zf.infolist()
+                        ]
+                summary["output_files"].append(fentry)
+
+        # 3. Fallback log via SDK stream or web RPC
         if not saved_log:
             try:
                 lreq = ApiGetKernelSessionLogsStreamRequest()
@@ -307,77 +404,153 @@ def pull_kernel_version(
                     log_path.write_bytes(raw_bytes if isinstance(raw_bytes, bytes) else str(raw_bytes).encode("utf-8"))
                     summary["log_file"] = log_path.name
                     summary["log_bytes"] = log_path.stat().st_size
+                    saved_log = True
             except Exception:
                 pass
+
+        if not saved_log and script_version_id:
+            headers = {"X-XSRF-TOKEN": xsrf, "Content-Type": "application/json"} if xsrf else {}
+            for ep in [
+                "https://www.kaggle.com/api/i/kernels.KernelsService/GetKernelSessionOutput",
+                "https://www.kaggle.com/api/i/kernels.KernelsService/ListKernelSessionOutput",
+            ]:
+                try:
+                    r = sess.post(
+                        ep,
+                        headers=headers,
+                        json={"scriptVersionId": int(script_version_id), "userName": owner, "kernelSlug": slug},
+                        timeout=25,
+                    )
+                    if r.status_code == 200:
+                        ld = r.json()
+                        log_txt = ld.get("log") or ""
+                        if log_txt:
+                            log_path = dest_dir / f"{slug}_web.log"
+                            log_path.write_text(str(log_txt), encoding="utf-8")
+                            summary["log_file"] = log_path.name
+                            summary["log_bytes"] = log_path.stat().st_size
+                            break
+                except Exception:
+                    pass
 
     return summary
 
 
 def extract_referenced_sources_from_code(source_text: str) -> Tuple[Set[str], Set[str]]:
-    """Scan notebook/script text for kagglehub or /kaggle/input dataset/kernel references."""
     datasets: Set[str] = set()
+    kernels: Set[str] = set()
     for m in re.finditer(r"dataset_download\(\s*['\"]([^'\"/]+/[^'\"/]+)['\"]", source_text):
         datasets.add(m.group(1))
-    return datasets, set()
+    for m in re.finditer(r"notebook_output_download\(\s*['\"]([^'\"/]+/[^'\"/]+)['\"]", source_text):
+        kernels.add(m.group(1))
+    return datasets, kernels
 
 
-def find_scored_version_from_web_details(wk: Dict[str, Any], details: Dict[str, Any]) -> Optional[int]:
-    """Extract best-scoring or pinned version number from Kaggle web RPC responses."""
-    candidates: List[int] = []
-    for key in [
-        "bestPublicScoreVersionNumber",
-        "pinnedVersionNumber",
-        "currentVersionNumber",
-        "versionNumber",
-    ]:
+def find_version_info_from_web(wk: Dict[str, Any], details: Dict[str, Any]) -> Tuple[Optional[int], Optional[int], Dict[str, Any]]:
+    """Extract (scored_version_number, scored_script_version_id, extra_web_meta) from Kaggle web RPC responses."""
+    extra: Dict[str, Any] = {}
+    scored_ver: Optional[int] = None
+    svid: Optional[int] = wk.get("scriptVersionId") if isinstance(wk.get("scriptVersionId"), int) else None
+
+    for key in ["bestPublicScoreVersionNumber", "pinnedVersionNumber", "versionNumber", "currentVersionNumber"]:
         val = wk.get(key)
-        if isinstance(val, int) and val > 0:
-            candidates.append(val)
-    # Search nested dicts in details for bestPublicScore / versionNumber pairs
+        if isinstance(val, int) and val > 0 and scored_ver is None:
+            scored_ver = val
+
+    # Extract datasources from ViewKernel / GetKernel if present
     raw_str = json.dumps({"wk": wk, "details": details})
+    ds_slugs = set()
+    k_slugs = set()
+    for m in re.finditer(r'"/datasets/([^"/]+/[^"/?#]+)"', raw_str):
+        ds_slugs.add(m.group(1))
+    for m in re.finditer(r'"/code/([^"/]+/[^"/?#]+)"', raw_str):
+        k_slugs.add(m.group(1))
+    extra["web_detected_datasets"] = sorted(ds_slugs)
+    extra["web_detected_kernels"] = sorted(k_slugs)
+
     for m in re.finditer(r'"(?:bestPublicScoreVersionNumber|pinnedVersionNumber)"\s*:\s*(\d+)', raw_str):
         v = int(m.group(1))
         if v > 0:
-            return v
-    return candidates[0] if candidates else None
+            scored_ver = v
+            break
+    if svid is None:
+        m = re.search(r'"scriptVersionId"\s*:\s*(\d+)', raw_str)
+        if m:
+            svid = int(m.group(1))
+
+    return scored_ver, svid, extra
+
+
+def download_dataset_robust(api, is_auth: bool, ds_ref: str, ds_dir: pathlib.Path) -> Optional[str]:
+    import kagglehub
+
+    ds_dir.mkdir(parents=True, exist_ok=True)
+    if is_auth:
+        try:
+            api.dataset_download_files(ds_ref, path=str(ds_dir), unzip=True, quiet=False)
+            return None
+        except Exception as exc:
+            print(f"  [dataset-sdk] {ds_ref} fallback to kagglehub ({exc})")
+    try:
+        kh_tmp = ds_dir / "_kh_ds_tmp"
+        if kh_tmp.exists():
+            shutil.rmtree(kh_tmp)
+        kagglehub.dataset_download(ds_ref, output_dir=str(kh_tmp), force_download=True)
+        for p in sorted(kh_tmp.rglob("*")):
+            if p.is_file() and p.name != ".complete":
+                rel = p.relative_to(kh_tmp)
+                dst = ds_dir / rel
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(p), str(dst))
+        shutil.rmtree(kh_tmp, ignore_errors=True)
+        return None
+    except Exception as exc:
+        return str(exc)
 
 
 def main() -> None:
     CACHE_ROOT.mkdir(parents=True, exist_ok=True)
     DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
 
-    api = get_authenticated_api()
+    api, is_auth, auth_info = get_kaggle_api_and_status()
     sess, xsrf = create_web_session()
+
+    safe_json_dump({"is_authenticated": is_auth, **auth_info}, DOWNLOADS_DIR / "auth_diagnostics.json")
 
     # 1. Leaderboard & Submission status
     print("\n=== Step 1: Leaderboard & Account Submission Status ===")
     lb_entries = []
-    try:
-        lb_raw = api.competition_leaderboard_view(COMP_SLUG, page_size=100) or []
-        lb_entries = [item.to_dict() for item in lb_raw if item is not None]
-        print(f"[lb] Top 10 Public Leaderboard scores:")
-        for i, row in enumerate(lb_entries[:10], 1):
-            print(f"  #{i:02d}: score={row.get('score')} | team={row.get('teamName')} | date={row.get('submissionDate')}")
-    except Exception as exc:
-        print(f"[warn] Leaderboard view error: {exc}")
-    safe_json_dump(lb_entries, DOWNLOADS_DIR / "leaderboard_top100.json")
+    if is_auth:
+        try:
+            lb_raw = api.competition_leaderboard_view(COMP_SLUG, page_size=100) or []
+            lb_entries = [item.to_dict() for item in lb_raw if item is not None]
+        except Exception as exc:
+            print(f"[warn] SDK Leaderboard view error: {exc}")
+    if not lb_entries:
+        lb_entries = fetch_web_leaderboard(sess, xsrf)
 
-    sub_status: Dict[str, Any] = {"limits": None, "past_submissions": []}
-    try:
-        from kagglesdk.competitions.types.competition_api_service import ApiGetSubmissionLimitsRequest
+    print(f"[lb] Retrieved {len(lb_entries)} leaderboard entries:")
+    for i, row in enumerate(lb_entries[:15], 1):
+        print(f"  #{i:02d}: {json.dumps(row, default=str)[:220]}")
+    safe_json_dump(lb_entries[:100], DOWNLOADS_DIR / "leaderboard_top100.json")
 
-        with api.build_kaggle_client() as client:
-            lreq = ApiGetSubmissionLimitsRequest()
-            lreq.competition_name = COMP_SLUG
-            lresp = client.competitions.competition_api_client.get_submission_limits(lreq)
-            if lresp is not None:
-                sub_status["limits"] = lresp.to_dict()
-        subs = api.competition_submissions(COMP_SLUG) or []
-        sub_status["past_submissions"] = [s.to_dict() for s in subs if s is not None]
-        print(f"[subs] Limits: {sub_status['limits']}, past submissions count: {len(sub_status['past_submissions'])}")
-    except Exception as exc:
-        print(f"[warn] Submission status check error: {exc}")
-        sub_status["error"] = str(exc)
+    sub_status: Dict[str, Any] = {"is_authenticated": is_auth, "limits": None, "past_submissions": []}
+    if is_auth:
+        try:
+            from kagglesdk.competitions.types.competition_api_service import ApiGetSubmissionLimitsRequest
+
+            with api.build_kaggle_client() as client:
+                lreq = ApiGetSubmissionLimitsRequest()
+                lreq.competition_name = COMP_SLUG
+                lresp = client.competitions.competition_api_client.get_submission_limits(lreq)
+                if lresp is not None:
+                    sub_status["limits"] = lresp.to_dict()
+            subs = api.competition_submissions(COMP_SLUG) or []
+            sub_status["past_submissions"] = [s.to_dict() for s in subs if s is not None]
+            print(f"[subs] Limits: {sub_status['limits']}, past submissions: {len(sub_status['past_submissions'])}")
+        except Exception as exc:
+            print(f"[warn] Submission status check error: {exc}")
+            sub_status["error"] = str(exc)
     safe_json_dump(sub_status, DOWNLOADS_DIR / "submission_status.json")
 
     # 2. Discover Top 10 highest-scoring code submissions
@@ -392,7 +565,6 @@ def main() -> None:
     ordered_targets: List[Dict[str, Any]] = []
     seen_refs: Set[str] = set()
 
-    # Prioritize exact web RPC list (which enforces competitionId=161954 & excludeNonAccessedDatasources=true)
     for wk in web_kernels:
         ref = normalize_ref_from_web_kernel(wk)
         if ref and ref not in seen_refs:
@@ -409,11 +581,9 @@ def main() -> None:
             if len(ordered_targets) >= 10:
                 break
 
-    # Also ensure if web RPC returned < 10 (or if SDK top 10 has additional entries), we capture up to 12 total
     for sk in sdk_kernels:
         ref = sk.get("ref")
         if ref and ref not in seen_refs and len(ordered_targets) < 12:
-            # Check if we still need to reach at least 10 (or add 2 extras for completeness)
             seen_refs.add(ref)
             ordered_targets.append(
                 {
@@ -425,7 +595,7 @@ def main() -> None:
                 }
             )
 
-    print(f"[top10] Selected {len(ordered_targets)} target kernels (primary top 10 + safety extras):")
+    print(f"[top10] Selected {len(ordered_targets)} target kernels:")
     for idx, t in enumerate(ordered_targets, 1):
         print(f"  Rank {idx:02d}: {t['ref']} | score={t['best_public_score']} | via={t['source_list']}")
 
@@ -434,7 +604,7 @@ def main() -> None:
     raw_kernels_cache = CACHE_ROOT / "top_kernels"
     all_dataset_sources: Set[str] = set()
     all_kernel_sources: Set[str] = set()
-    all_comp_sources: Set[str] = {COMP_SLUG}
+    top_refs_set = {t["ref"] for t in ordered_targets}
 
     top10_manifest: List[Dict[str, Any]] = []
 
@@ -445,52 +615,56 @@ def main() -> None:
         print(f"\n--- Downloading {safe_name} ({ref}) ---")
 
         web_details = fetch_web_kernel_details(sess, xsrf, owner, slug)
-        scored_ver = find_scored_version_from_web_details(target.get("web_entry") or {}, web_details)
+        scored_ver, svid, extra_web = find_version_info_from_web(target.get("web_entry") or {}, web_details)
+        safe_json_dump(web_details, CACHE_ROOT / "web_details" / f"{safe_name}.json")
+
+        for wds in extra_web.get("web_detected_datasets", []):
+            all_dataset_sources.add(wds)
+        for wks in extra_web.get("web_detected_kernels", []):
+            if wks != ref and wks not in top_refs_set:
+                all_kernel_sources.add(wks)
 
         k_cache_dir = raw_kernels_cache / safe_name
-        latest_summary = pull_kernel_version(api, owner, slug, None, k_cache_dir / "latest")
+        latest_summary = pull_kernel_version(api, sess, xsrf, owner, slug, None, k_cache_dir / "latest", svid)
         curr_ver = (latest_summary.get("metadata") or {}).get("currentVersionNumber")
 
         versions_downloaded = {"latest": latest_summary}
 
-        # If scored_ver differs from curr_ver, also pull scored_ver!
-        if scored_ver and curr_ver and int(scored_ver) != int(curr_ver):
-            print(f"  [version] Also pulling scored version v{scored_ver} (latest is v{curr_ver})")
+        if scored_ver and (curr_ver is None or int(scored_ver) != int(curr_ver)):
+            print(f"  [version] Also pulling scored version v{scored_ver} (latest={curr_ver})")
             versions_downloaded[f"v{scored_ver}"] = pull_kernel_version(
-                api, owner, slug, int(scored_ver), k_cache_dir / f"v{scored_ver}"
+                api, sess, xsrf, owner, slug, int(scored_ver), k_cache_dir / f"v{scored_ver}", svid
             )
 
-        # If neither latest nor scored_ver produced any output files, probe up to 5 prior versions!
         has_any_outputs = any(bool(v.get("output_files")) for v in versions_downloaded.values())
         if not has_any_outputs and isinstance(curr_ver, int) and curr_ver > 1:
-            for probe_v in range(curr_ver - 1, max(0, curr_ver - 6), -1):
+            for probe_v in range(curr_ver - 1, max(0, curr_ver - 5), -1):
                 if f"v{probe_v}" in versions_downloaded:
                     continue
-                print(f"  [probe] Latest had no outputs; probing prior version v{probe_v}...")
-                ps = pull_kernel_version(api, owner, slug, probe_v, k_cache_dir / f"v{probe_v}")
+                print(f"  [probe] Probing prior version v{probe_v}...")
+                ps = pull_kernel_version(api, sess, xsrf, owner, slug, probe_v, k_cache_dir / f"v{probe_v}", None)
                 versions_downloaded[f"v{probe_v}"] = ps
                 if ps.get("output_files"):
                     print(f"  [probe] Found {len(ps['output_files'])} output files in v{probe_v}!")
                     break
 
-        # Collect all input datasources referenced in metadata or source code
         for vkey, vsum in versions_downloaded.items():
             meta = vsum.get("metadata") or {}
             for ds in meta.get("datasetDataSources") or []:
                 if ds:
                     all_dataset_sources.add(ds)
             for ks in meta.get("kernelDataSources") or []:
-                if ks:
+                if ks and ks != ref:
                     all_kernel_sources.add(ks)
-            for cs in meta.get("competitionDataSources") or []:
-                if cs:
-                    all_comp_sources.add(cs)
             src_name = vsum.get("source_file")
             if src_name:
                 src_path = k_cache_dir / vkey / src_name
                 if src_path.exists():
-                    code_ds, _ = extract_referenced_sources_from_code(src_path.read_text(encoding="utf-8", errors="ignore"))
+                    code_ds, code_ks = extract_referenced_sources_from_code(
+                        src_path.read_text(encoding="utf-8", errors="ignore")
+                    )
                     all_dataset_sources.update(code_ds)
+                    all_kernel_sources.update(code_ks - {ref})
 
         entry = {
             "rank": rank_idx,
@@ -499,8 +673,10 @@ def main() -> None:
             "safe_name": safe_name,
             "best_public_score": target.get("best_public_score"),
             "scored_version_detected": scored_ver,
+            "script_version_id": svid,
             "current_version_number": curr_ver,
             "source_list": target["source_list"],
+            "web_detected_sources": extra_web,
             "versions": versions_downloaded,
         }
         top10_manifest.append(entry)
@@ -518,7 +694,7 @@ def main() -> None:
     comp_dir = CACHE_ROOT / "competitions" / COMP_SLUG
     comp_dir.mkdir(parents=True, exist_ok=True)
     comp_marker = comp_dir / ".unpacked_ok"
-    if not comp_marker.exists():
+    if not comp_marker.exists() and is_auth:
         try:
             print(f"[comp] Downloading competition files for {COMP_SLUG}...")
             api.competition_download_files(COMP_SLUG, path=str(comp_dir), quiet=False)
@@ -529,38 +705,36 @@ def main() -> None:
                 zpath.unlink()
             comp_marker.write_text("ok")
         except Exception as exc:
-            print(f"[error] Competition download failed: {exc}")
-            traceback.print_exc()
+            print(f"[warn] Competition download failed: {exc}")
             datasources_report["competitions"][COMP_SLUG] = {"error": str(exc)}
+    elif not is_auth:
+        datasources_report["competitions"][COMP_SLUG] = {"status": "skipped_unauthenticated"}
 
     comp_files_list = []
     if comp_dir.exists():
         for p in sorted(comp_dir.rglob("*")):
             if p.is_file() and p.name != ".unpacked_ok":
-                rel = str(p.relative_to(comp_dir))
-                comp_files_list.append({"path": rel, "size_bytes": p.stat().st_size})
-    datasources_report["competitions"][COMP_SLUG] = {
-        "file_count": len(comp_files_list),
-        "total_bytes": sum(x["size_bytes"] for x in comp_files_list),
-        "files": comp_files_list[:500],
-    }
+                comp_files_list.append({"path": str(p.relative_to(comp_dir)), "size_bytes": p.stat().st_size})
+    if comp_files_list:
+        datasources_report["competitions"][COMP_SLUG] = {
+            "file_count": len(comp_files_list),
+            "total_bytes": sum(x["size_bytes"] for x in comp_files_list),
+            "files": comp_files_list[:500],
+        }
     safe_json_dump(comp_files_list, DOWNLOADS_DIR / "competition_files_inventory.json")
 
-    # Download all attached datasets
     for ds_ref in sorted(all_dataset_sources):
         ds_safe = ds_ref.replace("/", "__")
         ds_dir = CACHE_ROOT / "datasets" / ds_safe
         ds_marker = ds_dir / ".unpacked_ok"
-        ds_dir.mkdir(parents=True, exist_ok=True)
         if not ds_marker.exists():
-            try:
-                print(f"[dataset] Downloading {ds_ref}...")
-                api.dataset_download_files(ds_ref, path=str(ds_dir), unzip=True, quiet=False)
-                ds_marker.write_text("ok")
-            except Exception as exc:
-                print(f"[warn] Dataset {ds_ref} download error: {exc}")
-                datasources_report["datasets"][ds_ref] = {"error": str(exc)}
+            print(f"[dataset] Downloading {ds_ref}...")
+            err = download_dataset_robust(api, is_auth, ds_ref, ds_dir)
+            if err:
+                print(f"[warn] Dataset {ds_ref} error: {err}")
+                datasources_report["datasets"][ds_ref] = {"error": err}
                 continue
+            ds_marker.write_text("ok")
         dfiles = [
             {"path": str(p.relative_to(ds_dir)), "size_bytes": p.stat().st_size, "sha256": sha256_file(p)}
             for p in sorted(ds_dir.rglob("*"))
@@ -572,10 +746,9 @@ def main() -> None:
             "files": dfiles[:300],
         }
 
-    # Download all upstream kernel data sources (recursively 1 level if needed)
-    processed_upstream: Set[str] = set()
+    processed_upstream: Set[str] = set(top_refs_set)
     queue_upstream = list(sorted(all_kernel_sources))
-    while queue_upstream:
+    while queue_upstream and len(processed_upstream) < 30:
         kref = queue_upstream.pop(0)
         if kref in processed_upstream or "/" not in kref:
             continue
@@ -583,40 +756,32 @@ def main() -> None:
         u_owner, u_slug = kref.split("/", 1)[:2]
         u_dir = CACHE_ROOT / "upstream_kernels" / f"{u_owner}__{u_slug}"
         print(f"[upstream_kernel] Pulling {u_owner}/{u_slug}...")
-        usum = pull_kernel_version(api, u_owner, u_slug, None, u_dir)
+        usum = pull_kernel_version(api, sess, xsrf, u_owner, u_slug, None, u_dir, None)
         datasources_report["upstream_kernels"][kref] = usum
         umeta = usum.get("metadata") or {}
         for nested_ds in umeta.get("datasetDataSources") or []:
             if nested_ds and nested_ds not in datasources_report["datasets"]:
                 ds_safe = nested_ds.replace("/", "__")
                 ds_dir = CACHE_ROOT / "datasets" / ds_safe
-                ds_dir.mkdir(parents=True, exist_ok=True)
-                try:
-                    print(f"[nested_dataset] Downloading {nested_ds}...")
-                    api.dataset_download_files(nested_ds, path=str(ds_dir), unzip=True, quiet=False)
+                err = download_dataset_robust(api, is_auth, nested_ds, ds_dir)
+                if not err:
                     dfiles = [
                         {"path": str(p.relative_to(ds_dir)), "size_bytes": p.stat().st_size, "sha256": sha256_file(p)}
                         for p in sorted(ds_dir.rglob("*"))
-                        if p.is_file()
+                        if p.is_file() and p.name != ".unpacked_ok"
                     ]
                     datasources_report["datasets"][nested_ds] = {
                         "file_count": len(dfiles),
                         "total_bytes": sum(x["size_bytes"] for x in dfiles),
                         "files": dfiles[:300],
                     }
-                except Exception as exc:
-                    datasources_report["datasets"][nested_ds] = {"error": str(exc)}
-        for nested_ks in umeta.get("kernelDataSources") or []:
-            if nested_ks and nested_ks not in processed_upstream:
-                queue_upstream.append(nested_ks)
 
     safe_json_dump(datasources_report, DOWNLOADS_DIR / "datasources_inventory.json")
 
-    # 5. Sync All Notebooks, Logs, Verifier Sources & Deduplicated Circuits into Git downloads/
+    # 5. Sync All Notebooks, Logs, Verifiers & Circuits into Git downloads/
     print("\n=== Step 5: Syncing Notebooks, Logs, Verifiers & Circuits to Repository ===")
     used_git_bytes = 0
 
-    # 5a. Copy all notebooks, scripts, metadata, logs, and small text/json outputs for every downloaded kernel
     top10_git_dir = DOWNLOADS_DIR / "top10"
     if top10_git_dir.exists():
         shutil.rmtree(top10_git_dir)
@@ -632,21 +797,25 @@ def main() -> None:
             svdir = src_kdir / vkey
             dvdir = dst_kdir / vkey
             dvdir.mkdir(parents=True, exist_ok=True)
-            for p in sorted(svdir.iterdir()):
-                if p.is_file() and p.stat().st_size <= 5 * 1024 * 1024:
-                    shutil.copy2(p, dvdir / p.name)
-                    used_git_bytes += p.stat().st_size
-            sout = svdir / "output"
-            if sout.exists():
-                dout = dvdir / "output_meta_and_small"
-                for p in sorted(sout.rglob("*")):
-                    if p.is_file() and p.suffix.lower() in {".json", ".txt", ".csv", ".md", ".log", ".py"} and p.stat().st_size <= 512 * 1024:
-                        rel = p.relative_to(sout)
-                        (dout / rel).parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(p, dout / rel)
+            if svdir.exists():
+                for p in sorted(svdir.iterdir()):
+                    if p.is_file() and p.stat().st_size <= 5 * 1024 * 1024:
+                        shutil.copy2(p, dvdir / p.name)
                         used_git_bytes += p.stat().st_size
+                sout = svdir / "output"
+                if sout.exists():
+                    dout = dvdir / "output_meta_and_small"
+                    for p in sorted(sout.rglob("*")):
+                        if (
+                            p.is_file()
+                            and p.suffix.lower() in {".json", ".txt", ".csv", ".md", ".log", ".py"}
+                            and p.stat().st_size <= 512 * 1024
+                        ):
+                            rel = p.relative_to(sout)
+                            (dout / rel).parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copy2(p, dout / rel)
+                            used_git_bytes += p.stat().st_size
 
-    # Also copy upstream kernel notebooks & logs into downloads/upstream_kernels/
     up_git_dir = DOWNLOADS_DIR / "upstream_kernels"
     if up_git_dir.exists():
         shutil.rmtree(up_git_dir)
@@ -660,7 +829,6 @@ def main() -> None:
                         shutil.copy2(p, duk / p.name)
                         used_git_bytes += p.stat().st_size
 
-    # Also copy small code/json/md files from attached datasets into downloads/datasets_code_and_meta/
     ds_git_dir = DOWNLOADS_DIR / "datasets_code_and_meta"
     if ds_git_dir.exists():
         shutil.rmtree(ds_git_dir)
@@ -680,10 +848,8 @@ def main() -> None:
                         shutil.copy2(p, dst_p)
                         used_git_bytes += p.stat().st_size
 
-    # 5b. Copy official verifiers source code (and data files if compact)
     verifiers_src = comp_dir / "verifiers"
     if not verifiers_src.exists():
-        # Search where verifiers directory is located
         found_v = list(comp_dir.rglob("verify_submission_invsqrt.py"))
         if found_v:
             verifiers_src = found_v[0].parent.parent
@@ -699,13 +865,10 @@ def main() -> None:
                     dst_p.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(p, dst_p)
                     used_git_bytes += p.stat().st_size
-                else:
-                    print(f"[verifiers] Skipping large file in git copy (cached in /tmp/kaggle_cache): {rel} ({p.stat().st_size} bytes)")
 
-    # 5c. Collect & inspect all submission.zip / circuit artifacts across Top 10 outputs & datasets
     print("\n=== Step 6: Indexing All Submission Zips & Circuit Candidates ===")
     submission_zips_found: List[Dict[str, Any]] = []
-    for zpath in sorted(raw_kernels_cache.rglob("*.zip")):
+    for zpath in sorted(CACHE_ROOT.rglob("*.zip")):
         if zipfile.is_zipfile(zpath):
             with zipfile.ZipFile(zpath, "r") as zf:
                 names = zf.namelist()
@@ -723,7 +886,6 @@ def main() -> None:
                     )
     safe_json_dump(submission_zips_found, DOWNLOADS_DIR / "submission_zips_inventory.json")
 
-    # Copy the top-1 ranked submission.zip (if small enough) into downloads/top_submission_reference.zip
     if submission_zips_found:
         first_zip = CACHE_ROOT / submission_zips_found[0]["rel_path"]
         if first_zip.stat().st_size + used_git_bytes <= MAX_GIT_PAYLOAD_BYTES:
