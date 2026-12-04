@@ -1,0 +1,175 @@
+=== step.sh 2026-12-04T18:04:56Z on x86_64, 4 cpu ===
+Python 3.13.18
+               total        used        free      shared  buff/cache   available
+Mem:              15           1          13           0           1          14
+cloning maxoubvd/google-quantum-ai (depth 1, blob-filtered)...
+--- fetched:
+total 1088
+drwxr-xr-x 5 runner runner    4096 Dec  4 18:05 .
+drwxr-xr-x 3 runner runner    4096 Dec  4 18:05 ..
+drwxr-xr-x 2 runner runner    4096 Dec  4 18:05 kickmix
+drwxr-xr-x 3 runner runner    4096 Dec  4 18:05 sample_submission
+-rw-r--r-- 1 runner runner 1092999 Dec  4 18:05 verifiable_circuit_compilation.pdf
+drwxr-xr-x 5 runner runner    4096 Dec  4 18:05 verifiers
+3.1M	work/comp/kickmix
+872M	work/comp/sample_submission
+1.1M	work/comp/verifiable_circuit_compilation.pdf
+157M	work/comp/verifiers
+=== 1. build invsqrt + dqi from vendored sources
+=== dqi: Syed Asad Ali v12 generator (unchanged) + QV-DQI-1 inverse pass
+== 1. Syed Asad Ali's v12 DQI generator (unchanged)
+build.sh: building dqi.kmb in /tmp/tmp.Qh45q3XXKc/gen/dqi_build.7y9tNF (about 3 minutes)
+{"command": ["/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13", "-B", "/tmp/tmp.Qh45q3XXKc/gen/dqi_build.7y9tNF/root/controller_work/after_v3/integration_v7/build_v7.py", "--output", "/tmp/tmp.Qh45q3XXKc/gen/dqi_build.7y9tNF/out/dqi.kmb", "--log-directory", "/tmp/tmp.Qh45q3XXKc/gen/dqi_build.7y9tNF/build-v6"], "cwd": "/tmp/tmp.Qh45q3XXKc/gen/dqi_build.7y9tNF/root", "start_unix": 1796407509.0990567, "rss_soft": 4000000000, "available_reserve": 4000000000, "peak_rss": 1039884288, "status": "complete", "stopped": false, "save_policy": "Completed-stage logs remain on disk; split the interrupted stage before retry.", "process_group": 2513, "elapsed_seconds": 138.02290630340576, "current_rss": 160587776, "available_bytes": 15266000896, "exit_code": 0}
+BUILT dqi.kmb 7cbe8ecf6f6e9743529b574f019504bb1712ce06fbb570c719ce9d9e2c914cd9
+build.sh: 455590024 bytes in 138s; build logs in /tmp/tmp.Qh45q3XXKc/gen/dqi_build.7y9tNF/build-v6
+== 2. inverse pass
+{
+ "target": "/tmp/tmp.Qh45q3XXKc/v12out/dqi.kmb",
+ "old_template": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/templates/gf64_inverse20_old.kmb",
+ "new_leaf": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/templates/gf64_inverse19_records.kmb",
+ "occurrences": 108,
+ "template_matches": 108,
+ "replaced": 100,
+ "kept_unclean": 8,
+ "all_sites": false
+}
+== 3. apply
+BUILT dqi.kmb 7df2940d0122544dfa956428a5c122c545aa2cf0c8f889a5f6c8585647122919
+matches /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/releases/2026-11-19-qv-dqi-1.json
+=== invsqrt: Syed Asad Ali v12 generator (unchanged)
+python 3.13.18 (linux x86_64), numpy 2.5.5
+relocated 11 files to /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.QtyXNO/tree
+build: s15k7a at Q46, 26 patch args, work tree /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.QtyXNO/tree
+generator done (11 s)
+pipeline done (57 s)
+post pass done (80 s)
+proof: PASS_EXACT_NATIVE_TEXT_ALL_REQUESTED_INPUTS_ALL_HMR_TRANSCRIPTS
+wall time 80 s; work tree /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.QtyXNO
+BUILT invsqrt.kmb 321aff83636214196daa9cbc9dcc9c5e12a155bcff8d9989e98b8cee40935177
+=== built:
+-rw-r--r-- 1 runner runner 455942424 Dec  4 18:07 work/cand/sc/dqi.kmb
+-rw-r--r-- 1 runner runner    291626 Dec  4 18:09 work/cand/sc/invsqrt.kmb
+7df2940d0122544dfa956428a5c122c545aa2cf0c8f889a5f6c8585647122919  work/cand/sc/dqi.kmb
+321aff83636214196daa9cbc9dcc9c5e12a155bcff8d9989e98b8cee40935177  work/cand/sc/invsqrt.kmb
+-rw-r--r-- 1 runner runner 455942424 Dec  4 18:07 work/cand/sc/dqi.kmb
+-rw-r--r-- 1 runner runner    291626 Dec  4 18:09 work/cand/sc/invsqrt.kmb
+7df2940d0122544dfa956428a5c122c545aa2cf0c8f889a5f6c8585647122919  work/cand/sc/dqi.kmb
+321aff83636214196daa9cbc9dcc9c5e12a155bcff8d9989e98b8cee40935177  work/cand/sc/invsqrt.kmb
+=== 2. fetch a dfthcsos leg (public Apache-2.0 source; placeholder, weak)
+total 28468
+drwxr-xr-x 2 runner runner    4096 Dec  4 18:09 .
+drwxr-xr-x 3 runner runner    4096 Dec  4 18:09 ..
+-rw-rw---- 1 runner runner 2231383 Nov 13 00:15 angle_k_0.kmx
+-rw-rw---- 1 runner runner 2221292 Nov 13 00:15 angle_k_1.kmx
+-rw-rw---- 1 runner runner 2223049 Nov 13 00:15 angle_k_2.kmx
+-rw-rw---- 1 runner runner 2228214 Nov 13 00:15 angle_k_3.kmx
+-rw-rw---- 1 runner runner 2612888 Nov 13 00:15 angle_k_4.kmx
+-rw-rw---- 1 runner runner 2606167 Nov 13 00:15 angle_k_5.kmx
+-rw-rw---- 1 runner runner 2605556 Nov 13 00:15 angle_k_6.kmx
+28M	work/cand/df/dfthcsos
+=== 3. verify the two built circuits at the official sizes
+  baseline invsqrt: 2076774.233715  (487.4s)
+  baseline dqi: 24439463583672.929688  (131.7s)
+invsqrt   PASS cost=80162.73214111096 (412.8s) improvement=25.907
+dqi       PASS cost=362295196037.0558 (74.9s) improvement=67.457
+
+=== SCORE (geometric mean of improvements) = 41.80449 ===
+=== 4. assemble the complete archive from the built members
+{
+ "files": {
+  "invsqrt": {
+   "name": "invsqrt.kmb",
+   "bytes": 291626,
+   "qubits": 46,
+   "toffoli_like": 1599
+  },
+  "dqi": {
+   "name": "dqi.kmb",
+   "bytes": 455942424,
+   "qubits": 889,
+   "toffoli_like": 383903
+  },
+  "dfthcsos_angles": [
+   {
+    "name": "angle_k_0.kmx",
+    "bytes": 2231383,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_1.kmx",
+    "bytes": 2221292,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_2.kmx",
+    "bytes": 2223049,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_3.kmx",
+    "bytes": 2228214,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_4.kmx",
+    "bytes": 2612888,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_5.kmx",
+    "bytes": 2606167,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_6.kmx",
+    "bytes": 2605556,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_7.kmx",
+    "bytes": 2632697,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_8.kmx",
+    "bytes": 2615876,
+    "qubits": 119,
+    "toffoli_like": 3974
+   },
+   {
+    "name": "angle_k_9.kmx",
+    "bytes": 2612412,
+    "qubits": 119,
+    "toffoli_like": 3974
+   }
+  ],
+  "dfthcsos_npz": {
+   "name": "submission.npz",
+   "bytes": 4537436
+  }
+ }
+}
+
+wrote /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/research/ci/archive/submission.zip  (51,869,179 bytes, 13 members)
+sha256 8fe7f0607b15fdec7e27dd0925c8290114a19ee6ecf9278bc0f4c56b7e2b8f5b
+=== 5. score the assembled archive end to end
+  baseline dfthcsos: 3355599588.315537  (44.9s)
+invsqrt   PASS cost=80162.73214111096 (415.2s) improvement=25.907
+dqi       PASS cost=362295196037.0558 (75.0s) improvement=67.457
+dfthcsos  PASS cost=3336160974.9820175 (45.9s) improvement=1.006
+
+=== SCORE (geometric mean of improvements) = 12.06858 ===
+per-task geometric share (score if the other two were fixed at this level):
+  invsqrt   gain=   25.907  -> GM contribution   2.959
+  dqi       gain=   67.457  -> GM contribution   4.071
+  dfthcsos  gain=    1.006  -> GM contribution   1.002
+=== done 2026-12-04T18:37:27Z
+STEP_EXIT_CODE=0
