@@ -1,0 +1,24 @@
+[  4.0 min] Aaron Flouro's weights   PASS cost 244,318,102.78  lambda_eff 46.865644405  T 12,872  Q 405  error_1 0.019999950024  error_2 0.019999761942  E_gap 3.914899000625
+[  4.2 min] dfthcsos                 PASS cost 244,297,116.00  lambda_eff 46.861618672  T 12,872  Q 405  error_1 0.019999999963  error_2 0.019999999960  E_gap 3.914898000017
+[  8.6 min] invsqrt 19ac00a3 PASS cost 60,127.7864  qubits 36  Toffoli-equivalents/shot 1670.2163  (Toffolis 1433.2505, T 4.4999, rotations 33.0)
+[ 11.4 min] dqi 3fb3bafb PASS cost 306,423,123,329.59  qubits 900  Toffolis/shot 316,111.1348  failed shots 1 + 0 (default salt)
+
+task                          cost    reference / cost
+invsqrt                  60,127.79            34.53934
+dqi             306,423,123,329.59            79.75724
+dfthcsos            244,297,116.00            13.73573
+score                                        33.572112   (geometric mean, default salt of the verifiers)
+  the same files with Aaron Flouro's weights: 33.571151 (+0.000961 from the weights)
+  The board draws the invsqrt and DQI test shots with a salt of its own (the same bytes give the same draw);
+  the chemistry cost is deterministic. Public LB of these 18 files: 33.62341.
+
+task       change                                                               cost      score
+chemistry  one Toffoli fewer per loader pass (T - 2)                        -0.0155%   +0.00174
+chemistry  one copy fewer in the table (C 45 -> 44, words and loaders kept)   -0.6293%   +0.07072
+chemistry  lambda_eff lower by 0.001 (a refit)                              -0.0021%   +0.00024
+invsqrt    one Toffoli-equivalent fewer per shot                            -0.0599%   +0.00670
+invsqrt    one qubit fewer (36 -> 35)                                       -2.7778%   +0.31674
+dqi        one Toffoli fewer per shot                                       -0.0003%   +0.00004
+dqi        one qubit fewer (900 -> 899)                                     -0.2221%   +0.02489
+(the copy line assumes the 44-copy table still met the error gates; jinusun's audit and ours say it does not with these words)
+[ 11.8 min] READY submission.zip 144.4 MiB; score 33.572112 with the official verifiers (default salt)
