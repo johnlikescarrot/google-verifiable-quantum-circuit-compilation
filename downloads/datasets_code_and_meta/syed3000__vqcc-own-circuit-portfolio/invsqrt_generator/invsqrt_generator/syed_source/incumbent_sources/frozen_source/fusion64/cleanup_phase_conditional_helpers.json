@@ -1,0 +1,434 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "THREE_CONDITIONAL_SINGLE_HELPER_PHASE_CORRECTIONS",
+  "inputs": 10,
+  "base_quadratic_rank": 44,
+  "target_indices": [
+    13,
+    11
+  ],
+  "factor_classes_tested": 18090,
+  "witnesses": [
+    {
+      "target_mask": 1,
+      "left": 18,
+      "right": 104,
+      "helper_truth": "0x2244cc2200cc44",
+      "new_rank": 8,
+      "plan": {
+        "width": 11,
+        "constant": true,
+        "linear": 1734,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            8,
+            10
+          ]
+        ],
+        "products": [
+          [
+            1449,
+            1154,
+            0,
+            1
+          ],
+          [
+            164,
+            144,
+            2,
+            4
+          ],
+          [
+            1096,
+            1152,
+            3,
+            7
+          ],
+          [
+            96,
+            512,
+            5,
+            9
+          ]
+        ],
+        "product_linear": 1734
+      }
+    },
+    {
+      "target_mask": 2,
+      "left": 3,
+      "right": 68,
+      "helper_truth": "0x2460246060246024",
+      "new_rank": 8,
+      "plan": {
+        "width": 11,
+        "constant": true,
+        "linear": 152,
+        "edges": [
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            10
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            8,
+            10
+          ]
+        ],
+        "products": [
+          [
+            1059,
+            432,
+            0,
+            4
+          ],
+          [
+            300,
+            192,
+            2,
+            6
+          ],
+          [
+            392,
+            160,
+            3,
+            5
+          ],
+          [
+            256,
+            512,
+            8,
+            9
+          ]
+        ],
+        "product_linear": 56
+      }
+    },
+    {
+      "target_mask": 3,
+      "left": 114,
+      "right": 40,
+      "helper_truth": "0xdd00222200dd00",
+      "new_rank": 8,
+      "plan": {
+        "width": 11,
+        "constant": false,
+        "linear": 774,
+        "edges": [
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            0,
+            8
+          ],
+          [
+            0,
+            10
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            1,
+            9
+          ],
+          [
+            1,
+            10
+          ],
+          [
+            2,
+            5
+          ],
+          [
+            2,
+            7
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            2,
+            9
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            6
+          ],
+          [
+            3,
+            8
+          ],
+          [
+            3,
+            9
+          ],
+          [
+            3,
+            10
+          ],
+          [
+            4,
+            9
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            9,
+            10
+          ]
+        ],
+        "products": [
+          [
+            1805,
+            1534,
+            0,
+            1
+          ],
+          [
+            1284,
+            336,
+            2,
+            4
+          ],
+          [
+            1992,
+            1440,
+            3,
+            5
+          ],
+          [
+            896,
+            1024,
+            7,
+            10
+          ]
+        ],
+        "product_linear": 650
+      }
+    }
+  ],
+  "seconds": 0.8368096829944989,
+  "source_sha256": "b8f7394b2d0cbd1a2e1253ce9c29824d5b875203a412b35853f4c4657fde8482",
+  "certificate_sha256": "42f4fc078c895b47cf5b894acf88df03031704ffa8d977e04da3e671e4a527a2",
+  "loader_sha256": "b03270221f89c46af8b2c9674240ea459561d7ffcc1cfe74a8da3195c0a89fe1",
+  "official_salt_panels_run": 0,
+  "no_submission": true
+}

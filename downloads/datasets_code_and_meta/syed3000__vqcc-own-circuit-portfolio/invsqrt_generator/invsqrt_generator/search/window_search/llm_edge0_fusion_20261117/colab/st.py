@@ -1,0 +1,3 @@
+# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.
+import subprocess
+print(subprocess.run("date -u +%T; cat /content/setup.log; echo ---dl; cat /content/dl_status.log; tail -c 600 /content/dl.log | tr '\\r' '\\n' | tail -3; du -sb /content/models/e145 2>/dev/null; echo ---build; cat /content/build_status.log | tail -15; tail -3 /content/build.log 2>/dev/null; tail -5 /content/cmake.log 2>/dev/null; ls /content/BUILD_DONE /content/models/e145.READY 2>/dev/null", shell=True, capture_output=True, text=True, executable='/bin/bash').stdout[-6000:])

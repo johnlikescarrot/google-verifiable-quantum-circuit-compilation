@@ -1,0 +1,633 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "CONSTRUCTIVE_EARLY_CONDITIONAL_CARRY_BORROW_BINDINGS",
+  "source_sha256": "13befb112b8eff2de735aa62d761d6c23956214eb230c50035cf2ecc57e01c22",
+  "parent_native": "agents/temporal_merges/q43_long_second_delayed_q21_native_v1/candidate_text.kmx",
+  "parent_sha256": "0e4a525f98bc492ccfb5e05d04983eabc3bbd036e26e77a9bb244aabb77421da",
+  "parent_expected_Toffolis": "5837/4",
+  "declared_native_old_HMR_range": [
+    11040,
+    15445
+  ],
+  "plans": [
+    {
+      "id": 0,
+      "owner": "q26",
+      "start": 11676,
+      "old_HMR": 11856,
+      "old_event": 672,
+      "old_classical_owner": "b280",
+      "reconstruction_block": [
+        11827,
+        11856
+      ],
+      "reconstruction_guard": "b280",
+      "original_read_operations": [
+        11831,
+        11832,
+        11834,
+        11847,
+        11850,
+        11851
+      ],
+      "feedback": {
+        "interval": [
+          11857,
+          11864
+        ],
+        "polynomial": [
+          128,
+          4096,
+          4224,
+          549755814016,
+          549755817984
+        ],
+        "factor_masks": [
+          4224,
+          549755814016
+        ],
+        "linear_remainder": [
+          4096
+        ],
+        "controls": [
+          "q7",
+          "q12",
+          "q39"
+        ]
+      },
+      "covered_peak_ids": [
+        2,
+        3
+      ],
+      "covered_peak_windows": [
+        [
+          11728,
+          11734
+        ],
+        [
+          11744,
+          11753
+        ]
+      ],
+      "covered_peak_cuts": 15,
+      "actual_preparation_ANDs": 1,
+      "full_value_identity_and_guard_probability_pending": true
+    },
+    {
+      "id": 1,
+      "owner": "q7",
+      "start": 12042,
+      "old_HMR": 12206,
+      "old_event": 690,
+      "old_classical_owner": "b269",
+      "reconstruction_block": [
+        12177,
+        12206
+      ],
+      "reconstruction_guard": "b269",
+      "original_read_operations": [
+        12181,
+        12182,
+        12184,
+        12197,
+        12200,
+        12201
+      ],
+      "feedback": {
+        "interval": [
+          12207,
+          12214
+        ],
+        "polynomial": [
+          4096,
+          67108864,
+          67112960,
+          137438957568,
+          137506062336
+        ],
+        "factor_masks": [
+          67112960,
+          137438957568
+        ],
+        "linear_remainder": [
+          67108864
+        ],
+        "controls": [
+          "q12",
+          "q26",
+          "q37"
+        ]
+      },
+      "covered_peak_ids": [
+        4,
+        5
+      ],
+      "covered_peak_windows": [
+        [
+          12095,
+          12101
+        ],
+        [
+          12111,
+          12120
+        ]
+      ],
+      "covered_peak_cuts": 15,
+      "actual_preparation_ANDs": 1,
+      "full_value_identity_and_guard_probability_pending": true
+    },
+    {
+      "id": 2,
+      "owner": "q26",
+      "start": 12401,
+      "old_HMR": 12565,
+      "old_event": 708,
+      "old_classical_owner": "b258",
+      "reconstruction_block": [
+        12536,
+        12565
+      ],
+      "reconstruction_guard": "b258",
+      "original_read_operations": [
+        12540,
+        12541,
+        12543,
+        12556,
+        12559,
+        12560
+      ],
+      "feedback": {
+        "interval": [
+          12566,
+          12573
+        ],
+        "polynomial": [
+          128,
+          4096,
+          4224,
+          274877907072,
+          274877911040
+        ],
+        "factor_masks": [
+          4224,
+          274877907072
+        ],
+        "linear_remainder": [
+          4096
+        ],
+        "controls": [
+          "q7",
+          "q12",
+          "q38"
+        ]
+      },
+      "covered_peak_ids": [
+        6,
+        7
+      ],
+      "covered_peak_windows": [
+        [
+          12454,
+          12460
+        ],
+        [
+          12470,
+          12479
+        ]
+      ],
+      "covered_peak_cuts": 15,
+      "actual_preparation_ANDs": 1,
+      "full_value_identity_and_guard_probability_pending": true
+    },
+    {
+      "id": 3,
+      "owner": "q7",
+      "start": 12760,
+      "old_HMR": 12924,
+      "old_event": 726,
+      "old_classical_owner": "b247",
+      "reconstruction_block": [
+        12895,
+        12924
+      ],
+      "reconstruction_guard": "b247",
+      "original_read_operations": [
+        12899,
+        12900,
+        12902,
+        12915,
+        12918,
+        12919
+      ],
+      "feedback": {
+        "interval": [
+          12925,
+          12932
+        ],
+        "polynomial": [
+          4096,
+          67108864,
+          67112960,
+          4398046515200,
+          4398113619968
+        ],
+        "factor_masks": [
+          67112960,
+          4398046515200
+        ],
+        "linear_remainder": [
+          67108864
+        ],
+        "controls": [
+          "q12",
+          "q26",
+          "q42"
+        ]
+      },
+      "covered_peak_ids": [
+        8,
+        9
+      ],
+      "covered_peak_windows": [
+        [
+          12813,
+          12819
+        ],
+        [
+          12829,
+          12838
+        ]
+      ],
+      "covered_peak_cuts": 15,
+      "actual_preparation_ANDs": 1,
+      "full_value_identity_and_guard_probability_pending": true
+    },
+    {
+      "id": 4,
+      "owner": "q26",
+      "start": 13119,
+      "old_HMR": 13283,
+      "old_event": 744,
+      "old_classical_owner": "b236",
+      "reconstruction_block": [
+        13254,
+        13283
+      ],
+      "reconstruction_guard": "b236",
+      "original_read_operations": [
+        13258,
+        13259,
+        13261,
+        13274,
+        13277,
+        13278
+      ],
+      "feedback": {
+        "interval": [
+          13284,
+          13291
+        ],
+        "polynomial": [
+          128,
+          130,
+          4096,
+          4098,
+          4224
+        ],
+        "factor_masks": [
+          130,
+          4098
+        ],
+        "linear_remainder": [
+          2,
+          128,
+          4096
+        ],
+        "controls": [
+          "q1",
+          "q7",
+          "q12"
+        ]
+      },
+      "covered_peak_ids": [
+        10,
+        11
+      ],
+      "covered_peak_windows": [
+        [
+          13172,
+          13178
+        ],
+        [
+          13188,
+          13197
+        ]
+      ],
+      "covered_peak_cuts": 15,
+      "actual_preparation_ANDs": 1,
+      "full_value_identity_and_guard_probability_pending": true
+    },
+    {
+      "id": 5,
+      "owner": "q7",
+      "start": 13478,
+      "old_HMR": 13642,
+      "old_event": 762,
+      "old_classical_owner": "b225",
+      "reconstruction_block": [
+        13613,
+        13642
+      ],
+      "reconstruction_guard": "b225",
+      "original_read_operations": [
+        13617,
+        13618,
+        13620,
+        13633,
+        13636,
+        13637
+      ],
+      "feedback": {
+        "interval": [
+          13643,
+          13650
+        ],
+        "polynomial": [
+          4096,
+          4100,
+          67108864,
+          67108868,
+          67112960
+        ],
+        "factor_masks": [
+          4100,
+          67108868
+        ],
+        "linear_remainder": [
+          4,
+          4096,
+          67108864
+        ],
+        "controls": [
+          "q2",
+          "q12",
+          "q26"
+        ]
+      },
+      "covered_peak_ids": [
+        12,
+        13
+      ],
+      "covered_peak_windows": [
+        [
+          13531,
+          13537
+        ],
+        [
+          13547,
+          13556
+        ]
+      ],
+      "covered_peak_cuts": 15,
+      "actual_preparation_ANDs": 1,
+      "full_value_identity_and_guard_probability_pending": true
+    },
+    {
+      "id": 6,
+      "owner": "q26",
+      "start": 13837,
+      "old_HMR": 14001,
+      "old_event": 780,
+      "old_classical_owner": "b214",
+      "reconstruction_block": [
+        13972,
+        14001
+      ],
+      "reconstruction_guard": "b214",
+      "original_read_operations": [
+        13976,
+        13977,
+        13979,
+        13992,
+        13995,
+        13996
+      ],
+      "feedback": {
+        "interval": [
+          14002,
+          14009
+        ],
+        "polynomial": [
+          128,
+          136,
+          4096,
+          4104,
+          4224
+        ],
+        "factor_masks": [
+          136,
+          4104
+        ],
+        "linear_remainder": [
+          8,
+          128,
+          4096
+        ],
+        "controls": [
+          "q3",
+          "q7",
+          "q12"
+        ]
+      },
+      "covered_peak_ids": [
+        14,
+        15
+      ],
+      "covered_peak_windows": [
+        [
+          13890,
+          13896
+        ],
+        [
+          13906,
+          13915
+        ]
+      ],
+      "covered_peak_cuts": 15,
+      "actual_preparation_ANDs": 1,
+      "full_value_identity_and_guard_probability_pending": true
+    },
+    {
+      "id": 7,
+      "owner": "q7",
+      "start": 14196,
+      "old_HMR": 14360,
+      "old_event": 798,
+      "old_classical_owner": "b203",
+      "reconstruction_block": [
+        14331,
+        14360
+      ],
+      "reconstruction_guard": "b203",
+      "original_read_operations": [
+        14335,
+        14336,
+        14338,
+        14351,
+        14354,
+        14355
+      ],
+      "feedback": {
+        "interval": [
+          14361,
+          14368
+        ],
+        "polynomial": [
+          4096,
+          4112,
+          67108864,
+          67108880,
+          67112960
+        ],
+        "factor_masks": [
+          4112,
+          67108880
+        ],
+        "linear_remainder": [
+          16,
+          4096,
+          67108864
+        ],
+        "controls": [
+          "q4",
+          "q12",
+          "q26"
+        ]
+      },
+      "covered_peak_ids": [
+        16,
+        17
+      ],
+      "covered_peak_windows": [
+        [
+          14249,
+          14255
+        ],
+        [
+          14265,
+          14274
+        ]
+      ],
+      "covered_peak_cuts": 15,
+      "actual_preparation_ANDs": 1,
+      "full_value_identity_and_guard_probability_pending": true
+    }
+  ],
+  "plan_count": 8,
+  "union_peak_ids": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "original_peak_windows": [
+    [
+      11040,
+      11046
+    ],
+    [
+      11345,
+      11351
+    ],
+    [
+      11728,
+      11734
+    ],
+    [
+      11744,
+      11753
+    ],
+    [
+      12095,
+      12101
+    ],
+    [
+      12111,
+      12120
+    ],
+    [
+      12454,
+      12460
+    ],
+    [
+      12470,
+      12479
+    ],
+    [
+      12813,
+      12819
+    ],
+    [
+      12829,
+      12838
+    ],
+    [
+      13172,
+      13178
+    ],
+    [
+      13188,
+      13197
+    ],
+    [
+      13531,
+      13537
+    ],
+    [
+      13547,
+      13556
+    ],
+    [
+      13890,
+      13896
+    ],
+    [
+      13906,
+      13915
+    ],
+    [
+      14249,
+      14255
+    ],
+    [
+      14265,
+      14274
+    ],
+    [
+      14738,
+      14744
+    ],
+    [
+      14754,
+      14763
+    ],
+    [
+      15190,
+      15201
+    ]
+  ],
+  "no_complete_negative_scope_claimed": true,
+  "seconds": 0.7244538249979087
+}

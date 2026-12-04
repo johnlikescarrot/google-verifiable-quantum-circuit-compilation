@@ -1,0 +1,3 @@
+# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.
+import subprocess
+print(subprocess.run("date -u +%T; tail -3 /content/dl_status.log; cat /content/server_start.log; echo ---; tail -12 /content/server_p*.log 2>/dev/null | cut -c1-300; echo ---engine; tail -15 /content/serve_engine.log 2>/dev/null | cut -c1-250; ls /content/SERVER_UP /content/SERVER_FAIL 2>/dev/null; nvidia-smi --query-gpu=memory.used,utilization.gpu --format=csv,noheader", shell=True, capture_output=True, text=True, executable='/bin/bash').stdout[-7000:])

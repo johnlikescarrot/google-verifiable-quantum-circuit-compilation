@@ -1,0 +1,246 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "full_domain_inputs": 3133452,
+  "table": "/workspace/scratch/8abd95989ef3/research/fusion64/numeric/lattice_d13_half38sel.json",
+  "table_sha256": "33df7dead4957dc34f5262913d94e7bc3f1b9117820bfb229860df3347d4e7c8",
+  "product_mode": "half",
+  "phase_bits": 38,
+  "phase_ring_bits": 27,
+  "extra_k": 1,
+  "extra_start": 27,
+  "coefficient_storage_bits": 13,
+  "even_slope": false,
+  "product_closed_form_mismatches": 0,
+  "top_retirement_failures": 0,
+  "seed_overflows": 0,
+  "seed_LSB_identity_failures": 0,
+  "integer_phase_word_sha256": "78114de81c070afb1bbda4a3e2a6a27eb6859fef5cef62c6e295742b6ade99ac",
+  "product_U_sha256": "ffb5e2a5ace2635f188fdf1de76fad1c65082302665a995f3b0e39dee4753c3e",
+  "source_sha256": "f29b0cd1d8166e27b6f1dd3f130723953f98897be8c04e66c7738566e8e6f0e9",
+  "native_whole_circuit_built": false,
+  "official_salt_panels_run": 0,
+  "baseline": {
+    "failures": 160,
+    "minimum_margin_units64": -165367107,
+    "minimum_margin_x": 223906,
+    "worst_error_over_tolerance": 1.2173091528441118
+  },
+  "generic_rotations": 34,
+  "parent_fit_sha256": "04c29f90cff695ea05397798dbae9d6d110dc2499f7e4de06aa1993e432c917c",
+  "gauge_fit_source_sha256": "2d4dc5c0aa5ef2eadd06488197ce5cdeb73a70cd72958b44a9bc0de1d4452c10",
+  "lp_source_sha256": "e38831447bc4d7667e2cca267fb66cec977044038e1cfa8eac0c7da343f77156",
+  "phase_precision": 62,
+  "angles_units": [
+    0,
+    62383812,
+    127605283,
+    273312727,
+    535308764,
+    1074110281,
+    2151092831,
+    4295755805,
+    8594019934,
+    17178107115,
+    34359313115,
+    68718825501,
+    137434487230,
+    274889377796,
+    549762793541,
+    1099512970718,
+    2199024223682,
+    4398048507917,
+    8796088310901,
+    17592182506141,
+    35184368925261,
+    70368738018555,
+    140737483030366,
+    281474973285385,
+    562949949782967,
+    1125899892909909,
+    2251799778650284,
+    4503599605125542,
+    9007199221359146,
+    18014398644740825,
+    36028796747311763,
+    72057593635307520,
+    144115188478480384,
+    288230376457393300,
+    78472999
+  ],
+  "phase_sha256": "5b8152314cbd46d17e5f32ea16d309a4f1cd00533f428142987b8f1a478139c3",
+  "status": "NATIVE_REPLACEMENT_ROTATION_INTEGER_FIT",
+  "refit": {
+    "failures": 0,
+    "minimum_margin_units64": 28660648,
+    "minimum_margin_x": 55548,
+    "worst_error_over_tolerance": 0.9969164058035003
+  },
+  "parent_native_text_sha256": "2998bfd0186cc9fbd21b53ba2d9a3d1be1552fa4ac6dab0ce84777a4af6a0c9c",
+  "gauge": {
+    "flipped_rotation_sites": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33
+    ],
+    "T_site_flipped": true,
+    "rule": "phase = fixed + sum_j a_j F_j + (m*2^47 - sum_{j in S} a_j)",
+    "native_form": "site j in S: X q; Z_POW q (-a_j); X q.  T site: X q; Z_POW q 1/4; X q; Z_POW q 1/2",
+    "constant_units": 78472999
+  },
+  "new_rotation": {
+    "by_exponent": {
+      "0": [
+        [
+          "word.1"
+        ]
+      ],
+      "1": [
+        [
+          "word.2"
+        ],
+        [
+          "word.11"
+        ],
+        [
+          "word.12"
+        ]
+      ],
+      "2": [
+        [
+          "word.3"
+        ],
+        [
+          "word.11"
+        ],
+        [
+          "word.24"
+        ]
+      ],
+      "3": [
+        [
+          "word.4"
+        ],
+        [
+          "word.11"
+        ],
+        [
+          "word.25"
+        ]
+      ],
+      "4": [
+        [
+          "one.0"
+        ],
+        [
+          "word.0"
+        ]
+      ],
+      "5": [
+        [
+          "one.0"
+        ],
+        [
+          "word.1"
+        ],
+        [
+          "word.11"
+        ],
+        [
+          "word.12"
+        ]
+      ],
+      "6": [
+        [
+          "one.0"
+        ],
+        [
+          "word.2"
+        ],
+        [
+          "word.11"
+        ],
+        [
+          "word.24"
+        ]
+      ],
+      "7": [
+        [
+          "one.0"
+        ],
+        [
+          "word.3"
+        ],
+        [
+          "word.11"
+        ],
+        [
+          "word.25"
+        ]
+      ],
+      "8": [
+        [
+          "word.4"
+        ]
+      ],
+      "9": [
+        [
+          "word.5"
+        ],
+        [
+          "word.11"
+        ],
+        [
+          "word.12"
+        ]
+      ],
+      "10": [
+        [
+          "word.11"
+        ]
+      ]
+    },
+    "cut": 8999,
+    "wires": [
+      9,
+      24,
+      29,
+      40
+    ],
+    "invert": false,
+    "angle_units": 24365970,
+    "predicate_sha256": "ff5ed2d1a9fd402b1b6acc1d67e0c3723c1313035630a0472d4c07498639cd42",
+    "dropped": [
+      0
+    ]
+  }
+}

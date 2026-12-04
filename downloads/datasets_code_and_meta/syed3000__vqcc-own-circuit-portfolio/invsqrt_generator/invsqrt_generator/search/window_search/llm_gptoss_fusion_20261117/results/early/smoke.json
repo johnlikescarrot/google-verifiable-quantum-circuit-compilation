@@ -1,0 +1,62 @@
+{
+ "A": {
+  "controls": {
+   "W02975": [
+    "valid",
+    0.25,
+    0.25
+   ],
+   "W03438": [
+    "valid",
+    0.25,
+    0.25
+   ],
+   "W02950": [
+    "valid",
+    0.125,
+    0.125
+   ],
+   "W02898": [
+    "valid",
+    0.25,
+    0.25
+   ],
+   "W03456": [
+    "valid",
+    0.25,
+    0.25
+   ]
+  },
+  "own_text": "not_cheaper",
+  "ok": true
+ },
+ "B": {
+  "http": 200,
+  "secs": 1.3,
+  "completion_tokens": 220,
+  "prompt_tokens": 919,
+  "tok_s": 165.8,
+  "reasoning_chars": 499,
+  "content_chars": 38,
+  "finish": "stop",
+  "kind": "window",
+  "status": "valid",
+  "content_tail": "<window>\nSWAP q1 q2\nCX q5 q3\n</window>",
+  "reasoning_head": "We need to simplify. Original does: CCX q1 q2 q5; SWAP q1 q2; CCX q2 q1 q5; CX q5 q3.\n\nObserving that CCX q1 q2 q5 toggles q5 if q1&q2. After swap, q1 and q2 swapped, then CCX q2 q1 q5 toggles again if (new q2)&(new q1) which is same original q1&q2. So two CCX cancel => q5 unchanged. Then CX q5 q3 flips q3 if q5. Net effect: q1<->q2 swap, q3 ^= q5. So we can implement with just SWAP and CX. Cost z",
+  "ok": true
+ },
+ "C": {
+  "tokenize": 919,
+  "served_prompt_tokens": 919,
+  "diff": 0,
+  "ok": true
+ },
+ "D": {
+  "tokenize": 961,
+  "served_prompt_tokens": 961,
+  "content": "OK",
+  "completion_tokens": 18,
+  "ok": true
+ },
+ "pass": true
+}

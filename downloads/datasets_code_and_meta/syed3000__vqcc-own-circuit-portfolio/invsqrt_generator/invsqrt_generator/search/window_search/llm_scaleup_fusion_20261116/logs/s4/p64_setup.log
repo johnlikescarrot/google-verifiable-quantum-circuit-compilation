@@ -1,0 +1,22 @@
++ cd /content/p64
+/content/work/colab/p64_setup.sh: line 7: cd: /content/p64: No such file or directory
++ unzip -q -o /content/work/p64/vqcc_pro_package_20261113.zip -d pkgzip
++ unzip -q -o /content/work/p64/proof_and_sources.zip -d src
+++ ls -d src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources
++ D=src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources
+++ command -v python3.13
++ PY=/usr/bin/python3.13
++ '[' -x /usr/bin/python3.13 ']'
++ /usr/bin/python3.13 -c 'import numpy; print('\''numpy'\'', numpy.__version__)'
+numpy 2.4.6
+++ date +%s
++ t0=1794882618
++ /usr/bin/python3.13 -B src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/reproduce.py --package /content/p64/pkgzip/pkg --workspace /content/p64/ws
+/content/work/colab/p64_setup.sh: line 15: /content/p64/reproduce.log: No such file or directory
+++ date +%s
++ echo 'reproduce FAIL rc=1 secs=0'
+reproduce FAIL rc=1 secs=0
++ tail -40 /content/p64/reproduce.log
+tail: cannot open '/content/p64/reproduce.log' for reading: No such file or directory
++ touch /content/p64/FAILED
+touch: cannot touch '/content/p64/FAILED': No such file or directory

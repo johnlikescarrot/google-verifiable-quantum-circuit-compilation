@@ -1,0 +1,456 @@
+[Design 60] Generating shared 473-case fixture & oracle panel...
+[Design 60] Emitting & simulating D56 baseline converter across all 4 fixture suites...
+[Design 60] Emitting & simulating Design 60 converter (Q890 + standalone Q877) across all 4 fixture suites...
+[Design 60] Running real finish_v12.py post-pass on D56 converter .kmb...
+Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.
+{"stage": "serialize_raw", "Q": 890, "static_T": 120647, "sha256": "6b41d86760569a266cbd1335a9ebce4e28f0621d204eba5c566c8f000999bffc", "bytes": 80136835, "compressed_sha256": "18dec9751bf02c6f40914edc230633eadaf04965445d8aa3ff5730a855ec88fc", "compressed_bytes": 11619473}
+pass 1: 8,766,117 lines, 890 qubits, 865 register qubits, max bit b1007, 464 candidate chains (464 repeated CCX), 20,395 scratch free intervals
+assignment: 96 held products, 96 Toffolis saved per shot
+written /working_dir/c_2e8de3d1a52a0b9b/work/tmp_d60_comp_postpass/stage_postpass_d56_converter_q890/work_d56_converter_q890/retained.kmx.gz; new bits 96
+{"stage": "retention_done", "saving_T": 96}
+{"stage": "lowering_done", "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.", "status": "EXACT_FREDKIN_LOWERING", "input_lines": 8766405, "lowered_CSWAP": 9928, "toffoli_delta": 0, "extra_Q": 0, "identity": "CX(a,b); CCX(c,b,a); CX(a,b) = CSWAP(c,a,b), preserving any classical guard"}
+lines=5000000 CCX=71334 active=1053
+Q=890 lines=8786261 CCX=118053 groups=0 canceled=0 saving=0 collapses=566035 unknown=0
+lines=1000000 CCX=16847 active=265 coefficient_barriers=133
+lines=2000000 CCX=38749 active=268 coefficient_barriers=247
+lines=3000000 CCX=51665 active=108 coefficient_barriers=369
+lines=4000000 CCX=60170 active=58 coefficient_barriers=437
+lines=5000000 CCX=71425 active=400 coefficient_barriers=510
+lines=6000000 CCX=86345 active=478 coefficient_barriers=634
+lines=7000000 CCX=98752 active=466 coefficient_barriers=691
+lines=8000000 CCX=111188 active=452 coefficient_barriers=792
+Q=890 lines=8786261 CCX=120341 groups=0 unconditional_saving=0 conditional_removed=0 collapses=566035 unknown=0
+{"stage": "fusion_rewrite_done", "saving_T": 0, "certificate": "/working_dir/c_2e8de3d1a52a0b9b/work/tmp_d60_comp_postpass/stage_postpass_d56_converter_q890/work_d56_converter_q890/receipts/fusion_certificate.json"}
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "PASS_INDEPENDENT_EXACT_ACTUAL_FUSION_REGIONS",
+  "certificate_sha256": "b9558ae70691ab8fb8fee3b18ca23212faa619d66e98fc95d7b27f63ae3e0996",
+  "groups": 0,
+  "disjoint_regions": 0,
+  "independently_proved_T_saving": 0,
+  "seconds": 0.0003035570007341448,
+  "domain": "All Boolean inputs at every region boundary, including arbitrary dirty target wires.",
+  "reasoning": "Exact ANF equality of every output and phase proves each disjoint local replacement as an operator. No circuit-source invariants or sampled assignments are assumed.",
+  "limits": [
+    "Only edits listed by this certificate are proved.",
+    "HMR-containing regions fail closed."
+  ]
+}
+Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "COMPLETE_NEW_V12_EMITTED_PENDING_PROOFS_REPRODUCTION_AND_COMMON_INPUT_DRAWS",
+  "input": {
+    "Q": 890,
+    "static_T": 120647,
+    "sha256": "6b41d86760569a266cbd1335a9ebce4e28f0621d204eba5c566c8f000999bffc",
+    "bytes": 80136835,
+    "compressed_sha256": "18dec9751bf02c6f40914edc230633eadaf04965445d8aa3ff5730a855ec88fc",
+    "compressed_bytes": 11619473
+  },
+  "output": {
+    "Q": 890,
+    "static_T": 120551,
+    "instructions": 8785323,
+    "bits": 1104,
+    "sha256": "ea9789fae0f969da3ee71b8273cd46cd969fd9ba4457ab189a1c741742a2fb07",
+    "bytes": 80318131
+  },
+  "raw_to_final_static_saving_T": 96,
+  "retention_saving_T": 96,
+  "fusion_saving_T": 0,
+  "fusion_extra_classical_bits": 0,
+  "fusion_extra_quantum_bits": 0,
+  "fusion_certificate_sha256": "b9558ae70691ab8fb8fee3b18ca23212faa619d66e98fc95d7b27f63ae3e0996",
+  "measurement_controlled_product_census": {
+    "certificate_sha256": "5bf6b2ae198f21cbbebc7d1de734cb3cf4e24ab999e0b5c4179e0910b9ec8f9e",
+    "unconditional_saving_lower_bound_T": 0,
+    "conditional_gates_removed": 0,
+    "extra_savings_credited_T": 0
+  },
+  "lowering_identity": "CX(a,b); CCX(c,b,a); CX(a,b) = CSWAP(c,a,b), preserving any classical guard",
+  "seconds": 50.589344324000194,
+  "elapsed_time_scope": "Complete postprocessing including pre-serialization passes",
+  "fresh_process_serialization": true,
+  "metadata_recovered_from_completed_kmb": false,
+  "changed_region_source": "/working_dir/c_2e8de3d1a52a0b9b/work/tmp_d60_comp_postpass/stage_postpass_d56_converter_q890/work_d56_converter_q890/lowered.kmx.gz",
+  "changed_region_source_sha256": "c9b8642219960e76f176a29d0363b32b0dd2cd4db06654e736732093468d1b57",
+  "fused_source_sha256": "f868c36eee61e7326e54faf3cb781da4e162e0df95a85ad16c4c7f4196489043",
+  "instructions_for_region_proof": "The controller requires the exact independent changed-region proof before native final parsing and may release the hash-bound lowered cache afterwards",
+  "limits": [
+    "This postprocessor performs no native samples, full draws or submissions.",
+    "Delivery requires fresh independent fusion proof, frozen byte reproduction, short native diagnostics and separately coordinated matched common-input draws.",
+    "The primary NEW_V12 mean must come from the complete measured circuit; the exact endpoint delta is separate from the inherited three-family model interval."
+  ]
+}
+[Design 60] Running real finish_v12.py post-pass on Design 60 converter .kmb...
+Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.
+{"stage": "serialize_raw", "Q": 890, "static_T": 119254, "sha256": "8b99650cb48985b57bf47e63a7521cd2ed2e2eaa7052bb758078847494fed73d", "bytes": 75926093, "compressed_sha256": "e90d384c8a92ea7e21fc7ad495457d7fa8c23377035a1003d5ff28409dfd9cc2", "compressed_bytes": 10963850}
+pass 1: 8,294,959 lines, 890 qubits, 865 register qubits, max bit b1007, 512 candidate chains (512 repeated CCX), 20,957 scratch free intervals
+assignment: 136 held products, 136 Toffolis saved per shot
+written /working_dir/c_2e8de3d1a52a0b9b/work/tmp_d60_comp_postpass/stage_postpass_d60_converter_q890/work_d60_converter_q890/retained.kmx.gz; new bits 136
+{"stage": "retention_done", "saving_T": 136}
+{"stage": "lowering_done", "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.", "status": "EXACT_FREDKIN_LOWERING", "input_lines": 8295367, "lowered_CSWAP": 10104, "toffoli_delta": 0, "extra_Q": 0, "identity": "CX(a,b); CCX(c,b,a); CX(a,b) = CSWAP(c,a,b), preserving any classical guard"}
+lines=5000000 CCX=73794 active=1194
+Q=890 lines=8315575 CCX=116806 groups=0 canceled=0 saving=0 collapses=529336 unknown=0
+lines=1000000 CCX=17712 active=108 coefficient_barriers=135
+lines=2000000 CCX=40220 active=204 coefficient_barriers=247
+lines=3000000 CCX=53553 active=211 coefficient_barriers=354
+lines=4000000 CCX=61481 active=36 coefficient_barriers=400
+lines=5000000 CCX=73885 active=361 coefficient_barriers=499
+lines=6000000 CCX=89715 active=669 coefficient_barriers=598
+lines=7000000 CCX=102799 active=2067 coefficient_barriers=653
+lines=8000000 CCX=115429 active=2932 coefficient_barriers=733
+Q=890 lines=8315575 CCX=118938 groups=0 unconditional_saving=0 conditional_removed=0 collapses=529336 unknown=0
+{"stage": "fusion_rewrite_done", "saving_T": 0, "certificate": "/working_dir/c_2e8de3d1a52a0b9b/work/tmp_d60_comp_postpass/stage_postpass_d60_converter_q890/work_d60_converter_q890/receipts/fusion_certificate.json"}
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "PASS_INDEPENDENT_EXACT_ACTUAL_FUSION_REGIONS",
+  "certificate_sha256": "a189d1f562c64f3f01978853b2772408b379a34d435bda008158f58e56aec6d6",
+  "groups": 0,
+  "disjoint_regions": 0,
+  "independently_proved_T_saving": 0,
+  "seconds": 0.0002815000007103663,
+  "domain": "All Boolean inputs at every region boundary, including arbitrary dirty target wires.",
+  "reasoning": "Exact ANF equality of every output and phase proves each disjoint local replacement as an operator. No circuit-source invariants or sampled assignments are assumed.",
+  "limits": [
+    "Only edits listed by this certificate are proved.",
+    "HMR-containing regions fail closed."
+  ]
+}
+Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "COMPLETE_NEW_V12_EMITTED_PENDING_PROOFS_REPRODUCTION_AND_COMMON_INPUT_DRAWS",
+  "input": {
+    "Q": 890,
+    "static_T": 119254,
+    "sha256": "8b99650cb48985b57bf47e63a7521cd2ed2e2eaa7052bb758078847494fed73d",
+    "bytes": 75926093,
+    "compressed_sha256": "e90d384c8a92ea7e21fc7ad495457d7fa8c23377035a1003d5ff28409dfd9cc2",
+    "compressed_bytes": 10963850
+  },
+  "output": {
+    "Q": 890,
+    "static_T": 119118,
+    "instructions": 8314637,
+    "bits": 1144,
+    "sha256": "f6f078b914f0528269a4a3a819aa5434373728efa9429fa2992cb0bf46e40604",
+    "bytes": 76111637
+  },
+  "raw_to_final_static_saving_T": 136,
+  "retention_saving_T": 136,
+  "fusion_saving_T": 0,
+  "fusion_extra_classical_bits": 0,
+  "fusion_extra_quantum_bits": 0,
+  "fusion_certificate_sha256": "a189d1f562c64f3f01978853b2772408b379a34d435bda008158f58e56aec6d6",
+  "measurement_controlled_product_census": {
+    "certificate_sha256": "6f6c11163c295fc3d865f6d6baf170741de4a0e22daba485beff643ae99ae6e6",
+    "unconditional_saving_lower_bound_T": 0,
+    "conditional_gates_removed": 0,
+    "extra_savings_credited_T": 0
+  },
+  "lowering_identity": "CX(a,b); CCX(c,b,a); CX(a,b) = CSWAP(c,a,b), preserving any classical guard",
+  "seconds": 47.042873202997725,
+  "elapsed_time_scope": "Complete postprocessing including pre-serialization passes",
+  "fresh_process_serialization": true,
+  "metadata_recovered_from_completed_kmb": false,
+  "changed_region_source": "/working_dir/c_2e8de3d1a52a0b9b/work/tmp_d60_comp_postpass/stage_postpass_d60_converter_q890/work_d60_converter_q890/lowered.kmx.gz",
+  "changed_region_source_sha256": "e26917418c9734fd2550458cb25d6090631ff2926cac5dad34388e8591ed19cf",
+  "fused_source_sha256": "a04dd0e554bd665c9b922cc1df30fd84648df3f96cb79bfbebaa05235a2892ff",
+  "instructions_for_region_proof": "The controller requires the exact independent changed-region proof before native final parsing and may release the hash-bound lowered cache afterwards",
+  "limits": [
+    "This postprocessor performs no native samples, full draws or submissions.",
+    "Delivery requires fresh independent fusion proof, frozen byte reproduction, short native diagnostics and separately coordinated matched common-input draws.",
+    "The primary NEW_V12 mean must come from the complete measured circuit; the exact endpoint delta is separate from the inherited three-family model interval."
+  ]
+}
+{
+  "status": "PASS_DESIGN60_CONVERTER_ALL_SUITES_AND_REAL_FINISH_V12_POSTPASS",
+  "converter_comparison_q890": {
+    "d56_raw_static_T": 120647,
+    "d60_raw_static_T": 119254,
+    "raw_delta_T": -1393,
+    "d56_postpass": {
+      "raw_static_T": 120647,
+      "retention_saving_T": 96,
+      "fusion_saving_T": 0,
+      "postpass_static_T": 120551,
+      "postpass_Q": 890,
+      "postpass_bits": 1104,
+      "postpass_instructions": 8785323,
+      "postpass_sha256": "ea9789fae0f969da3ee71b8273cd46cd969fd9ba4457ab189a1c741742a2fb07",
+      "postpass_bytes": 80318131,
+      "independent_region_proof_status": "PASS_INDEPENDENT_EXACT_ACTUAL_FUSION_REGIONS",
+      "saved_postpass_kmb": "d56_converter_q890_postpass.kmb"
+    },
+    "d60_postpass": {
+      "raw_static_T": 119254,
+      "retention_saving_T": 136,
+      "fusion_saving_T": 0,
+      "postpass_static_T": 119118,
+      "postpass_Q": 890,
+      "postpass_bits": 1144,
+      "postpass_instructions": 8314637,
+      "postpass_sha256": "f6f078b914f0528269a4a3a819aa5434373728efa9429fa2992cb0bf46e40604",
+      "postpass_bytes": 76111637,
+      "independent_region_proof_status": "PASS_INDEPENDENT_EXACT_ACTUAL_FUSION_REGIONS",
+      "saved_postpass_kmb": "d60_converter_q890_postpass.kmb"
+    },
+    "postpass_delta_T": -1433,
+    "d56_sampled_mean_T_seed137": 119997.40591966173,
+    "d60_sampled_mean_T_seed137": 118686.2135306554,
+    "sampled_mean_delta_T": -1311.192389
+  },
+  "d60_standalone_q877": {
+    "kmb_file": "d60_converter_q877_standalone.kmb",
+    "sha256": "f0c98685c67fac00b1286300cdd9ee95eee958113cff643def0b0b829b89c22e",
+    "bytes": 75759311,
+    "Q": 877,
+    "raw_static_T": 119265,
+    "byte_identical_rebuild": true
+  },
+  "suites_seed137": {
+    "A_weights_0_to_35": {
+      "total_cases": 144,
+      "expected_admitted_cases": 144,
+      "admitted_mid_value_errors": 0,
+      "mid_scratch_errors": 0,
+      "roundtrip_restoration_errors": 0,
+      "roundtrip_scratch_errors": 0,
+      "roundtrip_mask_errors": 0,
+      "roundtrip_unitary_phase_errors": 0,
+      "outside_domain_cases": []
+    },
+    "B_v12_266_panel": {
+      "total_cases": 266,
+      "expected_admitted_cases": 266,
+      "admitted_mid_value_errors": 0,
+      "mid_scratch_errors": 0,
+      "roundtrip_restoration_errors": 0,
+      "roundtrip_scratch_errors": 0,
+      "roundtrip_mask_errors": 0,
+      "roundtrip_unitary_phase_errors": 0,
+      "outside_domain_cases": []
+    },
+    "C_explicit_early_mid_late_gaps": {
+      "total_cases": 56,
+      "expected_admitted_cases": 50,
+      "admitted_mid_value_errors": 0,
+      "mid_scratch_errors": 0,
+      "roundtrip_restoration_errors": 0,
+      "roundtrip_scratch_errors": 0,
+      "roundtrip_mask_errors": 0,
+      "roundtrip_unitary_phase_errors": 0,
+      "outside_domain_cases": [
+        {
+          "name": "diag_within_window_101_17_15_13_gf0",
+          "drops": [
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": true
+        },
+        {
+          "name": "diag_within_window_101_17_15_13_gf1",
+          "drops": [
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": true
+        },
+        {
+          "name": "diag_within_window_101_14_12_10_gf0",
+          "drops": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": true
+        },
+        {
+          "name": "diag_within_window_101_14_12_10_gf1",
+          "drops": [
+            1,
+            1,
+            1,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": true
+        },
+        {
+          "name": "diag_within_window_101_11_9_7_gf0",
+          "drops": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": true
+        },
+        {
+          "name": "diag_within_window_101_11_9_7_gf1",
+          "drops": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            2,
+            2,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": true
+        }
+      ]
+    },
+    "D_X35_plus_c_family": {
+      "total_cases": 7,
+      "expected_admitted_cases": 0,
+      "admitted_mid_value_errors": 0,
+      "mid_scratch_errors": 0,
+      "roundtrip_restoration_errors": 7,
+      "roundtrip_scratch_errors": 0,
+      "roundtrip_mask_errors": 0,
+      "roundtrip_unitary_phase_errors": 4,
+      "outside_domain_cases": [
+        {
+          "name": "binomial_X35_plus_1_beta1",
+          "drops": [
+            17
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": false
+        },
+        {
+          "name": "binomial_X35_plus_299_beta2",
+          "drops": [
+            17
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": false
+        },
+        {
+          "name": "binomial_X35_plus_4073_beta3",
+          "drops": [
+            17
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": false
+        },
+        {
+          "name": "binomial_X35_plus_3742_beta5",
+          "drops": [
+            17
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": false
+        },
+        {
+          "name": "reciprocal_shifted_X35_plus_4073_gamma1",
+          "drops": [
+            1,
+            14,
+            2
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": false
+        },
+        {
+          "name": "reciprocal_shifted_X35_plus_4073_gamma2",
+          "drops": [
+            1,
+            14,
+            2
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": false
+        },
+        {
+          "name": "reciprocal_shifted_X35_plus_4073_gamma5",
+          "drops": [
+            1,
+            14,
+            2
+          ],
+          "oracle_value_matched": false,
+          "roundtrip_restored_clean": false
+        }
+      ]
+    }
+  },
+  "seconds": 278.038
+}

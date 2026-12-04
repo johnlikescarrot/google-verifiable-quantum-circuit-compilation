@@ -1,0 +1,142 @@
+{
+ "rows": [
+  {
+   "task": "W03438",
+   "control": true,
+   "edge0_rounds": 2,
+   "edge0_pushbacks": 0,
+   "edge0_final": "cut",
+   "edge0_rounds_detail": [
+    {
+     "round": 1,
+     "after_pushback": false,
+     "tokens": 97379,
+     "tokens_src": "usage",
+     "gen_s": 1715.9,
+     "finish": "stop",
+     "answer": "window",
+     "status": "not_equivalent",
+     "saving": null,
+     "why": "differs: sign"
+    },
+    {
+     "round": 2,
+     "after_pushback": false,
+     "tokens": 45627,
+     "tokens_src": null,
+     "gen_s": 759.2,
+     "finish": "cut",
+     "answer": "cut",
+     "status": "cut",
+     "saving": null,
+     "why": ""
+    }
+   ],
+   "qwen_final": "no_cheaper",
+   "qwen_rounds": 1,
+   "qwen_tokens": [
+    112520
+   ]
+  },
+  {
+   "task": "W03456",
+   "control": true,
+   "edge0_rounds": 2,
+   "edge0_pushbacks": 0,
+   "edge0_final": "cut",
+   "edge0_rounds_detail": [
+    {
+     "round": 1,
+     "after_pushback": false,
+     "tokens": 97020,
+     "tokens_src": "usage",
+     "gen_s": 1711.6,
+     "finish": "stop",
+     "answer": "window",
+     "status": "not_equivalent",
+     "saving": null,
+     "why": "differs: q27,q29,sign"
+    },
+    {
+     "round": 2,
+     "after_pushback": false,
+     "tokens": 45832,
+     "tokens_src": null,
+     "gen_s": 763.6,
+     "finish": "cut",
+     "answer": "cut",
+     "status": "cut",
+     "saving": null,
+     "why": ""
+    }
+   ],
+   "qwen_final": "no_cheaper",
+   "qwen_rounds": 1,
+   "qwen_tokens": [
+    137079
+   ]
+  }
+ ],
+ "status": {
+  "elapsed_s": 2475.2,
+  "rounds_done": 2,
+  "tokens_done": 194399,
+  "valid": [],
+  "queue_left": [
+   "W02975",
+   "W02950",
+   "W02898",
+   "W02782",
+   "W01781",
+   "W00900",
+   "W02847",
+   "W00571",
+   "W03876",
+   "W03862",
+   "W03402",
+   "W00139",
+   "W03868",
+   "W03873",
+   "W02545",
+   "W02836",
+   "W03207"
+  ],
+  "slots": {
+   "0": {
+    "task": "W03438",
+    "round": 2,
+    "tokens": 45627,
+    "secs": 759.0
+   },
+   "1": {
+    "task": "W03456",
+    "round": 2,
+    "tokens": 45832,
+    "secs": 764.0
+   }
+  },
+  "done": {
+   "W03438": "cut",
+   "W03456": "cut",
+   "W02975": "not_started",
+   "W02950": "not_started",
+   "W02898": "not_started",
+   "W02782": "not_started",
+   "W01781": "not_started",
+   "W00900": "not_started",
+   "W02847": "not_started",
+   "W00571": "not_started",
+   "W03876": "not_started",
+   "W03862": "not_started",
+   "W03402": "not_started",
+   "W00139": "not_started",
+   "W03868": "not_started",
+   "W03873": "not_started",
+   "W02545": "not_started",
+   "W02836": "not_started",
+   "W03207": "not_started"
+  },
+  "stop": true,
+  "reason": "HARD_END"
+ }
+}

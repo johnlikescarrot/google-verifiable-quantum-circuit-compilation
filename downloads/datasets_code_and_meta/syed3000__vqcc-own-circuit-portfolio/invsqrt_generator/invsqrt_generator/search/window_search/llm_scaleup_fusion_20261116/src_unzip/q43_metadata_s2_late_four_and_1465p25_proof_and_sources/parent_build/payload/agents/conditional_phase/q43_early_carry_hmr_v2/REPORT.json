@@ -1,0 +1,4856 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "CONSTRUCTIVE_ONE_FINAL_READ_EARLY_HMR_CANDIDATES",
+  "source_sha256": "07261b4494b70847ea824a0b810a88b9cf221d88b59465c020382fead4ce4532",
+  "native_sha256": "23f2ecd3f88f4b72d7657abae0027511d64ec0201d4985e004608e15b11144c3",
+  "input_operations": 35626,
+  "declared_HMR_bounds": [
+    9500,
+    15020
+  ],
+  "candidates": [
+    {
+      "case": 0,
+      "start": 9823,
+      "old_HMR": 9848,
+      "old_event": 568,
+      "retired_owner": "q21",
+      "moved_CX": 9847,
+      "moved_target": "q43",
+      "old_classical_owner": "b847",
+      "new_classical_owner": "b1196",
+      "relation_monomials": [
+        [
+          "q34"
+        ],
+        [
+          "q19",
+          "q39"
+        ]
+      ],
+      "relation_write_operations": [
+        9814,
+        9815
+      ],
+      "relation_controls": [
+        "q19",
+        "q34",
+        "q39"
+      ],
+      "crossed_phase_replacements": {
+        "9843": [
+          "Z q34 if b846",
+          "CZ q19 q39 if b846"
+        ],
+        "9846": [
+          "CZ q34 q37 if b1",
+          "CCZ q19 q37 q39 if b1",
+          "CZ q37 q43 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q21 q43",
+        "HMR q21 b1196",
+        "PUSH_CONDITION if b342",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q38",
+        "CCX q29 q38 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b343",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q42 q1",
+        "CX q8 q42",
+        "HMR q8 b845",
+        "Z q7 if b845",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b845",
+        "CZ q29 q38 if b1",
+        "CX q7 q29",
+        "HMR q7 b846",
+        "CX q29 q38",
+        "Z q34 if b846",
+        "CZ q19 q39 if b846",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b846",
+        "CZ q34 q37 if b1",
+        "CCZ q19 q37 q39 if b1",
+        "CZ q37 q43 if b1",
+        "BIT_STORE0 b847",
+        "BIT_INVERT b847 if b1196"
+      ],
+      "origins": [
+        9847,
+        9848,
+        9823,
+        9824,
+        9825,
+        9826,
+        9827,
+        9828,
+        9829,
+        9830,
+        9831,
+        9832,
+        9833,
+        9834,
+        9835,
+        9836,
+        9837,
+        9838,
+        9839,
+        9840,
+        9841,
+        9842,
+        null,
+        null,
+        9844,
+        9845,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        78
+      ],
+      "covered_peak_windows": [
+        [
+          9829,
+          9836
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 1,
+      "start": 9816,
+      "old_HMR": 9855,
+      "old_event": 569,
+      "retired_owner": "q34",
+      "moved_CX": 9854,
+      "moved_target": "q19",
+      "old_classical_owner": "b848",
+      "new_classical_owner": "b1197",
+      "relation_monomials": [
+        [
+          "q36"
+        ],
+        [
+          "q18",
+          "q41"
+        ]
+      ],
+      "relation_write_operations": [
+        9807,
+        9808
+      ],
+      "relation_controls": [
+        "q18",
+        "q36",
+        "q41"
+      ],
+      "crossed_phase_replacements": {
+        "9850": [
+          "Z q36 if b847",
+          "CZ q18 q41 if b847"
+        ],
+        "9853": [
+          "CZ q19 q39 if b1",
+          "CZ q36 q39 if b1",
+          "CCZ q18 q39 q41 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q34 q19",
+        "HMR q34 b1197",
+        "PUSH_CONDITION if b341",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q43",
+        "CX q21 q37",
+        "CCX q43 q37 q7",
+        "CX q21 q7",
+        "PUSH_CONDITION if b342",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q38",
+        "CCX q29 q38 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b343",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q42 q1",
+        "CX q8 q42",
+        "HMR q8 b845",
+        "Z q7 if b845",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b845",
+        "CZ q29 q38 if b1",
+        "CX q7 q29",
+        "HMR q7 b846",
+        "CX q29 q38",
+        "Z q21 if b846",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b846",
+        "CZ q43 q37 if b1",
+        "CX q21 q43",
+        "HMR q21 b847",
+        "CX q43 q37",
+        "Z q36 if b847",
+        "CZ q18 q41 if b847",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b847",
+        "CZ q19 q39 if b1",
+        "CZ q36 q39 if b1",
+        "CCZ q18 q39 q41 if b1",
+        "BIT_STORE0 b848",
+        "BIT_INVERT b848 if b1197"
+      ],
+      "origins": [
+        9854,
+        9855,
+        9816,
+        9817,
+        9818,
+        9819,
+        9820,
+        9821,
+        9822,
+        9823,
+        9824,
+        9825,
+        9826,
+        9827,
+        9828,
+        9829,
+        9830,
+        9831,
+        9832,
+        9833,
+        9834,
+        9835,
+        9836,
+        9837,
+        9838,
+        9839,
+        9840,
+        9841,
+        9842,
+        9843,
+        9844,
+        9845,
+        9846,
+        9847,
+        9848,
+        9849,
+        null,
+        null,
+        9851,
+        9852,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        78
+      ],
+      "covered_peak_windows": [
+        [
+          9829,
+          9836
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 2,
+      "start": 9809,
+      "old_HMR": 9862,
+      "old_event": 570,
+      "retired_owner": "q36",
+      "moved_CX": 9861,
+      "moved_target": "q18",
+      "old_classical_owner": "b849",
+      "new_classical_owner": "b1198",
+      "relation_monomials": [
+        [
+          "q26"
+        ],
+        [
+          "q17",
+          "q40"
+        ]
+      ],
+      "relation_write_operations": [
+        9800,
+        9801
+      ],
+      "relation_controls": [
+        "q17",
+        "q26",
+        "q40"
+      ],
+      "crossed_phase_replacements": {
+        "9857": [
+          "Z q26 if b848",
+          "CZ q17 q40 if b848"
+        ],
+        "9860": [
+          "CZ q18 q41 if b1",
+          "CZ q26 q41 if b1",
+          "CCZ q17 q40 q41 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q36 q18",
+        "HMR q36 b1198",
+        "PUSH_CONDITION if b340",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q19",
+        "CX q34 q39",
+        "CCX q19 q39 q21",
+        "CX q34 q21",
+        "PUSH_CONDITION if b341",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q43",
+        "CX q21 q37",
+        "CCX q43 q37 q7",
+        "CX q21 q7",
+        "PUSH_CONDITION if b342",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q38",
+        "CCX q29 q38 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b343",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q42 q1",
+        "CX q8 q42",
+        "HMR q8 b845",
+        "Z q7 if b845",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b845",
+        "CZ q29 q38 if b1",
+        "CX q7 q29",
+        "HMR q7 b846",
+        "CX q29 q38",
+        "Z q21 if b846",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b846",
+        "CZ q43 q37 if b1",
+        "CX q21 q43",
+        "HMR q21 b847",
+        "CX q43 q37",
+        "Z q34 if b847",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b847",
+        "CZ q19 q39 if b1",
+        "CX q34 q19",
+        "HMR q34 b848",
+        "CX q19 q39",
+        "Z q26 if b848",
+        "CZ q17 q40 if b848",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b848",
+        "CZ q18 q41 if b1",
+        "CZ q26 q41 if b1",
+        "CCZ q17 q40 q41 if b1",
+        "BIT_STORE0 b849",
+        "BIT_INVERT b849 if b1198"
+      ],
+      "origins": [
+        9861,
+        9862,
+        9809,
+        9810,
+        9811,
+        9812,
+        9813,
+        9814,
+        9815,
+        9816,
+        9817,
+        9818,
+        9819,
+        9820,
+        9821,
+        9822,
+        9823,
+        9824,
+        9825,
+        9826,
+        9827,
+        9828,
+        9829,
+        9830,
+        9831,
+        9832,
+        9833,
+        9834,
+        9835,
+        9836,
+        9837,
+        9838,
+        9839,
+        9840,
+        9841,
+        9842,
+        9843,
+        9844,
+        9845,
+        9846,
+        9847,
+        9848,
+        9849,
+        9850,
+        9851,
+        9852,
+        9853,
+        9854,
+        9855,
+        9856,
+        null,
+        null,
+        9858,
+        9859,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        78
+      ],
+      "covered_peak_windows": [
+        [
+          9829,
+          9836
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 3,
+      "start": 9802,
+      "old_HMR": 9869,
+      "old_event": 571,
+      "retired_owner": "q26",
+      "moved_CX": 9868,
+      "moved_target": "q17",
+      "old_classical_owner": "b850",
+      "new_classical_owner": "b1199",
+      "relation_monomials": [
+        [
+          "q15"
+        ],
+        [
+          "q9",
+          "q16"
+        ]
+      ],
+      "relation_write_operations": [
+        9793,
+        9794
+      ],
+      "relation_controls": [
+        "q15",
+        "q16",
+        "q9"
+      ],
+      "crossed_phase_replacements": {
+        "9864": [
+          "Z q15 if b849",
+          "CZ q9 q16 if b849"
+        ],
+        "9867": [
+          "CZ q15 q40 if b1",
+          "CCZ q9 q16 q40 if b1",
+          "CZ q17 q40 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q26 q17",
+        "HMR q26 b1199",
+        "PUSH_CONDITION if b339",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q18",
+        "CX q36 q41",
+        "CCX q18 q41 q34",
+        "CX q36 q34",
+        "PUSH_CONDITION if b340",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q19",
+        "CX q34 q39",
+        "CCX q19 q39 q21",
+        "CX q34 q21",
+        "PUSH_CONDITION if b341",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q43",
+        "CX q21 q37",
+        "CCX q43 q37 q7",
+        "CX q21 q7",
+        "PUSH_CONDITION if b342",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q38",
+        "CCX q29 q38 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b343",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q42 q1",
+        "CX q8 q42",
+        "HMR q8 b845",
+        "Z q7 if b845",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b845",
+        "CZ q29 q38 if b1",
+        "CX q7 q29",
+        "HMR q7 b846",
+        "CX q29 q38",
+        "Z q21 if b846",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b846",
+        "CZ q43 q37 if b1",
+        "CX q21 q43",
+        "HMR q21 b847",
+        "CX q43 q37",
+        "Z q34 if b847",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b847",
+        "CZ q19 q39 if b1",
+        "CX q34 q19",
+        "HMR q34 b848",
+        "CX q19 q39",
+        "Z q36 if b848",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b848",
+        "CZ q18 q41 if b1",
+        "CX q36 q18",
+        "HMR q36 b849",
+        "CX q18 q41",
+        "Z q15 if b849",
+        "CZ q9 q16 if b849",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b849",
+        "CZ q15 q40 if b1",
+        "CCZ q9 q16 q40 if b1",
+        "CZ q17 q40 if b1",
+        "BIT_STORE0 b850",
+        "BIT_INVERT b850 if b1199"
+      ],
+      "origins": [
+        9868,
+        9869,
+        9802,
+        9803,
+        9804,
+        9805,
+        9806,
+        9807,
+        9808,
+        9809,
+        9810,
+        9811,
+        9812,
+        9813,
+        9814,
+        9815,
+        9816,
+        9817,
+        9818,
+        9819,
+        9820,
+        9821,
+        9822,
+        9823,
+        9824,
+        9825,
+        9826,
+        9827,
+        9828,
+        9829,
+        9830,
+        9831,
+        9832,
+        9833,
+        9834,
+        9835,
+        9836,
+        9837,
+        9838,
+        9839,
+        9840,
+        9841,
+        9842,
+        9843,
+        9844,
+        9845,
+        9846,
+        9847,
+        9848,
+        9849,
+        9850,
+        9851,
+        9852,
+        9853,
+        9854,
+        9855,
+        9856,
+        9857,
+        9858,
+        9859,
+        9860,
+        9861,
+        9862,
+        9863,
+        null,
+        null,
+        9865,
+        9866,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        78
+      ],
+      "covered_peak_windows": [
+        [
+          9829,
+          9836
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 4,
+      "start": 9979,
+      "old_HMR": 10004,
+      "old_event": 575,
+      "retired_owner": "q21",
+      "moved_CX": 10003,
+      "moved_target": "q43",
+      "old_classical_owner": "b854",
+      "new_classical_owner": "b1200",
+      "relation_monomials": [
+        [
+          "q34"
+        ],
+        [
+          "q19",
+          "q37"
+        ]
+      ],
+      "relation_write_operations": [
+        9970,
+        9971
+      ],
+      "relation_controls": [
+        "q19",
+        "q34",
+        "q37"
+      ],
+      "crossed_phase_replacements": {
+        "9999": [
+          "Z q34 if b853",
+          "CZ q19 q37 if b853"
+        ],
+        "10002": [
+          "CZ q34 q38 if b1",
+          "CCZ q19 q37 q38 if b1",
+          "CZ q38 q43 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q21 q43",
+        "HMR q21 b1200",
+        "PUSH_CONDITION if b336",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q42",
+        "CCX q29 q42 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b337",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q1 q2",
+        "CX q8 q1",
+        "HMR q8 b852",
+        "Z q7 if b852",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b852",
+        "CZ q29 q42 if b1",
+        "CX q7 q29",
+        "HMR q7 b853",
+        "CX q29 q42",
+        "Z q34 if b853",
+        "CZ q19 q37 if b853",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b853",
+        "CZ q34 q38 if b1",
+        "CCZ q19 q37 q38 if b1",
+        "CZ q38 q43 if b1",
+        "BIT_STORE0 b854",
+        "BIT_INVERT b854 if b1200"
+      ],
+      "origins": [
+        10003,
+        10004,
+        9979,
+        9980,
+        9981,
+        9982,
+        9983,
+        9984,
+        9985,
+        9986,
+        9987,
+        9988,
+        9989,
+        9990,
+        9991,
+        9992,
+        9993,
+        9994,
+        9995,
+        9996,
+        9997,
+        9998,
+        null,
+        null,
+        10000,
+        10001,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        79
+      ],
+      "covered_peak_windows": [
+        [
+          9985,
+          9992
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 5,
+      "start": 9972,
+      "old_HMR": 10011,
+      "old_event": 576,
+      "retired_owner": "q34",
+      "moved_CX": 10010,
+      "moved_target": "q19",
+      "old_classical_owner": "b855",
+      "new_classical_owner": "b1201",
+      "relation_monomials": [
+        [
+          "q26"
+        ],
+        [
+          "q18",
+          "q39"
+        ]
+      ],
+      "relation_write_operations": [
+        9963,
+        9964
+      ],
+      "relation_controls": [
+        "q18",
+        "q26",
+        "q39"
+      ],
+      "crossed_phase_replacements": {
+        "10006": [
+          "Z q26 if b854",
+          "CZ q18 q39 if b854"
+        ],
+        "10009": [
+          "CZ q19 q37 if b1",
+          "CZ q26 q37 if b1",
+          "CCZ q18 q37 q39 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q34 q19",
+        "HMR q34 b1201",
+        "PUSH_CONDITION if b335",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q43",
+        "CX q21 q38",
+        "CCX q43 q38 q7",
+        "CX q21 q7",
+        "PUSH_CONDITION if b336",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q42",
+        "CCX q29 q42 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b337",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q1 q2",
+        "CX q8 q1",
+        "HMR q8 b852",
+        "Z q7 if b852",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b852",
+        "CZ q29 q42 if b1",
+        "CX q7 q29",
+        "HMR q7 b853",
+        "CX q29 q42",
+        "Z q21 if b853",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b853",
+        "CZ q43 q38 if b1",
+        "CX q21 q43",
+        "HMR q21 b854",
+        "CX q43 q38",
+        "Z q26 if b854",
+        "CZ q18 q39 if b854",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b854",
+        "CZ q19 q37 if b1",
+        "CZ q26 q37 if b1",
+        "CCZ q18 q37 q39 if b1",
+        "BIT_STORE0 b855",
+        "BIT_INVERT b855 if b1201"
+      ],
+      "origins": [
+        10010,
+        10011,
+        9972,
+        9973,
+        9974,
+        9975,
+        9976,
+        9977,
+        9978,
+        9979,
+        9980,
+        9981,
+        9982,
+        9983,
+        9984,
+        9985,
+        9986,
+        9987,
+        9988,
+        9989,
+        9990,
+        9991,
+        9992,
+        9993,
+        9994,
+        9995,
+        9996,
+        9997,
+        9998,
+        9999,
+        10000,
+        10001,
+        10002,
+        10003,
+        10004,
+        10005,
+        null,
+        null,
+        10007,
+        10008,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        79
+      ],
+      "covered_peak_windows": [
+        [
+          9985,
+          9992
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 6,
+      "start": 9965,
+      "old_HMR": 10018,
+      "old_event": 577,
+      "retired_owner": "q26",
+      "moved_CX": 10017,
+      "moved_target": "q18",
+      "old_classical_owner": "b856",
+      "new_classical_owner": "b1202",
+      "relation_monomials": [
+        [
+          "q36"
+        ],
+        [
+          "q17",
+          "q41"
+        ]
+      ],
+      "relation_write_operations": [
+        9956,
+        9957
+      ],
+      "relation_controls": [
+        "q17",
+        "q36",
+        "q41"
+      ],
+      "crossed_phase_replacements": {
+        "10013": [
+          "Z q36 if b855",
+          "CZ q17 q41 if b855"
+        ],
+        "10016": [
+          "CZ q18 q39 if b1",
+          "CZ q36 q39 if b1",
+          "CCZ q17 q39 q41 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q26 q18",
+        "HMR q26 b1202",
+        "PUSH_CONDITION if b334",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q19",
+        "CX q34 q37",
+        "CCX q19 q37 q21",
+        "CX q34 q21",
+        "PUSH_CONDITION if b335",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q43",
+        "CX q21 q38",
+        "CCX q43 q38 q7",
+        "CX q21 q7",
+        "PUSH_CONDITION if b336",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q42",
+        "CCX q29 q42 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b337",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q1 q2",
+        "CX q8 q1",
+        "HMR q8 b852",
+        "Z q7 if b852",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b852",
+        "CZ q29 q42 if b1",
+        "CX q7 q29",
+        "HMR q7 b853",
+        "CX q29 q42",
+        "Z q21 if b853",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b853",
+        "CZ q43 q38 if b1",
+        "CX q21 q43",
+        "HMR q21 b854",
+        "CX q43 q38",
+        "Z q34 if b854",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b854",
+        "CZ q19 q37 if b1",
+        "CX q34 q19",
+        "HMR q34 b855",
+        "CX q19 q37",
+        "Z q36 if b855",
+        "CZ q17 q41 if b855",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b855",
+        "CZ q18 q39 if b1",
+        "CZ q36 q39 if b1",
+        "CCZ q17 q39 q41 if b1",
+        "BIT_STORE0 b856",
+        "BIT_INVERT b856 if b1202"
+      ],
+      "origins": [
+        10017,
+        10018,
+        9965,
+        9966,
+        9967,
+        9968,
+        9969,
+        9970,
+        9971,
+        9972,
+        9973,
+        9974,
+        9975,
+        9976,
+        9977,
+        9978,
+        9979,
+        9980,
+        9981,
+        9982,
+        9983,
+        9984,
+        9985,
+        9986,
+        9987,
+        9988,
+        9989,
+        9990,
+        9991,
+        9992,
+        9993,
+        9994,
+        9995,
+        9996,
+        9997,
+        9998,
+        9999,
+        10000,
+        10001,
+        10002,
+        10003,
+        10004,
+        10005,
+        10006,
+        10007,
+        10008,
+        10009,
+        10010,
+        10011,
+        10012,
+        null,
+        null,
+        10014,
+        10015,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        79
+      ],
+      "covered_peak_windows": [
+        [
+          9985,
+          9992
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 7,
+      "start": 10169,
+      "old_HMR": 10194,
+      "old_event": 584,
+      "retired_owner": "q21",
+      "moved_CX": 10193,
+      "moved_target": "q43",
+      "old_classical_owner": "b862",
+      "new_classical_owner": "b1203",
+      "relation_monomials": [
+        [
+          "q26"
+        ],
+        [
+          "q19",
+          "q38"
+        ]
+      ],
+      "relation_write_operations": [
+        10160,
+        10161
+      ],
+      "relation_controls": [
+        "q19",
+        "q26",
+        "q38"
+      ],
+      "crossed_phase_replacements": {
+        "10189": [
+          "Z q26 if b861",
+          "CZ q19 q38 if b861"
+        ],
+        "10192": [
+          "CZ q26 q42 if b1",
+          "CCZ q19 q38 q42 if b1",
+          "CZ q42 q43 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q21 q43",
+        "HMR q21 b1203",
+        "PUSH_CONDITION if b329",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q1",
+        "CCX q29 q1 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b330",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q2 q3",
+        "CX q8 q2",
+        "HMR q8 b860",
+        "Z q7 if b860",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b860",
+        "CZ q29 q1 if b1",
+        "CX q7 q29",
+        "HMR q7 b861",
+        "CX q29 q1",
+        "Z q26 if b861",
+        "CZ q19 q38 if b861",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b861",
+        "CZ q26 q42 if b1",
+        "CCZ q19 q38 q42 if b1",
+        "CZ q42 q43 if b1",
+        "BIT_STORE0 b862",
+        "BIT_INVERT b862 if b1203"
+      ],
+      "origins": [
+        10193,
+        10194,
+        10169,
+        10170,
+        10171,
+        10172,
+        10173,
+        10174,
+        10175,
+        10176,
+        10177,
+        10178,
+        10179,
+        10180,
+        10181,
+        10182,
+        10183,
+        10184,
+        10185,
+        10186,
+        10187,
+        10188,
+        null,
+        null,
+        10190,
+        10191,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        80
+      ],
+      "covered_peak_windows": [
+        [
+          10175,
+          10182
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 8,
+      "start": 10162,
+      "old_HMR": 10201,
+      "old_event": 585,
+      "retired_owner": "q26",
+      "moved_CX": 10200,
+      "moved_target": "q19",
+      "old_classical_owner": "b863",
+      "new_classical_owner": "b1204",
+      "relation_monomials": [
+        [
+          "q36"
+        ],
+        [
+          "q18",
+          "q37"
+        ]
+      ],
+      "relation_write_operations": [
+        10153,
+        10154
+      ],
+      "relation_controls": [
+        "q18",
+        "q36",
+        "q37"
+      ],
+      "crossed_phase_replacements": {
+        "10196": [
+          "Z q36 if b862",
+          "CZ q18 q37 if b862"
+        ],
+        "10199": [
+          "CZ q19 q38 if b1",
+          "CZ q36 q38 if b1",
+          "CCZ q18 q37 q38 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q26 q19",
+        "HMR q26 b1204",
+        "PUSH_CONDITION if b328",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q43",
+        "CX q21 q42",
+        "CCX q43 q42 q7",
+        "CX q21 q7",
+        "PUSH_CONDITION if b329",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q1",
+        "CCX q29 q1 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b330",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q2 q3",
+        "CX q8 q2",
+        "HMR q8 b860",
+        "Z q7 if b860",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b860",
+        "CZ q29 q1 if b1",
+        "CX q7 q29",
+        "HMR q7 b861",
+        "CX q29 q1",
+        "Z q21 if b861",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b861",
+        "CZ q43 q42 if b1",
+        "CX q21 q43",
+        "HMR q21 b862",
+        "CX q43 q42",
+        "Z q36 if b862",
+        "CZ q18 q37 if b862",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b862",
+        "CZ q19 q38 if b1",
+        "CZ q36 q38 if b1",
+        "CCZ q18 q37 q38 if b1",
+        "BIT_STORE0 b863",
+        "BIT_INVERT b863 if b1204"
+      ],
+      "origins": [
+        10200,
+        10201,
+        10162,
+        10163,
+        10164,
+        10165,
+        10166,
+        10167,
+        10168,
+        10169,
+        10170,
+        10171,
+        10172,
+        10173,
+        10174,
+        10175,
+        10176,
+        10177,
+        10178,
+        10179,
+        10180,
+        10181,
+        10182,
+        10183,
+        10184,
+        10185,
+        10186,
+        10187,
+        10188,
+        10189,
+        10190,
+        10191,
+        10192,
+        10193,
+        10194,
+        10195,
+        null,
+        null,
+        10197,
+        10198,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        80
+      ],
+      "covered_peak_windows": [
+        [
+          10175,
+          10182
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 9,
+      "start": 10155,
+      "old_HMR": 10208,
+      "old_event": 586,
+      "retired_owner": "q36",
+      "moved_CX": 10207,
+      "moved_target": "q18",
+      "old_classical_owner": "b864",
+      "new_classical_owner": "b1205",
+      "relation_monomials": [
+        [
+          "q34"
+        ],
+        [
+          "q17",
+          "q39"
+        ]
+      ],
+      "relation_write_operations": [
+        10146,
+        10147
+      ],
+      "relation_controls": [
+        "q17",
+        "q34",
+        "q39"
+      ],
+      "crossed_phase_replacements": {
+        "10203": [
+          "Z q34 if b863",
+          "CZ q17 q39 if b863"
+        ],
+        "10206": [
+          "CZ q18 q37 if b1",
+          "CZ q34 q37 if b1",
+          "CCZ q17 q37 q39 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q36 q18",
+        "HMR q36 b1205",
+        "PUSH_CONDITION if b327",
+        "Z q26",
+        "POP_CONDITION",
+        "CX q26 q19",
+        "CX q26 q38",
+        "CCX q19 q38 q21",
+        "CX q26 q21",
+        "PUSH_CONDITION if b328",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q43",
+        "CX q21 q42",
+        "CCX q43 q42 q7",
+        "CX q21 q7",
+        "PUSH_CONDITION if b329",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q1",
+        "CCX q29 q1 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b330",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q2 q3",
+        "CX q8 q2",
+        "HMR q8 b860",
+        "Z q7 if b860",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b860",
+        "CZ q29 q1 if b1",
+        "CX q7 q29",
+        "HMR q7 b861",
+        "CX q29 q1",
+        "Z q21 if b861",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b861",
+        "CZ q43 q42 if b1",
+        "CX q21 q43",
+        "HMR q21 b862",
+        "CX q43 q42",
+        "Z q26 if b862",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b862",
+        "CZ q19 q38 if b1",
+        "CX q26 q19",
+        "HMR q26 b863",
+        "CX q19 q38",
+        "Z q34 if b863",
+        "CZ q17 q39 if b863",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b863",
+        "CZ q18 q37 if b1",
+        "CZ q34 q37 if b1",
+        "CCZ q17 q37 q39 if b1",
+        "BIT_STORE0 b864",
+        "BIT_INVERT b864 if b1205"
+      ],
+      "origins": [
+        10207,
+        10208,
+        10155,
+        10156,
+        10157,
+        10158,
+        10159,
+        10160,
+        10161,
+        10162,
+        10163,
+        10164,
+        10165,
+        10166,
+        10167,
+        10168,
+        10169,
+        10170,
+        10171,
+        10172,
+        10173,
+        10174,
+        10175,
+        10176,
+        10177,
+        10178,
+        10179,
+        10180,
+        10181,
+        10182,
+        10183,
+        10184,
+        10185,
+        10186,
+        10187,
+        10188,
+        10189,
+        10190,
+        10191,
+        10192,
+        10193,
+        10194,
+        10195,
+        10196,
+        10197,
+        10198,
+        10199,
+        10200,
+        10201,
+        10202,
+        null,
+        null,
+        10204,
+        10205,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        80
+      ],
+      "covered_peak_windows": [
+        [
+          10175,
+          10182
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 10,
+      "start": 10390,
+      "old_HMR": 10415,
+      "old_event": 595,
+      "retired_owner": "q26",
+      "moved_CX": 10414,
+      "moved_target": "q43",
+      "old_classical_owner": "b871",
+      "new_classical_owner": "b1206",
+      "relation_monomials": [
+        [
+          "q36"
+        ],
+        [
+          "q19",
+          "q42"
+        ]
+      ],
+      "relation_write_operations": [
+        10381,
+        10382
+      ],
+      "relation_controls": [
+        "q19",
+        "q36",
+        "q42"
+      ],
+      "crossed_phase_replacements": {
+        "10410": [
+          "Z q36 if b870",
+          "CZ q19 q42 if b870"
+        ],
+        "10413": [
+          "CZ q1 q36 if b1",
+          "CCZ q1 q19 q42 if b1",
+          "CZ q1 q43 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q26 q43",
+        "HMR q26 b1206",
+        "PUSH_CONDITION if b321",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q2",
+        "CCX q29 q2 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b322",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q3 q4",
+        "CX q8 q3",
+        "HMR q8 b869",
+        "Z q7 if b869",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b869",
+        "CZ q29 q2 if b1",
+        "CX q7 q29",
+        "HMR q7 b870",
+        "CX q29 q2",
+        "Z q36 if b870",
+        "CZ q19 q42 if b870",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b870",
+        "CZ q1 q36 if b1",
+        "CCZ q1 q19 q42 if b1",
+        "CZ q1 q43 if b1",
+        "BIT_STORE0 b871",
+        "BIT_INVERT b871 if b1206"
+      ],
+      "origins": [
+        10414,
+        10415,
+        10390,
+        10391,
+        10392,
+        10393,
+        10394,
+        10395,
+        10396,
+        10397,
+        10398,
+        10399,
+        10400,
+        10401,
+        10402,
+        10403,
+        10404,
+        10405,
+        10406,
+        10407,
+        10408,
+        10409,
+        null,
+        null,
+        10411,
+        10412,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        81
+      ],
+      "covered_peak_windows": [
+        [
+          10396,
+          10403
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 11,
+      "start": 10383,
+      "old_HMR": 10422,
+      "old_event": 596,
+      "retired_owner": "q36",
+      "moved_CX": 10421,
+      "moved_target": "q19",
+      "old_classical_owner": "b872",
+      "new_classical_owner": "b1207",
+      "relation_monomials": [
+        [
+          "q34"
+        ],
+        [
+          "q18",
+          "q38"
+        ]
+      ],
+      "relation_write_operations": [
+        10374,
+        10375
+      ],
+      "relation_controls": [
+        "q18",
+        "q34",
+        "q38"
+      ],
+      "crossed_phase_replacements": {
+        "10417": [
+          "Z q34 if b871",
+          "CZ q18 q38 if b871"
+        ],
+        "10420": [
+          "CZ q19 q42 if b1",
+          "CZ q34 q42 if b1",
+          "CCZ q18 q38 q42 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q36 q19",
+        "HMR q36 b1207",
+        "PUSH_CONDITION if b320",
+        "Z q26",
+        "POP_CONDITION",
+        "CX q26 q43",
+        "CX q26 q1",
+        "CCX q43 q1 q7",
+        "CX q26 q7",
+        "PUSH_CONDITION if b321",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q2",
+        "CCX q29 q2 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b322",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q3 q4",
+        "CX q8 q3",
+        "HMR q8 b869",
+        "Z q7 if b869",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b869",
+        "CZ q29 q2 if b1",
+        "CX q7 q29",
+        "HMR q7 b870",
+        "CX q29 q2",
+        "Z q26 if b870",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b870",
+        "CZ q43 q1 if b1",
+        "CX q26 q43",
+        "HMR q26 b871",
+        "CX q43 q1",
+        "Z q34 if b871",
+        "CZ q18 q38 if b871",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b871",
+        "CZ q19 q42 if b1",
+        "CZ q34 q42 if b1",
+        "CCZ q18 q38 q42 if b1",
+        "BIT_STORE0 b872",
+        "BIT_INVERT b872 if b1207"
+      ],
+      "origins": [
+        10421,
+        10422,
+        10383,
+        10384,
+        10385,
+        10386,
+        10387,
+        10388,
+        10389,
+        10390,
+        10391,
+        10392,
+        10393,
+        10394,
+        10395,
+        10396,
+        10397,
+        10398,
+        10399,
+        10400,
+        10401,
+        10402,
+        10403,
+        10404,
+        10405,
+        10406,
+        10407,
+        10408,
+        10409,
+        10410,
+        10411,
+        10412,
+        10413,
+        10414,
+        10415,
+        10416,
+        null,
+        null,
+        10418,
+        10419,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        81
+      ],
+      "covered_peak_windows": [
+        [
+          10396,
+          10403
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 12,
+      "start": 10376,
+      "old_HMR": 10429,
+      "old_event": 597,
+      "retired_owner": "q34",
+      "moved_CX": 10428,
+      "moved_target": "q18",
+      "old_classical_owner": "b873",
+      "new_classical_owner": "b1208",
+      "relation_monomials": [
+        [
+          "q21"
+        ],
+        [
+          "q17",
+          "q37"
+        ]
+      ],
+      "relation_write_operations": [
+        10367,
+        10368
+      ],
+      "relation_controls": [
+        "q17",
+        "q21",
+        "q37"
+      ],
+      "crossed_phase_replacements": {
+        "10424": [
+          "Z q21 if b872",
+          "CZ q17 q37 if b872"
+        ],
+        "10427": [
+          "CZ q18 q38 if b1",
+          "CZ q21 q38 if b1",
+          "CCZ q17 q37 q38 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q34 q18",
+        "HMR q34 b1208",
+        "PUSH_CONDITION if b319",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q19",
+        "CX q36 q42",
+        "CCX q19 q42 q26",
+        "CX q36 q26",
+        "PUSH_CONDITION if b320",
+        "Z q26",
+        "POP_CONDITION",
+        "CX q26 q43",
+        "CX q26 q1",
+        "CCX q43 q1 q7",
+        "CX q26 q7",
+        "PUSH_CONDITION if b321",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q29",
+        "CX q7 q2",
+        "CCX q29 q2 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b322",
+        "Z q8",
+        "POP_CONDITION",
+        "CCX q8 q3 q4",
+        "CX q8 q3",
+        "HMR q8 b869",
+        "Z q7 if b869",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b869",
+        "CZ q29 q2 if b1",
+        "CX q7 q29",
+        "HMR q7 b870",
+        "CX q29 q2",
+        "Z q26 if b870",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b870",
+        "CZ q43 q1 if b1",
+        "CX q26 q43",
+        "HMR q26 b871",
+        "CX q43 q1",
+        "Z q36 if b871",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b871",
+        "CZ q19 q42 if b1",
+        "CX q36 q19",
+        "HMR q36 b872",
+        "CX q19 q42",
+        "Z q21 if b872",
+        "CZ q17 q37 if b872",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b872",
+        "CZ q18 q38 if b1",
+        "CZ q21 q38 if b1",
+        "CCZ q17 q37 q38 if b1",
+        "BIT_STORE0 b873",
+        "BIT_INVERT b873 if b1208"
+      ],
+      "origins": [
+        10428,
+        10429,
+        10376,
+        10377,
+        10378,
+        10379,
+        10380,
+        10381,
+        10382,
+        10383,
+        10384,
+        10385,
+        10386,
+        10387,
+        10388,
+        10389,
+        10390,
+        10391,
+        10392,
+        10393,
+        10394,
+        10395,
+        10396,
+        10397,
+        10398,
+        10399,
+        10400,
+        10401,
+        10402,
+        10403,
+        10404,
+        10405,
+        10406,
+        10407,
+        10408,
+        10409,
+        10410,
+        10411,
+        10412,
+        10413,
+        10414,
+        10415,
+        10416,
+        10417,
+        10418,
+        10419,
+        10420,
+        10421,
+        10422,
+        10423,
+        null,
+        null,
+        10425,
+        10426,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        81
+      ],
+      "covered_peak_windows": [
+        [
+          10396,
+          10403
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 13,
+      "start": 10587,
+      "old_HMR": 10605,
+      "old_event": 603,
+      "retired_owner": "q26",
+      "moved_CX": 10604,
+      "moved_target": "q15",
+      "old_classical_owner": "b876",
+      "new_classical_owner": "b1209",
+      "relation_monomials": [
+        [
+          "q36"
+        ],
+        [
+          "q14",
+          "q41"
+        ]
+      ],
+      "relation_write_operations": [
+        10578,
+        10579
+      ],
+      "relation_controls": [
+        "q14",
+        "q36",
+        "q41"
+      ],
+      "crossed_phase_replacements": {
+        "10600": [
+          "Z q36 if b875",
+          "CZ q14 q41 if b875"
+        ],
+        "10603": [
+          "CZ q15 q39 if b1",
+          "CZ q36 q39 if b1",
+          "CCZ q14 q39 q41 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q26 q15",
+        "HMR q26 b1209",
+        "PUSH_CONDITION if b307",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q7 q16",
+        "CX q7 q37",
+        "CCX q16 q37 q8",
+        "CX q7 q8",
+        "PUSH_CONDITION if b308",
+        "Z q8",
+        "POP_CONDITION",
+        "CX q7 q16",
+        "HMR q7 b875",
+        "CX q16 q37",
+        "Z q36 if b875",
+        "CZ q14 q41 if b875",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b875",
+        "CZ q15 q39 if b1",
+        "CZ q36 q39 if b1",
+        "CCZ q14 q39 q41 if b1",
+        "BIT_STORE0 b876",
+        "BIT_INVERT b876 if b1209"
+      ],
+      "origins": [
+        10604,
+        10605,
+        10587,
+        10588,
+        10589,
+        10590,
+        10591,
+        10592,
+        10593,
+        10594,
+        10595,
+        10596,
+        10597,
+        10598,
+        10599,
+        null,
+        null,
+        10601,
+        10602,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        82
+      ],
+      "covered_peak_windows": [
+        [
+          10593,
+          10599
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 14,
+      "start": 10659,
+      "old_HMR": 10684,
+      "old_event": 609,
+      "retired_owner": "q36",
+      "moved_CX": 10683,
+      "moved_target": "q43",
+      "old_classical_owner": "b882",
+      "new_classical_owner": "b1210",
+      "relation_monomials": [
+        [
+          "q1",
+          "q19"
+        ],
+        [
+          "q34"
+        ]
+      ],
+      "relation_write_operations": [
+        10650,
+        10651
+      ],
+      "relation_controls": [
+        "q1",
+        "q19",
+        "q34"
+      ],
+      "crossed_phase_replacements": {
+        "10679": [
+          "CZ q1 q19 if b881",
+          "Z q34 if b881"
+        ],
+        "10682": [
+          "CCZ q1 q2 q19 if b1",
+          "CZ q2 q34 if b1",
+          "CZ q2 q43 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q36 q43",
+        "HMR q36 b1210",
+        "PUSH_CONDITION if b312",
+        "Z q26",
+        "POP_CONDITION",
+        "CX q26 q29",
+        "CX q26 q3",
+        "CCX q29 q3 q7",
+        "CX q26 q7",
+        "PUSH_CONDITION if b313",
+        "Z q7",
+        "POP_CONDITION",
+        "CCX q7 q4 q5",
+        "CX q7 q4",
+        "HMR q7 b880",
+        "Z q26 if b880",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b880",
+        "CZ q29 q3 if b1",
+        "CX q26 q29",
+        "HMR q26 b881",
+        "CX q29 q3",
+        "CZ q1 q19 if b881",
+        "Z q34 if b881",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b881",
+        "CCZ q1 q2 q19 if b1",
+        "CZ q2 q34 if b1",
+        "CZ q2 q43 if b1",
+        "BIT_STORE0 b882",
+        "BIT_INVERT b882 if b1210"
+      ],
+      "origins": [
+        10683,
+        10684,
+        10659,
+        10660,
+        10661,
+        10662,
+        10663,
+        10664,
+        10665,
+        10666,
+        10667,
+        10668,
+        10669,
+        10670,
+        10671,
+        10672,
+        10673,
+        10674,
+        10675,
+        10676,
+        10677,
+        10678,
+        null,
+        null,
+        10680,
+        10681,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        83
+      ],
+      "covered_peak_windows": [
+        [
+          10665,
+          10672
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 15,
+      "start": 10652,
+      "old_HMR": 10691,
+      "old_event": 610,
+      "retired_owner": "q34",
+      "moved_CX": 10690,
+      "moved_target": "q19",
+      "old_classical_owner": "b883",
+      "new_classical_owner": "b1211",
+      "relation_monomials": [
+        [
+          "q21"
+        ],
+        [
+          "q18",
+          "q42"
+        ]
+      ],
+      "relation_write_operations": [
+        10643,
+        10644
+      ],
+      "relation_controls": [
+        "q18",
+        "q21",
+        "q42"
+      ],
+      "crossed_phase_replacements": {
+        "10686": [
+          "Z q21 if b882",
+          "CZ q18 q42 if b882"
+        ],
+        "10689": [
+          "CZ q1 q19 if b1",
+          "CZ q1 q21 if b1",
+          "CCZ q1 q18 q42 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q34 q19",
+        "HMR q34 b1211",
+        "PUSH_CONDITION if b311",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q43",
+        "CX q36 q2",
+        "CCX q43 q2 q26",
+        "CX q36 q26",
+        "PUSH_CONDITION if b312",
+        "Z q26",
+        "POP_CONDITION",
+        "CX q26 q29",
+        "CX q26 q3",
+        "CCX q29 q3 q7",
+        "CX q26 q7",
+        "PUSH_CONDITION if b313",
+        "Z q7",
+        "POP_CONDITION",
+        "CCX q7 q4 q5",
+        "CX q7 q4",
+        "HMR q7 b880",
+        "Z q26 if b880",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b880",
+        "CZ q29 q3 if b1",
+        "CX q26 q29",
+        "HMR q26 b881",
+        "CX q29 q3",
+        "Z q36 if b881",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b881",
+        "CZ q43 q2 if b1",
+        "CX q36 q43",
+        "HMR q36 b882",
+        "CX q43 q2",
+        "Z q21 if b882",
+        "CZ q18 q42 if b882",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b882",
+        "CZ q1 q19 if b1",
+        "CZ q1 q21 if b1",
+        "CCZ q1 q18 q42 if b1",
+        "BIT_STORE0 b883",
+        "BIT_INVERT b883 if b1211"
+      ],
+      "origins": [
+        10690,
+        10691,
+        10652,
+        10653,
+        10654,
+        10655,
+        10656,
+        10657,
+        10658,
+        10659,
+        10660,
+        10661,
+        10662,
+        10663,
+        10664,
+        10665,
+        10666,
+        10667,
+        10668,
+        10669,
+        10670,
+        10671,
+        10672,
+        10673,
+        10674,
+        10675,
+        10676,
+        10677,
+        10678,
+        10679,
+        10680,
+        10681,
+        10682,
+        10683,
+        10684,
+        10685,
+        null,
+        null,
+        10687,
+        10688,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        83
+      ],
+      "covered_peak_windows": [
+        [
+          10665,
+          10672
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 16,
+      "start": 10645,
+      "old_HMR": 10698,
+      "old_event": 611,
+      "retired_owner": "q21",
+      "moved_CX": 10697,
+      "moved_target": "q18",
+      "old_classical_owner": "b884",
+      "new_classical_owner": "b1212",
+      "relation_monomials": [
+        [
+          "q8"
+        ],
+        [
+          "q17",
+          "q38"
+        ]
+      ],
+      "relation_write_operations": [
+        10636,
+        10637
+      ],
+      "relation_controls": [
+        "q17",
+        "q38",
+        "q8"
+      ],
+      "crossed_phase_replacements": {
+        "10693": [
+          "Z q8 if b883",
+          "CZ q17 q38 if b883"
+        ],
+        "10696": [
+          "CZ q8 q42 if b1",
+          "CZ q18 q42 if b1",
+          "CCZ q17 q38 q42 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q21 q18",
+        "HMR q21 b1212",
+        "PUSH_CONDITION if b310",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q19",
+        "CX q34 q1",
+        "CCX q19 q1 q36",
+        "CX q34 q36",
+        "PUSH_CONDITION if b311",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q43",
+        "CX q36 q2",
+        "CCX q43 q2 q26",
+        "CX q36 q26",
+        "PUSH_CONDITION if b312",
+        "Z q26",
+        "POP_CONDITION",
+        "CX q26 q29",
+        "CX q26 q3",
+        "CCX q29 q3 q7",
+        "CX q26 q7",
+        "PUSH_CONDITION if b313",
+        "Z q7",
+        "POP_CONDITION",
+        "CCX q7 q4 q5",
+        "CX q7 q4",
+        "HMR q7 b880",
+        "Z q26 if b880",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b880",
+        "CZ q29 q3 if b1",
+        "CX q26 q29",
+        "HMR q26 b881",
+        "CX q29 q3",
+        "Z q36 if b881",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b881",
+        "CZ q43 q2 if b1",
+        "CX q36 q43",
+        "HMR q36 b882",
+        "CX q43 q2",
+        "Z q34 if b882",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b882",
+        "CZ q19 q1 if b1",
+        "CX q34 q19",
+        "HMR q34 b883",
+        "CX q19 q1",
+        "Z q8 if b883",
+        "CZ q17 q38 if b883",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b883",
+        "CZ q8 q42 if b1",
+        "CZ q18 q42 if b1",
+        "CCZ q17 q38 q42 if b1",
+        "BIT_STORE0 b884",
+        "BIT_INVERT b884 if b1212"
+      ],
+      "origins": [
+        10697,
+        10698,
+        10645,
+        10646,
+        10647,
+        10648,
+        10649,
+        10650,
+        10651,
+        10652,
+        10653,
+        10654,
+        10655,
+        10656,
+        10657,
+        10658,
+        10659,
+        10660,
+        10661,
+        10662,
+        10663,
+        10664,
+        10665,
+        10666,
+        10667,
+        10668,
+        10669,
+        10670,
+        10671,
+        10672,
+        10673,
+        10674,
+        10675,
+        10676,
+        10677,
+        10678,
+        10679,
+        10680,
+        10681,
+        10682,
+        10683,
+        10684,
+        10685,
+        10686,
+        10687,
+        10688,
+        10689,
+        10690,
+        10691,
+        10692,
+        null,
+        null,
+        10694,
+        10695,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        83
+      ],
+      "covered_peak_windows": [
+        [
+          10665,
+          10672
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 17,
+      "start": 10956,
+      "old_HMR": 10981,
+      "old_event": 625,
+      "retired_owner": "q34",
+      "moved_CX": 10980,
+      "moved_target": "q43",
+      "old_classical_owner": "b893",
+      "new_classical_owner": "b1213",
+      "relation_monomials": [
+        [
+          "q2",
+          "q19"
+        ],
+        [
+          "q21"
+        ]
+      ],
+      "relation_write_operations": [
+        10947,
+        10948
+      ],
+      "relation_controls": [
+        "q19",
+        "q2",
+        "q21"
+      ],
+      "crossed_phase_replacements": {
+        "10976": [
+          "CZ q2 q19 if b892",
+          "Z q21 if b892"
+        ],
+        "10979": [
+          "CCZ q2 q3 q19 if b1",
+          "CZ q3 q21 if b1",
+          "CZ q3 q43 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q34 q43",
+        "HMR q34 b1213",
+        "PUSH_CONDITION if b301",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q29",
+        "CX q36 q4",
+        "CCX q29 q4 q26",
+        "CX q36 q26",
+        "PUSH_CONDITION if b302",
+        "Z q26",
+        "POP_CONDITION",
+        "CCX q26 q5 q6",
+        "CX q26 q5",
+        "HMR q26 b891",
+        "Z q36 if b891",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b891",
+        "CZ q29 q4 if b1",
+        "CX q36 q29",
+        "HMR q36 b892",
+        "CX q29 q4",
+        "CZ q2 q19 if b892",
+        "Z q21 if b892",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b892",
+        "CCZ q2 q3 q19 if b1",
+        "CZ q3 q21 if b1",
+        "CZ q3 q43 if b1",
+        "BIT_STORE0 b893",
+        "BIT_INVERT b893 if b1213"
+      ],
+      "origins": [
+        10980,
+        10981,
+        10956,
+        10957,
+        10958,
+        10959,
+        10960,
+        10961,
+        10962,
+        10963,
+        10964,
+        10965,
+        10966,
+        10967,
+        10968,
+        10969,
+        10970,
+        10971,
+        10972,
+        10973,
+        10974,
+        10975,
+        null,
+        null,
+        10977,
+        10978,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        85
+      ],
+      "covered_peak_windows": [
+        [
+          10962,
+          10969
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 18,
+      "start": 10949,
+      "old_HMR": 10988,
+      "old_event": 626,
+      "retired_owner": "q21",
+      "moved_CX": 10987,
+      "moved_target": "q19",
+      "old_classical_owner": "b894",
+      "new_classical_owner": "b1214",
+      "relation_monomials": [
+        [
+          "q8"
+        ],
+        [
+          "q1",
+          "q18"
+        ]
+      ],
+      "relation_write_operations": [
+        10940,
+        10941
+      ],
+      "relation_controls": [
+        "q1",
+        "q18",
+        "q8"
+      ],
+      "crossed_phase_replacements": {
+        "10983": [
+          "Z q8 if b893",
+          "CZ q1 q18 if b893"
+        ],
+        "10986": [
+          "CZ q2 q8 if b1",
+          "CCZ q1 q2 q18 if b1",
+          "CZ q2 q19 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q21 q19",
+        "HMR q21 b1214",
+        "PUSH_CONDITION if b300",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q43",
+        "CX q34 q3",
+        "CCX q43 q3 q36",
+        "CX q34 q36",
+        "PUSH_CONDITION if b301",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q29",
+        "CX q36 q4",
+        "CCX q29 q4 q26",
+        "CX q36 q26",
+        "PUSH_CONDITION if b302",
+        "Z q26",
+        "POP_CONDITION",
+        "CCX q26 q5 q6",
+        "CX q26 q5",
+        "HMR q26 b891",
+        "Z q36 if b891",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b891",
+        "CZ q29 q4 if b1",
+        "CX q36 q29",
+        "HMR q36 b892",
+        "CX q29 q4",
+        "Z q34 if b892",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b892",
+        "CZ q43 q3 if b1",
+        "CX q34 q43",
+        "HMR q34 b893",
+        "CX q43 q3",
+        "Z q8 if b893",
+        "CZ q1 q18 if b893",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b893",
+        "CZ q2 q8 if b1",
+        "CCZ q1 q2 q18 if b1",
+        "CZ q2 q19 if b1",
+        "BIT_STORE0 b894",
+        "BIT_INVERT b894 if b1214"
+      ],
+      "origins": [
+        10987,
+        10988,
+        10949,
+        10950,
+        10951,
+        10952,
+        10953,
+        10954,
+        10955,
+        10956,
+        10957,
+        10958,
+        10959,
+        10960,
+        10961,
+        10962,
+        10963,
+        10964,
+        10965,
+        10966,
+        10967,
+        10968,
+        10969,
+        10970,
+        10971,
+        10972,
+        10973,
+        10974,
+        10975,
+        10976,
+        10977,
+        10978,
+        10979,
+        10980,
+        10981,
+        10982,
+        null,
+        null,
+        10984,
+        10985,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        85
+      ],
+      "covered_peak_windows": [
+        [
+          10962,
+          10969
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 19,
+      "start": 10942,
+      "old_HMR": 10995,
+      "old_event": 627,
+      "retired_owner": "q8",
+      "moved_CX": 10994,
+      "moved_target": "q18",
+      "old_classical_owner": "b895",
+      "new_classical_owner": "b1215",
+      "relation_monomials": [
+        [
+          "q7"
+        ],
+        [
+          "q17",
+          "q42"
+        ]
+      ],
+      "relation_write_operations": [
+        10933,
+        10934
+      ],
+      "relation_controls": [
+        "q17",
+        "q42",
+        "q7"
+      ],
+      "crossed_phase_replacements": {
+        "10990": [
+          "Z q7 if b894",
+          "CZ q17 q42 if b894"
+        ],
+        "10993": [
+          "CZ q1 q7 if b1",
+          "CZ q1 q18 if b1",
+          "CCZ q1 q17 q42 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q8 q18",
+        "HMR q8 b1215",
+        "PUSH_CONDITION if b299",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q19",
+        "CX q21 q2",
+        "CCX q19 q2 q34",
+        "CX q21 q34",
+        "PUSH_CONDITION if b300",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q43",
+        "CX q34 q3",
+        "CCX q43 q3 q36",
+        "CX q34 q36",
+        "PUSH_CONDITION if b301",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q29",
+        "CX q36 q4",
+        "CCX q29 q4 q26",
+        "CX q36 q26",
+        "PUSH_CONDITION if b302",
+        "Z q26",
+        "POP_CONDITION",
+        "CCX q26 q5 q6",
+        "CX q26 q5",
+        "HMR q26 b891",
+        "Z q36 if b891",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b891",
+        "CZ q29 q4 if b1",
+        "CX q36 q29",
+        "HMR q36 b892",
+        "CX q29 q4",
+        "Z q34 if b892",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b892",
+        "CZ q43 q3 if b1",
+        "CX q34 q43",
+        "HMR q34 b893",
+        "CX q43 q3",
+        "Z q21 if b893",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b893",
+        "CZ q19 q2 if b1",
+        "CX q21 q19",
+        "HMR q21 b894",
+        "CX q19 q2",
+        "Z q7 if b894",
+        "CZ q17 q42 if b894",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b894",
+        "CZ q1 q7 if b1",
+        "CZ q1 q18 if b1",
+        "CCZ q1 q17 q42 if b1",
+        "BIT_STORE0 b895",
+        "BIT_INVERT b895 if b1215"
+      ],
+      "origins": [
+        10994,
+        10995,
+        10942,
+        10943,
+        10944,
+        10945,
+        10946,
+        10947,
+        10948,
+        10949,
+        10950,
+        10951,
+        10952,
+        10953,
+        10954,
+        10955,
+        10956,
+        10957,
+        10958,
+        10959,
+        10960,
+        10961,
+        10962,
+        10963,
+        10964,
+        10965,
+        10966,
+        10967,
+        10968,
+        10969,
+        10970,
+        10971,
+        10972,
+        10973,
+        10974,
+        10975,
+        10976,
+        10977,
+        10978,
+        10979,
+        10980,
+        10981,
+        10982,
+        10983,
+        10984,
+        10985,
+        10986,
+        10987,
+        10988,
+        10989,
+        null,
+        null,
+        10991,
+        10992,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        85
+      ],
+      "covered_peak_windows": [
+        [
+          10962,
+          10969
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 20,
+      "start": 11256,
+      "old_HMR": 11281,
+      "old_event": 641,
+      "retired_owner": "q21",
+      "moved_CX": 11280,
+      "moved_target": "q43",
+      "old_classical_owner": "b904",
+      "new_classical_owner": "b1216",
+      "relation_monomials": [
+        [
+          "q8"
+        ],
+        [
+          "q3",
+          "q19"
+        ]
+      ],
+      "relation_write_operations": [
+        11247,
+        11248
+      ],
+      "relation_controls": [
+        "q19",
+        "q3",
+        "q8"
+      ],
+      "crossed_phase_replacements": {
+        "11276": [
+          "Z q8 if b903",
+          "CZ q3 q19 if b903"
+        ],
+        "11279": [
+          "CZ q4 q8 if b1",
+          "CCZ q3 q4 q19 if b1",
+          "CZ q4 q43 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q21 q43",
+        "HMR q21 b1216",
+        "PUSH_CONDITION if b290",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q29",
+        "CX q34 q5",
+        "CCX q29 q5 q36",
+        "CX q34 q36",
+        "PUSH_CONDITION if b291",
+        "Z q36",
+        "POP_CONDITION",
+        "CCX q36 q6 q27",
+        "CX q36 q6",
+        "HMR q36 b902",
+        "Z q34 if b902",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b902",
+        "CZ q29 q5 if b1",
+        "CX q34 q29",
+        "HMR q34 b903",
+        "CX q29 q5",
+        "Z q8 if b903",
+        "CZ q3 q19 if b903",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b903",
+        "CZ q4 q8 if b1",
+        "CCZ q3 q4 q19 if b1",
+        "CZ q4 q43 if b1",
+        "BIT_STORE0 b904",
+        "BIT_INVERT b904 if b1216"
+      ],
+      "origins": [
+        11280,
+        11281,
+        11256,
+        11257,
+        11258,
+        11259,
+        11260,
+        11261,
+        11262,
+        11263,
+        11264,
+        11265,
+        11266,
+        11267,
+        11268,
+        11269,
+        11270,
+        11271,
+        11272,
+        11273,
+        11274,
+        11275,
+        null,
+        null,
+        11277,
+        11278,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        87
+      ],
+      "covered_peak_windows": [
+        [
+          11262,
+          11269
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 21,
+      "start": 11249,
+      "old_HMR": 11288,
+      "old_event": 642,
+      "retired_owner": "q8",
+      "moved_CX": 11287,
+      "moved_target": "q19",
+      "old_classical_owner": "b905",
+      "new_classical_owner": "b1217",
+      "relation_monomials": [
+        [
+          "q7"
+        ],
+        [
+          "q2",
+          "q18"
+        ]
+      ],
+      "relation_write_operations": [
+        11240,
+        11241
+      ],
+      "relation_controls": [
+        "q18",
+        "q2",
+        "q7"
+      ],
+      "crossed_phase_replacements": {
+        "11283": [
+          "Z q7 if b904",
+          "CZ q2 q18 if b904"
+        ],
+        "11286": [
+          "CZ q3 q7 if b1",
+          "CCZ q2 q3 q18 if b1",
+          "CZ q3 q19 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q8 q19",
+        "HMR q8 b1217",
+        "PUSH_CONDITION if b289",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q43",
+        "CX q21 q4",
+        "CCX q43 q4 q34",
+        "CX q21 q34",
+        "PUSH_CONDITION if b290",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q29",
+        "CX q34 q5",
+        "CCX q29 q5 q36",
+        "CX q34 q36",
+        "PUSH_CONDITION if b291",
+        "Z q36",
+        "POP_CONDITION",
+        "CCX q36 q6 q27",
+        "CX q36 q6",
+        "HMR q36 b902",
+        "Z q34 if b902",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b902",
+        "CZ q29 q5 if b1",
+        "CX q34 q29",
+        "HMR q34 b903",
+        "CX q29 q5",
+        "Z q21 if b903",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b903",
+        "CZ q43 q4 if b1",
+        "CX q21 q43",
+        "HMR q21 b904",
+        "CX q43 q4",
+        "Z q7 if b904",
+        "CZ q2 q18 if b904",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b904",
+        "CZ q3 q7 if b1",
+        "CCZ q2 q3 q18 if b1",
+        "CZ q3 q19 if b1",
+        "BIT_STORE0 b905",
+        "BIT_INVERT b905 if b1217"
+      ],
+      "origins": [
+        11287,
+        11288,
+        11249,
+        11250,
+        11251,
+        11252,
+        11253,
+        11254,
+        11255,
+        11256,
+        11257,
+        11258,
+        11259,
+        11260,
+        11261,
+        11262,
+        11263,
+        11264,
+        11265,
+        11266,
+        11267,
+        11268,
+        11269,
+        11270,
+        11271,
+        11272,
+        11273,
+        11274,
+        11275,
+        11276,
+        11277,
+        11278,
+        11279,
+        11280,
+        11281,
+        11282,
+        null,
+        null,
+        11284,
+        11285,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        87
+      ],
+      "covered_peak_windows": [
+        [
+          11262,
+          11269
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 22,
+      "start": 11242,
+      "old_HMR": 11295,
+      "old_event": 643,
+      "retired_owner": "q7",
+      "moved_CX": 11294,
+      "moved_target": "q18",
+      "old_classical_owner": "b906",
+      "new_classical_owner": "b1218",
+      "relation_monomials": [
+        [
+          "q1",
+          "q17"
+        ],
+        [
+          "q26"
+        ]
+      ],
+      "relation_write_operations": [
+        11233,
+        11234
+      ],
+      "relation_controls": [
+        "q1",
+        "q17",
+        "q26"
+      ],
+      "crossed_phase_replacements": {
+        "11290": [
+          "CZ q1 q17 if b905",
+          "Z q26 if b905"
+        ],
+        "11293": [
+          "CCZ q1 q2 q17 if b1",
+          "CZ q2 q18 if b1",
+          "CZ q2 q26 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q7 q18",
+        "HMR q7 b1218",
+        "PUSH_CONDITION if b288",
+        "Z q8",
+        "POP_CONDITION",
+        "CX q8 q19",
+        "CX q8 q3",
+        "CCX q19 q3 q21",
+        "CX q8 q21",
+        "PUSH_CONDITION if b289",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q43",
+        "CX q21 q4",
+        "CCX q43 q4 q34",
+        "CX q21 q34",
+        "PUSH_CONDITION if b290",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q29",
+        "CX q34 q5",
+        "CCX q29 q5 q36",
+        "CX q34 q36",
+        "PUSH_CONDITION if b291",
+        "Z q36",
+        "POP_CONDITION",
+        "CCX q36 q6 q27",
+        "CX q36 q6",
+        "HMR q36 b902",
+        "Z q34 if b902",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b902",
+        "CZ q29 q5 if b1",
+        "CX q34 q29",
+        "HMR q34 b903",
+        "CX q29 q5",
+        "Z q21 if b903",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b903",
+        "CZ q43 q4 if b1",
+        "CX q21 q43",
+        "HMR q21 b904",
+        "CX q43 q4",
+        "Z q8 if b904",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b904",
+        "CZ q19 q3 if b1",
+        "CX q8 q19",
+        "HMR q8 b905",
+        "CX q19 q3",
+        "CZ q1 q17 if b905",
+        "Z q26 if b905",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b905",
+        "CCZ q1 q2 q17 if b1",
+        "CZ q2 q18 if b1",
+        "CZ q2 q26 if b1",
+        "BIT_STORE0 b906",
+        "BIT_INVERT b906 if b1218"
+      ],
+      "origins": [
+        11294,
+        11295,
+        11242,
+        11243,
+        11244,
+        11245,
+        11246,
+        11247,
+        11248,
+        11249,
+        11250,
+        11251,
+        11252,
+        11253,
+        11254,
+        11255,
+        11256,
+        11257,
+        11258,
+        11259,
+        11260,
+        11261,
+        11262,
+        11263,
+        11264,
+        11265,
+        11266,
+        11267,
+        11268,
+        11269,
+        11270,
+        11271,
+        11272,
+        11273,
+        11274,
+        11275,
+        11276,
+        11277,
+        11278,
+        11279,
+        11280,
+        11281,
+        11282,
+        11283,
+        11284,
+        11285,
+        11286,
+        11287,
+        11288,
+        11289,
+        null,
+        null,
+        11291,
+        11292,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        87
+      ],
+      "covered_peak_windows": [
+        [
+          11262,
+          11269
+        ]
+      ],
+      "covered_peak_cuts": 7,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 23,
+      "start": 11528,
+      "old_HMR": 11546,
+      "old_event": 654,
+      "retired_owner": "q8",
+      "moved_CX": 11545,
+      "moved_target": "q17",
+      "old_classical_owner": "b912",
+      "new_classical_owner": "b1219",
+      "relation_monomials": [
+        [
+          "q1",
+          "q16"
+        ],
+        [
+          "q34"
+        ]
+      ],
+      "relation_write_operations": [
+        11519,
+        11520
+      ],
+      "relation_controls": [
+        "q1",
+        "q16",
+        "q34"
+      ],
+      "crossed_phase_replacements": {
+        "11541": [
+          "CZ q1 q16 if b911",
+          "Z q34 if b911"
+        ],
+        "11544": [
+          "CCZ q1 q2 q16 if b1",
+          "CZ q2 q17 if b1",
+          "CZ q2 q34 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q8 q17",
+        "HMR q8 b1219",
+        "PUSH_CONDITION if b276",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q18",
+        "CX q21 q3",
+        "CCX q18 q3 q36",
+        "CX q21 q36",
+        "PUSH_CONDITION if b277",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q21 q18",
+        "HMR q21 b911",
+        "CX q18 q3",
+        "CZ q1 q16 if b911",
+        "Z q34 if b911",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b911",
+        "CCZ q1 q2 q16 if b1",
+        "CZ q2 q17 if b1",
+        "CZ q2 q34 if b1",
+        "BIT_STORE0 b912",
+        "BIT_INVERT b912 if b1219"
+      ],
+      "origins": [
+        11545,
+        11546,
+        11528,
+        11529,
+        11530,
+        11531,
+        11532,
+        11533,
+        11534,
+        11535,
+        11536,
+        11537,
+        11538,
+        11539,
+        11540,
+        null,
+        null,
+        11542,
+        11543,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        88
+      ],
+      "covered_peak_windows": [
+        [
+          11534,
+          11540
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 24,
+      "start": 11873,
+      "old_HMR": 11891,
+      "old_event": 672,
+      "retired_owner": "q34",
+      "moved_CX": 11890,
+      "moved_target": "q17",
+      "old_classical_owner": "b918",
+      "new_classical_owner": "b1220",
+      "relation_monomials": [
+        [
+          "q2",
+          "q16"
+        ],
+        [
+          "q21"
+        ]
+      ],
+      "relation_write_operations": [
+        11864,
+        11865
+      ],
+      "relation_controls": [
+        "q16",
+        "q2",
+        "q21"
+      ],
+      "crossed_phase_replacements": {
+        "11886": [
+          "CZ q2 q16 if b917",
+          "Z q21 if b917"
+        ],
+        "11889": [
+          "CCZ q2 q3 q16 if b1",
+          "CZ q3 q17 if b1",
+          "CZ q3 q21 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q34 q17",
+        "HMR q34 b1220",
+        "PUSH_CONDITION if b265",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q18",
+        "CX q36 q4",
+        "CCX q18 q4 q8",
+        "CX q36 q8",
+        "PUSH_CONDITION if b266",
+        "Z q8",
+        "POP_CONDITION",
+        "CX q36 q18",
+        "HMR q36 b917",
+        "CX q18 q4",
+        "CZ q2 q16 if b917",
+        "Z q21 if b917",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b917",
+        "CCZ q2 q3 q16 if b1",
+        "CZ q3 q17 if b1",
+        "CZ q3 q21 if b1",
+        "BIT_STORE0 b918",
+        "BIT_INVERT b918 if b1220"
+      ],
+      "origins": [
+        11890,
+        11891,
+        11873,
+        11874,
+        11875,
+        11876,
+        11877,
+        11878,
+        11879,
+        11880,
+        11881,
+        11882,
+        11883,
+        11884,
+        11885,
+        null,
+        null,
+        11887,
+        11888,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        91
+      ],
+      "covered_peak_windows": [
+        [
+          11879,
+          11885
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 25,
+      "start": 12227,
+      "old_HMR": 12245,
+      "old_event": 690,
+      "retired_owner": "q21",
+      "moved_CX": 12244,
+      "moved_target": "q17",
+      "old_classical_owner": "b924",
+      "new_classical_owner": "b1221",
+      "relation_monomials": [
+        [
+          "q3",
+          "q16"
+        ],
+        [
+          "q36"
+        ]
+      ],
+      "relation_write_operations": [
+        12218,
+        12219
+      ],
+      "relation_controls": [
+        "q16",
+        "q3",
+        "q36"
+      ],
+      "crossed_phase_replacements": {
+        "12240": [
+          "CZ q3 q16 if b923",
+          "Z q36 if b923"
+        ],
+        "12243": [
+          "CCZ q3 q4 q16 if b1",
+          "CZ q4 q17 if b1",
+          "CZ q4 q36 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q21 q17",
+        "HMR q21 b1221",
+        "PUSH_CONDITION if b254",
+        "Z q8",
+        "POP_CONDITION",
+        "CX q8 q18",
+        "CX q8 q5",
+        "CCX q18 q5 q34",
+        "CX q8 q34",
+        "PUSH_CONDITION if b255",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q8 q18",
+        "HMR q8 b923",
+        "CX q18 q5",
+        "CZ q3 q16 if b923",
+        "Z q36 if b923",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b923",
+        "CCZ q3 q4 q16 if b1",
+        "CZ q4 q17 if b1",
+        "CZ q4 q36 if b1",
+        "BIT_STORE0 b924",
+        "BIT_INVERT b924 if b1221"
+      ],
+      "origins": [
+        12244,
+        12245,
+        12227,
+        12228,
+        12229,
+        12230,
+        12231,
+        12232,
+        12233,
+        12234,
+        12235,
+        12236,
+        12237,
+        12238,
+        12239,
+        null,
+        null,
+        12241,
+        12242,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        94
+      ],
+      "covered_peak_windows": [
+        [
+          12233,
+          12239
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 26,
+      "start": 12581,
+      "old_HMR": 12599,
+      "old_event": 708,
+      "retired_owner": "q36",
+      "moved_CX": 12598,
+      "moved_target": "q17",
+      "old_classical_owner": "b930",
+      "new_classical_owner": "b1222",
+      "relation_monomials": [
+        [
+          "q8"
+        ],
+        [
+          "q4",
+          "q16"
+        ]
+      ],
+      "relation_write_operations": [
+        12572,
+        12573
+      ],
+      "relation_controls": [
+        "q16",
+        "q4",
+        "q8"
+      ],
+      "crossed_phase_replacements": {
+        "12594": [
+          "Z q8 if b929",
+          "CZ q4 q16 if b929"
+        ],
+        "12597": [
+          "CZ q5 q8 if b1",
+          "CCZ q4 q5 q16 if b1",
+          "CZ q5 q17 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q36 q17",
+        "HMR q36 b1222",
+        "PUSH_CONDITION if b243",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q18",
+        "CX q34 q6",
+        "CCX q18 q6 q21",
+        "CX q34 q21",
+        "PUSH_CONDITION if b244",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q34 q18",
+        "HMR q34 b929",
+        "CX q18 q6",
+        "Z q8 if b929",
+        "CZ q4 q16 if b929",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b929",
+        "CZ q5 q8 if b1",
+        "CCZ q4 q5 q16 if b1",
+        "CZ q5 q17 if b1",
+        "BIT_STORE0 b930",
+        "BIT_INVERT b930 if b1222"
+      ],
+      "origins": [
+        12598,
+        12599,
+        12581,
+        12582,
+        12583,
+        12584,
+        12585,
+        12586,
+        12587,
+        12588,
+        12589,
+        12590,
+        12591,
+        12592,
+        12593,
+        null,
+        null,
+        12595,
+        12596,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        97
+      ],
+      "covered_peak_windows": [
+        [
+          12587,
+          12593
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 27,
+      "start": 12935,
+      "old_HMR": 12953,
+      "old_event": 726,
+      "retired_owner": "q8",
+      "moved_CX": 12952,
+      "moved_target": "q17",
+      "old_classical_owner": "b936",
+      "new_classical_owner": "b1223",
+      "relation_monomials": [
+        [
+          "q5",
+          "q16"
+        ],
+        [
+          "q34"
+        ]
+      ],
+      "relation_write_operations": [
+        12926,
+        12927
+      ],
+      "relation_controls": [
+        "q16",
+        "q34",
+        "q5"
+      ],
+      "crossed_phase_replacements": {
+        "12948": [
+          "CZ q5 q16 if b935",
+          "Z q34 if b935"
+        ],
+        "12951": [
+          "CCZ q5 q6 q16 if b1",
+          "CZ q6 q17 if b1",
+          "CZ q6 q34 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q8 q17",
+        "HMR q8 b1223",
+        "PUSH_CONDITION if b232",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q18",
+        "CX q21 q27",
+        "CCX q18 q27 q36",
+        "CX q21 q36",
+        "PUSH_CONDITION if b233",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q21 q18",
+        "HMR q21 b935",
+        "CX q18 q27",
+        "CZ q5 q16 if b935",
+        "Z q34 if b935",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b935",
+        "CCZ q5 q6 q16 if b1",
+        "CZ q6 q17 if b1",
+        "CZ q6 q34 if b1",
+        "BIT_STORE0 b936",
+        "BIT_INVERT b936 if b1223"
+      ],
+      "origins": [
+        12952,
+        12953,
+        12935,
+        12936,
+        12937,
+        12938,
+        12939,
+        12940,
+        12941,
+        12942,
+        12943,
+        12944,
+        12945,
+        12946,
+        12947,
+        null,
+        null,
+        12949,
+        12950,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        100
+      ],
+      "covered_peak_windows": [
+        [
+          12941,
+          12947
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 28,
+      "start": 13289,
+      "old_HMR": 13307,
+      "old_event": 744,
+      "retired_owner": "q34",
+      "moved_CX": 13306,
+      "moved_target": "q17",
+      "old_classical_owner": "b942",
+      "new_classical_owner": "b1224",
+      "relation_monomials": [
+        [
+          "q6",
+          "q16"
+        ],
+        [
+          "q21"
+        ]
+      ],
+      "relation_write_operations": [
+        13280,
+        13281
+      ],
+      "relation_controls": [
+        "q16",
+        "q21",
+        "q6"
+      ],
+      "crossed_phase_replacements": {
+        "13302": [
+          "CZ q6 q16 if b941",
+          "Z q21 if b941"
+        ],
+        "13305": [
+          "CCZ q6 q16 q27 if b1",
+          "CZ q17 q27 if b1",
+          "CZ q21 q27 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q34 q17",
+        "HMR q34 b1224",
+        "PUSH_CONDITION if b221",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q18",
+        "CX q36 q9",
+        "CCX q18 q9 q8",
+        "CX q36 q8",
+        "PUSH_CONDITION if b222",
+        "Z q8",
+        "POP_CONDITION",
+        "CX q36 q18",
+        "HMR q36 b941",
+        "CX q18 q9",
+        "CZ q6 q16 if b941",
+        "Z q21 if b941",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b941",
+        "CCZ q6 q16 q27 if b1",
+        "CZ q17 q27 if b1",
+        "CZ q21 q27 if b1",
+        "BIT_STORE0 b942",
+        "BIT_INVERT b942 if b1224"
+      ],
+      "origins": [
+        13306,
+        13307,
+        13289,
+        13290,
+        13291,
+        13292,
+        13293,
+        13294,
+        13295,
+        13296,
+        13297,
+        13298,
+        13299,
+        13300,
+        13301,
+        null,
+        null,
+        13303,
+        13304,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        103
+      ],
+      "covered_peak_windows": [
+        [
+          13295,
+          13301
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 29,
+      "start": 13643,
+      "old_HMR": 13661,
+      "old_event": 762,
+      "retired_owner": "q21",
+      "moved_CX": 13660,
+      "moved_target": "q17",
+      "old_classical_owner": "b948",
+      "new_classical_owner": "b1225",
+      "relation_monomials": [
+        [
+          "q16",
+          "q27"
+        ],
+        [
+          "q36"
+        ]
+      ],
+      "relation_write_operations": [
+        13634,
+        13635
+      ],
+      "relation_controls": [
+        "q16",
+        "q27",
+        "q36"
+      ],
+      "crossed_phase_replacements": {
+        "13656": [
+          "CZ q16 q27 if b947",
+          "Z q36 if b947"
+        ],
+        "13659": [
+          "CZ q9 q17 if b1",
+          "CCZ q9 q16 q27 if b1",
+          "CZ q9 q36 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q21 q17",
+        "HMR q21 b1225",
+        "PUSH_CONDITION if b210",
+        "Z q8",
+        "POP_CONDITION",
+        "CX q8 q18",
+        "CX q8 q20",
+        "CCX q18 q20 q34",
+        "CX q8 q34",
+        "PUSH_CONDITION if b211",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q8 q18",
+        "HMR q8 b947",
+        "CX q18 q20",
+        "CZ q16 q27 if b947",
+        "Z q36 if b947",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b947",
+        "CZ q9 q17 if b1",
+        "CCZ q9 q16 q27 if b1",
+        "CZ q9 q36 if b1",
+        "BIT_STORE0 b948",
+        "BIT_INVERT b948 if b1225"
+      ],
+      "origins": [
+        13660,
+        13661,
+        13643,
+        13644,
+        13645,
+        13646,
+        13647,
+        13648,
+        13649,
+        13650,
+        13651,
+        13652,
+        13653,
+        13654,
+        13655,
+        null,
+        null,
+        13657,
+        13658,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        106
+      ],
+      "covered_peak_windows": [
+        [
+          13649,
+          13655
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 30,
+      "start": 13997,
+      "old_HMR": 14015,
+      "old_event": 780,
+      "retired_owner": "q36",
+      "moved_CX": 14014,
+      "moved_target": "q17",
+      "old_classical_owner": "b954",
+      "new_classical_owner": "b1226",
+      "relation_monomials": [
+        [
+          "q8"
+        ],
+        [
+          "q9",
+          "q16"
+        ]
+      ],
+      "relation_write_operations": [
+        13988,
+        13989
+      ],
+      "relation_controls": [
+        "q16",
+        "q8",
+        "q9"
+      ],
+      "crossed_phase_replacements": {
+        "14010": [
+          "Z q8 if b953",
+          "CZ q9 q16 if b953"
+        ],
+        "14013": [
+          "CZ q8 q20 if b1",
+          "CCZ q9 q16 q20 if b1",
+          "CZ q17 q20 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q36 q17",
+        "HMR q36 b1226",
+        "PUSH_CONDITION if b199",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q18",
+        "CX q34 q31",
+        "CCX q18 q31 q21",
+        "CX q34 q21",
+        "PUSH_CONDITION if b200",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q34 q18",
+        "HMR q34 b953",
+        "CX q18 q31",
+        "Z q8 if b953",
+        "CZ q9 q16 if b953",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b953",
+        "CZ q8 q20 if b1",
+        "CCZ q9 q16 q20 if b1",
+        "CZ q17 q20 if b1",
+        "BIT_STORE0 b954",
+        "BIT_INVERT b954 if b1226"
+      ],
+      "origins": [
+        14014,
+        14015,
+        13997,
+        13998,
+        13999,
+        14000,
+        14001,
+        14002,
+        14003,
+        14004,
+        14005,
+        14006,
+        14007,
+        14008,
+        14009,
+        null,
+        null,
+        14011,
+        14012,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        109
+      ],
+      "covered_peak_windows": [
+        [
+          14003,
+          14009
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 31,
+      "start": 14432,
+      "old_HMR": 14450,
+      "old_event": 799,
+      "retired_owner": "q21",
+      "moved_CX": 14449,
+      "moved_target": "q14",
+      "old_classical_owner": "b961",
+      "new_classical_owner": "b1227",
+      "relation_monomials": [
+        [
+          "q7"
+        ],
+        [
+          "q6",
+          "q13"
+        ]
+      ],
+      "relation_write_operations": [
+        14423,
+        14424
+      ],
+      "relation_controls": [
+        "q13",
+        "q6",
+        "q7"
+      ],
+      "crossed_phase_replacements": {
+        "14445": [
+          "Z q7 if b960",
+          "CZ q6 q13 if b960"
+        ],
+        "14448": [
+          "CZ q7 q27 if b1",
+          "CCZ q6 q13 q27 if b1",
+          "CZ q14 q27 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q21 q14",
+        "HMR q21 b1227",
+        "PUSH_CONDITION if b185",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q15",
+        "CX q34 q9",
+        "CCX q15 q9 q36",
+        "CX q34 q36",
+        "PUSH_CONDITION if b186",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q34 q15",
+        "HMR q34 b960",
+        "CX q15 q9",
+        "Z q7 if b960",
+        "CZ q6 q13 if b960",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b960",
+        "CZ q7 q27 if b1",
+        "CCZ q6 q13 q27 if b1",
+        "CZ q14 q27 if b1",
+        "BIT_STORE0 b961",
+        "BIT_INVERT b961 if b1227"
+      ],
+      "origins": [
+        14449,
+        14450,
+        14432,
+        14433,
+        14434,
+        14435,
+        14436,
+        14437,
+        14438,
+        14439,
+        14440,
+        14441,
+        14442,
+        14443,
+        14444,
+        null,
+        null,
+        14446,
+        14447,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        112
+      ],
+      "covered_peak_windows": [
+        [
+          14438,
+          14444
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 32,
+      "start": 14425,
+      "old_HMR": 14457,
+      "old_event": 800,
+      "retired_owner": "q7",
+      "moved_CX": 14456,
+      "moved_target": "q13",
+      "old_classical_owner": "b962",
+      "new_classical_owner": "b1228",
+      "relation_monomials": [
+        [
+          "q8"
+        ],
+        [
+          "q5",
+          "q12"
+        ]
+      ],
+      "relation_write_operations": [
+        14416,
+        14417
+      ],
+      "relation_controls": [
+        "q12",
+        "q5",
+        "q8"
+      ],
+      "crossed_phase_replacements": {
+        "14452": [
+          "Z q8 if b961",
+          "CZ q5 q12 if b961"
+        ],
+        "14455": [
+          "CZ q6 q8 if b1",
+          "CCZ q5 q6 q12 if b1",
+          "CZ q6 q13 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q7 q13",
+        "HMR q7 b1228",
+        "PUSH_CONDITION if b184",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q14",
+        "CX q21 q27",
+        "CCX q14 q27 q34",
+        "CX q21 q34",
+        "PUSH_CONDITION if b185",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q34 q15",
+        "CX q34 q9",
+        "CCX q15 q9 q36",
+        "CX q34 q36",
+        "PUSH_CONDITION if b186",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q34 q15",
+        "HMR q34 b960",
+        "CX q15 q9",
+        "Z q21 if b960",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b960",
+        "CZ q14 q27 if b1",
+        "CX q21 q14",
+        "HMR q21 b961",
+        "CX q14 q27",
+        "Z q8 if b961",
+        "CZ q5 q12 if b961",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b961",
+        "CZ q6 q8 if b1",
+        "CCZ q5 q6 q12 if b1",
+        "CZ q6 q13 if b1",
+        "BIT_STORE0 b962",
+        "BIT_INVERT b962 if b1228"
+      ],
+      "origins": [
+        14456,
+        14457,
+        14425,
+        14426,
+        14427,
+        14428,
+        14429,
+        14430,
+        14431,
+        14432,
+        14433,
+        14434,
+        14435,
+        14436,
+        14437,
+        14438,
+        14439,
+        14440,
+        14441,
+        14442,
+        14443,
+        14444,
+        14445,
+        14446,
+        14447,
+        14448,
+        14449,
+        14450,
+        14451,
+        null,
+        null,
+        14453,
+        14454,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        112
+      ],
+      "covered_peak_windows": [
+        [
+          14438,
+          14444
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 33,
+      "start": 14476,
+      "old_HMR": 14494,
+      "old_event": 802,
+      "retired_owner": "q7",
+      "moved_CX": 14493,
+      "moved_target": "q17",
+      "old_classical_owner": "b964",
+      "new_classical_owner": "b1229",
+      "relation_monomials": [
+        [
+          "q16",
+          "q20"
+        ],
+        [
+          "q36"
+        ]
+      ],
+      "relation_write_operations": [
+        14467,
+        14468
+      ],
+      "relation_controls": [
+        "q16",
+        "q20",
+        "q36"
+      ],
+      "crossed_phase_replacements": {
+        "14489": [
+          "CZ q16 q20 if b963",
+          "Z q36 if b963"
+        ],
+        "14492": [
+          "CZ q17 q31 if b1",
+          "CCZ q16 q20 q31 if b1",
+          "CZ q31 q36 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q7 q17",
+        "HMR q7 b1229",
+        "PUSH_CONDITION if b188",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q18",
+        "CX q21 q33",
+        "CCX q18 q33 q34",
+        "CX q21 q34",
+        "PUSH_CONDITION if b189",
+        "Z q34",
+        "POP_CONDITION",
+        "CX q21 q18",
+        "HMR q21 b963",
+        "CX q18 q33",
+        "CZ q16 q20 if b963",
+        "Z q36 if b963",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b963",
+        "CZ q17 q31 if b1",
+        "CCZ q16 q20 q31 if b1",
+        "CZ q31 q36 if b1",
+        "BIT_STORE0 b964",
+        "BIT_INVERT b964 if b1229"
+      ],
+      "origins": [
+        14493,
+        14494,
+        14476,
+        14477,
+        14478,
+        14479,
+        14480,
+        14481,
+        14482,
+        14483,
+        14484,
+        14485,
+        14486,
+        14487,
+        14488,
+        null,
+        null,
+        14490,
+        14491,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        113
+      ],
+      "covered_peak_windows": [
+        [
+          14482,
+          14488
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 34,
+      "start": 14842,
+      "old_HMR": 14860,
+      "old_event": 820,
+      "retired_owner": "q36",
+      "moved_CX": 14859,
+      "moved_target": "q13",
+      "old_classical_owner": "b970",
+      "new_classical_owner": "b1230",
+      "relation_monomials": [
+        [
+          "q6",
+          "q12"
+        ],
+        [
+          "q26"
+        ]
+      ],
+      "relation_write_operations": [
+        14833,
+        14834
+      ],
+      "relation_controls": [
+        "q12",
+        "q26",
+        "q6"
+      ],
+      "crossed_phase_replacements": {
+        "14855": [
+          "CZ q6 q12 if b969",
+          "Z q26 if b969"
+        ],
+        "14858": [
+          "CCZ q6 q12 q27 if b1",
+          "CZ q13 q27 if b1",
+          "CZ q26 q27 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q36 q13",
+        "HMR q36 b1230",
+        "PUSH_CONDITION if b173",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q14",
+        "CX q21 q9",
+        "CCX q14 q9 q7",
+        "CX q21 q7",
+        "PUSH_CONDITION if b174",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q21 q14",
+        "HMR q21 b969",
+        "CX q14 q9",
+        "CZ q6 q12 if b969",
+        "Z q26 if b969",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b969",
+        "CCZ q6 q12 q27 if b1",
+        "CZ q13 q27 if b1",
+        "CZ q26 q27 if b1",
+        "BIT_STORE0 b970",
+        "BIT_INVERT b970 if b1230"
+      ],
+      "origins": [
+        14859,
+        14860,
+        14842,
+        14843,
+        14844,
+        14845,
+        14846,
+        14847,
+        14848,
+        14849,
+        14850,
+        14851,
+        14852,
+        14853,
+        14854,
+        null,
+        null,
+        14856,
+        14857,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        116
+      ],
+      "covered_peak_windows": [
+        [
+          14848,
+          14854
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    },
+    {
+      "case": 35,
+      "start": 14835,
+      "old_HMR": 14867,
+      "old_event": 821,
+      "retired_owner": "q26",
+      "moved_CX": 14866,
+      "moved_target": "q12",
+      "old_classical_owner": "b971",
+      "new_classical_owner": "b1231",
+      "relation_monomials": [
+        [
+          "q8"
+        ],
+        [
+          "q5",
+          "q11"
+        ]
+      ],
+      "relation_write_operations": [
+        14826,
+        14827
+      ],
+      "relation_controls": [
+        "q11",
+        "q5",
+        "q8"
+      ],
+      "crossed_phase_replacements": {
+        "14862": [
+          "Z q8 if b970",
+          "CZ q5 q11 if b970"
+        ],
+        "14865": [
+          "CZ q6 q8 if b1",
+          "CCZ q5 q6 q11 if b1",
+          "CZ q6 q12 if b1"
+        ]
+      },
+      "replacement": [
+        "CX q26 q12",
+        "HMR q26 b1231",
+        "PUSH_CONDITION if b172",
+        "Z q36",
+        "POP_CONDITION",
+        "CX q36 q13",
+        "CX q36 q27",
+        "CCX q13 q27 q21",
+        "CX q36 q21",
+        "PUSH_CONDITION if b173",
+        "Z q21",
+        "POP_CONDITION",
+        "CX q21 q14",
+        "CX q21 q9",
+        "CCX q14 q9 q7",
+        "CX q21 q7",
+        "PUSH_CONDITION if b174",
+        "Z q7",
+        "POP_CONDITION",
+        "CX q21 q14",
+        "HMR q21 b969",
+        "CX q14 q9",
+        "Z q36 if b969",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b969",
+        "CZ q13 q27 if b1",
+        "CX q36 q13",
+        "HMR q36 b970",
+        "CX q13 q27",
+        "Z q8 if b970",
+        "CZ q5 q11 if b970",
+        "BIT_STORE0 b1",
+        "BIT_INVERT b1 if b970",
+        "CZ q6 q8 if b1",
+        "CCZ q5 q6 q11 if b1",
+        "CZ q6 q12 if b1",
+        "BIT_STORE0 b971",
+        "BIT_INVERT b971 if b1231"
+      ],
+      "origins": [
+        14866,
+        14867,
+        14835,
+        14836,
+        14837,
+        14838,
+        14839,
+        14840,
+        14841,
+        14842,
+        14843,
+        14844,
+        14845,
+        14846,
+        14847,
+        14848,
+        14849,
+        14850,
+        14851,
+        14852,
+        14853,
+        14854,
+        14855,
+        14856,
+        14857,
+        14858,
+        14859,
+        14860,
+        14861,
+        null,
+        null,
+        14863,
+        14864,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "covered_peak_ids": [
+        116
+      ],
+      "covered_peak_windows": [
+        [
+          14848,
+          14854
+        ]
+      ],
+      "covered_peak_cuts": 6,
+      "exact_added_expected_Toffolis": "1/2",
+      "universal_local_all_HMR_value_phase_identity": true,
+      "full_input_width_and_composition_pending": true
+    }
+  ],
+  "candidate_count": 36,
+  "exact_cost_histogram": {
+    "1/2": 36
+  },
+  "union_peak_ids": [
+    78,
+    79,
+    80,
+    81,
+    82,
+    83,
+    85,
+    87,
+    88,
+    91,
+    94,
+    97,
+    100,
+    103,
+    106,
+    109,
+    112,
+    113,
+    116
+  ],
+  "no_complete_negative_scope_claimed": true,
+  "seconds": 1.903837231999205
+}

@@ -1,0 +1,190 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "LATER_Q31_RETIREMENT_NATIVE_EMITTED_LOCAL_FULL_DOMAIN_PASS",
+  "numerical_verification": "AGENT_VERIFIED_ROOT_REPLAY_PENDING",
+  "qualified": false,
+  "source_sha256": "eb6fba519939872cc4838895d861fce5a48c5268d9a5a26de89ac1b5711bdb8c",
+  "parent_native_sha256": "c8ef0a00dd40536c64719f4588724421a9bb5fce96dcd41daa9d90c907a42fab",
+  "research_reference_sha256": "501f1d90c3a82c45c6a60d6ec478bd89c91ebc3f72e847cc56f8d4182a014e43",
+  "candidate_native_sha256": "96113363305204abb756c1d31fe833c5ef3853b29de41cc19e6a338202e3e837",
+  "restoration_certificate_sha256": "b3ceda737f5620edad6e32c6d1186514a27edcb886a3561eca6c0d9f3a2bbf6f",
+  "original_research_interval": [
+    27071,
+    27700
+  ],
+  "parent_interval": [
+    27132,
+    27761
+  ],
+  "candidate_interval": [
+    27132,
+    27803
+  ],
+  "original_interval_operation_signatures_identical": true,
+  "full_legal_original_inputs": 3133452,
+  "all_old_and_new_HMR_formal": true,
+  "fresh_outcome": "b1200",
+  "fresh_HMR_event_map": {
+    "b1200": 1284
+  },
+  "retirement_gates": [
+    "HMR q31 b1200"
+  ],
+  "restoration_gates": [
+    "CX q20 q11",
+    "CX q33 q11",
+    "CX q34 q11",
+    "CX q9 q0",
+    "CX q13 q0",
+    "CX q20 q0",
+    "CX q28 q0",
+    "CX q33 q0",
+    "CCX q11 q0 q31",
+    "CX q33 q0",
+    "CX q28 q0",
+    "CX q20 q0",
+    "CX q13 q0",
+    "CX q9 q0",
+    "CX q34 q11",
+    "CX q33 q11",
+    "CX q20 q11",
+    "CX q20 q13",
+    "CX q28 q13",
+    "CX q33 q13",
+    "CX q20 q9",
+    "CX q33 q9",
+    "CX q34 q9",
+    "CCX q13 q9 q31",
+    "CX q34 q9",
+    "CX q33 q9",
+    "CX q20 q9",
+    "CX q33 q13",
+    "CX q28 q13",
+    "CX q20 q13",
+    "CX q34 q33",
+    "CCX q33 q20 q31",
+    "CX q34 q33",
+    "X q31",
+    "CX q0 q31",
+    "CX q9 q31",
+    "CX q11 q31",
+    "CX q13 q31",
+    "CX q28 q31",
+    "CX q34 q31",
+    "Z q31 if b1200"
+  ],
+  "restoration": {
+    "status": "ACTUAL_QUADRATIC_PRODUCT_SUM_RESTORATION_ON_BOUND_CHART",
+    "target_owner": "q31",
+    "paid_products": 3,
+    "products": [
+      {
+        "A": [
+          "q11",
+          "q20",
+          "q33",
+          "q34"
+        ],
+        "B": [
+          "q0",
+          "q9",
+          "q13",
+          "q20",
+          "q28",
+          "q33"
+        ]
+      },
+      {
+        "A": [
+          "q13",
+          "q20",
+          "q28",
+          "q33"
+        ],
+        "B": [
+          "q9",
+          "q20",
+          "q33",
+          "q34"
+        ]
+      },
+      {
+        "A": [
+          "q33",
+          "q34"
+        ],
+        "B": [
+          "q20"
+        ]
+      }
+    ],
+    "affine_offset": [
+      "constant",
+      "q0",
+      "q9",
+      "q11",
+      "q13",
+      "q28",
+      "q34"
+    ],
+    "alternating_rank": 6,
+    "fiber_point_hex": "0xc0000000000000000000000000000000000000000000000240810110005000000000000000000000000000000000000000000000000000000018020100",
+    "minimum_cost_not_claimed": true
+  },
+  "exact_added_expected_Toffolis": "3",
+  "exact_candidate_expected_Toffolis": "11629/8",
+  "added_Toffoli_firing_probabilities": [
+    "1",
+    "1",
+    "1"
+  ],
+  "extra_quantum_helpers": 0,
+  "all_old_quantum_and_classical_values_identical_at_endpoint": true,
+  "complete_local_phase_identical": true,
+  "rotations_unchanged": 0,
+  "parent_local_peak": 44,
+  "candidate_local_peak": 43,
+  "parent_peak44_cuts_removed": 59,
+  "local_occupancy_histogram": {
+    "36": 78,
+    "37": 155,
+    "38": 86,
+    "39": 72,
+    "40": 66,
+    "41": 70,
+    "42": 85,
+    "43": 60
+  },
+  "global_Q43_not_yet_claimed": true,
+  "official_whole_proof_and_rebuilds_pending": true,
+  "native_resources": {
+    "status": "EXACT_EXPECTATION_FROM_CLASSICAL_GUARDS",
+    "assumptions": [
+      "Every active HMR measures a computational-basis wire and has a fair independent outcome.",
+      "Conditional costs count instruction execution, independently of quantum control values."
+    ],
+    "accounting": "exact Boolean guards; GF2-rank enumeration of affine leaves",
+    "rank_cap": 12,
+    "maximum_rank_used": 3,
+    "syntactic_measurements": 1285,
+    "static": {
+      "toffoli_like": 1582,
+      "T": 1,
+      "generic_rotations": 34
+    },
+    "mean": {
+      "toffoli_like": "11629/8",
+      "T": "1",
+      "generic_rotations": "34"
+    },
+    "mean_numeric": {
+      "toffoli_like": 1453.625,
+      "T": 1.0,
+      "generic_rotations": 34.0
+    },
+    "mean_Toffoli_plus_T_quarter": "11631/8",
+    "independent_condition_depth_not_assumed": true,
+    "official_verified": false
+  },
+  "seconds": 21.004826417000004
+}

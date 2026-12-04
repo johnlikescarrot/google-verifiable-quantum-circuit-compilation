@@ -1,0 +1,43 @@
+(EngineCore pid=3565) INFO 11-17 09:44:12 [flashinfer.py:1106] FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=xqa, kv_cache_dtype=torch.bfloat16, arch=sm120
+(EngineCore pid=3565) INFO 11-17 09:44:43 [gpu_worker.py:772] Available KV cache memory: 18.93 GiB
+(EngineCore pid=3565) INFO 11-17 09:44:43 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9200 is equivalent to --gpu-memory-utilization=0.9091 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9309. To disable, set VLLM_MEMORY_PROFILER_ESTIMA
+(EngineCore pid=3565) INFO 11-17 09:44:43 [kv_cache_utils.py:1147] GPU KV cache size: 489,548 tokens, Maximum concurrency for 131,072 tokens per request: 3.73x
+(EngineCore pid=3565) INFO 11-17 09:44:43 [kv_cache_utils.py:865] kv cache group sizes (16, 16)
+(EngineCore pid=3565) INFO 11-17 09:44:49 [gpu_worker.py:1066] Free memory on device (94.24/94.97 GiB) on startup. Desired GPU memory utilization is (0.92, 87.37 GiB). Actual usage is 66.82 GiB for consumed memory (weights + non-torch), 1.63 GiB for peak activation, and 0.19 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=19965958022` (18.59 GiB) to fit into
+(EngineCore pid=3565) INFO 11-17 09:44:51 [core.py:405] init engine (profile, create kv cache, warmup model) took 100.81 s (compilation: 11.43 s)
+09:44:56 KV {'kv_tokens': 489548, 'max_concurrency_line': ('131,072', '3.73'), 'max_model_len': 131072, 'conc': 3, 'server': 'try1'}
+A {'controls': {'W02975': ('valid', 0.25, 0.25), 'W03438': ('valid', 0.25, 0.25), 'W02950': ('valid', 0.125, 0.125), 'W02898': ('valid', 0.25, 0.25), 'W03456': ('valid', 0.25, 0.25)}, 'own_text': 'not_cheaper', 'ok': True}
+SMOKE {"A": {"controls": {"W02975": ["valid", 0.25, 0.25], "W03438": ["valid", 0.25, 0.25], "W02950": ["valid", 0.125, 0.125], "W02898": ["valid", 0.25, 0.25], "W03456": ["valid", 0.25, 0.25]}, "own_text": "not_cheaper", "ok": true}, "B": {"http": 200, "secs": 1.3, "completion_tokens": 220, "prompt_tokens": 919, "tok_s": 165.8, "reasoning_chars": 499, "content_chars": 38, "finish": "stop", "kind":
+09:44:59 SMOKE PASS {"A": {"controls": {"W02975": ["valid", 0.25, 0.25], "W03438": ["valid", 0.25, 0.25], "W02950": ["valid", 0.125, 0.125], "W02898": ["valid", 0.25, 0.25], "W03456": ["valid", 0.25, 0.25]}, "own_text": "not_cheaper", "ok": true}, "B": {"http": 200, "secs": 1.3, "completion_tokens": 220, "prompt_tokens": 919, "tok_s": 165.8, "reasoning_chars": 499, "content_chars": 38, "finish": "
+pool check not_cheaper
+---
+(EngineCore pid=3565) INFO 11-17 09:43:06 [default_loader.py:506] Loading weights took 5.74 seconds
+(EngineCore pid=3565) INFO 11-17 09:43:07 [mxfp4.py:2303] Using MoEPrepareAndFinalizeNoDPEPModular
+(EngineCore pid=3565) INFO 11-17 09:43:07 [mxfp4.py:2304] Using MarlinExperts
+(EngineCore pid=3565) INFO 11-17 09:43:10 [model_runner.py:428] Model loading took 66.14 GiB memory and 11.793900 seconds
+(EngineCore pid=3565) INFO 11-17 09:43:10 [utils.py:381] Using LBNHC KV cache layout.
+(EngineCore pid=3565) INFO 11-17 09:43:17 [backends.py:1125] [backbone] Using cache directory: /root/.cache/vllm/torch_compile_cache/3cdc64158b/rank_0_0/backbone for vLLM's torch.compile
+(EngineCore pid=3565) INFO 11-17 09:43:17 [backends.py:1187] [backbone] Dynamo bytecode transform time: 4.79 s
+(EngineCore pid=3565) INFO 11-17 09:43:21 [backends.py:417] [backbone] Compiling a graph for compile range (1, 8192) takes 3.93 s
+(EngineCore pid=3565) INFO 11-17 09:43:23 [backends.py:948] collected artifacts: 37 entries, 3 artifacts, 3954395 bytes total
+(EngineCore pid=3565) INFO 11-17 09:43:23 [monitor.py:62] [backbone] torch.compile took 11.43 s in total
+(EngineCore pid=3565) INFO 11-17 09:43:23 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.04 s
+(EngineCore pid=3565) INFO 11-17 09:44:12 [flashinfer.py:1106] FlashInfer resolved query dtypes: prefill=torch.bfloat16, decode=torch.bfloat16, decode_backend=xqa, kv_cache_dtype=torch.bfloat16, arch=sm120
+(EngineCore pid=3565) INFO 11-17 09:44:42 [model_runner.py:1163] Graph capturing finished in 30 secs, took 1.03 GiB
+(EngineCore pid=3565) INFO 11-17 09:44:43 [gpu_worker.py:772] Available KV cache memory: 18.93 GiB
+(EngineCore pid=3565) INFO 11-17 09:44:43 [gpu_worker.py:787] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9200 is equivalent to --gpu-memory-utilization=0.9091 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9309. To disable, set VLLM_MEMORY_PROFILER_ESTIMA
+(EngineCore pid=3565) INFO 11-17 09:44:43 [kv_cache_utils.py:1147] GPU KV cache size: 489,548 tokens, Maximum concurrency for 131,072 tokens per request: 3.73x
+(EngineCore pid=3565) INFO 11-17 09:44:43 [kv_cache_utils.py:865] kv cache group sizes (16, 16)
+(EngineCore pid=3565) INFO 11-17 09:44:49 [model_runner.py:1163] Graph capturing finished in 4 secs, took 0.19 GiB
+(EngineCore pid=3565) INFO 11-17 09:44:49 [gpu_worker.py:1066] Free memory on device (94.24/94.97 GiB) on startup. Desired GPU memory utilization is (0.92, 87.37 GiB). Actual usage is 66.82 GiB for consumed memory (weights + non-torch), 1.63 GiB for peak activation, and 0.19 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=19965958022` (18.59 GiB) to fit into
+(EngineCore pid=3565) INFO 11-17 09:44:51 [core.py:405] init engine (profile, create kv cache, warmup model) took 100.81 s (compilation: 11.43 s)
+(APIServer pid=2944) INFO 11-17 09:45:04 [loggers.py:335] Engine 000: Avg prompt throughput: 399.8 tokens/s, Avg generation throughput: 142.8 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.0%, Prefix cache hit rate: 25.3%
+(APIServer pid=2944) INFO 11-17 09:45:14 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 334.8 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 1.6%, Prefix cache hit rate: 25.3%
+(APIServer pid=2944) INFO 11-17 09:45:24 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 335.1 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.3%, Prefix cache hit rate: 25.3%
+(APIServer pid=2944) INFO 11-17 09:45:34 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 334.5 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.9%, Prefix cache hit rate: 25.3%
+(APIServer pid=2944) INFO 11-17 09:45:44 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 329.7 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.5%, Prefix cache hit rate: 25.3%
+INFO:     127.0.0.1:59356 - "GET /metrics HTTP/1.1" 200 OK
+(APIServer pid=2944) INFO 11-17 09:45:34 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 334.5 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 2.9%, Prefix cache hit rate: 25.3%
+(APIServer pid=2944) INFO 11-17 09:45:44 [loggers.py:335] Engine 000: Avg prompt throughput: 0.0 tokens/s, Avg generation throughput: 329.7 tokens/s, Running: 3 reqs, Waiting: 0 reqs, GPU KV cache usage: 3.5%, Prefix cache hit rate: 25.3%
+vllm serve /content/models/gptoss --served-model-name m --max-model-len 131072 --max-num-seqs 8 --gpu-memory-utilization 0.92 --async-scheduling --host 127.0.0.1 --port 8000
+# async flag in help: True

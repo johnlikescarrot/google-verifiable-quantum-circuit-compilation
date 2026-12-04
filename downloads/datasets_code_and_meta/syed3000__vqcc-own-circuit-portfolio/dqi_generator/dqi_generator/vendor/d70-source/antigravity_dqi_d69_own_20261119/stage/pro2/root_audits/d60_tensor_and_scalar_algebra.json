@@ -1,0 +1,172 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "PASS_D60_EXACT_TENSOR_AST_AND_SCALAR_FIELD_IDENTITIES",
+  "source_sha256": "d0cd3523d77d1ae3c856f2c6fb6b3b2a4ce5100ceae289f29f96676d7885fac4",
+  "bindings": {
+    "carbon_d60/v12_seven_pivot_upgrade/design60_general_gap_converter_upgrade.py": "8850301c0787e926a8328af53a682c90f12442093f1f6cb3e16c97a932ad7e54",
+    "carbon_d56/v12_seven_pivot_upgrade/zero_witness_norm_upgrade.py": "67f14104ee2411fe6473a2d370a07b4e993b04671fb82d70012420e264e00cd4",
+    "carbon_d56/v12_seven_pivot_upgrade/design56_key_padding_window_upgrade.py": "958f7fd9995cdf659fc45b0d69e865b0ab86488a1b4f78b5388694959f64b4c4"
+  },
+  "tensor_body_comparisons": [
+    {
+      "old_factory": "make_d53_window_forward",
+      "new_factory": "make_d60_wfr",
+      "exact_normalized_AST_sha256": "cdb4a2402452a36c69a06cdd2e425e19a34027d9272c27f702b01a9baf922beb",
+      "only_new_optional_operations": [
+        "evaluate(builder, F, m)",
+        "evaluate(builder, F, m, True)"
+      ],
+      "all_other_quantum_classical_measurement_and_callback_operations_identical": true,
+      "inherited_zero_witness_and_flag_sum_savings_not_counted_again": true
+    },
+    {
+      "old_factory": "make_d56b_window_transpose",
+      "new_factory": "make_d60_wth",
+      "exact_normalized_AST_sha256": "c1fd86e1ffd6b76c40425065d044a1286b95f6c4129150bdec7d3219e1997e79",
+      "only_new_optional_operations": [
+        "evaluate(builder, F, m)",
+        "evaluate(builder, F, m, True)"
+      ],
+      "all_other_quantum_classical_measurement_and_callback_operations_identical": true,
+      "inherited_zero_witness_and_flag_sum_savings_not_counted_again": true
+    }
+  ],
+  "scalar_cancellation": {
+    "variable_order": [
+      "beta",
+      "raw_quotient_leader_q",
+      "prior_quotient_leader_p",
+      "prior_constant_p0"
+    ],
+    "coefficient_ring": "GF(2)[beta^+/-1,q^+/-1,p^+/-1,p0]; in the h=1 chart q=0 and no q inverse occurs.",
+    "domain": "beta is a unit; h=0 requires q a unit, h=1 requires q=0 and prior p a unit. These are the existing scalar-slot chart requirements.",
+    "rows": [
+      {
+        "zero_quotient_flag": 0,
+        "forward": [
+          [
+            [
+              [
+                -1,
+                -1,
+                0,
+                0
+              ]
+            ],
+            []
+          ],
+          [
+            [],
+            [
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          ]
+        ],
+        "return_map": [
+          [
+            [
+              [
+                1,
+                1,
+                0,
+                0
+              ]
+            ],
+            []
+          ],
+          [
+            [],
+            [
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ]
+          ]
+        ],
+        "old_and_new_equal": true,
+        "both_compositions_identity": true
+      },
+      {
+        "zero_quotient_flag": 1,
+        "forward": [
+          [
+            [],
+            [
+              [
+                -1,
+                0,
+                0,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                -1,
+                0,
+                -1,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0,
+                -1,
+                1
+              ]
+            ]
+          ]
+        ],
+        "return_map": [
+          [
+            [
+              [
+                2,
+                0,
+                0,
+                1
+              ]
+            ],
+            [
+              [
+                1,
+                0,
+                1,
+                0
+              ]
+            ]
+          ],
+          [
+            [
+              [
+                1,
+                0,
+                0,
+                0
+              ]
+            ],
+            []
+          ]
+        ],
+        "old_and_new_equal": true,
+        "both_compositions_identity": true
+      }
+    ],
+    "scope": "Exact value operator for each RHS head/prior-head pair. Physical helpers, deferred masks and phase repayment are separate native gates.",
+    "conditional_scale_erasure_identity": "After computing t=w*m and swapping(w,t) iff h, the measured t equals w_return*m for h=0 and w_return*m^-1 for h=1. cond_scale_pair constructs exactly that selector before bilinear phase repayment.",
+    "existing_domain_not_extended": true
+  },
+  "split_step2_wrapper_domain_and_physical_return_proof_pending": true,
+  "native_or_whole_decoder_count_inferred": false,
+  "qualified_saving_T": 0
+}

@@ -1,0 +1,14 @@
+stack3 written 36984 43 <km.OperationStatistics num_instructions=36961 num_toffoli_like=1623 num_t_like=1> ["CX q8 q0", "CX q15 q0", "CX q17 q0", "CX q18 q0", "CX q34 q0", "CX q36 q0", "CZ q16 q0", "CX q36 q0", "CX q34 q0", "CX q18 q0", "CX q17 q0", "CX q15 q0", "CX q8 q0"]
+11dc2e546fe9c09c5c4e82b745cf6a8aba0bbae177aa372be7eaa477cead3717  /content/stack3/q43_stack3.kmb
+xm rc=0
+{"inputs": 3133452, "measurement_vars": [1320, 1320], "qubits_equal": true, "bits_equal_all": true, "sign_equal": true, "zpow_equal": true, "scratch_zero_b": true, "x_restored_b": true, "a": "/content/work/circuit/row25.kmx", "b": "/content/stack3/q43_stack3.kmx", "exact_equivalent": true, "hmr": 1320}
+prove64 rc=0
+kme default rc=0
+kme 1 rc=0
+kme 2 rc=0
+kme 3 rc=0
+prove64 QUALIFIED_EXACT_ALL_DOMAIN_ALL_HMR64_ROW_PHASE True 3133452 {'toffoli_like': '11717/8', 'T': '1', 'generic_rotations': '34'} {'failures': 0, 'minimum_margin_units64': 22067537, 'minimum_margin_x': 2186465, 'worst_error_over_tolerance': 0.9912046209041316, 'original_target_and_tolerance_unchanged': True} 73736.31363411983
+kme default PASS 73736.29841972928 1464.624646176964 1623 0.9912046209041316 43 11dc2e546fe9c09c5c4e82b745cf6a8aba0bbae177aa372be7eaa477cead3717
+kme 1 PASS 73736.28968768631 1464.6244431061973 1623 0.9912046209041316 43 11dc2e546fe9c09c5c4e82b745cf6a8aba0bbae177aa372be7eaa477cead3717
+kme 2 PASS 73736.36335749102 1464.6261563574694 1623 0.9912046209041316 43 11dc2e546fe9c09c5c4e82b745cf6a8aba0bbae177aa372be7eaa477cead3717
+kme 3 PASS 73736.3252282419 1464.6252696307458 1623 0.9912046209041316 43 11dc2e546fe9c09c5c4e82b745cf6a8aba0bbae177aa372be7eaa477cead3717

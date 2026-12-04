@@ -1,0 +1,22 @@
+candidate (CCX, CCZ) pairs 25
+pass 1 done 4.2
+pass 2 done 7.3 tested 23 hits 2
+{
+ "ccz_total": 45,
+ "candidate_triples": 25,
+ "tested": 23,
+ "n_hits": 2,
+ "n_proved_alone": 2,
+ "saving_expected_proved": 0.375,
+ "stack_exact_equivalent": true,
+ "stack_proof": {
+  "qubits_equal": true,
+  "sign_equal": true,
+  "zpow_equal": true,
+  "bits_equal_all": true,
+  "scratch_zero_b": true
+ },
+ "seconds": 133.5
+}
+P000 ccz L16882 CCZ q30 q15 q8 -> CZ around CCX L16840 on q16 v [0, 8, 15, 17, 18, 34, 36] False p 0.25 proved True
+P001 ccz L19911 CCZ q21 q15 q7 -> CZ around CCX L19898 on q36 v [15, 18, 29, 34] False p 0.125 proved True

@@ -1,0 +1,17 @@
++ cd /content/p64
++ unzip -q -o /content/work/p64/vqcc_pro_package_20261113.zip -d pkgzip
++ unzip -q -o /content/work/p64/proof_and_sources.zip -d src
+++ ls -d src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources
++ D=src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources
+++ command -v python3.13
++ PY=/usr/bin/python3.13
++ '[' -x /usr/bin/python3.13 ']'
++ /usr/bin/python3.13 -c 'import numpy; print('\''numpy'\'', numpy.__version__)'
+numpy 2.4.6
+++ date +%s
++ t0=1794882678
++ /usr/bin/python3.13 -B src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/reproduce.py --package /content/p64/pkgzip/pkg --workspace /content/p64/ws
+++ date +%s
++ echo 'reproduce PASS secs=382'
+reproduce PASS secs=382
++ touch /content/p64/READY

@@ -1,0 +1,537 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "EXACT71_PRECAPTURE_PHASE_BASIS_ON_LIVE18_CONTROLS",
+  "source_capture_report_sha256": "a6cd6ba5a575d71b6034eb9014814d1e1699eaebc2f789e412bcdff0863d33a8",
+  "scalar_table_sha256": "33df7dead4957dc34f5262913d94e7bc3f1b9117820bfb229860df3347d4e7c8",
+  "scalar_A": [
+    8065,
+    7821,
+    7587,
+    7364,
+    7151,
+    6947,
+    6751,
+    6564,
+    6384,
+    6212,
+    6046,
+    5887,
+    5734,
+    5587,
+    5445,
+    5309,
+    5178,
+    5051,
+    4930,
+    4812,
+    4699,
+    4590,
+    4484,
+    4382,
+    4284,
+    4189,
+    4097,
+    4008,
+    3921,
+    3838,
+    3757,
+    3679,
+    3603,
+    3529,
+    3458,
+    3389,
+    3322,
+    3257,
+    3194,
+    3132,
+    3073,
+    3015,
+    2958,
+    2904,
+    2850,
+    2799,
+    2748,
+    2699,
+    2651,
+    2605,
+    2559,
+    2515,
+    2472,
+    2430,
+    2390,
+    2350,
+    2311,
+    2273,
+    2236,
+    2200,
+    2165,
+    2130,
+    2097,
+    2064
+  ],
+  "scalar_S": [
+    124,
+    120,
+    113,
+    109,
+    104,
+    100,
+    96,
+    92,
+    88,
+    84,
+    80,
+    77,
+    75,
+    72,
+    70,
+    67,
+    64,
+    62,
+    60,
+    58,
+    56,
+    54,
+    52,
+    50,
+    48,
+    47,
+    45,
+    44,
+    42,
+    41,
+    40,
+    38,
+    37,
+    36,
+    35,
+    34,
+    33,
+    32,
+    31,
+    30,
+    29,
+    29,
+    28,
+    27,
+    26,
+    26,
+    25,
+    24,
+    23,
+    23,
+    22,
+    22,
+    21,
+    21,
+    20,
+    20,
+    19,
+    18,
+    18,
+    18,
+    18,
+    17,
+    16,
+    16
+  ],
+  "initial_control_order": [
+    "v0",
+    "C1_0",
+    "C1_1",
+    "C1_2",
+    "C1_3",
+    "C1_4",
+    "C1_5",
+    "C1_6",
+    "A7",
+    "A8",
+    "A9",
+    "A10",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S1"
+  ],
+  "initial_control_truths_hex": [
+    "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "0x99a5aa5566a5a99aa66bfcf3031555bf",
+    "0x84a356f3ed9c97769d166699599aaacf",
+    "0x8393fe3c1cbc40c1bc0ddd44f7b66656",
+    "0x8070cd3ffc70ffccbccfcfcfc0b2220e",
+    "0x7ff03cf330c0ffc38f0fc30fccb12102",
+    "0x333ccf3c3f00ffc07cc30c0fc383df32",
+    "0xf0c3cf30ccc330ccf0c0ff03f8f33c2",
+    "0xfc03f0fc3c0f3c3cc33cccccf3c3ff",
+    "0x3fff003fc00fc03c0fc3c3c30cf33",
+    "0xffffc0003ffc003fc03f03f0f",
+    "0x3ffffffc00003fff000ff",
+    "0xffff003ff00fc0fc3c3c30ccccc3",
+    "0xfffff0003ffc03fc0fc3c3cf",
+    "0xfffffffffffff0000003fffc003fc03f",
+    "0xffffffffffc00003fff",
+    "0x3ffffffff",
+    "0x3ff00ff0fc0f0f0c30cccccf3000000"
+  ],
+  "basis_witnesses": [
+    {
+      "label": "row0_carry1",
+      "truth_hex": "0x88a0aa0022a0a4455116a9a6566a95ff",
+      "quadratic_coefficient_hex": "0x37eff3e75f0aed37e32148f9630aebe"
+    },
+    {
+      "label": "row0_carry2",
+      "truth_hex": "0x80a002002080800140022184044a959a",
+      "quadratic_coefficient_hex": "0x112db41ef1a0ed0d9f413ed06059ab7"
+    },
+    {
+      "label": "row0_carry3",
+      "truth_hex": "0x80800200008000004000000000421102",
+      "quadratic_coefficient_hex": "0xa9e0646bd1f8273bc145ba06002fa36"
+    },
+    {
+      "label": "row0_carry4",
+      "truth_hex": "0x80000000000000004000000000421102",
+      "quadratic_coefficient_hex": "0x92235c7a3008273bc6c6b6060027657"
+    },
+    {
+      "label": "row0_carry5",
+      "truth_hex": "0x4000000000401002",
+      "quadratic_coefficient_hex": "0x2dfffefd20453f411d850e2163fa7b0"
+    },
+    {
+      "label": "row0_carry6",
+      "truth_hex": "0x400002",
+      "quadratic_coefficient_hex": "0x95411977e07a2fb95e0430c06026a20"
+    },
+    {
+      "label": "remaining_measured_D7",
+      "truth_hex": "0xfc03f0fc3c0f3c3cc33cccccb3c3fd",
+      "quadratic_coefficient_hex": "0x95411977e07a2fb95e0430c06026820"
+    },
+    {
+      "label": "old_loader_address_indicator_0",
+      "truth_hex": "0x3",
+      "quadratic_coefficient_hex": "0x14c0a000014c100000000000000da61"
+    },
+    {
+      "label": "old_loader_address_indicator_1",
+      "truth_hex": "0xc",
+      "quadratic_coefficient_hex": "0xa9b33c844181c872c08482d703a31a1"
+    },
+    {
+      "label": "old_loader_address_indicator_2",
+      "truth_hex": "0x30",
+      "quadratic_coefficient_hex": "0x8401a00000401000000000000000200"
+    },
+    {
+      "label": "old_loader_address_indicator_3",
+      "truth_hex": "0xc0",
+      "quadratic_coefficient_hex": "0xbdc0a970206200b1dd833cc06071781"
+    },
+    {
+      "label": "old_loader_address_indicator_4",
+      "truth_hex": "0x300",
+      "quadratic_coefficient_hex": "0xa9733c84418dc872c08482d703a31c1"
+    },
+    {
+      "label": "old_loader_address_indicator_5",
+      "truth_hex": "0xc00",
+      "quadratic_coefficient_hex": "0xa5b33c844141c872c08482d703a37a1"
+    },
+    {
+      "label": "old_loader_address_indicator_6",
+      "truth_hex": "0x3000",
+      "quadratic_coefficient_hex": "0x35b29c844041d872c08482d703a3fa1"
+    },
+    {
+      "label": "old_loader_address_indicator_7",
+      "truth_hex": "0xc000",
+      "quadratic_coefficient_hex": "0x887015fc6023c8c31d07be1763d6020"
+    },
+    {
+      "label": "old_loader_address_indicator_8",
+      "truth_hex": "0x30000",
+      "quadratic_coefficient_hex": "0x1873f5f46123f8c31d07be1763d2020"
+    },
+    {
+      "label": "old_loader_address_indicator_9",
+      "truth_hex": "0xc0000",
+      "quadratic_coefficient_hex": "0xb96dafed5f9ec73e632240d96353716"
+    },
+    {
+      "label": "old_loader_address_indicator_10",
+      "truth_hex": "0x300000",
+      "quadratic_coefficient_hex": "0x940100000140000000000000000da01"
+    },
+    {
+      "label": "old_loader_address_indicator_11",
+      "truth_hex": "0xc00000",
+      "quadratic_coefficient_hex": "0x94ac86997efcc78fbea17c190324097"
+    },
+    {
+      "label": "old_loader_address_indicator_12",
+      "truth_hex": "0x3000000",
+      "quadratic_coefficient_hex": "0x9423b902f0c235811cc486c6605be97"
+    },
+    {
+      "label": "old_loader_address_indicator_13",
+      "truth_hex": "0xc000000",
+      "quadratic_coefficient_hex": "0xb9c26978202220b1dd833cc06078d80"
+    },
+    {
+      "label": "old_loader_address_indicator_14",
+      "truth_hex": "0x30000000",
+      "quadratic_coefficient_hex": "0x14bc0c75aecd3ec33ce548c800f01e0"
+    },
+    {
+      "label": "old_loader_address_indicator_15",
+      "truth_hex": "0xc0000000",
+      "quadratic_coefficient_hex": "0x84b295e2602fc8cb1d07be1763f8641"
+    },
+    {
+      "label": "old_loader_address_indicator_16",
+      "truth_hex": "0x300000000",
+      "quadratic_coefficient_hex": "0x29ec89e11f42c338e0a54cd96309eb6"
+    },
+    {
+      "label": "old_loader_address_indicator_17",
+      "truth_hex": "0xc00000000",
+      "quadratic_coefficient_hex": "0x966d05f13f52fe3565a54cd96309b76"
+    },
+    {
+      "label": "old_loader_address_indicator_18",
+      "truth_hex": "0x3000000000",
+      "quadratic_coefficient_hex": "0x99c2bc9e2f10028ca0674ee96354391"
+    },
+    {
+      "label": "old_loader_address_indicator_19",
+      "truth_hex": "0xc000000000",
+      "quadratic_coefficient_hex": "0x1ab21c9ba131f77d408482d703a8820"
+    },
+    {
+      "label": "old_loader_address_indicator_20",
+      "truth_hex": "0x30000000000",
+      "quadratic_coefficient_hex": "0x343e1f89e0e318f0c28636e10385651"
+    },
+    {
+      "label": "old_loader_address_indicator_21",
+      "truth_hex": "0xc0000000000",
+      "quadratic_coefficient_hex": "0x79dfa17fffd10fe79a5f2ee008fef7"
+    },
+    {
+      "label": "old_loader_address_indicator_22",
+      "truth_hex": "0x300000000000",
+      "quadratic_coefficient_hex": "0xaf624efd3e5c1fbce122f4cf6378046"
+    },
+    {
+      "label": "old_loader_address_indicator_23",
+      "truth_hex": "0xc00000000000",
+      "quadratic_coefficient_hex": "0x819d736ddf0b1f4fa3a6c20e60f2e17"
+    },
+    {
+      "label": "old_loader_address_indicator_24",
+      "truth_hex": "0x3000000000000",
+      "quadratic_coefficient_hex": "0x319c07eb700b2cc402c48ce703c5566"
+    },
+    {
+      "label": "old_loader_address_indicator_25",
+      "truth_hex": "0xc000000000000",
+      "quadratic_coefficient_hex": "0x244f7ce08ec0e9bb7be2ce3f035efe0"
+    },
+    {
+      "label": "old_loader_address_indicator_26",
+      "truth_hex": "0x30000000000000",
+      "quadratic_coefficient_hex": "0x3d3de064ce4d31c9bb664ce800f4620"
+    },
+    {
+      "label": "old_loader_address_indicator_27",
+      "truth_hex": "0xc0000000000000",
+      "quadratic_coefficient_hex": "0x854f35990e76c5032362faff632fd81"
+    },
+    {
+      "label": "old_loader_address_indicator_28",
+      "truth_hex": "0x300000000000000",
+      "quadratic_coefficient_hex": "0xac3c1f26f1e2938fe637609037a671"
+    },
+    {
+      "label": "old_loader_address_indicator_29",
+      "truth_hex": "0xc00000000000000",
+      "quadratic_coefficient_hex": "0x141cd3651f4b2f4ca3a6c20e60f24d7"
+    },
+    {
+      "label": "old_loader_address_indicator_30",
+      "truth_hex": "0x3000000000000000",
+      "quadratic_coefficient_hex": "0xaf1c789df15d0179dcc2b42763dc327"
+    },
+    {
+      "label": "old_loader_address_indicator_31",
+      "truth_hex": "0xc000000000000000",
+      "quadratic_coefficient_hex": "0x11cd539b4f3ee10da0e5f6ff6376621"
+    },
+    {
+      "label": "old_loader_address_indicator_32",
+      "truth_hex": "0x30000000000000000",
+      "quadratic_coefficient_hex": "0xcbcaf170ef3097f6061742860d15e0"
+    },
+    {
+      "label": "old_loader_address_indicator_33",
+      "truth_hex": "0xc0000000000000000",
+      "quadratic_coefficient_hex": "0x3c5d761dff690cfe7ca5f2ee0083116"
+    },
+    {
+      "label": "old_loader_address_indicator_34",
+      "truth_hex": "0x300000000000000000",
+      "quadratic_coefficient_hex": "0x29ddda173e313ff57e25fece0083356"
+    },
+    {
+      "label": "old_loader_address_indicator_35",
+      "truth_hex": "0xc00000000000000000",
+      "quadratic_coefficient_hex": "0x33b23d6c2e13c1423ee7f4de00dd7b0"
+    },
+    {
+      "label": "old_loader_address_indicator_36",
+      "truth_hex": "0x3000000000000000000",
+      "quadratic_coefficient_hex": "0x1e02a294ee48028b27e442e9635c791"
+    },
+    {
+      "label": "old_loader_address_indicator_37",
+      "truth_hex": "0xc000000000000000000",
+      "quadratic_coefficient_hex": "0x8ca27f08906e3d801a4082c6602b0b6"
+    },
+    {
+      "label": "old_loader_address_indicator_38",
+      "truth_hex": "0x30000000000000000000",
+      "quadratic_coefficient_hex": "0xa83d7f14eea32a7866e570286081dc1"
+    },
+    {
+      "label": "old_loader_address_indicator_39",
+      "truth_hex": "0xc0000000000000000000",
+      "quadratic_coefficient_hex": "0x883e7989212f14ff45053ae10381fb0"
+    },
+    {
+      "label": "old_loader_address_indicator_40",
+      "truth_hex": "0x300000000000000000000",
+      "quadratic_coefficient_hex": "0xad703a198e41f6f5e364c81e60a31b0"
+    },
+    {
+      "label": "old_loader_address_indicator_41",
+      "truth_hex": "0xc00000000000000000000",
+      "quadratic_coefficient_hex": "0xa3330bf1c09be9c91a84b21763d0a61"
+    },
+    {
+      "label": "old_loader_address_indicator_42",
+      "truth_hex": "0x3000000000000000000000",
+      "quadratic_coefficient_hex": "0x80cbd12e01edf8e8201b4160025851"
+    },
+    {
+      "label": "old_loader_address_indicator_43",
+      "truth_hex": "0xc000000000000000000000",
+      "quadratic_coefficient_hex": "0x244217f0af6635347de47a0903268d1"
+    },
+    {
+      "label": "old_loader_address_indicator_44",
+      "truth_hex": "0x30000000000000000000000",
+      "quadratic_coefficient_hex": "0x835f4c17fe0923f1fda2f2ce00dbff6"
+    },
+    {
+      "label": "old_loader_address_indicator_45",
+      "truth_hex": "0xc0000000000000000000000",
+      "quadratic_coefficient_hex": "0x825e8d7a5fa3394d2425ce0e60f9017"
+    },
+    {
+      "label": "old_loader_address_indicator_46",
+      "truth_hex": "0x300000000000000000000000",
+      "quadratic_coefficient_hex": "0x259eae009fdd14fdff21fece00d4976"
+    },
+    {
+      "label": "old_loader_address_indicator_47",
+      "truth_hex": "0xc00000000000000000000000",
+      "quadratic_coefficient_hex": "0xaac2340be0043e0684070800005c2e1"
+    },
+    {
+      "label": "old_loader_address_indicator_48",
+      "truth_hex": "0x3000000000000000000000000",
+      "quadratic_coefficient_hex": "0xb47ce9170e7f2a7f6061742860d1180"
+    },
+    {
+      "label": "old_loader_address_indicator_49",
+      "truth_hex": "0xc000000000000000000000000",
+      "quadratic_coefficient_hex": "0xad0d359b4ff2d20da0e5f6ff637b840"
+    },
+    {
+      "label": "old_loader_address_indicator_50",
+      "truth_hex": "0x30000000000000000000000000",
+      "quadratic_coefficient_hex": "0x93a3ad829ee22408b925c02f03573c6"
+    },
+    {
+      "label": "old_loader_address_indicator_51",
+      "truth_hex": "0xc0000000000000000000000000",
+      "quadratic_coefficient_hex": "0x382f529f5f4cc183b9a170190321457"
+    },
+    {
+      "label": "old_loader_address_indicator_52",
+      "truth_hex": "0x300000000000000000000000000",
+      "quadratic_coefficient_hex": "0x32ef2176d136f4bb44c10a10005f1a6"
+    },
+    {
+      "label": "old_loader_address_indicator_53",
+      "truth_hex": "0xc00000000000000000000000000",
+      "quadratic_coefficient_hex": "0x843f6a7f8e112acc3ee244c800aa621"
+    },
+    {
+      "label": "old_loader_address_indicator_54",
+      "truth_hex": "0x3000000000000000000000000000",
+      "quadratic_coefficient_hex": "0x16bd8278ce3521c93ee74cc800fc9e1"
+    },
+    {
+      "label": "old_loader_address_indicator_55",
+      "truth_hex": "0xc000000000000000000000000000",
+      "quadratic_coefficient_hex": "0x93234b87de2638063f21cc2f0304d06"
+    },
+    {
+      "label": "old_loader_address_indicator_56",
+      "truth_hex": "0x30000000000000000000000000000",
+      "quadratic_coefficient_hex": "0x369dfbfb91f726c6804688c703fdbe7"
+    },
+    {
+      "label": "old_loader_address_indicator_57",
+      "truth_hex": "0xc0000000000000000000000000000",
+      "quadratic_coefficient_hex": "0x15620e60b0580b32c6c5be06002f837"
+    },
+    {
+      "label": "old_loader_address_indicator_58",
+      "truth_hex": "0x300000000000000000000000000000",
+      "quadratic_coefficient_hex": "0x27436c9eaf74288ca0654ac963621b0"
+    },
+    {
+      "label": "old_loader_address_indicator_59",
+      "truth_hex": "0xc00000000000000000000000000000",
+      "quadratic_coefficient_hex": "0x21b36be0604fc5c39a85b63763d4d40"
+    },
+    {
+      "label": "old_loader_address_indicator_60",
+      "truth_hex": "0x3000000000000000000000000000000",
+      "quadratic_coefficient_hex": "0xb96eb8039180d6049c423ef0607f5e6"
+    },
+    {
+      "label": "old_loader_address_indicator_61",
+      "truth_hex": "0xc000000000000000000000000000000",
+      "quadratic_coefficient_hex": "0x8d121a77beddc7ce272572386087206"
+    },
+    {
+      "label": "old_loader_address_indicator_62",
+      "truth_hex": "0x30000000000000000000000000000000",
+      "quadratic_coefficient_hex": "0x3353306bff2de4c4a0a57a186081626"
+    },
+    {
+      "label": "old_loader_address_indicator_63",
+      "truth_hex": "0xc0000000000000000000000000000000",
+      "quadratic_coefficient_hex": "0x92000e1cc1cc040386830820005a900"
+    }
+  ],
+  "quadratic_column_order": "constant, then18 linear controls, then pair(i,j) for i=0..17,j=0..i-1",
+  "all71_basis_identities_exact128": true
+}

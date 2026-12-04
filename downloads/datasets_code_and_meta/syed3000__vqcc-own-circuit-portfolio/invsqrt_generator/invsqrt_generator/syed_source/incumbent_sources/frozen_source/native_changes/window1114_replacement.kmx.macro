@@ -1,0 +1,231 @@
+# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.
+# Deterministic local replacement for original operations 33486 through 33530.
+CX q19 q18
+CX q41 q18
+CCX q8 q18 q0
+CX q41 q18
+CX q19 q18
+X q0
+CX q10 q0
+CX q18 q0
+CX q19 q0
+CX q41 q0
+CCX q22 q23 q9
+CCX q21 q0 q11
+X q11
+CX q0 q11
+CX q0 q1
+CX q1 q0
+CX q0 q1
+CX q1 q2
+CX q2 q1
+CX q1 q2
+CX q2 q3
+CX q3 q2
+CX q2 q3
+CX q3 q4
+CX q4 q3
+CX q3 q4
+CX q4 q5
+CX q5 q4
+CX q4 q5
+CX q5 q6
+CX q6 q5
+CX q5 q6
+CX q6 q7
+CX q7 q6
+CX q6 q7
+CX q7 q8
+CX q8 q7
+CX q7 q8
+CX q8 q10
+CX q10 q8
+CX q8 q10
+CX q9 q12
+CX q12 q9
+CX q9 q12
+CX q10 q14
+CX q14 q10
+CX q10 q14
+CX q11 q15
+CX q15 q11
+CX q11 q15
+CX q12 q18
+CX q18 q12
+CX q12 q18
+CX q13 q19
+CX q19 q13
+CX q13 q19
+CX q14 q21
+CX q21 q14
+CX q14 q21
+CX q15 q22
+CX q22 q15
+CX q15 q22
+CX q16 q23
+CX q23 q16
+CX q16 q23
+CX q17 q24
+CX q24 q17
+CX q17 q24
+CX q18 q25
+CX q25 q18
+CX q18 q25
+CX q19 q26
+CX q26 q19
+CX q19 q26
+CX q20 q35
+CX q35 q20
+CX q20 q35
+CX q21 q36
+CX q36 q21
+CX q21 q36
+CX q22 q37
+CX q37 q22
+CX q22 q37
+CX q23 q38
+CX q38 q23
+CX q23 q38
+CX q24 q39
+CX q39 q24
+CX q24 q39
+CX q25 q40
+CX q40 q25
+CX q25 q40
+CX q26 q41
+CX q41 q26
+CX q26 q41
+CX q27 q42
+CX q42 q27
+CX q27 q42
+CX q28 q36
+CX q36 q28
+CX q28 q36
+CX q29 q40
+CX q40 q29
+CX q29 q40
+CX q30 q37
+CX q37 q30
+CX q30 q37
+X q26
+X q25
+X q20
+CX q30 q36
+CX q36 q30
+CX q30 q36
+CX q29 q41
+CX q41 q29
+CX q29 q41
+CX q28 q37
+CX q37 q28
+CX q28 q37
+CX q27 q42
+CX q42 q27
+CX q27 q42
+CX q26 q14
+CX q26 q41
+CX q41 q26
+CX q26 q41
+CX q25 q40
+CX q40 q25
+CX q25 q40
+CX q24 q39
+CX q39 q24
+CX q24 q39
+CX q23 q38
+CX q38 q23
+CX q23 q38
+CX q22 q37
+CX q37 q22
+CX q22 q37
+CX q21 q36
+CX q36 q21
+CX q21 q36
+CX q20 q40
+CX q20 q35
+CX q35 q20
+CX q20 q35
+CX q19 q26
+CX q26 q19
+CX q19 q26
+CX q18 q25
+CX q25 q18
+CX q18 q25
+CX q17 q24
+CX q24 q17
+CX q17 q24
+CX q16 q23
+CX q23 q16
+CX q16 q23
+CX q15 q22
+CX q22 q15
+CX q15 q22
+CX q14 q41
+CX q14 q13
+CX q14 q15
+CX q15 q14
+CX q14 q15
+CX q13 q41
+CX q13 q15
+CX q12 q7
+CX q12 q15
+CX q15 q12
+CX q12 q15
+CX q11 q15
+CX q15 q11
+CX q11 q15
+CX q10 q14
+CX q14 q10
+CX q10 q14
+CX q9 q12
+CX q12 q9
+CX q9 q12
+CX q8 q13
+CX q13 q8
+CX q8 q13
+CX q7 q11
+CX q7 q8
+CX q6 q7
+CX q7 q6
+CX q6 q7
+CX q5 q6
+CX q6 q5
+CX q5 q6
+CX q4 q5
+CX q5 q4
+CX q4 q5
+CX q3 q4
+CX q4 q3
+CX q3 q4
+CX q2 q3
+CX q3 q2
+CX q2 q3
+CX q1 q2
+CX q2 q1
+CX q1 q2
+CX q0 q1
+CX q1 q0
+CX q0 q1
+HMR q13 b1
+Z q0 if b1
+Z q10 if b1
+Z q11 if b1
+CZ q0 q11 if b1
+CZ q8 q41 if b1
+HMR q11 b1
+Z q8 if b1
+Z q9 if b1
+Z q41 if b1
+CZ q9 q41 if b1
+HMR q9 b1
+Z q35 if b1
+Z q40 if b1
+CZ q35 q40 if b1
+X q0
+HMR q0 b1
+Z q10 if b1
+Z q21 if b1
+CZ q10 q41 if b1
+CZ q8 q10 if b1
+CZ q8 q41 if b1
+CCZ q8 q10 q41 if b1

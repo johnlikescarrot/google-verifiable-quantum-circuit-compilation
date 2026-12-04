@@ -1,0 +1,1208 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "FULL_3133452_INPUT_ALL_HMR_LOCAL_VALUE_PHASE_WIDTH_PASS",
+  "original_inputs": 3133452,
+  "parent_interval": [
+    11013,
+    15235
+  ],
+  "output_interval": [
+    11013,
+    15330
+  ],
+  "all_original_HMR": true,
+  "extra_independent_HMR": 2,
+  "quantum_owners_compared": 44,
+  "continuation_classical_owners_compared": 176,
+  "unused_removed_temporaries": [
+    "b5018"
+  ],
+  "fresh_classical_owners_zero_at_exit": true,
+  "dead_parity_guard_first_unconditional_overwrites": {
+    "b191": 16802,
+    "b192": 16791
+  },
+  "components": [
+    {
+      "name": "FIRST_SINGLE",
+      "parent_interval": [
+        11013,
+        11223
+      ],
+      "windows": [
+        [
+          11040,
+          11046
+        ]
+      ],
+      "cost": "1/4",
+      "output_interval": [
+        11013,
+        11245
+      ],
+      "local_width_histogram": {
+        "38": 38,
+        "39": 45,
+        "40": 39,
+        "41": 47,
+        "42": 42,
+        "43": 22
+      },
+      "local_maximum_width": 43
+    },
+    {
+      "name": "SECOND_SINGLE",
+      "parent_interval": [
+        11318,
+        11528
+      ],
+      "windows": [
+        [
+          11345,
+          11351
+        ]
+      ],
+      "cost": "1/4",
+      "output_interval": [
+        11340,
+        11572
+      ],
+      "local_width_histogram": {
+        "38": 38,
+        "39": 45,
+        "40": 39,
+        "41": 47,
+        "42": 42,
+        "43": 22
+      },
+      "local_maximum_width": 43
+    },
+    {
+      "name": "LAST_PAIR",
+      "parent_interval": [
+        14685,
+        14888
+      ],
+      "windows": [
+        [
+          14738,
+          14744
+        ],
+        [
+          14754,
+          14763
+        ]
+      ],
+      "cost": "1/2",
+      "output_interval": [
+        14729,
+        14960
+      ],
+      "local_width_histogram": {
+        "39": 21,
+        "40": 70,
+        "41": 54,
+        "42": 60,
+        "43": 27
+      },
+      "local_maximum_width": 43
+    },
+    {
+      "name": "FINAL_WINDOW",
+      "parent_interval": [
+        15186,
+        15235
+      ],
+      "windows": [
+        [
+          15190,
+          15201
+        ]
+      ],
+      "cost": "3/4",
+      "output_interval": [
+        15258,
+        15330
+      ],
+      "local_width_histogram": {
+        "41": 33,
+        "42": 28,
+        "43": 12
+      },
+      "local_maximum_width": 43
+    }
+  ],
+  "formal_HMR_event_map": [
+    {
+      "output_operation": 11014,
+      "parent_operation": 11073,
+      "formal_event": 629
+    },
+    {
+      "output_operation": 11047,
+      "parent_operation": 11045,
+      "formal_event": 625
+    },
+    {
+      "output_operation": 11054,
+      "parent_operation": 11052,
+      "formal_event": 626
+    },
+    {
+      "output_operation": 11061,
+      "parent_operation": 11059,
+      "formal_event": 627
+    },
+    {
+      "output_operation": 11068,
+      "parent_operation": 11066,
+      "formal_event": 628
+    },
+    {
+      "output_operation": 11112,
+      "parent_operation": 11107,
+      "formal_event": 630
+    },
+    {
+      "output_operation": 11125,
+      "parent_operation": 11120,
+      "formal_event": 631
+    },
+    {
+      "output_operation": 11131,
+      "parent_operation": 11126,
+      "formal_event": 632
+    },
+    {
+      "output_operation": 11148,
+      "parent_operation": 11143,
+      "formal_event": 633
+    },
+    {
+      "output_operation": 11155,
+      "parent_operation": 11150,
+      "formal_event": 634
+    },
+    {
+      "output_operation": 11162,
+      "parent_operation": 11157,
+      "formal_event": 635
+    },
+    {
+      "output_operation": 11214,
+      "parent_operation": 11192,
+      "formal_event": 636
+    },
+    {
+      "output_operation": 11219,
+      "parent_operation": 11197,
+      "formal_event": 637
+    },
+    {
+      "output_operation": 11224,
+      "parent_operation": 11202,
+      "formal_event": 638
+    },
+    {
+      "output_operation": 11229,
+      "parent_operation": 11207,
+      "formal_event": 639
+    },
+    {
+      "output_operation": 11234,
+      "parent_operation": 11212,
+      "formal_event": 640
+    },
+    {
+      "output_operation": 11341,
+      "parent_operation": 11378,
+      "formal_event": 645
+    },
+    {
+      "output_operation": 11374,
+      "parent_operation": 11350,
+      "formal_event": 641
+    },
+    {
+      "output_operation": 11381,
+      "parent_operation": 11357,
+      "formal_event": 642
+    },
+    {
+      "output_operation": 11388,
+      "parent_operation": 11364,
+      "formal_event": 643
+    },
+    {
+      "output_operation": 11395,
+      "parent_operation": 11371,
+      "formal_event": 644
+    },
+    {
+      "output_operation": 11439,
+      "parent_operation": 11412,
+      "formal_event": 646
+    },
+    {
+      "output_operation": 11452,
+      "parent_operation": 11425,
+      "formal_event": 647
+    },
+    {
+      "output_operation": 11458,
+      "parent_operation": 11431,
+      "formal_event": 648
+    },
+    {
+      "output_operation": 11475,
+      "parent_operation": 11448,
+      "formal_event": 649
+    },
+    {
+      "output_operation": 11482,
+      "parent_operation": 11455,
+      "formal_event": 650
+    },
+    {
+      "output_operation": 11489,
+      "parent_operation": 11462,
+      "formal_event": 651
+    },
+    {
+      "output_operation": 11541,
+      "parent_operation": 11497,
+      "formal_event": 652
+    },
+    {
+      "output_operation": 11546,
+      "parent_operation": 11502,
+      "formal_event": 653
+    },
+    {
+      "output_operation": 11551,
+      "parent_operation": 11507,
+      "formal_event": 654
+    },
+    {
+      "output_operation": 11556,
+      "parent_operation": 11512,
+      "formal_event": 655
+    },
+    {
+      "output_operation": 11561,
+      "parent_operation": 11517,
+      "formal_event": 656
+    },
+    {
+      "output_operation": 11665,
+      "parent_operation": 11621,
+      "formal_event": 657
+    },
+    {
+      "output_operation": 11706,
+      "parent_operation": 11662,
+      "formal_event": 658
+    },
+    {
+      "output_operation": 11713,
+      "parent_operation": 11669,
+      "formal_event": 659
+    },
+    {
+      "output_operation": 11733,
+      "parent_operation": 11689,
+      "formal_event": 660
+    },
+    {
+      "output_operation": 11745,
+      "parent_operation": 11701,
+      "formal_event": 661
+    },
+    {
+      "output_operation": 11777,
+      "parent_operation": 11733,
+      "formal_event": 662
+    },
+    {
+      "output_operation": 11796,
+      "parent_operation": 11752,
+      "formal_event": 663
+    },
+    {
+      "output_operation": 11804,
+      "parent_operation": 11760,
+      "formal_event": 664
+    },
+    {
+      "output_operation": 11816,
+      "parent_operation": 11772,
+      "formal_event": 665
+    },
+    {
+      "output_operation": 11823,
+      "parent_operation": 11779,
+      "formal_event": 666
+    },
+    {
+      "output_operation": 11857,
+      "parent_operation": 11813,
+      "formal_event": 667
+    },
+    {
+      "output_operation": 11862,
+      "parent_operation": 11818,
+      "formal_event": 668
+    },
+    {
+      "output_operation": 11870,
+      "parent_operation": 11826,
+      "formal_event": 669
+    },
+    {
+      "output_operation": 11887,
+      "parent_operation": 11843,
+      "formal_event": 670
+    },
+    {
+      "output_operation": 11892,
+      "parent_operation": 11848,
+      "formal_event": 671
+    },
+    {
+      "output_operation": 11900,
+      "parent_operation": 11856,
+      "formal_event": 672
+    },
+    {
+      "output_operation": 11908,
+      "parent_operation": 11864,
+      "formal_event": 673
+    },
+    {
+      "output_operation": 11920,
+      "parent_operation": 11876,
+      "formal_event": 674
+    },
+    {
+      "output_operation": 12028,
+      "parent_operation": 11984,
+      "formal_event": 675
+    },
+    {
+      "output_operation": 12072,
+      "parent_operation": 12028,
+      "formal_event": 676
+    },
+    {
+      "output_operation": 12079,
+      "parent_operation": 12035,
+      "formal_event": 677
+    },
+    {
+      "output_operation": 12099,
+      "parent_operation": 12055,
+      "formal_event": 678
+    },
+    {
+      "output_operation": 12111,
+      "parent_operation": 12067,
+      "formal_event": 679
+    },
+    {
+      "output_operation": 12144,
+      "parent_operation": 12100,
+      "formal_event": 680
+    },
+    {
+      "output_operation": 12163,
+      "parent_operation": 12119,
+      "formal_event": 681
+    },
+    {
+      "output_operation": 12171,
+      "parent_operation": 12127,
+      "formal_event": 682
+    },
+    {
+      "output_operation": 12183,
+      "parent_operation": 12139,
+      "formal_event": 683
+    },
+    {
+      "output_operation": 12190,
+      "parent_operation": 12146,
+      "formal_event": 684
+    },
+    {
+      "output_operation": 12207,
+      "parent_operation": 12163,
+      "formal_event": 685
+    },
+    {
+      "output_operation": 12212,
+      "parent_operation": 12168,
+      "formal_event": 686
+    },
+    {
+      "output_operation": 12220,
+      "parent_operation": 12176,
+      "formal_event": 687
+    },
+    {
+      "output_operation": 12237,
+      "parent_operation": 12193,
+      "formal_event": 688
+    },
+    {
+      "output_operation": 12242,
+      "parent_operation": 12198,
+      "formal_event": 689
+    },
+    {
+      "output_operation": 12250,
+      "parent_operation": 12206,
+      "formal_event": 690
+    },
+    {
+      "output_operation": 12258,
+      "parent_operation": 12214,
+      "formal_event": 691
+    },
+    {
+      "output_operation": 12275,
+      "parent_operation": 12231,
+      "formal_event": 692
+    },
+    {
+      "output_operation": 12387,
+      "parent_operation": 12343,
+      "formal_event": 693
+    },
+    {
+      "output_operation": 12431,
+      "parent_operation": 12387,
+      "formal_event": 694
+    },
+    {
+      "output_operation": 12438,
+      "parent_operation": 12394,
+      "formal_event": 695
+    },
+    {
+      "output_operation": 12458,
+      "parent_operation": 12414,
+      "formal_event": 696
+    },
+    {
+      "output_operation": 12470,
+      "parent_operation": 12426,
+      "formal_event": 697
+    },
+    {
+      "output_operation": 12503,
+      "parent_operation": 12459,
+      "formal_event": 698
+    },
+    {
+      "output_operation": 12522,
+      "parent_operation": 12478,
+      "formal_event": 699
+    },
+    {
+      "output_operation": 12530,
+      "parent_operation": 12486,
+      "formal_event": 700
+    },
+    {
+      "output_operation": 12542,
+      "parent_operation": 12498,
+      "formal_event": 701
+    },
+    {
+      "output_operation": 12549,
+      "parent_operation": 12505,
+      "formal_event": 702
+    },
+    {
+      "output_operation": 12566,
+      "parent_operation": 12522,
+      "formal_event": 703
+    },
+    {
+      "output_operation": 12571,
+      "parent_operation": 12527,
+      "formal_event": 704
+    },
+    {
+      "output_operation": 12579,
+      "parent_operation": 12535,
+      "formal_event": 705
+    },
+    {
+      "output_operation": 12596,
+      "parent_operation": 12552,
+      "formal_event": 706
+    },
+    {
+      "output_operation": 12601,
+      "parent_operation": 12557,
+      "formal_event": 707
+    },
+    {
+      "output_operation": 12609,
+      "parent_operation": 12565,
+      "formal_event": 708
+    },
+    {
+      "output_operation": 12617,
+      "parent_operation": 12573,
+      "formal_event": 709
+    },
+    {
+      "output_operation": 12634,
+      "parent_operation": 12590,
+      "formal_event": 710
+    },
+    {
+      "output_operation": 12746,
+      "parent_operation": 12702,
+      "formal_event": 711
+    },
+    {
+      "output_operation": 12790,
+      "parent_operation": 12746,
+      "formal_event": 712
+    },
+    {
+      "output_operation": 12797,
+      "parent_operation": 12753,
+      "formal_event": 713
+    },
+    {
+      "output_operation": 12817,
+      "parent_operation": 12773,
+      "formal_event": 714
+    },
+    {
+      "output_operation": 12829,
+      "parent_operation": 12785,
+      "formal_event": 715
+    },
+    {
+      "output_operation": 12862,
+      "parent_operation": 12818,
+      "formal_event": 716
+    },
+    {
+      "output_operation": 12881,
+      "parent_operation": 12837,
+      "formal_event": 717
+    },
+    {
+      "output_operation": 12889,
+      "parent_operation": 12845,
+      "formal_event": 718
+    },
+    {
+      "output_operation": 12901,
+      "parent_operation": 12857,
+      "formal_event": 719
+    },
+    {
+      "output_operation": 12908,
+      "parent_operation": 12864,
+      "formal_event": 720
+    },
+    {
+      "output_operation": 12925,
+      "parent_operation": 12881,
+      "formal_event": 721
+    },
+    {
+      "output_operation": 12930,
+      "parent_operation": 12886,
+      "formal_event": 722
+    },
+    {
+      "output_operation": 12938,
+      "parent_operation": 12894,
+      "formal_event": 723
+    },
+    {
+      "output_operation": 12955,
+      "parent_operation": 12911,
+      "formal_event": 724
+    },
+    {
+      "output_operation": 12960,
+      "parent_operation": 12916,
+      "formal_event": 725
+    },
+    {
+      "output_operation": 12968,
+      "parent_operation": 12924,
+      "formal_event": 726
+    },
+    {
+      "output_operation": 12976,
+      "parent_operation": 12932,
+      "formal_event": 727
+    },
+    {
+      "output_operation": 12993,
+      "parent_operation": 12949,
+      "formal_event": 728
+    },
+    {
+      "output_operation": 13105,
+      "parent_operation": 13061,
+      "formal_event": 729
+    },
+    {
+      "output_operation": 13149,
+      "parent_operation": 13105,
+      "formal_event": 730
+    },
+    {
+      "output_operation": 13156,
+      "parent_operation": 13112,
+      "formal_event": 731
+    },
+    {
+      "output_operation": 13176,
+      "parent_operation": 13132,
+      "formal_event": 732
+    },
+    {
+      "output_operation": 13188,
+      "parent_operation": 13144,
+      "formal_event": 733
+    },
+    {
+      "output_operation": 13221,
+      "parent_operation": 13177,
+      "formal_event": 734
+    },
+    {
+      "output_operation": 13240,
+      "parent_operation": 13196,
+      "formal_event": 735
+    },
+    {
+      "output_operation": 13248,
+      "parent_operation": 13204,
+      "formal_event": 736
+    },
+    {
+      "output_operation": 13260,
+      "parent_operation": 13216,
+      "formal_event": 737
+    },
+    {
+      "output_operation": 13267,
+      "parent_operation": 13223,
+      "formal_event": 738
+    },
+    {
+      "output_operation": 13284,
+      "parent_operation": 13240,
+      "formal_event": 739
+    },
+    {
+      "output_operation": 13289,
+      "parent_operation": 13245,
+      "formal_event": 740
+    },
+    {
+      "output_operation": 13297,
+      "parent_operation": 13253,
+      "formal_event": 741
+    },
+    {
+      "output_operation": 13314,
+      "parent_operation": 13270,
+      "formal_event": 742
+    },
+    {
+      "output_operation": 13319,
+      "parent_operation": 13275,
+      "formal_event": 743
+    },
+    {
+      "output_operation": 13327,
+      "parent_operation": 13283,
+      "formal_event": 744
+    },
+    {
+      "output_operation": 13335,
+      "parent_operation": 13291,
+      "formal_event": 745
+    },
+    {
+      "output_operation": 13352,
+      "parent_operation": 13308,
+      "formal_event": 746
+    },
+    {
+      "output_operation": 13464,
+      "parent_operation": 13420,
+      "formal_event": 747
+    },
+    {
+      "output_operation": 13508,
+      "parent_operation": 13464,
+      "formal_event": 748
+    },
+    {
+      "output_operation": 13515,
+      "parent_operation": 13471,
+      "formal_event": 749
+    },
+    {
+      "output_operation": 13535,
+      "parent_operation": 13491,
+      "formal_event": 750
+    },
+    {
+      "output_operation": 13547,
+      "parent_operation": 13503,
+      "formal_event": 751
+    },
+    {
+      "output_operation": 13580,
+      "parent_operation": 13536,
+      "formal_event": 752
+    },
+    {
+      "output_operation": 13599,
+      "parent_operation": 13555,
+      "formal_event": 753
+    },
+    {
+      "output_operation": 13607,
+      "parent_operation": 13563,
+      "formal_event": 754
+    },
+    {
+      "output_operation": 13619,
+      "parent_operation": 13575,
+      "formal_event": 755
+    },
+    {
+      "output_operation": 13626,
+      "parent_operation": 13582,
+      "formal_event": 756
+    },
+    {
+      "output_operation": 13643,
+      "parent_operation": 13599,
+      "formal_event": 757
+    },
+    {
+      "output_operation": 13648,
+      "parent_operation": 13604,
+      "formal_event": 758
+    },
+    {
+      "output_operation": 13656,
+      "parent_operation": 13612,
+      "formal_event": 759
+    },
+    {
+      "output_operation": 13673,
+      "parent_operation": 13629,
+      "formal_event": 760
+    },
+    {
+      "output_operation": 13678,
+      "parent_operation": 13634,
+      "formal_event": 761
+    },
+    {
+      "output_operation": 13686,
+      "parent_operation": 13642,
+      "formal_event": 762
+    },
+    {
+      "output_operation": 13694,
+      "parent_operation": 13650,
+      "formal_event": 763
+    },
+    {
+      "output_operation": 13711,
+      "parent_operation": 13667,
+      "formal_event": 764
+    },
+    {
+      "output_operation": 13823,
+      "parent_operation": 13779,
+      "formal_event": 765
+    },
+    {
+      "output_operation": 13867,
+      "parent_operation": 13823,
+      "formal_event": 766
+    },
+    {
+      "output_operation": 13874,
+      "parent_operation": 13830,
+      "formal_event": 767
+    },
+    {
+      "output_operation": 13894,
+      "parent_operation": 13850,
+      "formal_event": 768
+    },
+    {
+      "output_operation": 13906,
+      "parent_operation": 13862,
+      "formal_event": 769
+    },
+    {
+      "output_operation": 13939,
+      "parent_operation": 13895,
+      "formal_event": 770
+    },
+    {
+      "output_operation": 13958,
+      "parent_operation": 13914,
+      "formal_event": 771
+    },
+    {
+      "output_operation": 13966,
+      "parent_operation": 13922,
+      "formal_event": 772
+    },
+    {
+      "output_operation": 13978,
+      "parent_operation": 13934,
+      "formal_event": 773
+    },
+    {
+      "output_operation": 13985,
+      "parent_operation": 13941,
+      "formal_event": 774
+    },
+    {
+      "output_operation": 14002,
+      "parent_operation": 13958,
+      "formal_event": 775
+    },
+    {
+      "output_operation": 14007,
+      "parent_operation": 13963,
+      "formal_event": 776
+    },
+    {
+      "output_operation": 14015,
+      "parent_operation": 13971,
+      "formal_event": 777
+    },
+    {
+      "output_operation": 14032,
+      "parent_operation": 13988,
+      "formal_event": 778
+    },
+    {
+      "output_operation": 14037,
+      "parent_operation": 13993,
+      "formal_event": 779
+    },
+    {
+      "output_operation": 14045,
+      "parent_operation": 14001,
+      "formal_event": 780
+    },
+    {
+      "output_operation": 14053,
+      "parent_operation": 14009,
+      "formal_event": 781
+    },
+    {
+      "output_operation": 14070,
+      "parent_operation": 14026,
+      "formal_event": 782
+    },
+    {
+      "output_operation": 14182,
+      "parent_operation": 14138,
+      "formal_event": 783
+    },
+    {
+      "output_operation": 14226,
+      "parent_operation": 14182,
+      "formal_event": 784
+    },
+    {
+      "output_operation": 14233,
+      "parent_operation": 14189,
+      "formal_event": 785
+    },
+    {
+      "output_operation": 14253,
+      "parent_operation": 14209,
+      "formal_event": 786
+    },
+    {
+      "output_operation": 14265,
+      "parent_operation": 14221,
+      "formal_event": 787
+    },
+    {
+      "output_operation": 14298,
+      "parent_operation": 14254,
+      "formal_event": 788
+    },
+    {
+      "output_operation": 14317,
+      "parent_operation": 14273,
+      "formal_event": 789
+    },
+    {
+      "output_operation": 14325,
+      "parent_operation": 14281,
+      "formal_event": 790
+    },
+    {
+      "output_operation": 14337,
+      "parent_operation": 14293,
+      "formal_event": 791
+    },
+    {
+      "output_operation": 14344,
+      "parent_operation": 14300,
+      "formal_event": 792
+    },
+    {
+      "output_operation": 14361,
+      "parent_operation": 14317,
+      "formal_event": 793
+    },
+    {
+      "output_operation": 14366,
+      "parent_operation": 14322,
+      "formal_event": 794
+    },
+    {
+      "output_operation": 14374,
+      "parent_operation": 14330,
+      "formal_event": 795
+    },
+    {
+      "output_operation": 14391,
+      "parent_operation": 14347,
+      "formal_event": 796
+    },
+    {
+      "output_operation": 14396,
+      "parent_operation": 14352,
+      "formal_event": 797
+    },
+    {
+      "output_operation": 14404,
+      "parent_operation": 14360,
+      "formal_event": 798
+    },
+    {
+      "output_operation": 14412,
+      "parent_operation": 14368,
+      "formal_event": 799
+    },
+    {
+      "output_operation": 14429,
+      "parent_operation": 14385,
+      "formal_event": 800
+    },
+    {
+      "output_operation": 14547,
+      "parent_operation": 14503,
+      "formal_event": 801
+    },
+    {
+      "output_operation": 14550,
+      "parent_operation": 14506,
+      "formal_event": 802
+    },
+    {
+      "output_operation": 14571,
+      "parent_operation": 14527,
+      "formal_event": 803
+    },
+    {
+      "output_operation": 14661,
+      "parent_operation": 14617,
+      "formal_event": 804
+    },
+    {
+      "output_operation": 14693,
+      "parent_operation": 14649,
+      "formal_event": 805
+    },
+    {
+      "output_operation": 14705,
+      "parent_operation": 14661,
+      "formal_event": 806
+    },
+    {
+      "output_operation": 14722,
+      "parent_operation": 14678,
+      "formal_event": 807
+    },
+    {
+      "output_operation": 14729,
+      "parent_operation": 14860,
+      "formal_event": 821
+    },
+    {
+      "output_operation": 14753,
+      "parent_operation": 14710,
+      "formal_event": 809
+    },
+    {
+      "output_operation": 14760,
+      "parent_operation": 14698,
+      "formal_event": 808
+    },
+    {
+      "output_operation": 14783,
+      "parent_operation": 14743,
+      "formal_event": 810
+    },
+    {
+      "output_operation": 14802,
+      "parent_operation": 14762,
+      "formal_event": 811
+    },
+    {
+      "output_operation": 14810,
+      "parent_operation": 14770,
+      "formal_event": 812
+    },
+    {
+      "output_operation": 14822,
+      "parent_operation": 14782,
+      "formal_event": 813
+    },
+    {
+      "output_operation": 14829,
+      "parent_operation": 14789,
+      "formal_event": 814
+    },
+    {
+      "output_operation": 14846,
+      "parent_operation": 14806,
+      "formal_event": 815
+    },
+    {
+      "output_operation": 14851,
+      "parent_operation": 14811,
+      "formal_event": 816
+    },
+    {
+      "output_operation": 14859,
+      "parent_operation": 14819,
+      "formal_event": 817
+    },
+    {
+      "output_operation": 14879,
+      "parent_operation": null,
+      "formal_event": 1306
+    },
+    {
+      "output_operation": 14908,
+      "parent_operation": 14841,
+      "formal_event": 818
+    },
+    {
+      "output_operation": 14913,
+      "parent_operation": 14846,
+      "formal_event": 819
+    },
+    {
+      "output_operation": 14918,
+      "parent_operation": 14851,
+      "formal_event": 820
+    },
+    {
+      "output_operation": 14926,
+      "parent_operation": null,
+      "formal_event": 1305
+    },
+    {
+      "output_operation": 14949,
+      "parent_operation": 14877,
+      "formal_event": 822
+    },
+    {
+      "output_operation": 15042,
+      "parent_operation": 14970,
+      "formal_event": 823
+    },
+    {
+      "output_operation": 15044,
+      "parent_operation": 14972,
+      "formal_event": 824
+    },
+    {
+      "output_operation": 15064,
+      "parent_operation": 14992,
+      "formal_event": 825
+    },
+    {
+      "output_operation": 15141,
+      "parent_operation": 15069,
+      "formal_event": 826
+    },
+    {
+      "output_operation": 15153,
+      "parent_operation": 15081,
+      "formal_event": 827
+    },
+    {
+      "output_operation": 15170,
+      "parent_operation": 15098,
+      "formal_event": 828
+    },
+    {
+      "output_operation": 15177,
+      "parent_operation": 15105,
+      "formal_event": 829
+    },
+    {
+      "output_operation": 15212,
+      "parent_operation": 15140,
+      "formal_event": 830
+    },
+    {
+      "output_operation": 15219,
+      "parent_operation": 15147,
+      "formal_event": 831
+    },
+    {
+      "output_operation": 15242,
+      "parent_operation": 15170,
+      "formal_event": 832
+    },
+    {
+      "output_operation": 15258,
+      "parent_operation": 15216,
+      "formal_event": 835
+    },
+    {
+      "output_operation": 15273,
+      "parent_operation": 15200,
+      "formal_event": 833
+    },
+    {
+      "output_operation": 15281,
+      "parent_operation": 15208,
+      "formal_event": 834
+    },
+    {
+      "output_operation": 15316,
+      "parent_operation": 15228,
+      "formal_event": 836
+    }
+  ],
+  "global_Q43_claimed": false
+}

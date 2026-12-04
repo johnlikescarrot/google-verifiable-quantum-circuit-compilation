@@ -1,0 +1,126 @@
++ CH=stack4a
++ CAND=/content/stack4/stack4a/q43_stack4a.kmx
++ O=/content/gauge_stack4p
++ mkdir -p /content/gauge_stack4p/scripts
+++ python3 -c 'import json;print(json.load(open('\''/content/stack4/stack4a/q43_stack4a.exact_proof.json'\''))['\''expected_toffoli'\''])'
++ EXP=11713/8
++ G=/content/work/gauge
++ cp /content/work/gauge/features.py /content/work/gauge/make_gauge_fit.py /content/work/gauge/lp.py /content/work/gauge/gauge_stage.py /content/gauge_stack4p/scripts/
++ WS=/content/p64/ws
++ FZ=/content/p64/ws/incumbent_sources/frozen_source
++ FIT=/content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel_fit.json
++ REL=/content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
+++ head -1 /content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
++ HDR='# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.'
++ echo '# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.'
++ cat /content/work/circuit/row25.kmx
++ sha256sum /content/gauge_stack4p/control_native.kmx /content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
+5246fc938265b3086494af782a0253104960cca2600679a8b960654b12e2e99f  /content/gauge_stack4p/control_native.kmx
+5246fc938265b3086494af782a0253104960cca2600679a8b960654b12e2e99f  /content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
++ cmp /content/gauge_stack4p/control_native.kmx /content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
++ echo CONTROL_NATIVE_MATCH
+CONTROL_NATIVE_MATCH
++ echo '# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.'
++ cat /content/stack4/stack4a/q43_stack4a.kmx
+++ sha256sum /content/gauge_stack4p/native.kmx
+++ cut '-d ' -f1
++ NS=2c2448f83ae3671ecc0c377254903b9764b32d6dfe17f2453b8928d0134693cc
++ echo '# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.'
++ cat /content/work/s3/q43_stack3.kmx
+++ sha256sum /content/gauge_stack4p/control_s3_native.kmx
+++ cut '-d ' -f1
++ NS3=ea5dc59b573375d73fac270d72bfccb6079950c0455fc6339b902e53312fde9c
++ P=/usr/bin/python3.13
++ cd /content/gauge_stack4p/scripts
++ OMP_NUM_THREADS=4
++ OPENBLAS_NUM_THREADS=4
++ /usr/bin/python3.13 -B features.py --frozen /content/p64/ws/incumbent_sources/frozen_source --out /content/gauge_stack4p/feat.npz
++ echo 'features rc=0'
+features rc=0
++ tail -3 /content/gauge_stack4p/features.log
+reference done 3.9s
+{"failures": 0, "minimum_margin_units64": 22067537, "minimum_margin_x": 2186465, "worst_error_over_tolerance": 0.9912046209041316} True
+saved 4.4s
++ OMP_NUM_THREADS=4
++ OPENBLAS_NUM_THREADS=4
++ /usr/bin/python3.13 -B make_gauge_fit.py --npz /content/gauge_stack4p/feat.npz --fit /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel_fit.json --flip 0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33 --t-flip 1 --out /content/gauge_stack4p/gauge_fit.json
++ echo 'fit rc=0'
+fit rc=0
++ tail -2 /content/gauge_stack4p/fit.log
+LP {"iteration": 0, "active_inputs": 4000, "LP_margin_units37": 0.18949957070788945, "full_domain_margin_units37": 0.1894995707078877}
+RESULT {"refit": {"failures": 0, "minimum_margin_units64": 25408911, "minimum_margin_x": 2014253, "worst_error_over_tolerance": 0.9898884783441387}, "generic": 34, "constant": 5776, "LP_margin_units64": 25434201.837388273, "modelled_cost": 73721.55489481291, "phase50_sha256": "9686623ea82829792263f7cd9529a96773bffd2eea6af8aa1f282f7e99bdc84c"}
++ /usr/bin/python3.13 -
+FIT_COMPARE angles_equal True digest_equal True margin 25408911 25408911
++ '[' 0 = 0 ']'
++ COMP=/content/p64/ws/incumbent_sources/frozen_source/fusion/runtime/tools/kmx_to_kmb.py
++ /usr/bin/python3.13 -B gauge_stage.py --native /content/gauge_stack4p/control_s3_native.kmx --native-sha256 ea5dc59b573375d73fac270d72bfccb6079950c0455fc6339b902e53312fde9c --frozen-fit /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel_fit.json --gauge-fit /content/gauge_stack4p/gauge_fit.json --out /content/gauge_stack4p/control_s3_gauged.kmx
+{"status": "GAUGE_STAGE_TEXT_WRITTEN", "source_native_sha256": "ea5dc59b573375d73fac270d72bfccb6079950c0455fc6339b902e53312fde9c", "output_sha256": "350f76b07428fb27d2799bd7642d5d0df7590d5520de698082c142dcd95ca0e1", "flipped_sites": 33, "T_flipped": true, "added_X": 68, "added_Clifford_Z_POW": 1, "stage_source_sha256": "3c77161cd0bb14ee79f314f32c04b8f8ded2c23cdbefa7fba06a4aeac7915dbe"}
++ echo 'control stage rc=0'
+control stage rc=0
++ OPENBLAS_NUM_THREADS=1
++ OMP_NUM_THREADS=1
++ /usr/bin/python3.13 -B /content/p64/ws/incumbent_sources/frozen_source/fusion/runtime/tools/kmx_to_kmb.py /content/gauge_stack4p/control_s3_gauged.kmx --out /content/gauge_stack4p/control_s3_gauged.kmb
++ echo 'control compile rc=0'
+control compile rc=0
+++ sha256sum /content/gauge_stack4p/control_s3_gauged.kmb
+++ cut '-d ' -f1
++ C3=d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3
++ echo 'control gauged stack3 d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3'
+control gauged stack3 d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3
++ '[' d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3 = d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3 ']'
++ echo CONTROL_GAUGED_STACK3_MATCH
+CONTROL_GAUGED_STACK3_MATCH
++ /usr/bin/python3.13 -B gauge_stage.py --native /content/gauge_stack4p/native.kmx --native-sha256 2c2448f83ae3671ecc0c377254903b9764b32d6dfe17f2453b8928d0134693cc --frozen-fit /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel_fit.json --gauge-fit /content/gauge_stack4p/gauge_fit.json --out /content/gauge_stack4p/gauged.kmx
+{"status": "GAUGE_STAGE_TEXT_WRITTEN", "source_native_sha256": "2c2448f83ae3671ecc0c377254903b9764b32d6dfe17f2453b8928d0134693cc", "output_sha256": "08980c1c9c25680ceabc85728e11f906fa37b7fd3972b2cdce4a802d9daff65d", "flipped_sites": 33, "T_flipped": true, "added_X": 68, "added_Clifford_Z_POW": 1, "stage_source_sha256": "3c77161cd0bb14ee79f314f32c04b8f8ded2c23cdbefa7fba06a4aeac7915dbe"}
++ echo 'stage rc=0'
+stage rc=0
++ OPENBLAS_NUM_THREADS=1
++ OMP_NUM_THREADS=1
++ /usr/bin/python3.13 -B /content/p64/ws/incumbent_sources/frozen_source/fusion/runtime/tools/kmx_to_kmb.py /content/gauge_stack4p/gauged.kmx --out /content/gauge_stack4p/gauged.kmb
++ echo 'compile rc=0'
+compile rc=0
++ tail -2 /content/gauge_stack4p/compile.log
+ "HMR": 1320
+}
++ sha256sum /content/gauge_stack4p/gauged.kmb
+fd12a9f4c19598911bbc45201720dfa050331324600cab012a6ff5faf3e3ea14  /content/gauge_stack4p/gauged.kmb
++ D=/content/p64/ws/incumbent_sources/frozen_source/fusion64
++ OPENBLAS_NUM_THREADS=1
++ OMP_NUM_THREADS=1
++ MKL_NUM_THREADS=1
++ /usr/bin/python3.13 -B /content/p64/ws/incumbent_sources/frozen_source/fusion64/prove64.py --circuit /content/gauge_stack4p/gauged.kmb --table /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel.json --fit /content/gauge_stack4p/gauge_fit.json --out /content/gauge_stack4p/prove64.json
++ echo 'prove64 rc=0'
+prove64 rc=0
++ cd /content/work/src
++ python3 stack4.py pair /content/gauge_stack4p/gauged.kmb /content/work/gauge/agent_gauged_invsqrt.kmb /content/gauge_stack4p/xm_vs_agent_gauged.json
++ XR=0
++ echo 'xm rc=0'
+xm rc=0
++ tail -c 900 /content/gauge_stack4p/xm.log
+{"inputs": 3133452, "measurement_vars": [1320, 1320], "hmr": 1320, "nbits_compared": 9108, "nb_base": 9107, "qubits_equal": true, "sign_equal": true, "zpow_equal": true, "zpow_count": [40, 40], "bits_equal_all": false, "bits_equal_base": false, "bits_differing": [1095, 1097, 9107], "scratch_zero_b": true, "exact_equivalent": true, "a": "/content/gauge_stack4p/gauged.kmb", "b": "/content/work/gauge/agent_gauged_invsqrt.kmb", "seconds": 154.1}
++ export KICKMIX_ENGINE_VERIFIERS=/content/verifiers
++ KICKMIX_ENGINE_VERIFIERS=/content/verifiers
++ NT=4
++ python3 -m kickmix_engine verify invsqrt /content/gauge_stack4p/gauged.kmb --threads 4
++ echo 'kme default rc=0'
+kme default rc=0
++ for s in 1 2 3
++ python3 -m kickmix_engine verify invsqrt /content/gauge_stack4p/gauged.kmb --salt 1 --threads 4
++ echo 'kme 1 rc=0'
+kme 1 rc=0
++ for s in 1 2 3
++ python3 -m kickmix_engine verify invsqrt /content/gauge_stack4p/gauged.kmb --salt 2 --threads 4
++ echo 'kme 2 rc=0'
+kme 2 rc=0
++ for s in 1 2 3
++ python3 -m kickmix_engine verify invsqrt /content/gauge_stack4p/gauged.kmb --salt 3 --threads 4
++ echo 'kme 3 rc=0'
+kme 3 rc=0
++ python3 /content/work/colab/s4/s4_check.py /content/gauge_stack4p /content/gauge_stack4p/gauged.kmb 11713/8
+SUMMARY {"prove64_status": "QUALIFIED_EXACT_ALL_DOMAIN_ALL_HMR64_ROW_PHASE", "prove64_qualified": true, "proved_inputs": 3133452, "exact_mean": {"toffoli_like": "11713/8", "T": "1", "generic_rotations": "34"}, "expected": "11713/8", "failures": 0, "margin": 25408911, "worst": 0.9898884783441387, "modelled_cost": 73673.17989481291, "kme": {"default": {"status": "PASS", "score": 73673.19250635823, "toffoli_count": 1464.1252932917514, "max_toffoli_count": 1625, "rotation_eps": 1.2727329424058624e-13, "worst_error_over_tolerance": 0.9898884783441387, "num_qubits": 43, "num_ops": 37095, "circuit_sha256": "fd12a9f4c19598911bbc45201720dfa050331324600cab012a6ff5faf3e3ea14"}, "1": {"status": "PASS", "score": 73673.13564880245, "toffoli_count": 1464.1239710230122, "max_toffoli_count": 1625, "rotation_eps": 1.2727329424058624e-13, "worst_error_over_tolerance": 0.9898884783441387, "num_qubits": 43, "num_ops": 37095, "circuit_sha256": "fd12a9f4c19598911bbc45201720dfa050331324600cab012a6ff5faf3e3ea14"}, "2": {"status": "PASS", "score": 73673.21883242569, "toffoli_count": 1464.1259055258786, "max_toffoli_count": 1625, "rotation_eps": 1.2727329424058624e-13, "worst_error_over_tolerance": 0.9898884783441387, "num_qubits": 43, "num_ops": 37095, "circuit_sha256": "fd12a9f4c19598911bbc45201720dfa050331324600cab012a6ff5faf3e3ea14"}, "3": {"status": "PASS", "score": 73673.19517974766, "toffoli_count": 1464.125355463599, "max_toffoli_count": 1625, "rotation_eps": 1.2727329424058624e-13, "worst_error_over_tolerance": 0.9898884783441387, "num_qubits": 43, "num_ops": 37095, "circuit_sha256": "fd12a9f4c19598911bbc45201720dfa050331324600cab012a6ff5faf3e3ea14"}}, "kme_worst": 73673.21883242569, "kmb_sha256": "fd12a9f4c19598911bbc45201720dfa050331324600cab012a6ff5faf3e3ea14", "ALL_GATES_PASS": true}
++ GR=0
++ echo 'gauge gates rc=0 xm rc=0'
+gauge gates rc=0 xm rc=0
++ touch /content/gauge_stack4p/DONE
++ '[' 0 = 0 ']'
++ '[' 0 = 0 ']'

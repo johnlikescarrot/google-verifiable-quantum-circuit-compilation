@@ -1,0 +1,200 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "EXACT64_ROW_TWO_AND_A10_RECOVERY_PLANS_NATIVE_PROOF_PENDING",
+  "first": {
+    "target": "A10",
+    "inputs": [
+      "A8",
+      "A9",
+      "A11",
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6"
+    ],
+    "A11_available": true,
+    "savedA7_available": false,
+    "quadratic": true,
+    "ANDs": 2,
+    "plan": {
+      "width": 10,
+      "constant": true,
+      "linear": 352,
+      "edges": [
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          9
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          6
+        ],
+        [
+          2,
+          7
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          5,
+          9
+        ]
+      ],
+      "products": [
+        [
+          513,
+          544,
+          0,
+          5
+        ],
+        [
+          6,
+          448,
+          1,
+          6
+        ]
+      ],
+      "product_linear": 864
+    }
+  },
+  "second": {
+    "target": "A10",
+    "inputs": [
+      "A8",
+      "A9",
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "S4",
+      "S5",
+      "S6",
+      "savedA7"
+    ],
+    "A11_available": false,
+    "savedA7_available": true,
+    "quadratic": true,
+    "ANDs": 2,
+    "plan": {
+      "width": 10,
+      "constant": false,
+      "linear": 947,
+      "edges": [
+        [
+          0,
+          5
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          7
+        ],
+        [
+          1,
+          5
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          1,
+          7
+        ],
+        [
+          1,
+          8
+        ],
+        [
+          2,
+          8
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          6
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          5,
+          7
+        ],
+        [
+          5,
+          8
+        ],
+        [
+          5,
+          9
+        ],
+        [
+          6,
+          8
+        ],
+        [
+          6,
+          9
+        ],
+        [
+          7,
+          8
+        ],
+        [
+          7,
+          9
+        ]
+      ],
+      "products": [
+        [
+          979,
+          224,
+          0,
+          5
+        ],
+        [
+          6,
+          256,
+          1,
+          8
+        ]
+      ],
+      "product_linear": 883
+    }
+  },
+  "table_sha256": "33df7dead4957dc34f5262913d94e7bc3f1b9117820bfb229860df3347d4e7c8",
+  "source_report_sha256": "7c47885b245293819a9b4079039eb6861a1c163721f0e57a878b1b82fdb2da4a"
+}

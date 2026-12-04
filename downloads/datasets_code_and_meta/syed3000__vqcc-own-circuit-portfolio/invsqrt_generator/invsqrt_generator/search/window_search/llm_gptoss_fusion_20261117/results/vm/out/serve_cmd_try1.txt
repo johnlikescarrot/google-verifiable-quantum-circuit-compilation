@@ -1,0 +1,2 @@
+vllm serve /content/models/gptoss --served-model-name m --max-model-len 131072 --max-num-seqs 8 --gpu-memory-utilization 0.92 --async-scheduling --host 127.0.0.1 --port 8000
+# async flag in help: True

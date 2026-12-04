@@ -1,0 +1,53 @@
+task W02782
+{
+ "inputs": 3133452,
+ "measurement_vars": [
+  1320,
+  1320
+ ],
+ "qubits_equal": true,
+ "bits_equal_all": true,
+ "sign_equal": true,
+ "zpow_equal": true,
+ "scratch_zero_b": true,
+ "x_restored_b": true,
+ "task": "W02782",
+ "stage_a": {
+  "static_orig": 6,
+  "static_new": 6,
+  "exp_orig": 6.0,
+  "exp_new": 6.0,
+  "ops_new": 71,
+  "status": "not_cheaper",
+  "saving_expected_toffoli": 0.0
+ },
+ "patched_kmb_sha256": "38a1ccdc78e00971f7bf933e47af95a08812c6daac741e9cdafc877c122f782e",
+ "num_qubits": 43,
+ "num_ops": 36934,
+ "static_toffoli_like_original": 1626,
+ "static_toffoli_like_patched": 1626,
+ "expected_toffoli_original": "5861/4 = 1465.25 (qualified proof)",
+ "expected_toffoli_patched_from_stage_a": 1465.25,
+ "exact_equivalent": true,
+ "seconds": 62.1
+}
+splice rc=0
+38a1ccdc78e00971f7bf933e47af95a08812c6daac741e9cdafc877c122f782e  /content/stageb/selftest/selftest.kmb
+kme rc=0
+{
+  "status": "PASS",
+  "score": 73763.16059633694,
+  "toffoli_equivalent": 1715.4223394496962,
+  "toffoli_count": 1465.2493479585373,
+  "max_toffoli_count": 1626,
+  "t_count": 1.0,
+  "rotation_count": 34.0,
+  "rotation_eps": 1.1053634411038016e-13,
+  "num_qubits": 43,
+  "reaction_depth": 1385,
+  "num_ops": 36934,
+  "verified_shots": 200540928,
+  "worst_error_over_tolerance": 0.9912046209041316,
+  "worst_x": 191189,
+  "circuit_sha256": "38a1ccdc78e00971f7bf933e47af95a08812c6daac741e9cdafc877c122f782e"
+}

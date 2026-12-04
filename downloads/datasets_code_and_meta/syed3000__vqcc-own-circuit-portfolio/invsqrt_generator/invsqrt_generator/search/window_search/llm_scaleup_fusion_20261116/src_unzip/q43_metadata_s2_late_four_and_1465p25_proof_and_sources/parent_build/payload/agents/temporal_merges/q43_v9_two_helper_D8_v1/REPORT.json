@@ -1,0 +1,1293 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "ACTUAL_COMPONENT_DECODER_FOUND",
+  "numerical_verification": "AGENT_VERIFIED_ROOT_REPLAY_PENDING",
+  "qualified": false,
+  "source_sha256": "889665da71dc4ad63fa3204c01b79b72f5438d15e70c75ad027bd4c3978b6e9a",
+  "table_sha256": "33df7dead4957dc34f5262913d94e7bc3f1b9117820bfb229860df3347d4e7c8",
+  "component_rows": 4096,
+  "initial_basis": [
+    "constant",
+    "v7",
+    "v8",
+    "D8",
+    "D9",
+    "D10",
+    "D11",
+    "D12",
+    "g_A5"
+  ],
+  "retained_coefficient_bits": [
+    8
+  ],
+  "retained_root_bits": [
+    7,
+    8
+  ],
+  "first_factor_weight_bound": 2,
+  "second_factor_weight_bound": 1,
+  "first_helper_domain": {
+    "factor_parity_count": 36,
+    "factor_plane_count": 462,
+    "affine_first_products": 5,
+    "duplicate_first_product_spaces": 69,
+    "distinct_first_product_spaces": 388
+  },
+  "completed_cases": 37,
+  "complete_declared_search": false,
+  "counts": {
+    "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS": 35,
+    "COMPLETE_NEGATIVE_TWO_PRODUCT_MULTIPLIER_AFTER_TWO_HELPERS": 1,
+    "SCALAR_TWO_PRODUCT_PREFIX_REMAINS_POSSIBLE": 1
+  },
+  "best_actual_component_witness": {
+    "case_id": 36,
+    "first_product": {
+      "A": [
+        "v7"
+      ],
+      "B": [
+        "D8"
+      ]
+    },
+    "second_product": {
+      "A": [
+        "v8"
+      ],
+      "B": [
+        "D8"
+      ]
+    },
+    "remaining_two_products": {
+      "A": [
+        "D8",
+        "D9",
+        "D11",
+        "D12",
+        "g_A5",
+        "new_H0",
+        "new_H1"
+      ],
+      "B": [
+        "D10",
+        "new_H0"
+      ],
+      "C": [
+        "v8",
+        "D8",
+        "D9",
+        "D10",
+        "D12",
+        "g_A5"
+      ],
+      "D": [
+        "D9",
+        "D11"
+      ],
+      "E": [
+        "v8",
+        "D8",
+        "D9",
+        "D11",
+        "D12",
+        "g_A5",
+        "new_H1"
+      ],
+      "phase_and_physical_lifetimes_unproved": true
+    },
+    "total_new_products": 4
+  },
+  "exact_added_products_if_witness": 4,
+  "modelled_total_on_501f_base": "11605/8",
+  "native_binding_causal_preparation_Q43_and_all_phase_proof_pending": true,
+  "certificates_sha256": "6d727323ba0943548453f32db714f11b7fb32b3791a237992476b21328cfda28",
+  "cases": [
+    {
+      "case_id": 0,
+      "first_case": 0,
+      "second_case": 0,
+      "first_plane_label": 0,
+      "second_plane_label": 1,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0x1b5",
+        "0x202",
+        "0x40d"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 1,
+      "first_case": 0,
+      "second_case": 1,
+      "first_plane_label": 0,
+      "second_plane_label": 2,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D9"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 41,
+      "multiplier_rank": 10,
+      "kernel_dimension": 1,
+      "kernel_masks_hex": [
+        "0x40d"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 2,
+      "first_case": 0,
+      "second_case": 2,
+      "first_plane_label": 0,
+      "second_plane_label": 3,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D10"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 41,
+      "multiplier_rank": 10,
+      "kernel_dimension": 1,
+      "kernel_masks_hex": [
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 3,
+      "first_case": 0,
+      "second_case": 3,
+      "first_plane_label": 0,
+      "second_plane_label": 4,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D11"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 39,
+      "multiplier_rank": 10,
+      "kernel_dimension": 1,
+      "kernel_masks_hex": [
+        "0x402"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 4,
+      "first_case": 0,
+      "second_case": 4,
+      "first_plane_label": 0,
+      "second_plane_label": 5,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D12"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 40,
+      "multiplier_rank": 10,
+      "kernel_dimension": 1,
+      "kernel_masks_hex": [
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 5,
+      "first_case": 0,
+      "second_case": 5,
+      "first_plane_label": 0,
+      "second_plane_label": 6,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "g_A5"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 39,
+      "multiplier_rank": 11,
+      "kernel_dimension": 0,
+      "kernel_masks_hex": [],
+      "status": "COMPLETE_NEGATIVE_TWO_PRODUCT_MULTIPLIER_AFTER_TWO_HELPERS"
+    },
+    {
+      "case_id": 6,
+      "first_case": 0,
+      "second_case": 6,
+      "first_plane_label": 0,
+      "second_plane_label": 8,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v8"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0x4c",
+        "0x1bd",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 7,
+      "first_case": 0,
+      "second_case": 7,
+      "first_plane_label": 0,
+      "second_plane_label": 9,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v8"
+        ],
+        "B": [
+          "D9"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0x41",
+        "0x100",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 8,
+      "first_case": 0,
+      "second_case": 8,
+      "first_plane_label": 0,
+      "second_plane_label": 10,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v8"
+        ],
+        "B": [
+          "D10"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0xc1",
+        "0x100",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 9,
+      "first_case": 0,
+      "second_case": 9,
+      "first_plane_label": 0,
+      "second_plane_label": 11,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v8"
+        ],
+        "B": [
+          "D11"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 41,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0xd",
+        "0x41",
+        "0x404"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 10,
+      "first_case": 0,
+      "second_case": 10,
+      "first_plane_label": 0,
+      "second_plane_label": 12,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v8"
+        ],
+        "B": [
+          "D12"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 40,
+      "multiplier_rank": 10,
+      "kernel_dimension": 1,
+      "kernel_masks_hex": [
+        "0x4c1"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 11,
+      "first_case": 0,
+      "second_case": 11,
+      "first_plane_label": 0,
+      "second_plane_label": 13,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v8"
+        ],
+        "B": [
+          "g_A5"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 41,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x1c1",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 12,
+      "first_case": 0,
+      "second_case": 12,
+      "first_plane_label": 0,
+      "second_plane_label": 15,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D8"
+        ],
+        "B": [
+          "D9"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 44,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x4c",
+        "0x41d"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 13,
+      "first_case": 0,
+      "second_case": 13,
+      "first_plane_label": 0,
+      "second_plane_label": 16,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D8"
+        ],
+        "B": [
+          "D10"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 45,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0x141",
+        "0x2ee",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 14,
+      "first_case": 0,
+      "second_case": 14,
+      "first_plane_label": 0,
+      "second_plane_label": 17,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D8"
+        ],
+        "B": [
+          "D11"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 42,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0xd",
+        "0x41",
+        "0x405"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 15,
+      "first_case": 0,
+      "second_case": 15,
+      "first_plane_label": 0,
+      "second_plane_label": 18,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D8"
+        ],
+        "B": [
+          "D12"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 42,
+      "multiplier_rank": 10,
+      "kernel_dimension": 1,
+      "kernel_masks_hex": [
+        "0x44c"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 16,
+      "first_case": 0,
+      "second_case": 16,
+      "first_plane_label": 0,
+      "second_plane_label": 19,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D8"
+        ],
+        "B": [
+          "g_A5"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x100",
+        "0x4c1"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 17,
+      "first_case": 0,
+      "second_case": 17,
+      "first_plane_label": 0,
+      "second_plane_label": 20,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D8"
+        ],
+        "B": [
+          "new_H0"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 41,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0xd",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 18,
+      "first_case": 0,
+      "second_case": 18,
+      "first_plane_label": 0,
+      "second_plane_label": 21,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D9"
+        ],
+        "B": [
+          "D10"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 10,
+      "kernel_dimension": 1,
+      "kernel_masks_hex": [
+        "0x2cc"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 19,
+      "first_case": 0,
+      "second_case": 19,
+      "first_plane_label": 0,
+      "second_plane_label": 22,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D9"
+        ],
+        "B": [
+          "D11"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 42,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0xd",
+        "0x41",
+        "0x410"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 20,
+      "first_case": 0,
+      "second_case": 20,
+      "first_plane_label": 0,
+      "second_plane_label": 23,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D9"
+        ],
+        "B": [
+          "D12"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 42,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x80",
+        "0x441"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 21,
+      "first_case": 0,
+      "second_case": 21,
+      "first_plane_label": 0,
+      "second_plane_label": 24,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D9"
+        ],
+        "B": [
+          "g_A5"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 41,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x100",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 22,
+      "first_case": 0,
+      "second_case": 22,
+      "first_plane_label": 0,
+      "second_plane_label": 25,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D9"
+        ],
+        "B": [
+          "new_H0"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 40,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x20d",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 23,
+      "first_case": 0,
+      "second_case": 23,
+      "first_plane_label": 0,
+      "second_plane_label": 26,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D10"
+        ],
+        "B": [
+          "D11"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0x41",
+        "0x80",
+        "0x520"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 24,
+      "first_case": 0,
+      "second_case": 24,
+      "first_plane_label": 0,
+      "second_plane_label": 28,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D10"
+        ],
+        "B": [
+          "g_A5"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 42,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0xc1",
+        "0x100",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 25,
+      "first_case": 0,
+      "second_case": 25,
+      "first_plane_label": 0,
+      "second_plane_label": 29,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D10"
+        ],
+        "B": [
+          "new_H0"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 41,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x20d",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 26,
+      "first_case": 0,
+      "second_case": 26,
+      "first_plane_label": 0,
+      "second_plane_label": 31,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D11"
+        ],
+        "B": [
+          "g_A5"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 41,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0xc1",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 27,
+      "first_case": 0,
+      "second_case": 27,
+      "first_plane_label": 0,
+      "second_plane_label": 32,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D11"
+        ],
+        "B": [
+          "new_H0"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 40,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0xd",
+        "0x600"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 28,
+      "first_case": 0,
+      "second_case": 28,
+      "first_plane_label": 0,
+      "second_plane_label": 34,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "D12"
+        ],
+        "B": [
+          "new_H0"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 40,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0xd",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 29,
+      "first_case": 0,
+      "second_case": 29,
+      "first_plane_label": 0,
+      "second_plane_label": 35,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "g_A5"
+        ],
+        "B": [
+          "new_H0"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 40,
+      "multiplier_rank": 10,
+      "kernel_dimension": 1,
+      "kernel_masks_hex": [
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 30,
+      "first_case": 1,
+      "second_case": 0,
+      "first_plane_label": 1,
+      "second_plane_label": 0,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "v8"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0x1b5",
+        "0x20d",
+        "0x402"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 31,
+      "first_case": 1,
+      "second_case": 1,
+      "first_plane_label": 1,
+      "second_plane_label": 2,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D9"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 42,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x3b8",
+        "0x40d"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 32,
+      "first_case": 1,
+      "second_case": 2,
+      "first_plane_label": 1,
+      "second_plane_label": 3,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D10"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0x1b5",
+        "0x20d",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 33,
+      "first_case": 1,
+      "second_case": 3,
+      "first_plane_label": 1,
+      "second_plane_label": 4,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D11"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 40,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x3b8",
+        "0x402"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 34,
+      "first_case": 1,
+      "second_case": 4,
+      "first_plane_label": 1,
+      "second_plane_label": 5,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D12"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 40,
+      "multiplier_rank": 9,
+      "kernel_dimension": 2,
+      "kernel_masks_hex": [
+        "0x3b8",
+        "0x400"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 35,
+      "first_case": 1,
+      "second_case": 5,
+      "first_plane_label": 1,
+      "second_plane_label": 6,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "g_A5"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 40,
+      "multiplier_rank": 10,
+      "kernel_dimension": 1,
+      "kernel_masks_hex": [
+        "0x600"
+      ],
+      "status": "COMPLETE_NEGATIVE_SCALAR_TWO_PRODUCTS"
+    },
+    {
+      "case_id": 36,
+      "first_case": 1,
+      "second_case": 6,
+      "first_plane_label": 1,
+      "second_plane_label": 8,
+      "first_factors": {
+        "A": [
+          "v7"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "second_factors": {
+        "A": [
+          "v8"
+        ],
+        "B": [
+          "D8"
+        ]
+      },
+      "initial_rank": 11,
+      "quadratic_rank": 43,
+      "multiplier_rank": 8,
+      "kernel_dimension": 3,
+      "kernel_masks_hex": [
+        "0x4c",
+        "0x1bd",
+        "0x400"
+      ],
+      "status": "SCALAR_TWO_PRODUCT_PREFIX_REMAINS_POSSIBLE"
+    }
+  ],
+  "seconds": 0.11790451900014887,
+  "scope": "Construct a low-cost v9 decoder after two declared actual helper ANDs.\n\nBoth helper factor domains are explicit bounded parity families. Each helper\nis computed causally from the initial inputs and preceding helper. The tail\nis an unrestricted two-product scalar synthesis, or a constructive quadratic\nproduct sum. Higher-cost quadratic tails are retained as actual fallbacks;\ntheir factorization cost is not claimed minimum. Every identity is checked\non all4096 owned component rows. No native width or phase qualification is\ninferred from a component witness.\n"
+}

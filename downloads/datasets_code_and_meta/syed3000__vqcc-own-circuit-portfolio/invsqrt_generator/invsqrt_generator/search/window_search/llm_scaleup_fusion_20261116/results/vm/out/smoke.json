@@ -1,0 +1,68 @@
+{
+ "template_tail": "reachable entry state and outcome either.\n\nObjective: an exactly equivalent window with expected cost strictly below 2.<|im_end|>\n<|im_start|>assistant\n<think>\n",
+ "template_think_on": true,
+ "prompt_tokens_top_window": 2,
+ "checker_p01_ref": "valid",
+ "checker_self_top": "not_cheaper",
+ "s01": [
+  {
+   "i": 0,
+   "finish": "stop",
+   "tokens": 1269,
+   "secs": 34.8,
+   "reasoning_chars": 4347,
+   "kind": "window",
+   "note": "split",
+   "status": "valid",
+   "content": "\n\n<window>\nSWAP q1 q2\nCX q5 q3\n</window>"
+  },
+  {
+   "i": 1,
+   "finish": "stop",
+   "tokens": 2607,
+   "secs": 65.4,
+   "reasoning_chars": 9815,
+   "kind": "window",
+   "note": "split",
+   "status": "valid",
+   "content": "\n\n<window>\nSWAP q1 q2\nCX q5 q3\n</window>"
+  },
+  {
+   "i": 2,
+   "finish": "stop",
+   "tokens": 1801,
+   "secs": 47.5,
+   "reasoning_chars": 6398,
+   "kind": "window",
+   "note": "split",
+   "status": "valid",
+   "content": "\n\n<window>\nSWAP q1 q2\nCX q5 q3\n</window>"
+  },
+  {
+   "i": 3,
+   "finish": "stop",
+   "tokens": 694,
+   "secs": 21.1,
+   "reasoning_chars": 2084,
+   "kind": "window",
+   "note": "split",
+   "status": "valid",
+   "content": "\n\n<window>\nSWAP q1 q2\nCX q5 q3\n</window>"
+  }
+ ],
+ "cut64": {
+  "i": 99,
+  "finish": "length",
+  "tokens": 64,
+  "secs": 5.8,
+  "reasoning_chars": 213,
+  "kind": "missing",
+  "note": "split:empty_content",
+  "status": "missing",
+  "content": ""
+ },
+ "s01_valid": 4,
+ "split_ok": true,
+ "cut_gives_no_answer": true,
+ "pass": true
+}

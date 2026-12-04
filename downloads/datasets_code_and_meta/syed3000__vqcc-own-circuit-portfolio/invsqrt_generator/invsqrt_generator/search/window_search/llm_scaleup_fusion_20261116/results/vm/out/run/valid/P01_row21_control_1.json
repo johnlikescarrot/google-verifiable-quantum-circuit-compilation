@@ -1,0 +1,31 @@
+{
+ "rec": {
+  "task": "P01_row21_control",
+  "i": 1,
+  "rank": null,
+  "control": true,
+  "start_s": 0.0,
+  "finish": "stop",
+  "tokens": 43697,
+  "prompt_tokens": 1388,
+  "gen_s": 6318.5,
+  "answer": "window",
+  "parse_note": "split",
+  "result": {
+   "static_orig": 2,
+   "static_new": 1,
+   "exp_orig": 2.0,
+   "exp_new": 1.0,
+   "ops_new": 34,
+   "status": "valid",
+   "saving_expected_toffoli": 1.0
+  },
+  "reasoning_chars": 130073,
+  "content_chars": 954,
+  "done_s": 6318.5
+ },
+ "window": "\nCX q8 q15\nCX q34 q15\nCX q21 q34\nCCX q15 q34 q28\nCX q21 q34\nCX q34 q15\nCX q8 q15\nCX q21 q28\nCX q21 q8\nHMR q21 b1\nCZ q10 q33 if b1\nCX q10 q33\nHMR q10 b1\nCZ q41 q31 if b1\nCX q41 q31\nHMR q41 b1\nCZ q40 q20 if b1\nCX q40 q20\nX q20\nX q31\nX q33\nX q8\nX q28\nCX q15 q20\nCX q15 q31\nCX q15 q33\nCX q15 q8\nCX q15 q28\nHMR q40 b1\nCZ q35 q9 if b1\nX q9\nCX q15 q9\nCX q15 q35\nCX q34 q28\n",
+ "task": "P01_row21_control",
+ "line_first": 0,
+ "line_last": 0
+}

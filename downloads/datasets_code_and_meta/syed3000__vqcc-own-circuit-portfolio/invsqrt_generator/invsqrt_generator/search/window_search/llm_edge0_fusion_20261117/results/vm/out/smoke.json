@@ -1,0 +1,63 @@
+{
+ "A_W02975": [
+  "valid",
+  0.25
+ ],
+ "A_W02950": [
+  "valid",
+  0.125
+ ],
+ "A_W02898": [
+  "valid",
+  0.25
+ ],
+ "A_W03438": [
+  "valid",
+  0.25
+ ],
+ "A_W03456": [
+  "valid",
+  0.25
+ ],
+ "models": {
+  "object": "list",
+  "data": [
+   {
+    "id": "edge0-145b-q3k",
+    "object": "model",
+    "status": {
+     "value": "loaded"
+    },
+    "meta": {
+     "n_ctx": 131072
+    },
+    "architecture": {
+     "input_modalities": [
+      "text"
+     ],
+     "output_modalities": [
+      "text"
+     ]
+    }
+   }
+  ]
+ },
+ "B": {
+  "secs": 1.2,
+  "ttft": 0.67,
+  "reasoning_chars": 139,
+  "content": "391",
+  "finish": "stop",
+  "usage": {
+   "prompt_tokens": 67,
+   "completion_tokens": 51,
+   "total_tokens": 118,
+   "prompt_tokens_details": {
+    "cached_tokens": 0
+   }
+  },
+  "frags": 48,
+  "tok_s": 96.7
+ },
+ "C": "Checker note (push-back 1 of 2): you answered NO_CHEAPER, but a cheaper window is NOT ruled out. The exact proven lower bound on the expected Toffoli-like cost of any exactly equivalent replacement of this window is 3; the original costs 3.5, so the headroom is 0.5. Please make another real attempt to find an exactly equivalent window with expected cost strictly below 3.5. End your reply with the complete replacement window inside <window> and </window>, or with the single word NO_CHEAPER (after a short reason) if you are confident that no cheaper exactly equivalent window exists."
+}

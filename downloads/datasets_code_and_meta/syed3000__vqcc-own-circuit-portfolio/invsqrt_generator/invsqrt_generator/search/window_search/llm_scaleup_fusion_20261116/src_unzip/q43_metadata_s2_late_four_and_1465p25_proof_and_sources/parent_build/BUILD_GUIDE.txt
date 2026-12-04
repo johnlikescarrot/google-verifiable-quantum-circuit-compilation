@@ -1,0 +1,84 @@
+Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0.
+Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro,
+Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science
+supporting the research.
+
+COMPLETE SOURCE BUILD OF THE a4e2 LOGICAL PARENT
+
+Scope
+-----
+This bundle regenerates the logical native parent with SHA-256
+a4e2ff8d795f6713171440e32ccb024fef98ef2a83469f38a7d74a987ab3c793.
+It starts from the unchanged 203-file combined1114_selective frozen source
+release, invokes its original arithmetic builder and finisher, and then
+runs 28 further deterministic transformations. All 30 native boundaries
+have fixed expected SHA-256 values in BUILD_DAG.json.
+
+The five- or six-AND final metadata decoder, physical 43-wire packing,
+unchanged official proof, and final binary compilation are downstream
+release steps. They are not claimed by this parent-only driver.
+
+Inputs and requirements
+-----------------------
+Use Python 3.13 with NumPy and the authenticated original official package
+used for the previous proof_and_sources release. The driver verifies every
+entry of that package's SHA256SUMS before invoking the unchanged runtime
+setup source. No historical research workspace is required.
+
+The payload contains unchanged source files and compact immutable
+algebraic, phase, and lifetime witnesses. It contains no prebuilt native
+intermediate. The small frozen window1114_replacement.kmx is a literal
+replacement fragment from the original source release, not a completed
+intermediate circuit. No optimization search is executed.
+
+Commands
+--------
+python3.13 -B build.py --validate-payload
+python3.13 -B build.py --list
+python3.13 -B build.py --package /path/to/authenticated/pkg \
+    --workspace /path/to/fresh/build-one
+python3.13 -B build.py --package /path/to/authenticated/pkg \
+    --workspace /path/to/fresh/build-two
+
+The workspace must not exist for a fresh build. An interrupted diagnostic
+run may use --resume, which rechecks all completed native boundaries. A
+resumed diagnostic run is not a substitute for the release's required two
+fresh complete builds.
+
+Progress and outputs
+--------------------
+Per-stage logs and receipts are written under WORKSPACE/_build/.
+The final receipt is WORKSPACE/BUILD_RECEIPT.json. The final native circuit
+is WORKSPACE/agents/paid_helper/final_carry_guarded_borrow_native_v1/
+candidate_text.kmx. The receipt binds the driver, manifest, DAG, package
+manifest, every stage source and native boundary, and unchanged payload.
+
+Fixed witnesses and regenerated reports
+---------------------------------------
+Some original emitters consume a prior REPORT.json as a literal witness.
+Those small reports remain immutable. Newly emitted reports may differ in
+elapsed time and output paths and are not silently substituted. Consumed
+operation maps and local proof outputs are independently regenerated and
+compared as decoded JSON where declared in BUILD_DAG.json. All native
+circuit boundary comparisons are byte-exact SHA-256 checks.
+
+Historical runtime path
+-----------------------
+An unchanged frozen precision helper refers to one historical absolute
+runtime path. The driver creates a compatibility symlink when absent; if
+already present, it checks both actually consumed files against the fresh
+authenticated runtime. The optional extra_formulas.json must be absent,
+matching the qualified original runtime. The driver never rewrites the
+frozen precision helper. This alias may require write access to the
+historical /workspace/scratch directory in a new execution environment.
+
+Binding files
+-------------
+PAYLOAD_MANIFEST.json enumerates every packaged source and witness byte.
+BUILD_DAG.json specifies the full graph, commands, exports, runtime hashes,
+and witness policies. PREPARATION_RECEIPT.json describes bundle assembly.
+The portable replay receipt must be consulted separately; assembling this
+bundle alone is not evidence that the complete chain has executed. The
+immutable DAG's pending status records its assembly-time state; completed
+replay status is recorded in SOURCE_BUILD_REPLAY_RECEIPT.json and its bound
+full validation receipt, without changing the tested DAG bytes.

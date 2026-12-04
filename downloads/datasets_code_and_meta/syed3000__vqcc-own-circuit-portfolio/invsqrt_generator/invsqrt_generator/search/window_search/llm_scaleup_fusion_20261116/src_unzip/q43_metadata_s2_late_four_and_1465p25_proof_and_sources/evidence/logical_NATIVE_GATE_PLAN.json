@@ -1,0 +1,138 @@
+{
+  "added_T": 0,
+  "added_rotations": 0,
+  "entry_gates": [
+    "SWAP q35 q0",
+    "HMR q35 b9105"
+  ],
+  "entry_original_cut": 25690,
+  "expected_candidate_Toffolis": "5861/4",
+  "feedback_quadratic_terms": [
+    [
+      "q0"
+    ],
+    [
+      "q26"
+    ],
+    [
+      "q28"
+    ],
+    [
+      "q30"
+    ],
+    [
+      "q32"
+    ],
+    [
+      "q0",
+      "q28"
+    ],
+    [
+      "q0",
+      "q33"
+    ],
+    [
+      "q28",
+      "q30"
+    ],
+    [
+      "q28",
+      "q32"
+    ],
+    [
+      "q28",
+      "q33"
+    ],
+    [
+      "q30",
+      "q33"
+    ],
+    [
+      "q32",
+      "q33"
+    ]
+  ],
+  "first_following_old_G_HMR": 28243,
+  "fresh_HMR_symbolic_events": {
+    "b9105": 1318,
+    "b9106": 1319
+  },
+  "helper_HMR_before_original_operation": 28240,
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "paid_CCZ": 0,
+  "paid_products": 4,
+  "parent_sha256": "a4e2ff8d795f6713171440e32ccb024fef98ef2a83469f38a7d74a987ab3c793",
+  "quadratic_helper": "q7",
+  "restore_gates": [
+    "CX q15 q0",
+    "CX q15 q9",
+    "CX q26 q9",
+    "CX q30 q9",
+    "CX q32 q9",
+    "CX q33 q9",
+    "CCX q0 q9 q35",
+    "CX q33 q9",
+    "CX q32 q9",
+    "CX q30 q9",
+    "CX q26 q9",
+    "CX q15 q9",
+    "CX q15 q0",
+    "CX q30 q26",
+    "CX q32 q26",
+    "CX q33 q26",
+    "CX q20 q15",
+    "CX q28 q15",
+    "CX q30 q15",
+    "CX q32 q15",
+    "CX q33 q15",
+    "CCX q26 q15 q35",
+    "CX q33 q15",
+    "CX q32 q15",
+    "CX q30 q15",
+    "CX q28 q15",
+    "CX q20 q15",
+    "CX q33 q26",
+    "CX q32 q26",
+    "CX q30 q26",
+    "X q35",
+    "CX q0 q35",
+    "CX q11 q35",
+    "CX q13 q35",
+    "CX q15 q35",
+    "CX q20 q35",
+    "CX q26 q35",
+    "CX q31 q35",
+    "CX q34 q35",
+    "CX q28 q0",
+    "CX q30 q0",
+    "CX q32 q0",
+    "CX q0 q28",
+    "CX q33 q28",
+    "CCX q0 q28 q7",
+    "CX q33 q28",
+    "CX q0 q28",
+    "CX q32 q0",
+    "CX q30 q0",
+    "CX q28 q0",
+    "CX q26 q7",
+    "CX q28 q7",
+    "CCX q31 q7 q35",
+    "HMR q7 b9106",
+    "Z q0 if b9106",
+    "Z q26 if b9106",
+    "Z q28 if b9106",
+    "Z q30 if b9106",
+    "Z q32 if b9106",
+    "CZ q0 q28 if b9106",
+    "CZ q0 q33 if b9106",
+    "CZ q28 q30 if b9106",
+    "CZ q28 q32 if b9106",
+    "CZ q28 q33 if b9106",
+    "CZ q30 q33 if b9106",
+    "CZ q32 q33 if b9106",
+    "Z q35 if b9105",
+    "SWAP q35 q0"
+  ],
+  "restore_original_cut": 28240,
+  "source_expected_Toffolis": "5845/4"
+}

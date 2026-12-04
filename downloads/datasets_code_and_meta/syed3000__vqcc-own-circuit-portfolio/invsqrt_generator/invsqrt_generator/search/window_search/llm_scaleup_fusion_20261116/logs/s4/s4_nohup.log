@@ -1,0 +1,145 @@
+2026-11-17 02:30:12 UTC s4 pipeline start
+8
+               total        used        free      shared  buff/cache   available
+Mem:              50           1          47           0           2          49
+Python 3.13.18
+overlay         226G  163M  226G   1% /
+x86_64
+model name	: AMD EPYC 7B12
+581d1d75b8a4bf2b587d65b616953a303583f937d6e315d0a5ef6b447d0a993d  /content/work/p64/proof_and_sources.zip
+b4bf4ac45dfabe6473eb14f03e8fe323ae65b834296a2c03b13cfd9c75c9f0ab  /content/work/p64/vqcc_pro_package_20261113.zip
+82dfcaaf6fa06b95dd0ab6162910c3b50bc6ee96aa14c12ef2bf0561c76cbb42  /content/work/circuit/row25.kmx
+d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3  /content/work/s3/gauged_stack3.kmb
+11dc2e546fe9c09c5c4e82b745cf6a8aba0bbae177aa372be7eaa477cead3717  /content/work/s3/q43_stack3.kmb
+4a0e2d512849df9b7ae4e50572f95ccb59ec60173d0bb97792c221318ef408c5  /content/work/s3/q43_stack3.kmx
+e225ef39bfdbd9146d6ef8ca8eee2ea4af8715e2af3979ec334204033d162b8b  /content/work/ag/tasks.json
+1d262b24fcdc10e63491574001178118ed13fb29621581d8893677452b9ca4b0  /content/work/ag/proposals/W03438.txt
+a55bf37be87e08ad3b1b41d320ea4da14ffad70f38a3d78d4cf60f44018d03a5  /content/work/ag/proposals/W03456.txt
+ae52892cd3c21e47eb6fabc0f55840ff31cb0aadc7c5eda2d3e7ff598af14b53  /content/work/gauge/agent_gauged_invsqrt.kmb
+005ab79288d2b57c4aac7fccdb2d00b03afa4be8478c370c2c6b91aaed9f4db2  /content/work/gauge/features.py
+f5c4e849182127f6a8266b9d81ea2d0625d826a5da7d15c35681c8f9ed349a3b  /content/work/gauge/gauge_fit_agent.json
+3c77161cd0bb14ee79f314f32c04b8f8ded2c23cdbefa7fba06a4aeac7915dbe  /content/work/gauge/gauge_stage.py
+e38831447bc4d7667e2cca267fb66cec977044038e1cfa8eac0c7da343f77156  /content/work/gauge/lp.py
+2d4dc5c0aa5ef2eadd06488197ce5cdeb73a70cd72958b44a9bc0de1d4452c10  /content/work/gauge/make_gauge_fit.py
+ef6e341c8cd204c35f134cd2a8446fd04c9f4077b1ad0c2821da3278f8e2f18d  /content/work/kit/kickmix_engine-0.5.0-cp312-abi3-manylinux_2_28_x86_64.whl
+8d2b92d6af3aa2c8d06bf61bd46a90f3ffd3f9add4e8462b19cca976a88046c6  /content/work/kit/verifiers_invsqrt.tgz
+ERROR: Could not find a version that satisfies the requirement kickmix==2.5.4 (from versions: 0.1.dev0, 1.0.0)
+ERROR: No matching distribution found for kickmix==2.5.4
+numpy 2.4.6 scipy 1.16.3 kickmix 1.0.0 kickmix_engine 0.5.0
+jobrunner pid 3922
+control stack3 kmx->kmb 11dc2e546fe9c09c5c4e82b745cf6a8aba0bbae177aa372be7eaa477cead3717
+control row25 kmx->kmb 38a1ccdc78e00971f7bf933e47af95a08812c6daac741e9cdafc877c122f782e
+stage_a W03438 {"static_orig": 4, "static_new": 5, "exp_orig": 3.5, "exp_new": 3.25, "ops_new": 97, "status": "valid", "saving_expected_toffoli": 0.25}
+stage_a W03456 {"static_orig": 4, "static_new": 5, "exp_orig": 3.5, "exp_new": 3.25, "ops_new": 85, "status": "valid", "saving_expected_toffoli": 0.25}
+SMOKE_CONTROLS_OK
+2026-11-17 02:30:17 UTC smoke OK
+2026-11-17 02:30:17 UTC build stack4a
+2026-11-17 02:32:29 UTC build stack4a rc=0
+ "path": "/content/work/ag/proposals/W03456.txt", "stage_a": {"static_orig": 4, "static_new": 5, "exp_orig": 3.5, "exp_new": 3.25, "ops_new": 85, "status": "valid", "saving_expected_toffoli": 0.25}, "fresh": [9107], "fresh_first": {"9107": "BIT_STORE1 b9107"}, "saving": "1/4", "hmr_old": ["HMR q10 b1097", "HMR q10 b150", "HMR q31 b150", "HMR q10 b1"], "hmr_new": ["HMR q10 b1097 if b163", "HMR q10 b150 if b163", "HMR q31 b150", "HMR q10 b1"], "proposal_sha256": "a55bf37be87e08ad3b1b41d320ea4da14ffad70f38a3d78d4cf60f44018d03a5", "stack3_lines": [28728, 28782], "window_text_occurrences_in_stack3": 1}], "line_shift_row25_to_stack3": 27, "base_kmx": "/content/work/circuit/row25.kmx", "stack_kmx": "/content/work/s3/q43_stack3.kmx", "base_sha256": "82dfcaaf6fa06b95dd0ab6162910c3b50bc6ee96aa14c12ef2bf0561c76cbb42", "stack_sha256": "4a0e2d512849df9b7ae4e50572f95ccb59ec60173d0bb97792c221318ef408c5", "fresh_bits": [9107], "fresh_bit_windows": {"9107": ["W03438", "W03456"]}, "saving_expected_toffoli": "1/2", "expected_toffoli": "11713/8", "expected_toffoli_float": 1464.125, "kmx": "/content/stack4/stack4a/q43_stack4a.kmx", "kmb": "/content/stack4/stack4a/q43_stack4a.kmb", "kmb_sha256": "76e1fb6e94bea411ee0a090a1bdd72e993939a97e466bf610255505c4472ac51", "kmx_sha256": "5e139f0162fb908b2649199fa18200a33da0f18f8b9ce6f0e6d4c764a4e7f489", "num_ops_kmx_lines": 37049, "num_qubits": 43, "static_toffoli_like": 1625, "static_toffoli_like_stack3": 1623, "seconds_build": 0.5, "seconds_xmsim": 131.0}
+
+76e1fb6e94bea411ee0a090a1bdd72e993939a97e466bf610255505c4472ac51  /content/stack4/stack4a/q43_stack4a.kmb
+2026-11-17 02:37:49 UTC prove64 stack4a
+2026-11-17 02:38:09 UTC prove64 rc=0
+2026-11-17 02:38:49 UTC kme default rc=0
+2026-11-17 02:39:28 UTC kme 1 rc=0
+2026-11-17 02:40:08 UTC kme 2 rc=0
+2026-11-17 02:40:48 UTC kme 3 rc=0
+SUMMARY {"prove64_status": "QUALIFIED_EXACT_ALL_DOMAIN_ALL_HMR64_ROW_PHASE", "prove64_qualified": true, "proved_inputs": 3133452, "exact_mean": {"toffoli_like": "11713/8", "T": "1", "generic_rotations": "34"}, "expected": "11713/8", "failures": 0, "margin": 22067537, "worst": 0.9912046209041316, "modelled_cost": 73714.81363411983, "kme": {"default": {"status": "PASS", "score": 73714.81429710668, "toffoli_count": 1464.125015418299, "max_toffoli_count": 1625, "rotation_eps": 1.1053634411038016e-13, "worst_error_over_tolerance": 0.9912046209041316, "num_qubits": 43, "num_ops": 37026, "circuit_sha256": "76e1fb6e94bea411ee0a090a1bdd72e993939a97e466bf610255505c4472ac51"}, "1": {"status": "PASS", "score": 73714.80672979355, "toffoli_count": 1464.1248394342724, "max_toffoli_count": 1625, "rotation_eps": 1.1053634411038016e-13, "worst_error_over_tolerance": 0.9912046209041316, "num_qubits": 43, "num_ops": 37026, "circuit_sha256": "76e1fb6e94bea411ee0a090a1bdd72e993939a97e466bf610255505c4472ac51"}, "2": {"status": "PASS", "score": 73714.79748893176, "toffoli_count": 1464.12462453051, "max_toffoli_count": 1625, "rotation_eps": 1.1053634411038016e-13, "worst_error_over_tolerance": 0.9912046209041316, "num_qubits": 43, "num_ops": 37026, "circuit_sha256": "76e1fb6e94bea411ee0a090a1bdd72e993939a97e466bf610255505c4472ac51"}, "3": {"status": "PASS", "score": 73714.79412789714, "toffoli_count": 1464.1245463669143, "max_toffoli_count": 1625, "rotation_eps": 1.1053634411038016e-13, "worst_error_over_tolerance": 0.9912046209041316, "num_qubits": 43, "num_ops": 37026, "circuit_sha256": "76e1fb6e94bea411ee0a090a1bdd72e993939a97e466bf610255505c4472ac51"}}, "kme_worst": 73714.81429710668, "kmb_sha256": "76e1fb6e94bea411ee0a090a1bdd72e993939a97e466bf610255505c4472ac51", "ALL_GATES_PASS": true}
+2026-11-17 02:40:48 UTC gates stack4a rc=0
+2026-11-17 02:40:48 UTC CHOSEN stack4a
+++ cat /content/stack4/CHOSEN
++ CH=stack4a
++ CAND=/content/stack4/chosen.kmx
++ O=/content/gauge_stack4
++ mkdir -p /content/gauge_stack4/scripts
+++ python3 -c 'import json;print(json.load(open('\''/content/stack4/stack4a/q43_stack4a.exact_proof.json'\''))['\''expected_toffoli'\''])'
++ EXP=11713/8
++ G=/content/work/gauge
++ cp /content/work/gauge/features.py /content/work/gauge/make_gauge_fit.py /content/work/gauge/lp.py /content/work/gauge/gauge_stage.py /content/gauge_stack4/scripts/
++ WS=/content/p64/ws
++ FZ=/content/p64/ws/incumbent_sources/frozen_source
++ FIT=/content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel_fit.json
++ REL=/content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
+++ head -1 /content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
++ HDR='# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.'
++ echo '# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.'
++ cat /content/work/circuit/row25.kmx
++ sha256sum /content/gauge_stack4/control_native.kmx /content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
+5246fc938265b3086494af782a0253104960cca2600679a8b960654b12e2e99f  /content/gauge_stack4/control_native.kmx
+5246fc938265b3086494af782a0253104960cca2600679a8b960654b12e2e99f  /content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
++ cmp /content/gauge_stack4/control_native.kmx /content/p64/src/q43_metadata_s2_late_four_and_1465p25_proof_and_sources/release/candidate_text.kmx
++ echo CONTROL_NATIVE_MATCH
+CONTROL_NATIVE_MATCH
++ echo '# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.'
++ cat /content/stack4/chosen.kmx
+++ sha256sum /content/gauge_stack4/native.kmx
+++ cut '-d ' -f1
++ NS=2c2448f83ae3671ecc0c377254903b9764b32d6dfe17f2453b8928d0134693cc
++ echo '# Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.'
++ cat /content/work/s3/q43_stack3.kmx
+++ sha256sum /content/gauge_stack4/control_s3_native.kmx
+++ cut '-d ' -f1
++ NS3=ea5dc59b573375d73fac270d72bfccb6079950c0455fc6339b902e53312fde9c
++ P=/usr/bin/python3.13
++ cd /content/gauge_stack4/scripts
++ OMP_NUM_THREADS=4
++ OPENBLAS_NUM_THREADS=4
++ /usr/bin/python3.13 -B features.py --frozen /content/p64/ws/incumbent_sources/frozen_source --out /content/gauge_stack4/feat.npz
++ echo 'features rc=0'
+features rc=0
++ tail -3 /content/gauge_stack4/features.log
+reference done 3.7s
+{"failures": 0, "minimum_margin_units64": 22067537, "minimum_margin_x": 2186465, "worst_error_over_tolerance": 0.9912046209041316} True
+saved 4.3s
++ OMP_NUM_THREADS=4
++ OPENBLAS_NUM_THREADS=4
++ /usr/bin/python3.13 -B make_gauge_fit.py --npz /content/gauge_stack4/feat.npz --fit /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel_fit.json --flip 0,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33 --t-flip 1 --out /content/gauge_stack4/gauge_fit.json
++ echo 'fit rc=0'
+fit rc=0
++ tail -2 /content/gauge_stack4/fit.log
+LP {"iteration": 0, "active_inputs": 4000, "LP_margin_units37": 0.18949957070788945, "full_domain_margin_units37": 0.1894995707078877}
+RESULT {"refit": {"failures": 0, "minimum_margin_units64": 25408911, "minimum_margin_x": 2014253, "worst_error_over_tolerance": 0.9898884783441387}, "generic": 34, "constant": 5776, "LP_margin_units64": 25434201.837388273, "modelled_cost": 73721.55489481291, "phase50_sha256": "9686623ea82829792263f7cd9529a96773bffd2eea6af8aa1f282f7e99bdc84c"}
++ /usr/bin/python3.13 -
+FIT_COMPARE angles_equal True digest_equal True margin 25408911 25408911
++ '[' 0 = 0 ']'
++ COMP=/content/p64/ws/incumbent_sources/frozen_source/fusion/runtime/tools/kmx_to_kmb.py
++ /usr/bin/python3.13 -B gauge_stage.py --native /content/gauge_stack4/control_s3_native.kmx --native-sha256 ea5dc59b573375d73fac270d72bfccb6079950c0455fc6339b902e53312fde9c --frozen-fit /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel_fit.json --gauge-fit /content/gauge_stack4/gauge_fit.json --out /content/gauge_stack4/control_s3_gauged.kmx
+{"status": "GAUGE_STAGE_TEXT_WRITTEN", "source_native_sha256": "ea5dc59b573375d73fac270d72bfccb6079950c0455fc6339b902e53312fde9c", "output_sha256": "350f76b07428fb27d2799bd7642d5d0df7590d5520de698082c142dcd95ca0e1", "flipped_sites": 33, "T_flipped": true, "added_X": 68, "added_Clifford_Z_POW": 1, "stage_source_sha256": "3c77161cd0bb14ee79f314f32c04b8f8ded2c23cdbefa7fba06a4aeac7915dbe"}
++ echo 'control stage rc=0'
+control stage rc=0
++ OPENBLAS_NUM_THREADS=1
++ OMP_NUM_THREADS=1
++ /usr/bin/python3.13 -B /content/p64/ws/incumbent_sources/frozen_source/fusion/runtime/tools/kmx_to_kmb.py /content/gauge_stack4/control_s3_gauged.kmx --out /content/gauge_stack4/control_s3_gauged.kmb
++ echo 'control compile rc=0'
+control compile rc=0
+++ cut '-d ' -f1
+++ sha256sum /content/gauge_stack4/control_s3_gauged.kmb
++ C3=d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3
++ echo 'control gauged stack3 d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3'
+control gauged stack3 d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3
++ '[' d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3 = d5053bca2d958bf2fcf21a97e1c726d1bef5fdd47876e057bd13e977cac12bf3 ']'
++ echo CONTROL_GAUGED_STACK3_MATCH
+CONTROL_GAUGED_STACK3_MATCH
++ /usr/bin/python3.13 -B gauge_stage.py --native /content/gauge_stack4/native.kmx --native-sha256 2c2448f83ae3671ecc0c377254903b9764b32d6dfe17f2453b8928d0134693cc --frozen-fit /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel_fit.json --gauge-fit /content/gauge_stack4/gauge_fit.json --out /content/gauge_stack4/gauged.kmx
+{"status": "GAUGE_STAGE_TEXT_WRITTEN", "source_native_sha256": "2c2448f83ae3671ecc0c377254903b9764b32d6dfe17f2453b8928d0134693cc", "output_sha256": "08980c1c9c25680ceabc85728e11f906fa37b7fd3972b2cdce4a802d9daff65d", "flipped_sites": 33, "T_flipped": true, "added_X": 68, "added_Clifford_Z_POW": 1, "stage_source_sha256": "3c77161cd0bb14ee79f314f32c04b8f8ded2c23cdbefa7fba06a4aeac7915dbe"}
++ echo 'stage rc=0'
+stage rc=0
++ OPENBLAS_NUM_THREADS=1
++ OMP_NUM_THREADS=1
++ /usr/bin/python3.13 -B /content/p64/ws/incumbent_sources/frozen_source/fusion/runtime/tools/kmx_to_kmb.py /content/gauge_stack4/gauged.kmx --out /content/gauge_stack4/gauged.kmb
++ echo 'compile rc=0'
+compile rc=0
++ tail -2 /content/gauge_stack4/compile.log
+ "HMR": 1320
+}
++ sha256sum /content/gauge_stack4/gauged.kmb
+fd12a9f4c19598911bbc45201720dfa050331324600cab012a6ff5faf3e3ea14  /content/gauge_stack4/gauged.kmb
++ D=/content/p64/ws/incumbent_sources/frozen_source/fusion64
++ OPENBLAS_NUM_THREADS=1
++ OMP_NUM_THREADS=1
++ MKL_NUM_THREADS=1
++ /usr/bin/python3.13 -B /content/p64/ws/incumbent_sources/frozen_source/fusion64/prove64.py --circuit /content/gauge_stack4/gauged.kmb --table /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel.json --fit /content/gauge_stack4/gauge_fit.json --out /content/gauge_stack4/prove64.json
++ echo 'prove64 rc=0'
+prove64 rc=0
++ cd /content/work/src
++ python3 stack4.py pair /content/gauge_stack4/gauged.kmb /content/work/gauge/agent_gauged_invsqrt.kmb /content/gauge_stack4/xm_vs_agent_gauged.json

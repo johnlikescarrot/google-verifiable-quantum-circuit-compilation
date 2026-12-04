@@ -1,0 +1,89 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "PASS_D60_SPLIT_STEP2_SYMBOLIC_POLYNOMIAL_IDENTITIES",
+  "source_sha256": "7fe609982014e27a26916c3732364cbf21e8aa992566919355eb008399d83028",
+  "supplied_D60_source_sha256": "8850301c0787e926a8328af53a682c90f12442093f1f6cb3e16c97a932ad7e54",
+  "checks": [
+    {
+      "window_top": 17,
+      "remainder_degree_bound": 13,
+      "gap": 0,
+      "formal_coefficient_count": 31,
+      "exact_quotient_heads": true,
+      "top_two_remainder_coefficients_zero": true,
+      "exposed_product_equals_effective_divisor_times_quotient": true,
+      "restored_quotient_heads_via_beta_and_neighbor": true,
+      "zero_leading_F_witness_preserved_by_unit_beta_division": true
+    },
+    {
+      "window_top": 17,
+      "remainder_degree_bound": 13,
+      "gap": 1,
+      "formal_coefficient_count": 30,
+      "exact_quotient_heads": true,
+      "top_two_remainder_coefficients_zero": true,
+      "exposed_product_equals_effective_divisor_times_quotient": true,
+      "restored_quotient_heads_via_beta_and_neighbor": true,
+      "zero_leading_F_witness_preserved_by_unit_beta_division": true
+    },
+    {
+      "window_top": 14,
+      "remainder_degree_bound": 10,
+      "gap": 0,
+      "formal_coefficient_count": 25,
+      "exact_quotient_heads": true,
+      "top_two_remainder_coefficients_zero": true,
+      "exposed_product_equals_effective_divisor_times_quotient": true,
+      "restored_quotient_heads_via_beta_and_neighbor": true,
+      "zero_leading_F_witness_preserved_by_unit_beta_division": true
+    },
+    {
+      "window_top": 14,
+      "remainder_degree_bound": 10,
+      "gap": 1,
+      "formal_coefficient_count": 24,
+      "exact_quotient_heads": true,
+      "top_two_remainder_coefficients_zero": true,
+      "exposed_product_equals_effective_divisor_times_quotient": true,
+      "restored_quotient_heads_via_beta_and_neighbor": true,
+      "zero_leading_F_witness_preserved_by_unit_beta_division": true
+    },
+    {
+      "window_top": 11,
+      "remainder_degree_bound": 7,
+      "gap": 0,
+      "formal_coefficient_count": 19,
+      "exact_quotient_heads": true,
+      "top_two_remainder_coefficients_zero": true,
+      "exposed_product_equals_effective_divisor_times_quotient": true,
+      "restored_quotient_heads_via_beta_and_neighbor": true,
+      "zero_leading_F_witness_preserved_by_unit_beta_division": true
+    },
+    {
+      "window_top": 11,
+      "remainder_degree_bound": 7,
+      "gap": 1,
+      "formal_coefficient_count": 18,
+      "exact_quotient_heads": true,
+      "top_two_remainder_coefficients_zero": true,
+      "exposed_product_equals_effective_divisor_times_quotient": true,
+      "restored_quotient_heads_via_beta_and_neighbor": true,
+      "zero_leading_F_witness_preserved_by_unit_beta_division": true
+    }
+  ],
+  "coefficient_algebra": "Exact characteristic-two polynomial/Laurent arithmetic in independent source coefficients, with only the selected beta inverted.",
+  "quotient_equations": [
+    "q1=a[m+1]/beta",
+    "q0=(a[m]+q1*effective_divisor[m-1])/beta"
+  ],
+  "evaluated_update": "F(x) += G(x)*(q0+x*q1+g*((x+1)*q0+x*(x+1)*q1)) = F(x)+(x^g G(x))*(q0+x*q1)",
+  "domain": "g=0: G[m] is a unit. g=1: G[m]=0 and G[m-1] is a unit. One virtual degree-two step only.",
+  "source_to_literal_gate_correspondence": "The two supplied extract/undo helpers scale the exact two quotient heads and use the selected neighbor. The supplied evaluated-products helper forms the displayed exposure and restores both masked words.",
+  "scope_limits": [
+    "Does not prove whole-window101 cases; the old domain must be preserved separately.",
+    "Physical deferred masks, HMR phases, helper return and RHS interleavings require the separately bound native changed-region check.",
+    "Includes n11 source algebra only; this does not admit its new101 exclusion or authorize that window."
+  ],
+  "qualified_whole_decoder_saving_T": 0,
+  "new_native_emitted": false
+}

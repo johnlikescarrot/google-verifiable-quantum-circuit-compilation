@@ -1,0 +1,820 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "EXACT_64_ROW_FIRST_COEFFICIENT_LOCAL_SOURCE_CONTRACT",
+  "numerical_verification": "AGENT_VERIFIED_ROOT_REPLAY_PENDING",
+  "qualified": false,
+  "native_candidate_emitted": false,
+  "full_domain_Q43_proof_pending": true,
+  "source_sha256": "6efa97183cf7d0c586af76f7dc23858733576b19e2083ba8d29b82febf02b8d9",
+  "parent_source_sha256": "b5e9651cbde833ca5945f73d773a13fedff1d6d45774e06601cf8c1be88ee2f6",
+  "changed_source_sha256": "d17c169438acd69c5e808f8d13e07482b1e49732f288ae146688ab7e7c1756a1",
+  "table_sha256": "33df7dead4957dc34f5262913d94e7bc3f1b9117820bfb229860df3347d4e7c8",
+  "metadata_sha256": "78a211a5572bd36530a50085e61e62e4d7d9e36ab3c0a976b3974c3f77e46c0e",
+  "stage_map_sha256": "3a1dbd498b020bd6737a16b4c4ed42a435901ee43f482acd33a2846fe2729a07",
+  "current_native_sha256": "3ced9b53d9a499037527c6097030e8699bfbdcdfc17342fc2647247ad99c6259",
+  "exact_table_rows": 64,
+  "all_new_HMR_transcripts_per_row": 4,
+  "retirement": [
+    "HMR D10 -> m10; release D10",
+    "HMR D11 -> m11; release D11"
+  ],
+  "retained_row_computation": "Six coefficient rows unchanged; D11 has no source-level row-loop use.",
+  "held_inputs": [
+    "D8",
+    "D9",
+    "S0",
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "saved initial D7"
+  ],
+  "restoration": [
+    {
+      "target": "D10",
+      "plan": {
+        "width": 10,
+        "constant": false,
+        "linear": 947,
+        "edges": [
+          [
+            0,
+            5
+          ],
+          [
+            0,
+            6
+          ],
+          [
+            0,
+            7
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            1,
+            6
+          ],
+          [
+            1,
+            7
+          ],
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            8
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            5,
+            7
+          ],
+          [
+            5,
+            8
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            6,
+            8
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            7,
+            9
+          ]
+        ],
+        "products": [
+          [
+            979,
+            224,
+            0,
+            5
+          ],
+          [
+            6,
+            256,
+            1,
+            8
+          ]
+        ],
+        "product_linear": 883
+      },
+      "controls": [
+        "A8",
+        "A9",
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6",
+        "savedA7"
+      ],
+      "ANDs": 2
+    },
+    {
+      "target": "D11",
+      "formula": "1 + (D10 + S5)*(S5 + S6)",
+      "ANDs": 1
+    }
+  ],
+  "phase_repayment": [
+    "Z D10 conditioned on m10",
+    "Z D11 conditioned on m11"
+  ],
+  "phase_argument": "D10 and D11 are reconstructed exactly before their debt is repaid; m10*oldD10+m11*oldD11+m10*newD10+m11*newD11 is identically zero. The fresh bits are never controls of the retained six-row computation.",
+  "before_reconstruction_ANDs": 2,
+  "after_reconstruction_ANDs": 3,
+  "extra_AND_guard_probability": "1",
+  "exact_added_expected_Toffolis": "1",
+  "modelled_total_if_selective_prefix_compatible": "22873/16",
+  "modelled_total_from_temporal1114_only_parent": "11437/8",
+  "added_cost_relative_to_current_if_selective_saving_forgone": "17/16",
+  "coefficient_stage_peak_obligations": {
+    "stage_ending_at": "coefficient_overflow_entry1",
+    "interval": [
+      4826,
+      5776
+    ],
+    "peak_windows": [
+      [
+        4855,
+        4870
+      ],
+      [
+        4878,
+        4888
+      ],
+      [
+        4889,
+        4896
+      ],
+      [
+        4897,
+        4904
+      ],
+      [
+        4905,
+        4911
+      ],
+      [
+        4912,
+        4920
+      ],
+      [
+        4962,
+        4979
+      ],
+      [
+        4989,
+        5007
+      ],
+      [
+        5011,
+        5023
+      ],
+      [
+        5024,
+        5030
+      ],
+      [
+        5031,
+        5037
+      ],
+      [
+        5038,
+        5046
+      ],
+      [
+        5108,
+        5124
+      ],
+      [
+        5134,
+        5152
+      ],
+      [
+        5158,
+        5168
+      ],
+      [
+        5172,
+        5185
+      ],
+      [
+        5186,
+        5201
+      ],
+      [
+        5202,
+        5215
+      ],
+      [
+        5255,
+        5270
+      ],
+      [
+        5280,
+        5294
+      ],
+      [
+        5300,
+        5312
+      ],
+      [
+        5318,
+        5328
+      ],
+      [
+        5332,
+        5349
+      ],
+      [
+        5350,
+        5364
+      ],
+      [
+        5402,
+        5417
+      ],
+      [
+        5427,
+        5445
+      ],
+      [
+        5451,
+        5465
+      ],
+      [
+        5471,
+        5483
+      ],
+      [
+        5489,
+        5506
+      ],
+      [
+        5510,
+        5546
+      ],
+      [
+        5586,
+        5601
+      ]
+    ],
+    "peak_window_count": 31,
+    "peak_cuts": 414
+  },
+  "coverage_is_source_lifetime_projection_not_emitted_width_proof": true,
+  "zero_extra_helpers_in_both_reconstruction_plans": true,
+  "original_builder_API_source": "fusion/runtime/work/c10/narrow/checkpoint002/cleanroom/baseline_stage97/engine/codebook.py: emit_xor",
+  "phase_transform_warning": "Rebuild all phase transforms from the changed source. The present retimed native contains extra D11 phase/parity reads inside the row loop and cannot be patched by simply deleting that owner.",
+  "rows": [
+    {
+      "row": 0,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 1,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 2,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 3,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 4,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 5,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 6,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 7,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 8,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 9,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 1
+    },
+    {
+      "row": 10,
+      "A10": 1,
+      "A11": 0,
+      "restored10": 1,
+      "restored11": 0,
+      "S6": 1
+    },
+    {
+      "row": 11,
+      "A10": 1,
+      "A11": 0,
+      "restored10": 1,
+      "restored11": 0,
+      "S6": 1
+    },
+    {
+      "row": 12,
+      "A10": 1,
+      "A11": 0,
+      "restored10": 1,
+      "restored11": 0,
+      "S6": 1
+    },
+    {
+      "row": 13,
+      "A10": 1,
+      "A11": 0,
+      "restored10": 1,
+      "restored11": 0,
+      "S6": 1
+    },
+    {
+      "row": 14,
+      "A10": 1,
+      "A11": 0,
+      "restored10": 1,
+      "restored11": 0,
+      "S6": 1
+    },
+    {
+      "row": 15,
+      "A10": 1,
+      "A11": 0,
+      "restored10": 1,
+      "restored11": 0,
+      "S6": 1
+    },
+    {
+      "row": 16,
+      "A10": 1,
+      "A11": 0,
+      "restored10": 1,
+      "restored11": 0,
+      "S6": 1
+    },
+    {
+      "row": 17,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 18,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 19,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 20,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 21,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 22,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 23,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 24,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 25,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 26,
+      "A10": 0,
+      "A11": 0,
+      "restored10": 0,
+      "restored11": 0,
+      "S6": 0
+    },
+    {
+      "row": 27,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 28,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 29,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 30,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 31,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 32,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 33,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 34,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 35,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 36,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 37,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 38,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 39,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 40,
+      "A10": 1,
+      "A11": 1,
+      "restored10": 1,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 41,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 42,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 43,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 44,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 45,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 46,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 47,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 48,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 49,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 50,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 51,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 52,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 53,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 54,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 55,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 56,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 57,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 58,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 59,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 60,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 61,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 62,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    },
+    {
+      "row": 63,
+      "A10": 0,
+      "A11": 1,
+      "restored10": 0,
+      "restored11": 1,
+      "S6": 0
+    }
+  ]
+}

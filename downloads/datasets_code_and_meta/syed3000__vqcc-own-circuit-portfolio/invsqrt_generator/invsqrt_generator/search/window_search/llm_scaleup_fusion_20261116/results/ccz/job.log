@@ -1,0 +1,70 @@
++ O=/content/ccz
++ mkdir -p /content/ccz
++ cp /content/jobs/ccz_merge.py /content/work/src/ccz_merge.py
++ cd /content/work/src
++ python3 ccz_merge.py /content/work/circuit/row25.kmx /content/ccz --workers 20
++ echo 'scan rc=0'
+scan rc=0
++ tail -60 /content/ccz/scan.log
+scan 3.1 s; candidate groups 1
+{
+ "n_candidates": 1,
+ "n_proved_alone": 1,
+ "n_stacked": 1,
+ "stacked_ids": [
+  "C000"
+ ],
+ "saving_expected_stacked": 0.25,
+ "saving_static_stacked": 1,
+ "stack_exact_equivalent": true,
+ "stack_proof": {
+  "qubits_equal": true,
+  "sign_equal": true,
+  "zpow_equal": true,
+  "bits_equal_all": true,
+  "scratch_zero_b": true,
+  "seconds": 63.1
+ },
+ "seconds": 129.2
+}
+C000 L20918 q30 ccz 2 -> 1 p 0.25 save 0.25 proved True
++ '[' -f /content/ccz/q43_ccz_stack.kmx ']'
++ python3 -c 'import kickmix as km; c=km.Circuit.from_file('\''/content/ccz/q43_ccz_stack.kmx'\''); c.to_file('\''/content/ccz/q43_ccz_stack.kmb'\'', format='\''kmb'\''); s=c.operation_statistics(); print('\''stack kmb'\'', c.num_qubits, len(c), s)'
+stack kmb 43 36938 <km.OperationStatistics num_instructions=36938 num_toffoli_like=1625 num_t_like=1>
++ sha256sum /content/ccz/q43_ccz_stack.kmb
+5ab4d8f70a449d56f008079e01381080108312c3a4e77b6aed58dcecb4d480c8  /content/ccz/q43_ccz_stack.kmb
+++ find /content/p64/ws -path '*frozen_source/fusion64/prove64.py'
+++ head -1
++ P=/content/p64/ws/incumbent_sources/frozen_source/fusion64/prove64.py
+++ dirname /content/p64/ws/incumbent_sources/frozen_source/fusion64/prove64.py
++ D=/content/p64/ws/incumbent_sources/frozen_source/fusion64
++ OPENBLAS_NUM_THREADS=1
++ OMP_NUM_THREADS=1
++ MKL_NUM_THREADS=1
++ /usr/bin/python3.13 -B /content/p64/ws/incumbent_sources/frozen_source/fusion64/prove64.py --circuit /content/ccz/q43_ccz_stack.kmb --table /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel.json --fit /content/p64/ws/incumbent_sources/frozen_source/fusion64/numeric/lattice_d13_half38sel_fit.json --out /content/ccz/prove64.json
++ echo 'prove64 rc=0'
+prove64 rc=0
++ export KICKMIX_ENGINE_VERIFIERS=/content/verifiers
++ KICKMIX_ENGINE_VERIFIERS=/content/verifiers
++ python3 -m kickmix_engine verify invsqrt /content/ccz/q43_ccz_stack.kmb --threads 12
++ echo 'kme default rc=0'
+kme default rc=0
++ for s in 1 2 3
++ python3 -m kickmix_engine verify invsqrt /content/ccz/q43_ccz_stack.kmb --salt 1 --threads 12
++ echo 'kme 1 rc=0'
+kme 1 rc=0
++ for s in 1 2 3
++ python3 -m kickmix_engine verify invsqrt /content/ccz/q43_ccz_stack.kmb --salt 2 --threads 12
++ echo 'kme 2 rc=0'
+kme 2 rc=0
++ for s in 1 2 3
++ python3 -m kickmix_engine verify invsqrt /content/ccz/q43_ccz_stack.kmb --salt 3 --threads 12
++ echo 'kme 3 rc=0'
+kme 3 rc=0
++ python3 -
+prove64 QUALIFIED_EXACT_ALL_DOMAIN_ALL_HMR64_ROW_PHASE True 3133452 {'toffoli_like': '1465', 'T': '1', 'generic_rotations': '34'} {'failures': 0, 'minimum_margin_units64': 22067537, 'minimum_margin_x': 2186465, 'worst_error_over_tolerance': 0.9912046209041316, 'original_target_and_tolerance_unchanged': True} 73752.43863411983
+kme default PASS 73752.41783730274 1464.9995163530907 1625 0.9912046209041316 43 5ab4d8f70a449d56f008079e01381080108312c3a4e77b6aed58dcecb4d480c8
+kme 1 PASS 73752.46293027248 1465.0005650268058 1625 0.9912046209041316 43 5ab4d8f70a449d56f008079e01381080108312c3a4e77b6aed58dcecb4d480c8
+kme 2 PASS 73752.45250559748 1465.0003225925034 1625 0.9912046209041316 43 5ab4d8f70a449d56f008079e01381080108312c3a4e77b6aed58dcecb4d480c8
+kme 3 PASS 73752.47569748676 1465.0008619387659 1625 0.9912046209041316 43 5ab4d8f70a449d56f008079e01381080108312c3a4e77b6aed58dcecb4d480c8
++ touch /content/ccz/DONE

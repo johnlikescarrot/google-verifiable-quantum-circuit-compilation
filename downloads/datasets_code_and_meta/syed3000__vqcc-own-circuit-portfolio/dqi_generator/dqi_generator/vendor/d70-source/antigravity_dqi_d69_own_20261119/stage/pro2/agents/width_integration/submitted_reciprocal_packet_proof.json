@@ -1,0 +1,427 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "PASS_SUBMITTED_RECIPROCAL_PACKET_COMPONENTS_ONLY",
+  "classification": "MEASURED_NATIVE_EXACT_CUT_AND_PHASE_RETURN_COMPONENT_PROOFS",
+  "source_sha256": "a2b0b9329f6736770d4b687d270608f5f959bfb84fd4f11f55b833be3f03f0e0",
+  "adapter_sha256": "0c1a3260efda74a6eb5f40bf873c85d6fd14cee151834b203f29736b504ff15f",
+  "packet_function_AST_sha256": {
+    "Record": "d67fa9a29c44d9dc328e224eb530c8758265c56203fd5fabfb875db0caa6c181",
+    "scaled_product": "2603e5f22487042628a2fb04e0f92cad3d1ad3a1d599dd774045411cbc63affd",
+    "prefix": "3d0fc4366a826c9f1bb9696e0b75187a497ecf53d8f6392f23460a964d1d32c6",
+    "closing": "aedf9806f44f6486c06c5414fca294e2aff4c1068de08697c65398c3dc881c6f"
+  },
+  "extraction_function_AST_sha256": {
+    "late_prefix": "dccf082a61e17270a935e5ff457d22a340aa85ae9ec8b38d058dee90def16b7e",
+    "late_closing": "856b907420ecafd962d997f386eab6108e033adb73972316eceb516eef3740ff",
+    "extraction_prefix": "65b20aa325a18b153f48f39750a29afc78c821673716b1102e033dd61ac0212a",
+    "extraction_closing": "aad991ae1debfce05d4a5165a901855cc427e6bb6e4d0ec6f57fabfeb9f4b579"
+  },
+  "actual_D42_controller_kept": true,
+  "Deep_binding_installed": false,
+  "D42_controller_source_sha256": "07b8fb3896912efc8f106b3879ca4163864533a206b2bcb0e29258a92323a124",
+  "components": [
+    {
+      "T": 1905,
+      "Q": 889,
+      "prefix_T": 780,
+      "closing_T": 1125,
+      "actual_input_Q": 865,
+      "actual_cut_Q": 865,
+      "actual_return_Q": 865,
+      "late": false,
+      "first": false,
+      "following": 2,
+      "cases": [
+        {
+          "profile": 0,
+          "original": [
+            4546738,
+            2710264,
+            3032874,
+            2205337,
+            179929
+          ],
+          "expected_cut": [
+            10634039,
+            14486841,
+            5381397,
+            15749720,
+            9764559
+          ],
+          "previous": 0,
+          "outgoing": 0
+        },
+        {
+          "profile": 1,
+          "original": [
+            6727553,
+            5862789,
+            12815174,
+            10610059,
+            733047
+          ],
+          "expected_cut": [
+            13452246,
+            14382717,
+            9736769,
+            12324629,
+            11283555
+          ],
+          "previous": 0,
+          "outgoing": 0
+        },
+        {
+          "profile": 2,
+          "original": [
+            16646154,
+            7897972,
+            4447258,
+            11339404,
+            7706219
+          ],
+          "expected_cut": [
+            16629891,
+            11588820,
+            0,
+            14291771,
+            13793232
+          ],
+          "previous": 0,
+          "outgoing": 0
+        },
+        {
+          "profile": 3,
+          "original": [
+            7321581,
+            0,
+            12670758,
+            3182964,
+            11189664
+          ],
+          "expected_cut": [
+            12797527,
+            0,
+            5933801,
+            103256,
+            9700891
+          ],
+          "previous": 0,
+          "outgoing": 0
+        }
+      ],
+      "HMR_seeds": 2,
+      "actual_prefix_values_checked": true,
+      "all865_return_values_checked": true,
+      "cut_phase_and_probe_return_checked": true,
+      "all_quantum_helpers_zero": true,
+      "dirty_classical_reuse": true,
+      "byte_reproduced": true,
+      "native_path": "agents/width_integration/submitted_reciprocal_packet_proof_l0_f0_k2.kmb",
+      "native_bytes": 2816109,
+      "native_sha256": "7fd80c01254826e2a63f71e0e58cbe65147adb007cbb7bfe97067b822d3b104f"
+    },
+    {
+      "T": 2002,
+      "Q": 889,
+      "prefix_T": 829,
+      "closing_T": 1173,
+      "actual_input_Q": 865,
+      "actual_cut_Q": 865,
+      "actual_return_Q": 865,
+      "late": true,
+      "first": true,
+      "following": 2,
+      "cases": [
+        {
+          "profile": 0,
+          "original": [
+            13532601,
+            12469644,
+            14445826,
+            2093532,
+            5858589
+          ],
+          "expected_cut": [
+            3968348,
+            8483804,
+            4425373,
+            1084049,
+            704343
+          ],
+          "previous": 0,
+          "outgoing": 0
+        },
+        {
+          "profile": 1,
+          "original": [
+            0,
+            10714639,
+            0,
+            4441428,
+            3487511
+          ],
+          "expected_cut": [
+            777983,
+            0,
+            0,
+            5749668,
+            1159466
+          ],
+          "previous": 0,
+          "outgoing": 0
+        },
+        {
+          "profile": 2,
+          "original": [
+            12742231,
+            9948669,
+            12977978,
+            16163348,
+            2592364
+          ],
+          "expected_cut": [
+            12314586,
+            12126599,
+            0,
+            14747884,
+            8980483
+          ],
+          "previous": 0,
+          "outgoing": 1
+        },
+        {
+          "profile": 3,
+          "original": [
+            12513314,
+            0,
+            7864947,
+            7223183,
+            6089876
+          ],
+          "expected_cut": [
+            8466729,
+            0,
+            13362273,
+            2964839,
+            10785793
+          ],
+          "previous": 0,
+          "outgoing": 0
+        }
+      ],
+      "HMR_seeds": 2,
+      "actual_prefix_values_checked": true,
+      "all865_return_values_checked": true,
+      "cut_phase_and_probe_return_checked": true,
+      "all_quantum_helpers_zero": true,
+      "dirty_classical_reuse": true,
+      "byte_reproduced": true,
+      "native_path": "agents/width_integration/submitted_reciprocal_packet_proof_l1_f1_k2.kmb",
+      "native_bytes": 2819194,
+      "native_sha256": "4a1abb1f3ea7e44f871e678a5888cf89fd624c393cad84f423b8bc01f7f19b63"
+    },
+    {
+      "T": 2025,
+      "Q": 889,
+      "prefix_T": 829,
+      "closing_T": 1196,
+      "actual_input_Q": 865,
+      "actual_cut_Q": 865,
+      "actual_return_Q": 865,
+      "late": true,
+      "first": false,
+      "following": 2,
+      "cases": [
+        {
+          "profile": 0,
+          "original": [
+            2246030,
+            5458029,
+            8545423,
+            15326107,
+            14937737
+          ],
+          "expected_cut": [
+            2525309,
+            3201143,
+            14937198,
+            5998007,
+            10967781
+          ],
+          "previous": 0,
+          "outgoing": 0
+        },
+        {
+          "profile": 1,
+          "original": [
+            0,
+            15196882,
+            0,
+            985502,
+            2219277
+          ],
+          "expected_cut": [
+            15729913,
+            0,
+            0,
+            12242148,
+            8910191
+          ],
+          "previous": 0,
+          "outgoing": 0
+        },
+        {
+          "profile": 2,
+          "original": [
+            3523803,
+            2846521,
+            8097035,
+            16726359,
+            7313308
+          ],
+          "expected_cut": [
+            11577017,
+            1429816,
+            0,
+            13587260,
+            9154861
+          ],
+          "previous": 0,
+          "outgoing": 1
+        },
+        {
+          "profile": 3,
+          "original": [
+            626077,
+            0,
+            0,
+            5640340,
+            13073299
+          ],
+          "expected_cut": [
+            10681728,
+            0,
+            0,
+            15805555,
+            1968760
+          ],
+          "previous": 1,
+          "outgoing": 1
+        }
+      ],
+      "HMR_seeds": 2,
+      "actual_prefix_values_checked": true,
+      "all865_return_values_checked": true,
+      "cut_phase_and_probe_return_checked": true,
+      "all_quantum_helpers_zero": true,
+      "dirty_classical_reuse": true,
+      "byte_reproduced": true,
+      "native_path": "agents/width_integration/submitted_reciprocal_packet_proof_l1_f0_k2.kmb",
+      "native_bytes": 2820345,
+      "native_sha256": "2aa9cfb667dd19c6bf401a9b5d7ca9a9b76e8ffb30cb6f176955de7ba20f6f71"
+    },
+    {
+      "T": 1629,
+      "Q": 889,
+      "prefix_T": 631,
+      "closing_T": 998,
+      "actual_input_Q": 865,
+      "actual_cut_Q": 865,
+      "actual_return_Q": 865,
+      "late": true,
+      "first": false,
+      "following": 0,
+      "cases": [
+        {
+          "profile": 0,
+          "original": [
+            9126624,
+            4348928,
+            14419761,
+            1400008,
+            7033852
+          ],
+          "expected_cut": [
+            4632546,
+            4891652,
+            2048624,
+            1400008,
+            7033852
+          ],
+          "previous": 0,
+          "outgoing": 0
+        },
+        {
+          "profile": 1,
+          "original": [
+            0,
+            14943244,
+            0,
+            9447537,
+            10480366
+          ],
+          "expected_cut": [
+            10516893,
+            0,
+            0,
+            9447537,
+            10480366
+          ],
+          "previous": 0,
+          "outgoing": 0
+        },
+        {
+          "profile": 2,
+          "original": [
+            15077787,
+            4795702,
+            13153812,
+            1898972,
+            3089490
+          ],
+          "expected_cut": [
+            16232446,
+            9601038,
+            0,
+            1898972,
+            3089490
+          ],
+          "previous": 0,
+          "outgoing": 1
+        },
+        {
+          "profile": 3,
+          "original": [
+            2620423,
+            0,
+            0,
+            8593721,
+            120520
+          ],
+          "expected_cut": [
+            16178084,
+            0,
+            0,
+            8593721,
+            120520
+          ],
+          "previous": 1,
+          "outgoing": 1
+        }
+      ],
+      "HMR_seeds": 2,
+      "actual_prefix_values_checked": true,
+      "all865_return_values_checked": true,
+      "cut_phase_and_probe_return_checked": true,
+      "all_quantum_helpers_zero": true,
+      "dirty_classical_reuse": true,
+      "byte_reproduced": true,
+      "native_path": "agents/width_integration/submitted_reciprocal_packet_proof_l1_f0_k0.kmb",
+      "native_bytes": 1772112,
+      "native_sha256": "98d3cf06295c56bd5c93975e0de4bbda47deebcb5e79a62aa542ae9dd6a00647"
+    }
+  ],
+  "full_native_emitted": false,
+  "mean_or_failure_claim": false,
+  "seconds": 70.03833285600194
+}

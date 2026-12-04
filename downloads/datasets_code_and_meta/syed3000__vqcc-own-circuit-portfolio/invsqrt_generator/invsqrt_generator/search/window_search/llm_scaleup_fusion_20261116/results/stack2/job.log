@@ -1,0 +1,12 @@
+stack rc=0
+{"inputs": 3133452, "measurement_vars": [1320, 1320], "qubits_equal": true, "bits_equal_all": true, "sign_equal": true, "zpow_equal": true, "scratch_zero_b": true, "x_restored_b": true, "windows": ["W02950", "W02975"], "saving_expected_toffoli": 0.375, "expected_toffoli": 1464.875, "kmb_sha256": "5c42832b7acf580c27427201b8d00ad93ffbbca12ea3a269db9c8b37ac064f99", "num_qubits": 43, "static_toffoli_like": 1624, "exact_equivalent": true}
+prove64 rc=0
+kme default rc=0
+kme 1 rc=0
+kme 2 rc=0
+kme 3 rc=0
+prove64 QUALIFIED_EXACT_ALL_DOMAIN_ALL_HMR64_ROW_PHASE True 3133452 {'toffoli_like': '11719/8', 'T': '1', 'generic_rotations': '34'} {'failures': 0, 'minimum_margin_units64': 22067537, 'minimum_margin_x': 2186465, 'worst_error_over_tolerance': 0.9912046209041316, 'original_target_and_tolerance_unchanged': True} 73747.06363411983
+kme default PASS 73747.05997418363 1464.8749148852048 1624 0.9912046209041316 43 5c42832b7acf580c27427201b8d00ad93ffbbca12ea3a269db9c8b37ac064f99
+kme 1 PASS 73747.02378929574 1464.8740733761838 1624 0.9912046209041316 43 5c42832b7acf580c27427201b8d00ad93ffbbca12ea3a269db9c8b37ac064f99
+kme 2 PASS 73747.00528977529 1464.873643154778 1624 0.9912046209041316 43 5c42832b7acf580c27427201b8d00ad93ffbbca12ea3a269db9c8b37ac064f99
+kme 3 PASS 73747.07973942578 1464.8753745419988 1624 0.9912046209041316 43 5c42832b7acf580c27427201b8d00ad93ffbbca12ea3a269db9c8b37ac064f99

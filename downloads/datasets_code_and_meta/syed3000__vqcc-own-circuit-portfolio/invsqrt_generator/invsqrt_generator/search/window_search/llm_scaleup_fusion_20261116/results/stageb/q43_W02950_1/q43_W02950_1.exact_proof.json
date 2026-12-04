@@ -1,0 +1,32 @@
+{
+ "inputs": 3133452,
+ "measurement_vars": [
+  1320,
+  1320
+ ],
+ "qubits_equal": true,
+ "bits_equal_all": true,
+ "sign_equal": true,
+ "zpow_equal": true,
+ "scratch_zero_b": true,
+ "x_restored_b": true,
+ "task": "W02950",
+ "stage_a": {
+  "static_orig": 4,
+  "static_new": 3,
+  "exp_orig": 0.5,
+  "exp_new": 0.375,
+  "ops_new": 12,
+  "status": "valid",
+  "saving_expected_toffoli": 0.125
+ },
+ "patched_kmb_sha256": "acde1a2d22497a5440b4eefc57d7bb2fa04f087b9457b0f396b312105e6d754b",
+ "num_qubits": 43,
+ "num_ops": 36932,
+ "static_toffoli_like_original": 1626,
+ "static_toffoli_like_patched": 1625,
+ "expected_toffoli_original": "5861/4 = 1465.25 (qualified proof)",
+ "expected_toffoli_patched_from_stage_a": 1465.125,
+ "exact_equivalent": true,
+ "seconds": 63.2
+}

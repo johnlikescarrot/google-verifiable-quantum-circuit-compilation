@@ -1,0 +1,62 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "variant": "late_four",
+  "expected_Toffolis": "5861/4",
+  "Q": 43,
+  "T": 1,
+  "rotations": 34,
+  "parent_native_path": "agents/paid_helper/final_carry_guarded_borrow_native_v1/candidate_text.kmx",
+  "parent_native_sha256": "a4e2ff8d795f6713171440e32ccb024fef98ef2a83469f38a7d74a987ab3c793",
+  "metadata_emitter": "agents/temporal_merges/emit_q43_metadata_s2_late_four_and.py",
+  "logical_native_sha256": "bd3f460778014a25f81cf9b86b244401926ff94d429fe3717edf56f982c193d5",
+  "physical_native_sha256": "5246fc938265b3086494af782a0253104960cca2600679a8b960654b12e2e99f",
+  "circuit_sha256": "38a1ccdc78e00971f7bf933e47af95a08812c6daac741e9cdafc877c122f782e",
+  "expected_outputs": [
+    {
+      "path": "logical/candidate_text.kmx",
+      "sha256": "bd3f460778014a25f81cf9b86b244401926ff94d429fe3717edf56f982c193d5"
+    },
+    {
+      "path": "logical/VALUE_WITNESS.json",
+      "sha256": "1067aaa6435ecc704b7b049d028ba5445ccf971cd6a35bd6485c19c1c3c748fa"
+    },
+    {
+      "path": "logical/NATIVE_GATE_PLAN.json",
+      "sha256": "3eb9bd07e82bb89b80041e80d3ce8d4d8177a59dcca15c53bccf141b35b7c11f"
+    },
+    {
+      "path": "logical/OPERATION_MAP.json.gz",
+      "sha256": "2f463691f822c494726f32a3eb3b9bcd0599147e723aa9abca34d9bd468cfdb2"
+    },
+    {
+      "path": "logical/EMISSION_RECEIPT.json",
+      "sha256": "1140080fbc0e078d4196f3b931c353a00589699f38a82f0395bd307a86a84b87"
+    },
+    {
+      "path": "physical/candidate_text.kmx",
+      "sha256": "5246fc938265b3086494af782a0253104960cca2600679a8b960654b12e2e99f"
+    },
+    {
+      "path": "physical/SOURCE_ALL_INPUT_ALL_HMR_OCCUPANCY.json.gz",
+      "sha256": "5fdd7a2091cdd2082703fc944b0ad3bbda094b80985eedd4a6480f1edc5404a6"
+    },
+    {
+      "path": "physical/PHYSICAL_ALLOCATION.json.gz",
+      "sha256": "0164ce39a4aed78ede2aa9b00f469f5ccb3c57131f1f478c99155973f771b5f6"
+    },
+    {
+      "path": "compiled/candidate.kmb",
+      "sha256": "38a1ccdc78e00971f7bf933e47af95a08812c6daac741e9cdafc877c122f782e"
+    }
+  ],
+  "unchanged_accuracy": {
+    "failures": 0,
+    "minimum_margin_units64": 22067537,
+    "minimum_margin_x": 2186465,
+    "worst_error_over_tolerance": 0.9912046209041316,
+    "original_target_and_tolerance_unchanged": true
+  },
+  "compiler_sha256": "b38a97b13e56550fee9cab675bb56a95b7e9985601f63fc96963e882cadc8dd4",
+  "prover_sha256": "37966e478ea653077de4fbcc32866a84aa10a66d1f1cf12ba31ba9188bf8f431",
+  "official_package_manifest_sha256": "cf7cc4caf6bfa1389f80bcc86f576d57cdc3c9af6f7c944e5fbec7fc7010a068"
+}

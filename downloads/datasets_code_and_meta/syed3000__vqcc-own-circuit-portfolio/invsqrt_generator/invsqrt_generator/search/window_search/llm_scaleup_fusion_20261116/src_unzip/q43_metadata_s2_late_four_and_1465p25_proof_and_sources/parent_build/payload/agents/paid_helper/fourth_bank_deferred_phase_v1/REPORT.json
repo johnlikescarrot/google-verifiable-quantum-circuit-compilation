@@ -1,0 +1,1060 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "AGENT_EXACT_FOUR_BANK_GUARD_SHARING_WITH_SHARED_DEFERRED_PHASE_HELPER_PASS",
+  "root_qualification_pending": true,
+  "native_sha256": "95f170ce3dade12c482df8be846f0fade6f99bcb869b0094f821ec98a0a66740",
+  "parent_native_sha256": "501f1d90c3a82c45c6a60d6ec478bd89c91ebc3f72e847cc56f8d4182a014e43",
+  "original_inputs": 3133452,
+  "every_HMR_branch": true,
+  "model_parent_expected_Toffolis": "11573/8",
+  "model_delta": "5/8",
+  "model_expected_Toffolis": "5789/4",
+  "model_Q43_break_even": "251427/172",
+  "remaining_model_headroom": "625/43",
+  "global_Q": 44,
+  "global_Q43_claim": false,
+  "parent_operations": 35445,
+  "operations": 35539,
+  "parent_HMR": 1280,
+  "HMR": 1284,
+  "inherited_first_three_proof": {
+    "path": "agents/paid_helper/later_bank_guard_sharing_rebuild_v2/REPORT.json",
+    "bytes": 21512,
+    "sha256": "b72a4597841d372755edabce8cc10de593ce2ae38bd6395a4b6683cfba58ecb2"
+  },
+  "fourth_local_proof": {
+    "status": "EXACT_ALL_INPUT_ALL_HMR_LOCAL_PHASE_VALUE_AND_WIDTH_PASS",
+    "original_inputs": 3133452,
+    "parent_HMR_variables": 1280,
+    "extra_formal_variables": 4,
+    "formulas": [
+      {
+        "original_integrated_cut": 19535,
+        "h26_formula_exact": true,
+        "h26_polynomial_sha256": "5845319e5a7b5a9aff2259973432dc60bce89874d347ca737807d85d19bae5fa"
+      },
+      {
+        "original_integrated_cut": 19600,
+        "h26_formula_exact": true,
+        "h26_polynomial_sha256": "5845319e5a7b5a9aff2259973432dc60bce89874d347ca737807d85d19bae5fa",
+        "h8_formula_exact": true,
+        "h8_polynomial_sha256": "1634aa233a2a2f7f8ca4cec8c8282cfade009339b0f5f931c6b1ea896eec7665"
+      },
+      {
+        "original_integrated_cut": 19610,
+        "h26_formula_exact": true,
+        "h26_polynomial_sha256": "5845319e5a7b5a9aff2259973432dc60bce89874d347ca737807d85d19bae5fa"
+      }
+    ],
+    "parent_interval": [
+      19387,
+      19529
+    ],
+    "original_peak": 44,
+    "new_peak": 43,
+    "removed_parent_peak_cuts": 97,
+    "matching_binary_phase_sha256": "472e5a14926e147faf70f02a5a39fd04aebd9df178eecd2ec11bf483023cd6d5",
+    "binary_phase_terms": 14,
+    "every_classical_value_matches": true,
+    "endpoint_quantum_swap": [
+      "q21",
+      "q26"
+    ],
+    "original_outcome_substitution": "m179 := (1 XOR b979)*m179 XOR b979*extra_event",
+    "exact_probability": "The early branch is a prior fair classical HMR; the branchwise selected new outcome remains conditionally fair. b180 is the unchanged unconditional HMR outcome. The temporary HMR is unconditional, including its zero-helper branches.",
+    "expected_Toffoli_removed": "1/4",
+    "expected_Toffoli_added": "7/8",
+    "expected_delta": "5/8",
+    "temporary_prepare_guard": "b361 AND (b179 OR b180)",
+    "temporary_prepare_probability": "3/8",
+    "new_CCZ_count": 2,
+    "each_new_CCZ_probability": "1/4",
+    "classical_scratch": "b5000",
+    "classical_scratch_restored_zero": true,
+    "allocation": "The parked branch uses the retiring carry owner. Its branch0 value is measured before the next q21 write. The one temporary is created only after q8 has retired and is HMR-erased before returning to the unchanged tail.",
+    "replacement": [
+      "CX q21 q26 if b979",
+      "CX q26 q21 if b979",
+      "PUSH_CONDITION if b361",
+      "PUSH_CONDITION if b181",
+      "CZ q17 q28",
+      "POP_CONDITION",
+      "CX q7 q17",
+      "CX q17 q28",
+      "PUSH_CONDITION if b361",
+      "CX q26 q19",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b361",
+      "CX q26 q30",
+      "POP_CONDITION",
+      "CCX q19 q30 q8",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b367",
+      "CZ q16 q8",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b367",
+      "CZ q17 q8",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b367",
+      "CZ q43 q8",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b361",
+      "PUSH_CONDITION if b361",
+      "CX q26 q8",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b157",
+      "Z q8",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b361",
+      "CX q26 q19",
+      "POP_CONDITION",
+      "CX q19 q30",
+      "PUSH_CONDITION if b158",
+      "CZ q43 q0",
+      "CZ q43 q8",
+      "CZ q0 q8",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b360",
+      "CZ q43 q0",
+      "CZ q43 q8",
+      "CZ q0 q8",
+      "POP_CONDITION",
+      "BIT_INVERT b159 if b359",
+      "CX q43 q0",
+      "CX q8 q0",
+      "CX q34 q0",
+      "POP_CONDITION",
+      "HMR q26 b179 if b361",
+      "HMR q21 b179 if b979",
+      "PUSH_CONDITION if b361",
+      "CX q17 q26",
+      "CX q18 q26",
+      "CX q43 q26",
+      "CX q0 q17",
+      "CX q0 q19",
+      "CCX q17 q19 q26",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b367",
+      "CZ q15 q26",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b367",
+      "CZ q16 q26",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b367",
+      "CZ q18 q26",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b367",
+      "CZ q26 q34",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b367",
+      "CZ q26 q8",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b361",
+      "CX q0 q19",
+      "CX q0 q17",
+      "CX q34 q0",
+      "PUSH_CONDITION if b159",
+      "Z q29",
+      "Z q8",
+      "CZ q29 q26",
+      "CZ q29 q34",
+      "CZ q29 q8",
+      "CZ q26 q8",
+      "CZ q34 q8",
+      "CX q8 q43",
+      "X q0",
+      "CX q8 q0",
+      "CX q26 q29",
+      "CX q34 q29",
+      "X q29",
+      "CCZ q43 q0 q29",
+      "X q29",
+      "CX q34 q29",
+      "CX q26 q29",
+      "CX q8 q0",
+      "X q0",
+      "CX q8 q43",
+      "POP_CONDITION",
+      "CX q34 q0",
+      "PUSH_CONDITION if b359",
+      "Z q18",
+      "Z q19",
+      "Z q29",
+      "Z q26",
+      "CZ q18 q43",
+      "CZ q18 q26",
+      "CZ q43 q26",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b360",
+      "Z q26",
+      "Z q29",
+      "POP_CONDITION",
+      "NEG if b359",
+      "CX q34 q0",
+      "POP_CONDITION",
+      "HMR q8 b180",
+      "BIT_STORE0 b5000",
+      "BIT_STORE1 b5000 if b179",
+      "BIT_STORE1 b5000 if b180",
+      "PUSH_CONDITION if b361",
+      "X q32",
+      "X q28",
+      "CX q7 q17",
+      "CX q7 q28",
+      "PUSH_CONDITION if b5000",
+      "CCX q17 q28 q21",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b179",
+      "Z q7",
+      "CX q7 q18",
+      "CX q7 q32",
+      "CZ q18 q32",
+      "CX q7 q32",
+      "CX q7 q18",
+      "CZ q21 q18",
+      "CZ q21 q32",
+      "POP_CONDITION",
+      "PUSH_CONDITION if b180",
+      "X q30",
+      "CZ q19 q30",
+      "CX q19 q30",
+      "CZ q30 q7",
+      "CX q7 q18",
+      "CX q7 q32",
+      "CCZ q30 q18 q32",
+      "CX q7 q32",
+      "CX q7 q18",
+      "CX q18 q32",
+      "CCZ q21 q30 q32",
+      "CX q18 q32",
+      "CX q19 q30",
+      "X q30",
+      "POP_CONDITION",
+      "X q32",
+      "POP_CONDITION",
+      "HMR q21 b178",
+      "PUSH_CONDITION if b361",
+      "PUSH_CONDITION if b5000",
+      "PUSH_CONDITION if b178",
+      "CZ q17 q28",
+      "POP_CONDITION",
+      "POP_CONDITION",
+      "CX q7 q28",
+      "CX q7 q17",
+      "X q28",
+      "POP_CONDITION",
+      "BIT_STORE0 b5000"
+    ]
+  },
+  "parent_peak44_cuts": 1272,
+  "peak44_cuts": 1094,
+  "removed_peak44_cuts": 178,
+  "parent_peak44_windows": 146,
+  "peak44_windows": [
+    [
+      3797,
+      3800
+    ],
+    [
+      3814,
+      3817
+    ],
+    [
+      3823,
+      3826
+    ],
+    [
+      3860,
+      3863
+    ],
+    [
+      3877,
+      3880
+    ],
+    [
+      3886,
+      3889
+    ],
+    [
+      3895,
+      3898
+    ],
+    [
+      3934,
+      3937
+    ],
+    [
+      3951,
+      3954
+    ],
+    [
+      3960,
+      3963
+    ],
+    [
+      3969,
+      3972
+    ],
+    [
+      3978,
+      3981
+    ],
+    [
+      4019,
+      4022
+    ],
+    [
+      4036,
+      4039
+    ],
+    [
+      4045,
+      4048
+    ],
+    [
+      4054,
+      4057
+    ],
+    [
+      4063,
+      4066
+    ],
+    [
+      4072,
+      4075
+    ],
+    [
+      4115,
+      4118
+    ],
+    [
+      4132,
+      4135
+    ],
+    [
+      4141,
+      4144
+    ],
+    [
+      4150,
+      4153
+    ],
+    [
+      4159,
+      4162
+    ],
+    [
+      4168,
+      4171
+    ],
+    [
+      4177,
+      4180
+    ],
+    [
+      4222,
+      4225
+    ],
+    [
+      4239,
+      4242
+    ],
+    [
+      4248,
+      4251
+    ],
+    [
+      4257,
+      4260
+    ],
+    [
+      4266,
+      4269
+    ],
+    [
+      4275,
+      4278
+    ],
+    [
+      4284,
+      4287
+    ],
+    [
+      4293,
+      4296
+    ],
+    [
+      4340,
+      4343
+    ],
+    [
+      4357,
+      4360
+    ],
+    [
+      4366,
+      4369
+    ],
+    [
+      4375,
+      4378
+    ],
+    [
+      4384,
+      4387
+    ],
+    [
+      4393,
+      4396
+    ],
+    [
+      4402,
+      4405
+    ],
+    [
+      4411,
+      4414
+    ],
+    [
+      4420,
+      4423
+    ],
+    [
+      4469,
+      4472
+    ],
+    [
+      4486,
+      4489
+    ],
+    [
+      4495,
+      4498
+    ],
+    [
+      4504,
+      4507
+    ],
+    [
+      4513,
+      4516
+    ],
+    [
+      4522,
+      4525
+    ],
+    [
+      4531,
+      4534
+    ],
+    [
+      4540,
+      4543
+    ],
+    [
+      4549,
+      4552
+    ],
+    [
+      4558,
+      4561
+    ],
+    [
+      4604,
+      4607
+    ],
+    [
+      4616,
+      4619
+    ],
+    [
+      4625,
+      4628
+    ],
+    [
+      4634,
+      4637
+    ],
+    [
+      4643,
+      4646
+    ],
+    [
+      4652,
+      4655
+    ],
+    [
+      4661,
+      4664
+    ],
+    [
+      4670,
+      4673
+    ],
+    [
+      4679,
+      4682
+    ],
+    [
+      4688,
+      4691
+    ],
+    [
+      4697,
+      4700
+    ],
+    [
+      9721,
+      9728
+    ],
+    [
+      9877,
+      9884
+    ],
+    [
+      10067,
+      10074
+    ],
+    [
+      10288,
+      10295
+    ],
+    [
+      10485,
+      10491
+    ],
+    [
+      10557,
+      10564
+    ],
+    [
+      10782,
+      10788
+    ],
+    [
+      10854,
+      10861
+    ],
+    [
+      11082,
+      11088
+    ],
+    [
+      11154,
+      11161
+    ],
+    [
+      11426,
+      11432
+    ],
+    [
+      11456,
+      11462
+    ],
+    [
+      11472,
+      11481
+    ],
+    [
+      11771,
+      11777
+    ],
+    [
+      11801,
+      11807
+    ],
+    [
+      11817,
+      11826
+    ],
+    [
+      12125,
+      12131
+    ],
+    [
+      12155,
+      12161
+    ],
+    [
+      12171,
+      12180
+    ],
+    [
+      12479,
+      12485
+    ],
+    [
+      12509,
+      12515
+    ],
+    [
+      12525,
+      12534
+    ],
+    [
+      12833,
+      12839
+    ],
+    [
+      12863,
+      12869
+    ],
+    [
+      12879,
+      12888
+    ],
+    [
+      13187,
+      13193
+    ],
+    [
+      13217,
+      13223
+    ],
+    [
+      13233,
+      13242
+    ],
+    [
+      13541,
+      13547
+    ],
+    [
+      13571,
+      13577
+    ],
+    [
+      13587,
+      13596
+    ],
+    [
+      13895,
+      13901
+    ],
+    [
+      13925,
+      13931
+    ],
+    [
+      13941,
+      13950
+    ],
+    [
+      14330,
+      14336
+    ],
+    [
+      14374,
+      14380
+    ],
+    [
+      14404,
+      14410
+    ],
+    [
+      14420,
+      14429
+    ],
+    [
+      14740,
+      14746
+    ],
+    [
+      14851,
+      14862
+    ],
+    [
+      16247,
+      16352
+    ],
+    [
+      16709,
+      16729
+    ],
+    [
+      18605,
+      18801
+    ],
+    [
+      18830,
+      18873
+    ],
+    [
+      23252,
+      23255
+    ],
+    [
+      23263,
+      23265
+    ],
+    [
+      23266,
+      23268
+    ],
+    [
+      23269,
+      23279
+    ],
+    [
+      23280,
+      23282
+    ],
+    [
+      23283,
+      23285
+    ],
+    [
+      24377,
+      24383
+    ],
+    [
+      24433,
+      24439
+    ],
+    [
+      24477,
+      24487
+    ],
+    [
+      24693,
+      24699
+    ],
+    [
+      24737,
+      24743
+    ],
+    [
+      24767,
+      24773
+    ],
+    [
+      24783,
+      24795
+    ],
+    [
+      25042,
+      25048
+    ],
+    [
+      25072,
+      25078
+    ],
+    [
+      25088,
+      25100
+    ],
+    [
+      25328,
+      25334
+    ],
+    [
+      25358,
+      25364
+    ],
+    [
+      25374,
+      25386
+    ],
+    [
+      25585,
+      25591
+    ],
+    [
+      25615,
+      25621
+    ],
+    [
+      25631,
+      25643
+    ],
+    [
+      25843,
+      25849
+    ],
+    [
+      25859,
+      25871
+    ],
+    [
+      26042,
+      26048
+    ],
+    [
+      26058,
+      26070
+    ],
+    [
+      26228,
+      26240
+    ],
+    [
+      26357,
+      26367
+    ],
+    [
+      27154,
+      27160
+    ],
+    [
+      27170,
+      27181
+    ],
+    [
+      27306,
+      27312
+    ],
+    [
+      27320,
+      27329
+    ],
+    [
+      27461,
+      27470
+    ],
+    [
+      27590,
+      27599
+    ],
+    [
+      27713,
+      27722
+    ]
+  ],
+  "histogram": {
+    "22": 60,
+    "23": 38,
+    "24": 36,
+    "25": 50,
+    "26": 487,
+    "27": 705,
+    "28": 1091,
+    "29": 639,
+    "30": 664,
+    "31": 550,
+    "32": 508,
+    "33": 354,
+    "34": 812,
+    "35": 519,
+    "36": 575,
+    "37": 2384,
+    "38": 2274,
+    "39": 3323,
+    "40": 3192,
+    "41": 3802,
+    "42": 6983,
+    "43": 5400,
+    "44": 1094
+  },
+  "plans": [
+    {
+      "index": 0,
+      "original_integrated_interval": [
+        19286,
+        19329
+      ],
+      "start": 19178,
+      "end": 19221,
+      "retiring_owner": "q7",
+      "newborn_owner": "q36",
+      "parked_owner": "q21",
+      "classical_branch_bit": "b979",
+      "complementary_bit": "b361",
+      "original_peak_window": [
+        19186,
+        19221
+      ],
+      "parent_HMR_event": 880,
+      "extra_formal_HMR_event": 1280,
+      "new_start": 19178,
+      "entry_physical_mapping": {},
+      "physical_endpoint_swap": [
+        "q21",
+        "q7"
+      ],
+      "new_end": 19238,
+      "exit_physical_mapping": {
+        "q7": "q21",
+        "q21": "q7"
+      }
+    },
+    {
+      "index": 1,
+      "original_integrated_interval": [
+        19405,
+        19439
+      ],
+      "start": 19297,
+      "end": 19331,
+      "retiring_owner": "q26",
+      "newborn_owner": "q7",
+      "parked_owner": "q21",
+      "classical_branch_bit": "b979",
+      "complementary_bit": "b361",
+      "original_peak_window": [
+        19305,
+        19331
+      ],
+      "parent_HMR_event": 883,
+      "extra_formal_HMR_event": 1281,
+      "new_start": 19314,
+      "entry_physical_mapping": {
+        "q7": "q21",
+        "q21": "q7"
+      },
+      "physical_endpoint_swap": [
+        "q7",
+        "q26"
+      ],
+      "new_end": 19367,
+      "exit_physical_mapping": {
+        "q7": "q21",
+        "q21": "q26",
+        "q26": "q7"
+      }
+    },
+    {
+      "index": 2,
+      "original_integrated_interval": [
+        19467,
+        19495
+      ],
+      "start": 19359,
+      "end": 19387,
+      "retiring_owner": "q8",
+      "newborn_owner": "q26",
+      "parked_owner": "q21",
+      "classical_branch_bit": "b979",
+      "complementary_bit": "b361",
+      "original_peak_window": [
+        19367,
+        19387
+      ],
+      "parent_HMR_event": 885,
+      "extra_formal_HMR_event": 1282,
+      "new_start": 19395,
+      "entry_physical_mapping": {
+        "q7": "q21",
+        "q21": "q26",
+        "q26": "q7"
+      },
+      "physical_endpoint_swap": [
+        "q26",
+        "q8"
+      ],
+      "new_end": 19440,
+      "exit_physical_mapping": {
+        "q7": "q21",
+        "q8": "q26",
+        "q21": "q8",
+        "q26": "q7"
+      }
+    },
+    {
+      "index": 3,
+      "original_integrated_interval": [
+        19495,
+        19637
+      ],
+      "start": 19387,
+      "end": 19529,
+      "retiring_owner": "q26",
+      "newborn_owner": "q8",
+      "parked_owner": "q21",
+      "extra_formal_HMR_event": 1283,
+      "m180": 886,
+      "m179": 887,
+      "m178": 888,
+      "original_peak_window": [
+        19396,
+        19493
+      ],
+      "early_HMR_local_index": 51,
+      "endpoint_swap_begins_local": 54,
+      "temporary_HMR_local_index": 159,
+      "new_start": 19440,
+      "physical_endpoint_swap": [
+        "q8",
+        "q7"
+      ],
+      "new_end": 19611
+    }
+  ],
+  "endpoint_permutation": {
+    "q7": "q21",
+    "q8": "q26",
+    "q21": "q7",
+    "q26": "q8"
+  },
+  "final_restore_CX": 12,
+  "final_input_values_exact": true,
+  "cost_derivation": "Remove one carry-cleanup AND of probability1/4. Prepare one shared AB temporary under b361 AND (b179 OR b180), exact probability3/8. Apply two CCZs under b361 AND b180, each probability1/4. All other phase corrections, the temporary HMR correction, classical OR computation and physical routing are free Clifford/classical operations. Net3/8+2/4-1/4=5/8.",
+  "successors": [
+    {
+      "route": "Earlier carry retirement in the first remaining conditional-bank windows",
+      "scope": "Bound integrated windows16355..16460 and16817..16837, with actual phase/read reconstruction.",
+      "model_added_cost": "A cubic carry phase can replace one conditional AND at equal cost; a quartic late feedback using one temporary costs at most1 under two fair guards.",
+      "state": "OPEN"
+    },
+    {
+      "route": "Changed affine owner charts on a fixed HMR branch",
+      "scope": "Remaining later-bank windows18713..18909 and18938..18981. Root owns the global branch-chart census; this lane can emit actual local witnesses it finds.",
+      "model_added_cost": "Clifford-only for an exact affine dependency, otherwise count every needed recomputation.",
+      "state": "OPEN_COORDINATE_WITH_ROOT"
+    },
+    {
+      "route": "Read-crossing recomputation with one clean owner",
+      "scope": "Virtualize a carry/helper across a peak and recreate it only after another owner has retired.",
+      "model_added_cost": "One conditional AND costs its exact classical guard probability; cumulative additions must remain below625/43 for the Q43 target.",
+      "state": "OPEN"
+    }
+  ],
+  "bindings": [
+    {
+      "path": "agents/paid_helper/emit_fourth_bank_deferred_phase.py",
+      "bytes": 17351,
+      "sha256": "416885cd2d99656f24c450efb468022f3b42a0b37454aae9767153680cb0b8ed"
+    },
+    {
+      "path": "agents/paid_helper/emit_later_bank_guard_sharing.py",
+      "bytes": 22873,
+      "sha256": "092bf89e1ddb1ecbafb47f235084fed1ffa5cae5eebedfea38685ed9a7a8de4a"
+    },
+    {
+      "path": "incumbent_sources/frozen_source/fusion/runtime/work/c10/narrow/checkpoint002/cleanroom/baseline_stage97/engine/branch_prover.py",
+      "bytes": 15244,
+      "sha256": "3d009334f8d4f37e10368ea5d46b21fa67eace7c3076f476a0b83f166cc769c2"
+    },
+    {
+      "path": "root/q43_phase_and_late_width_v1/candidate_text.kmx",
+      "bytes": 430615,
+      "sha256": "501f1d90c3a82c45c6a60d6ec478bd89c91ebc3f72e847cc56f8d4182a014e43"
+    },
+    {
+      "path": "agents/paid_helper/later_bank_guard_sharing_rebuild_v2/REPORT.json",
+      "bytes": 21512,
+      "sha256": "b72a4597841d372755edabce8cc10de593ce2ae38bd6395a4b6683cfba58ecb2"
+    },
+    {
+      "path": "root/q43_phase_and_late_width_root_v1/REPORT.json",
+      "bytes": 8596,
+      "sha256": "7d53fe41706726ce5b5d6ed22223eea207f9e67c4cff98020d96aa94800278a1"
+    },
+    {
+      "path": "agents/paid_helper/fourth_bank_deferred_phase_v1/candidate_text.kmx",
+      "bytes": 430540,
+      "sha256": "95f170ce3dade12c482df8be846f0fade6f99bcb869b0094f821ec98a0a66740"
+    },
+    {
+      "path": "agents/paid_helper/fourth_bank_deferred_phase_v1/OPERATION_MAP.json.gz",
+      "bytes": 242401,
+      "sha256": "35d27c37c7af92b7813d101391e3db0eb7aaaa858434b580e0b6b80fc987afeb"
+    },
+    {
+      "path": "agents/paid_helper/fourth_bank_deferred_phase_v1/ALL_INPUT_ALL_HMR_OCCUPANCY.json.gz",
+      "bytes": 7426,
+      "sha256": "6f553f0fc65777684ad79b23614c70576ca9cc03f2148f6d1e54eaff13b3ea8b"
+    }
+  ],
+  "reproduction_command": "/usr/bin/python3.13 agents/paid_helper/emit_fourth_bank_deferred_phase.py --out agents/paid_helper/fourth_bank_deferred_phase_rebuild_v1",
+  "seconds": 24.212462760000562
+}

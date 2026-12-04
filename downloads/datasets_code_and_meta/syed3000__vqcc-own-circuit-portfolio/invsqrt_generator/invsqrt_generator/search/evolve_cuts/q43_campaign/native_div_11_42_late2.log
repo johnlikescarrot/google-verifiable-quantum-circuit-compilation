@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/Users/asad.ali/codex quantum/fusion43_cuts/q43_campaign/root11_native_cost.py", line 52, in <module>
+    run()
+    ~~~^^
+  File "/Users/asad.ali/codex quantum/fusion43_cuts/q43_campaign/root11_native_cost.py", line 40, in run
+    f,p,_,_,detail=root11_divider.native_build(width=width,extra_k=1,cap=cap,late_k_delta=delta,last_row=36)
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/asad.ali/codex quantum/fusion3_reduced_anchor/reference_build/incumbent_sources/frozen_source/fusion/root11_divider.py", line 45, in native_build
+    extra=list(b.alloc_qubits(kept));u=list(b.alloc_qubits(width+2));initial_u=tuple(u)
+                                            ~~~~~~~~~~~~~~^^^^^^^^^
+ValueError: Attempted to allocate more qubits than the maximum.
+    allocated: 30
+    requested: 13
+    allocated+requested: 43
+    max: 42

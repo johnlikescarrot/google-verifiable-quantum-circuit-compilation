@@ -1,0 +1,102 @@
+{
+ "summary": {
+  "ccz_total": 45,
+  "candidate_triples": 25,
+  "tested": 23,
+  "n_hits": 2,
+  "n_proved_alone": 2,
+  "saving_expected_proved": 0.375,
+  "stack_exact_equivalent": true,
+  "stack_proof": {
+   "qubits_equal": true,
+   "sign_equal": true,
+   "zpow_equal": true,
+   "bits_equal_all": true,
+   "scratch_zero_b": true
+  },
+  "seconds": 133.5
+ },
+ "hits": [
+  {
+   "ccz": 16881,
+   "ccz_line": "CCZ q30 q15 q8",
+   "at": 16839,
+   "at_after": 16840,
+   "holder_ccx": 16839,
+   "holder": 16,
+   "pair": 1,
+   "v_wires": [
+    0,
+    8,
+    15,
+    17,
+    18,
+    34,
+    36
+   ],
+   "v_const": false,
+   "replacement": [
+    "CX q8 q0",
+    "CX q15 q0",
+    "CX q17 q0",
+    "CX q18 q0",
+    "CX q34 q0",
+    "CX q36 q0",
+    "CZ q16 q0",
+    "CX q36 q0",
+    "CX q34 q0",
+    "CX q18 q0",
+    "CX q17 q0",
+    "CX q15 q0",
+    "CX q8 q0"
+   ],
+   "frame_prob": 0.25,
+   "saving_expected": 0.25,
+   "cond_bit": null,
+   "id": "P000",
+   "exact_equivalent_alone": true,
+   "proof_alone": {
+    "qubits_equal": true,
+    "sign_equal": true,
+    "zpow_equal": true,
+    "bits_equal_all": true
+   }
+  },
+  {
+   "ccz": 19910,
+   "ccz_line": "CCZ q21 q15 q7",
+   "at": 19897,
+   "at_after": 19898,
+   "holder_ccx": 19897,
+   "holder": 36,
+   "pair": 1,
+   "v_wires": [
+    15,
+    18,
+    29,
+    34
+   ],
+   "v_const": false,
+   "replacement": [
+    "CX q18 q15",
+    "CX q29 q15",
+    "CX q34 q15",
+    "CZ q36 q15",
+    "CX q34 q15",
+    "CX q29 q15",
+    "CX q18 q15"
+   ],
+   "frame_prob": 0.125,
+   "saving_expected": 0.125,
+   "cond_bit": null,
+   "id": "P001",
+   "exact_equivalent_alone": true,
+   "proof_alone": {
+    "qubits_equal": true,
+    "sign_equal": true,
+    "zpow_equal": true,
+    "bits_equal_all": true
+   }
+  }
+ ]
+}

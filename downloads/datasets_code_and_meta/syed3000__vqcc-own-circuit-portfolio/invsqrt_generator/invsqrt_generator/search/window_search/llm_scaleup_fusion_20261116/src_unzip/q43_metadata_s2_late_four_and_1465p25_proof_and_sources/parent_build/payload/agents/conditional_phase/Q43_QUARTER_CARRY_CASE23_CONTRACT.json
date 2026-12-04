@@ -1,0 +1,936 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "UNIVERSAL_128_LOCAL_ASSIGNMENT_QUARTER_PHASE_COMPONENT_PASS",
+  "source_sha256": "474d89d82b04984e789575493d367060984838327c7483f84f0412a2924a7554",
+  "integrated_native_sha256": "23f2ecd3f88f4b72d7657abae0027511d64ec0201d4985e004608e15b11144c3",
+  "case_id": 23,
+  "reference_start_cut": 11547,
+  "old_phase": "m653 * old(q16*q1*q2) at integrated correction11544",
+  "old_half_gate_to_remove": "CCZ q1 q2 q16 if b1 in the case23 early-retirement replacement",
+  "reference_variables": {
+    "A": "q16",
+    "B": "q1",
+    "C": "q2",
+    "D": "q34",
+    "E": "q17"
+  },
+  "exact_native_tracked_transitions": [
+    [
+      11547,
+      "CX",
+      [
+        "q17",
+        "q2"
+      ]
+    ],
+    [
+      11552,
+      "CX",
+      [
+        "q34",
+        "q16"
+      ]
+    ],
+    [
+      11553,
+      "CX",
+      [
+        "q16",
+        "q1"
+      ]
+    ],
+    [
+      11617,
+      "X",
+      [
+        "q1"
+      ]
+    ],
+    [
+      11618,
+      "X",
+      [
+        "q2"
+      ]
+    ],
+    [
+      11620,
+      "CX",
+      [
+        "q34",
+        "q16"
+      ]
+    ],
+    [
+      11621,
+      "CX",
+      [
+        "q34",
+        "q1"
+      ]
+    ]
+  ],
+  "debt_outcome": {
+    "event": 653,
+    "birth": 11539,
+    "owner": "b911",
+    "firing": "1/2"
+  },
+  "later_outcome": {
+    "event": 659,
+    "birth": 11615,
+    "owner": "b280",
+    "firing": "1/2"
+  },
+  "paid_insert_cut": 11616,
+  "paid_guard": "b911 AND NOT b280",
+  "paid_controls": [
+    "q16 XOR q34",
+    "q1 XOR q16",
+    "q2 XOR q17"
+  ],
+  "paid_quantum_gates": [
+    "CX q16 q1",
+    "CX q34 q16",
+    "CX q17 q2",
+    "CCZ q16 q1 q2",
+    "CX q17 q2",
+    "CX q34 q16",
+    "CX q16 q1"
+  ],
+  "paid_guard_implementation": "Create a fresh classical complement of b280, then nest conditions on that bit and b911 around all seven quantum gates; retain b280 unchanged.",
+  "free_insert_cut": 11623,
+  "free_outer_native_guard": "b280",
+  "free_gates": [
+    "Z q36 if b911",
+    "CZ q36 q2 if b911",
+    "CZ q36 q17 if b911"
+  ],
+  "identity": "At11616, old cubic=(q16+q34)*(q1+q16)*(q2+q17). At11623 in r=1, q36=old(A*B) and q2+q17+1=old C, so Z(q36)+CZ(q36,q2)+CZ(q36,q17) supplies the cubic.",
+  "exact_added_expected_Toffolis": "1/4",
+  "saving_against_half_fallback": "1/4",
+  "local_assignments_checked": 128,
+  "independent_old_quantum_bits": 5,
+  "independent_fair_outcomes": 2,
+  "truth": [
+    {
+      "assignment": 0,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 1,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 2,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 3,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 4,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 5,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 6,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 7,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 8,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 9,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 10,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 11,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 12,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 13,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 14,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 15,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 16,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 17,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 18,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 19,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 20,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 21,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 22,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 23,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 24,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 25,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 26,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 27,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 28,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 29,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 30,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 31,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 32,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 33,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 34,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 35,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 36,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 37,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 38,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 39,
+      "old": 1,
+      "paid_complement": 1,
+      "free_native": 0
+    },
+    {
+      "assignment": 40,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 41,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 42,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 43,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 44,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 45,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 46,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 47,
+      "old": 1,
+      "paid_complement": 1,
+      "free_native": 0
+    },
+    {
+      "assignment": 48,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 49,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 50,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 51,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 52,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 53,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 54,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 55,
+      "old": 1,
+      "paid_complement": 1,
+      "free_native": 0
+    },
+    {
+      "assignment": 56,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 57,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 58,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 59,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 60,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 61,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 62,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 63,
+      "old": 1,
+      "paid_complement": 1,
+      "free_native": 0
+    },
+    {
+      "assignment": 64,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 65,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 66,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 67,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 68,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 69,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 70,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 71,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 72,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 73,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 74,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 75,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 76,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 77,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 78,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 79,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 80,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 81,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 82,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 83,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 84,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 85,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 86,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 87,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 88,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 89,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 90,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 91,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 92,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 93,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 94,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 95,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 96,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 97,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 98,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 99,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 100,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 101,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 102,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 103,
+      "old": 1,
+      "paid_complement": 0,
+      "free_native": 1
+    },
+    {
+      "assignment": 104,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 105,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 106,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 107,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 108,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 109,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 110,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 111,
+      "old": 1,
+      "paid_complement": 0,
+      "free_native": 1
+    },
+    {
+      "assignment": 112,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 113,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 114,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 115,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 116,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 117,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 118,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 119,
+      "old": 1,
+      "paid_complement": 0,
+      "free_native": 1
+    },
+    {
+      "assignment": 120,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 121,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 122,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 123,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 124,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 125,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 126,
+      "old": 0,
+      "paid_complement": 0,
+      "free_native": 0
+    },
+    {
+      "assignment": 127,
+      "old": 1,
+      "paid_complement": 0,
+      "free_native": 1
+    }
+  ],
+  "all_native_control_lifetimes_bound": true,
+  "previous_shorter_sketch_superseded": true,
+  "emitted_candidate": false,
+  "full_native_phase_and_width_proof_pending": true,
+  "possible_analogous_native_ANDs": [
+    {
+      "case_id": 13,
+      "integrated_CCX": 10730
+    },
+    {
+      "case_id": 24,
+      "integrated_CCX": 11967
+    },
+    {
+      "case_id": 25,
+      "integrated_CCX": 12321
+    },
+    {
+      "case_id": 26,
+      "integrated_CCX": 12675
+    },
+    {
+      "case_id": 27,
+      "integrated_CCX": 13029
+    },
+    {
+      "case_id": 28,
+      "integrated_CCX": 13383
+    },
+    {
+      "case_id": 29,
+      "integrated_CCX": 13737
+    },
+    {
+      "case_id": 30,
+      "integrated_CCX": 14091
+    },
+    {
+      "case_id": 31,
+      "integrated_CCX": 14605
+    },
+    {
+      "case_id": 33,
+      "integrated_CCX": 14570
+    },
+    {
+      "case_id": 34,
+      "integrated_CCX": 15056
+    }
+  ],
+  "analogy_scope": "Only matching literal original AND controls was observed for other cases. Older carry controls may have been erased, so quarter-cost complement repair is not inherited."
+}

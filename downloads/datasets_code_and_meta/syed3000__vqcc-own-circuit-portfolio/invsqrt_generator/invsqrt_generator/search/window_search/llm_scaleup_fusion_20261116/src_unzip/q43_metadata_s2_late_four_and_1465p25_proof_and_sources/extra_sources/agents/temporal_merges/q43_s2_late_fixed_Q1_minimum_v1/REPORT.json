@@ -1,0 +1,188 @@
+{
+  "C": "D9",
+  "Q0": {
+    "affine_mask": "0x1ae31",
+    "affine_terms": [
+      "constant",
+      "D8",
+      "D9",
+      "S0",
+      "S1",
+      "A7",
+      "v5",
+      "g1",
+      "g2"
+    ],
+    "coefficient_mask_hex": "0x40408060781300001b0500000000018eb1",
+    "product_count": 2,
+    "products": [
+      {
+        "A": [
+          "A7",
+          "v5"
+        ],
+        "A_mask": "0x1400",
+        "B": [
+          "D7",
+          "D10",
+          "D11",
+          "S0",
+          "S1",
+          "v5"
+        ],
+        "B_mask": "0x1364"
+      },
+      {
+        "A": [
+          "D10",
+          "D11",
+          "S0",
+          "S1"
+        ],
+        "A_mask": "0x360",
+        "B": [
+          "D8",
+          "D11",
+          "D12",
+          "v5"
+        ],
+        "B_mask": "0x10c8"
+      }
+    ],
+    "truth_hex": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffe0000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000003ffffffffffffffffffffffff00000000000000000000000000000000ffffffffffffffffffffffffffc00000ffffffffffffffffffffffffffffffff00000000000000000000000000000000e0000000000000000000000000000000ffffffffffffffff0000000000000fff0000000000000000ffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff000000000000003f0000000000000000ffffffffffffffff"
+  },
+  "Q0_particular_hex": "0x40408000401c03801c050400000003ce31",
+  "Q0_search_origin_hex": "0x4040c040501c03e0000504000000000bb1",
+  "Q1": {
+    "affine_mask": "0x180",
+    "affine_terms": [
+      "D11",
+      "D12"
+    ],
+    "coefficient_mask_hex": "0xe0001e0000000000000000000f80",
+    "product_count": 1,
+    "products": [
+      {
+        "A": [
+          "D12",
+          "S0",
+          "S1",
+          "A7"
+        ],
+        "A_mask": "0x780",
+        "B": [
+          "D10",
+          "S0",
+          "S1",
+          "A7"
+        ],
+        "B_mask": "0x720"
+      }
+    ],
+    "truth_hex": "0xffffffffffffffffffffffffffffffff00000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff00000003ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe000000000000000ffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000ffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+  },
+  "actual_ANDs": 4,
+  "all4096_component_identity": true,
+  "chosen_coordinate_mask": 531,
+  "complete_Q0_representation_kernel_hex": [
+    "0x60000000000000020081",
+    "0x80200000000000000200a1",
+    "0x8000000000000000000000181",
+    "0x20080000150000000000008000",
+    "0x4018f000201000000000000c790",
+    "0x10000000200000000000000200a1",
+    "0x20100f0000070000000000004580",
+    "0x4000080000150000000000008400",
+    "0x40200800000000000000000004000",
+    "0x80001000002000000000000000000",
+    "0x2000000000200000000000000000a1",
+    "0x400010080000090000000000014101",
+    "0x10100800000000000000000000010000",
+    "0x204000000800001000000000000000000",
+    "0x400000000000002000000000000008000",
+    "0x800100002000004000000000000010000",
+    "0x1000000000080100150000000000008400",
+    "0x40000020100a108f1080070000000000010580",
+    "0xb00000081008030000071c0000000000000000",
+    "0x10000000010080100200a048000000000010000",
+    "0x200000000000800004000000000000000010000"
+  ],
+  "complete_deleted_matrix_points": 524288,
+  "component_rows": 4096,
+  "control_names": [
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10",
+    "D11",
+    "D12",
+    "S0",
+    "S1",
+    "A7",
+    "v4",
+    "v5",
+    "g0",
+    "g1",
+    "g2",
+    "g3"
+  ],
+  "deleted_C_coordinate": 4,
+  "deleted_matrix_coefficient_lifts_hex": [
+    "0x8000000000000000000000181",
+    "0x20080000150000000000008000",
+    "0x4018f000201000000000000c790",
+    "0x10000000200000000000000200a1",
+    "0x20100f0000070000000000004580",
+    "0x4000080000150000000000008400",
+    "0x40200800000000000000000004000",
+    "0x80001000002000000000000000000",
+    "0x2000000000200000000000000000a1",
+    "0x400010080000090000000000014101",
+    "0x10100800000000000000000000010000",
+    "0x204000000800001000000000000000000",
+    "0x400000000000002000000000000008000",
+    "0x800100002000004000000000000010000",
+    "0x1000000000080100150000000000008400",
+    "0x40000020100a108f1080070000000000010580",
+    "0xb00000081008030000071c0000000000000000",
+    "0x10000000010080100200a048000000000010000",
+    "0x200000000000800004000000000000000010000"
+  ],
+  "deleted_matrix_projection_dimension": 19,
+  "exact_minimum_deleted_Q0_rank": 4,
+  "exact_scope": "Q1 is the released quadratic function plus any affine function of the17 augmented controls; Q0 arbitrary quadratic representation satisfying F=Q0+D9*Q1.",
+  "expected_total_model": "5861/4",
+  "fixed_Q1_coefficient_hex": "0xe0001e0000000000000000000008",
+  "full_native_binding_sha256": "79bee2fb4d1f0d5ceda1fdfdc7c02ffb529db58d170e9b9c2f048c4f2b0ea9e6",
+  "input_five_AND_witness_sha256": "e477935345c4d65e5b08d81ec37d8cee9a138eebe2c60186edcfd2f1456c4ea7",
+  "native_emitter_pending": true,
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "numerical_verification": "AGENT_VERIFIED_ROOT_REPLAY_PENDING",
+  "outside_scope": "Other quadratic Q1 truth directions modulo affine functions, otherC, other circuits or native histories.",
+  "proof": "Adding L to Q1 and D9*L to Q0 changes only the D9 row of the Q0 alternating matrix. All entries in that row can be zeroed freely. Its remaining principal matrix is invariant under L and its rank is a lower bound, attained by zeroing the row.",
+  "quadratic_image_rank": 133,
+  "qualified": false,
+  "rank_histogram": {
+    "10": 137184,
+    "12": 379776,
+    "4": 1,
+    "6": 139,
+    "8": 7188
+  },
+  "rank_input_sha256": "ab39c4b48d64862c69f840e7e5906e8ac133e1341624bea7a686ec4c9e657037",
+  "rank_result_sha256": "6d54d7a3f4a3ab8559a0fc7cf21eb1677f5a65dbd4ea30d1db5d04cfa507779f",
+  "seconds": 0.17543675400520442,
+  "selected_affine_change_L": [
+    "D7",
+    "D11",
+    "D12",
+    "S0",
+    "S1",
+    "A7"
+  ],
+  "source_sha256": "59ef3bcf12c4ff298ec5109b64596310e1d3f0b8e984ab74e4197718f70f97e9",
+  "status": "ACTUAL_LATE_S2_DECODER_WITHIN_FOUR_ANDS",
+  "target": "S2"
+}

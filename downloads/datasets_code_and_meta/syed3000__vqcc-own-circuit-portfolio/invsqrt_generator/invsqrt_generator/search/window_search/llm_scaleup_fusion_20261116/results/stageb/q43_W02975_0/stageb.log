@@ -1,0 +1,126 @@
+2026-11-16 18:10:55 stage b start W02975 q43_W02975_0
+{
+ "inputs": 3133452,
+ "measurement_vars": [
+  1320,
+  1320
+ ],
+ "qubits_equal": true,
+ "bits_equal_all": true,
+ "sign_equal": true,
+ "zpow_equal": true,
+ "scratch_zero_b": true,
+ "x_restored_b": true,
+ "task": "W02975",
+ "stage_a": {
+  "static_orig": 2,
+  "static_new": 1,
+  "exp_orig": 0.5,
+  "exp_new": 0.25,
+  "ops_new": 9,
+  "status": "valid",
+  "saving_expected_toffoli": 0.25
+ },
+ "patched_kmb_sha256": "18d93ec511eacab18a8c09015ba125760c72823a446ab0c9cdf9b67a762e532b",
+ "num_qubits": 43,
+ "num_ops": 36938,
+ "static_toffoli_like_original": 1626,
+ "static_toffoli_like_patched": 1625,
+ "expected_toffoli_original": "5861/4 = 1465.25 (qualified proof)",
+ "expected_toffoli_patched_from_stage_a": 1465.0,
+ "exact_equivalent": true,
+ "seconds": 62.1
+}
+splice rc=0
+prove64 rc=0
+truction execution, independently of quantum control values."
+    ],
+    "accounting": "exact Boolean guards; GF2-rank enumeration of affine leaves",
+    "rank_cap": 12,
+    "maximum_rank_used": 7,
+    "syntactic_measurements": 1320,
+    "static": {
+      "toffoli_like": 1625,
+      "T": 1,
+      "generic_rotations": 34
+    },
+    "mean": {
+      "toffoli_like": "1465",
+      "T": "1",
+      "generic_rotations": "34"
+    },
+    "mean_numeric": {
+      "toffoli_like": 1465.0,
+      "T": 1.0,
+      "generic_rotations": 34.0
+    },
+    "mean_Toffoli_plus_T_quarter": "5861/4",
+    "independent_condition_depth_not_assumed": true,
+    "official_verified": false
+  },
+  "product_mode": "half",
+  "phase_word_units": 38,
+  "parameters": {
+    "extra_k": 1,
+    "extra_start": 27
+  },
+  "requested_interval": [
+    1,
+    3133453
+  ],
+  "input_interval_end_exclusive": true,
+  "phase_modulus": 1125899906842624,
+  "phase_denominator": 562949953421312,
+  "root_input_normalization_independent_and_checked": true,
+  "checker_source_sha256": "5c8ac00c902d6d202bf2cb1cde47a8014047482876e356a0741c11c85e171220",
+  "parser_source_sha256": "3d009334f8d4f37e10368ea5d46b21fa67eace7c3076f476a0b83f166cc769c2",
+  "original_proof_source_sha256": "d079cefb01fa88581cf279e99590ad74610551861658f5fef65ff9071650216e",
+  "driver_source_sha256": "37966e478ea653077de4fbcc32866a84aa10a66d1f1cf12ba31ba9188bf8f431",
+  "arithmetic_source_sha256": "f29b0cd1d8166e27b6f1dd3f130723953f98897be8c04e66c7738566e8e6f0e9",
+  "coefficient_source_sha256": "4cc6a27afab03a50f475b7ffb4b1470f7ec4a99b09940c1f531db79f81dedff0",
+  "original_input_model_source_sha256": "740b3530990003de29fc3a29726c1ac7f97aa29467fc14fd7608f5c5f58bfca4",
+  "official_salt_panels_run": 0,
+  "no_submission": true,
+  "proved_inputs": 3133452,
+  "representation_splits": [],
+  "accuracy": {
+    "failures": 0,
+    "minimum_margin_units64": 22067537,
+    "minimum_margin_x": 2186465,
+    "worst_error_over_tolerance": 0.9912046209041316,
+    "original_target_and_tolerance_unchanged": true
+  },
+  "phase_units50_sha256": "87f32bb9ea935b38cc70fed0b31bfdcc8082c278fb54ab9776900aa8fc1ad9d4",
+  "elapsed_seconds": 11.184731939999892,
+  "qualified": true,
+  "whole_official_domain": true,
+  "original_input_register_restored": true,
+  "scratch_zero": true,
+  "all_resets_provably_zero": true,
+  "every_HMR_transcript_proved": true,
+  "all_phase_checks_enabled": true,
+  "phase_exactly_matches_declared_new_integer_model": true,
+  "independent_angle_fit_full_digest_matched": true,
+  "cost_model": {
+    "Q": 43,
+    "toffoli_like": 1465.0,
+    "T": 1.0,
+    "generic_rotations": 34.0,
+    "rotation_charge": 249.92299149115894,
+    "synthesis_error_per_rotation": 1.1053634411038016e-13,
+    "modelled_cost": 73752.43863411983,
+    "previous_candidate08_cost": 79048.75333611401,
+    "saving_vs_candidate08": 5296.3147019941825,
+    "label": "Modelled from exact native expectation and measured all-input phase margin; no panels."
+  },
+  "peak_rss_kib": 134276
+}
+kme default rc=0
+kme salt 1 rc=0
+kme salt 2 rc=0
+kme salt 3 rc=0
+/content/stageb/q43_W02975_0/kme_1.json {  "status": "PASS",  "score": 73752.44426114575,  "toffoli_equivalent": 1715.1731223522268,  "toffoli_count": 1465.0001308610679,  "max_toffoli_count": 1625,  "t_count": 1.0,  "rotation_count": 34.0,  "rotation_eps": 1.1053634411038016e-13,  "num_qubits": 43,  "reaction_depth": 1385,  "num_ops": 36938,  "verified_shots": 200540928,  "worst_error_over_tolerance": 0.9912046209041316,  "worst_x": 19
+/content/stageb/q43_W02975_0/kme_2.json {  "status": "PASS",  "score": 73752.47386290865,  "toffoli_equivalent": 1715.1738107653173,  "toffoli_count": 1465.0008192741584,  "max_toffoli_count": 1625,  "t_count": 1.0,  "rotation_count": 34.0,  "rotation_eps": 1.1053634411038016e-13,  "num_qubits": 43,  "reaction_depth": 1385,  "num_ops": 36938,  "verified_shots": 200540928,  "worst_error_over_tolerance": 0.9912046209041316,  "worst_x": 19
+/content/stageb/q43_W02975_0/kme_3.json {  "status": "PASS",  "score": 73752.44574000099,  "toffoli_equivalent": 1715.1731567442089,  "toffoli_count": 1465.00016525305,  "max_toffoli_count": 1625,  "t_count": 1.0,  "rotation_count": 34.0,  "rotation_eps": 1.1053634411038016e-13,  "num_qubits": 43,  "reaction_depth": 1385,  "num_ops": 36938,  "verified_shots": 200540928,  "worst_error_over_tolerance": 0.9912046209041316,  "worst_x": 1911
+/content/stageb/q43_W02975_0/kme_default.json {  "status": "PASS",  "score": 73752.44018502021,  "toffoli_equivalent": 1715.1730275586094,  "toffoli_count": 1465.0000360674505,  "max_toffoli_count": 1625,  "t_count": 1.0,  "rotation_count": 34.0,  "rotation_eps": 1.1053634411038016e-13,  "num_qubits": 43,  "reaction_depth": 1385,  "num_ops": 36938,  "verified_shots": 200540928,  "worst_error_over_tolerance": 0.9912046209041316,  "worst_x": 19
+2026-11-16 18:12:51 stage b done

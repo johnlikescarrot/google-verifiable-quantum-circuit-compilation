@@ -1,0 +1,157 @@
+{
+  "v": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "r": [
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "address": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+  ],
+  "C": [
+    26,
+    27,
+    28,
+    29,
+    11,
+    12,
+    13,
+    14,
+    15,
+    30,
+    31,
+    32,
+    33,
+    34
+  ],
+  "h": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "k": [
+    22,
+    23,
+    24,
+    25
+  ],
+  "ledger": [
+    [
+      "load slope and exceptional-row flag",
+      50,
+      8
+    ],
+    [
+      "initialize biased seed",
+      1,
+      1
+    ],
+    [
+      "signed slope row 0",
+      4,
+      4
+    ],
+    [
+      "signed slope row 1",
+      5,
+      5
+    ],
+    [
+      "signed slope row 2",
+      6,
+      7
+    ],
+    [
+      "signed slope row 3",
+      7,
+      9
+    ],
+    [
+      "signed slope row 4",
+      8,
+      11
+    ],
+    [
+      "temporarily erase slope and exceptional-row flag",
+      8,
+      58
+    ],
+    [
+      "bias signed nine-bit F by 256",
+      0,
+      0
+    ],
+    [
+      "load upper intercept and first limb",
+      60,
+      8
+    ],
+    [
+      "lower intercept add",
+      13,
+      29
+    ],
+    [
+      "erase first intercept limb",
+      8,
+      55
+    ],
+    [
+      "load second intercept limb",
+      118,
+      8
+    ],
+    [
+      "upper intercept add",
+      9,
+      22
+    ],
+    [
+      "erase second intercept limb",
+      8,
+      118
+    ]
+  ],
+  "cap": 43,
+  "forward": {
+    "ops": 2115,
+    "width": 43,
+    "mean_toffolis": 305.0
+  },
+  "inverse": {
+    "ops": 2634,
+    "width": 43,
+    "mean_toffolis": 335.5
+  },
+  "checked_inputs": 2048,
+  "dirty_h_k_preserved": true,
+  "all_component_wires_restored": true,
+  "sampled_HMR_phase_failures": 0
+}

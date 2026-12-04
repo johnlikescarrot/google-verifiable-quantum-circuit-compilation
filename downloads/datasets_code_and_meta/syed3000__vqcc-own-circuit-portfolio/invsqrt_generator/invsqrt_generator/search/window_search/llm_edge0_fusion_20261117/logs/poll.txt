@@ -1,0 +1,251 @@
+2026-11-17 14:56:55 PKT
+
+
+el 180.0 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 8271, 180.0), '1': ('W03456', 1, 8272, 180.0)}
+09:56:53
+[strata] thinking: 8630 of budget 96709 (max 128945) tokens, 65.2 tok/s, 186 s
+[strata] thinking: 8636 of budget 96874 (max 129165) tokens, 65.2 tok/s, 186 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 14:58:36 PKT
+
+
+el 285.0 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 14613, 285.0), '1': ('W03456', 1, 14614, 285.0)}
+09:58:34
+[strata] thinking: 14694 of budget 96709 (max 128945) tokens, 63.0 tok/s, 286 s
+[strata] thinking: 14695 of budget 96874 (max 129165) tokens, 63.0 tok/s, 287 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 14:58:56 PKT
+
+
+el 300.0 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 15477, 300.0), '1': ('W03456', 1, 15478, 300.0)}
+09:58:56
+[strata] thinking: 15974 of budget 96709 (max 128945) tokens, 62.5 tok/s, 309 s
+[strata] thinking: 15976 of budget 96874 (max 129165) tokens, 62.5 tok/s, 309 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 15:01:28 PKT
+
+
+el 450.1 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 24135, 450.0), '1': ('W03456', 1, 24136, 450.0)}
+10:01:28
+[strata] thinking: 24709 of budget 96874 (max 129165) tokens, 60.8 tok/s, 460 s
+[strata] thinking: 24710 of budget 96709 (max 128945) tokens, 60.7 tok/s, 460 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 15:04:02 PKT
+
+
+el 600.1 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 32687, 600.0), '1': ('W03456', 1, 32688, 600.0)}
+10:04:00
+[strata] thinking: 33400 of budget 96874 (max 129165) tokens, 59.7 tok/s, 612 s
+[strata] thinking: 33401 of budget 96709 (max 128945) tokens, 59.7 tok/s, 612 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 15:08:03 PKT
+
+
+╭───────────────────── Traceback (most recent call last) ──────────────────────╮
+│ /Users/asad.ali/.local/share/uv/tools/google-colab-cli/lib/python3.12/site-p │
+│ ackages/colab_cli/commands/execution.py:227 in exec_command                  │
+│                                                                              │
+│   224 │   │   │   )                                                          │
+│   225 │   │   │   state.prune_session(name)                                  │
+│   226 │   │   │   raise typer.Exit(1)                                        │
+│ ❱ 227 │   │   raise e                                                        │
+│   228 │                                                                      │
+│   229 │   try:                                                               │
+│   230 │   │   is_nb = file and file.endswith(".ipynb")                       │
+│                                                                              │
+│ /Users/asad.ali/.local/share/uv/tools/google-colab-cli/lib/python3.12/site-p │
+│ ackages/colab_cli/commands/execution.py:217 in exec_command                  │
+│                                                                              │
+│   214 │   )                                                                  │
+│   215 │   try:                                                               │
+│   216 │   │   # Ensure we are in /content which is the standard Colab        │
+│       working directory                                                      │
+│ ❱ 217 │   │   runtime.execute_code(                                          │
+│   218 │   │   │   "import os; os.makedirs('/content', exist_ok=True);        │
+│       os.chdir('/content')"                                                  │
+│   219 │   │   )                                                              │
+│   220 │   except Exception as e:                                             │
+│                                                                              │
+│ /Users/asad.ali/.local/share/uv/tools/google-colab-cli/lib/python3.12/site-p │
+│ ackages/colab_cli/runtime.py:243 in execute_code                             │
+│                                                                              │
+│   240 │   │   │   # execute_interactive returns the raw reply message        │
+│   241 │   │   │   reply_content = reply["content"] if reply else {"status":  │
+│       "error"}                                                               │
+│   242 │   │   else:                                                          │
+│ ❱ 243 │   │   │   reply = self.kernel_client.execute(code, **kwargs)         │
+│   244 │   │   │   if not reply:                                              │
+│   245 │   │   │   │   return []                                              │
+│   246 │   │   │   outputs = reply.get("outputs", [])                         │
+│                                                                              │
+│ /Users/asad.ali/.local/share/uv/tools/google-colab-cli/lib/python3.12/site-p │
+│ ackages/jupyter_kernel_client/client.py:287 in execute                       │
+│                                                                              │
+│   284 │   │   """                                                            │
+│   285 │   │   outputs = []                                                   │
+│   286 │   │   self._set_variables(variables)                                 │
+│ ❱ 287 │   │   reply = self._manager.client.execute_interactive(              │
+│   288 │   │   │   code,                                                      │
+│   289 │   │   │   silent=silent,                                             │
+│   290 │   │   │   store_history=store_history,                               │
+│                                                                              │
+│ /Users/asad.ali/.local/share/uv/tools/google-colab-cli/lib/python3.12/site-p │
+│ ackages/jupyter_kernel_client/wsclient.py:1073 in execute_interactive        │
+│                                                                              │
+│   1070 │   │   │   # wait for output and redisplay it                        │
+│   1071 │   │   │   while True:                                               │
+│   1072 │   │   │   │   if not self.connection_ready.is_set():                │
+│ ❱ 1073 │   │   │   │   │   raise RuntimeError("Connection was lost.")        │
+│   1074 │   │   │   │                                                         │
+│   1075 │   │   │   │   if timeout is not None:                               │
+│   1076 │   │   │   │   │   timeout = max(0, deadline - time.monotonic())     │
+╰──────────────────────────────────────────────────────────────────────────────╯
+RuntimeError: Connection was lost.
+2026-11-17 15:08:16 PKT
+
+
+el 855.1 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 47578, 855.0), '1': ('W03456', 1, 47579, 855.0)}
+10:08:16
+[strata] thinking: 48311 of budget 96874 (max 129165) tokens, 59.3 tok/s, 868 s
+[strata] thinking: 48312 of budget 96709 (max 128945) tokens, 59.3 tok/s, 868 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 15:10:35 PKT
+
+
+el 1005.1 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 56344, 1005.0), '1': ('W03456', 1, 56345, 1005.0)}
+10:10:35
+[strata] thinking: 56442 of budget 96874 (max 129165) tokens, 59.2 tok/s, 1007 s
+[strata] thinking: 56443 of budget 96709 (max 128945) tokens, 59.2 tok/s, 1007 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 15:13:09 PKT
+
+
+el 1155.1 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 65259, 1155.0), '1': ('W03456', 1, 65260, 1155.0)}
+10:13:07
+[strata] thinking: 65494 of budget 96874 (max 129165) tokens, 59.2 tok/s, 1159 s
+[strata] thinking: 65495 of budget 96709 (max 128945) tokens, 59.2 tok/s, 1159 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 15:15:41 PKT
+
+
+el 1305.1 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 74088, 1305.0), '1': ('W03456', 1, 74087, 1305.0)}
+10:15:41
+[strata] thinking: 74573 of budget 96874 (max 129165) tokens, 59.2 tok/s, 1313 s
+[strata] thinking: 74574 of budget 96709 (max 128945) tokens, 59.2 tok/s, 1313 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 15:18:27 PKT
+
+
+el 1470.1 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 83821, 1470.0), '1': ('W03456', 1, 83820, 1470.0)}
+10:18:25
+[strata] thinking: 84288 of budget 96874 (max 129165) tokens, 59.2 tok/s, 1478 s
+[strata] thinking: 84289 of budget 96709 (max 128945) tokens, 59.2 tok/s, 1478 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 15:21:01 PKT
+
+
+el 1620.1 rounds 0 tok 0 valid [] done {} stop False 
+{'0': ('W03438', 1, 92854, 1620.0), '1': ('W03456', 1, 92853, 1620.0)}
+10:20:59
+[strata] thinking: 93571 of budget 96874 (max 129165) tokens, 59.3 tok/s, 1632 s
+[strata] thinking: 93572 of budget 96709 (max 128945) tokens, 59.3 tok/s, 1632 s
+[strata] done: 10892 tokens in 300 s (37.0 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] done: 10895 tokens in 300 s (77.5 tok/s) (disconnect, cancel=True), expert cache 100.0% hit
+[strata] reading the prompt: 2,118 of 2,119 tokens, 53 s so far
+[strata] reading the prompt: 1,898 of 1,899 tokens, 53 s so far
+
+2026-11-17 15:23:48 PKT
+
+
+el 1785.1 rounds 2 tok 194399 valid [] done {} stop False 
+{'0': ('W03438', 2, 4232, 69.0), '1': ('W03456', 2, 4437, 74.0)}
+10:23:46
+10:22:19 ROUND W03456 1 stop 97020 window not_equivalent differs: q27,q29,sign
+10:22:23 ROUND W03438 1 stop 97379 window not_equivalent differs: sign
+[strata] thinking: 4986 of budget 96152 (max 128202) tokens, 61.4 tok/s, 82 s
+[strata] thinking: 5225 of budget 96155 (max 128206) tokens, 61.0 tok/s, 87 s
+[strata] answering: 97246 of max 129165 tokens, 58.6 tok/s, 1714 s
+[strata] answering: 97309 of max 129165 tokens, 58.6 tok/s, 1715 s
+[strata] answering: 97371 of max 129165 tokens, 58.6 tok/s, 1716 s
+[strata] done: 97379 tokens in 1716 s (62.6 tok/s) (stop, cancel=False), expert cache 100.0% hit
+
+2026-11-17 15:26:20 PKT
+
+
+el 1950.2 rounds 2 tok 194399 valid [] done {} stop False 
+{'0': ('W03438', 2, 14075, 234.0), '1': ('W03456', 2, 14280, 239.0)}
+10:26:19
+10:22:19 ROUND W03456 1 stop 97020 window not_equivalent differs: q27,q29,sign
+10:22:23 ROUND W03438 1 stop 97379 window not_equivalent differs: sign
+[strata] thinking: 14367 of budget 96155 (max 128206) tokens, 60.1 tok/s, 240 s
+[strata] thinking: 14184 of budget 96152 (max 128202) tokens, 60.2 tok/s, 236 s
+[strata] answering: 97246 of max 129165 tokens, 58.6 tok/s, 1714 s
+[strata] answering: 97309 of max 129165 tokens, 58.6 tok/s, 1715 s
+[strata] answering: 97371 of max 129165 tokens, 58.6 tok/s, 1716 s
+[strata] done: 97379 tokens in 1716 s (62.6 tok/s) (stop, cancel=False), expert cache 100.0% hit
+
+2026-11-17 15:28:54 PKT
+
+
+el 2100.2 rounds 2 tok 194399 valid [] done {} stop False 
+{'0': ('W03438', 2, 23109, 384.0), '1': ('W03456', 2, 23314, 389.0)}
+10:28:52
+10:22:19 ROUND W03456 1 stop 97020 window not_equivalent differs: q27,q29,sign
+10:22:23 ROUND W03438 1 stop 97379 window not_equivalent differs: sign
+[strata] thinking: 23551 of budget 96155 (max 128206) tokens, 60.2 tok/s, 392 s
+[strata] thinking: 23367 of budget 96152 (max 128202) tokens, 60.3 tok/s, 388 s
+[strata] answering: 97246 of max 129165 tokens, 58.6 tok/s, 1714 s
+[strata] answering: 97309 of max 129165 tokens, 58.6 tok/s, 1715 s
+[strata] answering: 97371 of max 129165 tokens, 58.6 tok/s, 1716 s
+[strata] done: 97379 tokens in 1716 s (62.6 tok/s) (stop, cancel=False), expert cache 100.0% hit
+

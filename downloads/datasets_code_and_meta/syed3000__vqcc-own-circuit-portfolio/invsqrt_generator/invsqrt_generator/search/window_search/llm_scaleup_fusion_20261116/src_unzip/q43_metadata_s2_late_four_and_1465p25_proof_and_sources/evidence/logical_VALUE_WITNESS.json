@@ -1,0 +1,211 @@
+{
+  "C": "D9",
+  "Q0": {
+    "affine_mask": "0x1ae31",
+    "affine_terms": [
+      "constant",
+      "D8",
+      "D9",
+      "S0",
+      "S1",
+      "A7",
+      "v5",
+      "g1",
+      "g2"
+    ],
+    "coefficient_mask_hex": "0x40408060781300001b0500000000018eb1",
+    "product_count": 2,
+    "products": [
+      {
+        "A": [
+          "A7",
+          "v5"
+        ],
+        "A_mask": "0x1400",
+        "B": [
+          "D7",
+          "D10",
+          "D11",
+          "S0",
+          "S1",
+          "v5"
+        ],
+        "B_mask": "0x1364"
+      },
+      {
+        "A": [
+          "D10",
+          "D11",
+          "S0",
+          "S1"
+        ],
+        "A_mask": "0x360",
+        "B": [
+          "D8",
+          "D11",
+          "D12",
+          "v5"
+        ],
+        "B_mask": "0x10c8"
+      }
+    ],
+    "truth_hex": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000000000000000000000000000000000000000000000000000fffffffffffffffffffe0000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000003ffffffffffffffffffffffff00000000000000000000000000000000ffffffffffffffffffffffffffc00000ffffffffffffffffffffffffffffffff00000000000000000000000000000000e0000000000000000000000000000000ffffffffffffffff0000000000000fff0000000000000000ffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff000000000000003f0000000000000000ffffffffffffffff"
+  },
+  "Q1": {
+    "affine_mask": "0x180",
+    "affine_terms": [
+      "D11",
+      "D12"
+    ],
+    "coefficient_mask_hex": "0xe0001e0000000000000000000f80",
+    "product_count": 1,
+    "products": [
+      {
+        "A": [
+          "D12",
+          "S0",
+          "S1",
+          "A7"
+        ],
+        "A_mask": "0x780",
+        "B": [
+          "D10",
+          "S0",
+          "S1",
+          "A7"
+        ],
+        "B_mask": "0x720"
+      }
+    ],
+    "truth_hex": "0xffffffffffffffffffffffffffffffff00000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffffffffffffffffffff0000000000000000ffffffffffffffff0000000000000000ffffffffffffffff00000003ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe000000000000000ffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000ffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ffffffffffffffffffffffffffffffff00000000000000000000000000000000"
+  },
+  "actual_ANDs": 4,
+  "all4096_identity": true,
+  "component_rows": 4096,
+  "controls": [
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10",
+    "D11",
+    "D12",
+    "S0",
+    "S1",
+    "A7",
+    "v4",
+    "v5",
+    "g0",
+    "g1",
+    "g2",
+    "g3"
+  ],
+  "extra_G_cost": 0,
+  "native_products_already_retained": [
+    28056,
+    28102,
+    28126,
+    28197
+  ],
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "parent_native_sha256": "a4e2ff8d795f6713171440e32ccb024fef98ef2a83469f38a7d74a987ab3c793",
+  "physical_control_parities": {
+    "A7": [
+      "q0"
+    ],
+    "D0": [
+      "q16"
+    ],
+    "D1": [
+      "q17"
+    ],
+    "D10": [
+      "q33"
+    ],
+    "D11": [
+      "q26"
+    ],
+    "D12": [
+      "q28"
+    ],
+    "D2": [
+      "q18"
+    ],
+    "D3": [
+      "q19"
+    ],
+    "D4": [
+      "q43"
+    ],
+    "D5": [
+      "q29"
+    ],
+    "D6": [
+      "q27"
+    ],
+    "D7": [
+      "q9"
+    ],
+    "D8": [
+      "q20",
+      "q26",
+      "q30",
+      "q32",
+      "q33"
+    ],
+    "D9": [
+      "q31"
+    ],
+    "S0": [
+      "q32"
+    ],
+    "S1": [
+      "q30"
+    ],
+    "g0": [
+      "constant",
+      "q11",
+      "q20",
+      "q26",
+      "q31",
+      "q32",
+      "q40"
+    ],
+    "g1": [
+      "q40"
+    ],
+    "g2": [
+      "q11",
+      "q13",
+      "q33",
+      "q34",
+      "q40"
+    ],
+    "g3": [
+      "q34"
+    ],
+    "v0": [
+      "q39"
+    ],
+    "v1": [
+      "q37"
+    ],
+    "v2": [
+      "q12"
+    ],
+    "v3": [
+      "q38"
+    ],
+    "v4": [
+      "q14"
+    ],
+    "v5": [
+      "q15"
+    ]
+  },
+  "qualified": false,
+  "source_binding_sha256": "79bee2fb4d1f0d5ceda1fdfdc7c02ffb529db58d170e9b9c2f048c4f2b0ea9e6",
+  "source_plan_sha256": "2abab02a9a8fc54a9f5729e6a101d3f9edde3a6e8be86f2084912cb55d46729e",
+  "target": "S2"
+}

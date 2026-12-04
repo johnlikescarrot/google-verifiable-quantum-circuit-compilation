@@ -1,0 +1,306 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "EXACT_SHARED_PRODUCT_COFACTOR_CERTIFICATE_NOT_NATIVE",
+  "inputs": [
+    "D8",
+    "D9",
+    "D10",
+    "D11",
+    "D12",
+    "S0",
+    "S1",
+    "S2"
+  ],
+  "split_mask": 237,
+  "split_invert": 1,
+  "cofactor_inputs": [
+    "D8",
+    "D9",
+    "D10",
+    "D11",
+    "D12",
+    "S0",
+    "S1",
+    "S2"
+  ],
+  "base_plan": {
+    "width": 8,
+    "constant": true,
+    "linear": 31,
+    "edges": [
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        4,
+        5
+      ]
+    ],
+    "products": [
+      [
+        101,
+        72,
+        0,
+        3
+      ],
+      [
+        36,
+        112,
+        2,
+        4
+      ]
+    ],
+    "product_linear": 127
+  },
+  "difference_plan": {
+    "width": 8,
+    "constant": true,
+    "linear": 91,
+    "edges": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        5,
+        6
+      ]
+    ],
+    "products": [
+      [
+        65,
+        36,
+        0,
+        2
+      ],
+      [
+        34,
+        24,
+        1,
+        3
+      ],
+      [
+        16,
+        32,
+        4,
+        5
+      ]
+    ],
+    "product_linear": 91
+  },
+  "Toffolis": 5,
+  "seed": 0,
+  "rows_checked": 75,
+  "seconds": 2.770319131999713,
+  "shared_plan": {
+    "width": 8,
+    "constant": false,
+    "linear": 4,
+    "edges": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        6
+      ]
+    ],
+    "products": [
+      [
+        121,
+        28,
+        0,
+        2
+      ]
+    ],
+    "product_linear": 28
+  },
+  "base_without_shared": {
+    "width": 8,
+    "constant": true,
+    "linear": 27,
+    "edges": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        6
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        4,
+        6
+      ]
+    ],
+    "products": [
+      [
+        65,
+        84,
+        0,
+        2
+      ]
+    ],
+    "product_linear": 91
+  },
+  "difference_without_shared": {
+    "width": 8,
+    "constant": true,
+    "linear": 95,
+    "edges": [
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        0,
+        5
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        4
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        6
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        6
+      ]
+    ],
+    "products": [
+      [
+        71,
+        56,
+        0,
+        3
+      ],
+      [
+        18,
+        32,
+        1,
+        5
+      ]
+    ],
+    "product_linear": 95
+  }
+}

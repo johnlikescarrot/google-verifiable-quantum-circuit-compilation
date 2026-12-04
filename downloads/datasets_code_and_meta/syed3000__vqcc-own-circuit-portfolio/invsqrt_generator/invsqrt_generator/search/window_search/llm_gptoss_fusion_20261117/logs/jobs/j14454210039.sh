@@ -1,0 +1,1 @@
+tail -n 12 /content/pipeline.log | cut -c1-400; echo ---; grep -iE 'mxfp4|marlin|backend|moe|error|Traceback|KV cache|concurrency|took' /content/out/vllm_try1.log | tail -n 25 | cut -c1-400; tail -n 3 /content/out/vllm_try1.log | cut -c1-300; cat /content/out/serve_cmd_try1.txt

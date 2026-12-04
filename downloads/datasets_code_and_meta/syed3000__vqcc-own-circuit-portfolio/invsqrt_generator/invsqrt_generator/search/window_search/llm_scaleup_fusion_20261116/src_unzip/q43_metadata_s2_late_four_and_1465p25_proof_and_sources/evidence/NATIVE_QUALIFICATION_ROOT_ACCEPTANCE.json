@@ -1,0 +1,88 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "PHYSICAL_Q43_WHOLE_EXACT_PROOF_AND_TWO_NATIVE_SOURCE_BUILDS_PASS",
+  "Q": 43,
+  "measured_expected_Toffolis": "5861/4",
+  "measured_T": 1,
+  "measured_rotations": 34,
+  "proved_inputs": 3133452,
+  "every_HMR_transcript_proved": true,
+  "circuit_sha256": "38a1ccdc78e00971f7bf933e47af95a08812c6daac741e9cdafc877c122f782e",
+  "proof_sha256": "94dced3575703dad7480f45933226b1c5dca8d3b3227d741c1fd2999f78cda48",
+  "comparisons": [
+    {
+      "first": "root/q43_s2_late_four_and_physical_first_v1/candidate_text.kmx",
+      "second": "root/q43_s2_late_four_and_physical_second_v1/candidate_text.kmx",
+      "sha256": "5246fc938265b3086494af782a0253104960cca2600679a8b960654b12e2e99f",
+      "byte_identical": true
+    },
+    {
+      "first": "root/q43_s2_late_four_and_physical_first_v1/SOURCE_ALL_INPUT_ALL_HMR_OCCUPANCY.json.gz",
+      "second": "root/q43_s2_late_four_and_physical_second_v1/SOURCE_ALL_INPUT_ALL_HMR_OCCUPANCY.json.gz",
+      "sha256": "5fdd7a2091cdd2082703fc944b0ad3bbda094b80985eedd4a6480f1edc5404a6",
+      "byte_identical": true
+    },
+    {
+      "first": "root/q43_s2_late_four_and_physical_first_v1/PHYSICAL_ALLOCATION.json.gz",
+      "second": "root/q43_s2_late_four_and_physical_second_v1/PHYSICAL_ALLOCATION.json.gz",
+      "sha256": "0164ce39a4aed78ede2aa9b00f469f5ccb3c57131f1f478c99155973f771b5f6",
+      "byte_identical": true
+    },
+    {
+      "first": "root/q43_s2_late_four_and_physical_proof_v1/candidate.kmb",
+      "second": "root/q43_s2_late_four_and_physical_second_v1/candidate.kmb",
+      "sha256": "38a1ccdc78e00971f7bf933e47af95a08812c6daac741e9cdafc877c122f782e",
+      "byte_identical": true
+    },
+    {
+      "first": "agents/temporal_merges/q43_metadata_s2_late_four_and_native_v1/candidate_text.kmx",
+      "second": "agents/temporal_merges/q43_metadata_s2_late_four_and_rebuild_v1/candidate_text.kmx",
+      "sha256": "bd3f460778014a25f81cf9b86b244401926ff94d429fe3717edf56f982c193d5",
+      "byte_identical": true
+    },
+    {
+      "first": "agents/temporal_merges/q43_metadata_s2_late_four_and_native_v1/VALUE_WITNESS.json",
+      "second": "agents/temporal_merges/q43_metadata_s2_late_four_and_rebuild_v1/VALUE_WITNESS.json",
+      "sha256": "1067aaa6435ecc704b7b049d028ba5445ccf971cd6a35bd6485c19c1c3c748fa",
+      "byte_identical": true
+    },
+    {
+      "first": "agents/temporal_merges/q43_metadata_s2_late_four_and_native_v1/NATIVE_GATE_PLAN.json",
+      "second": "agents/temporal_merges/q43_metadata_s2_late_four_and_rebuild_v1/NATIVE_GATE_PLAN.json",
+      "sha256": "3eb9bd07e82bb89b80041e80d3ce8d4d8177a59dcca15c53bccf141b35b7c11f",
+      "byte_identical": true
+    },
+    {
+      "first": "agents/temporal_merges/q43_metadata_s2_late_four_and_native_v1/OPERATION_MAP.json.gz",
+      "second": "agents/temporal_merges/q43_metadata_s2_late_four_and_rebuild_v1/OPERATION_MAP.json.gz",
+      "sha256": "2f463691f822c494726f32a3eb3b9bcd0599147e723aa9abca34d9bd468cfdb2",
+      "byte_identical": true
+    },
+    {
+      "first": "agents/temporal_merges/q43_metadata_s2_late_four_and_native_v1/EMISSION_RECEIPT.json",
+      "second": "agents/temporal_merges/q43_metadata_s2_late_four_and_rebuild_v1/EMISSION_RECEIPT.json",
+      "sha256": "1140080fbc0e078d4196f3b931c353a00589699f38a82f0395bd307a86a84b87",
+      "byte_identical": true
+    }
+  ],
+  "unchanged_phase_digest": "87f32bb9ea935b38cc70fed0b31bfdcc8082c278fb54ab9776900aa8fc1ad9d4",
+  "unchanged_angles": true,
+  "unchanged_accuracy": {
+    "failures": 0,
+    "minimum_margin_units64": 22067537,
+    "minimum_margin_x": 2186465,
+    "worst_error_over_tolerance": 0.9912046209041316,
+    "original_target_and_tolerance_unchanged": true
+  },
+  "modelled_rotation_plus_T_charge": 250.17299149115894,
+  "modelled_incumbent_score": 73864.361625611,
+  "modelled_Q43_score": 73763.18863411983,
+  "modelled_score_decrease": 101.17299149117025,
+  "modelled_relative_score_decrease_percent": 0.13697132049143781,
+  "modelled_raw_Toffoli_margin": 2.3528602672363377,
+  "official_verifier_sha256": "ddef520dec6b68d1cf0a6f328ddd36d79eb84570b9192cf3f7acaf073f06733a",
+  "root_receipt_source_sha256": "9e87613a73235066c7ca9e3b7edda302d668281384764fe304b381ba9467d0e8",
+  "parent_source_chain_freezing_in_progress": true,
+  "no_panels": true,
+  "no_submission": true
+}
