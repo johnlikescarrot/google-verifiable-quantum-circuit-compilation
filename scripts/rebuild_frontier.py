@@ -88,8 +88,11 @@ def main() -> int:
 
     receipt: dict = {"python": sys.version, "build_dir": str(args.build_dir)}
     build = args.build_dir.resolve()
-    receipt["files"] = {p.name: {"size": p.stat().st_size, "sha256": sha256_file(p)}
-                        for p in sorted(build.rglob("*")) if p.is_file()}
+    try:
+        receipt["files"] = {p.name: {"size": p.stat().st_size, "sha256": sha256_file(p)}
+                            for p in sorted(build.rglob("*")) if p.is_file()}
+    except Exception as err:  # noqa: BLE001
+        receipt["files_error"] = repr(err)
     check_pins(build, receipt)
 
     env = dict(os.environ)
@@ -122,7 +125,12 @@ def main() -> int:
              "--salt", "rebuild-smoke"],
             env, "chemistry", timeout=7200)
 
-    (build / "frontier_receipt.json").write_text(json.dumps(receipt, indent=2))
+    try:
+        build.mkdir(parents=True, exist_ok=True)
+        (build / "frontier_receipt.json").write_text(json.dumps(receipt, indent=2))
+    except Exception as err:  # noqa: BLE001
+        print("receipt write failed:", repr(err), file=sys.stderr)
+        pathlib.Path("frontier_receipt.json").write_text(json.dumps(receipt, indent=2))
     print(json.dumps({"pins_ok": receipt.get("pins_ok"),
                       "tasks": {k: (v.get("exit"),
                                     (v.get("result") or {}).get("score"))

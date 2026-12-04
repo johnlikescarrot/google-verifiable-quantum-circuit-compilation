@@ -35,18 +35,26 @@ jobs:
           git sparse-checkout set generators third_party/tonylica-32-85306-task-generators \
             third_party/syed3000-vqcc-own-circuit-portfolio-v12 \
             third_party/thembones-milestone-generators-v2 \
-            verifiers kickmix sample_submission 2>&1 | tail -2
+            verifiers google-verifiable-quantum-circuit-compilation sample_submission 2>&1 | tail -2
           du -sh /tmp/gqai/generators /tmp/gqai/third_party/* 2>/dev/null || true
-          sha256sum /tmp/gqai/kickmix/kickmix.so 2>/dev/null || true
+          # The competition bundle (kickmix.so + verifiers + sample_submission) lives
+          # under google-verifiable-quantum-circuit-compilation/ in the mirror.
+          ls /tmp/gqai/google-verifiable-quantum-circuit-compilation/ 2>/dev/null | head
+          sha256sum /tmp/gqai/google-verifiable-quantum-circuit-compilation/kickmix/kickmix.so 2>/dev/null || true
+          pip install numpy 2>&1 | tail -1
       - name: Build Syed generator set + verify
         continue-on-error: true
         run: |
           set -x
           mkdir -p build
+          KM=/tmp/gqai/google-verifiable-quantum-circuit-compilation/kickmix
+          VF=/tmp/gqai/google-verifiable-quantum-circuit-compilation/verifiers
+          [ -d "$KM" ] || KM=/tmp/gqai/verifiers/../kickmix
+          [ -d "$VF" ] || VF=/tmp/gqai/verifiers
           python scripts/rebuild_syed.py \
             --generators /tmp/gqai/generators \
-            --kickmix /tmp/gqai/kickmix \
-            --verifiers /tmp/gqai/verifiers \
+            --kickmix "$KM" \
+            --verifiers "$VF" \
             --out build/syed \
             --dqi-shots 1024 --invsqrt-max-x 4096 --invsqrt-shots 1 \
             2>&1 | tee build/syed_run.log | tail -50

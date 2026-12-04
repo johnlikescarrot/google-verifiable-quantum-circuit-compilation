@@ -40,7 +40,7 @@ jobs:
           git sparse-checkout set third_party/tonylica-32-85306-task-generators \
             third_party/syed3000-vqcc-own-circuit-portfolio-v12 \
             third_party/thembones-milestone-generators-v2 \
-            generators verifiers sample_submission kickmix 2>&1 | tail -2
+            generators verifiers google-verifiable-quantum-circuit-compilation sample_submission kickmix 2>&1 | tail -2
           du -sh /tmp/gqai/third_party/* 2>/dev/null || true
           # The public-floor evidence (pins + sha-verified member record) lives
           # outside the mirror; it is small and text-only.
@@ -65,9 +65,11 @@ jobs:
         if: always()
         run: |
           set -x
+          VF=/tmp/gqai/google-verifiable-quantum-circuit-compilation/verifiers
+          [ -d "$VF" ] || VF=/tmp/gqai/verifiers
           python scripts/rebuild_frontier.py --build-dir build/tonylica \
             --kickmix /tmp/gqai/third_party/tonylica-32-85306-task-generators/runtime/kickmix \
-            --verifiers /tmp/gqai/verifiers 2>&1 | tee build/verify.log | tail -40
+            --verifiers "$VF" 2>&1 | tee build/verify.log | tail -40
       - name: Sync results to branch
         if: always()
         run: |
