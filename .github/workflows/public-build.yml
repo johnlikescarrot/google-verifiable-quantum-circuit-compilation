@@ -1,0 +1,86 @@
+name: VQCC public-source build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/c88cc7b4-google-verifiable-quantum-circ'
+    paths:
+      - '.github/workflows/public-build.yml'
+      - 'scripts/run_public_notebook.py'
+      - 'scripts/fetch_public_assets.sh'
+      - 'actions_public_trigger.txt'
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: vqcc-public-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  NOTEBOOK_REPO: priyanshuanubis/Google-Quantum-AI---Verifiable-Quantum-Circuit-Compilation
+  NOTEBOOK_SHA: 589c9a54d485ff2f22e7b92a81e574d41ac3b86a
+  MIRROR_REPO: maxoubvd/google-quantum-ai
+  MIRROR_SHA: 8b8630ceebbac8320b0df98533b4af6aa700782d
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  public-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install dependencies
+        run: |
+          mkdir -p reports work
+          sudo apt-get update && sudo apt-get install -y xz-utils
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-kaggle.txt
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip freeze > reports/public-python-freeze.txt
+
+      - name: Fetch public datasets, pinned notebook, and verifier mirror
+        run: bash scripts/fetch_public_assets.sh
+
+      - name: Run public notebook reconstruction, optimization, and verification
+        run: |
+          python scripts/run_public_notebook.py --notebook work/public/notebook.ipynb --reports reports --candidate work/candidate
+
+      - name: Upload candidate and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-candidate
+          path: |
+            work/candidate/
+            reports/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Synchronize progress to PR branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(actions): sync public-source build reports [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          PR_NUMBER=$(gh pr list --head "${GITHUB_REF_NAME}" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr comment "$PR_NUMBER" --body "Public-source build run ${GITHUB_RUN_ID} finished. Artifact: public-candidate. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          fi
