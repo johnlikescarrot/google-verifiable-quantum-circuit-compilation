@@ -1,0 +1,18 @@
+{
+  "kind": "complete kickmix p=1 normalized Jacobi Hankel action",
+  "cases": 128,
+  "seed": 2026111087,
+  "sampling_attempts": 130,
+  "matched": 128,
+  "dirty_failures": 0,
+  "phase_failures": 0,
+  "Toffoli_like_per_shot": 50787.0,
+  "structural_price_T": 50787,
+  "shear_uses_per_C": 256,
+  "payloads": 2,
+  "work_qubits": 43,
+  "data_words": 68,
+  "pivot_pattern": "all scalar p=1",
+  "caveat": "This is the complete H=C^T D' C action only, with the 34-word quotient-derived coefficient bank supplied. It covers no degree gaps and excludes coefficient-bank conversion, quotient generation/prefix, final H_B, and conversion cleanup. Structural cost treats all 256 shears per C as dynamic products.",
+  "runtime_s": 7.098
+}

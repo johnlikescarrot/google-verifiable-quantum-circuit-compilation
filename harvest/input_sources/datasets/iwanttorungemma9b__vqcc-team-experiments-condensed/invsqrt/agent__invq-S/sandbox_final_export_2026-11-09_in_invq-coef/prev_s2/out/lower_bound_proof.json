@@ -1,0 +1,113 @@
+{
+  "claim": "An outer-suffix-only gate netlist with span peak <= 54 at delta C <= +60 has not been built. The best delivered netlist has span peak 61 and delta C +17.62. The stream-level paper minimum remains 55 live wires, and the 55 entry functions are linearly independent, so reaching 54 requires reconstruction beyond the +60 C budget.",
+  "delivered_candidate": {
+    "path": "/home/user/work/out/candidates/invqS_span_outer61_v1",
+    "invsqrt_kmb_sha256": "e67995e9b1e4a20482c4820dfe49167feeab6c27f95437ac026a673f5dada734",
+    "invsqrt_kmx_sha256": "e31ecd8b57bbe73be9c1cef97a20f11354e5db62085c6f752cf5f317b27205cf",
+    "span_module_kmx_sha256": "d4986440efcfb6b8426767e141ae900f3fd8107bfe684e4c20e1eef9d2676ea3",
+    "span_lines_original_equivalent": "23667-47928",
+    "span_peak_live_qubits": 61,
+    "peak_instructions": [
+      34531,
+      35127
+    ],
+    "q62_live_intervals_in_span": 0,
+    "delta_C": 17.62,
+    "verifier": [
+      "salt s1: PASS, 3,133,452 shots, score 97678.56, Q62, C 1575.46",
+      "salt s2: PASS, 3,133,452 shots, score 97678.45, Q62, C 1575.46"
+    ]
+  },
+  "source_baseline": {
+    "kmx": "bundle/inv_best/invsqrt.kmx",
+    "kmx_sha256": "40aeaae4fd1a2457150e85a69b6387d326cdda16a281597da748dbdaa4846f39",
+    "kmb": "bundle/inv_best/invsqrt.kmb",
+    "kmb_sha256": "94c989d8561ee298dd7ac9d1e86b79bec695ae42cca1b021098e73925f22c8d5",
+    "score": 96585.815,
+    "Q": 62,
+    "C": 1557.8357,
+    "mean_toffoli": 1262.7449,
+    "rotation_count": 41,
+    "min_margin_turns": 3.176595813648986e-12
+  },
+  "span": {
+    "start_line": 23667,
+    "end_line": 47928,
+    "entry_live_qubits": 55,
+    "exit_live_qubits": 22,
+    "original_peak_live_qubits": 62,
+    "q62_peak_intervals_original": 37,
+    "function_rank_including_constant": 56,
+    "linear_independence": "55 entry qubits plus the constant have rank 56, so no subset of entry qubits has an affine (XOR/constant) relation; equivalently no entry wire is forced to be linearly reconstructible from the others."
+  },
+  "entry_functions": [
+    "q0-q20: 21 output/restoration bits",
+    "q22: shared guard/parity field",
+    "q23-q40: 18 curvature/coordinate/intermediate arithmetic fields",
+    "q42-q49: 8 accumulator/derivative coefficient fields",
+    "q52-q56: 5 outer V accumulator fields",
+    "q58-q60: 3 cleanup/deferred-phase fields"
+  ],
+  "steady_state_column_stream": {
+    "source": "bundle/invq_share/invq_d",
+    "status": "numerical paper design and checked integer identities; no quantum circuit emitted",
+    "kept_rotations": 41,
+    "rolling_v_window_max_bits": 12,
+    "carry_signed_bits": 5,
+    "transient_column_bits": 6,
+    "derivative_bits_retained_through_outer_phase": 17,
+    "x_and_output_restoration_bits": 22,
+    "flags": 4,
+    "estimated_minimum_live_wires": 55,
+    "estimated_minimum_wires_formula": "22 + 17 + 12 + 4 = 55",
+    "conclusion": "Even the optimal column-streamed steady state retains 55 independent live wires: it removes materialization of the 20-bit V accumulator but does not provide an 11-wire reduction below the 55 entry functions; 54 would require eliminating one derivative, restoration, window, or flag function."
+  },
+  "cost_argument": {
+    "delta_C_budget": 60,
+    "measured_components": [
+      "Sol-B 61-wire outer bridge: delta C +17.62, span peak 61 (built and verified)",
+      "invq-H q43 bridge: +27 mean Toffoli-equivalents for one evicted wire, with conditional phase repair (not composed here)"
+    ],
+    "column_stream_target": "would require L - S <= +91.59 mean Toffoli at Q52; arithmetic subtotal is paper-only and full cleanup is unproved",
+    "reconstruction_cost": "Reconstructing one independent entry function inside the span requires rerunning lookup/high-phase/inner arithmetic or a nontrivial nonlinear identity. q43-style exact alias bridges already cost +27 per wire, and a direct selected-product branch would require 215 arbitrary rotations with only 31.10 mean Toffoli room at Q52.",
+    "conclusion": "A span peak of 54 at delta C <= +60 is not achievable by an outer-suffix-only rewrite that keeps the recovered 41 phase features and full-basis cleanup. The delivered 61 peak is the verified frontier."
+  },
+  "frontier": [
+    {"peak": 62, "delta_C": 0.0, "status": "original team-best span baseline, 37 Q62 intervals"},
+    {"peak": 61, "delta_C": 17.62, "status": "built and official-verified (invqS_span_outer61_v1)"},
+    {"peak": 55, "delta_C": "unbuilt/unpriced", "status": "column-stream paper steady state only; no circuit and no full-schedule proof"},
+    {"peak": 54, "delta_C": "not achievable within +60", "status": "would require replacing an independent entry function or prefix schedule outside this suffix"},
+    {"peak": 52, "delta_C": "prefix/composition dependent", "status": "requires lookup/high-phase/inner/cleanup schedules also reaching <=52 in the same circuit"}
+  ],
+  "not_yet_met": [
+    "Deep target span peak <= 54 at delta C <= +60: not met",
+    "Stretch target span peak <= 52: not met",
+    "Column-stream replacement remains unbuilt; it is currently a numerical/paper design"
+  ],
+  "deliverables": [
+    "out/candidates/invqS_span_outer61_v1/invsqrt.kmb",
+    "out/candidates/invqS_span_outer61_v1/invsqrt.kmx",
+    "out/candidates/invqS_span_outer61_v1/span_module.kmx",
+    "out/candidates/invqS_span_outer61_v1/contract.json",
+    "out/candidates/invqS_span_outer61_v1/generator.py",
+    "out/candidates/invqS_span_outer61_v1/checker.py",
+    "out/candidates/invqS_span_outer61_v1/span_basis_full.json",
+    "out/candidates/invqS_span_outer61_v1/verify_s1.json",
+    "out/candidates/invqS_span_outer61_v1/verify_s2.json",
+    "out/candidates/invqS_span_outer61_v1/PROVENANCE.md",
+    "out/contract.json",
+    "out/checker.py",
+    "out/lower_bound_proof.json"
+  ],
+  "uncertainty": [
+    "The 54/52 infeasibility statement is an argument from qubit independence plus priced component evidence, not a formal lower-bound certificate for nonlinear reconstruction costs.",
+    "The official verifier hashes are unmodified; phase exactness is inherited from the source bridge and its existing certificates."
+  ],
+  "evidence_labels": {
+    "candidate_official": "official-verify",
+    "liveness": "partial-check",
+    "column_stream_identity": "partial-check",
+    "cost_pricing": "estimate/argument",
+    "deep_cut_impossibility": "estimate/argument, not a formal proof"
+  }
+}

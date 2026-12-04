@@ -1,0 +1,31 @@
+open_circuits_v60 — circuits and data used by the public notebook "Quantum Circuit Compilation from Source".
+All files are distributed under the Apache License 2.0 (see LICENSE).
+
+All 18 files below are Syed Asad Ali's (syed3000) public Apache-2.0 portfolio, used unchanged, from the dataset
+syed3000/vqcc-own-circuit-portfolio (version of 6 November 2026) and its notebook
+"VQCC Own-Circuit Portfolio Notebook" (https://www.kaggle.com/code/syed3000/vqcc-own-circuit-portfolio-notebook). Verified there with manwithacat's kickmix-engine.
+
+dqi.kmb.xz (xz-compressed dqi.kmb, SHA-256 of the decompressed file 1ab3ac53d442d74410cc753d140fb3008057672d2fcde67b563bfef3808339e5)
+  892-qubit C1 decoder built with GPT-6 Astra on the SomeJoint team's kit (Agniv Banerjee): SomeJoint's narrow return;
+  flag carry, an idea of Ali Haydar Ozdag; measurement-based erasure; conditionally clean AND ladders after Khattar &
+  Gidney (2024); exact product caching; a one-qubit trade. Earlier links as stated by their authors: SomeJoint /
+  Agniv Banerjee; yoyobar; jday96314; Alex Chilton; mrmeows; manwithacat (James Barlow); busyaprime; GPT-6 Astra Pro;
+  Ahmed Berat Ozer, Dmitrii Gluzdov, ViberTeam, Phuc Thai (DePie), A. Gu et al.
+
+invsqrt.kmb (SHA-256 c27e83acb5766c0b00b59180148dfefe026701a006e5b9de6aee81d85c9d1ec7)
+  62-qubit circuit: deferred fan-in lookup, measured carry uncomputation, carry-save merges, exact window resynthesis,
+  measurement clean-up and proven rewrites; on the line of mrmeows / team selenium, Akmal Xodarev (busyaprime) and
+  yoyobar, with Ahmed Berat Ozer's phase patch, Ehan Mallick's and Kirill Tymchishin's AND merges and the earlier
+  authors credited there (Phuc Thai, marsyas, Sumit Chongder, Rudra Bhaskar, Artem1410, kozykappa, Zongao Bian,
+  lightningv08, Mizero Lucky Gall, Dmitrii Gluzdov).
+
+dfthcsos__angle_k_0..14.kmb, dfthcsos__submission.npz (SHA-256 of submission.npz 9a262951506cfb583bef61e827a99b89e17559a1499c255138e110e59a4f4ee6)
+  (8, 143, 44) DF-THC table from Syed Asad Ali's own continuous fit and lattice-aware rounding, weights refit with both
+  error gates at 20 mHa (refitting up to the gate first shown publicly by heliosli), and his loader compiler (matroid-parity
+  pairing, carried helpers via the pi gauge after Atakan Aldemir, five-block coded plans, don't-care absorption). On
+  marculera's (Lera) DF-THC compact-group pipeline and tensor lookup compiler (after mrmeows's emitter design) and
+  Ahmed Berat Ozer's progressive rounding, with the lineage credited there: kozykappa, Kozykorpesh, Sumit Chongder,
+  Artem1410 (anazemcev), Phuc Thai, haideptry, the SomeJoint team, lightningv08, Michael Rustad, k256net,
+  Dmitrii Gluzdov, matousakura, James Barlow (manwithacat), qwertykeypadapple, kirilltym.
+
+Tasks, verifiers and kickmix: Google Quantum AI / Qualtran (competition terms).

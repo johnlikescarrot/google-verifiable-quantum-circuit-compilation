@@ -1,0 +1,25 @@
+{
+ "agent": "unsynth_agent",
+ "circuit": "public best b4bbf86d (Q 892, static T 395,675)",
+ "result": "NEGATIVE - no exact rewrite found; no candidate produced; official verifier not run (nothing to verify)",
+ "unsynthesis_vs_synthesis": {
+  "static_T": {"synthesis": 31635, "unsynthesis": 40448},
+  "big_fold_products_T": {"synthesis": 27678, "unsynthesis": 25536},
+  "rest_T": {"synthesis": 3957, "unsynthesis": 14912},
+  "first_chain_T_each": 2856,
+  "per_fold_division_T": {"mul_by_conj_99": 99, "norm_42": 42, "inverse12_58": 58, "scale_halves_84": 84, "inverse_phase_fix_29": 29, "total": 312, "folds": 33, "sum": 10296},
+  "forward_fold_extra_T": "0 (late folds) to ~47 (early folds); forward multiplies head into the polynomial and HMRs the 24 head qubits (HMRS:24)",
+  "why_unavoidable": "reverse must restore head=top/value into the syndrome words; value=A(gamma_i) differs per fold (fresh evaluation point / polynomial), so no running-inverse or batch-inverse sharing; each division sub-block is already the minimal toolkit form (bilinear phases are CZ-only, norm erase is free, inverse phase 29 < 58 recompute)"
+ },
+ "convert_vs_unconvert": {
+  "static_T": {"convert": 60687, "unconvert": 62558},
+  "chunks_between_aligned_routes": {
+   "pre_type_1_inverse": "matched within +1 T per level (12 levels) and -10 at the smallest",
+   "post_type_2_inverses": "unconvert +106..+128 T per level, 13 levels, ~+1.5k total",
+   "ends_and_middle": "+476 (ends) +334 (middle)"
+  },
+  "explanation": "forward defers inverse-register HMR phases as classical tokens consumed on recomputation; the reverse is the last recomputation and must pay explicit inverse-phase fix-ups and flag clears",
+  "status": "not rewritten"
+ },
+ "generic_scans": {"identical_toffoli_pair_cancellation_scan": {"tool": "tools/cancel_scan.py", "pairs_found": {"synthesis": 0, "unsynthesis": 0, "convert": 0, "unconvert": 0}}}
+}

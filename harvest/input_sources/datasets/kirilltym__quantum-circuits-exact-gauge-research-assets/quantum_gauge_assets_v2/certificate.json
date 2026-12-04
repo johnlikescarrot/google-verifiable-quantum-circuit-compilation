@@ -1,0 +1,512 @@
+{
+  "task_reports": {
+    "invsqrt": {
+      "status": "PASS",
+      "score": 108560.35824641786,
+      "toffoli_equivalent": 1723.1802896256804,
+      "toffoli_count": 1404.0938657768652,
+      "max_toffoli_count": 1490,
+      "t_count": 1.0,
+      "rotation_count": 44.0,
+      "rotation_eps": 1.8534217822524296e-13,
+      "num_qubits": 63,
+      "reaction_depth": 785,
+      "num_ops": 41252,
+      "verified_shots": 200540928,
+      "worst_error_over_tolerance": 0.9996626562985852,
+      "worst_x": 60,
+      "circuit_sha256": "9ac50386192a544f353ab0f46604e5e072981b8bfc8521e8551c689a9445e3b9",
+      "seconds": 401.62666370899996
+    },
+    "dqi": {
+      "status": "PASS",
+      "score": 495048250576.62756,
+      "m": 4095,
+      "n": 70,
+      "degree": 12,
+      "r": 2016,
+      "verified_shots": 102400,
+      "value_errors": 6,
+      "phase_errors": 2,
+      "empirical_error_rate": 7.8125e-05,
+      "effective_error_rate": 0.0011344950381555927,
+      "log2_delta": -128.0,
+      "repetition_factor": 1.2230139975925918,
+      "mean_error_weight": 31.046737331746634,
+      "toffoli_count": 519152.19590820314,
+      "max_toffoli_count": 519157,
+      "reaction_depth": 10267,
+      "num_ops": 88933502,
+      "shot_operation_counts": {
+        "NEG": 307054,
+        "BIT_INVERT": 250209176629,
+        "BIT_STORE0": 190260199452,
+        "BIT_STORE1": 674028403,
+        "X": 15968870400,
+        "Z": 13926183516,
+        "R": 7733677661,
+        "HMR": 46804885109,
+        "CX": 7084735711390,
+        "CZ": 116936216011,
+        "SWAP": 169239520596,
+        "CSWAP": 1262796800,
+        "CCX": 51898388061,
+        "POP_CONDITION": 271558348800,
+        "PUSH_CONDITION": 271558348800
+      },
+      "num_qubits": 883,
+      "num_bits": 169120,
+      "circuit_sha256": "569863ae0fafd5f94fe91b498ec67ed0a4d96b826ced31cb0ff57c7fe6c063cb",
+      "seconds": 214.616666555
+    },
+    "dfthcsos": {
+      "status": "PASS",
+      "score": 426971827.4776014,
+      "lambda_eff": 47.482101289185344,
+      "toffoli_count": 20961,
+      "num_qubits": 429,
+      "brot": 8,
+      "batch_size": 5,
+      "num_circuits": 15,
+      "reaction_depth": 165,
+      "num_ops": 628250,
+      "verified_shots": 70144,
+      "submission_sha256": "07f9a580528941ed94ebe93d52624099563ac9ef958c3940b571390ff2ad2fad",
+      "resources": {
+        "brot": 8,
+        "keep_bits": 10,
+        "angles_toffoli_per_pass": 4455,
+        "angles_toffoli": 8910,
+        "angles_qubits": 123,
+        "angles_selection_qubits": 11,
+        "angles_persistent_qubits": 40,
+        "angles_temporary_qubits": 72,
+        "outer_state_prep_toffoli": 378,
+        "inner_state_prep_toffoli": 9423,
+        "givens_rotations_toffoli": 2250,
+        "outer_state_prep_persistent_qubits": 42,
+        "outer_state_prep_temporary_qubits": 96,
+        "outer_state_prep_qubits": 138,
+        "inner_state_prep_persistent_qubits": 43,
+        "inner_state_prep_temporary_qubits": 304,
+        "inner_state_prep_qubits": 347,
+        "heuristic_persistent_qubits": 85,
+        "heuristic_temporary_qubits": 304,
+        "heuristic_toffoli": 12051,
+        "heuristic_qubits": 389,
+        "persistent_qubits": 125,
+        "temporary_qubits": 304,
+        "toffoli": 20961,
+        "qubits": 429,
+        "angles_within_cap": true
+      },
+      "metrics": {
+        "error_1": 0.01891123452847986,
+        "error_2": 0.019997185000745422,
+        "Lambda": 289.88798833297653,
+        "E_SOS": -22144.18844479776,
+        "E_gap": 3.9150947977614123,
+        "lambda_eff": 47.482101289185344,
+        "gap_in_domain": true
+      },
+      "factor_sha256": "7965104486a377102604c8c73eae054a8f127fb0a9a66a189dad7f763c92cb2c",
+      "objective_before": 1107.1043036429123,
+      "objective_after": 1107.1027289257459,
+      "history": [
+        {
+          "sweep": 0,
+          "objective": 1107.103926669165,
+          "gain": 0.0003769737472794077,
+          "seconds": 4.01083767099999
+        },
+        {
+          "sweep": 1,
+          "objective": 1107.1037479692766,
+          "gain": 0.0005556736357448244,
+          "seconds": 7.965045465999992
+        },
+        {
+          "sweep": 2,
+          "objective": 1107.1036268077798,
+          "gain": 0.0006768351324808464,
+          "seconds": 11.915645950999988
+        },
+        {
+          "sweep": 3,
+          "objective": 1107.1035284195918,
+          "gain": 0.0007752233204882941,
+          "seconds": 15.932988253999838
+        },
+        {
+          "sweep": 4,
+          "objective": 1107.1034474513797,
+          "gain": 0.000856191532648154,
+          "seconds": 19.976326669999935
+        },
+        {
+          "sweep": 5,
+          "objective": 1107.1033775221606,
+          "gain": 0.0009261207517283765,
+          "seconds": 23.986810185999957
+        },
+        {
+          "sweep": 6,
+          "objective": 1107.103306794922,
+          "gain": 0.0009968479903363914,
+          "seconds": 28.000666792999937
+        },
+        {
+          "sweep": 7,
+          "objective": 1107.103246344545,
+          "gain": 0.0010572983674137504,
+          "seconds": 31.956957616999944
+        },
+        {
+          "sweep": 8,
+          "objective": 1107.1031930098948,
+          "gain": 0.0011106330175607582,
+          "seconds": 35.92568013599998
+        },
+        {
+          "sweep": 9,
+          "objective": 1107.1031471275737,
+          "gain": 0.001156515338607278,
+          "seconds": 39.868353426999875
+        },
+        {
+          "sweep": 10,
+          "objective": 1107.1031020883568,
+          "gain": 0.0012015545555641438,
+          "seconds": 43.82844507799996
+        },
+        {
+          "sweep": 11,
+          "objective": 1107.1030550912503,
+          "gain": 0.0012485516620017734,
+          "seconds": 47.81745089899982
+        },
+        {
+          "sweep": 12,
+          "objective": 1107.1030072862848,
+          "gain": 0.001296356627563,
+          "seconds": 51.789458594999815
+        },
+        {
+          "sweep": 13,
+          "objective": 1107.102969926754,
+          "gain": 0.001333716158342213,
+          "seconds": 55.749936026999876
+        },
+        {
+          "sweep": 14,
+          "objective": 1107.1029421846968,
+          "gain": 0.0013614582155696553,
+          "seconds": 59.75775393399999
+        },
+        {
+          "sweep": 15,
+          "objective": 1107.102908979903,
+          "gain": 0.0013946630092505075,
+          "seconds": 63.70086106399981
+        },
+        {
+          "sweep": 16,
+          "objective": 1107.1028778605055,
+          "gain": 0.0014257824068408809,
+          "seconds": 67.637851232
+        },
+        {
+          "sweep": 17,
+          "objective": 1107.1028506695166,
+          "gain": 0.0014529733957715507,
+          "seconds": 71.56480465699997
+        },
+        {
+          "sweep": 18,
+          "objective": 1107.1028262096897,
+          "gain": 0.0014774332225897524,
+          "seconds": 75.5021636309998
+        },
+        {
+          "sweep": 19,
+          "objective": 1107.1028061449697,
+          "gain": 0.0014974979426369828,
+          "seconds": 79.49399542599986
+        },
+        {
+          "sweep": 20,
+          "objective": 1107.1027850797154,
+          "gain": 0.0015185631968961388,
+          "seconds": 83.46889708100002
+        },
+        {
+          "sweep": 21,
+          "objective": 1107.1027645699862,
+          "gain": 0.00153907292610711,
+          "seconds": 87.51179393999996
+        },
+        {
+          "sweep": 22,
+          "objective": 1107.1027464087251,
+          "gain": 0.0015572341872029938,
+          "seconds": 91.46738421199984
+        },
+        {
+          "sweep": 23,
+          "objective": 1107.1027289257459,
+          "gain": 0.0015747171664770576,
+          "seconds": 95.37095855799998
+        }
+      ]
+    }
+  },
+  "dependency_fingerprint": "f86fd0ae423e599120601e32f0c65e51c14e40c171fe81928f5e103fdae391ab",
+  "conditions": "Unmodified full official chemistry verifier, empty salt, seedNone; 64shots per all1096addresses, random arbitrary XOR targets and measurement outcomes. Unchanged invsqrt/DQI reports reused only for identical exact hashes and native/verifier fingerprint.",
+  "gauge": {
+    "before_cost": 426973779.3811362,
+    "physics_before": {
+      "error_1": 0.01891123452850644,
+      "error_2": 0.019997185000744593,
+      "Lambda": 289.8906208892117,
+      "E_SOS": -22144.188444797765,
+      "E_gap": 3.9150947977650503,
+      "lambda_eff": 47.48231835381439,
+      "gap_in_domain": true
+    },
+    "physics_after": {
+      "error_1": 0.01891123452847986,
+      "error_2": 0.019997185000745422,
+      "Lambda": 289.88798833297653,
+      "E_SOS": -22144.18844479776,
+      "E_gap": 3.9150947977614123,
+      "lambda_eff": 47.482101289185344,
+      "gap_in_domain": true
+    },
+    "orthogonality_upper_bound": 1e-11,
+    "gram_drift_upper_bound": 1e-10,
+    "method": "MPS exact-pair search followed by24 float64 exact-pair sweeps on Kaggle CPU"
+  },
+  "mps_j5": {
+    "device": "mps",
+    "status": "PASS",
+    "scope": "Actual J5 differential-XOR gate streams, official f_k=theta_k XOR theta_(k-1), including HMR and conditional phase repair; all1096promisedaddresses, two target patterns and two measurementstreams; arbitrary-target general correctness separately tested by full official native verifier.",
+    "basis_trajectories": 65760,
+    "batches": [
+      {
+        "batch": 0,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 1,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 2,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 3,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 4,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 5,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 6,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 7,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 8,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 9,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 10,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 11,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 12,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 13,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      },
+      {
+        "batch": 14,
+        "status": "PASS",
+        "addresses": 1096,
+        "cases_per_address": 4
+      }
+    ],
+    "seconds": 81.35430629202165
+  },
+  "baseline_chemistry_full_report": {
+    "status": "PASS",
+    "score": 432324941.69497436,
+    "lambda_eff": 47.48231835381439,
+    "toffoli_count": 21627.0,
+    "num_qubits": 421,
+    "brot": 8,
+    "batch_size": 4,
+    "num_circuits": 19,
+    "reaction_depth": 209,
+    "num_ops": 608394,
+    "verified_shots": 70144,
+    "submission_sha256": "95dad220e9ec8a42cca4e410c7c4d7f36c828c7b6ddb71d6a39c5a6671ab222f",
+    "resources": {
+      "brot": 8,
+      "keep_bits": 10,
+      "angles_toffoli_per_pass": 4788.0,
+      "angles_toffoli": 9576.0,
+      "angles_qubits": 115,
+      "angles_selection_qubits": 11,
+      "angles_persistent_qubits": 32,
+      "angles_temporary_qubits": 72,
+      "outer_state_prep_toffoli": 378,
+      "inner_state_prep_toffoli": 9423,
+      "givens_rotations_toffoli": 2250,
+      "outer_state_prep_persistent_qubits": 42,
+      "outer_state_prep_temporary_qubits": 96,
+      "outer_state_prep_qubits": 138,
+      "inner_state_prep_persistent_qubits": 43,
+      "inner_state_prep_temporary_qubits": 304,
+      "inner_state_prep_qubits": 347,
+      "heuristic_persistent_qubits": 85,
+      "heuristic_temporary_qubits": 304,
+      "heuristic_toffoli": 12051,
+      "heuristic_qubits": 389,
+      "persistent_qubits": 117,
+      "temporary_qubits": 304,
+      "toffoli": 21627.0,
+      "qubits": 421,
+      "angles_within_cap": true
+    },
+    "metrics": {
+      "error_1": 0.01891123452850644,
+      "error_2": 0.019997185000744593,
+      "Lambda": 289.8906208892117,
+      "E_SOS": -22144.188444797765,
+      "E_gap": 3.9150947977650503,
+      "lambda_eff": 47.48231835381439,
+      "gap_in_domain": true
+    },
+    "seconds": 25.719593103999955
+  },
+  "member_sha256": {
+    "invsqrt.kmb": "9ac50386192a544f353ab0f46604e5e072981b8bfc8521e8551c689a9445e3b9",
+    "dqi.kmb": "569863ae0fafd5f94fe91b498ec67ed0a4d96b826ced31cb0ff57c7fe6c063cb",
+    "dfthcsos/angle_k_14.kmb": "f3bb8ce79e39ecddad5bb1ff57e6818158c4cba1133b54f0009f1133b8585d49",
+    "dfthcsos/angle_k_3.kmb": "ac59a43cf75a516937ad12900916c292add65558902df77b18d0600cc45a7ecb",
+    "dfthcsos/angle_k_11.kmb": "9b103b5aadfc52e1b481894dff426dbf7443b5a3530db2c1e325ef6a39ba63e2",
+    "dfthcsos/angle_k_13.kmb": "42044bcb48d80947ef2900aea4eb2eaa8593f1b809d37bada48f1ab169b44ae3",
+    "dfthcsos/angle_k_10.kmb": "ac3cdb0d8d742d9629d3d5e3d5acb843012a084557587fe2c0ad9b9058da06d5",
+    "dfthcsos/angle_k_9.kmb": "039ec2a8c81ff647a83832dc76a687947a80f81202361b9af2f1c6cef1e29268",
+    "dfthcsos/submission.npz": "7965104486a377102604c8c73eae054a8f127fb0a9a66a189dad7f763c92cb2c",
+    "dfthcsos/angle_k_12.kmb": "d872682a1672429fdbbb44f56dbac9f4a0e951231817926d5470ff36f64aac3d",
+    "dfthcsos/angle_k_6.kmb": "9932019836bbe8217a8fd34d1b54bbaccf9591d1c83f56c2a0cb20e2e14a2c7d",
+    "dfthcsos/angle_k_8.kmb": "d748449d2c77cf858bdd90d69054bc3a3ac1d81ad2501c21d85e5b04a824e66b",
+    "dfthcsos/angle_k_2.kmb": "e25d78895511c50babe940b21314ede6ad79794d38a9da53efaefbdc802864ac",
+    "dfthcsos/angle_k_5.kmb": "6c4b1e3a59e46a604528f80912f4ccfd9ce689c0f39cd548521d0663d9d1821a",
+    "dfthcsos/angle_k_4.kmb": "64d9dfc71e0fb4c5c55e4a01ba9063c579d17d2602551a0899253f8edd1dc136",
+    "dfthcsos/angle_k_1.kmb": "974dc12398186f359e79d38d733720c5231686d7f591dcb1ac1b5d20be27f47e",
+    "dfthcsos/angle_k_7.kmb": "7f1444666cf99cac8533089c862edfeb60db5e41daedf693c03af0d0be4b4392",
+    "dfthcsos/angle_k_0.kmb": "b631c3cafd2edc600edeed997f28c1b1b8a71234189bcc7d6a3afdf4a47408db"
+  },
+  "source_j5_report": {
+    "status": "PASS",
+    "score": 426973779.3811362,
+    "lambda_eff": 47.48231835381439,
+    "toffoli_count": 20961.0,
+    "num_qubits": 429,
+    "brot": 8,
+    "batch_size": 5,
+    "num_circuits": 15,
+    "reaction_depth": 165,
+    "num_ops": 628250,
+    "verified_shots": 70144,
+    "submission_sha256": "807534d81230861716d26f8f7643a4cb6a028a3f7856a44fab9442aaea17c37b",
+    "resources": {
+      "brot": 8,
+      "keep_bits": 10,
+      "angles_toffoli_per_pass": 4455.0,
+      "angles_toffoli": 8910.0,
+      "angles_qubits": 123,
+      "angles_selection_qubits": 11,
+      "angles_persistent_qubits": 40,
+      "angles_temporary_qubits": 72,
+      "outer_state_prep_toffoli": 378,
+      "inner_state_prep_toffoli": 9423,
+      "givens_rotations_toffoli": 2250,
+      "outer_state_prep_persistent_qubits": 42,
+      "outer_state_prep_temporary_qubits": 96,
+      "outer_state_prep_qubits": 138,
+      "inner_state_prep_persistent_qubits": 43,
+      "inner_state_prep_temporary_qubits": 304,
+      "inner_state_prep_qubits": 347,
+      "heuristic_persistent_qubits": 85,
+      "heuristic_temporary_qubits": 304,
+      "heuristic_toffoli": 12051,
+      "heuristic_qubits": 389,
+      "persistent_qubits": 125,
+      "temporary_qubits": 304,
+      "toffoli": 20961.0,
+      "qubits": 429,
+      "angles_within_cap": true
+    },
+    "metrics": {
+      "error_1": 0.01891123452850644,
+      "error_2": 0.019997185000744593,
+      "Lambda": 289.8906208892117,
+      "E_SOS": -22144.188444797765,
+      "E_gap": 3.9150947977650503,
+      "lambda_eff": 47.48231835381439,
+      "gap_in_domain": true
+    },
+    "seconds": 25.577880645999983
+  }
+}

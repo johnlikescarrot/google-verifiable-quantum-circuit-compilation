@@ -1,0 +1,15 @@
+Public Apache-2.0 circuits and one file derived from them, stored here so that the notebook does not depend on mutable external sources.
+
+Unchanged copies, from the output of the notebook somejoint/quantum-circuits-22-67-local-gm-full-xor-chem (version of 28 Oct 2026):
+- dfthcsos__angle_k_*.kmb: SomeJoint team (Agniv Banerjee), fifteen full-XOR five-word angle circuits with five coded deltas
+  on their (8, 143, 60) factorization.
+- dqi.kmb.xz (xz-compressed, content otherwise unchanged): the SomeJoint team's 897-qubit decoder with GPT-6 Astra Pro's
+  jet, modified by heliosli to 889 qubits; on Ahmed Berat Özer, Alex Chilton and jday96314.
+
+Derived by the dataset author (Apache-2.0):
+- dfthcsos__submission.npz: SomeJoint's submission.npz of that version with the columns of [W; H2_I] of every group rotated
+  by an orthogonal matrix; U, angle_words, H1_I, Hsym_lower and tree_edges are byte-identical, and W W^T + H2_I H2_I^T
+  is preserved to 2e-13.
+
+The inverse-square-root circuit of this build is the one in ../open_circuits_v26/.
+Licence: Apache License 2.0, see LICENSE.

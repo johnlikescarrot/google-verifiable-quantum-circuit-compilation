@@ -1,0 +1,22 @@
+boristown (team 暗黑AGI) - historical notice for the DQI PW4 patch (lineage ancestor)
+====================================================================================================
+
+Source: https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler
+(Apache-2.0 lineage throughout).
+
+The dqi member shipped in this dataset (15a4b7403356092e0ef6cc61c9f18644864964daae9630575d77c29314
+f75c8b) descends from boristown's PW4 patch: boristown applied three exact 02_chain AND-retention
+product-retention sites (wires 865, 866 and 880) on top of Grant Prater's merged-closings base
+575b043f4fee91a0fc3a9fd6fc1e9290e7b2a0669cae79886be2bf999f7ec155 (890 qubits), producing
+5f901c556cafd02dc11641eee7766171a454e3a0b6687d890ff9f99944e1934c. The full NOTICE of that base -
+original builder Syed Asad Ali first, then Hayato Hikawa, boristown, Balram Srinivasan, leotang09
+and Grant Prater - is carried verbatim in GRANTPRATER_DQI_NOTICE.txt.
+
+5f901c55 itself is NOT the shipped member: the shipped 15a4b740 is the later public merge
+described in COMBO_Y_NOTICE.txt (ozertuu's merge of Balram Srinivasan's CSWAP-converter line
+40294f00 with the boristown PW4 line and the manwithacat/vumaniacom HW-30 retention), which
+contains the PW4 sites. boristown is also the combiner of the predecessor three-task portfolio
+whose combination pattern this dataset repackages.
+
+Licensed under the Apache License, Version 2.0. Upstream NOTICE obligations are preserved in the
+licences shipped in this directory.

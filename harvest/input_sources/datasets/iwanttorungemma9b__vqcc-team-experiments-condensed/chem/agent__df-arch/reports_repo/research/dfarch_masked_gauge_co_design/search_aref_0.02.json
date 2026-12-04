@@ -1,0 +1,56 @@
+{
+  "method": "global bitwise completion under amplitude masks; exact per-output mixed rank objective",
+  "parameters": {
+    "aref": 0.02,
+    "restarts": 4,
+    "steps": 20000
+  },
+  "angle_word_sha256": "cf33a54bdbc36dc060032afa11e76b8edc19f789947033e93a33026c55b3456f",
+  "AREF": 0.02,
+  "free_bit_cells": 33242,
+  "free_fraction_of_all_angle_bits": 0.04541256830601093,
+  "baseline_rank_product_price": 4519,
+  "best_rank_product_price": 4519,
+  "rank_price_delta": 0,
+  "changed_bit_count": 0,
+  "changed_bit_fraction_of_all_angle_bits": 0.0,
+  "single_move_delta_histogram": {
+    "0": 29977,
+    "1": 3265
+  },
+  "best_single_move_delta": 0,
+  "best_single_move": null,
+  "final_exact_recomputed_rank_price": 4519,
+  "word_npz": "/home/user/work/out/research/dfarch_masked_gauge_co_design/words_aref_0.02.npz",
+  "restart_histories": [
+    {
+      "restart": 0,
+      "best_score": 4519,
+      "accepted_moves": 19631,
+      "moves": 20000,
+      "changed_bits": 0
+    },
+    {
+      "restart": 1,
+      "best_score": 4521,
+      "accepted_moves": 19622,
+      "moves": 20000,
+      "changed_bits": 20
+    },
+    {
+      "restart": 2,
+      "best_score": 4525,
+      "accepted_moves": 19644,
+      "moves": 20000,
+      "changed_bits": 40
+    },
+    {
+      "restart": 3,
+      "best_score": 4530,
+      "accepted_moves": 19715,
+      "moves": 20000,
+      "changed_bits": 60
+    }
+  ],
+  "elapsed_s": 40.32961278500443
+}

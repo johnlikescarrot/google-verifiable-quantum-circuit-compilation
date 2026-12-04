@@ -1,0 +1,139 @@
+{
+  "evidence": "estimate: exact evaluation of the stated verifier synthesis formula; does not establish that any infeasible or unbuilt design exists",
+  "formula": "epsilon = pi * margin_turns / n_rot; T_per_rotation = 0.56*log2(1/epsilon)+5.3; total_T=1+n_rot*T_per_rotation; C=mean_toffoli+total_T/4; score=Q*C",
+  "doubling_margin_saving_C_at_41_rotations": 5.74,
+  "doubling_margin_saving_score_at_Q62": 355.88000000000005,
+  "candidate_margin_q64": 72448086,
+  "baseline_margin_q64": 58597850,
+  "prices": {
+    "current_1c5b1ee2_baseline": {
+      "margin_q64": 58597850,
+      "margin_turns": 3.176595813648986e-12,
+      "rotation_count": 41,
+      "epsilon": 2.434041480874084e-13,
+      "T_per_rotation": 28.764958428184976,
+      "total_T": 1180.363295555584,
+      "mean_toffoli": 1243.1176393329545,
+      "Q": 62,
+      "C": 1538.2084632218505,
+      "score": 95368.92471975472
+    },
+    "12_word_refit_same_gates": {
+      "margin_q64": 72448086,
+      "margin_turns": 3.927418611680833e-12,
+      "rotation_count": 41,
+      "epsilon": 3.009353526348373e-13,
+      "T_per_rotation": 28.593542515650224,
+      "total_T": 1173.3352431416592,
+      "mean_toffoli": 1243.1176393329545,
+      "Q": 62,
+      "C": 1536.4514501183694,
+      "score": 95259.9899073389
+    },
+    "12_word_refit_plus_26_CCX_lookup_recompile": {
+      "margin_q64": 72448086,
+      "margin_turns": 3.927418611680833e-12,
+      "rotation_count": 41,
+      "epsilon": 3.009353526348373e-13,
+      "T_per_rotation": 28.593542515650224,
+      "total_T": 1173.3352431416592,
+      "mean_toffoli": 1269.1176393329545,
+      "Q": 62,
+      "C": 1562.4514501183694,
+      "score": 96871.9899073389
+    },
+    "12_word_refit_plus_290_CCX_selector_patch_Q62": {
+      "margin_q64": 72448086,
+      "margin_turns": 3.927418611680833e-12,
+      "rotation_count": 41,
+      "epsilon": 3.009353526348373e-13,
+      "T_per_rotation": 28.593542515650224,
+      "total_T": 1173.3352431416592,
+      "mean_toffoli": 1533.1176393329545,
+      "Q": 62,
+      "C": 1826.4514501183694,
+      "score": 113239.9899073389
+    },
+    "12_word_refit_plus_290_CCX_selector_patch_Q68": {
+      "margin_q64": 72448086,
+      "margin_turns": 3.927418611680833e-12,
+      "rotation_count": 41,
+      "epsilon": 3.009353526348373e-13,
+      "T_per_rotation": 28.593542515650224,
+      "total_T": 1173.3352431416592,
+      "mean_toffoli": 1533.1176393329545,
+      "Q": 68,
+      "C": 1826.4514501183694,
+      "score": 124198.69860804912
+    },
+    "40_rot_baseline_margin_hypothetical": {
+      "margin_q64": 58597850,
+      "margin_turns": 3.176595813648986e-12,
+      "rotation_count": 40,
+      "epsilon": 2.494892517895936e-13,
+      "T_per_rotation": 28.74500903873577,
+      "total_T": 1150.8003615494308,
+      "mean_toffoli": 1243.1176393329545,
+      "Q": 62,
+      "C": 1530.8177297203122,
+      "score": 94910.69924265935
+    },
+    "40_rot_refit_margin_hypothetical": {
+      "margin_q64": 72448086,
+      "margin_turns": 3.927418611680833e-12,
+      "rotation_count": 40,
+      "epsilon": 3.084587364507082e-13,
+      "T_per_rotation": 28.573593126201022,
+      "total_T": 1143.943725048041,
+      "mean_toffoli": 1243.1176393329545,
+      "Q": 62,
+      "C": 1529.1035705949648,
+      "score": 94804.42137688783
+    },
+    "40_rot_baseline_margin_plus_26_CCX_hypothetical": {
+      "margin_q64": 58597850,
+      "margin_turns": 3.176595813648986e-12,
+      "rotation_count": 40,
+      "epsilon": 2.494892517895936e-13,
+      "T_per_rotation": 28.74500903873577,
+      "total_T": 1150.8003615494308,
+      "mean_toffoli": 1269.1176393329545,
+      "Q": 62,
+      "C": 1556.8177297203122,
+      "score": 96522.69924265935
+    },
+    "assigned_13b5bf7a_refit_same_gates": {
+      "margin_q64": 72448086,
+      "margin_turns": 3.927418611680833e-12,
+      "rotation_count": 41,
+      "epsilon": 3.009353526348373e-13,
+      "T_per_rotation": 28.593542515650224,
+      "total_T": 1173.3352431416592,
+      "mean_toffoli": 1245.1184970381707,
+      "Q": 62,
+      "C": 1538.4523078235857,
+      "score": 95384.04308506231
+    },
+    "identity_angle_refit_same_gates": {
+      "margin_q64": 58597853,
+      "margin_turns": 3.1765959762793117e-12,
+      "rotation_count": 41,
+      "epsilon": 2.4340416054882884e-13,
+      "T_per_rotation": 28.76495838682292,
+      "total_T": 1180.3632938597398,
+      "mean_toffoli": 1245.1184970381707,
+      "Q": 62,
+      "C": 1540.2093205031056,
+      "score": 95492.97787119255,
+      "baseline_score": 95492.97789747814,
+      "predicted_score_saving": 2.6285590138286352e-05,
+      "evidence": "exact verifier formula with full-domain q64 margin; fixed gate schedule"
+    }
+  },
+  "limitations": [
+    "The 40-rotation prices are hypothetical: current fixed-table fits and both earlier targeted coefficient co-fits were infeasible.",
+    "The +26 CCX lookup price is a local exact-module delta, not a full coefficient-edited KMB.",
+    "The 290-CCX selector topology assumes six borrowable scratch qubits at Q62; the Q68 row prices explicit allocation.",
+    "Arithmetic partial-product truncation has no exact target-specific width generator; its gate savings are not inferred here."
+  ]
+}

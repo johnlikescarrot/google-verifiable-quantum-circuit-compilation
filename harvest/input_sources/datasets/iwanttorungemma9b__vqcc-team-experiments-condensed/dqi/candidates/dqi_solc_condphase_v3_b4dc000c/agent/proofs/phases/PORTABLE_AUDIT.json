@@ -1,0 +1,55 @@
+{
+  "status": "PASS_PORTABLE_CANDIDATE_PHASE_LITERAL_AUDIT",
+  "rows": [
+    {
+      "name": "old_inverse6_phase",
+      "status": "EXACT_LITERAL_ALL_INPUTS_ALL_PRIVATE_OUTCOMES",
+      "HMRs": 6,
+      "phase_terms": 183
+    },
+    {
+      "name": "new_inverse6_phase",
+      "status": "EXACT_LITERAL_ALL_INPUTS_ALL_PRIVATE_OUTCOMES",
+      "HMRs": 315,
+      "phase_terms": 183
+    },
+    {
+      "name": "old_zero6_phase",
+      "status": "EXACT_LITERAL_ALL_INPUTS_ALL_PRIVATE_OUTCOMES",
+      "HMRs": 3,
+      "phase_terms": 1
+    },
+    {
+      "name": "guarded_zero6_phase",
+      "status": "EXACT_LITERAL_ALL_INPUTS_ALL_PRIVATE_OUTCOMES",
+      "HMRs": 3,
+      "phase_terms": 1
+    },
+    {
+      "name": "old_zero12_phase",
+      "status": "EXACT_LITERAL_ALL_INPUTS_ALL_PRIVATE_OUTCOMES",
+      "HMRs": 10,
+      "phase_terms": 1
+    },
+    {
+      "name": "guarded_zero12_phase",
+      "status": "EXACT_LITERAL_ALL_INPUTS_ALL_PRIVATE_OUTCOMES",
+      "HMRs": 10,
+      "phase_terms": 1
+    }
+  ],
+  "controls": [
+    {
+      "name": "new_inverse6_phase",
+      "rejected": true,
+      "reason": "('phase mismatch', 1408)"
+    },
+    {
+      "name": "guarded_zero12_phase",
+      "rejected": true,
+      "reason": "('phase mismatch', 1)"
+    }
+  ],
+  "field6_modulus": "0x43",
+  "proof": "Exact Boolean ANF; all source and input-mask variables formal; each private HMR outcome formal with uniform completion of inactive branches."
+}

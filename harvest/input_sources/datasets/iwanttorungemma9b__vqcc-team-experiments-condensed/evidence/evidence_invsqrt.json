@@ -1,0 +1,2451 @@
+{
+ "task": "invsqrt",
+ "families": [
+  {
+   "section": "0",
+   "family": "The verifier's cost model, reproduced",
+   "verdict": "score = Q x (mean Toffoli + T/4); eps = pi*min_margin/2^64/n_rot; 1 qubit ~ 25 Toffolis at Q62",
+   "approaches": [
+    {
+     "name": "Official cost formula (unmodified verifier copy)",
+     "outcome": "score = Q*C, each rotation 0.56*log2(1/eps)+5.3 T, eps set by the minimum tolerance margin split over n_rot",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/ws_bundle/verifiers/invsqrt/verify_submission_invsqrt.py",
+       "bytes": 17210,
+       "why": "official invsqrt verifier (read-only copy, sha256 ddef520d...); defines eps, T per rotation and score"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/ws_bundle/verifiers/invsqrt/verify_submission_invsqrt.py",
+       "bytes": 17210,
+       "quote": "eps = math.pi * min_margin / 2**64 / n_rot if n_rot else None",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/ws_bundle/verifiers/invsqrt/verify_submission_invsqrt.py",
+       "bytes": 17210,
+       "quote": "return 0.56 * math.log2(1 / eps) + 5.3",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/coef_co_design/price_margin_cashout.json",
+       "bytes": 5198,
+       "quote": "\"T_per_rotation\": 28.764958428184976,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft §0 comment says '41 rotations, T/4 = 295.0908 in total, i.e. 28.789 T each'. 295.0908*4/41 = 28.789 lumps in the 1 base T (t_count 1.0); the per-rotation price is 28.765 T (price_margin_cashout.json: \"T_per_rotation\": 28.764958428184976, \"total_T\": 1180.363...). The printed score is unaffected because the code multiplies back."
+    }
+   ]
+  },
+  {
+   "section": "1",
+   "family": "Lineage of the best circuit and how each step was verified",
+   "verdict": "97,499 -> 95,345.6 through 10 verified files",
+   "approaches": [
+    {
+     "name": "hmr_tail_hoist_v1 (Sol-B, on public c17971af)",
+     "outcome": "official 200M PASS 97,498.85 (Q62, mean Tof 1277.47); 520 HMRs retimed, 4 CCX -> Clifford; public base 97,746.8",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/build_hmr_tail_hoist.py",
+       "bytes": 4236,
+       "why": "Sol-B builder of the terminal-measurement tail retiming"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/check_hmr_tail_hoist_exact.py",
+       "bytes": 13610,
+       "why": "Sol-B exact all-outcome check of the retimed circuit"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_hmr_tail_hoist_v1/verify_lead-1107-a_200M.json",
+       "bytes": 504,
+       "quote": "\"score\": 97498.84716689729,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_hmr_tail_hoist_v1/PROVENANCE.md",
+       "bytes": 1050,
+       "quote": "520 measurements retimed; 4 CCX instructions converted",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/builder/verify_decompile-replay-a.json",
+       "bytes": 502,
+       "quote": "\"score\": 97746.82499057626,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "syed af846e54 + hoist (9eecd2fb), Kaggle stage D",
+     "outcome": "official 200M PASS 96,709.93 (mean Tof 1264.75); public Syed base 96,957.6; submitted as stage D (Kaggle 24.99304)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_syed_af846e54_hoist/hoist.py",
+       "bytes": 3168,
+       "why": "pi's generalization of Sol-B build_hmr_tail_hoist.py applied to Syed af846e54"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_syed_af846e54_hoist/verify_lead-syedhoist-200m_200M.json",
+       "bytes": 504,
+       "quote": "\"score\": 96709.92818338686,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_syed_af846e54_hoist/PROVENANCE.md",
+       "bytes": 1235,
+       "quote": "Base official cost (harvest verify, full domain 1 shot/x): 96,957.62 / 96,957.74; mean Toffoli 1268.74.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "SUBMITTED stage_D_1107/submission.zip (sha 8b0d6d62...) as Kaggle ref 58090621 (local GM 25.0312; invsqrt 200M PASS 96,709.93)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "syed_hmr_carry_cache_v1 (94c989d8, Sol-B 7-site retained-carry cache)",
+     "outcome": "official 200M PASS 96,585.82; 7 certified caches, exactly 2.0 mean Toffoli removed",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/build_measurement_phase_cache.py",
+       "bytes": 5596,
+       "why": "Sol-B builder of retained-carry measurement-phase caches"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/certify_measurement_phase_cache.py",
+       "bytes": 4870,
+       "why": "Sol-B all-input/all-outcome certificate of each cache identity"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_solb_syed_carry_cache/verify_lead_200M.json",
+       "bytes": 504,
+       "quote": "\"score\": 96585.81502108015,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_solb_syed_carry_cache/PROVENANCE.md",
+       "bytes": 1801,
+       "quote": "Official verification: two full-domain salts PASS, costs 96585.73707284 / 96585.62816803",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/analysis/syed_cache_selected_certificates.json",
+       "bytes": 3895,
+       "quote": "\"source\": \"inv_syed/syed_hoist.kmx\",",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "95621d7e (public Syed V11 + Hosen42 measure-first)",
+     "outcome": "official 200M PASS 96,019.96 (mean Tof 1253.62); invq-I BDD cert over 869 outcomes",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "invq-I exact BDD certifier used for the all-outcome check"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_v11_hosen_95621d7e/verify_lead_200M.json",
+       "bytes": 502,
+       "quote": "\"score\": 96019.96144563444,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_v11_hosen_95621d7e/LEAD_PROVENANCE.md",
+       "bytes": 1473,
+       "quote": "UPDATE 19:15 UTC: invq-I exact symbolic certification PASS (exact_cert_full_invqI.json)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "bbfa9675 (public atakanaldemir domain-aware inverse)",
+     "outcome": "official 200M PASS 95,958.02; = 95621d7e minus one identity CSWAP (line 25929)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_v11_hosen_domainaware_bbfa9675/atakanaldemir_rebuild_and_verify.py",
+       "bytes": 11754,
+       "why": "public domain-aware compiler (atakanaldemir), copied unchanged; not ours"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_v11_hosen_domainaware_bbfa9675/verify_lead-bb-200m.json",
+       "bytes": 502,
+       "quote": "\"score\": 95958.02258834543,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_v11_hosen_domainaware_bbfa9675/LEAD_PROVENANCE.md",
+       "bytes": 1824,
+       "quote": "Exactly one change: KMX line 25929",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "3d28bec6 (Sol-B 971b3973 + atakanaldemir domain compiler, lead pass)",
+     "outcome": "official 200M PASS 95,849.475; parent 971b3973 (541 retimed HMRs + 6 caches, -1.75 mean Tof) lead salt 95,911.29",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_solb_v11cc6_domainaware_3d28bec6/domain_compile.py",
+       "bytes": 6318,
+       "why": "lead wrapper around atakanaldemir's rewrite() (CSWAP q23 q6 q28 removal)"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/hoist_with_map.py",
+       "bytes": 2196,
+       "why": "Sol-B retiming pass (541 HMRs) used for the 971b3973 parent"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/build_measurement_phase_cache.py",
+       "bytes": 5596,
+       "why": "Sol-B six-cache composition for 971b3973"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_solb_v11cc6_domainaware_3d28bec6/verify_dom_lead-sd-200m.json",
+       "bytes": 504,
+       "quote": "\"score\": 95849.47486519936,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_solb_v11cc6_domainaware_3d28bec6/solb_parent_971b3973/verify_lead-sb-a.json",
+       "bytes": 502,
+       "quote": "\"score\": 95911.28656649955,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_solb_v11cc6_domainaware_3d28bec6/solb_parent_971b3973/exact_basis_and_features.json",
+       "bytes": 405,
+       "quote": "\"measurements\": 875,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "13b5bf7a (public ozertuu/kirilltym carry-erasure port + CSWAP removal)",
+     "outcome": "official 200M PASS 95,492.98 (mean Tof 1245.12); parent 29505732 95,554.95; BDD cert 858 outcomes",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "invq-I certifier (13b5bf7a certificate)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_hosen_carry_erasure_domainaware_13b5bf7a/verify_lead-oz-200m.json",
+       "bytes": 504,
+       "quote": "\"score\": 95492.97789747814,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_hosen_carry_erasure_domainaware_13b5bf7a/verify_lead-kt-a_parent29505732.json",
+       "bytes": 502,
+       "quote": "\"score\": 95554.94687659845,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_hosen_carry_erasure_domainaware_13b5bf7a/LEAD_PROVENANCE.md",
+       "bytes": 1332,
+       "quote": "Static Toffoli-like 1422 -> 1404; mean 1253.62 -> 1245.12.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "candidates/.../LEAD_PROVENANCE.md still says 'Exactness over ALL HMR outcomes: NOT yet certified'; the certificate came later (log 00:38 11-08, lead_tools/lead2/certs/inv_13b5bf7a/exact_cert_full.json). No cert copy sits in the 13b5bf7a candidate folder."
+    },
+    {
+     "name": "7c10edba (public Hosen42 v6 q25 merge), Kaggle stage M",
+     "outcome": "official 200M PASS 95,430.97 (mean Tof 1244.12, -1.0 vs 13b5); stage M Kaggle 25.05756",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "invq-I certifier (7c10edba certificate)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_hosen_v6_q25_7c10edba/verify_lead-7c-200m.json",
+       "bytes": 504,
+       "quote": "\"score\": 95430.97397326173,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_hosen_v6_q25_7c10edba/LEAD_PROVENANCE.md",
+       "bytes": 1330,
+       "quote": "Mean Toffoli 1245.118 -> 1244.118.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "KAGGLE SCORE stage M (ref 58121119): **25.05756** = local 25.05757",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "candidates/inv_pub_hosen_v6_q25_7c10edba/LEAD_PROVENANCE.md says 'not separately certified', but log 07:29 11-08 and lead_tools/lead2/certs/inv_7c10edba/exact_cert_full.json show an exact cert (858 outcomes, 0 errors); no cert copy in the candidate folder."
+    },
+    {
+     "name": "1c5b1ee2 (public maoxin123 conditional uncompute), Kaggle stage N",
+     "outcome": "official 200M PASS 95,368.92 (mean Tof 1243.12); BDD cert 874 outcomes; stage N Kaggle 25.06315 (team best)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "invq-I certifier (1c5b1ee2 certificate)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_1c5b1ee2/verify_lead-1c-200m.json",
+       "bytes": 504,
+       "quote": "\"score\": 95368.92471975472,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_1c5b1ee2/LEAD_PROVENANCE.md",
+       "bytes": 1429,
+       "quote": "10 new PUSH_CONDITION/POP_CONDITION blocks",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "KAGGLE SCORE stage N (ref 58127384): **25.06315** = local 25.06316",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "034c7c2a (public maoxin123 v1 + Hosen42 q25, also heliosli dataset)",
+     "outcome": "official 200M PASS 95,345.569 (mean Tof 1242.74, 36,477 ops); BDD cert 874 outcomes; -23.4 vs 1c5b1ee2; never submitted",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/cert_034c/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "byte-identical copy of the invq-I certifier used by the lead for 034c"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_034c7c2a/verify_lead-034c-200m.json",
+       "bytes": 504,
+       "quote": "\"score\": 95345.56879280899,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_034c7c2a/LEAD_PROVENANCE.md",
+       "bytes": 1148,
+       "quote": "Versus 1c5b1ee2 (95,368.925 at 200M shots): -23.4 (-0.0245 %).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "VERIFIED: invsqrt 034c7c2a lead-034c-200m (200,540,928 shots) PASS 95,345.569.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    }
+   ]
+  },
+  {
+   "section": "2",
+   "family": "BDD certification (all x x all HMR outcomes; basis + rotation guards)",
+   "verdict": "applied to 95621d7e, 13b5bf7a, 7c10edba, 1c5b1ee2, 034c7c2a (plus bbfa9675 and Sol-B audits; see discrepancies)",
+   "approaches": [
+    {
+     "name": "Certifier and its decompiled 41-feature model (invq-I tool on Sol-A decompiler)",
+     "outcome": "BDD over all 3,133,452 x and every independent HMR bit; grades itself partial-check (Clifford phases out of scope)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "invq-I exact certifier; imports numeric_model (Sol-A) and bdd_boolean"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/builder/numeric_model.py",
+       "bytes": 3725,
+       "why": "Sol-A's exact integer phase model (41 features) used as the guard reference"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/builder/build.py",
+       "bytes": 2782,
+       "why": "Sol-A replay builder that regenerates public c17971af"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "quote": "Clifford/other phase is omitted from basis-support state.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/builder/complete_phase_model_check.json",
+       "bytes": 183,
+       "quote": "\"low_mismatches\": 0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/REPORT.md",
+       "bytes": 114075,
+       "quote": "The public circuit is regenerated **byte for byte** by `out/builder/build.py`",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft §2 code reads d.get('basis_errors') and d.get('dirty_resets'); the JSON certificates have no 'basis_errors' key (basis errors are the list checks.final_errors) and 'dirty_resets' is a list ([]), so the printed line shows basis_errors=None dirty=[]. The counts basis_errors/rotation_mismatches/dirty_resets as integers exist only in the cert.log DONE lines. Also Sol-A build.py's own docstring calls itself 'partial structural recovery' (replay of exact gate order), although it does reproduce the sha."
+    },
+    {
+     "name": "Certificate 95621d7e",
+     "outcome": "869 outcomes, 0 final errors, 0/41 rotation mismatches, 0 dirty resets",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "certifier"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_v11_hosen_95621d7e/exact_cert_full_invqI.json",
+       "bytes": 9606,
+       "quote": "\"measurements\": 869,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_v11_hosen_95621d7e/exact_cert_full_invqI.json",
+       "bytes": 9606,
+       "quote": "\"rotation_feature_mismatches\": 0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/analysis/inv_v11/exact_cert_full.json",
+       "bytes": 9606,
+       "quote": "\"source_kmb_sha256\": \"95621d7ee3e13d91d27b2ee8627cd96d861a2ce696a0fa3afee2e1e01465316d\",",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Certificate 13b5bf7a",
+     "outcome": "858 outcomes, 0 errors, 41/41 guards",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "certifier"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/certs/inv_13b5bf7a/exact_cert_full.json",
+       "bytes": 9810,
+       "quote": "\"measurements\": 858,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/certs/inv_13b5bf7a/exact_cert_full.json",
+       "bytes": 9810,
+       "quote": "\"source_kmb_sha256\": \"13b5bf7a18bce52a19c17e929869b852c0a1bb58d1d49bd7781570cc9ca762c9\",",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "invq-I CERTIFIED 13b5bf7a: exact BDD over all 3,133,452 inputs x 858 independent HMR outcomes, 0 basis errors, 0 dirty resets, 41/41 rotation guards match",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Certificate 7c10edba",
+     "outcome": "858 outcomes, 0 basis/rotation/dirty errors",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "certifier"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/certs/inv_7c10edba/exact_cert_full.json",
+       "bytes": 9810,
+       "quote": "\"measurements\": 858,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/certs/inv_7c10edba/cert.log",
+       "bytes": 2656,
+       "quote": "DONE {'evidence': 'partial-check', 'inputs': 3133452, 'measurements': 858, 'basis_errors': 0, 'rotation_mismatches': 0, 'phase_rewrite_count': 0, 'phase_rewrite_mismatches': 0, 'dirty_resets': 0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "NEW invsqrt BEST 7c10edba: 200M PASS 95,430.974 + exact BDD certificate (all x, all 858 HMR outcomes; 0 basis/rotation/dirty errors)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft gives no outcome count for 7c10edba; it is 858."
+    },
+    {
+     "name": "Certificate 1c5b1ee2",
+     "outcome": "874 outcomes, 0 basis/rotation/dirty errors",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "certifier"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_1c5b1ee2/exact_cert_full.json",
+       "bytes": 9761,
+       "quote": "\"measurements\": 874,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/certs/inv_1c5b1ee2/cert.log",
+       "bytes": 2753,
+       "quote": "DONE {'evidence': 'partial-check', 'inputs': 3133452, 'measurements': 874, 'basis_errors': 0, 'rotation_mismatches': 0, 'phase_rewrite_count': 0, 'phase_rewrite_mismatches': 0, 'dirty_resets': 0,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft gives no outcome count for 1c5b1ee2; it is 874. Its JSON records a truncated hash (\"source_kmb_sha256\": \"1c5b1ee282904faf\"), not the full 64-hex sha; the candidates/ and lead_tools/ copies are identical files."
+    },
+    {
+     "name": "Certificate 034c7c2a",
+     "outcome": "874 outcomes, 0 basis/rotation/dirty errors, 14.6 s",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/cert_034c/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "certifier copy used for 034c"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_034c7c2a/exact_cert_full.json",
+       "bytes": 9810,
+       "quote": "\"measurements\": 874,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_034c7c2a/exact_cert_full.json",
+       "bytes": 9810,
+       "quote": "\"source_kmb_sha256\": \"034c7c2a54d51e13aff6e62ec4c14997d3968b6c11122146c57290b1a1b8c7e2\",",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_034c7c2a/cert.log",
+       "bytes": 2425,
+       "quote": "DONE {'evidence': 'partial-check', 'inputs': 3133452, 'measurements': 874, 'basis_errors': 0, 'rotation_mismatches': 0,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Certificate bbfa9675 (exists; not listed in the draft)",
+     "outcome": "869 outcomes, 0 final errors, 0/41 rotation mismatches, 0 dirty resets",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/certify_inv_v11_exact.py",
+       "bytes": 15015,
+       "why": "certifier"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/analysis/inv_bbfa/exact_cert_full.json",
+       "bytes": 9806,
+       "quote": "\"source_kmb_sha256\": \"bbfa9675880e91fd43e5280a50f8ba0eeb4e0473fc98ba6284673407c927cd68\",",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/analysis/inv_bbfa/exact_cert_full.json",
+       "bytes": 9806,
+       "quote": "\"measurements\": 869,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "CONTRADICTS draft §2 ('bbfa9675 and 3d28bec6 were verified officially but never certified'): invq-I's sandbox holds a full-domain certificate of bbfa9675 itself (869 outcomes, checks.final_errors [], rotation_feature_mismatches 0, dirty_resets []). It is not copied into candidates/inv_pub_v11_hosen_domainaware_bbfa9675/."
+    },
+    {
+     "name": "Sol-B exact basis/41-feature audits of 971b3973, 3d28bec6 and 13b5bf7a (different tool)",
+     "outcome": "971b3973: 875 outcomes; 3d28bec6: 875 outcomes; 13b5bf7a: 858 outcomes; all zero errors/dirty resets",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/make_feature_certificate.py",
+       "bytes": 2435,
+       "why": "Sol-B feature/basis certificate tool"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/candidates/lead_stacked_3d28bec6/lead_3d28bec6_basis_full.json",
+       "bytes": 405,
+       "quote": "\"measurements\": 875,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_solb_v11cc6_domainaware_3d28bec6/solb_parent_971b3973/exact_basis_and_features.json",
+       "bytes": 405,
+       "quote": "\"rotation_features_checked\": 41,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/candidates/lead_13b5bf7a_base/exact_basis_and_features.json",
+       "bytes": 405,
+       "quote": "\"measurements\": 858,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Refines draft §2: 3d28bec6 was not certified with invq-I's certifier, but Sol-B's own exact all-input/all-outcome basis + 41-feature audit covers it (same evidence grade, partial-check). Sol-B also independently re-audited 13b5bf7a (858 outcomes)."
+    }
+   ]
+  },
+  {
+   "section": "3",
+   "family": "Measurement retiming, carry caches, conditional uncompute",
+   "verdict": "small verified gains, later superseded by public rewrites",
+   "approaches": [
+    {
+     "name": "HMR tail hoist (Sol-B, exact Kraus identity)",
+     "outcome": "-4 CCX on c17971af: 97,746.8 -> 97,499.06/97,499.09 (two full-domain salts)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/build_hmr_tail_hoist.py",
+       "bytes": 4236,
+       "why": "builder"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/check_hmr_tail_hoist_exact.py",
+       "bytes": 13610,
+       "why": "exact check"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_hmr_tail_hoist_v1/verify_solb_a.json",
+       "bytes": 502,
+       "quote": "\"score\": 97499.05995508186,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/REPORT.md",
+       "bytes": 60796,
+       "quote": "This hoists 520 measurements and removes unconditional CCXs at original lines 29,393; 29,601; 30,185; 30,457.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Retained-carry caches (Sol-B)",
+     "outcome": "7 caches on c17971af/Syed = exactly -2.0 mean Tof; 6 caches on 95621d7e = exactly -1.75 (all certified, 0 rejected)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/build_measurement_phase_cache.py",
+       "bytes": 5596,
+       "why": "builder"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/certify_measurement_phase_cache.py",
+       "bytes": 4870,
+       "why": "exact identity certificate"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/REPORT.md",
+       "bytes": 60796,
+       "quote": "Six removed CCZs have expected cost 1/4 each and one costs 1/2, for exactly two mean Toffolis.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/REPORT.md",
+       "bytes": 60796,
+       "quote": "Six retained-carry caches then pass exact full-domain/all-outcome identity checks with zero rejects and save exactly 1.75 mean Toffolis",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/candidates/hmr_carry_cache_v1/verify_a.json",
+       "bytes": 502,
+       "quote": "\"score\": 97374.97520956796,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Cache re-screen after the 13b5bf7a carry port (invq-I) and on 3d28bec6 (Sol-B)",
+     "outcome": "zero further caches (17,401 trajectories on retimed 13b5bf7a; zero on 3d28bec6)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/screen_inv_v11_carry_cache.py",
+       "bytes": 8724,
+       "why": "invq-I carry-cache screen"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/analysis/inv_13b5bf7a_retimed_carry_routed_quadratic_branch_screen.json",
+       "bytes": 180,
+       "quote": "\"trajectories\": 17401,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/analysis/inv_13b5bf7a_retimed_carry_routed_quadratic_branch_screen.json",
+       "bytes": 180,
+       "quote": "\"records\": [],",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/REPORT.md",
+       "bytes": 60796,
+       "quote": "A cache screen found zero additional carry caches.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The invq-I screen is graded \"evidence\": \"estimate\" (sampled trajectories), not an exact negative."
+    },
+    {
+     "name": "Conditional uncompute (public maoxin123) and our search for more sites",
+     "outcome": "1c5b1ee2: -1.0 mean Tof via 10 PUSH/POP_CONDITION blocks; our exact branch scans on 1c found nothing; 034c7c2a later -0.377 more",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/find_inv_branch_ccx_single_conditional_inactive.py",
+       "bytes": 31103,
+       "why": "invq-I exact branch-conditional CCX inactivity scan (one of the arity-1..10 family)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_1c5b1ee2/LEAD_PROVENANCE.md",
+       "bytes": 1429,
+       "quote": "measured bits) -> mean Toffoli 1244.118 -> 1243.118 (-1.0)",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "LEAD_NOTES ('mean Toffoli counts executed gates: move Toffolis under PUSH_CONDITION of an existing measured bit when one branch does not need them')",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 43226,
+       "quote": "On 1c, exact CCX inactivity scans found no branch for arities one through ten, including all six high-support gates and 8,704 literal-selection/value contexts.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "034c7c2a vs 1c5b1ee2 mean Toffoli (200M receipts): 1242.7409 vs 1243.1176 = -0.377, consistent with the draft \"about -0.38\"."
+    },
+    {
+     "name": "Redundant-gate screen on bbfa9675 (lead, sampled)",
+     "outcome": "15 surviving CCZ candidates, <= 2e-4 execution each, 0.001 mean Toffoli in total",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/inv_domain/screen_redundant.py",
+       "bytes": 8891,
+       "why": "lead correlation-aware sampled screen (never-fires / redundant control / product = wire)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/inv_domain/screen_s8.json",
+       "bytes": 4655,
+       "quote": "\"samples\": 8,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "15 survive, but their mean execution frequency is <= 2e-4 each, 0.001 mean Toffoli in total (~ -0.06 score).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Exact affine CCX/CCZ/CSWAP certification on hoist_v1 (Sol-B)",
+     "outcome": "0 certified, 53 rejected; CSWAP affine nominations: none",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/certify_affine_toffolis.py",
+       "bytes": 3279,
+       "why": "exact all-input/all-outcome certifier of affine Toffoli replacements"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/find_affine_cswaps.py",
+       "bytes": 12122,
+       "why": "CSWAP affine nomination search"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/analysis/affine_toffoli_certificates.json",
+       "bytes": 41665,
+       "quote": "\"certified\": [],",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/analysis/cswap_affine_nominations.json",
+       "bytes": 2,
+       "quote": "[]",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Sol-B's own exact full-domain affine CCX/CCZ/CSWAP certification on hoist_v1 already rejected all nominations",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Hoist port to chemistry loaders (pi)",
+     "outcome": "73-76 HMRs movable per loader, 0 CCX converted in all 15 loaders",
+     "scripts": [],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "DFTHC loader port of Sol-B hmr_tail_hoist on public daifan dfthcsos (15 loaders): 73-76 HMRs movable per loader but 0 CCX converted in all 15",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Script/result (pi_dfhoist/results.json) belong to the chemistry dataset; only the log entry is in this task's material."
+    },
+    {
+     "name": "Lazy table-aware cleanup (Sol-A, not in draft)",
+     "outcome": "-0.489 mean Tof stacked on hoist_v1: 97,468.66 / 97,468.61 (two full-domain salts); superseded by the Syed base",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/builder/build.py",
+       "bytes": 2782,
+       "why": "Sol-A builder that also carried the table-aware cleanup transforms"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/late_cleanup_lazy_v1/verify_lazy-cleanup-a.json",
+       "bytes": 502,
+       "quote": "\"score\": 97468.6559",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/REPORT.md",
+       "bytes": 114075,
+       "quote": "It stacks Sol-B's four-Toffoli hoist with a new **501/1024 = 0.4892578125 mean-Toffoli reduction** in table-aware measurement cleanup.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft §3 omits this small verified Sol-A gain (log 12:41 11-07 \"late_cleanup_lazy_v1 (old base, 97,468.66, -0.5 Tof)\")."
+    }
+   ]
+  },
+  {
+   "section": "4",
+   "family": "Width: Q62 -> Q61",
+   "verdict": "no complete Q61 was ever built; the composition priced at +59.6 to +68.6 Toffolis against a +25 break-even",
+   "approaches": [
+    {
+     "name": "61-wire lookup module (Sol-B lookup61; invq-I team_best_lookup61)",
+     "outcome": "+26 CCX (195 vs 169), +17 (186) after interval-DP schedule; exact over 256 addresses x all outcomes; Q62 bridge 99,358.6",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/compress_lookup.py",
+       "bytes": 23152,
+       "why": "Sol-B 61-wire lookup compiler"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/check_lookup_module.py",
+       "bytes": 2989,
+       "why": "Sol-B exact module check"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/compile_syed_lookup61.py",
+       "bytes": 23130,
+       "why": "invq-I lookup61 compiler"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/analysis/lookup61_lookahead_seed3_proof.json",
+       "bytes": 416,
+       "quote": "\"new_toffolis\": 195,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/analysis/lookup61_planned_seed7_proof.json",
+       "bytes": 417,
+       "quote": "\"new_toffolis\": 186,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/candidates/lookup61_bridge_lookahead_s3/verify_sol2-bridge-a.json",
+       "bytes": 500,
+       "quote": "\"score\": 99358.56278008125,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The c179-era module does not transfer to V11/13b5: lookup61_13b5_port_seed31_proof.json lists 39 basis_errors and 2 original phase terms (Sol-B REPORT \"fails exact transfer\")."
+    },
+    {
+     "name": "High-phase q43 eviction + decode bridge (invq-H)",
+     "outcome": "+27 CCX for one wire (W61), official Q62 bridge 98,259.7",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/candidates/invqh_syed_phase_decode_v2/build_candidate.py",
+       "bytes": 8347,
+       "why": "invq-H generator of the q43/decode bridge"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/REPORT_old_1108.md",
+       "bytes": 73783,
+       "quote": "| 61 | +27 | 0 | Built and verified component |",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/candidates/invqh_syed_phase_decode_v2/verify_invqh-v2-a.json",
+       "bytes": 502,
+       "quote": "\"score\": 98259.68901147078,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "61-wire outer suffix (Sol-B syed_outer61_bridge_v1 / packed_v1)",
+     "outcome": "+15.625 C vs Syed hoist; Q62 bridge 97,678.66; 27 width peaks remain before line 18,785",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/build_outer_width_stage3.py",
+       "bytes": 1981,
+       "why": "suffix builder (stage 3)"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/build_outer_width_stage2.py",
+       "bytes": 2896,
+       "why": "suffix builder (stage 2)"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/pack_reachable_wires.py",
+       "bytes": 6743,
+       "why": "physical packing of the suffix into q0..q60"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/candidates/syed_outer61_bridge_v1/PROVENANCE.md",
+       "bytes": 1247,
+       "quote": "Expected C overhead +15.6249980926514 versus Syed hoist.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/candidates/syed_outer61_bridge_v1/verify_a.json",
+       "bytes": 517,
+       "quote": "\"score\": 97678.65920536556,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Composition economics (lead)",
+     "outcome": "+26 +27 +15.6 = +68.6 -> C ~1626, ~99.2k at Q61 vs 96.6k; break-even +25",
+     "scripts": [],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "ECONOMICS (lead): Q61 by composition (lookup61 +26 CCX, high-phase q43 +27, Sol-B suffix61 +15.6) gives C ~1626, i.e. ~99.2k > 96.6k, a LOSS (break-even at Q61 is +25).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The +59.6 variant (lookup at +17) is the draft's arithmetic, not a logged figure."
+    },
+    {
+     "name": "Single-peak releases on 13b5bf7a (Sol-B q20/q29/q58)",
+     "outcome": "+2/+1/+7 = +10 Toffolis, full-width intervals 101 -> 85, official 96,113.16 at Q62; prefix peak [2487,14767] unresolved",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/retime_lead_13b5_q20.py",
+       "bytes": 8907,
+       "why": "q20 retime"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/build_lead_13b5_q29_eviction.py",
+       "bytes": 2372,
+       "why": "q29 eviction"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/tools/build_lead_13b5_q58_eviction.py",
+       "bytes": 5124,
+       "why": "q58 eviction"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/candidates/lead_13b5bf7a_q20_q29_q58_combo_v1/verify_a.json",
+       "bytes": 501,
+       "quote": "\"score\": 96113.16421134619,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-b/reports_repo/REPORT.md",
+       "bytes": 60796,
+       "quote": "q58 + q29 + q20 releases compose exactly, reduce full-width intervals 101 to 85, and cost +10 Toffolis",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "it had no complete Q61 (prefix peak unresolved), no handover",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "invq-I Q61 bridge (q20 pinch)",
+     "outcome": "q40-omitting lookup +26 CCX; splice blocked by the q20 allocation pinch; q20 recompute needs 107 AND terms vs 4 CCX",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/build_13b_q61_simple_bridge.py",
+       "bytes": 13361,
+       "why": "invq-I Q61 bridge builder on 13b5bf7a"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "q20 retiming passes 2 salts but Q61 bridge pinches at line 17,364 (paper price -15 only); no further caches/rewrites.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 43226,
+       "quote": "q40 omission local module exact over 256 addresses × 6 outcomes, but +26 CCX; full splice fails at q20 line 17,330.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Line numbers differ by source: the log's 17,364 refers to the retimed 13b5bf7a KMX; invq-I's final report gives the q20 pinch at line 17,330 on 1c5b1ee2 (same pinch)."
+    },
+    {
+     "name": "invq-L W54 staged-lookup route",
+     "outcome": "+215 paired CCX reaching line 16,041 vs +228.03 W54 break-even; partial route (later consumers unresolved), on 7c10edba",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/tools/build_inv7c10_selective_linear_handoff.py",
+       "bytes": 8260,
+       "why": "selective W54 encoded stream (+199 paired CCX through line 16,006)"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/tools/build_inv7c10_q393_materialized_controls.py",
+       "bytes": 6606,
+       "why": "zero-slot q25/q51 materialization (+16, total +215 at line 16,041)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/invq-L_REPORT.md",
+       "bytes": 184731,
+       "quote": "This reaches line 16,041 at +215 CCX, within the +228.03 W54 break-even allowance by 13.03 CCX.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/invq-L_REPORT.md",
+       "bytes": 184731,
+       "quote": "This is still a partial route",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "L: W54 producer route +215 CCX near break-even 228",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Refines draft: +215 is within (not above) the 228 allowance, but only through line 16,041; the next consumer is unresolved and the exact-output version costs +334 (invq-L_REPORT.md)."
+    },
+    {
+     "name": "invq-S outer61 'netlist'",
+     "outcome": "span peak 61, delta C +17.62 vs 96,585.8 base; official 97,678.56 / 97,678.45 at Q62",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/sandbox_final_export_2026-11-09_in_invq-coef/prev_s2/out/tools_local/pack55.py",
+       "bytes": 6727,
+       "why": "invq-S adaptation of Sol-B pack_reachable_wires.py (55-60 limits fail)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/sandbox_final_export_2026-11-09_in_invq-coef/prev_s2/out/candidates/invqS_span_outer61_v1/verify_s1.json",
+       "bytes": 516,
+       "quote": "\"score\": 97678.56270173316,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/sandbox_final_export_2026-11-09_in_invq-coef/prev_s2/out/candidates/invqS_span_outer61_v1/PROVENANCE.md",
+       "bytes": 1091,
+       "quote": "Source: bundle/relay_1810/solb_width/candidates/syed_outer61_bridge_v1 (Sol-B outer61 bridge), copied and re-verified here.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Refines draft §4: invq-S's outer61 is not an independent route; it is Sol-B's syed_outer61_bridge_v1 re-verified (same KMB sha e67995e9...). +17.62 is priced against the carry-cache base C 1557.84, +15.62 against Syed hoist."
+    }
+   ]
+  },
+  {
+   "section": "5",
+   "family": "Width: lower bound for the Syed datapath",
+   "verdict": "about Q55 live wires (paper estimate); no route to Q55 was established",
+   "approaches": [
+    {
+     "name": "Column-streamed liveness minimum (invq-S, from invq-d design)",
+     "outcome": "estimated_minimum_live_wires 55 = 22+17+12+4; entry functions rank 56; 54 judged unreachable within +60 C (argument, not proof)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/sandbox_final_export_2026-11-09_in_invq-coef/prev_s2/out/checker.py",
+       "bytes": 1090,
+       "why": "span contract checker"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/sandbox_final_export_2026-11-09_in_invq-coef/prev_s2/out/tools_local/pack55.py",
+       "bytes": 6727,
+       "why": "exact reachable-support packing at limits 55-61"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/sandbox_final_export_2026-11-09_in_invq-coef/prev_s2/out/lower_bound_proof.json",
+       "bytes": 6409,
+       "quote": "\"estimated_minimum_wires_formula\": \"22 + 17 + 12 + 4 = 55\",",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/sandbox_final_export_2026-11-09_in_invq-coef/prev_s2/out/lower_bound_proof.json",
+       "bytes": 6409,
+       "quote": "\"deep_cut_impossibility\": \"estimate/argument, not a formal proof\"",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/sandbox_final_export_2026-11-09_in_invq-coef/prev_s2/out/pack55_attempt.json",
+       "bytes": 1640,
+       "quote": "\"minimum_successful_suffix_limit_with_this_algorithm\": 61,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The 55 figure comes from invq-d's column-stream design (\"source\": \"bundle/invq_share/invq_d\" in lower_bound_proof.json); invq-S packaged it. The JSON calls it \"numerical paper design ... no quantum circuit emitted\"."
+    },
+    {
+     "name": "invq-H inner core boundary (54 live)",
+     "outcome": "inner-arithmetic handoff at source line 20,599 has 54 live wires",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/candidates/invqh_syed_phase_decode_v2/build_candidate.py",
+       "bytes": 8347,
+       "why": "invq-H bridge generator (liveness tables in report)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/REPORT_old_1108.md",
+       "bytes": 73783,
+       "quote": "plus q0–q13, q23 and 13 preformed accumulator/table values | 54 |",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "With invq-H's inner 54, the Syed datapath floor is ~Q55.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Q55 pricing (outside agent + lead)",
+     "outcome": "Q55 at unchanged C = 84,601 (would reach the <=87,486 goal); at +25 CCX/qubit ~94,200",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/tools/exact_eval.py",
+       "bytes": 1130,
+       "why": "outside agent exact model evaluator (ledger in REPORT)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/REPORT.md",
+       "bytes": 6666,
+       "quote": "**84,601 (estimate)**",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Ledger: Q55 84,601 assumes zero Toffoli increase; at the measured +25 CCX/qubit it is ~94,200, so no route to 87,429 is established.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "That is invsqrt <= 87,486 (-8.3%)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The ~94,200 figure is the lead's calculation in the log (the outside agent only notes the +25 CCX/qubit risk). The 87,429 vs 87,486 goal values differ by date (87,429 in the outside-agent prompt; 87,486 in the 11-09 10:15 goal arithmetic)."
+    }
+   ]
+  },
+  {
+   "section": "6",
+   "family": "Qubit-lean new architectures (Sol-A)",
+   "verdict": "far worse (Q55 at 297,133; Q58 at 182,880)",
+   "approaches": [
+    {
+     "name": "lean_factored_even_q55_v1",
+     "outcome": "Q55, 2,770.5 mean Tof, 354 rotations (eps 7.29e-14), official 297,133.10 / 297,132.77",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/builder/lean_factored.py",
+       "bytes": 20280,
+       "why": "Sol-A lean factored architecture generator"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_factored_even_q55_v1/verify_lean-even-a.json",
+       "bytes": 502,
+       "quote": "\"score\": 297133.09861126554,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_factored_even_q55_v1/verify_lean-even-a.json",
+       "bytes": 502,
+       "quote": "\"rotation_eps\": 7.28833491053813e-14,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/REPORT.md",
+       "bytes": 114075,
+       "quote": "The previously emitted `lean_factored_even_q55_v1` is now **official-verify PASS at both full-domain salts**: **297,133.09861 / 297,132.77091**, Q55, 354 rotations",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "lean_accumulated_trim_q58_v1",
+     "outcome": "Q58, 45 rotations, 2,828.5 mean Tof, official 182,880.04 / 182,880.34 (C 3,153)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_accumulated_trim_q58_v1/sources/outer_arithmetic.py",
+       "bytes": 4633,
+       "why": "short-word borrowed-bit adders"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/tools/optimize_outer_row_order.py",
+       "bytes": 6279,
+       "why": "exact 14!-order row-order optimizer"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/tools/check_outer_order_certificates.py",
+       "bytes": 4225,
+       "why": "independent order-certificate checker"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_accumulated_trim_q58_v1/verify_lean_accumulated_trim_q58_v1-a.json",
+       "bytes": 500,
+       "quote": "\"score\": 182880.0442398414,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_accumulated_trim_q58_v1/verify_lean_accumulated_trim_q58_v1-a.json",
+       "bytes": 500,
+       "quote": "\"toffoli_count\": 2828.4972037229227,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/REPORT.md",
+       "bytes": 114075,
+       "quote": "| 62 | 62 | 435 | 2568.5 | 179372.63 | 100663.63 |",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Sol-A also priced the whole family: even with all other stages free the component-only price is 100,663.63 (> team best). The 2.26x ratio in the draft uses 3d28bec6's 1250.9 mean Toffoli."
+    },
+    {
+     "name": "Q48-Q53 variants",
+     "outcome": "Q51 235,484.9; Q52 244,782.5; Q48 250,193.3; Q53 293,585.8 (all 354 rotations)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_quadratic_b8_q51_v1/sources/quadratic_lookup.py",
+       "bytes": 4246,
+       "why": "generic quadratic lookup compiler"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_quadratic_b8_q51_v1/verify_quadratic-b8-a.json",
+       "bytes": 505,
+       "quote": "\"score\": 235484.8650967612,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_transposed_q53_v1/verify_transposed-a.json",
+       "bytes": 504,
+       "quote": "\"score\": 293585.77055422385,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_packed_q48_v3/verify_packed-a.json",
+       "bytes": 504,
+       "quote": "\"score\": 250193.291351497,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Q62 staged-lookup control",
+     "outcome": "official 343,067.83 / 343,068.14 (primitive validation)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_staged_lookup_q62_control_v1/sources/staged_intercept.py",
+       "bytes": 5475,
+       "why": "staged coefficient loader"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__sol-a/reports_repo/candidates/lean_staged_lookup_q62_control_v1/verify_staged-lookup-a.json",
+       "bytes": 505,
+       "quote": "\"score\": 343067.82713901816,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Line stopped (lead retask)",
+     "outcome": "Sol-A retasked to DQI width at 23:43 UTC 11-07",
+     "scripts": [],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "its qubit-lean invsqrt architecture line (since 12:50) produced only non-competitive controls (best complete Q58 182,880; Q48-Q53 at 235k-343k, 354 rotations)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The log lumps the Q62 343k control into 'Q48-Q53 at 235k-343k'; the draft separates them correctly (Q51-Q53 span 235,485-293,586; 343,068 is the Q62 control). First complete Q56 architecture: 286,459.83 / 286,459.80 (Sol-A REPORT), not in the draft."
+    }
+   ]
+  },
+  {
+   "section": "7",
+   "family": "Rotation precision, angle LPs, rotation deletion",
+   "verdict": "angle-only refits saturated; rotation deletion infeasible",
+   "approaches": [
+    {
+     "name": "Error budget already saturated",
+     "outcome": "worst err/tol 0.99932 (x=161) on every lineage receipt; eps 2.434e-13 = pi*margin/n_rot",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/ws_bundle/verifiers/invsqrt/verify_submission_invsqrt.py",
+       "bytes": 17210,
+       "why": "verifier: eps derived from the minimum margin"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_034c7c2a/verify_lead-034c-200m.json",
+       "bytes": 504,
+       "quote": "\"worst_error_over_tolerance\": 0.9993237694056958,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "candidates/inv_pub_maoxin_034c7c2a/verify_lead-034c-200m.json",
+       "bytes": 504,
+       "quote": "\"rotation_eps\": 2.434041480874084e-13,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Max-margin LP (invq-S) transplanted onto 3d28bec6 (lead)",
+     "outcome": "+3 raw 2^-64 units of margin; 95,849.003 / 95,849.238 / 95,849.445 (200M) vs 95,849.475: noise",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/reports_repo/scratchpad/solve_lp.py",
+       "bytes": 7158,
+       "why": "invq-S cutting-plane LP over the 41 angles"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/reports_repo/candidates/invqS_lp_exactmargin/rewrite_angles.py",
+       "bytes": 1511,
+       "why": "writes the LP angles into the KMB"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/lp_angles/transplant_angles.py",
+       "bytes": 1458,
+       "why": "lead transplant of the 41 Z_POW angles onto 3d28bec6"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/lp_angles/verify_lead-lp-200m.json",
+       "bytes": 503,
+       "quote": "\"score\": 95849.44539847954,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_tools/lead2/lp_angles/verify_lead-lp-a.json",
+       "bytes": 503,
+       "quote": "\"score\": 95849.00343519113,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/reports_repo/lp_certificate.json",
+       "bytes": 2401,
+       "quote": "\"improvement_raw_units\": 3,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The log (21:59 11-07) says 'the margin does not enter the cost (eps is fixed by the spec)'. The verifier computes eps = pi*min_margin/2^64/n_rot, and the LP file's eps is slightly larger (2.4340416054882884e-13 vs 2.434041480874084e-13). So the gain is real but tiny (invq-coef prices +3 units at about 0.00003 score). The conclusion (shot noise dominates) stands."
+    },
+    {
+     "name": "Lead 11-06 LP and invq-S's earlier 'CANDIDATE READY'",
+     "outcome": "lead LP: public angles already optimal; invq-S 96,019.48 then robust salts 96,020.17/96,020.25: noise",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_workspace/inv_work/lp_margin.py",
+       "bytes": 1644,
+       "why": "lead max-min-margin LP (11-06)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "current margin 3.1766e-12 turns → public angles already optimal (NEGATIVE).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/reports_repo/REPORT.md",
+       "bytes": 2552,
+       "quote": "CANDIDATE READY: /home/user/work/out/candidates/invqS_lp_exactmargin/invsqrt.kmb cost 96019.48141283367",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-S/reports_repo/candidates/invqS_lp_exactmargin/verify_robust-a.json",
+       "bytes": 503,
+       "quote": "\"score\": 96020.25055306625,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Rotation deletion (invq-c screen)",
+     "outcome": "dropping rotation 15 leaves min margin -207,595,653 units (worst ratio 1.33); 16-20 worse",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/bundle/invq_share/invq_c/invq_c/screen_rotation_drops.py",
+       "bytes": 1255,
+       "why": "invq-c drop + refit screen"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/bundle/invq_share/invq_c/invq_c/refit_rotation_subset.py",
+       "bytes": 2960,
+       "why": "angle refit on the remaining rotations"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/bundle/invq_share/invq_c/invq_c/rotation_drop_screen.json",
+       "bytes": 1733,
+       "quote": "\"min_margin_units\": -207595653,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Rotation drops are closed: invq-c's rotation_drop_screen shows even the smallest rotation (15) leaves a negative full-domain LP optimum after refit.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The invq-c JSON covers rotations 15-20 only (6 entries); the claim for all 41 comes from invq-coef (all 41 single deletions LP-infeasible) and the outside agent's LS screen."
+    },
+    {
+     "name": "Rotation deletion (outside agent + invq-coef)",
+     "outcome": "only j=15/16 pass the LS necessary condition; smooth minimax j=15 best margin -3.34e-12 (surrogate); invq-coef: all 41 deletions infeasible",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/tools/drop_screen.py",
+       "bytes": 1879,
+       "why": "least-squares necessary-condition screen"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/tools/smooth_minimax.py",
+       "bytes": 3767,
+       "why": "smooth minimax refit"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/coef_co_design/screen_rotation_deletions.py",
+       "bytes": 4835,
+       "why": "invq-coef deletion LPs"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/REPORT.md",
+       "bytes": 6666,
+       "quote": "- Smooth minimax for drop-15: best margin **-3.3396e-12** at x=2,484,510",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/analysis/drop_screen.json",
+       "bytes": 7743,
+       "quote": "\"max_resid_ratio\": 72455.95518492883,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 94041,
+       "quote": "All 41 tested single-rotation deletions for the best numeric refit are infeasible.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Angle refit on 13b5bf7a (invq-coef)",
+     "outcome": "exact cert passes (858 outcomes); +3 q64 margin units; predicted saving 0.000026; salts 95,492.91 / 95,493.04 straddle base",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/candidates/invq_coef_angle_refit3q64/generator.py",
+       "bytes": 8793,
+       "why": "angle-only refit generator"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/candidates/invq_coef_angle_refit3q64/certify_candidate_exact.py",
+       "bytes": 15461,
+       "why": "exact certifier copy"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/candidates/invq_coef_angle_refit3q64/verify-angle-a.json",
+       "bytes": 501,
+       "quote": "\"score\": 95492.90743563538,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/candidates/invq_coef_angle_refit3q64/exact_cert_full.json",
+       "bytes": 10543,
+       "quote": "\"measurements\": 858,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 94041,
+       "quote": "a saving of only 0.000026",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Outside agent (public repo github-account-B/invsqrt_external_agent): margin saturation + ratio refit",
+     "outcome": "LP optimum 3.1765150e-12 vs baseline 3.1765419e-12 turns; ratio-optimal refit PASS but 95,498.413 (worse)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/tools/angle_lp.py",
+       "bytes": 5274,
+       "why": "absolute-margin LP"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/analysis/failed_angle_ratio_fit/build.py",
+       "bytes": 1475,
+       "why": "ratio-optimal refit build"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/analysis/angle_all_lp.log",
+       "bytes": 564,
+       "quote": "\"min_margin_turns\": 3.1765150405871356e-12,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/REPORT.md",
+       "bytes": 6666,
+       "quote": "- Baseline verifier min absolute margin: **3.1765419e-12 turns** at x=2,539,141",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/analysis/failed_angle_ratio_fit/verify_refit-a.json",
+       "bytes": 503,
+       "quote": "\"score\": 95498.41297027543,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Local copy is a read-only clone (lead_scratch/external_invsqrt_review/repo); the draft's repo name matches the log (15:32 11-08)."
+    },
+    {
+     "name": "Public open-problems forum post (topic 757030)",
+     "outcome": "lists the same invsqrt wall: ~62 qubit floor, 1 qubit ~ 25 Toffolis",
+     "scripts": [],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "The 'open problems' post (757030, a strong team, no circuits shared) lists the same walls as ours: barrel-shifter CSWAP count, invsqrt about 62 q floor (1 q about 25 Tof)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Only the lead log summary is archived (raw topic copies were in /mnt/storage/vqcc_scratch/kaggle_topics, not staged)."
+    }
+   ]
+  },
+  {
+   "section": "8",
+   "family": "Function-decomposition families (outside agents, GLM)",
+   "verdict": "priced, not built: quad-256 needs Q >= 70 (>= 100k)",
+   "approaches": [
+    {
+     "name": "opencode/GLM-5.3 agent 1: piecewise-polynomial screening",
+     "outcome": "session 1: quad-256 ~97.5k, quad-128 ~108k, cubic >=140k; final: quad-256 needs Q>=70 => >=100k (wire wall); 7+ families closed",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agents_local/opencode_agent/invsqrt/out/tools/ledger.py",
+       "bytes": 4149,
+       "why": "cost ledger"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agents_local/opencode_agent/invsqrt/out/tools/screen5.py",
+       "bytes": 10269,
+       "why": "exact full-domain numeric screens"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agents_local/opencode_agent/invsqrt/out/REPORT.md",
+       "bytes": 8286,
+       "quote": "quad-256's 28-bit accumulator forces Q≈70 ⇒ ≥≈100k even with all optimistic extras at C≈1452",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agents_local/opencode_agent/invsqrt/out/REPORT.md",
+       "bytes": 8286,
+       "quote": "| 2 | quad-128 (Baddr=6) at F1≥40 | EXACT 0.9721@F40 | EST ledger | ≈1747 | ≈108,000+ | worse |",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "GLM agent 1 final report: quad-256 row model priced at Q>=70 => >=100k, so the \"92k compressed 256-leaf\" idea from its session 1 is dead (wire wall); invsqrt function-decomposition families closed (7+).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft's 'quad-256 ≈ 97.5k' is the session-1 figure (log 16:30 11-08); the final REPORT row gives ≈100k-101.6k at Q70 for quad-256. Its best remaining idea is priced 'no better than ≈93-97k if it fully succeeds' (REPORT line 1)."
+    },
+    {
+     "name": "pm-inv 128-leaf quadratic refit (paper miner)",
+     "outcome": "exact full-domain model err/tol 0.6988; naive live set ~120 qubits; never built",
+     "scripts": [],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_workspace/sol_inv/refs/pm-inv/REPORT.md",
+       "bytes": 20794,
+       "quote": "max error/tolerance=0.698793 at x=2,121,688",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_workspace/sol_inv/refs/pm-inv/REPORT.md",
+       "bytes": 20794,
+       "quote": "giving a naïve live set `22+37+31+24+6=120` Q before carries",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Numerical model only; Q risk (naive live set 120).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "No pm-inv script is staged in this dataset (only its REPORT/IDEAS/JSON results, copied into the Sol-A workspace refs). The 120 figure is for the F=37 variant in the REPORT."
+    },
+    {
+     "name": "Outside agent (public package): reproduction + ledgers",
+     "outcome": "reproduced 1c5b1ee2 at 95,368.695; no candidate; 128-leaf quadratic priced 92,159 (estimate, unbuilt)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/tools/exact_eval.py",
+       "bytes": 1130,
+       "why": "exact integer phase model evaluator"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/tools/abs_margin.py",
+       "bytes": 3749,
+       "why": "absolute-margin computation"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/baseline_repro.json",
+       "bytes": 502,
+       "quote": "\"score\": 95368.69531123221,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/REPORT.md",
+       "bytes": 6666,
+       "quote": "NO CANDIDATE YET: baseline reproduced at 95,368.695",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "lead_scratch/external_invsqrt_review/repo/out/REPORT.md",
+       "bytes": 6666,
+       "quote": "**92,159 (estimate)**",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The GLM agent's verify_baseline_repro.json shows the identical 95,368.69531123221 (same public package and salt), so both agents report the same reproduction."
+    },
+    {
+     "name": "luna-adapt (local luna agent): adaptive row/rank exponent code",
+     "outcome": "encoder/decoder pair 50 mean Tof; adaptive table failed its cost screen (247 / 1,087 AND nodes vs ~15 allowed); closed negative",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__luna-adapt/reports_repo/luna_adapt/inputs/adaptive_octave_code.py",
+       "bytes": 2358,
+       "why": "invq-c's adaptive code used as input"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__luna-adapt/reports_repo/REPORT.md",
+       "bytes": 262751,
+       "quote": "No candidate is ready. Gate 1 passed, and a line-293 adaptive encoder/decoder pair is priced at 50 mean Toffoli-like operations, but the adaptive coefficient table did not clear its cost screen.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__luna-adapt/reports_repo/luna_adapt/line293_encoder/module_price.json",
+       "bytes": 1755,
+       "quote": "\"pair_toffoli_like\": 50,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "luna-adapt (invsqrt, closed with a negative)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "luna-adapt is a normalization/exponent recoding (invq-c design, est. Q61 92,041 at +0), not a piecewise function decomposition; the draft files it under §8."
+    }
+   ]
+  },
+  {
+   "section": "9",
+   "family": "Coefficient / lookup co-design (invq-coef)",
+   "verdict": "paper gain blocked (lookup inverse unsolved); angle-only part is noise",
+   "approaches": [
+    {
+     "name": "Numeric coefficient + angle refit price",
+     "outcome": "12 words in 10 rows: margin x1.236, same-gate price 95,259.99 on 1c5b1ee2 (-108.9) if < 1.757 mean Tof added; selector patch +290 CCX kills it",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/coef_co_design/price_margin_cashout.py",
+       "bytes": 3824,
+       "why": "price formula evaluator"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/coef_co_design/price_margin_cashout.json",
+       "bytes": 5198,
+       "quote": "\"score\": 95259.9899073389",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 94041,
+       "quote": "It must add <1.757 mean Toffoli-like gates to remain ahead.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Lookup extraction (47 truth tables) and inverse mapping",
+     "outcome": "47 exact 256-row tables at line 14,363, only 11 match older encoding; required deltas outside the rank-35 span; 0 exact inverses",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/coef_co_design/extract_target_lookup_truth.py",
+       "bytes": 4253,
+       "why": "truth-table extraction"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 94041,
+       "quote": "the target KMX lookup boundary at line 14,363 is extracted as 47 exact 256-row truth tables; only 11 output functions match the older `inv_best` encoding.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/coef_co_design/lookup_output_delta_inverse.json",
+       "bytes": 6072,
+       "quote": "\"exact_inverse_count\": 0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-coef/sandbox_final_export_2026-11-09/out/coef_co_design/lookup_output_delta_inverse.json",
+       "bytes": 6072,
+       "quote": "\"single_toggle_map_rank\": 35,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "lookup_output_delta_inverse.json is scoped to \"256-row representatives; one d=0 input per row; HMR outcomes fixed to zero\" (partial-check)."
+    },
+    {
+     "name": "Angle-only refit (implementable part)",
+     "outcome": "gain 0.000026 (noise); see §7",
+     "scripts": [],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "invq-coef: angle refit gains 0.000026 (noise).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    }
+   ]
+  },
+  {
+   "section": "10",
+   "family": "Gate-level searches (invq-L guard screens, window resynthesis)",
+   "verdict": "no admissible rewrite",
+   "approaches": [
+    {
+     "name": "inv-window (exact resynthesis of >12-wire windows, luna)",
+     "outcome": "retired as exhaustive negative; no output files survive",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "orchestration/agents2/prompts/inv-window.md",
+       "bytes": 1693,
+       "why": "mission prompt (only surviving artifact)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Retired inv-window + inv-q61 (acct2; exhaustive negatives).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "No inv-window result file exists in either dataset; the only evidence is the one-line log entry (11-06 19:40)."
+    },
+    {
+     "name": "inv-q61 (exact-liveness Q62 -> Q61 search, luna)",
+     "outcome": "retired as exhaustive negative; no output files survive",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "orchestration/agents2/prompts/inv-q61.md",
+       "bytes": 1981,
+       "why": "mission prompt (only surviving artifact)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Retired inv-window + inv-q61 (acct2; exhaustive negatives).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Same as inv-window: log-only evidence."
+    },
+    {
+     "name": "invq-L guard-affine / quadratic CCX target-run screens on 1c5b1ee2",
+     "outcome": "every sampled nomination rejected by exact replay over all 3,133,452 x and 47 HMR outcomes (through line 16,139)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/tools/screen_inv1c5_ccx_target_runs_guard_sparse.py",
+       "bytes": 14567,
+       "why": "sampled sparse one/two-CCX target-run screen"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/tools/verify_inv1c5_ccx_target_runs_guard_sparse.py",
+       "bytes": 11511,
+       "why": "exact BDD replay of nominations"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 103620,
+       "quote": "Exact BDD replay over all 3,133,452 valid x and all 47 independent HMR outcomes through line 16,139 rejected all four (0.93 s; 383,008 KB peak RSS).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 103620,
+       "quote": "The 1,024-input ×64-signature guard-affine run screen examined all 44 static CCX target runs and found no replacement.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "invq-I exact branch/affine CCX and CCZ scans on 1c5b1ee2 (not in draft §10)",
+     "outcome": "all 1,090 CCX and 93 CCZ (1,765 contexts) negative; q60/q61 recompute 127/122 AND terms vs 6/2 CCX",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/find_inv_branch_ccx_pair_inactive.py",
+       "bytes": 28889,
+       "why": "pairwise-literal CCX inactivity scan"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/tools/find_inv_branch_ccx_multi_arity_affine.py",
+       "bytes": 28944,
+       "why": "arity 5-10 branch-affine scan"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 43226,
+       "quote": "The completed witness-guided CCZ affine-span scan found no reducible control pair across all 93 gates and 1,765 gate/branch contexts.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-I/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 43226,
+       "quote": "q60 needs 127 AND products versus six source CCX writes; q61 needs 122 versus two.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft §10 lists only invq-L; invq-I ran the largest exact gate-level campaign on 1c5b1ee2."
+    },
+    {
+     "name": "invq-H / invq-J: DQI conversion kernel + earlier invsqrt Q variants",
+     "outcome": "final missions were DQI (no candidate); invsqrt V11 variants all Q62 and worse (98,809.5; 108,419.8; 112,822.2)",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/candidates/invqh_v11_highphase_q43_q52_q53_v1/PROVENANCE.md",
+       "bytes": 978,
+       "why": "provenance of one V11 Q-reduction variant (generator build_candidate.py named inside)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 123661,
+       "quote": "NO CANDIDATE YET: the complete zero/one/two-gap EEA passes at 57,419 T forward /114,834 T paired and 52 work",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-J/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 144992,
+       "quote": "NO CANDIDATE YET: One-scratch evaluation/interpolation cuts the EEA roundtrip to71.75kT",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/candidates/invqh_v11_highphase_q43_q52_q53_v1/verify_invqh-v11-hph-a.json",
+       "bytes": 500,
+       "quote": "\"score\": 98809.53367543883,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Script slot holds a PROVENANCE.md, not a script (no single builder covers the variants)."
+    }
+   ]
+  }
+ ],
+ "best_circuits": [
+  {
+   "ds": "invsqrt",
+   "dir": "candidates/inv_pub_maoxin_034c7c2a",
+   "role": "best local (official 200M PASS + exact BDD cert, 874 outcomes); public file, never submitted to Kaggle",
+   "receipt": "candidates/inv_pub_maoxin_034c7c2a/verify_lead-034c-200m.json",
+   "score_quote": "\"score\": 95345.56879280899,"
+  },
+  {
+   "ds": "invsqrt",
+   "dir": "candidates/inv_pub_maoxin_1c5b1ee2",
+   "role": "Kaggle stage N invsqrt (ref 58127384, team best Kaggle 25.06315)",
+   "receipt": "candidates/inv_pub_maoxin_1c5b1ee2/verify_lead-1c-200m.json",
+   "score_quote": "\"score\": 95368.92471975472,"
+  },
+  {
+   "ds": "invsqrt",
+   "dir": "candidates/inv_pub_hosen_v6_q25_7c10edba",
+   "role": "Kaggle stage M invsqrt (ref 58121119, Kaggle 25.05756)",
+   "receipt": "candidates/inv_pub_hosen_v6_q25_7c10edba/verify_lead-7c-200m.json",
+   "score_quote": "\"score\": 95430.97397326173,"
+  },
+  {
+   "ds": "invsqrt",
+   "dir": "candidates/inv_solb_v11cc6_domainaware_3d28bec6",
+   "role": "best circuit containing team-built rewrites (Sol-B retiming + 6 caches + public domain pass)",
+   "receipt": "candidates/inv_solb_v11cc6_domainaware_3d28bec6/verify_dom_lead-sd-200m.json",
+   "score_quote": "\"score\": 95849.47486519936,"
+  },
+  {
+   "ds": "invsqrt",
+   "dir": "candidates/inv_syed_af846e54_hoist",
+   "role": "Kaggle stage D invsqrt (ref 58090621, Kaggle 24.99304)",
+   "receipt": "candidates/inv_syed_af846e54_hoist/verify_lead-syedhoist-200m_200M.json",
+   "score_quote": "\"score\": 96709.92818338686,"
+  }
+ ],
+ "notes": "Stage K (Kaggle 24.96355) used 13b5bf7a; stage N (Kaggle 25.06315, team best) used 1c5b1ee2. The best local file, 034c7c2a (95,345.569), was harvested 11-09 10:27 and never submitted; the log says that needs user approval. Every lineage file from 95621d7e on is public (Syed, Hosen42, ozertuu/kirilltym, atakanaldemir, maoxin123). Ours are hmr_tail_hoist_v1, the 9eecd2fb port, 94c989d8 and 3d28bec6. Certificates: every exact_cert_full*.json grades itself partial-check (basis + 41 rotation guards; Clifford phases excluded). The 1c5b1ee2 cert stores a truncated 16-hex KMB hash. More invq-I certificates exist in agent__invq-I/sandbox_final_export_2026-11-09/out/{analysis,candidates,modules}/*/exact_cert_full.json: inv_bbfa (bbfa9675), inv_v11_retimed, inv_13b5bf7a_retimed, inv_13b5bf7a_q20_retimed, three v11 carry-cache variants (6slot_domainaware 16e13d4a, 7slot 7d5ce644, 7slot_domainaware 9f039421) and a phase-cone module, all with 0 errors. The verifier's eps = pi*min_margin/2^64/n_rot, so margin gains do lower T. The log's 21:59 11-07 statement that eps is fixed is wrong in principle, although the +3-unit gains were negligible. Data integrity: all files cited are 'copy' storage. Everything comes from sandbox_final_export, candidates, lead_tools, lead_workspace or reports_repo. Sol-A, Sol-B and invq-S have no sandbox_final_export (Sol-A and Sol-B: reports_repo only; invq-S: the copy inside invq-coef's sandbox, plus reports_repo). None of the cited JSON files was garbled. Nothing from lead_agents2_archive or lead_sandbox_archive is cited. Not opened: agents_local/opencode_agent/home/.local/share/opencode/opencode.db (24 MB agent DB). invq-I's final REPORT also prices a Q58 frontier on 1c5b1ee2 (unchanged C gives 89,216; break-even C 1644.29) and invq-d's Q52 outer-stage paper target at 79,986.8. Neither was built. Two candidate LEAD_PROVENANCE.md files (13b5bf7a, 7c10edba) still say 'not certified'. Those notes predate the certificates, which live in lead_tools/lead2/certs/."
+}

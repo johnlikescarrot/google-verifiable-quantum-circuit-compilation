@@ -1,0 +1,1 @@
+df-xor-a (Novita acct1) public_clean: compliant clean-workspace loaders for the public words (npz byte copy of the supplied public best). Lead: xor_contract seed 4242 x8 PASS (all 15), official salt lead-pc-1 PASS 311,726,359.1872; agent: 3 salts + 2 xor seeds.

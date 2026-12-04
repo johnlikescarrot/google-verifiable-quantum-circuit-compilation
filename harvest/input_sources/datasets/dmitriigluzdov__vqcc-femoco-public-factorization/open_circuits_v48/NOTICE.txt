@@ -1,0 +1,28 @@
+open_circuits_v48 — circuits and data used by the public notebook "Quantum Circuit Compilation from Source".
+All files are distributed under the Apache License 2.0 (see LICENSE).
+
+dqi.kmb.xz (xz-compressed dqi.kmb, SHA-256 of the decompressed file
+32e30c08875959c2ad1c09cd706253a917d9def52cc9b795dd1b531ec68aa748)
+  Built from the SomeJoint team's (Agniv Banerjee) Apache-2.0 889-qubit DQI decoder source
+  (notebook somejoint/quantum-circuits-23-17-local-gm-889-qubit-dqi, dataset somejoint/qcc-dqi-889-two-halves),
+  whose front half and conversion pair were written by GPT-6 Astra Pro and joined by Claude on their agent build loop.
+  Changes made here (modified files): measured forward poles for groups 8 and 16 with Clifford phase repair, homogeneous
+  chains for groups 8 to 16, nested pole reconstruction in the reverse, known-content swap at group 8, a five-of-six
+  coordinate jet cache, an in-place GF(8) inverse, a narrowed inverse-phase branch and an exact trailing-pole erasure;
+  888 qubits. Ideas for measured poles, chains and the known-content swap after manwithacat (James Barlow) and hengck23.
+  Upstream credit chain as stated by SomeJoint: Ahmed Berat Ozer, Alex Chilton, jday96314, mrmeows, manwithacat,
+  Dmitrii Gluzdov, ViberTeam, Phuc Thai (DePie), A. Gu et al.
+
+invsqrt.kmb (SHA-256 67482db6c53896348eadba126924868ed3011d7e1576a6d0abb6f7c137ae4997)
+  yoyobar's 62-qubit circuit with four nonlinear-cone rewrites (with GPT-6 Astra), used unchanged, as distributed in the
+  output of yoyobar/lb-22-99-invsqrt-101-62-qubits; includes Ahmed Berat Ozer's cached swap condition (via manwithacat),
+  on Akmal Xodarev (busyaprime), mrmeows / team selenium.
+
+dfthcsos__angle_k_*.kmb (15 loaders)
+  The per-slot 16,266-Toffoli loader selection of James Barlow (manwithacat), assembled from loaders by Dmitrii Gluzdov,
+  heliosli and Atakan Aldemir on the SomeJoint full-XOR line, used unchanged as distributed in the output of
+  alexchilton/22-57-lb-verified-three-task-portfolio (v62).
+
+dfthcsos__submission.npz (SHA-256 d65deff8626a0d4ef4963b7de7505b684964498431f35b89280d36b7468b14cc)
+  Refitted here (lambda_eff 48.2838) from Ahmed Berat Ozer's weights on Atakan Aldemir's word table as shipped by
+  Alex Chilton; only W, H2_I and the canonical offset changed. Manifold continuation idea after manwithacat.

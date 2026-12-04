@@ -1,0 +1,382 @@
+{
+ "invsqrt_splice_62q": {
+  "task": "invsqrt",
+  "sha12": "9c708f7b9abc",
+  "sha256": "9c708f7b9abc7c7e6719f6e258a3881945e9ee1fd4fd7009fe37367ca1ef20d1",
+  "path": "kmx/invsqrt/9c708f7b9abc.kmx",
+  "what": "Cheapest splice of public 62-qubit invsqrt circuits at clean cuts (identical qubit state and phase).",
+  "official": {
+   "score": 93555.26267586512,
+   "toffoli_count": 1213.8650257218317,
+   "num_qubits": 62,
+   "worst_error_over_tolerance": 0.9993237694056958
+  },
+  "baseline": {
+   "sha12": "94b29cc52689",
+   "score": 93739.35118674506,
+   "toffoli_count": 1216.8341952521532,
+   "rotation_count": 41.0,
+   "worst_error_over_tolerance": 0.9993237694056958,
+   "source": "official verifier, our splice run (same run as the splice)"
+  },
+  "cost_change_percent": -0.19638338493852547,
+  "first_public": {
+   "notebook": "asteriospanoras/lb-25-367-verified-portfolio-dqi-readout-fix",
+   "url": "https://www.kaggle.com/code/asteriospanoras/lb-25-367-verified-portfolio-dqi-readout-fix",
+   "version": 4,
+   "date_utc": "2026-11-11"
+  },
+  "receipts": [
+   "out21",
+   "out23",
+   "out27"
+  ],
+  "segments": [
+   [
+    "034c7c2a54d5",
+    0,
+    69
+   ],
+   [
+    "13b5bf7a18bc",
+    81,
+    83
+   ],
+   [
+    "26ebf39df3b1",
+    71,
+    92
+   ],
+   [
+    "94b29cc52689",
+    118,
+    479
+   ],
+   [
+    "034c7c2a54d5",
+    235,
+    421
+   ],
+   [
+    "5ec4f516164c",
+    515,
+    36611
+   ],
+   [
+    "034c7c2a54d5",
+    36245,
+    36409
+   ],
+   [
+    "5ec4f516164c",
+    36867,
+    36869
+   ],
+   [
+    "6c6a734dbcb6",
+    36857,
+    36859
+   ],
+   [
+    "94b29cc52689",
+    36549,
+    36553
+   ],
+   [
+    "13b5bf7a18bc",
+    53614,
+    53616
+   ],
+   [
+    "034c7c2a54d5",
+    36419,
+    36423
+   ],
+   [
+    "13b5bf7a18bc",
+    53620,
+    53622
+   ],
+   [
+    "26ebf39df3b1",
+    36634,
+    36636
+   ],
+   [
+    "ac540b8eff24",
+    46889,
+    46897
+   ],
+   [
+    "034c7c2a54d5",
+    36437,
+    36477
+   ]
+  ]
+ },
+ "invsqrt_dead_write_fix": {
+  "task": "invsqrt",
+  "sha12": "e46d90c36d1b",
+  "sha256": "e46d90c36d1beb3ce7731a3e0b5c3659b3cda7f5f290b73c6c34513d96c005b6",
+  "path": "kmx/invsqrt/e46d90c36d1b.kmx",
+  "what": "Dead-write fix on dcde7078: a CCX whose target is only X-measured afterwards becomes an HMR plus a classically controlled CZ.",
+  "base": {
+   "sha12": "dcde70780434",
+   "sha256": "dcde70780434501912c5cc032c6dfad25ac694d50da4e8e45cdb65115baa81b2",
+   "path": "kmx/invsqrt/dcde70780434.kmx",
+   "score": 78765.51312151134,
+   "toffoli_count": 1480.7496921576028,
+   "num_qubits": 46,
+   "rotation_count": 33.0,
+   "worst_error_over_tolerance": 0.9986660009092673,
+   "source": "official verifier record in the public output of atakanaldemir/quantum-circuits-iso-gap-dqi-h5 (inverse_fresh_full64.json)"
+  },
+  "recipe": {
+   "op_index_base": 0,
+   "ops_counted": "every kmx line except APPEND_TO_REGISTER, REGISTER, INFO_TAG, DEBUG_PRINT",
+   "edit": [
+    "op 3292: `CCX q16 q20 q21` -> `HMR q21 b61` followed by `CZ q16 q20 if b61`",
+    "op 3403: the original `HMR q21 b61` is removed (b61 is not used before it)"
+   ],
+   "then": "kmx -> kmb with kickmix (Circuit.from_file(kmx, format='kmx').to_file(kmb, format='kmb')) gives sha256 e46d90c3...",
+   "base_kmx_sha256": "3b39b2173669cbdf6a3e2f11ad658a8a0b264c19908e2f6965927bc5c705a02e",
+   "kmx_sha256": "69872bf5557a94e4a7425c9470b7a0451958e18276f2be178b5b0ee27dddb1b1",
+   "kmx_line_of_op_3292": 3316,
+   "kmx_line_of_op_3403": 3427
+  },
+  "official": {
+   "score": 78719.52914734723,
+   "toffoli_count": 1479.7500405453395,
+   "num_qubits": 46,
+   "rotation_count": 33.0,
+   "worst_error_over_tolerance": 0.9986660009092673
+  },
+  "kmsim_all_inputs": {
+   "worst_ratio": "0.9986660009092673",
+   "toff_mean": "1479.75516650646",
+   "restored": "True",
+   "dirty": "0",
+   "bad_reset": "0"
+  },
+  "cost_change_percent": -0.05838084758384987,
+  "first_public": {
+   "notebook": "asteriospanoras/qcc-27-30-public-frontier-free-cz-fix-in-invsq",
+   "url": "https://www.kaggle.com/code/asteriospanoras/qcc-27-30-public-frontier-free-cz-fix-in-invsq",
+   "version": 5,
+   "date_utc": "2026-11-14",
+   "note": "also in version 4 of that notebook (pushed, not submitted; no receipt kept)"
+  },
+  "receipts": [
+   "out33",
+   "out35",
+   "out37",
+   "out39",
+   "out40"
+  ]
+ },
+ "dqi_readout_window_transplant": {
+  "task": "dqi",
+  "sha12": "245527f68413",
+  "sha256": "245527f68413ab80119c7808704465b20dc662644901dd72d2c261d72ae0a040",
+  "path": "",
+  "what": "Two decoder regions of bb4287e7 replaced by their 9fcda0c1 versions: four controlled-swap readout windows (12 CSWAP each, both outputs X-measured right after) become CX + HMR + CZ + HMR + BIT_INVERT: 48 fewer Toffolis per shot.",
+  "base": {
+   "sha12": "bb4287e7",
+   "first_source": "atakanaldemir/qcc-shared-products-and-controlled-refits",
+   "official_default_salt": {
+    "score": 373606711683.7646,
+    "toffoli_count": 394165.15760742186,
+    "num_qubits": 892,
+    "value_errors": 0
+   }
+  },
+  "donor": {
+   "sha12": "9fcda0c1",
+   "note": "Heliosli's file of the e9f54be3 line (Atakan Aldemir, QCC: Terminal Readout and Phase Folds)"
+  },
+  "recipe": [
+   "export bb4287e7, cd71c482 and 9fcda0c1 to kmx with kickmix",
+   "number the decoder regions by INFO_TAG order; map cd71c482 region i to bb4287e7 by difflib.SequenceMatcher over the INFO_TAG lines",
+   "for regions i = 673 and 16783 of cd71c482: assert the bb4287e7 region equals the cd71c482 region and that the 9fcda0c1 region introduces no new classical bits",
+   "write bb4287e7 with those two regions replaced by the 9fcda0c1 regions; kmx -> kmb with kickmix"
+  ],
+  "official": {
+   "score": 375276585155.13354,
+   "toffoli_count": 394116.88091796875,
+   "num_qubits": 892,
+   "value_errors": 1,
+   "phase_errors": 0,
+   "repetition_factor": 1.1967314991687559,
+   "note": "default salt; 1 value error inherited from the decoder line (about 6e-6 per shot), so the board price depends on the draw"
+  },
+  "first_public": {
+   "notebook": "asteriospanoras/lb-25-367-verified-portfolio-dqi-readout-fix",
+   "url": "https://www.kaggle.com/code/asteriospanoras/lb-25-367-verified-portfolio-dqi-readout-fix",
+   "version": 1,
+   "date_utc": "2026-11-11"
+  },
+  "receipts": [
+   "out8"
+  ],
+  "binary": "metadata only (DQI files are too large); build it with the recipe, or take it from the notebook output"
+ },
+ "chem_refit_qcc_27_3122_frontier_finer_chemistry_refit_v2": {
+  "task": "chemistry",
+  "sha12": "2913ca130f71",
+  "sha256": "2913ca130f71b7a6354d5c72fbce79d096618f8669765efef679356d60749126",
+  "path": "factorizations/2913ca130f71.npz",
+  "what": "W and H2_I refitted at fixed angle words (GRG, tools/refit); every other array identical to the base file.",
+  "base": {
+   "sha12": "3f864a7aeaa4",
+   "sha256": "3f864a7aeaa4d78984c8822761782b63be2d553b229f487e79640a73be147c44",
+   "lambda_eff": 46.90701390190118,
+   "note": "maoxin123's v27 table and words (npz 3f864a7a); loaders 71735b23 (maoxin123)"
+  },
+  "metrics": {
+   "lambda_eff": 46.906589508623554,
+   "error_1": 0.019999997999999134,
+   "error_2": 0.01999999849940529,
+   "E_gap": 3.9148980015015695,
+   "Lambda": 282.96453251692543,
+   "gap_in_domain": true
+  },
+  "arrays_changed": [
+   "W",
+   "H2_I"
+  ],
+  "arrays_identical_to_base": [
+   "U",
+   "H1_I",
+   "Hsym_lower",
+   "tree_edges",
+   "angle_words"
+  ],
+  "max_abs_change": {
+   "W": 0.00034755156136023237,
+   "H2_I": 0.0006150905038865284
+  },
+  "official": {
+   "score": 294988786.87084424,
+   "lambda_eff": 46.90658950862355,
+   "toffoli_count": 14728.0,
+   "num_qubits": 427
+  },
+  "lambda_eff_change": -0.0004243932776262227,
+  "cost_change_percent": -0.0009047544116014272,
+  "first_public": {
+   "notebook": "asteriospanoras/qcc-27-3122-frontier-finer-chemistry-refit",
+   "url": "https://www.kaggle.com/code/asteriospanoras/qcc-27-3122-frontier-finer-chemistry-refit",
+   "version": 2,
+   "date_utc": "2026-11-14"
+  },
+  "receipts": [
+   "out37"
+  ]
+ },
+ "chem_refit_qcc_27_3122_frontier_finer_chemistry_refit_v4": {
+  "task": "chemistry",
+  "sha12": "54bc3e71807e",
+  "sha256": "54bc3e71807e9a21338db19fe5a5cfc1b933338ec7f323dbee3ce283ffccbfa2",
+  "path": "factorizations/54bc3e71807e.npz",
+  "what": "W and H2_I refitted at fixed angle words (GRG, tools/refit); every other array identical to the base file.",
+  "base": {
+   "sha12": "e52b7cddcecc",
+   "sha256": "e52b7cddcecc275ce30fa3f29f045d11a16a0b8c6406a785666f14eb97d7af47",
+   "lambda_eff": 46.905894146159085,
+   "note": "Atakan Aldemir's weights e52b7cdd on maoxin123's v27 table and words"
+  },
+  "metrics": {
+   "lambda_eff": 46.905862777117996,
+   "error_1": 0.01999999799999798,
+   "error_2": 0.01999999849960427,
+   "E_gap": 3.9148980015015695,
+   "Lambda": 282.9558252064586,
+   "gap_in_domain": true
+  },
+  "arrays_changed": [
+   "W",
+   "H2_I"
+  ],
+  "arrays_identical_to_base": [
+   "U",
+   "H1_I",
+   "Hsym_lower",
+   "tree_edges",
+   "angle_words"
+  ],
+  "max_abs_change": {
+   "W": 4.878147887019471e-05,
+   "H2_I": 8.962322165295689e-06
+  },
+  "official": {
+   "score": 294984216.5610552,
+   "lambda_eff": 46.905862777117996,
+   "toffoli_count": 14728.0,
+   "num_qubits": 427
+  },
+  "lambda_eff_change": -3.136904108913541e-05,
+  "cost_change_percent": -6.68765443245789e-05,
+  "first_public": {
+   "notebook": "asteriospanoras/qcc-27-3122-frontier-finer-chemistry-refit",
+   "url": "https://www.kaggle.com/code/asteriospanoras/qcc-27-3122-frontier-finer-chemistry-refit",
+   "version": 4,
+   "date_utc": "2026-11-14"
+  },
+  "receipts": [
+   "out39"
+  ]
+ },
+ "chem_refit_qcc_27_3122_frontier_finer_chemistry_refit_v5": {
+  "task": "chemistry",
+  "sha12": "5a75386681c8",
+  "sha256": "5a75386681c867a633f1638aef21790fd663b907bc56996d45e644d6b5319b35",
+  "path": "factorizations/5a75386681c8.npz",
+  "what": "W and H2_I refitted at fixed angle words (GRG, tools/refit); every other array identical to the base file.",
+  "base": {
+   "sha12": "f4f2db444dd4",
+   "sha256": "f4f2db444dd419d4951ab077a28d9844d7bc6bc629ae0cc6164a252d7429ff92",
+   "lambda_eff": 46.90566055405347,
+   "note": "Atakan Aldemir's weights f4f2db44 (QCC: Terminal Readout and Phase Folds) on maoxin123's v27 table and words; refit run inside the notebook (22 minutes)"
+  },
+  "metrics": {
+   "lambda_eff": 46.905646012272285,
+   "error_1": 0.019999998000001802,
+   "error_2": 0.019999998510402454,
+   "E_gap": 3.9148980015015695,
+   "Lambda": 282.9532280714604,
+   "gap_in_domain": true
+  },
+  "arrays_changed": [
+   "W",
+   "H2_I"
+  ],
+  "arrays_identical_to_base": [
+   "U",
+   "H1_I",
+   "Hsym_lower",
+   "tree_edges",
+   "angle_words"
+  ],
+  "max_abs_change": {
+   "W": 4.056535299322081e-05,
+   "H2_I": 9.500925188365983e-06
+  },
+  "official": {
+   "score": 294982853.35815465,
+   "lambda_eff": 46.905646012272285,
+   "toffoli_count": 14728.0,
+   "num_qubits": 427
+  },
+  "lambda_eff_change": -1.4541781183652347e-05,
+  "cost_change_percent": -3.100218824991785e-05,
+  "first_public": {
+   "notebook": "asteriospanoras/qcc-27-3122-frontier-finer-chemistry-refit",
+   "url": "https://www.kaggle.com/code/asteriospanoras/qcc-27-3122-frontier-finer-chemistry-refit",
+   "version": 5,
+   "date_utc": "2026-11-14"
+  },
+  "receipts": [
+   "out40"
+  ]
+ }
+}

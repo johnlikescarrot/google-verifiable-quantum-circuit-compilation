@@ -1,0 +1,448 @@
+[
+  {
+    "t": 217,
+    "infra": 81,
+    "n_ccx": 298,
+    "qubits": 128,
+    "n_phases": 3,
+    "z_cache_computes": 12,
+    "phase_order": [
+      0,
+      1,
+      2
+    ],
+    "k": 0,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_0.kmb",
+    "emitter": "cap8s",
+    "plan": "/home/user/work/bundle/df_mc_tools/plans/plan_k0.json"
+  },
+  {
+    "t": 216,
+    "infra": 83,
+    "n_ccx": 299,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      3,
+      1,
+      2
+    ],
+    "k": 1,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_1.kmb",
+    "emitter": "cap8"
+  },
+  {
+    "t": 216,
+    "infra": 82,
+    "n_ccx": 298,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 2,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "address_linear_map_N_rows": [
+      2,
+      4,
+      9,
+      1
+    ],
+    "address_offset_internal": [
+      0,
+      0,
+      1,
+      0
+    ],
+    "cnot_ops": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "internal_delta_selfcheck": "PASS",
+    "external_delta_full_grid_check": "PASS",
+    "verify": {
+      "n_ccx": 298,
+      "qubits": 128
+    },
+    "out": "/home/user/work/out/zcoord_affine_k2/emit_candidate/angle_k_2.kmb",
+    "emitter": "cap8s_v3 affine z-coordinate conjugation",
+    "plan": "/home/user/work/out/candidates/public_clean_cap8s_v3_zcoord_k2_k8/code/plan_k2_zcoord.json"
+  },
+  {
+    "t": 216,
+    "infra": 82,
+    "n_ccx": 298,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 3,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_3.kmb",
+    "emitter": "cap8s",
+    "plan": "/home/user/work/bundle/df_mc_tools/plans/plan_k3.json"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      2,
+      1,
+      3
+    ],
+    "k": 4,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_4.kmb",
+    "emitter": "cap8"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 3,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      1,
+      2
+    ],
+    "k": 5,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_5.kmb",
+    "emitter": "cap8s",
+    "plan": "/home/user/work/bundle/df_mc_tools/plans/plan_k5.json"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      2,
+      1,
+      3
+    ],
+    "k": 6,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_6.kmb",
+    "emitter": "cap8"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 3,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      1,
+      2
+    ],
+    "k": 7,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_7.kmb",
+    "emitter": "cap8s",
+    "plan": "/home/user/work/bundle/df_mc_tools/plans/plan_k7.json"
+  },
+  {
+    "t": 195,
+    "infra": 82,
+    "n_ccx": 277,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 8,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "address_linear_map_N_rows": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "address_offset_internal": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "cnot_ops": [],
+    "internal_delta_selfcheck": "PASS",
+    "external_delta_full_grid_check": "PASS",
+    "verify": {
+      "n_ccx": 277,
+      "qubits": 128
+    },
+    "out": "/home/user/work/out/zcoord_affine_k8/emit_candidate/angle_k_8.kmb",
+    "emitter": "cap8s_v3 affine z-coordinate conjugation",
+    "plan": "/home/user/work/out/candidates/public_clean_cap8s_v3_zcoord_k2_k8/code/plan_k8_zcoord.json"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 3,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      1,
+      2
+    ],
+    "k": 9,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_9.kmb",
+    "emitter": "cap8s",
+    "plan": "/home/user/work/bundle/df_mc_tools/plans/plan_k9.json"
+  },
+  {
+    "t": 195,
+    "infra": 82,
+    "n_ccx": 277,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 10,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "address_linear_map_N_rows": [
+      3,
+      2,
+      4,
+      8
+    ],
+    "address_offset_internal": [
+      1,
+      0,
+      0,
+      0
+    ],
+    "cnot_ops": [
+      [
+        1,
+        0
+      ]
+    ],
+    "internal_delta_selfcheck": "PASS",
+    "external_delta_full_grid_check": "PASS",
+    "verify": {
+      "n_ccx": 277,
+      "qubits": 128
+    },
+    "out": "/home/user/work/out/zcoord_affine_k10/emit_candidate/angle_k_10.kmb",
+    "emitter": "cap8s_v3 affine z-coordinate conjugation",
+    "plan": "/home/user/work/out/candidates/public_clean_cap8s_v3_zcoord_k2_k8_k10/code/plan_k10_zcoord.json"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      2,
+      1,
+      3
+    ],
+    "k": 11,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_11.kmb",
+    "emitter": "cap8"
+  },
+  {
+    "t": 195,
+    "infra": 82,
+    "n_ccx": 277,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 12,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_12.kmb",
+    "emitter": "cap8s",
+    "plan": "/home/user/work/bundle/df_mc_tools/plans/plan_k12.json"
+  },
+  {
+    "t": 195,
+    "infra": 82,
+    "n_ccx": 277,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 13,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_13.kmb",
+    "emitter": "cap8s",
+    "plan": "/home/user/work/bundle/df_mc_tools/plans/plan_k13.json"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 3,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      1,
+      2
+    ],
+    "k": 14,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/experiments/cap8s_v3_build/angle_k_14.kmb",
+    "emitter": "cap8s",
+    "plan": "/home/user/work/bundle/df_mc_tools/plans/plan_k14.json"
+  }
+]

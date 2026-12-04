@@ -1,0 +1,28 @@
+boristown (team 暗黑AGI) — notice and attribution for the DQI native patch and the chemistry refit
+====================================================================================================
+
+Source: https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler
+(Apache-2.0 lineage throughout; kernel output examined 2026-11-16 00:12 UTC).
+
+Files we take from that public output and their upstream credits, as stated in its SOURCE_CREDITS.md:
+
+  dqi.kmb (sha256 ccc2ab84ed713901c5642c58890fc664a16a4842c1ebdc80edb56b11c96d6c8d)
+    - Original 890-qubit decoder generator line: Syed Asad Ali (syed3000, Apache-2.0).
+    - C8 milestone 4b350932: Hayato Hikawa (hayatohikawa/qcc-c8-milestone-portfolio).
+    - HW-27 / qhdl (CCX -> HMR "measure-first") reduction: James Barlow (manwithacat)
+      (manwithacat/the-real-150k-was-the-friends-we-made), credited for the identity to
+      Kirill Tymchishin (CCX case) and Md. Hamid Hosen (write-only-run rewrite).
+    - Deterministic cmerge + 8 x HW-27 native patch (patch_dqi_ccc2ab84.py): boristown (team 暗黑AGI).
+
+  dfthcsos/submission.npz (sha256 f6e12f023a20f7aa44b7e981bc399d535c3920a2bc579bcea0aa713a6337367d)
+    - (8, 143, 44) table, words and loaders: Lera (marculera), marculera/dfthc-c44-build (Apache-2.0;
+      see CHEM_SOURCE_NOTICE).
+    - Stage A/B Schur-nullspace reduced-gradient L-BFGS weight refit at fixed words/loaders:
+      boristown (team 暗黑AGI), refit_dfthc_v2.py; lambda_eff 46.921618411.
+
+Both files were re-verified here with the competition's unchanged official verifiers at the default
+salt: dqi PASS (score 347375470571.73334, 890 qubits); chemistry PASS (score 294762732.97757906,
+lambda_eff 46.921618411132954, 427 qubits, T 14712).
+
+Licensed under the Apache License, Version 2.0. Upstream NOTICE obligations are preserved in the
+licences shipped in this directory and in the dataset CREDITS.md.

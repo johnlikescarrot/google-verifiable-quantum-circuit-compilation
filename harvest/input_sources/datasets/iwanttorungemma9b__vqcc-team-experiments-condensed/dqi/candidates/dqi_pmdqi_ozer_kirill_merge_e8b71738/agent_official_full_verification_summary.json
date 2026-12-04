@@ -1,0 +1,79 @@
+{
+  "status": "full_official_pass",
+  "shots_each": 102400,
+  "batch_size": 256,
+  "paired": {
+    "same_seed": true,
+    "mean_T_saving": 16.952460937551223,
+    "score_saving": 16068272.559326172,
+    "error_counts_match": true
+  },
+  "results": {
+    "paired_base_seed_20261107": {
+      "returncode": 0,
+      "status": "PASS",
+      "shots": 102400,
+      "Q": 892,
+      "static_T": 395569,
+      "mean_T": 395287.12265625,
+      "score": 374670158476.1223,
+      "value_errors": 0,
+      "phase_errors": 0,
+      "circuit_sha256": "36da4d7c101ad8ad984645b9fe8b46186d0678e697548c007a9ca95695047bf5",
+      "runtime_seconds": 146.534062335
+    },
+    "paired_candidate_seed_20261107": {
+      "returncode": 0,
+      "status": "PASS",
+      "shots": 102400,
+      "Q": 892,
+      "static_T": 395552,
+      "mean_T": 395270.1701953125,
+      "score": 374654090203.563,
+      "value_errors": 0,
+      "phase_errors": 0,
+      "circuit_sha256": "e8b717389cb9b7c0bf61751ae0791aee436f5759e7aaf32cce6fa354c43a1290",
+      "runtime_seconds": 152.734700761
+    },
+    "candidate_default": {
+      "returncode": 0,
+      "status": "PASS",
+      "shots": 102400,
+      "Q": 892,
+      "static_T": 395552,
+      "mean_T": 395270.2924609375,
+      "score": 374654206092.188,
+      "value_errors": 0,
+      "phase_errors": 0,
+      "circuit_sha256": "e8b717389cb9b7c0bf61751ae0791aee436f5759e7aaf32cce6fa354c43a1290",
+      "runtime_seconds": 163.308330602
+    },
+    "candidate_salt_a": {
+      "returncode": 0,
+      "status": "PASS",
+      "shots": 102400,
+      "Q": 892,
+      "static_T": 395552,
+      "mean_T": 395270.33913085936,
+      "score": 376374903649.4962,
+      "value_errors": 1,
+      "phase_errors": 0,
+      "circuit_sha256": "e8b717389cb9b7c0bf61751ae0791aee436f5759e7aaf32cce6fa354c43a1290",
+      "runtime_seconds": 152.73712380400002
+    },
+    "candidate_salt_b": {
+      "returncode": 0,
+      "status": "PASS",
+      "shots": 102400,
+      "Q": 892,
+      "static_T": 395552,
+      "mean_T": 395270.1453125,
+      "score": 376374719096.3965,
+      "value_errors": 1,
+      "phase_errors": 0,
+      "circuit_sha256": "e8b717389cb9b7c0bf61751ae0791aee436f5759e7aaf32cce6fa354c43a1290",
+      "runtime_seconds": 147.52174825200007
+    }
+  },
+  "runtime_seconds": 762.838571835
+}
