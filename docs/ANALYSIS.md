@@ -1,0 +1,77 @@
+# Initial frontier analysis
+
+## Scope and evidence
+
+The ranking snapshot in [`materials/top10.json`](../materials/top10.json) was
+captured from Kaggle's public `scoreDescending` code page on 2026-12-04. The
+first eight notebooks report 33.62344 and the ninth/tenth report 33.62343.
+Several are credited forks of `ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex`
+V106, so ten notebook records do not imply ten independent portfolios.
+
+The public leaderboard target supplied in the task is **35.26648**, currently
+held by Entangled Team. A 35.26648 score is approximately 4.89% above 33.62344:
+
+\[
+35.26648 / 33.62344 - 1 = 4.887\%.
+\]
+
+Because the overall metric is a geometric mean, the required improvement can
+come from any combination of task-level cost reductions whose product is at
+least \(1.04887\).
+
+## Leading public portfolio
+
+The leading notebooks publish an 18-member, 151,341,059-byte archive with these
+key components:
+
+| Task | Evidence | Published cost / resource summary |
+|---|---|---|
+| `invsqrt` | SHA-256 `19ac00a3…` | about 60,127.79; 36–37 qubit lineage; 1,433.25 executed Toffolis/shot and 4.5 T/shot |
+| `dqi` | SHA-256 `3fb3bafb…` | 305,022,958,244.03; 900 qubits; 316,113.35 Toffolis/shot; five-salt PASS claimed |
+| `dfthcsos` | loaders `f5edd890…`, weights `27ee56ef…` | 244,296,642.64; 13,108 Toffolis, 405 qubits, λeff 46.8615278719, 15 loaders |
+
+The leading archive SHA-256 published by a fork is
+`9654da5bdfbd885c0e3f1c941094978d4e29a02df697899f792c91b3aa7b0364`.
+
+## What the top notebooks already establish
+
+- The chemistry loaders were classically simulated over all 1,219 addresses in
+  both directions. The audit found **0 of 3,225** Toffolis removable by local
+  dead-control, equal/opposite-control, or never-fired tests.
+- The published chemistry weights are at a tight feasibility boundary:
+  quantization-aware refitting did not improve them, while reducing the
+  ensemble from 45 to 44 or 43 breaks the 20 mHa limit.
+- The selected invsqrt has 48 statically dead Toffolis, but they are in
+  unexecuted branches and therefore do not affect the scored dynamic cost.
+  Rotation minimax tuning leaves only about 0.00014 cost units.
+- A one-pair commuting-CX rewrite changed the measured cost by only draw noise
+  (about 0.024), not a genuine circuit improvement.
+- Private-salt robustness matters: the public score is not enough if a task
+  fails under a fresh Fiat–Shamir salt.
+
+## Improvement strategy
+
+1. **Download and deduplicate all ten outputs.** Compare archive and member
+   hashes to identify independent portfolios, alternate invsqrt/DQI legs,
+   alternate chemistry factors, and failed experimental candidates.
+2. **Build a component frontier.** Parse receipts and verifier JSON from every
+   output. Select the cheapest verified component per task, not merely the
+   cheapest overall notebook.
+3. **Revalidate mixed portfolios.** Any cross-notebook blend must pass all three
+   official verifiers, preferably on several salts, before packaging.
+4. **Target chemistry architecture if the public frontier is saturated.** The
+   current evidence rules out local peephole gains; a >4.89% overall gain likely
+   requires fewer addressed vectors/loaders, a cheaper Givens/QROM schedule, or
+   a materially better factorization rather than another weight-only refit.
+5. **Target DQI only with a verified alternative.** A lower DQI cost is valuable,
+   but the decoder's confidence-bound term means failure-rate changes can
+   dominate small Toffoli savings. Require multi-salt verifier evidence.
+6. **Package deterministically.** Preserve the 18-member layout, verify every
+   selected SHA-256, and record the final archive digest and verifier outputs.
+
+## Current conclusion
+
+The public evidence supports a valid 33.62344 baseline but does **not yet**
+support a claim of exceeding 35.26648. The next decisive step is the complete
+ten-notebook download and component-level comparison. No score will be reported
+as achieved unless it is backed by an actual Kaggle submission result.
