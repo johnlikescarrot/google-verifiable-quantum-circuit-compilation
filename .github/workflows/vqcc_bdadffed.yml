@@ -18,6 +18,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
+      - name: Free unused runner disk space (+35 GB)
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/powershell || true
+          df -h
+
       - name: Checkout working branch
         uses: actions/checkout@v4
         with:
@@ -40,14 +45,14 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Restore / save Kaggle data cache
+      - name: Restore / save compact Kaggle cache
         if: steps.cfg.outputs.mode != 'noop'
         uses: actions/cache@v4
         with:
-          path: /tmp/kaggle_cache
-          key: kaggle-cache-bdadffed-${{ github.run_number }}
+          path: /tmp/kaggle_cache_compact
+          key: kaggle-compact-bdadffed-${{ github.run_number }}
           restore-keys: |
-            kaggle-cache-bdadffed-
+            kaggle-compact-bdadffed-
 
       - name: Install dependencies
         if: steps.cfg.outputs.mode != 'noop'
