@@ -1,38 +1,87 @@
 kickmix OK
-score failed for /tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/sample_submission: num_shots must be a multiple of batch_size=256, got 12533808.
-Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/assemble.py", line 24, in safe_score
-    return sl.score_submission(comp_data, d, km, div, salt)
-           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 66, in score_submission
-    r = iv.verify(inv_c, inv_spec, salt=salt)
-  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/invsqrt/verify_submission_invsqrt.py", line 248, in verify
-    raise ValueError(f'num_shots must be a multiple of batch_size={batch_size}, got {num_shots}.')
-ValueError: num_shots must be a multiple of batch_size=256, got 12533808.
-BASELINE: {}
+invsqrt cost=2.07677e+06 (113.9s)
+dqi cost=2.44395e+13 (69.5s)
+dfthcsos cost=3.3556e+09 (8.5s)
+BASELINE: {"invsqrt": 2076774.233715282, "dqi": 24439458769618.297, "dfthcsos": 3355599588.3155375}
 == scoring syed ==
-score failed for /tmp/vqcc/built/syed: num_shots must be a multiple of batch_size=256, got 12533808.
-Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/assemble.py", line 24, in safe_score
-    return sl.score_submission(comp_data, d, km, div, salt)
-           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 66, in score_submission
-    r = iv.verify(inv_c, inv_spec, salt=salt)
-  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/invsqrt/verify_submission_invsqrt.py", line 248, in verify
-    raise ValueError(f'num_shots must be a multiple of batch_size={batch_size}, got {num_shots}.')
-ValueError: num_shots must be a multiple of batch_size=256, got 12533808.
-skip tonylica: incomplete ([])
-BEST: {}
+invsqrt cost=80162.7 (63.6s)
+dqi cost=3.6239e+11 (43.9s)
+dfthcsos cost=2.96636e+08 (6.9s)
+== scoring tonylica ==
+invsqrt cost=61696.3 (53.8s)
+dqi cost=3.06446e+11 (57.9s)
+dfthcsos cost=2.55215e+08 (6.9s)
+BEST: {"invsqrt": ["tonylica", 61696.257569905276], "dqi": ["tonylica", 306445562136.35443], "dfthcsos": ["tonylica", 255214794.20557788]}
+invsqrt cost=61696.3 (53.6s)
+dqi cost=3.06446e+11 (57.1s)
+dfthcsos cost=2.55215e+08 (6.9s)
+
+=== COMBINED SCORE = 32.80280634237923 ===
 {
   "shot_divisor": 16,
-  "baseline": {},
+  "baseline": {
+    "invsqrt": 2076774.233715282,
+    "dqi": 24439458769618.297,
+    "dfthcsos": 3355599588.3155375
+  },
   "portfolios": {
     "syed": {
-      "costs": {},
-      "score": null,
-      "ratios": null
+      "costs": {
+        "invsqrt": 80162.74666496915,
+        "dqi": 362389886227.00323,
+        "dfthcsos": 296635967.5935997
+      },
+      "score": 27.03706294862719,
+      "ratios": {
+        "invsqrt": 25.906974500199173,
+        "dqi": 67.43968222752572,
+        "dfthcsos": 11.312180432929871
+      }
+    },
+    "tonylica": {
+      "costs": {
+        "invsqrt": 61696.257569905276,
+        "dqi": 306445562136.35443,
+        "dfthcsos": 255214794.20557788
+      },
+      "score": 32.80280634237923,
+      "ratios": {
+        "invsqrt": 33.66126756330693,
+        "dqi": 79.75138748703381,
+        "dfthcsos": 13.148138997038592
+      }
     }
   },
-  "best": {},
-  "src_for": {}
+  "best": {
+    "invsqrt": [
+      "tonylica",
+      61696.257569905276
+    ],
+    "dqi": [
+      "tonylica",
+      306445562136.35443
+    ],
+    "dfthcsos": [
+      "tonylica",
+      255214794.20557788
+    ]
+  },
+  "src_for": {
+    "invsqrt": "tonylica",
+    "dqi": "tonylica",
+    "dfthcsos": "tonylica"
+  },
+  "combined": {
+    "costs": {
+      "invsqrt": 61696.257569905276,
+      "dqi": 306445562136.35443,
+      "dfthcsos": 255214794.20557788
+    },
+    "score": 32.80280634237923,
+    "ratios": {
+      "invsqrt": 33.66126756330693,
+      "dqi": 79.75138748703381,
+      "dfthcsos": 13.148138997038592
+    }
+  }
 }

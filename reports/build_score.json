@@ -1,13 +1,68 @@
 {
   "shot_divisor": 16,
-  "baseline": {},
+  "baseline": {
+    "invsqrt": 2076774.233715282,
+    "dqi": 24439458769618.297,
+    "dfthcsos": 3355599588.3155375
+  },
   "portfolios": {
     "syed": {
-      "costs": {},
-      "score": null,
-      "ratios": null
+      "costs": {
+        "invsqrt": 80162.74666496915,
+        "dqi": 362389886227.00323,
+        "dfthcsos": 296635967.5935997
+      },
+      "score": 27.03706294862719,
+      "ratios": {
+        "invsqrt": 25.906974500199173,
+        "dqi": 67.43968222752572,
+        "dfthcsos": 11.312180432929871
+      }
+    },
+    "tonylica": {
+      "costs": {
+        "invsqrt": 61696.257569905276,
+        "dqi": 306445562136.35443,
+        "dfthcsos": 255214794.20557788
+      },
+      "score": 32.80280634237923,
+      "ratios": {
+        "invsqrt": 33.66126756330693,
+        "dqi": 79.75138748703381,
+        "dfthcsos": 13.148138997038592
+      }
     }
   },
-  "best": {},
-  "src_for": {}
+  "best": {
+    "invsqrt": [
+      "tonylica",
+      61696.257569905276
+    ],
+    "dqi": [
+      "tonylica",
+      306445562136.35443
+    ],
+    "dfthcsos": [
+      "tonylica",
+      255214794.20557788
+    ]
+  },
+  "src_for": {
+    "invsqrt": "tonylica",
+    "dqi": "tonylica",
+    "dfthcsos": "tonylica"
+  },
+  "combined": {
+    "costs": {
+      "invsqrt": 61696.257569905276,
+      "dqi": 306445562136.35443,
+      "dfthcsos": 255214794.20557788
+    },
+    "score": 32.80280634237923,
+    "ratios": {
+      "invsqrt": 33.66126756330693,
+      "dqi": 79.75138748703381,
+      "dfthcsos": 13.148138997038592
+    }
+  }
 }
