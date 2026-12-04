@@ -39,6 +39,7 @@ jobs:
 
       - name: Submit submission.zip and poll score
         env:
+          GHA_SECRETS_JSON: ${{ toJSON(secrets) }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_USER: ${{ secrets.KAGGLE_USER }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
