@@ -1,0 +1,27 @@
+name: Competition access preflight
+on:
+  push:
+    branches: ['arena/d8f1cfdc-google-verifiable-quantum-circ']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check access prerequisites without exposing secrets
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ "$REPOSITORY_PRIVATE" != "true" ]; then
+            echo 'Repository is public; do not publish competition data or notebook artifacts here.'
+          else
+            echo 'Repository is private; still review competition data and third-party licenses before uploading artifacts.'
+          fi
+          if [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ]; then
+            echo 'Kaggle credential secrets are configured (validity not checked).'
+          else
+            echo 'Kaggle credential secrets are missing; downloads and submission are blocked.'
+          fi
