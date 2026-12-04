@@ -35,7 +35,7 @@ jobs:
           mkdir -p reports work
           python -m pip install --upgrade pip requests
       - name: Attempt public Kaggle collection
-        run: python scripts/public_collect.py --out work/public_collection --reports reports
+        run: python scripts/public_collect.py --out work/public_collection --reports reports --seed-refs
       - name: Upload public collection artifact
         if: always()
         uses: actions/upload-artifact@v4

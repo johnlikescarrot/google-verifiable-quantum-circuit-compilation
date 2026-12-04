@@ -140,10 +140,25 @@ def download_output_files(session: requests.Session, data: Any, outdir: Path, re
             receipts.append({"file": name, "status": "failed", "error": repr(e)})
 
 
+SEED_REFS = [
+    "kozykappa/vqcc-33-62344-where-the-frontier-is-tight",
+    "alexchilton/33-62-lb-which-circuits-survive-private-salt",
+    "ozertuu/google-quantum-ai-vqcc-33-62315-sota-apex",
+    "manwithacat/vqcc-hedge-wizardry-notebook",
+    "areebbb/qai-trim-the-loader-tune-the-circuit-33-62307",
+    "prvsiyan/verifier-guided-quantum-circuit-optimization",
+    "asteriospanoras/qcc-lb-33-62285-and-how-we-reached-here",
+    "goodpjw2008/qcc-shorter-chemistry-loaders-lb-33-62285",
+    "jinusun/vqcc-lb-33-62317-slack-tightened-chem-audit",
+    "priyanshuanubis/qcc-cayley-gauge-refit-and-peephole",
+]
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("work/public_collection"))
     ap.add_argument("--reports", type=Path, default=Path("reports"))
+    ap.add_argument("--seed-refs", action="store_true", help="Also probe a candidate list extracted from public Apache notebook evidence (not a verified ranking).")
     args = ap.parse_args()
     out = args.out
     reports = args.reports
@@ -175,6 +190,16 @@ def main() -> int:
         if not refs:
             refs = refs_from_html(html)
         status["code_page_refs"] = refs
+        excerpt = {
+            "html_len": len(h),
+            "title": re.findall(r"<title>(.*?)</title>", html)[:3],
+            "code_links": refs_from_html(html)[:50],
+            "state_push_count": html.count("Kaggle.State.push"),
+            "script_srcs": re.findall(r'<script[^>]+src="([^"]+)"', html)[:30],
+            "head": html[:5000],
+            "state_keys": [list(s.keys())[:30] if isinstance(s, dict) else str(type(s)) for s in states[:10]],
+        }
+        jdump(reports / "public_code_page_excerpt.json", excerpt)
 
     # 2. Public kernels/list API attempt.
     api_url = f"https://www.kaggle.com/api/v1/kernels/list?competition={COMPETITION}&sortBy=scoreDescending&pageSize=20"
@@ -191,6 +216,12 @@ def main() -> int:
         except Exception as e:
             status["kernels_list_parse_error"] = repr(e)
 
+    if args.seed_refs:
+        status["seed_refs"] = SEED_REFS
+        status["seed_ref_provenance"] = "Candidate refs extracted from public Apache-2.0 notebook evidence and prior public lists; NOT an authenticated score-sorted ranking."
+        for ref in SEED_REFS:
+            if ref not in refs:
+                refs.append(ref)
     refs = refs[:10]
     status["selected_refs"] = refs
     if len(refs) < 10:
@@ -207,7 +238,15 @@ def main() -> int:
             html = (kdir / "page.html").read_text(encoding="utf-8", errors="replace")
             states = extract_states(html)
             jdump(kdir / "page_state.json", states)
+            jdump(kdir / "page_excerpt.json", {
+                "html_len": len(html),
+                "title": re.findall(r"<title>(.*?)</title>", html)[:3],
+                "state_push_count": html.count("Kaggle.State.push"),
+                "state_keys": [list(s.keys())[:40] if isinstance(s, dict) else str(type(s)) for s in states[:10]],
+                "head": html[:3000],
+            })
         rec["pull"] = try_api(session, f"https://www.kaggle.com/api/v1/kernels/pull?userName={owner}&kernelSlug={slug}", kdir / "pull_response.json")
+        rec["download_attempt"] = try_api(session, f"https://www.kaggle.com/code/{ref}/download", kdir / "download_attempt.bin")
         if (kdir / "pull_response.json").exists():
             try:
                 data = json.loads((kdir / "pull_response.json").read_text())
