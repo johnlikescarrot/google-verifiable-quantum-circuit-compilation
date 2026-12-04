@@ -1,17 +1,31 @@
-name: VQCC Kaggle Probe and Sync (9f6adc59)
+name: VQCC Kaggle Sync and Submit (9f6adc59)
 
 on:
   push:
     branches:
       - arena/9f6adc59-google-verifiable-quantum-circ
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "Action to execute: download or submit"
+        required: true
+        default: "download"
+        type: choice
+        options:
+          - download
+          - submit
+      submission_message:
+        description: "Submission message when mode=submit"
+        required: false
+        default: "VQCC optimized submission"
+        type: string
 
 permissions:
   contents: write
   pull-requests: write
 
 jobs:
-  kaggle-probe-sync:
+  kaggle-sync:
     if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     steps:
@@ -21,35 +35,65 @@ jobs:
           ref: arena/9f6adc59-google-verifiable-quantum-circ
           fetch-depth: 0
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install Kaggle CLI and HTTP dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install kaggle six requests beautifulsoup4 playwright
-
-      - name: Probe Kaggle credentials and endpoints
+      - name: Check Kaggle credentials
+        id: creds
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
         run: |
-          mkdir -p kaggle_downloads
-          python -u scripts/kaggle_probe_and_download.py 2>&1 | tee kaggle_downloads/probe_report.txt
-          python -u scripts/playwright_kaggle_probe.py 2>&1 | tee -a kaggle_downloads/probe_report.txt
+          if [ -n "$KAGGLE_API_TOKEN" ] || [ -n "$KAGGLE_TOKEN" ] || { [ -n "$KAGGLE_USERNAME" ] && [ -n "$KAGGLE_KEY" ]; }; then
+            echo "has_creds=true" >> "$GITHUB_OUTPUT"
+            echo "Kaggle credentials detected."
+          else
+            echo "has_creds=false" >> "$GITHUB_OUTPUT"
+            echo "BLOCKED: No Kaggle credentials found in GitHub Actions secrets (KAGGLE_API_TOKEN or KAGGLE_USERNAME + KAGGLE_KEY)."
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              exit 1
+            fi
+          fi
 
-      - name: Sync probe results back to branch
+      - name: Set up Python 3.11
+        if: steps.creds.outputs.has_creds == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        if: steps.creds.outputs.has_creds == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle six requests
+
+      - name: Download competition data and top-10 kernels
+        if: steps.creds.outputs.has_creds == 'true' && (github.event.inputs.mode == 'download' || github.event_name == 'push')
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
+        run: |
+          python -u scripts/kaggle_download_top10.py 2>&1 | tee kaggle_data/download_log.txt
+
+      - name: Submit submission.zip to Kaggle
+        if: steps.creds.outputs.has_creds == 'true' && github.event.inputs.mode == 'submit'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
+        run: |
+          python -u scripts/kaggle_submit.py submission.zip "${{ github.event.inputs.submission_message }}" 2>&1 | tee kaggle_data/submit_log.txt
+
+      - name: Sync downloaded materials back to branch
+        if: steps.creds.outputs.has_creds == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add kaggle_downloads
+          # Stage files under 45MB to stay well within GitHub limits
+          find kaggle_data -type f -size -45M -print0 | xargs -0 -r git add
           if ! git diff --cached --quiet; then
-            git commit -m "Sync Kaggle probe results [skip ci]"
+            git commit -m "Sync Kaggle competition materials [skip ci]"
             git push origin HEAD:arena/9f6adc59-google-verifiable-quantum-circ
-          else
-            echo "No changes to sync."
           fi
