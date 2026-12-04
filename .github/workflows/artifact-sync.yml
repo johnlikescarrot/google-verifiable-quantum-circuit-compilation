@@ -1,0 +1,91 @@
+name: Sync candidate artifact to PR and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Actions run id containing public-candidate artifact"
+        required: true
+        default: "47365053049"
+  push:
+    branches:
+      - 'arena/c88cc7b4-google-verifiable-quantum-circ'
+    paths:
+      - '.github/workflows/artifact-sync.yml'
+      - 'actions_artifact_sync_trigger.txt'
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: vqcc-artifact-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download candidate artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: public-candidate
+          path: work/artifact
+          run-id: ${{ inputs.run_id || '47365053049' }}
+          github-token: ${{ github.token }}
+      - name: Extract reports and receipt
+        run: |
+          mkdir -p reports work/candidate
+          python - <<'PY'
+          from pathlib import Path
+          import shutil, json
+          root = Path('work/artifact')
+          for p in root.rglob('*'):
+              if not p.is_file():
+                  continue
+              if p.name in {'public_build_status.json','public-python-freeze.txt'} or p.name.startswith('public_notebook_cell_'):
+                  shutil.copy2(p, Path('reports')/p.name)
+              if p.name == 'receipt.json':
+                  shutil.copy2(p, Path('reports')/'candidate_receipt.json')
+                  shutil.copy2(p, Path('work/candidate')/'receipt.json')
+              if p.name == 'manifest.json':
+                  shutil.copy2(p, Path('reports')/'candidate_manifest.json')
+              if p.name == 'submission.zip':
+                  shutil.copy2(p, Path('work/candidate')/'submission.zip')
+          print('copied')
+          PY
+      - name: Create release with submission.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="vqcc-candidate-${{ inputs.run_id || '47365053049' }}"
+          if [ -f work/candidate/submission.zip ]; then
+            gh release create "$TAG" work/candidate/submission.zip work/candidate/receipt.json \
+              --title "VQCC verified public candidate (run ${{ inputs.run_id || '47365053049' }})" \
+              --notes "Candidate submission.zip produced by the public-source build. See reports/candidate_receipt.json for official verifier results. Do not merge PR #19." \
+              --target "${GITHUB_SHA}" || gh release upload "$TAG" work/candidate/submission.zip work/candidate/receipt.json --clobber
+          fi
+      - name: Commit reports to PR branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(actions): sync candidate receipt and build reports [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          PR_NUMBER=$(gh pr list --head "${GITHUB_REF_NAME}" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr comment "$PR_NUMBER" --body "Candidate artifact synced. Release tag: vqcc-candidate-${{ inputs.run_id || '47365053049' }}. Reports: reports/candidate_receipt.json. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${{ inputs.run_id || '47365053049' }}"
+          fi
