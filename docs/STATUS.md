@@ -38,13 +38,28 @@ PR #16 open (never merge). All progress is synced to this PR by design.
 6. **Submission pipeline** — `.github/workflows/kaggle_submit.yml` (dispatch, refuses
    without secrets; zips `submission/submission.zip`; uploads via kaggle CLI; records
    ref + score back to the PR).
+7. **Syed generator rebuild (R1/R2)** — `scripts/rebuild_syed.py` +
+   `.github/workflows/syed_rebuild.yml`: builds the Syed Asad Ali generator set
+   (invsqrt `321aff83` Q=46; dqi `7cbe8ecf` Q=889; chemistry loaders+npz from frozen
+   plans) on a py3.13 runner, sha-checks against SHA256SUMS, runs official verifiers
+   (smoke), commits receipts. Their `thembones/` scripts document the full lineage
+   (ThemBones → Tony Li → Konrad) and the missing-input gap in the ThemBones dqi chain.
+8. **Chemistry oracle tools** — `work/verifiers/dfthcsos/scoreinfra/{reference,dfthc_math}.py`
+   give `evaluate_dfthc_angle_words` (numpy-only λ_eff/error gates) → we can run weight
+   refit searches locally without kickmix; `evaluate_circuits` needs kickmix (Actions).
+   Syed plans (`plans/angle_k_*.json`: windows + explicit_products) show the loader
+   synthesis inputs; the sample npz's `angle_words` (3976×75, 12-bit) are the words.
 
 ## In flight
 
-- Kickmix evidence run 47366313660 — rebuild step in progress on runner.
+- Kickmix evidence run 47366313660 — rebuild step in progress on runner (tonylica
+  generate.py; DQI assembly is the slow part, ~1.5 GiB RAM on runner).
+- Syed rebuild run — queued after 47366313660 (same mirror, py3.13).
 - Kaggle collect run 47366313885 — both jobs completed; pw sync produced no new files
   (pw job writes only on changes; `kaggle_raw/pw/**` still not landing — known issue,
   low priority since the frontier is covered by GitHub mirrors + pins).
+- GitHub API rate limit hit 15:54 UTC (shared with the user's other agent sessions);
+  polling paused ~60 min, git-based checks continue.
 
 ## Blocked on user
 
