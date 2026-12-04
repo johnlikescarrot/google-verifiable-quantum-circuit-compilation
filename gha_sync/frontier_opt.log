@@ -1,46 +1,104 @@
-[frontier] Indexed 20 unique .kmb/.npz blobs from /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/kaggle_bundle
-[frontier] Staged initial dfthcsos/submission.npz (e7e71e75, sha=e7e71e75a2df54bf)
+[frontier] Indexed 24 unique .kmb/.npz blobs from /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/kaggle_bundle
+[frontier] Staged initial dfthcsos/submission.npz (738527f3, sha=738527f3287ca96d)
 [frontier] Found alternative DQI 4b572141 -> dqi_4b572141.kmb
 
 === Running Chemistry OWL-QN + O(45) Givens Gauge Sweep Optimizer ===
+/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/chem_owlqn_refit.py:286: RuntimeWarning: invalid value encountered in sqrt
+  leff = float(np.sqrt(gap * (2.0 * lam - gap)))
+[chem_owlqn] Initial: pass=True lambda_eff=46.861527858020 e1=0.019999999960 e2=0.019999999962 gap=3.914898000021 zeros=11051 zero_eig_idx=61
+[chem_owlqn] Phase 1: Exact O(C) Givens gauge sweep on initial W, H2_I...
+  Givens sweep delta_Lambda2 = -0.000000e+00
+[chem_owlqn] Margin stage m40pHa (em=4.0e-11, gmg=2.0e-11)...
+[chem_owlqn] Margin stage m20pHa (em=2.0e-11, gmg=1.0e-11)...
+[chem_owlqn] Margin stage m10pHa (em=1.0e-11, gmg=5.0e-12)...
+[chem_owlqn] Kept original /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work_frontier/dfthcsos/submission.npz (lambda_eff=46.861527858020)
+[frontier] Official dfthcsos verify: status=PASS score=244296642.568313 lambda_eff=46.861527858020
+
+=== Running InvSqrt 33-Angle LP & DQI Analyzer/Hardener ===
+[invsqrt_lp] Loaded invsqrt.kmb (sha=19ac00a3612d), Q=36, continuous Z_POW count=0
 Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/chem_owlqn_refit.py", line 618, in <module>
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/analyze_and_fix_invsqrt_dqi.py", line 637, in <module>
     main()
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/chem_owlqn_refit.py", line 575, in main
-    inputs = load_inputs(npz_path)
-             ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 218, in load_inputs
-    params.update(load_fixed_shifts())
-                  ^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/scoreinfra/reference.py", line 53, in load_fixed_shifts
-    raw = Path(path).read_bytes()
-          ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1050, in read_bytes
-    with self.open(mode='rb') as f:
-         ^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1044, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz'
-Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/build_and_verify_frontier.py", line 274, in <module>
-    main()
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/build_and_verify_frontier.py", line 200, in main
-    chem_res_default = verify_chem(str(chem_dir), str(npz_path), salt="")
-                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 489, in verify
-    inputs = load_inputs(factorization)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 218, in load_inputs
-    params.update(load_fixed_shifts())
-                  ^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/scoreinfra/reference.py", line 53, in load_fixed_shifts
-    raw = Path(path).read_bytes()
-          ^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1050, in read_bytes
-    with self.open(mode='rb') as f:
-         ^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1044, in open
-    return io.open(self, mode, buffering, encoding, errors, newline)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz'
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/analyze_and_fix_invsqrt_dqi.py", line 541, in main
+    res_lp = optimize_invsqrt_angles_lp(args.invsqrt, out_kmb_path=args.out_invsqrt, shots_per_x_verify=2)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/analyze_and_fix_invsqrt_dqi.py", line 181, in optimize_invsqrt_angles_lp
+    eps0 = math.pi * min_margin0 / (2.0**64) / n_rot
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+ZeroDivisionError: float division by zero
+/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work_frontier/dqi.kmb :  5.31%   (   968 MiB =>   51.4 MiB, /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/gha_sync/frontier_components/dqi_v1.kmb.zst) 
+/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work_frontier/dqi_4b572141.kmb :  6.33%   (   589 MiB =>   37.3 MiB, /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/gha_sync/frontier_components/dqi_v2.kmb.zst) 
+  ok  dfthcsos/angle_k_0.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_1.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_10.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_11.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_12.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_13.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_14.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_2.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_3.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_4.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_5.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_6.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_7.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_8.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_9.kmb       128 qubits, 1 bits, 6 registers
+  ok  dqi.kmb                      900 qubits, 691866 bits, 4165 registers
+  ok  invsqrt.kmb                  36 qubits, 2142 bits, 1 registers
+  f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea  dfthcsos/angle_k_0.kmb
+  0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5  dfthcsos/angle_k_1.kmb
+  4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2  dfthcsos/angle_k_10.kmb
+  3ace884bffd5159058789b58301950bccda4235952a6b88499995d44c7272c7f  dfthcsos/angle_k_11.kmb
+  21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e  dfthcsos/angle_k_12.kmb
+  88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15  dfthcsos/angle_k_13.kmb
+  0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4  dfthcsos/angle_k_14.kmb
+  e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107  dfthcsos/angle_k_2.kmb
+  6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1  dfthcsos/angle_k_3.kmb
+  15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2  dfthcsos/angle_k_4.kmb
+  7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373  dfthcsos/angle_k_5.kmb
+  29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a  dfthcsos/angle_k_6.kmb
+  b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf  dfthcsos/angle_k_7.kmb
+  7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b  dfthcsos/angle_k_8.kmb
+  9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176  dfthcsos/angle_k_9.kmb
+  738527f3287ca96d8083c56514931e71eed9496be7dadbdc3b400f6dbb3ca137  dfthcsos/submission.npz
+  3fb3bafb43fe78f55c2d3f8b8ca996dd20738f177992cef3fca227b481ffcc0f  dqi.kmb
+  19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1  invsqrt.kmb
+  ok  dfthcsos/angle_k_0.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_1.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_10.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_11.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_12.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_13.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_14.kmb      128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_2.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_3.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_4.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_5.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_6.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_7.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_8.kmb       128 qubits, 1 bits, 6 registers
+  ok  dfthcsos/angle_k_9.kmb       128 qubits, 1 bits, 6 registers
+  ok  dqi.kmb                      900 qubits, 691866 bits, 4165 registers
+  ok  invsqrt.kmb                  36 qubits, 2142 bits, 1 registers
+  f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea  dfthcsos/angle_k_0.kmb
+  0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5  dfthcsos/angle_k_1.kmb
+  4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2  dfthcsos/angle_k_10.kmb
+  3ace884bffd5159058789b58301950bccda4235952a6b88499995d44c7272c7f  dfthcsos/angle_k_11.kmb
+  21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e  dfthcsos/angle_k_12.kmb
+  88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15  dfthcsos/angle_k_13.kmb
+  0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4  dfthcsos/angle_k_14.kmb
+  e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107  dfthcsos/angle_k_2.kmb
+  6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1  dfthcsos/angle_k_3.kmb
+  15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2  dfthcsos/angle_k_4.kmb
+  7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373  dfthcsos/angle_k_5.kmb
+  29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a  dfthcsos/angle_k_6.kmb
+  b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf  dfthcsos/angle_k_7.kmb
+  7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b  dfthcsos/angle_k_8.kmb
+  9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176  dfthcsos/angle_k_9.kmb
+  738527f3287ca96d8083c56514931e71eed9496be7dadbdc3b400f6dbb3ca137  dfthcsos/submission.npz
+  4b5721411adc239f61fc11c773a2358b75dfe7cb15586efae4f0459c77d77e52  dqi.kmb
+  19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1  invsqrt.kmb
+
+=== Packaged Both Verified Frontier Bundles ===
+  V1 (Frontier+): /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work_frontier/submission_v1_frontier_plus.zip (zip_sha256=90880429c54b217a)
+  V2 (MultiSalt): /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work_frontier/submission_v2_multisalt_zero_fail.zip (zip_sha256=453a62d99d828a49)
