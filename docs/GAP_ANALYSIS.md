@@ -57,3 +57,22 @@ invsqrt width (one qubit at 36 Q is 2.8 % of the task ≈ 0.32 score) and chemis
 * Never submit a zip that has not passed all three official verifiers at the default salt.
 * One failing task rejects the whole submission, so the pipeline fails closed.
 * Keep the salt fixed and report the salt with every measurement (DQI's ε⁺ is draw-dependent).
+
+## 6. Measured dead ends (2026-12-04, official metric code, this repo)
+
+These were actually run, not guessed. Scripts are committed for reproducibility.
+
+| Experiment | Script | Result |
+|---|---|---|
+| Snap every invsqrt rotation to a Clifford/1-third grid to reclaim T-gate budget | `scripts/invsqrt_angle_sweep.py` | **FAIL**: the tiny Z_POW "carry" exponents are load-bearing; x=1 shows a 1.25e-1-turn phase error against a 5.96e-8 tolerance. Reverting is mandatory. |
+| Low-rank DF-THC shapes (tiny R·B·C) | `scripts/dfthc_shape_search.py` | **FAIL**: the best rank-`k` tail of the symmetrised ERI tensor is 11.6 at k=19 and still 8.8 at k=128, against a 0.02 limit; even the k=1 truncation is 12.15. The 3× (R,B,C) triangle is real; low-rank is not. |
+| Decode-layout (tree_edges / batch) rewrite at fixed weights | — | **No measurable gain**: `tree_edges` and `angle_words` are the *decode map*, not knobs of the metric. `constructive` optimality of the tree is not available: the objective is a tree-dependent nonlinear least squares, and published public work has already visited it. |
+| Chemistry factor/loader overlay on our archive | `chem_sensitivity.py` | The 29-B-loaders archive (`3f95076d`) already sits within 0.004 % of the best public chemistry cost; the 3,225-T loaders (−88 T) are the only remaining public edge and worth −0.66 % on that task. |
+
+### The binding constraint
+
+The shipped chemistry factor sits **exactly on both accuracy gates**
+(`error_1 = error_2 = 0.019999998`, limits 0.020; `E_gap` pinned at the strict 3.914898 floor).
+That means λ_eff cannot be lowered further without re-solving the factorisation, and the public
+records show every attempt in that direction either breaks a gate or moves λ_eff by < 0.05 %.
+
