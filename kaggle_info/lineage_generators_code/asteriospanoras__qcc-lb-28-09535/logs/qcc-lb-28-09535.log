@@ -1,0 +1,95 @@
+[{"stream_name":"stderr","time":7.834116641,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.834185145,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.834190209,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.83419319,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.545862024,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.545899852,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.545905634,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.545909893,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":16.007264393,"data":"DF-THC 11.38x: (8, 143, 44) table and loaders\n"}
+,{"stream_name":"stdout","time":16.00729561,"data":"Copyright 2026 marculera (Kaggle)\n"}
+,{"stream_name":"stdout","time":16.007300716,"data":"\n"}
+,{"stream_name":"stdout","time":16.007304514,"data":"Licensed under the Apache License, Version 2.0 (see LICENSE). The weights and words in submission.npz were trained and\n"}
+,{"stream_name":"stdout","time":16.007308979,"data":"rounded by us from the competition's FeMoCo Hamiltonian, with no public weights or tables. The arrays H1_I and\n"}
+,{"stream_name":"stdout","time":16.007313291,"data":"Hsym_lower are the hosts' fixed shifts, as published in the starter kit\n"}
+,{"stream_name":"stdout","time":16.007317121,"data":"(sohier/verifiable-circuit-compilation-starter-kit). No file here is copied from another dataset.\n"}
+,{"stream_name":"stdout","time":16.007320915,"data":"\n"}
+,{"stream_name":"stdout","time":16.007325031,"data":"Lineage. If you publish or redistribute this table, its words or its loaders, or anything derived from them (a refit\n"}
+,{"stream_name":"stdout","time":16.007328973,"data":"of the weights, re-coded words, new loaders on these words), name this dataset, marculera/dfthc-c44-build, as the origin\n"}
+,{"stream_name":"stdout","time":16.00733307,"data":"and keep this NOTICE with the files, as section 4 of the Apache License requires. The notebook that checks these\n"}
+,{"stream_name":"stdout","time":16.007337172,"data":"files is https://www.kaggle.com/code/marculera/df-thc-11-38x-codes-on-the-xor-of-five-words\n"}
+,{"stream_name":"stdout","time":16.007341283,"data":"\n"}
+,{"stream_name":"stdout","time":16.007344803,"data":"The build rests on public work, credited below as ideas; no code or data of the people named ships here. Each source\n"}
+,{"stream_name":"stdout","time":16.007348893,"data":"keeps its own terms (some Apache-2.0, some CC0, some \"other\").\n"}
+,{"stream_name":"stdout","time":16.007352964,"data":"\n"}
+,{"stream_name":"stdout","time":16.007356905,"data":"The table\n"}
+,{"stream_name":"stdout","time":16.0073602,"data":"- Staged progressive rounding, the sign-mixing measure D(w) and the exact gauge refinement of the offsets:\n"}
+,{"stream_name":"stdout","time":16.007362797,"data":"  ahmedberatozer, who credits kozykappa's column rotations and anazemcev's effective-norm method.\n"}
+,{"stream_name":"stdout","time":16.007365425,"data":"- L-BFGS stages: michaelrustad. One-body refresh from the decoded two-body part: mrmeows.\n"}
+,{"stream_name":"stdout","time":16.007367889,"data":"- Rounding of an (8, 143, 44) table: the public notes of Syed Asad Ali (syed3000) on his own table\n"}
+,{"stream_name":"stdout","time":16.007383123,"data":"  (vqcc-own-circuit-portfolio).\n"}
+,{"stream_name":"stdout","time":16.007385803,"data":"- Weight refit at fixed words: phucthaiv02 (joint refit), heliosli and busyaprime (up to the gates), James Barlow\n"}
+,{"stream_name":"stdout","time":16.007388312,"data":"  (manwithacat; constrained refit and gauge rotations), maoxin123 (zero-weight active sets).\n"}
+,{"stream_name":"stdout","time":16.00739107,"data":"\n"}
+,{"stream_name":"stdout","time":16.007394474,"data":"The words\n"}
+,{"stream_name":"stdout","time":16.007398053,"data":"- Coded low bits, one affine pattern per block of 16 addresses, on bit 0 of every word and in some circuits on bit 1\n"}
+,{"stream_name":"stdout","time":16.007402162,"data":"  too: somejoint (qcc-our-chemistry-b143-c60-xor2, Apache-2.0).\n"}
+,{"stream_name":"stdout","time":16.00740767,"data":"- Codes on the XOR of the five words of a batch, at bits 1 and 2: ours. Placing them on every batch from 3 on: as in\n"}
+,{"stream_name":"stdout","time":16.007412049,"data":"  maoxin123's re-coded tables (QCC v25 to v27).\n"}
+,{"stream_name":"stdout","time":16.007416014,"data":"\n"}
+,{"stream_name":"stdout","time":16.007419506,"data":"The loaders\n"}
+,{"stream_name":"stdout","time":16.007423435,"data":"- Signed Givens gauge (a word's top bit equals the bit below) and the banked QROM that loads ANF deltas: kozykappa,\n"}
+,{"stream_name":"stdout","time":16.007427861,"data":"  Kozykorpesh and Sumit Chongder.\n"}
+,{"stream_name":"stdout","time":16.007431565,"data":"- Exact lookup emitter design: mrmeows (qcc-1375-open-circuits). Borrowed top bit: heliosli. Five words per circuit:\n"}
+,{"stream_name":"stdout","time":16.0074356,"data":"  heliosli, lightningv08. Padding rows as don't-cares: James Barlow (manwithacat).\n"}
+,{"stream_name":"stdout","time":16.0074395,"data":"- pi-gauge helper encoding (a word's top bit holds a low address monomial): Atakan Aldemir.\n"}
+,{"stream_name":"stdout","time":16.007443379,"data":"- Five-block low-monomial plans and exact matroid-parity pair selection: Syed Asad Ali (syed3000), from his published\n"}
+,{"stream_name":"stdout","time":16.007447383,"data":"  circuits and notes. The parity count uses Lovasz's rank formula (L. Lovasz, Matroid matching and some applications,\n"}
+,{"stream_name":"stdout","time":16.007451319,"data":"  J. Combin. Theory Ser. B 28, 1980).\n"}
+,{"stream_name":"stdout","time":16.007455273,"data":"- The four exact word forms (theta, theta + pi, -theta, pi - theta), the low-block partition and the product pattern\n"}
+,{"stream_name":"stdout","time":16.007459453,"data":"  that fits five dirty words in 128 qubits: gengsr (vqcc-25-2268-portfolio, Apache-2.0).\n"}
+,{"stream_name":"stdout","time":16.007463432,"data":"- A free padding row in the plans, and the first two loaders, which are based on his published ones: maoxin123\n"}
+,{"stream_name":"stdout","time":16.00746755,"data":"  (qcc-chemistry-4030-toffoli-loaders, CC0).\n"}
+,{"stream_name":"stdout","time":16.007470129,"data":"- Kernel-relation search in an earlier loader family: qwertykeypadapple.\n"}
+,{"stream_name":"stdout","time":16.007472637,"data":"\n"}
+,{"stream_name":"stdout","time":16.007474821,"data":"Our planner and circuit builder are our own code, run on our own words.\n"}
+,{"stream_name":"stdout","time":16.007477198,"data":"\n"}
+,{"stream_name":"stdout","time":16.007479683,"data":"The hosts: the official verifier, kickmix and the starter kit.\n"}
+,{"stream_name":"stdout","time":16.007482121,"data":"\n"}
+,{"stream_name":"stdout","time":17.509874748,"data":"[  0.1 min] public files {'invsqrt.kmb': 'f2cdab0b', 'dqi.kmb': '00ac37d4'} chemistry 0bd9c68f loaders 15\n"}
+,{"stream_name":"stdout","time":19.172234928,"data":"[  0.2 min] atlas tools from /kaggle/input/qcc-circuit-atlas\n"}
+,{"stream_name":"stdout","time":37.455145509,"data":"[  0.5 min] start {'lambda_eff': 46.92158429574143, 'error_1': 0.019999998500025328, 'error_2': 0.019999998500001566, 'E_gap': 3.9148980015015695}\n"}
+,{"stream_name":"stdout","time":201.486017457,"data":"[  3.2 min] refit lambda_eff 46.92158429574143 -\u003e 46.92158429574143\n"}
+,{"stream_name":"stdout","time":330.954613437,"data":"[  5.4 min] dqi {'status': 'PASS', 'score': 347357914646.9683, 'toffoli_count': 368120.8844238281, 'num_qubits': 890, 'value_errors': 0, 'phase_errors': 0}\n"}
+,{"stream_name":"stdout","time":353.383963579,"data":"[  5.7 min] chemistry {'status': 'PASS', 'score': 294762518.6638708, 'toffoli_count': 14712.0, 'num_qubits': 427, 'lambda_eff': 46.92158429574143}\n"}
+,{"stream_name":"stdout","time":915.912289427,"data":"[ 15.1 min] invsqrt {'status': 'PASS', 'score': 75006.37653863191, 'num_qubits': 44, 'toffoli_count': 1464.1250896974009, 'worst_error_over_tolerance': 0.9995605646154175}\n"}
+,{"stream_name":"stdout","time":916.110058024,"data":"{'invsqrt': 27.687969, 'dqi': 70.35816, 'dfthcsos': 11.384078} GM 28.09535\n"}
+,{"stream_name":"stdout","time":933.408206017,"data":"[ 15.4 min] submission.zip written to /tmp/submission.zip\n"}
+,{"stream_name":"stdout","time":933.826037177,"data":"file                         sha12        found in (one of)                                          owner                  #sources\n"}
+,{"stream_name":"stdout","time":933.826091115,"data":"dfthcsos/angle_k_0.kmb       aed6aa7cde8c (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826100364,"data":"dfthcsos/angle_k_1.kmb       72b79b56514e (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826105943,"data":"dfthcsos/angle_k_10.kmb      2926a709c9d0 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826111181,"data":"dfthcsos/angle_k_11.kmb      7aed38f94ef8 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826116115,"data":"dfthcsos/angle_k_12.kmb      d73ee72ed666 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826121138,"data":"dfthcsos/angle_k_13.kmb      38b56f2fc07b (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826125946,"data":"dfthcsos/angle_k_14.kmb      ab06b98fc22f (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826130816,"data":"dfthcsos/angle_k_2.kmb       42ea507daa22 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826135346,"data":"dfthcsos/angle_k_3.kmb       423968d4ab82 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826139708,"data":"dfthcsos/angle_k_4.kmb       cf7c413468b0 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826144106,"data":"dfthcsos/angle_k_5.kmb       8c8a62814070 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826148682,"data":"dfthcsos/angle_k_6.kmb       0ebb575aef37 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826153062,"data":"dfthcsos/angle_k_7.kmb       77c35bb2ee9c (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826157791,"data":"dfthcsos/angle_k_8.kmb       9c5ced81d9a7 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826177359,"data":"dfthcsos/angle_k_9.kmb       611fe155e4e0 (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":933.826181703,"data":"dfthcsos/submission.npz      e3e5927286ad (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":935.346014987,"data":"dqi.kmb                      00ac37d4ae4e (newer than the atlas scan)                               \n"}
+,{"stream_name":"stdout","time":935.34605505,"data":"invsqrt.kmb                  f2cdab0b7afc (newer than the atlas scan)                               \n"}
+,{"stream_name":"stderr","time":938.620673295,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":938.620707256,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":938.803333005,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":938.803363573,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":939.711530426,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":939.803420348,"data":"[NbConvertApp] Writing 30108 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":942.930838764,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":943.582752113,"data":"[NbConvertApp] Writing 340514 bytes to __results__.html\n"}
+]

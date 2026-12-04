@@ -1,0 +1,403 @@
+[{"stream_name":"stderr","time":8.08608183,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.086173723,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.086178751,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.086181424,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.818581628,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.818623749,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.818629435,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.818633879,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":144.947158208,"data":"{\n"}
+,{"stream_name":"stdout","time":144.947194608,"data":" \"python\": \"3.13.15\",\n"}
+,{"stream_name":"stdout","time":144.947200619,"data":" \"platform\": \"Linux-6.18.55+-x86_64-with-glibc2.39\",\n"}
+,{"stream_name":"stdout","time":144.947206063,"data":" \"cpus\": 4,\n"}
+,{"stream_name":"stdout","time":144.947209337,"data":" \"numpy\": \"2.1.3\",\n"}
+,{"stream_name":"stdout","time":144.947212583,"data":" \"scipy\": \"1.16.3\",\n"}
+,{"stream_name":"stdout","time":144.947215665,"data":" \"numba\": \"0.61.2\",\n"}
+,{"stream_name":"stdout","time":144.947218699,"data":" \"torch\": \"2.11.0+cpu\",\n"}
+,{"stream_name":"stdout","time":144.947221956,"data":" \"bwrap\": null,\n"}
+,{"stream_name":"stdout","time":144.947225136,"data":" \"taskset\": \"/usr/bin/taskset\",\n"}
+,{"stream_name":"stdout","time":144.94722819,"data":" \"sha256sum\": \"/usr/bin/sha256sum\",\n"}
+,{"stream_name":"stdout","time":144.94723122,"data":" \"disk_free_GB\": 20.9\n"}
+,{"stream_name":"stdout","time":144.947234401,"data":"}\n"}
+,{"stream_name":"stdout","time":144.94723778,"data":"[  2.2 min] kit /kaggle/input/vqcc-milestone-generators-32-30740/generators\n"}
+,{"stream_name":"stdout","time":796.869816505,"data":"[ 13.1 min] invsqrt 0 MEMBER invsqrt.kmb sha256 50f0140e0b6f37d4728047fc0791cc85958ee40977a54d84ad597f94ee5c0e19 EXPECTED 50f0140e0b6f37d4728047fc0791cc85958ee40977a54d84ad597f94ee5c0e19 MATCH wall 652\n"}
+,{"stream_name":"stdout","time":1289.667794768,"data":"[ 21.3 min] dqi 0 MEMBER dqi.kmb sha256 3c03fa53dd86be8e2ea3caa5d37597d371bc49426605a57a6ae8d31adc3c2ef3 EXPECTED 3c03fa53dd86be8e2ea3caa5d37597d371bc49426605a57a6ae8d31adc3c2ef3 MATCH wall 492\n"}
+,{"stream_name":"stdout","time":1479.064306076,"data":"[ 24.5 min] chem 0 18 of 18 lines MATCH\n"}
+,{"stream_name":"stdout","time":3935.114746016,"data":"[ 65.4 min] refit {'rc': 0, 'wall_s': 2456, 'passes': True, 'lambda_change_rel': -0.00017174346878670132, 'stop': 'GAIN_BELOW_REL_TIE'}\n"}
+,{"stream_name":"stdout","time":3964.459617802,"data":"k2: 219 Toffolis, 128 qubits  (k2 IR: 74 caches + 8 mixed + 137 products = 219 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-2)\n"}
+,{"stream_name":"stdout","time":3964.459664533,"data":"k3: 219 Toffolis, 128 qubits  (k3 IR: 74 caches + 8 mixed + 137 products = 219 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-3)\n"}
+,{"stream_name":"stdout","time":3964.459669755,"data":"k4: 219 Toffolis, 128 qubits  (k4 IR: 74 caches + 8 mixed + 137 products = 219 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-4)\n"}
+,{"stream_name":"stdout","time":3964.459673712,"data":"k6: 219 Toffolis, 128 qubits  (k6 IR: 74 caches + 8 mixed + 137 products = 219 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-6)\n"}
+,{"stream_name":"stdout","time":3964.459734539,"data":"k9: 219 Toffolis, 128 qubits  (k9 IR: 74 caches + 8 mixed + 137 products = 219 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-9)\n"}
+,{"stream_name":"stdout","time":3964.459739304,"data":"k10: 219 Toffolis, 128 qubits  (k10 IR: 74 caches + 8 mixed + 137 products = 219 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-10)\n"}
+,{"stream_name":"stdout","time":3964.459742235,"data":"k12: 219 Toffolis, 128 qubits  (k12 IR: 74 caches + 8 mixed + 137 products = 219 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-12)\n"}
+,{"stream_name":"stdout","time":3964.459744953,"data":"k8: 215 Toffolis, 128 qubits  (k8 IR: 74 caches + 8 mixed + 133 products = 215 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-8)\n"}
+,{"stream_name":"stdout","time":3964.459747675,"data":"k13: 215 Toffolis, 128 qubits  (k13 IR: 74 caches + 8 mixed + 133 products = 215 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-13)\n"}
+,{"stream_name":"stdout","time":3964.459750297,"data":"k14: 213 Toffolis, 128 qubits  (k14 IR: 74 caches + 8 mixed + 131 products = 213 ANDs; readout exact on 1219 addresses -\u003e /kaggle/working/h8/replay/ir-14)\n"}
+,{"stream_name":"stdout","time":3964.45975295,"data":"loader Toffolis per pass (all 15): 3442\n"}
+,{"stream_name":"stdout","time":3964.459755511,"data":"\n"}
+,{"stream_name":"stdout","time":3964.459758091,"data":"[ 65.9 min] h8 {'rc': 0, 'mode': 'replay', 'wall_s': 29, 'total_loader_toffolis_per_pass': 3442}\n"}
+,{"stream_name":"stdout","time":4545.692653804,"data":"[ 75.6 min] invsqrt {'status': 'PASS', 'score': 63035.528374193724, 'wall_s': 581, 'tail': None, 'sha_matches_pinned': True}\n"}
+,{"stream_name":"stdout","time":4679.445829269,"data":"[ 77.8 min] dqi {'status': 'PASS', 'score': 317508715032.3894, 'wall_s': 132, 'tail': None, 'sha_matches_pinned': True}\n"}
+,{"stream_name":"stdout","time":4702.643211024,"data":"[ 78.2 min] dfthcsos {'status': 'PASS', 'score': 254352540.65422887, 'wall_s': 23, 'tail': None}\n"}
+,{"stream_name":"stdout","time":4719.23054731,"data":"[ 78.5 min] GM (default salt) 32.222407597427306\n"}
+,{"stream_name":"stdout","time":4719.231739007,"data":"{\n"}
+,{"stream_name":"stdout","time":4719.231767933,"data":" \"invsqrt\": {\n"}
+,{"stream_name":"stdout","time":4719.231774598,"data":"  \"status\": \"PASS\",\n"}
+,{"stream_name":"stdout","time":4719.231780164,"data":"  \"score\": 63035.528374193724,\n"}
+,{"stream_name":"stdout","time":4719.231784973,"data":"  \"wall_s\": 581,\n"}
+,{"stream_name":"stdout","time":4719.231789659,"data":"  \"tail\": null,\n"}
+,{"stream_name":"stdout","time":4719.231794461,"data":"  \"sha_matches_pinned\": true\n"}
+,{"stream_name":"stdout","time":4719.231799881,"data":" },\n"}
+,{"stream_name":"stdout","time":4719.231804296,"data":" \"dqi\": {\n"}
+,{"stream_name":"stdout","time":4719.231809094,"data":"  \"status\": \"PASS\",\n"}
+,{"stream_name":"stdout","time":4719.231813677,"data":"  \"score\": 317508715032.3894,\n"}
+,{"stream_name":"stdout","time":4719.231818171,"data":"  \"wall_s\": 132,\n"}
+,{"stream_name":"stdout","time":4719.231822485,"data":"  \"tail\": null,\n"}
+,{"stream_name":"stdout","time":4719.231827142,"data":"  \"sha_matches_pinned\": true\n"}
+,{"stream_name":"stdout","time":4719.231832149,"data":" },\n"}
+,{"stream_name":"stdout","time":4719.231837033,"data":" \"dfthcsos\": {\n"}
+,{"stream_name":"stdout","time":4719.231842129,"data":"  \"status\": \"PASS\",\n"}
+,{"stream_name":"stdout","time":4719.231883063,"data":"  \"score\": 254352540.65422887,\n"}
+,{"stream_name":"stdout","time":4719.231890693,"data":"  \"wall_s\": 23,\n"}
+,{"stream_name":"stdout","time":4719.231894731,"data":"  \"tail\": null\n"}
+,{"stream_name":"stdout","time":4719.231898518,"data":" }\n"}
+,{"stream_name":"stdout","time":4719.231902277,"data":"}\n"}
+,{"stream_name":"stdout","time":4720.486318767,"data":"loader      before  after\n"}
+,{"stream_name":"stdout","time":4720.486355158,"data":"angle_k_0       263    263\n"}
+,{"stream_name":"stdout","time":4720.486359975,"data":"angle_k_1       251    251\n"}
+,{"stream_name":"stdout","time":4720.486363983,"data":"angle_k_2       223    219\n"}
+,{"stream_name":"stdout","time":4720.486367796,"data":"angle_k_3       221    219\n"}
+,{"stream_name":"stdout","time":4720.486371392,"data":"angle_k_4       222    219\n"}
+,{"stream_name":"stdout","time":4720.486373946,"data":"angle_k_5       251    251\n"}
+,{"stream_name":"stdout","time":4720.486376336,"data":"angle_k_6       222    219\n"}
+,{"stream_name":"stdout","time":4720.486378747,"data":"angle_k_7       251    251\n"}
+,{"stream_name":"stdout","time":4720.486381288,"data":"angle_k_8       217    215\n"}
+,{"stream_name":"stdout","time":4720.486383689,"data":"angle_k_9       221    219\n"}
+,{"stream_name":"stdout","time":4720.486386134,"data":"angle_k_10      221    219\n"}
+,{"stream_name":"stdout","time":4720.486388487,"data":"angle_k_11      250    250\n"}
+,{"stream_name":"stdout","time":4720.486391,"data":"angle_k_12      221    219\n"}
+,{"stream_name":"stdout","time":4720.486393357,"data":"angle_k_13      217    215\n"}
+,{"stream_name":"stdout","time":4720.486395771,"data":"angle_k_14      217    213\n"}
+,{"stream_name":"stdout","time":4720.486398198,"data":"angle Toffolis per pass: 3468 -\u003e 3442\n"}
+,{"stream_name":"stdout","time":4728.218134311,"data":"leg        output sha256 (12)   verifier                   cost  stage\n"}
+,{"stream_name":"stdout","time":4728.218176951,"data":"invsqrt    50f0140e0b6f         PASS                  63,035.53  team ThemBones' generator + LEND29 patch (Matt Liston's kit)\n"}
+,{"stream_name":"stdout","time":4729.751202385,"data":"dqi        3c03fa53dd86         PASS         317,508,715,032.39  Matt Liston's compiler on Syed Asad Ali's v12 source\n"}
+,{"stream_name":"stdout","time":4729.75123501,"data":"chemistry  b3cb7d29928f         PASS             254,352,540.65  ThemBones' loaders and table, our dfthc_refit, our h8-loaders (10 of 15 loaders)\n"}
+,{"stream_name":"stdout","time":4729.751241426,"data":"chemistry loaders: h8-loaders replay, angle Toffolis per pass 3442 (3,468 before)\n"}
+,{"stream_name":"stdout","time":4729.751246018,"data":"\n"}
+,{"stream_name":"stdout","time":4729.751249942,"data":"COMPLIANCE.json: {\"schema\": \"qv-compliance/2\", \"built_from_source\": true, \"public_kmb_inputs\": []}\n"}
+,{"stream_name":"stdout","time":4729.751254694,"data":" input: generator source, run inside the notebook (card C62, 23 Nov) | https://www.kaggle.com/datasets/mliston/vqcc-milestone-generators-32-30740 (version of 2026-11-20 22:57 UTC; generators/rebuild_all.sh --no-sandbox) | \n"}
+,{"stream_name":"stdout","time":4729.75126072,"data":" input: our tool | tools/h8-loaders (embedded in the notebook; copy in generator_changes/h8-loaders): rebuild of the ten wired chemistry angle loaders | 2af786bf4a9c\n"}
+,{"stream_name":"stdout","time":4729.751265028,"data":" input: generator source | https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators (version 2, 2026-11-20 16:02 UTC) | \n"}
+,{"stream_name":"stdout","time":4729.751269634,"data":" input: generator source | https://www.kaggle.com/datasets/mliston/vqcc-milestone-generators-32-30740 (DQI: generators/dqi/rebuild.py, his compiler on Syed Asad Ali's v12 source) | \n"}
+,{"stream_name":"stdout","time":4729.751287613,"data":" input: build environment | None | 393c87d2427d\n"}
+,{"stream_name":"stdout","time":4729.751291596,"data":" input: competition data | https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/data | \n"}
+,{"stream_name":"stdout","time":4729.751295727,"data":" input: our tool | tools/dfthc-refit/dfthc_refit.py (weights refit and gauge) | \n"}
+,{"stream_name":"stdout","time":4729.751298857,"data":" input: our generator change (invsqrt) | Team ThemBones' srcM/invsqrt_fc2_patch_h1c.py and srcM/invsqrt_fc_s8m3.py: guard lend also at block 29; idea credited to Almond Labs (LEND29) | \n"}
+,{"stream_name":"stdout","time":4729.751301638,"data":" input: invsqrt build input | bin/sha256sum | d12d0480072d\n"}
+,{"stream_name":"stdout","time":4729.75130414,"data":" input: invsqrt build input | bin/taskset | d99d58708334\n"}
+,{"stream_name":"stdout","time":4729.751306604,"data":" input: invsqrt build input | home/Quantum/tools/audit_micro_invsqrt.py | 262359426382\n"}
+,{"stream_name":"stdout","time":4729.75130935,"data":" input: invsqrt build input | home/Quantum/tools/dqi_int_kmbw.py | fa7dfca0c0bc\n"}
+,{"stream_name":"stdout","time":4729.751312728,"data":" input: invsqrt build input | home/Quantum/tools/f9_i1_h6vloc.sh | 83c2d3cd46ce\n"}
+,{"stream_name":"stdout","time":4729.751316743,"data":" input: invsqrt build input | home/Quantum/tools/f9_i1_stack.sh | 07543f05814f\n"}
+,{"stream_name":"stdout","time":4729.751322442,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_chicheck.py | 9ff66a47306d\n"}
+,{"stream_name":"stdout","time":4729.751326536,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_patch_slot.py | 58c68d3b36c5\n"}
+,{"stream_name":"stdout","time":4729.751330459,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_patch_slot2.py | 668eb516f8f1\n"}
+,{"stream_name":"stdout","time":4729.751334493,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_patch_slot3.py | 15cd61d8927b\n"}
+,{"stream_name":"stdout","time":4729.751338663,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_patch_slot4.py | 89d6da5f8229\n"}
+,{"stream_name":"stdout","time":4729.751342977,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_patch_slot5.py | db78dea8f782\n"}
+,{"stream_name":"stdout","time":4729.751346981,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_relabel.py | 739b353878d2\n"}
+,{"stream_name":"stdout","time":4729.75135102,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_slotmodel.py | 3275711ec593\n"}
+,{"stream_name":"stdout","time":4729.751354941,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_ssat.py | db06c7d790c1\n"}
+,{"stream_name":"stdout","time":4729.751358864,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_udeg.py | d779c7a5da47\n"}
+,{"stream_name":"stdout","time":4729.751362761,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_uspec.py | b884a6661121\n"}
+,{"stream_name":"stdout","time":4729.751366734,"data":" input: invsqrt build input | home/Quantum/tools/inv_i39_xpair.py | 0fae9cbdf7ce\n"}
+,{"stream_name":"stdout","time":4729.751370645,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc17_skipe.py | 13cda49c0ea9\n"}
+,{"stream_name":"stdout","time":4729.7513749,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc18_patch_m9.py | 909a328134c7\n"}
+,{"stream_name":"stdout","time":4729.751378864,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc18_patch_r25c.py | d2ea41ca9af0\n"}
+,{"stream_name":"stdout","time":4729.7513829,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc18_r25c.py | fea1bd16e791\n"}
+,{"stream_name":"stdout","time":4729.751401223,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_chi.py | 0a93a0c4d49f\n"}
+,{"stream_name":"stdout","time":4729.751404194,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_count.py | 49628f2db696\n"}
+,{"stream_name":"stdout","time":4729.751407412,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_d42m.py | b8922b6cb7ca\n"}
+,{"stream_name":"stdout","time":4729.751411318,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_h1lp.py | b631b811c8ad\n"}
+,{"stream_name":"stdout","time":4729.751415495,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_h1m2.py | ff1c1ac47fb2\n"}
+,{"stream_name":"stdout","time":4729.751419622,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_k4fuse.py | e16dc370fc21\n"}
+,{"stream_name":"stdout","time":4729.751423649,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_k4prof.py | b25e01e6be6c\n"}
+,{"stream_name":"stdout","time":4729.751427758,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_patch_frac.py | 2e09affd1513\n"}
+,{"stream_name":"stdout","time":4729.751432437,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_patch_h1b.py | c2af304a13a0\n"}
+,{"stream_name":"stdout","time":4729.751436463,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_patch_h1c.py | f8bd2c63c882\n"}
+,{"stream_name":"stdout","time":4729.751441194,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_patch_w26.py | c6c6473b958a\n"}
+,{"stream_name":"stdout","time":4729.751445688,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc2_slot26.py | 51ac04ec8a25\n"}
+,{"stream_name":"stdout","time":4729.751449911,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_affprobe.py | 1d912cf70db7\n"}
+,{"stream_name":"stdout","time":4729.751453921,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_arith.py | 61c3e9808f6d\n"}
+,{"stream_name":"stdout","time":4729.751457837,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_g8.py | 2ef02b3856ea\n"}
+,{"stream_name":"stdout","time":4729.751461772,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_gen.py | 59a6e86dfd35\n"}
+,{"stream_name":"stdout","time":4729.751465663,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_gnr.py | 96f8ea76db9c\n"}
+,{"stream_name":"stdout","time":4729.751469557,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_inj.py | 8bc755e72033\n"}
+,{"stream_name":"stdout","time":4729.751473495,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_kit.py | 53734a081573\n"}
+,{"stream_name":"stdout","time":4729.751477429,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_lateinj.py | 81ee878de9f1\n"}
+,{"stream_name":"stdout","time":4729.751481606,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_narrow.py | cec8c0e064e0\n"}
+,{"stream_name":"stdout","time":4729.751485624,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_narrow_r32.json | 1a414e44cce4\n"}
+,{"stream_name":"stdout","time":4729.751489728,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_run8.py | ca32e6538e58\n"}
+,{"stream_name":"stdout","time":4729.751493757,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_s18cubrank.py | 27c58372846c\n"}
+,{"stream_name":"stdout","time":4729.751496365,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_s18debt.py | 289990ecd90c\n"}
+,{"stream_name":"stdout","time":4729.751498927,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_s18m9frame.py | dcaa947cabc2\n"}
+,{"stream_name":"stdout","time":4729.751506988,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_s18m9q.py | b51b66fc687b\n"}
+,{"stream_name":"stdout","time":4729.751511336,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_s18r25.py | ebde3cdc9099\n"}
+,{"stream_name":"stdout","time":4729.751515542,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_s19r91pass.py | 7d4b56e3dfc5\n"}
+,{"stream_name":"stdout","time":4729.751519794,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_s19stage.py | 03e3f90bc019\n"}
+,{"stream_name":"stdout","time":4729.75152385,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_s7hop.py | 86d2acd289f3\n"}
+,{"stream_name":"stdout","time":4729.751527894,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fc_s7tmerge.py | a1468b4328d5\n"}
+,{"stream_name":"stdout","time":4729.751532435,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_angles.py | f4941ed83e83\n"}
+,{"stream_name":"stdout","time":4729.75153636,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_epN.py | 487ce336aaa1\n"}
+,{"stream_name":"stdout","time":4729.751540286,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_epgen.py | 1f673fa52fc5\n"}
+,{"stream_name":"stdout","time":4729.751544163,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_epkit.py | fc22b17219c1\n"}
+,{"stream_name":"stdout","time":4729.751548318,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_minand_sb.py | 40193422347f\n"}
+,{"stream_name":"stdout","time":4729.751552317,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_minandm.py | 505fd9f7e25c\n"}
+,{"stream_name":"stdout","time":4729.751556249,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_nwret.py | 4319c2938fed\n"}
+,{"stream_name":"stdout","time":4729.751560212,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_relabel.py | 0f429343d9ef\n"}
+,{"stream_name":"stdout","time":4729.751564086,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_ringN.py | bd1815a1e82c\n"}
+,{"stream_name":"stdout","time":4729.751568074,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_router.py | 30f139ff192b\n"}
+,{"stream_name":"stdout","time":4729.751571992,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_rtclass.py | 6fa45b38ebf1\n"}
+,{"stream_name":"stdout","time":4729.751575897,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_rteval.py | 2e5052279cc9\n"}
+,{"stream_name":"stdout","time":4729.751580026,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_rtsat.py | 69439410fd82\n"}
+,{"stream_name":"stdout","time":4729.751584192,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_rtsearch.py | 6bfba57b61b1\n"}
+,{"stream_name":"stdout","time":4729.751587998,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_signsat.py | 95ce347c9720\n"}
+,{"stream_name":"stdout","time":4729.75159057,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fk_w24ret.py | 5b19d96894ec\n"}
+,{"stream_name":"stdout","time":4729.751594136,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fl_minand.py | c230d9d5124c\n"}
+,{"stream_name":"stdout","time":4729.751598381,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fw_c1add.py | 08793d1a180d\n"}
+,{"stream_name":"stdout","time":4729.75160258,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fw_chiprog.py | ec101580cd63\n"}
+,{"stream_name":"stdout","time":4729.751606697,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fw_fcgen.py | 0f9e0e543eb0\n"}
+,{"stream_name":"stdout","time":4729.751611184,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fw_fcpol.py | 98c28c493fbc\n"}
+,{"stream_name":"stdout","time":4729.751619461,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fw_fcpolrun.py | 20ed5b0a77be\n"}
+,{"stream_name":"stdout","time":4729.751623657,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fw_patch_prodmask.py | a2e776c43c96\n"}
+,{"stream_name":"stdout","time":4729.751627729,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fw_rw.py | 78964649a8e6\n"}
+,{"stream_name":"stdout","time":4729.751632146,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fw_sim.py | dc148a58bf74\n"}
+,{"stream_name":"stdout","time":4729.751636016,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fx_xc.py | ffad5a772575\n"}
+,{"stream_name":"stdout","time":4729.751639908,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_fx_xcrun.py | 2995f055864d\n"}
+,{"stream_name":"stdout","time":4729.751643794,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_build.py | a64a8f451ff2\n"}
+,{"stream_name":"stdout","time":4729.751647955,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_c2exp.py | 5a0b6077244d\n"}
+,{"stream_name":"stdout","time":4729.751651955,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_circ.py | 34c068d95790\n"}
+,{"stream_name":"stdout","time":4729.751655909,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_code.py | 2cbd2789879f\n"}
+,{"stream_name":"stdout","time":4729.751659929,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_g3.py | 836d908e6976\n"}
+,{"stream_name":"stdout","time":4729.751663823,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_g4.py | d1eed51be4d8\n"}
+,{"stream_name":"stdout","time":4729.751667766,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_g5.py | 1688d86eacba\n"}
+,{"stream_name":"stdout","time":4729.751671644,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_g6.py | 0d3629c6a24e\n"}
+,{"stream_name":"stdout","time":4729.751675425,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_hand.py | 6423eaa913c4\n"}
+,{"stream_name":"stdout","time":4729.751679641,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_lutcmp.py | 34a9c49dd9ea\n"}
+,{"stream_name":"stdout","time":4729.751682338,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_model.py | 16db95832981\n"}
+,{"stream_name":"stdout","time":4729.751686089,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_newbest.py | e5065b458c26\n"}
+,{"stream_name":"stdout","time":4729.751689737,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_parts.py | c9a742c2bc64\n"}
+,{"stream_name":"stdout","time":4729.751693513,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_pool.py | 5fd603f694ea\n"}
+,{"stream_name":"stdout","time":4729.751697304,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_rows2p1.py | 49528455643a\n"}
+,{"stream_name":"stdout","time":4729.751701437,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_rowsb1.py | 188310f99239\n"}
+,{"stream_name":"stdout","time":4729.75170559,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_rowsb2.py | 13e029fe4199\n"}
+,{"stream_name":"stdout","time":4729.75170994,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_rowsb3.py | 4a063c2c58de\n"}
+,{"stream_name":"stdout","time":4729.751714133,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_sep.py | 6cc9b8ec1c00\n"}
+,{"stream_name":"stdout","time":4729.751718219,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_sweep.py | 970578b99ac7\n"}
+,{"stream_name":"stdout","time":4729.751725606,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_tabs.py | bc6bdcc1c2fc\n"}
+,{"stream_name":"stdout","time":4729.751729994,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_gen_trim.py | 491d10c5a595\n"}
+,{"stream_name":"stdout","time":4729.751733877,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_int_ainv.py | b24d1d7b9c66\n"}
+,{"stream_name":"stdout","time":4729.751737746,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_int_g2angles.py | 354df984dd88\n"}
+,{"stream_name":"stdout","time":4729.751741655,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_int_phmod.py | 87c60bb6c668\n"}
+,{"stream_name":"stdout","time":4729.751745827,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_lib.py | 5f96e27023b0\n"}
+,{"stream_name":"stdout","time":4729.751749781,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_ph_bwdsets.py | 6ae444ae2aab\n"}
+,{"stream_name":"stdout","time":4729.751753737,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_ph_mknet.py | f1be65861bc4\n"}
+,{"stream_name":"stdout","time":4729.751757847,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_ph_mod.py | 13b6ebd7f14b\n"}
+,{"stream_name":"stdout","time":4729.751761296,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_ph_net.py | f6dd1b9c083e\n"}
+,{"stream_name":"stdout","time":4729.75176526,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_ph_netsat.py | 72026c4b568b\n"}
+,{"stream_name":"stdout","time":4729.751769315,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_ph_netsearch.py | 26e9a56f37f0\n"}
+,{"stream_name":"stdout","time":4729.751773488,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_ph_stream.py | 1a378bff4f59\n"}
+,{"stream_name":"stdout","time":4729.751777787,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_ph_sx.py | 77997c428e40\n"}
+,{"stream_name":"stdout","time":4729.75178168,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_affine.py | 3148341e0151\n"}
+,{"stream_name":"stdout","time":4729.751785645,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_affwrite.py | 580a6cfcf6f4\n"}
+,{"stream_name":"stdout","time":4729.751789929,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_alap.py | 6ddd6de3dbbc\n"}
+,{"stream_name":"stdout","time":4729.751793948,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_asap.py | b9b81dd7d804\n"}
+,{"stream_name":"stdout","time":4729.751797989,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_blocks.py | 94af334d27b2\n"}
+,{"stream_name":"stdout","time":4729.751802037,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_exlinks.py | 5435f683e30a\n"}
+,{"stream_name":"stdout","time":4729.751806046,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_hold.py | dbc610d81287\n"}
+,{"stream_name":"stdout","time":4729.751810254,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_hop.py | 2a68483b8495\n"}
+,{"stream_name":"stdout","time":4729.751814194,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_links.py | 49213a712edb\n"}
+,{"stream_name":"stdout","time":4729.751818117,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_pubc3q.py | b537e9f82d21\n"}
+,{"stream_name":"stdout","time":4729.751822119,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_pubpass.py | 0f4c98ea6fc1\n"}
+,{"stream_name":"stdout","time":4729.751826244,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_pubrw.py | c6542e5986b3\n"}
+,{"stream_name":"stdout","time":4729.751830152,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_sim.py | 66a019648803\n"}
+,{"stream_name":"stdout","time":4729.751837877,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_smallfn.py | 2595e4a7c96b\n"}
+,{"stream_name":"stdout","time":4729.751841861,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_squeeze.py | 4979b43763f8\n"}
+,{"stream_name":"stdout","time":4729.75184601,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_pp_width.py | 3d600e3c450e\n"}
+,{"stream_name":"stdout","time":4729.751849991,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_rows2_b.py | 49528455643a\n"}
+,{"stream_name":"stdout","time":4729.751883684,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_rows_b.py | 4a063c2c58de\n"}
+,{"stream_name":"stdout","time":4729.751888634,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_s2_core.py | 6fc4c99e8d39\n"}
+,{"stream_name":"stdout","time":4729.751892507,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_s2_root.py | 5ec61837c82d\n"}
+,{"stream_name":"stdout","time":4729.751896394,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_sw_model.py | e887b42cb7a5\n"}
+,{"stream_name":"stdout","time":4729.75190037,"data":" input: invsqrt build input | home/Quantum/tools/invsqrt_zpol_phmod.py | 2f912832dc98\n"}
+,{"stream_name":"stdout","time":4729.751904658,"data":" input: invsqrt build input | home/Quantum/tools/kmb.py | 6f2bd5a8f9cf\n"}
+,{"stream_name":"stdout","time":4729.751908664,"data":" input: invsqrt build input | home/Quantum/tools/lut_synth_core.py | 84a62e8d4c4a\n"}
+,{"stream_name":"stdout","time":4729.751912645,"data":" input: invsqrt build input | home/Quantum/tools/lut_synth_fast.py | 54884791852b\n"}
+,{"stream_name":"stdout","time":4729.751916633,"data":" input: invsqrt build input | home/Quantum/tools/lut_synth_gen.py | 4a6b172179ce\n"}
+,{"stream_name":"stdout","time":4729.751920551,"data":" input: invsqrt build input | home/Quantum/tools/lut_synth_inv_a.py | d359fe46d3ae\n"}
+,{"stream_name":"stdout","time":4729.751924434,"data":" input: invsqrt build input | home/Quantum/tools/lut_synth_smooth.py | 3076e782e9c6\n"}
+,{"stream_name":"stdout","time":4729.751928371,"data":" input: invsqrt build input | home/Quantum/tools/qcc_verify.py | f7325634c9ff\n"}
+,{"stream_name":"stdout","time":4729.751932298,"data":" input: invsqrt build input | home/Quantum/tools/r31_inv-hyb_model.py | cae01beac45f\n"}
+,{"stream_name":"stdout","time":4729.751941016,"data":" input: invsqrt build input | home/Quantum/tools/r31_inv-wire_invadd.py | f46053f85979\n"}
+,{"stream_name":"stdout","time":4729.75194365,"data":" input: invsqrt build input | home/Quantum/tools/r31_inv-wire_rows.py | 2ea285f3f302\n"}
+,{"stream_name":"stdout","time":4729.751947361,"data":" input: invsqrt build input | home/Quantum/tools/r31_inv-wire_tof.py | cd67a7b3ecfb\n"}
+,{"stream_name":"stdout","time":4729.751951154,"data":" input: invsqrt build input | home/Quantum/tools/r31_inv_hyb_rp_margin.py | 3a2f47a6e366\n"}
+,{"stream_name":"stdout","time":4729.751954997,"data":" input: invsqrt build input | home/Quantum/tools/r32_inv-clean_pebble.py | a46487f99949\n"}
+,{"stream_name":"stdout","time":4729.751959066,"data":" input: invsqrt build input | home/Quantum/tools/r32_inv-clean_sign.py | f0350bb24014\n"}
+,{"stream_name":"stdout","time":4729.751964317,"data":" input: invsqrt build input | home/Quantum/tools/r32_inv_clean_rp_game.py | a4e64bb5f9f4\n"}
+,{"stream_name":"stdout","time":4729.751968739,"data":" input: invsqrt build input | home/Quantum/tools/r33_inv-wire2_cm.py | 39529c1e3418\n"}
+,{"stream_name":"stdout","time":4729.751972994,"data":" input: invsqrt build input | home/Quantum/tools/r33_inv-wire2_report.py | c75fa794a1d2\n"}
+,{"stream_name":"stdout","time":4729.751981902,"data":" input: invsqrt build input | home/Quantum/tools/r33_inv-wire2_rowlaw.py | 821dee065dac\n"}
+,{"stream_name":"stdout","time":4729.751985967,"data":" input: invsqrt build input | home/Quantum/tools/r33_inv_wire2_rp_tail.py | 13ddd24fc9dd\n"}
+,{"stream_name":"stdout","time":4729.751989981,"data":" input: invsqrt build input | home/Quantum/tools/r36_inv_corr_patch.py | 48501b35f5cb\n"}
+,{"stream_name":"stdout","time":4729.751993877,"data":" input: invsqrt build input | home/Quantum/tools/r36_inv_corr_ref.py | e8b654610cdb\n"}
+,{"stream_name":"stdout","time":4729.751997817,"data":" input: invsqrt build input | home/Quantum/tools/r37_inv_40_model.py | e94d23880517\n"}
+,{"stream_name":"stdout","time":4729.752001809,"data":" input: invsqrt build input | home/Quantum/tools/r37_inv_40_ref.py | 0d1bacb327df\n"}
+,{"stream_name":"stdout","time":4729.75200575,"data":" input: invsqrt build input | home/Quantum/tools/r37_inv_40_ring.py | 074af0018e30\n"}
+,{"stream_name":"stdout","time":4729.752009924,"data":" input: invsqrt build input | home/Quantum/tools/r41_inv_main_xc.py | d3db217aea3f\n"}
+,{"stream_name":"stdout","time":4729.752013954,"data":" input: invsqrt build input | home/Quantum/tools/r54_inv_tail_alt.py | 30c71fd96e96\n"}
+,{"stream_name":"stdout","time":4729.752018013,"data":" input: invsqrt build input | home/Quantum/tools/r54_inv_tail_dc.py | 84ee37af2978\n"}
+,{"stream_name":"stdout","time":4729.752022001,"data":" input: invsqrt build input | home/Quantum/tools/r54_inv_tail_dump.py | 195a69be34d2\n"}
+,{"stream_name":"stdout","time":4729.752025949,"data":" input: invsqrt build input | home/Quantum/tools/r54_inv_tail_sat.py | 2008521af20e\n"}
+,{"stream_name":"stdout","time":4729.752029984,"data":" input: invsqrt build input | home/Quantum/tools/r57_inv_arch2_model.py | 56c3c792cc77\n"}
+,{"stream_name":"stdout","time":4729.752033593,"data":" input: invsqrt build input | home/Quantum/tools/r58_inv_38_redund.py | db57c42b6be7\n"}
+,{"stream_name":"stdout","time":4729.752036058,"data":" input: invsqrt build input | home/Quantum/tools/r62_inv_word_p1.py | ee13717e1076\n"}
+,{"stream_name":"stdout","time":4729.75203929,"data":" input: invsqrt build input | home/Quantum/tools/r62_inv_word_p2.py | 49143b90f7c4\n"}
+,{"stream_name":"stdout","time":4729.752043199,"data":" input: invsqrt build input | home/Quantum/tools/r63_inv_ghost_chk.py | f514c3af9549\n"}
+,{"stream_name":"stdout","time":4729.75204733,"data":" input: invsqrt build input | home/Quantum/tools/r63_inv_ghost_early.py | 88338378c684\n"}
+,{"stream_name":"stdout","time":4729.752051326,"data":" input: invsqrt build input | home/Quantum/tools/r63_inv_ghost_state.py | 7bc8214ac7a6\n"}
+,{"stream_name":"stdout","time":4729.752055414,"data":" input: invsqrt build input | home/Quantum/tools/r64_inv_stack_xcrun.py | 91c5b6852086\n"}
+,{"stream_name":"stdout","time":4729.752059351,"data":" input: invsqrt build input | home/Quantum/tools/r65_inv_chainall_carry.py | af5187707e57\n"}
+,{"stream_name":"stdout","time":4729.752063711,"data":" input: invsqrt build input | home/Quantum/tools/r65_inv_file38_compact.py | 0c6f96152613\n"}
+,{"stream_name":"stdout","time":4729.752067789,"data":" input: invsqrt build input | home/Quantum/tools/r91_inv_step_build_exact.py | 794a229dee4f\n"}
+,{"stream_name":"stdout","time":4729.752072136,"data":" input: invsqrt build input | home/Quantum/tools/r91_inv_step_build_patch.py | 03ea2b49cfac\n"}
+,{"stream_name":"stdout","time":4729.752076138,"data":" input: invsqrt build input | home/Quantum/tools/r91_inv_step_exec.py | f5cea9b55176\n"}
+,{"stream_name":"stdout","time":4729.752080133,"data":" input: invsqrt build input | home/Quantum/tools/r91_inv_step_width.py | b3950fcba980\n"}
+,{"stream_name":"stdout","time":4729.752084073,"data":" input: invsqrt build input | home/Quantum/tools/s5_inv_h1end_build.sh | 7299c1fe7159\n"}
+,{"stream_name":"stdout","time":4729.752092038,"data":" input: invsqrt build input | home/Quantum/tools/s5_inv_h1end_finish.sh | 4d69a29d1862\n"}
+,{"stream_name":"stdout","time":4729.752096022,"data":" input: invsqrt build input | home/Quantum/tools/s5_inv_h1end_genpatch.py | bba4e3ac7978\n"}
+,{"stream_name":"stdout","time":4729.752099945,"data":" input: invsqrt build input | home/Quantum/tools/s5_inv_h1end_ndiff.py | 08fa07cd200c\n"}
+,{"stream_name":"stdout","time":4729.752103876,"data":" input: invsqrt build input | home/Quantum/tools/s5_inv_h1end_patch_b196.py | 349b9fb4b33c\n"}
+,{"stream_name":"stdout","time":4729.752108088,"data":" input: invsqrt build input | home/Quantum/tools/sh/inv_i39_emitchk.sh | c159b43c15b9\n"}
+,{"stream_name":"stdout","time":4729.752112054,"data":" input: invsqrt build input | home/Quantum/tools/sh/inv_i39_q18find.sh | 1d85ae27d61e\n"}
+,{"stream_name":"stdout","time":4729.75211602,"data":" input: invsqrt build input | home/Quantum/tools/sh/inv_i39_s17hold.sh | f8928404e5ef\n"}
+,{"stream_name":"stdout","time":4729.752119933,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc16_holdB.sh | 1016fe12b9a3\n"}
+,{"stream_name":"stdout","time":4729.752123889,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s17hold.sh | d905b7d03001\n"}
+,{"stream_name":"stdout","time":4729.75212753,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s17pack.sh | 348370dc0f96\n"}
+,{"stream_name":"stdout","time":4729.752130186,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s18emit.sh | 0436fee0b1b2\n"}
+,{"stream_name":"stdout","time":4729.752133766,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s18hold.sh | 87917db8d147\n"}
+,{"stream_name":"stdout","time":4729.75213765,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s18pack.sh | 29d7bfa66666\n"}
+,{"stream_name":"stdout","time":4729.752141728,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s18q18.sh | 28364c135d01\n"}
+,{"stream_name":"stdout","time":4729.75214551,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s18q18m.sh | 060a1f830f37\n"}
+,{"stream_name":"stdout","time":4729.752149861,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s19hold.sh | 55fb2f3a87cd\n"}
+,{"stream_name":"stdout","time":4729.752153958,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s7pubchain.sh | 40d5d5a687ff\n"}
+,{"stream_name":"stdout","time":4729.75215901,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_fc_s7service.sh | 22b25376016e\n"}
+,{"stream_name":"stdout","time":4729.752163118,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_gen_ext.sh | 01f8fa38cced\n"}
+,{"stream_name":"stdout","time":4729.752167071,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_gen_run.sh | c1f295a11ae6\n"}
+,{"stream_name":"stdout","time":4729.752171225,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_pp_affpass.sh | 4b67c4232187\n"}
+,{"stream_name":"stdout","time":4729.752175134,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_pp_pubchain.sh | b23e4b40bc5a\n"}
+,{"stream_name":"stdout","time":4729.752179079,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_pp_pubfull.sh | a389c49ee687\n"}
+,{"stream_name":"stdout","time":4729.752183003,"data":" input: invsqrt build input | home/Quantum/tools/sh/invsqrt_pp_service.sh | c1d1e0cb1d46\n"}
+,{"stream_name":"stdout","time":4729.752186946,"data":" input: invsqrt build input | home/qcc/data/kickmix/kickmix.cpython-313-darwin.so | 335bd8ac5e23\n"}
+,{"stream_name":"stdout","time":4729.75219491,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/best/r59b0/SOURCE.txt | c1672423dedf\n"}
+,{"stream_name":"stdout","time":4729.752198925,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/best/r59b0/angles.json | 07ceb23532b7\n"}
+,{"stream_name":"stdout","time":4729.752202831,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/best/r59b0/cfg.json | c3edf55514a1\n"}
+,{"stream_name":"stdout","time":4729.752207,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/best/r59b0/coset23b_full.json | f9afb1cada5c\n"}
+,{"stream_name":"stdout","time":4729.752211012,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/best/r59b0/router.json | beeb73823200\n"}
+,{"stream_name":"stdout","time":4729.752215061,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/cfg/cfg_M.json | a07c622fe6c0\n"}
+,{"stream_name":"stdout","time":4729.75221851,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/cfg/cfg_b312g.json | a90f4539370c\n"}
+,{"stream_name":"stdout","time":4729.752221014,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/SHA256SUMS | fdf7352fb683\n"}
+,{"stream_name":"stdout","time":4729.752224034,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/SHA256SUMS.f3 | 1684586c17aa\n"}
+,{"stream_name":"stdout","time":4729.75222781,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/SHA256SUMS.m7 | ce719555de1e\n"}
+,{"stream_name":"stdout","time":4729.752231746,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/cfg_rebuild.json | 3d27d075f9d5\n"}
+,{"stream_name":"stdout","time":4729.752236025,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/cub_k7a_acc.json | b770429f7962\n"}
+,{"stream_name":"stdout","time":4729.75224007,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/cub_n31_acc.json | 66199baf6652\n"}
+,{"stream_name":"stdout","time":4729.752244039,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/cub_n468_acc.json | 0746c8bc53ab\n"}
+,{"stream_name":"stdout","time":4729.752248642,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/cub_n6_acc.json | 913cc1cf78af\n"}
+,{"stream_name":"stdout","time":4729.752252838,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/cub_r48g70a_acc.json | 46037c94e22a\n"}
+,{"stream_name":"stdout","time":4729.752256855,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/cub_rot2e6e_acc.json | 77681be1b09f\n"}
+,{"stream_name":"stdout","time":4729.7522608,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/cub_s2_acc.json | ca014635b25a\n"}
+,{"stream_name":"stdout","time":4729.752264711,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/cub_setF6_acc.json | aefa41245f07\n"}
+,{"stream_name":"stdout","time":4729.752269009,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q18.prog.json | 65ed80c96b23\n"}
+,{"stream_name":"stdout","time":4729.752273043,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q18.prog.json.ch1_10and | 96ea7094872a\n"}
+,{"stream_name":"stdout","time":4729.752277199,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q19.prog.json | 860bc024092e\n"}
+,{"stream_name":"stdout","time":4729.752281246,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q20.prog.json | 13e6fac7f16b\n"}
+,{"stream_name":"stdout","time":4729.752285212,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q21.prog.json | c2c0f802704e\n"}
+,{"stream_name":"stdout","time":4729.752289151,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc16_r24n.py | 98093352ca13\n"}
+,{"stream_name":"stdout","time":4729.752296919,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc17_skipe.py | e97eb5eb4f78\n"}
+,{"stream_name":"stdout","time":4729.752300921,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc18_r25c.py | fea1bd16e791\n"}
+,{"stream_name":"stdout","time":4729.752305259,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_k4fuse.py | 8c859bf9bab4\n"}
+,{"stream_name":"stdout","time":4729.752309298,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_lanes.py | b89a5dddf4f8\n"}
+,{"stream_name":"stdout","time":4729.752311926,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_h1b.py | d506f383d1d0\n"}
+,{"stream_name":"stdout","time":4729.752314561,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_h1c.py | 84562c4ce291\n"}
+,{"stream_name":"stdout","time":4729.752318705,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_h1c.py.r62_p1 | d27fc0607f49\n"}
+,{"stream_name":"stdout","time":4729.75232294,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_h1c.py.r62_p2 | a33160f59dfd\n"}
+,{"stream_name":"stdout","time":4729.752327211,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_norm.py | 567e27f02e16\n"}
+,{"stream_name":"stdout","time":4729.752331291,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_w26.py | d8b436daefeb\n"}
+,{"stream_name":"stdout","time":4729.752335939,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_arith.py | 775a446f972c\n"}
+,{"stream_name":"stdout","time":4729.752340207,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_emit8.py | 06d7363a93f6\n"}
+,{"stream_name":"stdout","time":4729.752344386,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_g8.py | ee923b77e038\n"}
+,{"stream_name":"stdout","time":4729.752362269,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_g8.py.orig_k9f | 5d49e94438a3\n"}
+,{"stream_name":"stdout","time":4729.752366354,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_g8.py.orig_r56 | 84dd0e5c02de\n"}
+,{"stream_name":"stdout","time":4729.752370316,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_gen.py | 59a6e86dfd35\n"}
+,{"stream_name":"stdout","time":4729.752374298,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_gnr.py | 96f8ea76db9c\n"}
+,{"stream_name":"stdout","time":4729.752378903,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_kit.py | 98bf7ae0f61c\n"}
+,{"stream_name":"stdout","time":4729.752383001,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_narrow.py | cec8c0e064e0\n"}
+,{"stream_name":"stdout","time":4729.752402374,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_narrow_r32.json | 1a414e44cce4\n"}
+,{"stream_name":"stdout","time":4729.752405041,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_run8.py | ca32e6538e58\n"}
+,{"stream_name":"stdout","time":4729.7524084,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_s8m3.py | f6bc73e4251b\n"}
+,{"stream_name":"stdout","time":4729.7524123,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_s8spanemit.py | 36375103c877\n"}
+,{"stream_name":"stdout","time":4729.75241624,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_epN.py | 91ce11196feb\n"}
+,{"stream_name":"stdout","time":4729.752425106,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_epgen.py | 1f673fa52fc5\n"}
+,{"stream_name":"stdout","time":4729.752429637,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_epkit.py | fc22b17219c1\n"}
+,{"stream_name":"stdout","time":4729.752433896,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_ringN.py | bd1815a1e82c\n"}
+,{"stream_name":"stdout","time":4729.752438022,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_router.py | 30f139ff192b\n"}
+,{"stream_name":"stdout","time":4729.752442074,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_rteval.py | 2e5052279cc9\n"}
+,{"stream_name":"stdout","time":4729.752446025,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_w24ret.py | a3b3c3f6f712\n"}
+,{"stream_name":"stdout","time":4729.752450486,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_w24ret.py.with_r64p4 | 9d85e80d05c7\n"}
+,{"stream_name":"stdout","time":4729.752454502,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_c1add.py | 08793d1a180d\n"}
+,{"stream_name":"stdout","time":4729.752458747,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_chiprog.py | 0cd2ddc03151\n"}
+,{"stream_name":"stdout","time":4729.752462695,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_fcgen.py | 0f9e0e543eb0\n"}
+,{"stream_name":"stdout","time":4729.752466742,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_fcpol.py | 98c28c493fbc\n"}
+,{"stream_name":"stdout","time":4729.752470769,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_fcpolrun.py | 20ed5b0a77be\n"}
+,{"stream_name":"stdout","time":4729.752474857,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_m7chi.py | 0689282c9cd3\n"}
+,{"stream_name":"stdout","time":4729.752478934,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_m7gv.py | 230e3c5cc2b8\n"}
+,{"stream_name":"stdout","time":4729.752482902,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_m7mux.py | 07b2f1d51fe4\n"}
+,{"stream_name":"stdout","time":4729.752486902,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fx_xc.py | ffad5a772575\n"}
+,{"stream_name":"stdout","time":4729.752491096,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fx_xcrun.py | 2995f055864d\n"}
+,{"stream_name":"stdout","time":4729.75249532,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_sw_model.py | e887b42cb7a5\n"}
+,{"stream_name":"stdout","time":4729.75249807,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/m7_prog_w23.json | 19c3da221158\n"}
+,{"stream_name":"stdout","time":4729.752501152,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/m7_prog_w23_bw.json | 954fda79dea1\n"}
+,{"stream_name":"stdout","time":4729.75250507,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/m7_prog_w23_fc16.json | 82ccfb2ff908\n"}
+,{"stream_name":"stdout","time":4729.752509074,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/m7_prog_w24.json | 4e0f938f9118\n"}
+,{"stream_name":"stdout","time":4729.752513325,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/r32_inv-clean_pebble.py | a46487f99949\n"}
+,{"stream_name":"stdout","time":4729.752517473,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/r32_inv_clean_rp_game.py | a4e64bb5f9f4\n"}
+,{"stream_name":"stdout","time":4729.752521917,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/r56_levj.py | cc2335ce03d3\n"}
+,{"stream_name":"stdout","time":4729.7525305,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/stages_34021.json | 0189248373a5\n"}
+,{"stream_name":"stdout","time":4729.752534708,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/w22_k6_m7.prog.json | 5bbe6a79c594\n"}
+,{"stream_name":"stdout","time":4729.752538778,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/w22_k6_m7_bw.json | 72c7db40421d\n"}
+,{"stream_name":"stdout","time":4729.752543281,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/w22_k6_m7_fc16.json | 86b39a410809\n"}
+,{"stream_name":"stdout","time":4729.752547222,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s18/srcM/w24_k2.prog.json | 6d09ede3ff50\n"}
+,{"stream_name":"stdout","time":4729.752551185,"data":" input: invsqrt build input | home/qcc/ws/invsqrt_fc/s19/q18/q18_p7.json | cd9962f2d80a\n"}
+,{"stream_name":"stdout","time":4729.752555096,"data":" input: invsqrt build input | prog/dq18c.staged.json | bd993b27c27c\n"}
+,{"stream_name":"stdout","time":4729.752559239,"data":" input: chemistry generator input (ours, h8-loaders H9, 1 Dec) | generator_changes/h8-loaders/plans/k14_h9.json | c3ae265844d2\n"}
+,{"stream_name":"stdout","time":4729.752563435,"data":" input: chemistry generator input (ours, h8-loaders H9, 1 Dec) | generator_changes/h8-loaders/plans/qv2_dead_mask.npy | 0218f53ffaa8\n"}
+,{"stream_name":"stdout","time":4729.752567641,"data":" input: chemistry generator input (ours, h8-loaders H9, 1 Dec) | generator_changes/h8-loaders/plans/H9.json | df9cf223b072\n"}
+,{"stream_name":"stdout","time":4729.752571813,"data":" input: chemistry generator input (ours, h8-loaders H9, 1 Dec) | generator_changes/h8-loaders/plans/MANIFEST.json | 1d27df7dd04e\n"}
+,{"stream_name":"stdout","time":4729.752575924,"data":" input: chemistry generator input (ours, h8-loaders H9, 1 Dec) | generator_changes/h8-loaders/h8_loaders.py | e701360c42ee\n"}
+,{"stream_name":"stdout","time":4729.752579946,"data":" pinned generator outputs: 16 (ThemBones' loader programs and table; see COMPLIANCE.json)\n"}
+,{"stream_name":"stdout","time":4729.820527737,"data":"[ 78.7 min] done; outputs: ['__notebook__.ipynb', 'build', 'build_result.json', 'dfthc_refit', 'h8', 'h8_loaders', 'ledger_k2.png', 'plaids_k2.png', 'refit', 'submission.zip']\n"}
+,{"stream_name":"stderr","time":4735.037793287,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4735.037837334,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4735.263820409,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4735.263850878,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4736.238544963,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":4736.351658747,"data":"[NbConvertApp] Writing 919757 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":4739.500238497,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4740.396973991,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":4740.397011621,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":4740.397327106,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":4740.397622,"data":"[NbConvertApp] Writing 1217328 bytes to __results__.html\n"}
+]

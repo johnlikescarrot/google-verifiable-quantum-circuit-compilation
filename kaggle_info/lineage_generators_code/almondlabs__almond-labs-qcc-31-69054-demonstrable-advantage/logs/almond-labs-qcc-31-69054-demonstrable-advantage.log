@@ -1,0 +1,51 @@
+[{"stream_name":"stderr","time":10.295285522,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.295338918,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.295345765,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.295349864,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.209504405,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.209566687,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.209571139,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.209573832,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12.6766886,"data":"Python 3.13.18 | Linux-6.18.55+-x86_64-with-glibc2.39 | CPUs: 4\n"}
+,{"stream_name":"stdout","time":12.676717144,"data":"Input root: /kaggle/input | Work: /kaggle/working | RUN_CHEM_VERIFY: True | RUN_VERIFY: False\n"}
+,{"stream_name":"stdout","time":14.4963733,"data":"Verifying upstream ThemBones milestone manifest...\n"}
+,{"stream_name":"stdout","time":19.103404718,"data":"  18/18 upstream SHA-256 digests verified (4.6 s); materializing improved 3-task set...\n"}
+,{"stream_name":"stdout","time":19.90936743,"data":"  reconstructed improved dqi_fileA.kmb (A5, -37 static Toffolis) in 0.9 s\n"}
+,{"stream_name":"stdout","time":19.909402446,"data":"Upstream source: /kaggle/input/datasets/danishlynxthembones/vqcc-thembones-milestone-set\n"}
+,{"stream_name":"stdout","time":19.909408037,"data":"Active materialized set: /tmp/vqcc_almond_release/set\n"}
+,{"stream_name":"stdout","time":22.190612152,"data":"[PASS] All 18 materialized files match CARRIED (667.4 MiB, 2.2 s)\n"}
+,{"stream_name":"stdout","time":22.190646855,"data":"[PASS] All 17 .kmb binary headers verified | submission.npz shapes: {'H1_I': (), 'H2_I': (9, 46), 'Hsym_lower': (2926,), 'U': (9, 127, 76), 'W': (9, 127, 46), 'angle_words': (1219, 75), 'tree_edges': (75, 2)}\n"}
+,{"stream_name":"stdout","time":25.211630582,"data":"  ticket tbdqi3: 693,362,150 bytes | sha256=8e0837e5705f0ea77cd08f6080f2d8e22703e0d02b144bd0f3c99ad78ceb2438 (2.3 s)\n"}
+,{"stream_name":"stdout","time":27.587330102,"data":"  ticket tbdqi1: 693,362,150 bytes | sha256=651c679fd36cd0302eeffe4bd5c32032059abb7e4b841c23a2ec339a36585950 (2.4 s)\n"}
+,{"stream_name":"stdout","time":29.912662651,"data":"  ticket tbdqi2: 693,362,150 bytes | sha256=9fc9522c6ddb60a6f93abf04a0afb45a12c1f743f917c6fa92cb3469acfd3516 (2.3 s)\n"}
+,{"stream_name":"stdout","time":51.061863573,"data":"[PASS] Wrote /kaggle/working/submission.zip (51.53 MiB, 18/18 members re-hashed equal in 21.3 s)\n"}
+,{"stream_name":"stdout","time":51.265308149,"data":"[ticket tbdqi3, stored official verifier receipt, salt='']\n"}
+,{"stream_name":"stdout","time":51.265341979,"data":"  invsqrt  cost 63,035.55 = Q 39 x C 1,616.2960   (Toffolis 1,378.875/shot, static 1492; T 3.0, rot 33.0; worst err/tol 0.999555)\n"}
+,{"stream_name":"stdout","time":51.265347693,"data":"  dqi      cost 332,637,235,908.76 = R 1.19126 x Q 901^2 x T 343,965.24   (static 371540; value/phase errors 0/0 of 102400)\n"}
+,{"stream_name":"stdout","time":51.265353153,"data":"  chem     cost 255,214,794.21 = lambda_eff 46.921816 x T 13,430 x Q 405   (loaders 3,465/pass; e1 19.999998 mHa, e2 19.999998 mHa, E_gap 3.914898003)\n"}
+,{"stream_name":"stdout","time":51.265358357,"data":"  --\u003e Composite GM = (32.94608 x 73.47182 x 13.14814)^(1/3) = 31.69054\n"}
+,{"stream_name":"stdout","time":51.265385293,"data":"\n"}
+,{"stream_name":"stdout","time":51.265389665,"data":"[ticket tbdqi3, stored official verifier receipt, salt='alt-salt-1']\n"}
+,{"stream_name":"stdout","time":51.265393442,"data":"  invsqrt  cost 63,035.50 = Q 39 x C 1,616.2950   (Toffolis 1,378.874/shot, static 1492; T 3.0, rot 33.0; worst err/tol 0.999555)\n"}
+,{"stream_name":"stdout","time":51.26539751,"data":"  dqi      cost 332,637,365,357.78 = R 1.19126 x Q 901^2 x T 343,965.37   (static 371540; value/phase errors 0/0 of 102400)\n"}
+,{"stream_name":"stdout","time":51.265401438,"data":"  chem     cost 255,214,794.21 = lambda_eff 46.921816 x T 13,430 x Q 405   (loaders 3,465/pass; e1 19.999998 mHa, e2 19.999998 mHa, E_gap 3.914898003)\n"}
+,{"stream_name":"stdout","time":51.26540553,"data":"  --\u003e Composite GM = (32.94610 x 73.47179 x 13.14814)^(1/3) = 31.69054\n"}
+,{"stream_name":"stdout","time":51.265409973,"data":"\n"}
+,{"stream_name":"stdout","time":52.732949368,"data":"[PASS] Dead-word Givens invariance verified: max |U_new - U_upstream| = 2.363e-16 across all (9, 127, 76) entries\n"}
+,{"stream_name":"stdout","time":77.515812159,"data":"[LIVE OFFICIAL CHEMISTRY VERIFIER salt='' (25.0 s)]\n"}
+,{"stream_name":"stdout","time":77.515855819,"data":"  status=PASS  score=255,214,794.21  lambda_eff=46.921815763  T=13,430 (per_pass=3,465)  Q=405\n"}
+,{"stream_name":"stdout","time":77.515861795,"data":"  exact match to stored official chemistry receipt: True\n"}
+,{"stream_name":"stdout","time":78.856323361,"data":"Notebook finished cleanly in 66.0 s\n"}
+,{"stream_name":"stdout","time":78.856369252,"data":"  output submission.zip: 51.53 MiB | sha256=3ce10a28ea61b0c526451df2d2c0fa153211d41ea9b95cb1d48acaee15daa8a4\n"}
+,{"stream_name":"stderr","time":82.391309952,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":82.391350952,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":82.602949609,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":82.60298186200001,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":83.547273013,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":83.667864699,"data":"[NbConvertApp] Writing 1174645 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":86.913111738,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":87.958242977,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":87.958275717,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":87.958590645,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":87.959001344,"data":"[NbConvertApp] Writing 1463501 bytes to __results__.html\n"}
+]

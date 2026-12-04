@@ -1,0 +1,79 @@
+[{"stream_name":"stderr","time":8.296977509,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":8.297082112,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":9.587157924,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.587192625,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.587198613,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.587203896,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":10.451232134,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.451269592,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.451275527,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.451280749,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":13.487079546,"data":"setup done\n"}
+,{"stream_name":"stdout","time":13.487117315,"data":"{'28.15 level (17 Nov)': {'invsqrt': '7.48e+04', 'dqi': '3.464e+11', 'chem': '2.946e+08'}, 'ThemBones 31.68 (20 Nov)': {'invsqrt': '6.306e+04', 'dqi': '3.327e+11', 'chem': '2.554e+08'}, 'best public files (21 Nov)': {'invsqrt': '6.096e+04', 'dqi': '3.05e+11', 'chem': '2.525e+08'}}\n"}
+,{"stream_name":"stdout","time":13.48712444,"data":"{'28.15 level (17 Nov)': 28.151, 'ThemBones 31.68 (20 Nov)': 31.679, 'best public files (21 Nov)': 33.102} (board: {'28.15 level (17 Nov)': 28.15096, 'ThemBones 31.68 (20 Nov)': 31.67924, 'best public files (21 Nov)': 33.10186} )\n"}
+,{"stream_name":"stdout","time":16.121952034,"data":"28.15 level (17 Nov) -\u003e ThemBones 31.68 (20 Nov): invsqrt cost +18.6% ratio, DQI +4.1%, chemistry +15.4%\n"}
+,{"stream_name":"stdout","time":16.122010986,"data":"ThemBones 31.68 (20 Nov) -\u003e best public files (21 Nov): invsqrt cost +3.4% ratio, DQI +9.1%, chemistry +1.1%\n"}
+,{"stream_name":"stdout","time":16.441883812,"data":"                                                idea saving reported by the authors   points\n"}
+,{"stream_name":"stdout","time":16.441923994,"data":"                       LEND29: lend a wire (invsqrt)          -0.5 Toffoli per shot 0.003250\n"}
+,{"stream_name":"stdout","time":16.441930032,"data":"livescan + LDH: hold a product in an idle wire (DQI)                 -32.8 Toffolis 0.001017\n"}
+,{"stream_name":"stdout","time":16.441934851,"data":"                recompiled angle loaders (chemistry)                    -6 Toffolis 0.004680\n"}
+,{"stream_name":"stdout","time":16.441939817,"data":"             weight refit + gauge polish (chemistry)  lambda_eff 46.9321 -\u003e 46.9218 0.002300\n"}
+,{"stream_name":"stdout","time":16.441945107,"data":"sum 0.0112 board step 0.0113\n"}
+,{"stream_name":"stdout","time":17.548352649,"data":"                        unit  needed for +0.1 points\n"}
+,{"stream_name":"stdout","time":17.548389774,"data":"invsqrt: Toffoli-equivalents                   15.31\n"}
+,{"stream_name":"stdout","time":17.548396198,"data":"             invsqrt: qubits                    0.37\n"}
+,{"stream_name":"stdout","time":17.548420557,"data":"               DQI: Toffolis                 3256.53\n"}
+,{"stream_name":"stdout","time":17.548425905,"data":"                 DQI: qubits                    4.26\n"}
+,{"stream_name":"stdout","time":17.54843047,"data":"    chemistry: Toffolis of T                  127.18\n"}
+,{"stream_name":"stdout","time":17.907630554,"data":" measurement outcome  overlap with the original, no repair  overlap after the CZ repair\n"}
+,{"stream_name":"stdout","time":17.907665653,"data":"                   0                              1.000000                          1.0\n"}
+,{"stream_name":"stdout","time":17.907671646,"data":"                   1                              0.001698                          1.0\n"}
+,{"stream_name":"stdout","time":17.907677187,"data":"Toffolis used: compute 1 + erase 0 = 1 (the plain method needs 2)\n"}
+,{"stream_name":"stdout","time":18.357142501,"data":"['4.00e-01', '2.72e-01', '1.01e-01', '1.48e-02', '3.25e-04', '1.59e-07', '3.77e-14']\n"}
+,{"stream_name":"stdout","time":21.01194137,"data":"one-norm before 41.834  after 39.406  (-5.8%)\n"}
+,{"stream_name":"stdout","time":21.011996801,"data":"largest change of M = A A^T: 7.46e-14  (zero up to rounding: the physics is unchanged)\n"}
+,{"stream_name":"stdout","time":22.86400318,"data":"                      candidate       salt  Toffolis removed  value errors         cost    base cost  cost change %\n"}
+,{"stream_name":"stdout","time":22.864072725,"data":"110th inverse site (HW-31 leaf)    default                 1             2 3.480400e+11 3.451100e+11          0.849\n"}
+,{"stream_name":"stdout","time":22.864083847,"data":"                      cascade96    default                96            12 3.447000e+11 3.327000e+11          3.607\n"}
+,{"stream_name":"stdout","time":22.864089919,"data":"                      cascade96 alt-salt-1                96            18 3.490000e+11 3.327000e+11          4.899\n"}
+,{"stream_name":"stdout","time":22.864094463,"data":"                          void2    default                 2            20 3.504000e+11 3.327000e+11          5.320\n"}
+,{"stream_name":"stdout","time":22.864099297,"data":"                          void2 alt-salt-1                 2            14 3.463000e+11 3.327000e+11          4.088\n"}
+,{"stream_name":"stdout","time":23.409126767,"data":"Toffoli-eq per shot 1616.796; one qubit is worth about 42.5 Toffoli-eq; needed 449\n"}
+,{"stream_name":"stdout","time":24.186459933,"data":"deleting one Toffoli: 210x to 280x the limit; one LSB flip = 770x the slack\n"}
+,{"stream_name":"stdout","time":24.735185116,"data":"   task                 saving  board points  equal to DQI Toffolis\n"}
+,{"stream_name":"stdout","time":24.735233411,"data":"    DQI     1 Toffoli per shot      0.000031                      1\n"}
+,{"stream_name":"stdout","time":24.735240064,"data":"    DQI                1 qubit      0.023400                    755\n"}
+,{"stream_name":"stdout","time":24.735245128,"data":"invsqrt   1 Toffoli-equivalent      0.006500                    210\n"}
+,{"stream_name":"stdout","time":24.735249949,"data":"invsqrt                1 qubit      0.270000                   8710\n"}
+,{"stream_name":"stdout","time":24.73525475,"data":"    DQI 1 failed shot (a loss)     -0.028462                   -918\n"}
+,{"stream_name":"stdout","time":26.107716794,"data":"source file set not attached: nothing to check (this is the public version)\n"}
+,{"stream_name":"stdout","time":26.179471551,"data":"notebook finished in 12.7 s\n"}
+,{"stream_name":"stderr","time":29.928374038,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":29.928428568,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":30.154629211,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":30.154656265,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":31.157110779,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":31.359485375,"data":"[NbConvertApp] Writing 2566218 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":34.966160836,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":36.047228266,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":36.047253731,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.047463463,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.0476749,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.047836537,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.048068822,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.04818042,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.048414644,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.048554109,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.048719471,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.048883091,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.049063641,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.049321902,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.049392801,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.049614064,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.049751563,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.049933686,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.050106731,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.050301017,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.050466219,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":36.050703946,"data":"[NbConvertApp] Writing 1440848 bytes to __results__.html\n"}
+]

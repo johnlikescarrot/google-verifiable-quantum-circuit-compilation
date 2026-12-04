@@ -1,0 +1,169 @@
+[{"stream_name":"stderr","time":10.266388722,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.26646102,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.266468844,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.266473817,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.113441694,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.113480633,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.113487219,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.113492448,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":148.710488032,"data":"our loaders: [2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14]\n"}
+,{"stream_name":"stdout","time":148.710618192,"data":"kickmix   : /kaggle/input/competitions/google-verifiable-quantum-circuit-compilation/kickmix\n"}
+,{"stream_name":"stdout","time":148.710632605,"data":"verifiers : /kaggle/input/competitions/google-verifiable-quantum-circuit-compilation/verifiers\n"}
+,{"stream_name":"stdout","time":148.710643681,"data":"TB set    : /kaggle/input/datasets/danishlynxthembones/vqcc-thembones-milestone-set/set\n"}
+,{"stream_name":"stdout","time":148.710647716,"data":"TB gen    : /kaggle/input/datasets/danishlynxthembones/vqcc-thembones-milestone-generators\n"}
+,{"stream_name":"stdout","time":148.710651774,"data":"ours      : /kaggle/input/datasets/jeffemerson/vqcc-dead-word-chem-loaders\n"}
+,{"stream_name":"stdout","time":349.728724247,"data":"sha256 OK: ThemBones set 18 files, ThemBones generators 1675 files, ours 1269 files (201 s)\n"}
+,{"stream_name":"stdout","time":1011.960358215,"data":"text written, ops 24621 qubits 39\n"}
+,{"stream_name":"stdout","time":1011.96042664,"data":"final: /tmp/vqcc_31695/invhome/qcc/ws/f9_i1/best/dq18c/invsqrt.kmb  sha c639a045edc88aed  carry 1  22:22:51Z (629 s)\n"}
+,{"stream_name":"stdout","time":1011.960433896,"data":"wires: 39\n"}
+,{"stream_name":"stdout","time":1011.960439055,"data":"== EXACT PROOF against the base, ALL inputs 22:22:51Z (629 s)\n"}
+,{"stream_name":"stdout","time":1011.960444708,"data":"base b196lend: 3133452 inputs, 39 wires, x restored True, dirty wires [], Toffoli-like 1327.000 a shot (outcomes 0) [5 s]\n"}
+,{"stream_name":"stdout","time":1011.960450413,"data":"new, outcomes zero: x restored True, dirty wires [], phase differs from the base on 0 inputs, Toffoli-like 1327.000 a shot, 39 wires [5 s]\n"}
+,{"stream_name":"stdout","time":1011.96045595,"data":"new, outcomes one: x restored True, dirty wires [], phase differs from the base on 0 inputs, Toffoli-like 1425.000 a shot, 39 wires [6 s]\n"}
+,{"stream_name":"stdout","time":1011.960462418,"data":"new, outcomes rand seed 1: x restored True, dirty wires [], phase differs from the base on 0 inputs, Toffoli-like 1379.380 a shot, 39 wires [7 s]\n"}
+,{"stream_name":"stdout","time":1011.960468287,"data":"new, outcomes rand seed 2: x restored True, dirty wires [], phase differs from the base on 0 inputs, Toffoli-like 1379.374 a shot, 39 wires [7 s]\n"}
+,{"stream_name":"stdout","time":1011.960474128,"data":"CHECK PASS: Toffoli-like a shot with random outcomes = 1379.377 (mean of the two seeds; the exact expectation is the generator's toffolis_exp)\n"}
+,{"stream_name":"stdout","time":1011.960480014,"data":"== PROVED 22:23:22Z: wall-clock 660 s from the program to the proved file /tmp/vqcc_31695/invhome/qcc/ws/f9_i1/best/dq18c/invsqrt.kmb\n"}
+,{"stream_name":"stdout","time":1011.960497904,"data":"c639a045edc88aedbe87a7befb716ae89fa3e2ad3227e3b3568787d7b104745c  /tmp/vqcc_31695/invhome/qcc/ws/f9_i1/best/dq18c/invsqrt.kmb\n"}
+,{"stream_name":"stdout","time":1011.960502878,"data":"invsqrt REBUILT byte for byte from the generator (662 s)\n"}
+,{"stream_name":"stdout","time":1011.960506838,"data":"out sha256 0110f36e39fa59ac715d3b27c22b1b1f2a2fb6938a35f675f852ea524b6b6236 \n"}
+,{"stream_name":"stdout","time":1011.960510895,"data":"invsqrt patched by patch_0110f36e.py\n"}
+,{"stream_name":"stdout","time":1011.960514833,"data":"invsqrt.kmb 0110f36e39fa59ac\n"}
+,{"stream_name":"stdout","time":1021.90660588,"data":"ticket 'r46zd20Aa' sha256 859ff092df1a45fc48088b12eda6a36e0fe8d2be9b92c52aa6d4ee1033af6ebc  (2.9 s) \n"}
+,{"stream_name":"stdout","time":1026.15135221,"data":"dqi.kmb = ticket r46zd20Aa 859ff092df1a45fc\n"}
+,{"stream_name":"stdout","time":1030.850459813,"data":"angle_k_0  ThemBones  cc6aa67f8e6b OK\n"}
+,{"stream_name":"stdout","time":1030.85049455,"data":"angle_k_1  ThemBones  cc52baccf1d3 OK\n"}
+,{"stream_name":"stdout","time":1030.850500964,"data":"angle_k_2  ours       3fbd7a45d29b OK\n"}
+,{"stream_name":"stdout","time":1030.850505362,"data":"angle_k_3  ours       8950eb80faaf OK\n"}
+,{"stream_name":"stdout","time":1030.850509704,"data":"angle_k_4  ours       61866855e7c1 OK\n"}
+,{"stream_name":"stdout","time":1030.850514419,"data":"angle_k_5  ours       6119895e4967 OK\n"}
+,{"stream_name":"stdout","time":1030.850518482,"data":"angle_k_6  ours       99676d799a22 OK\n"}
+,{"stream_name":"stdout","time":1030.850546336,"data":"angle_k_7  ours       a54c7ee3be79 OK\n"}
+,{"stream_name":"stdout","time":1030.850553996,"data":"angle_k_8  ours       b7410a4b6715 OK\n"}
+,{"stream_name":"stdout","time":1030.850558245,"data":"angle_k_9  ours       eff1506a308a OK\n"}
+,{"stream_name":"stdout","time":1030.850562313,"data":"angle_k_10 ours       833812be78c2 OK\n"}
+,{"stream_name":"stdout","time":1030.850566442,"data":"angle_k_11 ThemBones  4927883dff5a OK\n"}
+,{"stream_name":"stdout","time":1030.850570362,"data":"angle_k_12 ours       dd0b029f8795 OK\n"}
+,{"stream_name":"stdout","time":1030.850574109,"data":"angle_k_13 ours       eebc7dd85307 OK\n"}
+,{"stream_name":"stdout","time":1030.850578181,"data":"angle_k_14 ours       9de2a8faf7df OK\n"}
+,{"stream_name":"stdout","time":1030.915489141,"data":"H1_I             ()             same as ThemBones\n"}
+,{"stream_name":"stdout","time":1030.915548622,"data":"H2_I             (9, 46)        414 entries changed\n"}
+,{"stream_name":"stdout","time":1030.915558493,"data":"Hsym_lower       (2926,)        same as ThemBones\n"}
+,{"stream_name":"stdout","time":1030.915564635,"data":"U                (9, 127, 76)   same as ThemBones\n"}
+,{"stream_name":"stdout","time":1030.915569344,"data":"W                (9, 127, 46)   52578 entries changed\n"}
+,{"stream_name":"stdout","time":1030.915574629,"data":"angle_words      (1219, 75)     414 entries changed\n"}
+,{"stream_name":"stdout","time":1030.915579803,"data":"tree_edges       (75, 2)        same as ThemBones\n"}
+,{"stream_name":"stdout","time":1030.915584517,"data":"changed angle words (row, column): 414 columns [11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74]\n"}
+,{"stream_name":"stdout","time":1053.56172436,"data":"submission.zip 51.6 MiB, 18 members re-hashed equal\n"}
+,{"stream_name":"stdout","time":1053.561770713,"data":"  0110f36e39fa59ac715d3b27c22b1b1f2a2fb6938a35f675f852ea524b6b6236  invsqrt.kmb\n"}
+,{"stream_name":"stdout","time":1053.561789487,"data":"  859ff092df1a45fc48088b12eda6a36e0fe8d2be9b92c52aa6d4ee1033af6ebc  dqi.kmb\n"}
+,{"stream_name":"stdout","time":1053.561793847,"data":"  cc6aa67f8e6b533e4e558683377bb9de36a8a8415cba37c7a92a3068a9e8666e  dfthcsos/angle_k_0.kmb\n"}
+,{"stream_name":"stdout","time":1053.561797722,"data":"  cc52baccf1d3801f0bc484c9a63f3da468c3e2df21e942d07ddfd5f99a7a80e9  dfthcsos/angle_k_1.kmb\n"}
+,{"stream_name":"stdout","time":1053.561801652,"data":"  3fbd7a45d29b4ffa4ae780b8b38ad3bdc395eb9653320a4094b5c00cddeb65ab  dfthcsos/angle_k_2.kmb\n"}
+,{"stream_name":"stdout","time":1053.561805385,"data":"  8950eb80faaffb187a57c2b032ced626ac54ad658bafbc7ec39280023d29c685  dfthcsos/angle_k_3.kmb\n"}
+,{"stream_name":"stdout","time":1053.561809179,"data":"  61866855e7c14c46957bdfd0334df7b5822747cf041c9c842a2ab9686392795b  dfthcsos/angle_k_4.kmb\n"}
+,{"stream_name":"stdout","time":1053.561813369,"data":"  6119895e4967b6ee0fe0d3cd614e46411e3d08d1c8080476d4d41fb268e46fc3  dfthcsos/angle_k_5.kmb\n"}
+,{"stream_name":"stdout","time":1053.561857493,"data":"  99676d799a22f685a55d2a0ef0d7c73a173b7e5a3cb8635517f373a595314ac7  dfthcsos/angle_k_6.kmb\n"}
+,{"stream_name":"stdout","time":1053.561862531,"data":"  a54c7ee3be7981cc30e07a8910b580aec5300175c184f9eb8272f1cb7e9ad277  dfthcsos/angle_k_7.kmb\n"}
+,{"stream_name":"stdout","time":1053.561866593,"data":"  b7410a4b6715c40d5be43c35ee9b7f47e5aaa6f8b1084592af8856f34ec33df9  dfthcsos/angle_k_8.kmb\n"}
+,{"stream_name":"stdout","time":1053.561870307,"data":"  eff1506a308a622600da3ae1cb83fc2c002a4700681938eb7b45422d14491225  dfthcsos/angle_k_9.kmb\n"}
+,{"stream_name":"stdout","time":1053.561874694,"data":"  833812be78c242ebd863948d60b32031728edd4d531da2d33bef14f2ed0d7a8d  dfthcsos/angle_k_10.kmb\n"}
+,{"stream_name":"stdout","time":1053.561878933,"data":"  4927883dff5a64b0a213fed529743debf9f5ccd273077e6a1030f2b1948b14aa  dfthcsos/angle_k_11.kmb\n"}
+,{"stream_name":"stdout","time":1053.561883821,"data":"  dd0b029f879552f40dd19148d1a2f63b8f9c4cba4872712c1bf208b2f7c9b7d3  dfthcsos/angle_k_12.kmb\n"}
+,{"stream_name":"stdout","time":1053.561888145,"data":"  eebc7dd85307a491507481a6d6cebb1ee6fab77e12d396c9ba79f4fbb2329c8b  dfthcsos/angle_k_13.kmb\n"}
+,{"stream_name":"stdout","time":1053.561892866,"data":"  9de2a8faf7df22ff2970b67928c1178064148c48bfd4b637492595f3c9856c35  dfthcsos/angle_k_14.kmb\n"}
+,{"stream_name":"stdout","time":1053.56189743,"data":"  1f9ee3f6510762942d6857a8213d171071e3bad2f206dc3b0ecc524b92bcea3d  dfthcsos/submission.npz\n"}
+,{"stream_name":"stdout","time":1053.586340062,"data":"stored: {'invsqrt': '62,977.06', 'dqi': '332,668,953,071.89', 'chem': '254,644,694.14'} score 31.72298\n"}
+,{"stream_name":"stdout","time":1053.632679946,"data":"Chemistry loaders and invsqrt rebuild kit used by the notebook \"VQCC 31.695: ThemBones' set + dead-word chemistry loaders\"\n"}
+,{"stream_name":"stdout","time":1053.632715837,"data":"(Google Quantum AI 'Verifiable Quantum Circuit Compilation' competition).\n"}
+,{"stream_name":"stdout","time":1053.632721051,"data":"Copyright 2026 jeffemerson (Kaggle) and team. Licensed under the Apache License, Version 2.0 (see LICENSE).\n"}
+,{"stream_name":"stdout","time":1053.63272551,"data":"\n"}
+,{"stream_name":"stdout","time":1053.632729425,"data":"This work is a derivative of team ThemBones' public Apache-2.0 milestone set and generators, which come first in credit:\n"}
+,{"stream_name":"stdout","time":1053.63273366,"data":"- team ThemBones (Danish Ali, Kaggle danishlynxthembones): datasets vqcc-thembones-milestone-set and\n"}
+,{"stream_name":"stdout","time":1053.632737774,"data":"  vqcc-thembones-milestone-generators, notebook \"Gift from ThemBones VQCC 31.67924\". Their NOTICE is reproduced in\n"}
+,{"stream_name":"stdout","time":1053.632742027,"data":"  third_party__ThemBones_generators__NOTICE. Our changed chemistry loaders were made with their loader tools\n"}
+,{"stream_name":"stdout","time":1053.632765799,"data":"  (CH-6b stage A, two-point helper TP, S5 form, dead-word planner/emitter r66_chem_plan244_*); the other loaders, the\n"}
+,{"stream_name":"stdout","time":1053.632770483,"data":"  word table, the invsqrt generator and the DQI file and ticket tool are theirs, unchanged.\n"}
+,{"stream_name":"stdout","time":1053.632775285,"data":"Upstream credits carried by ThemBones' work (their LICENSE/NOTICE/CREDITS files are the third_party__* files here):\n"}
+,{"stream_name":"stdout","time":1053.632779875,"data":"- Syed Asad Ali (syed3000): invsqrt generator, DQI decoder, chemistry plans (Apache-2.0).\n"}
+,{"stream_name":"stdout","time":1053.632784147,"data":"- Atakan Aldemir (atakanaldemir) and co-credited authors: DQI source bundle qcc-c44-five-helper-release-sources (Apache-2.0).\n"}
+,{"stream_name":"stdout","time":1053.632788358,"data":"- James Day (jday96314): QuantumAI-archive, the DQI decoder design (Apache-2.0).\n"}
+,{"stream_name":"stdout","time":1053.632792396,"data":"- manwithacat (James Barlow): HW-26 / HW-27 rewrites, HW06/HW07 templates, refit with column gauge.\n"}
+,{"stream_name":"stdout","time":1053.632796336,"data":"- and everyone named in third_party__ThemBones_generators__NOTICE.\n"}
+,{"stream_name":"stdout","time":1053.632799985,"data":"Our own parts: chem/loaders_kmx/*.kmx, chem/submission.npz (ThemBones' table with exact\n"}
+,{"stream_name":"stdout","time":1053.632803801,"data":"dead words changed; lambda_eff identical), chem/recipe/ (build logs, plans, scripts), invsqrt_kit/ (a path-fixed copy of\n"}
+,{"stream_name":"stdout","time":1053.632807604,"data":"ThemBones' f9_i1_stack.sh, plus m9dev.json which their bundle lacked, rebuilt as described in REBUILD_NOTES.md).\n"}
+,{"stream_name":"stdout","time":1053.632811427,"data":"kickmix, the verifiers and the task inputs are by Google Quantum AI and are not included.\n"}
+,{"stream_name":"stdout","time":1053.632815341,"data":"Built with the help of AI coding agents (Claude).\n"}
+,{"stream_name":"stdout","time":1053.632823013,"data":"Chemistry weights (W and H2_I in chem/submission.npz, from the b7 candidate on): prvsiyan (Kaggle), public refit in the\n"}
+,{"stream_name":"stdout","time":1053.632827669,"data":"output of notebook prvsiyan/verifier-guided-quantum-circuit-optimization v51 (dataset prvsiyan/vqcc-verified-best-of-circuits-1106a,\n"}
+,{"stream_name":"stdout","time":1053.632832925,"data":"member licence \"Apache-2.0 (derivative of Apache-2.0 tables)\"); its reference table is Asterios Panoras' V36 (Apache-2.0).\n"}
+,{"stream_name":"stdout","time":1053.632837204,"data":"invsqrt LEND29 carry-wire lend (in invsqrt_kit/patch_0110f36e.py): almondlabs (Kaggle), public Apache-2.0 notebook\n"}
+,{"stream_name":"stdout","time":1053.632841653,"data":"almondlabs/almond-labs-qcc-31-69054-demonstrable-advantage (their invsqrt be4ce1be). Our phase re-timing is in the same script.\n"}
+,{"stream_name":"stdout","time":1053.632846573,"data":"\n"}
+,{"stream_name":"stdout","time":1053.632850793,"data":"Generator code for the verified three-task portfolio (set s108) of team ThemBones, Google Quantum AI 'Verifiable\n"}
+,{"stream_name":"stdout","time":1053.632855046,"data":"Quantum Circuit Compilation' competition.\n"}
+,{"stream_name":"stdout","time":1053.632859013,"data":"Copyright 2026 team ThemBones. Licensed under the Apache License, Version 2.0 (see LICENSE).\n"}
+,{"stream_name":"stdout","time":1053.632862994,"data":"\n"}
+,{"stream_name":"stdout","time":1053.632866859,"data":"The generators in this dataset were written by the team. Parts of their design derive from public Apache-2.0 work,\n"}
+,{"stream_name":"stdout","time":1053.632871021,"data":"credited below and in the companion notebook's Credits section. The upstream LICENSE, NOTICE and CREDITS files are the\n"}
+,{"stream_name":"stdout","time":1053.632881071,"data":"third_party__* files:\n"}
+,{"stream_name":"stdout","time":1053.632885313,"data":"- third_party__syed3000_invsqrt__*, third_party__syed3000_dqi__*, third_party__syed3000_dfthcsos__*: Syed Asad Ali,\n"}
+,{"stream_name":"stdout","time":1053.632889879,"data":"  Kaggle dataset syed3000/vqcc-own-circuit-portfolio (invsqrt generator, DQI decoder, chemistry plans).\n"}
+,{"stream_name":"stdout","time":1053.632894067,"data":"- third_party__atakanaldemir_dqi_bundle__*: Atakan Aldemir and co-credited authors, Kaggle dataset\n"}
+,{"stream_name":"stdout","time":1053.632898136,"data":"  atakanaldemir/qcc-c44-five-helper-release-sources (DQI source bundle; its CREDITS files name its upstream).\n"}
+,{"stream_name":"stdout","time":1053.632902203,"data":"- third_party__jday96314_QuantumAI-archive__*: James Day, github.com/jday96314/QuantumAI-archive (DQI design).\n"}
+,{"stream_name":"stdout","time":1053.632906359,"data":"\n"}
+,{"stream_name":"stdout","time":1053.632910103,"data":"By task (the same credits as the notebook):\n"}
+,{"stream_name":"stdout","time":1053.632913885,"data":"- invsqrt (invsqrt/): our builder is a fork of Syed Asad Ali's public Apache-2.0 generator (the in-place root,\n"}
+,{"stream_name":"stdout","time":1053.632918059,"data":"  quotient signs kept in freed wires, cyclic routing into the rotations). manwithacat's \"VQCC Hedge Wizardry\n"}
+,{"stream_name":"stdout","time":1053.632922175,"data":"  Notebook\", tweak HW-27 (measure-first), applied by our own tool. Prior art that overlaps our exact post-pass and\n"}
+,{"stream_name":"stdout","time":1053.632926384,"data":"  angle solve, credited to be safe: the measure-out rewrite (manwithacat, HW-26), identical-Toffoli-pair deletion in\n"}
+,{"stream_name":"stdout","time":1053.632931769,"data":"  boristown's public qccscope package, the public AND merge of jeffemerson's notebook, and the linear-programming\n"}
+,{"stream_name":"stdout","time":1053.632936001,"data":"  angle re-solve in the public notebooks of asteriospanoras and hayatohikawa.\n"}
+,{"stream_name":"stdout","time":1053.632940137,"data":"- DQI (dqi/): our DQI builder started from the public source bundle of Atakan Aldemir and the co-credited authors\n"}
+,{"stream_name":"stdout","time":1053.632944742,"data":"  (Syed Asad Ali, Lera / marculera, qwertykeypadapple, manwithacat). The upstream lineage credited inside that bundle\n"}
+,{"stream_name":"stdout","time":1053.632948556,"data":"  is SomeJoint (the 892-qubit decoder), Ali Haydar Ozdag / yoyobar (carry; cache reuses), manwithacat (HW06 / HW07\n"}
+,{"stream_name":"stdout","time":1053.632953283,"data":"  flag uncomputation templates), Craig Gidney (temporary-AND cleanup) and Busya PRIME / Ahmed Berat Ozer (product\n"}
+,{"stream_name":"stdout","time":1053.632959416,"data":"  caching). James Day (jday96314), repository QuantumAI (Apache-2.0 since 2026-11-09), wrote the decoder design the\n"}
+,{"stream_name":"stdout","time":1053.632964603,"data":"  public line descends from. Our projective finish and CRT closing follow Syed Asad Ali's public DQI decoder and were\n"}
+,{"stream_name":"stdout","time":1053.632968713,"data":"  re-implemented in our code. Public mathematics: flip graphs (M. Kauers and J. Moosbauer, arXiv:2212.01175), flip\n"}
+,{"stream_name":"stdout","time":1053.632973161,"data":"  graphs with plus transitions (Y. Arai, Y. Ichikawa and K. Hukushima, arXiv:2312.17094), and Toom-Cook evaluation and\n"}
+,{"stream_name":"stdout","time":1053.632978388,"data":"  interpolation. dqi/kit/ (added in version 2: kv_unfused4_z2, kv_unfused5) is our working copy of that bundle, as\n"}
+,{"stream_name":"stdout","time":1053.632982894,"data":"  our DQI line runs it. Its files carry no licence header or notice of their own. The bundle's LICENSE (Apache-2.0)\n"}
+,{"stream_name":"stdout","time":1053.632991805,"data":"  and CREDITS files are the third_party__atakanaldemir_dqi_bundle__* files in this dataset.\n"}
+,{"stream_name":"stdout","time":1053.63299616,"data":"- Chemistry (chem/): the loaders' high-cache form at 68 ANDs and the \"sector closure\" were learned from Syed Asad\n"}
+,{"stream_name":"stdout","time":1053.633000539,"data":"  Ali's public chemistry plans, read as data. Our fitting objective was first rebuilt from Lera / marculera's\n"}
+,{"stream_name":"stdout","time":1053.633004592,"data":"  public Apache-2.0 pipeline (marculera/dfthc-compact-pipeline), and the public loader notebooks of Lera and maoxin\n"}
+,{"stream_name":"stdout","time":1053.633009236,"data":"  were read for our loader engine's early ideas. The objective and the file format come from the hosts' Verifiable\n"}
+,{"stream_name":"stdout","time":1053.633014097,"data":"  Circuit Compilation Starter Kit. Public mathematics: L. Lovasz's randomized algebraic test for linear matroid\n"}
+,{"stream_name":"stdout","time":1053.633019407,"data":"  parity. The channel gauge (chem/tools/lead_gauge.py: the idea is public, the code is ours) follows these public\n"}
+,{"stream_name":"stdout","time":1053.633023835,"data":"  notebooks: Kirill Tymchishin (exact gauge), Alex Chilton (LLM gauge), Agniv Banerjee / SomeJoint (exact gauge\n"}
+,{"stream_name":"stdout","time":1053.633028027,"data":"  sweeps), Isabe11aM00re (per-rank column gauge), James Barlow / manwithacat (refit alternated with the column gauge).\n"}
+,{"stream_name":"stdout","time":1053.63303251,"data":"- kickmix, the verifiers and the competition paper (Khattar et al., arXiv:2610.23832) are by Google Quantum AI. They\n"}
+,{"stream_name":"stdout","time":1053.633037162,"data":"  are read from the competition data and are not redistributed here.\n"}
+,{"stream_name":"stdout","time":1053.633041147,"data":"Built by our team with the help of AI coding agents (the competition's Description invites them).\n"}
+,{"stream_name":"stdout","time":1053.633045584,"data":"\n"}
+,{"stream_name":"stdout","time":1053.63304918,"data":"Upstream NOTICE texts, reproduced as Apache-2.0 section 4(d) asks:\n"}
+,{"stream_name":"stdout","time":1053.633052782,"data":"--- third_party__syed3000_invsqrt__NOTICE ---\n"}
+,{"stream_name":"stdout","time":1053.633056992,"data":"Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0.\n"}
+,{"stream_name":"stdout","time":1053.633061077,"data":"Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.\n"}
+,{"stream_name":"stdout","time":1053.63306565,"data":"--- third_party__syed3000_dqi__NOTICE ---\n"}
+,{"stream_name":"stdout","time":1053.633069587,"data":"Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0.\n"}
+,{"stream_name":"stdout","time":1053.633073688,"data":"Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.\n"}
+,{"stream_name":"stdout","time":1053.633078058,"data":"--- third_party__syed3000_dfthcsos__NOTICE ---\n"}
+,{"stream_name":"stdout","time":1053.633082871,"data":"Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0.\n"}
+,{"stream_name":"stdout","time":1053.633087137,"data":"Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.\n"}
+,{"stream_name":"stdout","time":1053.633091677,"data":"\n"}
+,{"stream_name":"stdout","time":1053.63309549,"data":"The competition data (kickmix, verifiers, task inputs) is NOT included.\n"}
+,{"stream_name":"stdout","time":1053.633104422,"data":"\n"}
+,{"stream_name":"stdout","time":1053.633108611,"data":"notebook finished: 1041 s; output /kaggle/working/submission.zip\n"}
+,{"stream_name":"stderr","time":1057.481358347,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1057.481395643,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1057.706249487,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1057.706278929,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1058.758903626,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1058.870163587,"data":"[NbConvertApp] Writing 55821 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1062.379739533,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1063.126633124,"data":"[NbConvertApp] Writing 384417 bytes to __results__.html\n"}
+]
