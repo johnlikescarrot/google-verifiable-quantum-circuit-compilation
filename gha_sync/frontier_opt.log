@@ -1,0 +1,46 @@
+[frontier] Indexed 20 unique .kmb/.npz blobs from /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/kaggle_bundle
+[frontier] Staged initial dfthcsos/submission.npz (e7e71e75, sha=e7e71e75a2df54bf)
+[frontier] Found alternative DQI 4b572141 -> dqi_4b572141.kmb
+
+=== Running Chemistry OWL-QN + O(45) Givens Gauge Sweep Optimizer ===
+Traceback (most recent call last):
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/chem_owlqn_refit.py", line 618, in <module>
+    main()
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/chem_owlqn_refit.py", line 575, in main
+    inputs = load_inputs(npz_path)
+             ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 218, in load_inputs
+    params.update(load_fixed_shifts())
+                  ^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/scoreinfra/reference.py", line 53, in load_fixed_shifts
+    raw = Path(path).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1050, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz'
+Traceback (most recent call last):
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/build_and_verify_frontier.py", line 274, in <module>
+    main()
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/build_and_verify_frontier.py", line 200, in main
+    chem_res_default = verify_chem(str(chem_dir), str(npz_path), salt="")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 489, in verify
+    inputs = load_inputs(factorization)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 218, in load_inputs
+    params.update(load_fixed_shifts())
+                  ^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/scoreinfra/reference.py", line 53, in load_fixed_shifts
+    raw = Path(path).read_bytes()
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1050, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz'

@@ -1,443 +1,489 @@
 Checking available Kaggle env vars (names only): ['KAGGLE_API_TOKEN', 'KAGGLE_JSON', 'KAGGLE_KEY', 'KAGGLE_USERNAME']
 + kaggle --version
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Kaggle CLI 2.2.5
 
 === Step 1: Fetching Top 10 Score-Sorted Kernel List ===
 Internal ListKernels returned 30 items
 + kaggle kernels list --competition google-verifiable-quantum-circuit-compilation --sort-by scoreDescending --page-size 30 -v
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Authentication required to call the Kaggle API.
+
+First, you will need a Kaggle account. You can sign up at
+  https://www.kaggle.com/account/login
+
+Recommended: log in with OAuth via a web-based authorization flow.
+No token to manage; credentials are cached locally for you.
+    kaggle auth login
+
+If you'd rather not use OAuth, generate an API token at
+  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+and supply it to the CLI in one of these ways:
+
+  Option A: Environment variable
+    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+
+  Option B: API token file
+    Save the token to ~/.kaggle/access_token
 
 Selected Top 10: ['kozykappa/vqcc-33-62344-where-the-frontier-is-tight', 'dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction', 'areebbb/qai-trim-the-loader-tune-the-circuit-33-62344', 'alexchilton/33-62-lb-which-circuits-survive-private-salt', 'ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex', 'mizeroluckygall/quantum-circuits-33-62344-one-norm-kink-refit', 'jinusun/vqcc-lb-33-62344-slack-step-kink-audit', 'goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344', 'prvsiyan/verifier-guided-quantum-circuit-optimization', 'ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc']
-=== Step 2: Downloading Competition Data & Verifiers ===
-+ kaggle competitions files -c google-verifiable-quantum-circuit-compilation -v
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+=== Step 2: Downloading Competition FCIDUMP ===
++ kaggle competitions download -c google-verifiable-quantum-circuit-compilation -f verifiers/dfthcsos/FeMoCo76o113e.fcidump -p kaggle_bundle/competition/extracted
+Authentication required to call the Kaggle API.
+
+First, you will need a Kaggle account. You can sign up at
+  https://www.kaggle.com/account/login
+
+Recommended: log in with OAuth via a web-based authorization flow.
+No token to manage; credentials are cached locally for you.
+    kaggle auth login
+
+If you'd rather not use OAuth, generate an API token at
+  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+and supply it to the CLI in one of these ways:
+
+  Option A: Environment variable
+    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+
+  Option B: API token file
+    Save the token to ~/.kaggle/access_token
 
 + kaggle competitions download -c google-verifiable-quantum-circuit-compilation -p kaggle_bundle/competition
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Authentication required to call the Kaggle API.
 
-+ kaggle datasets download -d sohier/verifiable-circuit-compilation-starter-kit -p kaggle_bundle/competition/starter_kit --unzip
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+First, you will need a Kaggle account. You can sign up at
+  https://www.kaggle.com/account/login
 
-+ kaggle competitions leaderboard -c google-verifiable-quantum-circuit-compilation -d -p kaggle_bundle/competition/leaderboard
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Recommended: log in with OAuth via a web-based authorization flow.
+No token to manage; credentials are cached locally for you.
+    kaggle auth login
 
-=== Step 3: Downloading ALL 10 Top Submissions (Source, Metadata, Output, Logs) ===
-+ kaggle kernels pull kozykappa/vqcc-33-62344-where-the-frontier-is-tight -p kaggle_bundle/top10_submissions/01_kozykappa__vqcc-33-62344-where-the-frontier-is-tight/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+If you'd rather not use OAuth, generate an API token at
+  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+and supply it to the CLI in one of these ways:
 
-+ kaggle kernels output kozykappa/vqcc-33-62344-where-the-frontier-is-tight -p kaggle_bundle/top10_submissions/01_kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+  Option A: Environment variable
+    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
 
-+ kaggle kernels status kozykappa/vqcc-33-62344-where-the-frontier-is-tight
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+  Option B: API token file
+    Save the token to ~/.kaggle/access_token
 
-+ kaggle kernels pull dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction -p kaggle_bundle/top10_submissions/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+=== Step 3: Downloading Frontier Submissions & Datasets (Fast & Disk-Safe) ===
+Free disk space before dataset aaronflouro/vqcc-33-62172-bundle: 103.47 GB
++ kaggle datasets download -d aaronflouro/vqcc-33-62172-bundle -p kaggle_bundle/referenced_inputs/datasets/aaronflouro__vqcc-33-62172-bundle --unzip
+Dataset URL: https://www.kaggle.com/datasets/aaronflouro/vqcc-33-62172-bundle
+License(s): apache-2.0
+Downloading vqcc-33-62172-bundle.zip to kaggle_bundle/referenced_inputs/datasets/aaronflouro__vqcc-33-62172-bundle
 
-+ kaggle kernels output dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction -p kaggle_bundle/top10_submissions/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
 
-+ kaggle kernels status dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
 
-+ kaggle kernels pull areebbb/qai-trim-the-loader-tune-the-circuit-33-62344 -p kaggle_bundle/top10_submissions/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+  0%|          | 0.00/66.9M [00:00<?, ?B/s]
+ 10%|█         | 7.00M/66.9M [00:00<00:01, 47.3MB/s]
+ 18%|█▊        | 12.0M/66.9M [00:00<00:01, 33.5MB/s]
+ 24%|██▍       | 16.0M/66.9M [00:00<00:01, 34.2MB/s]
+ 31%|███▏      | 21.0M/66.9M [00:00<00:01, 30.6MB/s]
+ 37%|███▋      | 25.0M/66.9M [00:00<00:01, 32.0MB/s]
+ 43%|████▎     | 29.0M/66.9M [00:00<00:01, 33.7MB/s]
+ 49%|████▉     | 33.0M/66.9M [00:01<00:01, 30.0MB/s]
+ 55%|█████▌    | 37.0M/66.9M [00:01<00:01, 29.7MB/s]
+ 64%|██████▍   | 43.0M/66.9M [00:01<00:00, 32.7MB/s]
+ 76%|███████▌  | 51.0M/66.9M [00:01<00:00, 41.0MB/s]
+ 87%|████████▋ | 58.0M/66.9M [00:01<00:00, 47.5MB/s]
+100%|██████████| 66.9M/66.9M [00:01<00:00, 40.9MB/s]
 
-+ kaggle kernels output areebbb/qai-trim-the-loader-tune-the-circuit-33-62344 -p kaggle_bundle/top10_submissions/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Free disk space before dataset prvsiyan/vqcc-frontier-components: 103.40 GB
++ kaggle datasets download -d prvsiyan/vqcc-frontier-components -p kaggle_bundle/referenced_inputs/datasets/prvsiyan__vqcc-frontier-components --unzip
+Dataset URL: https://www.kaggle.com/datasets/prvsiyan/vqcc-frontier-components
+License(s): other
+Downloading vqcc-frontier-components.zip to kaggle_bundle/referenced_inputs/datasets/prvsiyan__vqcc-frontier-components
 
-+ kaggle kernels status areebbb/qai-trim-the-loader-tune-the-circuit-33-62344
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
 
-+ kaggle kernels pull alexchilton/33-62-lb-which-circuits-survive-private-salt -p kaggle_bundle/top10_submissions/04_alexchilton__33-62-lb-which-circuits-survive-private-salt/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
 
-+ kaggle kernels output alexchilton/33-62-lb-which-circuits-survive-private-salt -p kaggle_bundle/top10_submissions/04_alexchilton__33-62-lb-which-circuits-survive-private-salt/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+  0%|          | 0.00/152M [00:00<?, ?B/s]
+  5%|▍         | 7.00M/152M [00:00<00:02, 53.2MB/s]
+  9%|▊         | 13.0M/152M [00:00<00:02, 50.0MB/s]
+ 12%|█▏        | 18.0M/152M [00:00<00:05, 26.5MB/s]
+ 18%|█▊        | 27.0M/152M [00:00<00:03, 39.3MB/s]
+ 23%|██▎       | 35.0M/152M [00:00<00:02, 49.3MB/s]
+ 28%|██▊       | 43.0M/152M [00:00<00:02, 54.5MB/s]
+ 36%|███▌      | 55.0M/152M [00:01<00:01, 71.9MB/s]
+ 41%|████▏     | 63.0M/152M [00:01<00:01, 73.4MB/s]
+ 47%|████▋     | 71.0M/152M [00:01<00:01, 71.6MB/s]
+ 56%|█████▌    | 85.0M/152M [00:01<00:00, 85.3MB/s]
+ 62%|██████▏   | 94.0M/152M [00:01<00:00, 78.8MB/s]
+ 72%|███████▏  | 110M/152M [00:01<00:00, 99.8MB/s] 
+ 80%|███████▉  | 121M/152M [00:01<00:00, 89.0MB/s]
+ 88%|████████▊ | 133M/152M [00:01<00:00, 97.5MB/s]
+ 98%|█████████▊| 149M/152M [00:02<00:00, 115MB/s] 
+100%|██████████| 152M/152M [00:02<00:00, 76.3MB/s]
 
-+ kaggle kernels status alexchilton/33-62-lb-which-circuits-survive-private-salt
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
++ kaggle kernels pull goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344 -p kaggle_bundle/referenced_inputs/kernels/goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/source -m
+Source code and metadata downloaded to kaggle_bundle/referenced_inputs/kernels/goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/source
 
-+ kaggle kernels pull ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex -p kaggle_bundle/top10_submissions/05_ozertuu__google-quantum-ai-vqcc-33-62344-sota-apex/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
++ kaggle kernels output goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344 -p kaggle_bundle/referenced_inputs/kernels/goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/output
+Downloading receipt.json to kaggle_bundle/referenced_inputs/kernels/goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/output
 
-+ kaggle kernels output ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex -p kaggle_bundle/top10_submissions/05_ozertuu__google-quantum-ai-vqcc-33-62344-sota-apex/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/output/receipt.json
+Downloading submission.zip to kaggle_bundle/referenced_inputs/kernels/goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/output
 
-+ kaggle kernels status ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/output/submission.zip
+Kernel log downloaded to kaggle_bundle/referenced_inputs/kernels/goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/output/qcc-past-the-one-norm-kink-lb-33-62344.log 
 
-+ kaggle kernels pull mizeroluckygall/quantum-circuits-33-62344-one-norm-kink-refit -p kaggle_bundle/top10_submissions/06_mizeroluckygall__quantum-circuits-33-62344-one-norm-kink-refit/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
 
-+ kaggle kernels output mizeroluckygall/quantum-circuits-33-62344-one-norm-kink-refit -p kaggle_bundle/top10_submissions/06_mizeroluckygall__quantum-circuits-33-62344-one-norm-kink-refit/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+  0%|          | 0.00/6.76k [00:00<?, ?B/s]
+100%|██████████| 6.76k/6.76k [00:00<00:00, 23.6MB/s]
 
-+ kaggle kernels status mizeroluckygall/quantum-circuits-33-62344-one-norm-kink-refit
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+  0%|          | 0.00/144M [00:00<?, ?B/s]
+  1%|          | 1.00M/144M [00:00<00:39, 3.79MB/s]
+  2%|▏         | 3.00M/144M [00:00<00:15, 9.35MB/s]
+  4%|▍         | 6.00M/144M [00:00<00:09, 15.5MB/s]
+  8%|▊         | 11.0M/144M [00:00<00:05, 26.2MB/s]
+ 11%|█         | 16.0M/144M [00:00<00:04, 33.1MB/s]
+ 15%|█▍        | 21.0M/144M [00:00<00:03, 36.4MB/s]
+ 18%|█▊        | 26.0M/144M [00:00<00:03, 40.2MB/s]
+ 21%|██▏       | 31.0M/144M [00:01<00:02, 41.0MB/s]
+ 25%|██▍       | 36.0M/144M [00:01<00:02, 43.3MB/s]
+ 28%|██▊       | 41.0M/144M [00:01<00:02, 42.9MB/s]
+ 32%|███▏      | 46.0M/144M [00:01<00:02, 45.2MB/s]
+ 35%|███▌      | 51.0M/144M [00:01<00:02, 44.2MB/s]
+ 39%|███▉      | 56.0M/144M [00:01<00:02, 45.8MB/s]
+ 42%|████▏     | 61.0M/144M [00:01<00:01, 44.5MB/s]
+ 46%|████▌     | 66.0M/144M [00:01<00:01, 46.0MB/s]
+ 49%|████▉     | 71.0M/144M [00:01<00:01, 44.7MB/s]
+ 53%|█████▎    | 76.0M/144M [00:02<00:01, 46.1MB/s]
+ 56%|█████▌    | 81.0M/144M [00:02<00:01, 45.0MB/s]
+ 60%|█████▉    | 86.0M/144M [00:02<00:01, 46.1MB/s]
+ 63%|██████▎   | 91.0M/144M [00:02<00:01, 45.0MB/s]
+ 67%|██████▋   | 96.0M/144M [00:02<00:01, 46.5MB/s]
+ 70%|██████▉   | 101M/144M [00:02<00:01, 45.0MB/s] 
+ 73%|███████▎  | 106M/144M [00:02<00:00, 46.5MB/s]
+ 77%|███████▋  | 111M/144M [00:02<00:00, 44.9MB/s]
+ 80%|████████  | 116M/144M [00:03<00:00, 46.4MB/s]
+ 84%|████████▍ | 121M/144M [00:03<00:00, 44.9MB/s]
+ 87%|████████▋ | 126M/144M [00:03<00:00, 46.5MB/s]
+ 91%|█████████ | 131M/144M [00:03<00:00, 44.8MB/s]
+ 94%|█████████▍| 136M/144M [00:03<00:00, 46.1MB/s]
+ 98%|█████████▊| 141M/144M [00:03<00:00, 45.2MB/s]
+100%|██████████| 144M/144M [00:03<00:00, 41.2MB/s]
 
-+ kaggle kernels pull jinusun/vqcc-lb-33-62344-slack-step-kink-audit -p kaggle_bundle/top10_submissions/07_jinusun__vqcc-lb-33-62344-slack-step-kink-audit/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
++ kaggle kernels pull areebbb/qai-trim-the-loader-tune-the-circuit-33-62344 -p kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/source -m
+Source code and metadata downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/source
 
-+ kaggle kernels output jinusun/vqcc-lb-33-62344-slack-step-kink-audit -p kaggle_bundle/top10_submissions/07_jinusun__vqcc-lb-33-62344-slack-step-kink-audit/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
++ kaggle kernels output areebbb/qai-trim-the-loader-tune-the-circuit-33-62344 -p kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
+Downloading 01-archive-audit.png to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
 
-+ kaggle kernels status jinusun/vqcc-lb-33-62344-slack-step-kink-audit
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output/01-archive-audit.png
+Downloading 02-verifier-headroom.png to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
 
-+ kaggle kernels pull goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344 -p kaggle_bundle/top10_submissions/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output/02-verifier-headroom.png
+Downloading 03-fixed-loader-refit.png to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
 
-+ kaggle kernels output goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344 -p kaggle_bundle/top10_submissions/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output/03-fixed-loader-refit.png
+Downloading 04-errors-and-selection.png to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
 
-+ kaggle kernels status goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output/04-errors-and-selection.png
+Downloading 05-gauge-continuation.png to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
 
-+ kaggle kernels pull prvsiyan/verifier-guided-quantum-circuit-optimization -p kaggle_bundle/top10_submissions/09_prvsiyan__verifier-guided-quantum-circuit-optimization/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output/05-gauge-continuation.png
+Downloading NOTICE to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
 
-+ kaggle kernels output prvsiyan/verifier-guided-quantum-circuit-optimization -p kaggle_bundle/top10_submissions/09_prvsiyan__verifier-guided-quantum-circuit-optimization/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output/NOTICE
+Downloading chemistry-verification.json to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
 
-+ kaggle kernels status prvsiyan/verifier-guided-quantum-circuit-optimization
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output/chemistry-verification.json
+Downloading submission.zip to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
 
-+ kaggle kernels pull ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc -p kaggle_bundle/top10_submissions/10_ghazarosbarseghyan91__vqcc-eda-errors-ablation-explainability-etc/source -m
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output/submission.zip
+Kernel log downloaded to kaggle_bundle/referenced_inputs/kernels/areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output/qai-trim-the-loader-tune-the-circuit-33-62344.log 
 
-+ kaggle kernels output ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc -p kaggle_bundle/top10_submissions/10_ghazarosbarseghyan91__vqcc-eda-errors-ablation-explainability-etc/output
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
 
-+ kaggle kernels status ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc
-Traceback (most recent call last):
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
-    from kaggle.cli import main
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
-    from kaggle.api.kaggle_api_extended import KaggleApi
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
-    from ..models.upload_file import UploadFile
-  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
-    import six
-ModuleNotFoundError: No module named 'six'
+  0%|          | 0.00/44.8k [00:00<?, ?B/s]
+100%|██████████| 44.8k/44.8k [00:00<00:00, 1.09MB/s]
 
-=== Step 4: Downloading Referenced Input Datasets & Upstream Kernels ===
-Referenced datasets (0): []
-Referenced kernels (0): []
-Done! Total files collected: 22
-top10_submissions size KB: 260
+  0%|          | 0.00/42.4k [00:00<?, ?B/s]
+100%|██████████| 42.4k/42.4k [00:00<00:00, 1.51MB/s]
+
+  0%|          | 0.00/78.9k [00:00<?, ?B/s]
+100%|██████████| 78.9k/78.9k [00:00<00:00, 23.3MB/s]
+
+  0%|          | 0.00/101k [00:00<?, ?B/s]
+100%|██████████| 101k/101k [00:00<00:00, 1.13MB/s]
+
+  0%|          | 0.00/127k [00:00<?, ?B/s]
+100%|██████████| 127k/127k [00:00<00:00, 29.5MB/s]
+
+  0%|          | 0.00/1.04k [00:00<?, ?B/s]
+100%|██████████| 1.04k/1.04k [00:00<00:00, 5.87MB/s]
+
+  0%|          | 0.00/3.46k [00:00<?, ?B/s]
+100%|██████████| 3.46k/3.46k [00:00<00:00, 18.7MB/s]
+
+  0%|          | 0.00/144M [00:00<?, ?B/s]
+  1%|          | 1.00M/144M [00:00<00:38, 3.91MB/s]
+  2%|▏         | 3.00M/144M [00:00<00:16, 9.08MB/s]
+  5%|▍         | 7.00M/144M [00:00<00:07, 19.4MB/s]
+  8%|▊         | 12.0M/144M [00:00<00:04, 29.0MB/s]
+ 12%|█▏        | 17.0M/144M [00:00<00:04, 32.7MB/s]
+ 15%|█▌        | 22.0M/144M [00:00<00:03, 37.5MB/s]
+ 19%|█▊        | 27.0M/144M [00:00<00:03, 38.8MB/s]
+ 22%|██▏       | 32.0M/144M [00:01<00:02, 41.8MB/s]
+ 26%|██▌       | 37.0M/144M [00:01<00:02, 41.4MB/s]
+ 29%|██▉       | 42.0M/144M [00:01<00:02, 43.6MB/s]
+ 33%|███▎      | 47.0M/144M [00:01<00:02, 42.8MB/s]
+ 36%|███▌      | 52.0M/144M [00:01<00:02, 44.6MB/s]
+ 39%|███▉      | 57.0M/144M [00:01<00:02, 43.3MB/s]
+ 43%|████▎     | 62.0M/144M [00:01<00:01, 44.9MB/s]
+ 46%|████▋     | 67.0M/144M [00:01<00:01, 43.7MB/s]
+ 50%|████▉     | 72.0M/144M [00:02<00:01, 44.5MB/s]
+ 53%|█████▎    | 77.0M/144M [00:02<00:01, 43.9MB/s]
+ 57%|█████▋    | 82.0M/144M [00:02<00:01, 45.3MB/s]
+ 60%|██████    | 87.0M/144M [00:02<00:01, 41.9MB/s]
+ 64%|██████▎   | 92.0M/144M [00:02<00:01, 43.0MB/s]
+ 67%|██████▋   | 97.0M/144M [00:02<00:01, 42.4MB/s]
+ 71%|███████   | 102M/144M [00:02<00:01, 44.0MB/s] 
+ 74%|███████▍  | 107M/144M [00:02<00:00, 43.0MB/s]
+ 78%|███████▊  | 112M/144M [00:02<00:00, 44.6MB/s]
+ 81%|████████  | 117M/144M [00:03<00:00, 43.5MB/s]
+ 85%|████████▍ | 122M/144M [00:03<00:00, 43.9MB/s]
+ 88%|████████▊ | 127M/144M [00:03<00:00, 43.1MB/s]
+ 91%|█████████▏| 132M/144M [00:03<00:00, 44.3MB/s]
+ 95%|█████████▍| 137M/144M [00:03<00:00, 43.7MB/s]
+ 98%|█████████▊| 142M/144M [00:03<00:00, 44.8MB/s]
+100%|██████████| 144M/144M [00:03<00:00, 39.9MB/s]
+
++ kaggle kernels pull alexchilton/33-62-lb-which-circuits-survive-private-salt -p kaggle_bundle/referenced_inputs/kernels/alexchilton__33-62-lb-which-circuits-survive-private-salt/source -m
+Source code and metadata downloaded to kaggle_bundle/referenced_inputs/kernels/alexchilton__33-62-lb-which-circuits-survive-private-salt/source
+
++ kaggle kernels output alexchilton/33-62-lb-which-circuits-survive-private-salt -p kaggle_bundle/referenced_inputs/kernels/alexchilton__33-62-lb-which-circuits-survive-private-salt/output
+Downloading submission.zip to kaggle_bundle/referenced_inputs/kernels/alexchilton__33-62-lb-which-circuits-survive-private-salt/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/alexchilton__33-62-lb-which-circuits-survive-private-salt/output/submission.zip
+Kernel log downloaded to kaggle_bundle/referenced_inputs/kernels/alexchilton__33-62-lb-which-circuits-survive-private-salt/output/33-62-lb-which-circuits-survive-private-salt.log 
+
+
+  0%|          | 0.00/144M [00:00<?, ?B/s]
+  1%|          | 1.00M/144M [00:00<00:53, 2.79MB/s]
+  2%|▏         | 3.00M/144M [00:00<00:22, 6.52MB/s]
+  4%|▍         | 6.00M/144M [00:00<00:12, 11.8MB/s]
+  8%|▊         | 11.0M/144M [00:00<00:06, 20.5MB/s]
+ 10%|█         | 15.0M/144M [00:00<00:05, 25.0MB/s]
+ 13%|█▎        | 19.0M/144M [00:01<00:04, 28.2MB/s]
+ 16%|█▌        | 23.0M/144M [00:01<00:04, 30.5MB/s]
+ 19%|█▊        | 27.0M/144M [00:01<00:03, 31.5MB/s]
+ 21%|██▏       | 31.0M/144M [00:01<00:03, 33.0MB/s]
+ 24%|██▍       | 35.0M/144M [00:01<00:03, 34.4MB/s]
+ 27%|██▋       | 39.0M/144M [00:01<00:03, 35.1MB/s]
+ 30%|██▉       | 43.0M/144M [00:01<00:02, 35.6MB/s]
+ 33%|███▎      | 47.0M/144M [00:01<00:02, 36.2MB/s]
+ 35%|███▌      | 51.0M/144M [00:01<00:02, 36.3MB/s]
+ 38%|███▊      | 55.0M/144M [00:02<00:02, 36.5MB/s]
+ 41%|████      | 59.0M/144M [00:02<00:02, 36.7MB/s]
+ 44%|████▎     | 63.0M/144M [00:02<00:02, 36.9MB/s]
+ 46%|████▋     | 67.0M/144M [00:02<00:02, 36.9MB/s]
+ 49%|████▉     | 71.0M/144M [00:02<00:02, 36.9MB/s]
+ 52%|█████▏    | 75.0M/144M [00:02<00:01, 37.1MB/s]
+ 55%|█████▍    | 79.0M/144M [00:02<00:01, 37.1MB/s]
+ 58%|█████▊    | 83.0M/144M [00:02<00:01, 37.0MB/s]
+ 60%|██████    | 87.0M/144M [00:02<00:01, 36.9MB/s]
+ 63%|██████▎   | 91.0M/144M [00:03<00:01, 37.1MB/s]
+ 66%|██████▌   | 95.0M/144M [00:03<00:01, 36.9MB/s]
+ 69%|██████▊   | 99.0M/144M [00:03<00:01, 37.0MB/s]
+ 71%|███████▏  | 103M/144M [00:03<00:01, 37.2MB/s] 
+ 74%|███████▍  | 107M/144M [00:03<00:01, 37.1MB/s]
+ 77%|███████▋  | 111M/144M [00:03<00:00, 37.2MB/s]
+ 80%|███████▉  | 115M/144M [00:03<00:00, 37.0MB/s]
+ 82%|████████▏ | 119M/144M [00:03<00:00, 33.0MB/s]
+ 87%|████████▋ | 125M/144M [00:04<00:00, 37.4MB/s]
+ 89%|████████▉ | 129M/144M [00:04<00:00, 37.5MB/s]
+ 92%|█████████▏| 133M/144M [00:04<00:00, 37.3MB/s]
+ 95%|█████████▍| 137M/144M [00:04<00:00, 37.4MB/s]
+ 98%|█████████▊| 141M/144M [00:04<00:00, 37.2MB/s]
+100%|██████████| 144M/144M [00:04<00:00, 32.9MB/s]
+
++ kaggle kernels pull konradbhopenottaken/qcc-light-mu-selector-dqi -p kaggle_bundle/referenced_inputs/kernels/konradbhopenottaken__qcc-light-mu-selector-dqi/source -m
+403 Client Error: Forbidden for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+
+You don't have access to this resource.
+If this is a competition, you may need to accept its rules first at
+  https://www.kaggle.com/competitions/<competition>/rules
+
++ kaggle kernels output konradbhopenottaken/qcc-light-mu-selector-dqi -p kaggle_bundle/referenced_inputs/kernels/konradbhopenottaken__qcc-light-mu-selector-dqi/output
+Cannot access kernel 'konradbhopenottaken/qcc-light-mu-selector-dqi' (Permission 'kernels.get' was denied). The most likely cause is a wrong kernel slug. The benchmark_task_slug returned by get_benchmark_leaderboard differs from the actual kernel slug — use the slug from the notebook URL (kaggle.com/code/owner/KERNEL-SLUG), not from the leaderboard. It can also occur if the notebook is private.
+
++ kaggle kernels pull atakanaldemir/qcc-cost-surface-and-phase-checks -p kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/source -m
+Source code and metadata downloaded to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/source
+
++ kaggle kernels output atakanaldemir/qcc-cost-surface-and-phase-checks -p kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output
+Downloading NOTICE to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output/NOTICE
+Downloading dfthcsos-alternate-full.json to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output/dfthcsos-alternate-full.json
+Downloading dfthcsos-full.json to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output/dfthcsos-full.json
+Downloading release_audit.json to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output/release_audit.json
+Downloading submission.zip to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output/submission.zip
+Kernel log downloaded to kaggle_bundle/referenced_inputs/kernels/atakanaldemir__qcc-cost-surface-and-phase-checks/output/qcc-cost-surface-and-phase-checks.log 
+
+
+  0%|          | 0.00/1.95k [00:00<?, ?B/s]
+100%|██████████| 1.95k/1.95k [00:00<00:00, 6.49MB/s]
+
+  0%|          | 0.00/1.52k [00:00<?, ?B/s]
+100%|██████████| 1.52k/1.52k [00:00<00:00, 7.16MB/s]
+
+  0%|          | 0.00/1.52k [00:00<?, ?B/s]
+100%|██████████| 1.52k/1.52k [00:00<00:00, 6.19MB/s]
+
+  0%|          | 0.00/6.68k [00:00<?, ?B/s]
+100%|██████████| 6.68k/6.68k [00:00<00:00, 24.7MB/s]
+
+  0%|          | 0.00/160M [00:00<?, ?B/s]
+  1%|          | 1.00M/160M [00:00<00:46, 3.54MB/s]
+  2%|▏         | 3.00M/160M [00:00<00:18, 8.75MB/s]
+  5%|▌         | 8.00M/160M [00:00<00:07, 20.2MB/s]
+  8%|▊         | 13.0M/160M [00:00<00:05, 28.7MB/s]
+ 11%|█▏        | 18.0M/160M [00:00<00:04, 34.4MB/s]
+ 14%|█▍        | 23.0M/160M [00:00<00:03, 36.8MB/s]
+ 18%|█▊        | 28.0M/160M [00:00<00:03, 40.1MB/s]
+ 21%|██        | 33.0M/160M [00:01<00:03, 40.4MB/s]
+ 24%|██▍       | 38.0M/160M [00:01<00:02, 42.6MB/s]
+ 27%|██▋       | 43.0M/160M [00:01<00:02, 42.1MB/s]
+ 30%|███       | 48.0M/160M [00:01<00:02, 43.8MB/s]
+ 33%|███▎      | 53.0M/160M [00:01<00:02, 42.8MB/s]
+ 36%|███▋      | 58.0M/160M [00:01<00:02, 44.3MB/s]
+ 39%|███▉      | 63.0M/160M [00:01<00:02, 43.1MB/s]
+ 43%|████▎     | 68.0M/160M [00:01<00:02, 44.2MB/s]
+ 46%|████▌     | 73.0M/160M [00:02<00:02, 43.4MB/s]
+ 49%|████▉     | 78.0M/160M [00:02<00:02, 42.8MB/s]
+ 52%|█████▏    | 83.0M/160M [00:02<00:02, 39.5MB/s]
+ 54%|█████▍    | 87.0M/160M [00:02<00:01, 38.8MB/s]
+ 57%|█████▋    | 91.0M/160M [00:02<00:01, 38.4MB/s]
+ 59%|█████▉    | 95.0M/160M [00:02<00:01, 38.1MB/s]
+ 62%|██████▏   | 99.0M/160M [00:02<00:01, 37.9MB/s]
+ 64%|██████▍   | 103M/160M [00:02<00:01, 37.5MB/s] 
+ 67%|██████▋   | 107M/160M [00:03<00:01, 37.5MB/s]
+ 69%|██████▉   | 111M/160M [00:03<00:01, 37.4MB/s]
+ 72%|███████▏  | 115M/160M [00:03<00:01, 37.4MB/s]
+ 74%|███████▍  | 119M/160M [00:03<00:01, 37.3MB/s]
+ 77%|███████▋  | 123M/160M [00:03<00:01, 37.2MB/s]
+ 79%|███████▉  | 127M/160M [00:03<00:00, 37.7MB/s]
+ 82%|████████▏ | 131M/160M [00:03<00:00, 37.7MB/s]
+ 84%|████████▍ | 135M/160M [00:03<00:00, 37.5MB/s]
+ 87%|████████▋ | 139M/160M [00:03<00:00, 37.5MB/s]
+ 90%|████████▉ | 143M/160M [00:04<00:00, 37.3MB/s]
+ 92%|█████████▏| 147M/160M [00:04<00:00, 37.2MB/s]
+ 95%|█████████▍| 151M/160M [00:04<00:00, 36.9MB/s]
+ 97%|█████████▋| 155M/160M [00:04<00:00, 37.2MB/s]
+100%|█████████▉| 159M/160M [00:04<00:00, 37.2MB/s]
+100%|██████████| 160M/160M [00:04<00:00, 37.1MB/s]
+
++ kaggle kernels pull kozykappa/vqcc-33-62344-where-the-frontier-is-tight -p kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/source -m
+Source code and metadata downloaded to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/source
+
++ kaggle kernels output kozykappa/vqcc-33-62344-where-the-frontier-is-tight -p kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output
+Downloading 000-campaign-proof.json to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output/000-campaign-proof.json
+Downloading redraw.json to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output/redraw.json
+Downloading submission.zip to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output/submission.zip
+Downloading submission_redraw.zip to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output/submission_redraw.zip
+Downloading tightness_audit.json to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output
+
+Output file downloaded to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output/tightness_audit.json
+Kernel log downloaded to kaggle_bundle/referenced_inputs/kernels/kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output/vqcc-33-62344-where-the-frontier-is-tight.log 
+
+
+  0%|          | 0.00/168 [00:00<?, ?B/s]
+100%|██████████| 168/168 [00:00<00:00, 975kB/s]
+
+  0%|          | 0.00/349 [00:00<?, ?B/s]
+100%|██████████| 349/349 [00:00<00:00, 1.67MB/s]
+
+  0%|          | 0.00/144M [00:00<?, ?B/s]
+  1%|          | 1.00M/144M [00:00<00:52, 2.88MB/s]
+  1%|▏         | 2.00M/144M [00:00<00:31, 4.78MB/s]
+  3%|▎         | 4.00M/144M [00:00<00:17, 8.61MB/s]
+  5%|▍         | 7.00M/144M [00:00<00:10, 14.4MB/s]
+  8%|▊         | 12.0M/144M [00:00<00:05, 23.2MB/s]
+ 12%|█▏        | 17.0M/144M [00:00<00:04, 28.2MB/s]
+ 15%|█▍        | 21.0M/144M [00:01<00:04, 27.4MB/s]
+ 19%|█▊        | 27.0M/144M [00:01<00:03, 33.1MB/s]
+ 21%|██▏       | 31.0M/144M [00:01<00:03, 34.0MB/s]
+ 24%|██▍       | 35.0M/144M [00:01<00:03, 34.3MB/s]
+ 27%|██▋       | 39.0M/144M [00:01<00:03, 34.8MB/s]
+ 30%|██▉       | 43.0M/144M [00:01<00:02, 35.5MB/s]
+ 33%|███▎      | 47.0M/144M [00:01<00:02, 36.0MB/s]
+ 35%|███▌      | 51.0M/144M [00:01<00:02, 36.2MB/s]
+ 38%|███▊      | 55.0M/144M [00:02<00:02, 36.4MB/s]
+ 41%|████      | 59.0M/144M [00:02<00:02, 36.3MB/s]
+ 44%|████▎     | 63.0M/144M [00:02<00:02, 36.5MB/s]
+ 46%|████▋     | 67.0M/144M [00:02<00:02, 36.7MB/s]
+ 49%|████▉     | 71.0M/144M [00:02<00:02, 36.7MB/s]
+ 52%|█████▏    | 75.0M/144M [00:02<00:01, 36.7MB/s]
+ 55%|█████▍    | 79.0M/144M [00:02<00:01, 36.8MB/s]
+ 58%|█████▊    | 83.0M/144M [00:02<00:01, 36.8MB/s]
+ 60%|██████    | 87.0M/144M [00:02<00:01, 36.9MB/s]
+ 63%|██████▎   | 91.0M/144M [00:03<00:01, 36.8MB/s]
+ 66%|██████▌   | 95.0M/144M [00:03<00:01, 36.8MB/s]
+ 69%|██████▊   | 99.0M/144M [00:03<00:01, 36.8MB/s]
+ 71%|███████▏  | 103M/144M [00:03<00:01, 36.8MB/s] 
+ 74%|███████▍  | 107M/144M [00:03<00:01, 36.8MB/s]
+ 77%|███████▋  | 111M/144M [00:03<00:00, 36.8MB/s]
+ 80%|███████▉  | 115M/144M [00:03<00:00, 36.7MB/s]
+ 82%|████████▏ | 119M/144M [00:03<00:00, 36.7MB/s]
+ 85%|████████▌ | 123M/144M [00:04<00:00, 36.7MB/s]
+ 88%|████████▊ | 127M/144M [00:04<00:00, 36.8MB/s]
+ 91%|█████████ | 131M/144M [00:04<00:00, 36.8MB/s]
+ 94%|█████████▎| 135M/144M [00:04<00:00, 36.8MB/s]
+ 96%|█████████▋| 139M/144M [00:04<00:00, 36.7MB/s]
+ 99%|█████████▉| 143M/144M [00:04<00:00, 36.8MB/s]
+100%|██████████| 144M/144M [00:04<00:00, 32.6MB/s]
+
+  0%|          | 0.00/144M [00:00<?, ?B/s]
+  3%|▎         | 4.00M/144M [00:00<00:04, 32.7MB/s]
+  6%|▌         | 8.00M/144M [00:00<00:04, 35.1MB/s]
+  8%|▊         | 12.0M/144M [00:00<00:03, 35.8MB/s]
+ 12%|█▏        | 17.0M/144M [00:00<00:03, 37.6MB/s]
+ 15%|█▍        | 21.0M/144M [00:00<00:03, 37.5MB/s]
+ 17%|█▋        | 25.0M/144M [00:00<00:03, 37.3MB/s]
+ 20%|██        | 29.0M/144M [00:00<00:03, 37.1MB/s]
+ 23%|██▎       | 33.0M/144M [00:00<00:03, 37.2MB/s]
+ 26%|██▌       | 37.0M/144M [00:01<00:03, 36.9MB/s]
+ 28%|██▊       | 41.0M/144M [00:01<00:02, 37.1MB/s]
+ 31%|███       | 45.0M/144M [00:01<00:02, 37.1MB/s]
+ 34%|███▍      | 49.0M/144M [00:01<00:02, 36.9MB/s]
+ 37%|███▋      | 53.0M/144M [00:01<00:02, 36.9MB/s]
+ 39%|███▉      | 57.0M/144M [00:01<00:02, 36.8MB/s]
+ 42%|████▏     | 61.0M/144M [00:01<00:02, 36.9MB/s]
+ 45%|████▌     | 65.0M/144M [00:01<00:02, 36.8MB/s]
+ 48%|████▊     | 69.0M/144M [00:01<00:02, 36.8MB/s]
+ 51%|█████     | 73.0M/144M [00:02<00:02, 36.7MB/s]
+ 53%|█████▎    | 77.0M/144M [00:02<00:01, 36.7MB/s]
+ 56%|█████▌    | 81.0M/144M [00:02<00:01, 36.8MB/s]
+ 59%|█████▉    | 85.0M/144M [00:02<00:01, 36.8MB/s]
+ 62%|██████▏   | 89.0M/144M [00:02<00:01, 36.9MB/s]
+ 64%|██████▍   | 93.0M/144M [00:02<00:01, 36.9MB/s]
+ 67%|██████▋   | 97.0M/144M [00:02<00:01, 36.6MB/s]
+ 70%|██████▉   | 101M/144M [00:02<00:01, 36.7MB/s] 
+ 73%|███████▎  | 105M/144M [00:02<00:01, 36.7MB/s]
+ 76%|███████▌  | 109M/144M [00:03<00:01, 36.8MB/s]
+ 78%|███████▊  | 113M/144M [00:03<00:00, 36.9MB/s]
+ 81%|████████  | 117M/144M [00:03<00:00, 36.9MB/s]
+ 84%|████████▍ | 121M/144M [00:03<00:00, 36.8MB/s]
+ 87%|████████▋ | 125M/144M [00:03<00:00, 36.6MB/s]
+ 89%|████████▉ | 129M/144M [00:03<00:00, 37.0MB/s]
+ 92%|█████████▏| 133M/144M [00:03<00:00, 37.0MB/s]
+ 95%|█████████▍| 137M/144M [00:03<00:00, 36.7MB/s]
+ 98%|
+Done! Total files collected: 61
