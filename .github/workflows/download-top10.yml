@@ -1,178 +1,80 @@
-name: Download Top-10 & Build Submission
-
-# Downloads the 10 highest-scoring public notebooks for
-# google-verifiable-quantum-circuit-compilation (sortBy=scoreDescending),
-# including code, outputs (submission.zip), logs and input datasets,
-# then analyses them and builds a best-per-task submission.zip.
-#
-# Required secrets (Settings -> Secrets and variables -> Actions):
-#   KAGGLE_USERNAME  - your Kaggle username
-#   KAGGLE_KEY       - your Kaggle API key (from kaggle.json)
-# You must also accept the competition rules on Kaggle web UI once,
-# otherwise the competition data download will fail with 403.
-#
-# Optional:
-#   SUBMIT_TO_KAGGLE=true  - after building, submit submission.zip via API
-#                            (default false; set as repo variable or input)
+name: Collect and inspect Kaggle code
 
 on:
   workflow_dispatch:
     inputs:
-      submit_to_kaggle:
-        description: 'Submit built submission.zip to Kaggle (true/false)'
-        required: false
-        default: 'false'
       verify_full:
-        description: 'Run full verifiers (true) or fast checks (false)'
-        required: false
-        default: 'false'
+        description: 'Run all official verifiers at their default shot counts'
+        type: boolean
+        default: false
+      candidate:
+        description: 'Optional path of a collected candidate to select'
+        type: string
+        default: ''
   push:
-    branches: [main, 'arena/*']
+    branches: ['arena/6d29950f-google-verifiable-quantum-circ']
 
 permissions:
-  contents: write
-  actions: write
+  contents: read
 
 jobs:
-  download:
+  collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-          kaggle --version
-          python -c "import kickmix; print('kickmix ok')"
-
-      - name: Check Kaggle secrets
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          cache: pip
+      - name: Check Kaggle credentials
         run: |
           if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
-            echo "::error::Missing KAGGLE_USERNAME / KAGGLE_KEY secrets."
-            echo "Add them in Settings -> Secrets and variables -> Actions."
-            echo "Get them from https://www.kaggle.com/settings/api (Generate New Token)."
-            echo "Also accept competition rules at https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation"
+            echo '::error::Add repository Actions secrets KAGGLE_USERNAME and KAGGLE_KEY and accept the competition rules.'
             exit 1
           fi
-          mkdir -p ~/.kaggle
-          echo "{\"username\":\"$KAGGLE_USERNAME\",\"key\":\"$KAGGLE_KEY\"}" > ~/.kaggle/kaggle.json
-          chmod 600 ~/.kaggle/kaggle.json
-          kaggle competitions list --search "google-verifiable-quantum-circuit-compilation" | head -n 20
-
-      - name: Download top-10 notebooks + competition data
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: |
-          python scripts/download_top10.py --competition google-verifiable-quantum-circuit-compilation --top-n 10 --out-dir ./downloaded
-
-      - name: List downloaded files
-        run: |
-          echo "=== downloaded tree (top 200) ==="
-          find ./downloaded -type f | head -n 200
-          echo "=== sizes ==="
-          du -sh ./downloaded/* 2>/dev/null | head -n 50
-          echo "=== kernels list ==="
-          cat ./downloaded/kernels_list.json 2>/dev/null | head -n 200
-
-      - name: Upload downloaded artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: top10-downloaded
-          path: ./downloaded
-          retention-days: 30
-
-  build:
-    runs-on: ubuntu-latest
-    needs: download
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
       - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Download notebooks, outputs, data and referenced inputs
+        run: python scripts/download_top10.py --out-dir downloaded
+      - name: Unpack competition verifiers
         run: |
-          pip install -r requirements.txt
-          python -c "import kickmix; print('kickmix ok')"
-
-      - name: Check Kaggle secrets (for competition data)
+          mkdir -p competition_data/unzipped
+          archives=(downloaded/competition_data/*.zip)
+          if [ ! -f "${archives[0]}" ]; then echo '::error::Competition zip missing'; exit 1; fi
+          unzip -q "${archives[0]}" -d competition_data/unzipped
+      - name: Inventory and select an unverified candidate
         env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          CANDIDATE: ${{ inputs.candidate }}
         run: |
-          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
-            echo "::error::Missing Kaggle secrets for build job."
-            exit 1
-          fi
-          mkdir -p ~/.kaggle
-          echo "{\"username\":\"$KAGGLE_USERNAME\",\"key\":\"$KAGGLE_KEY\"}" > ~/.kaggle/kaggle.json
-          chmod 600 ~/.kaggle/kaggle.json
-
-      - name: Download top10 artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: top10-downloaded
-          path: ./downloaded
-
-      - name: Download competition data (verifiers + kickmix + sample)
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: |
-          mkdir -p ./competition_data
-          kaggle competitions download -c google-verifiable-quantum-circuit-compilation -p ./competition_data
-          ls -lh ./competition_data
-          unzip -o ./competition_data/*.zip -d ./competition_data/unzipped 2>/dev/null || true
-          find ./competition_data -type f | head -n 100
-
-      - name: Analyse + build best submission
+          args=()
+          if [ -n "$CANDIDATE" ]; then args+=(--select "$CANDIDATE"); fi
+          python scripts/analyze.py --downloaded downloaded "${args[@]}"
+      - name: Run local verifiers
         env:
           VERIFY_FULL: ${{ inputs.verify_full }}
         run: |
-          python scripts/analyze.py --downloaded ./downloaded --competition-data ./competition_data/unzipped --out ./submission.zip --report ./analysis_report.json
-          ls -lh ./submission.zip
-          cat ./analysis_report.json
-
-      - name: Verify submission (fast by default)
-        run: |
-          if [ "${{ inputs.verify_full }}" = "true" ]; then
-            python scripts/verify_submission.py --submission ./submission.zip --competition-data ./competition_data/unzipped --full
-          else
-            python scripts/verify_submission.py --submission ./submission.zip --competition-data ./competition_data/unzipped --fast
-          fi
-
-      - name: Upload submission.zip
+          if [ "$VERIFY_FULL" = 'true' ]; then mode=--full; else mode=--fast; fi
+          python scripts/verify_submission.py "$mode"
+      - name: Preserve collected data, including partial results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: submission
-          path: ./submission.zip
-          retention-days: 90
-
-      - name: Upload analysis report
+          name: collected-data
+          path: downloaded/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Preserve reports and candidate
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: analysis-report
-          path: ./analysis_report.json
-          retention-days: 90
-
-      - name: Submit to Kaggle (optional)
-        if: inputs.submit_to_kaggle == 'true'
-        env:
-          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
-          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
-        run: |
-          kaggle competitions submit -c google-verifiable-quantum-circuit-compilation -f ./submission.zip -m "Best-per-task from top-10 + optimizations (see analysis_report.json)"
-          echo "Submitted. Check https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/leaderboard"
+          name: analysis-and-candidate
+          path: |
+            analysis_report.json
+            verification_report.json
+            submission.zip
+          if-no-files-found: ignore
+          retention-days: 7

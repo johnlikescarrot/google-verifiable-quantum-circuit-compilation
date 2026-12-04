@@ -1,111 +1,61 @@
 #!/usr/bin/env python3
-"""Verify a submission.zip with the official verifiers.
+"""Run official local verifiers. Full mode uses verifier-default shot counts.
 
-Fast mode (default): checks archive structure + chemistry verifier only
-(~1 min). Full mode: also runs invsqrt + dqi verifiers (up to ~45 min,
-needs ~9GB RAM for dqi).
-
-Usage:
-  python scripts/verify_submission.py --submission ./submission.zip --competition-data ./competition_data/unzipped --fast
-  python scripts/verify_submission.py --submission ./submission.zip --competition-data ./competition_data/unzipped --full
+The default empty salt is not Kaggle's hidden salt; a local pass is not a
+leaderboard score or a guarantee of a pass under another salt.
 """
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
-
-
-def find_verifiers(comp_data: Path):
-    # comp_data may be the unzipped competition root or contain verifiers/
-    for cand in [comp_data / "verifiers", comp_data, Path("./competition_data/unzipped/verifiers"), Path("/tmp/test_run/verifiers")]:
-        if (cand / "dfthcsos" / "verify.py").exists():
-            return cand
-    return None
+from analyze import inspect_archive
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--submission", default="./submission.zip")
-    ap.add_argument("--competition-data", default="./competition_data/unzipped")
-    ap.add_argument("--fast", action="store_true", default=True)
-    ap.add_argument("--full", action="store_true", default=False)
-    args = ap.parse_args()
-
-    sub = Path(args.submission)
-    if not sub.exists():
-        print(f"ERROR: {sub} not found", file=sys.stderr)
-        sys.exit(1)
-
-    # Structure check
-    with zipfile.ZipFile(sub) as z:
-        names = sorted(z.namelist())
-        print(f"Archive members ({len(names)}):")
-        for n in names:
-            print(f"  {n}")
-        assert any(n in ("invsqrt.kmb", "invsqrt.kmx") for n in names), "missing invsqrt"
-        assert any(n in ("dqi.kmb", "dqi.kmx") for n in names), "missing dqi"
-        assert any(n == "dfthcsos/submission.npz" for n in names), "missing dfthcsos/submission.npz"
-        angles = [n for n in names if n.startswith("dfthcsos/angle_k_")]
-        assert len(angles) >= 1, "missing angle circuits"
-        print(f"Structure OK: {len(angles)} angle circuits")
-
-    ver = find_verifiers(Path(args.competition_data))
-    if ver is None:
-        print("WARNING: verifiers not found; skipping verifier runs (structure check passed).", file=sys.stderr)
-        return
-
-    print(f"Verifiers at {ver}")
-    with tempfile.TemporaryDirectory() as td:
-        td = Path(td)
-        with zipfile.ZipFile(sub) as z:
-            z.extractall(td)
-        # Chemistry (always)
-        print("\n=== dfthcsos (chemistry) ===")
-        r = subprocess.run(
-            [sys.executable, str(ver / "dfthcsos" / "verify.py"), str(td / "dfthcsos")],
-            capture_output=True, text=True, timeout=600,
-        )
-        print(r.stdout[-4000:] if r.stdout else "")
-        print(r.stderr[-2000:] if r.stderr else "", file=sys.stderr)
-        if r.returncode != 0:
-            print("Chemistry verifier FAILED", file=sys.stderr)
-            sys.exit(1)
-        try:
-            chem = json.loads(r.stdout)
-            print(f"Chemistry PASS score={chem.get('score')} lambda_eff={chem.get('lambda_eff')} T={chem.get('toffoli_count')} Q={chem.get('num_qubits')}")
-        except Exception:
-            pass
-
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--submission', default='submission.zip')
+    parser.add_argument('--competition-data', default='competition_data/unzipped')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--fast', action='store_true', help='chemistry only; not complete verification')
+    modes.add_argument('--full', action='store_true', help='all three verifiers using their default shot counts')
+    parser.add_argument('--salt', default='', help='local salt (default empty; not the Kaggle hidden salt)')
+    parser.add_argument('--report', default='verification_report.json')
+    args = parser.parse_args()
+    submission = Path(args.submission).resolve()
+    inspect_archive(submission)
+    ver = (Path(args.competition_data) / 'verifiers').resolve()
+    if not (ver / 'dfthcsos' / 'verify.py').is_file():
+        raise FileNotFoundError(f'Official verifiers not found at {ver}')
+    report = {'mode': 'full' if args.full else 'fast', 'salt': args.salt,
+              'note': 'Local verification only; no leaderboard score inferred.', 'results': {}}
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        with zipfile.ZipFile(submission) as z:
+            z.extractall(root)  # inspect_archive validated member paths above
+        commands = [('dfthcsos', ver / 'dfthcsos' / 'verify.py', root / 'dfthcsos')]
         if args.full:
-            print("\n=== invsqrt (full, shots-per-x 1 for speed) ===")
-            r = subprocess.run(
-                [sys.executable, str(ver / "invsqrt" / "verify_submission_invsqrt.py"),
-                 str(td / "invsqrt.kmb"), "--shots-per-x", "1", "--batch-size", "12"],
-                capture_output=True, text=True, timeout=3600,
-            )
-            print(r.stdout[-4000:] if r.stdout else "")
-            print(r.stderr[-2000:] if r.stderr else "", file=sys.stderr)
-            if r.returncode != 0:
-                print("invsqrt verifier FAILED", file=sys.stderr)
-                sys.exit(1)
-            print("\n=== dqi (full, 102400 shots) ===")
-            r = subprocess.run(
-                [sys.executable, str(ver / "dqi" / "verify_submission_dqi.py"),
-                 str(td / "dqi.kmb")],
-                capture_output=True, text=True, timeout=3600,
-            )
-            print(r.stdout[-4000:] if r.stdout else "")
-            print(r.stderr[-2000:] if r.stderr else "", file=sys.stderr)
-            if r.returncode != 0:
-                print("dqi verifier FAILED", file=sys.stderr)
-                sys.exit(1)
-        else:
-            print("\nFast mode: skipped invsqrt/dqi full verification (use --full for complete check).")
+            for name in ('invsqrt', 'dqi'):
+                circuit = next(p for p in (root / f'{name}.kmb', root / f'{name}.kmx') if p.exists())
+                commands.append((name, ver / name / f'verify_submission_{name}.py', circuit))
+        for name, script, circuit in commands:
+            print(f'Running {name} verifier...', flush=True)
+            run = subprocess.run([sys.executable, str(script), str(circuit), '--salt', args.salt],
+                                 cwd=ver, capture_output=True, text=True, timeout=7200)
+            try:
+                result = json.loads(run.stdout)
+            except json.JSONDecodeError:
+                result = {'status': 'ERROR', 'stdout': run.stdout[-5000:], 'stderr': run.stderr[-5000:]}
+            report['results'][name] = result
+            Path(args.report).write_text(json.dumps(report, indent=2) + '\n')
+            print(json.dumps(result, indent=2), flush=True)
+            if run.returncode != 0 or result.get('status') != 'PASS':
+                print(f'{name} verifier did not PASS', file=sys.stderr)
+                return 1
+    return 0
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    sys.exit(main())
