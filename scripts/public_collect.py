@@ -100,6 +100,7 @@ def try_api(session: requests.Session, url: Path | str, dest: Path) -> dict[str,
     try:
         r = session.get(str(url), timeout=90)
         rec["status_code"] = r.status_code
+        rec["final_url"] = r.url
         if r.status_code == 200:
             ctype = r.headers.get("content-type", "")
             if "json" in ctype:
@@ -121,11 +122,20 @@ def download_output_files(session: requests.Session, data: Any, outdir: Path, re
         return
     log = data.get("log")
     if log:
+        outdir.mkdir(parents=True, exist_ok=True)
         (outdir / "kernel.log").write_text(str(log), encoding="utf-8")
-    for item in data.get("files") or []:
-        name = item.get("fileName") or item.get("name")
-        url = item.get("url")
-        if not name or not url:
+    files = data.get("files") or data.get("outputFiles") or data.get("output_files") or []
+    for item in files:
+        if isinstance(item, str):
+            name = item
+            url = None
+        else:
+            name = item.get("fileName") or item.get("name") or item.get("filePath") or item.get("path")
+            url = item.get("url") or item.get("downloadUrl") or item.get("download_url")
+        if not name:
+            continue
+        if not url:
+            receipts.append({"file": name, "status": "no_url"})
             continue
         dest = outdir / name
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -264,6 +274,12 @@ def main() -> int:
         if (kdir / "output_manifest.json").exists():
             try:
                 data = json.loads((kdir / "output_manifest.json").read_text())
+                rec["output_manifest_keys"] = list(data.keys()) if isinstance(data, dict) else str(type(data))
+                if isinstance(data, dict):
+                    entries = data.get("files") or data.get("outputFiles") or data.get("output_files") or []
+                    rec["output_file_entries"] = entries[:10]
+                    if data.get("log"):
+                        jdump(reports / f"public_output_log_excerpt_{rank:02d}.json", {"ref": ref, "log_head": str(data["log"])[:20000]})
                 receipts: list[dict[str, Any]] = []
                 download_output_files(session, data, kdir / "output", receipts)
                 rec["output_files"] = receipts
