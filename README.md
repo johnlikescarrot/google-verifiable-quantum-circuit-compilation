@@ -33,3 +33,12 @@ restricted. The manifest and output must be reviewed before treating the
 collection as complete. No workflow step constructs or submits an entry.
 
 Local unit tests: `python -m unittest discover -s tests`.
+
+## First run
+
+The first [Actions run](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/47363380519)
+failed at collection and produced no artifact. Job logs could not be retrieved
+from this environment, so the exact failure has not been verified. No Kaggle
+credentials are configured in this workspace; repository secret visibility is
+also unavailable to this session. Check the run log and Kaggle secret/account
+configuration before retrying.
