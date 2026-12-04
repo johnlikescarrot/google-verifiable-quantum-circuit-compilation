@@ -62,3 +62,11 @@
   costs, lever prices, licensing map, ladder R0–R5.
 - Local `work/` mirror set up (verifiers, sample_submission incl. 886 MB dqi.kmb,
   public-floor evidence); `.venv-vqcc` oracle started.
+### 16:35–16:45 UTC — receipt analysis
+- Run 47377241331 (head d6e8484) raced the fix: it checked out the pre-fix script
+  (source-file pin check), so its receipt still lists SHA256SUMS source files as
+  "MISSING". The circuit pins themselves are confirmed: **submission.npz `6418ec8e…`
+  match**, invsqrt `321aff83…` + dqi `7cbe8ecf…` BUILT with verifier PASS.
+  The fixed receipt logic lands on the next triggered run.
+- Committed small artifacts: `kaggle_data/extracted/syed__invsqrt.sha256`,
+  `syed__dqi.sha256`, `submission.npz` (chemistry table), receipts + run logs.
