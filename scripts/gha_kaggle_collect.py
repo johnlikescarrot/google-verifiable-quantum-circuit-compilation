@@ -275,34 +275,45 @@ def main():
         all_datasets.update(ds)
         all_kernels.update(kr)
 
-    print("=== Step 4: Downloading Referenced Input Datasets & Upstream Kernels ===", flush=True)
-    # Also include the core open circuit builder datasets referenced in the top-10 notebooks
-    all_datasets.update([
+    print("=== Step 4: Downloading Curated Frontier Input Datasets & Kernels (Disk-Safe) ===", flush=True)
+    curated_datasets = [
         "aaronflouro/vqcc-33-62172-bundle",
-        "ozertuu/quantum-sim-linalg-cache",
-    ])
-    print(f"Referenced datasets ({len(all_datasets)}): {sorted(all_datasets)}", flush=True)
-    print(f"Referenced kernels ({len(all_kernels)}): {sorted(all_kernels)}", flush=True)
+        "prvsiyan/vqcc-frontier-components",
+        "syed3000/vqcc-own-circuit-portfolio",
+    ]
+    curated_kernels = [
+        "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344",
+        "konradbhopenottaken/qcc-light-mu-selector-dqi",
+        "manwithacat/the-real-150k-was-the-friends-we-made",
+        "areebbb/qai-trim-the-loader-tune-the-circuit-33-62344",
+        "atakanaldemir/qcc-cost-surface-and-phase-checks",
+        "alexchilton/33-62-lb-which-circuits-survive-private-salt",
+    ]
 
     ds_root = INPUTS_OUT / "datasets"
     kr_root = INPUTS_OUT / "kernels"
     ds_root.mkdir(parents=True, exist_ok=True)
     kr_root.mkdir(parents=True, exist_ok=True)
 
-    for ds in sorted(all_datasets):
-        if not ds or "/" not in ds:
+    for ds in curated_datasets:
+        free_gb = shutil.disk_usage(".").free / (1024**3)
+        print(f"Free disk space before dataset {ds}: {free_gb:.2f} GB", flush=True)
+        if free_gb < 6.0:
+            print(f"Skipping dataset {ds} due to low disk space ({free_gb:.2f} GB)", flush=True)
             continue
         target = ds_root / ds.replace("/", "__")
         target.mkdir(parents=True, exist_ok=True)
         run(["kaggle", "datasets", "download", "-d", ds, "-p", str(target), "--unzip"], timeout=300)
 
-    already_pulled = {x["ref"] for x in selected[:10]}
-    for kr in sorted(all_kernels):
-        if not kr or "/" not in kr or kr in already_pulled:
-            continue
+    for kr in curated_kernels:
+        free_gb = shutil.disk_usage(".").free / (1024**3)
+        if free_gb < 4.0:
+            break
         target = kr_root / kr.replace("/", "__")
         (target / "source").mkdir(parents=True, exist_ok=True)
+        (target / "output").mkdir(parents=True, exist_ok=True)
         run(["kaggle", "kernels", "pull", kr, "-p", str(target / "source"), "-m"], timeout=180)
+        run(["kaggle", "kernels", "output", kr, "-p", str(target / "output")], timeout=300)
 
     # Write full file inventory summary
     inventory = []

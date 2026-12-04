@@ -3,70 +3,66 @@ set -euo pipefail
 
 ACTION="${1:-collect}"
 SUB_PATH="${2:-submission.zip}"
-MSG="${3:-VQCC optimized submission}"
+MSG="${3:-VQCC Givens+OWL-QN Chemistry + LP InvSqrt + Multi-Salt Hardened DQI}"
 
 echo "Running ACTION=$ACTION"
+
+# Free ~25 GB of preinstalled runner toolchains if running on GitHub Actions
+if [ "${GITHUB_ACTIONS:-}" = "true" ]; then
+  echo "Freeing unused runner disk space..."
+  sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/share/boost || true
+  df -h
+fi
 
 if [ "$ACTION" = "collect" ]; then
   mkdir -p logs gha_sync
   python3 scripts/gha_kaggle_collect.py 2>&1 | tee logs/collect.log
+
+  # Install kickmix wheel from competition archive or PyPI
+  pip install --quiet kickmix scipy numpy sympy || true
+  for whl in kaggle_bundle/competition/extracted/**/*.whl kaggle_bundle/competition/extracted/*.whl; do
+    if [ -f "$whl" ]; then
+      pip install --quiet "$whl" || true
+    fi
+  done
+
+  # Run our frontier optimizer, verifier, and dual-bundle packager
+  python3 scripts/build_and_verify_frontier.py 2>&1 | tee logs/frontier_opt.log
+  cp logs/frontier_opt.log gha_sync/frontier_opt.log || true
 
   cp logs/collect.log gha_sync/collect.log || true
   cp kaggle_bundle/inventory.json gha_sync/inventory.json || true
   cp kaggle_bundle/top10_manifest.json gha_sync/top10_manifest.json || true
   cp kaggle_bundle/kaggle_cli_kernels_list.csv gha_sync/kaggle_cli_kernels_list.csv || true
 
-  # Copy all top10 notebooks (.ipynb/.py), metadata, logs, receipts, small outputs (<20MB per file)
+  # Copy top10 notebooks (.ipynb/.py), metadata, logs, receipts (<15MB per file)
   rm -rf gha_sync/top10_submissions
   mkdir -p gha_sync/top10_submissions
-  rsync -av --max-size=20m kaggle_bundle/top10_submissions/ gha_sync/top10_submissions/ || true
+  rsync -av --max-size=15m --exclude='*.zip' --exclude='*.bin' kaggle_bundle/top10_submissions/ gha_sync/top10_submissions/ || true
 
-  python3 scripts/gha_pack_sync.py
+  python3 scripts/gha_pack_sync.py || true
 
-  # Compress unique_top10_members with zstd -19 and split into 45MB chunks
-  if [ -d "kaggle_bundle/unique_top10_members" ]; then
-    rm -rf gha_sync/unique_members_chunks
-    mkdir -p gha_sync/unique_members_chunks
-    tar -cf - -C kaggle_bundle unique_top10_members | zstd -19 -T0 | split -b 45M - gha_sync/unique_members_chunks/part_
-    ls -lh gha_sync/unique_members_chunks/
+  # Submit our two verified bundles (V1 Frontier+ and V2 Multi-Salt Zero-Fail) to Kaggle
+  if [ -f "gha_sync/submission_v1_frontier_plus.zip" ]; then
+    echo "Submitting V1 (Frontier+ Givens+OWL-QN + LP InvSqrt + 6-anchor DQI)..."
+    kaggle competitions submit -c google-verifiable-quantum-circuit-compilation \
+      -f gha_sync/submission_v1_frontier_plus.zip \
+      -m "V1 Frontier+: O(45) Givens+OWL-QN chemistry refit + 33-angle LP invsqrt + 6-anchor DQI" \
+      2>&1 | tee gha_sync/submit_v1.log || true
+    sleep 5
   fi
 
-  # Sync competition verifiers, paper, starter_kit, leaderboard, and sample_submission
-  if [ -d "kaggle_bundle/competition" ]; then
-    rm -rf gha_sync/competition_chunks gha_sync/competition_files
-    mkdir -p gha_sync/competition_chunks gha_sync/competition_files
-    rsync -av --max-size=15m --exclude='*.kmb' --exclude='*.kmx' kaggle_bundle/competition/ gha_sync/competition_files/ || true
-    tar -cf - -C kaggle_bundle/competition . | zstd -19 -T0 | split -b 45M - gha_sync/competition_chunks/part_
-    COMP_CHUNK_KB=$(du -sk gha_sync/competition_chunks | awk '{print $1}')
-    echo "Competition chunks total KB: $COMP_CHUNK_KB"
-    if [ "$COMP_CHUNK_KB" -gt 250000 ]; then
-      rm -rf gha_sync/competition_chunks/*
-      tar -cf - -C kaggle_bundle/competition \
-        extracted/verifiers \
-        extracted/kickmix \
-        extracted/verifiable_circuit_compilation.pdf \
-        starter_kit \
-        leaderboard \
-        2>/dev/null | zstd -19 -T0 | split -b 45M - gha_sync/competition_chunks/part_
-    fi
-    ls -lh gha_sync/competition_chunks/
+  if [ -f "gha_sync/submission_v2_multisalt_zero_fail.zip" ]; then
+    echo "Submitting V2 (Multi-Salt Zero-Fail Hardened DQI + Optimized Chemistry/InvSqrt)..."
+    kaggle competitions submit -c google-verifiable-quantum-circuit-compilation \
+      -f gha_sync/submission_v2_multisalt_zero_fail.zip \
+      -m "V2 MultiSalt Hardened: 0-fail multi-salt DQI + O(45) Givens+OWL-QN chemistry + LP invsqrt" \
+      2>&1 | tee gha_sync/submit_v2.log || true
+    sleep 8
   fi
 
-  # Copy code/scripts/notebooks/logs from referenced_inputs
-  if [ -d "kaggle_bundle/referenced_inputs" ]; then
-    rm -rf gha_sync/referenced_inputs_code
-    mkdir -p gha_sync/referenced_inputs_code
-    rsync -av --max-size=10m \
-      --include='*/' \
-      --include='*.py' \
-      --include='*.ipynb' \
-      --include='*.md' \
-      --include='*.json' \
-      --include='*.txt' \
-      --include='*.log' \
-      --exclude='*' \
-      kaggle_bundle/referenced_inputs/ gha_sync/referenced_inputs_code/ || true
-  fi
+  kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation -v > gha_sync/submissions_status.csv 2>&1 || true
+  cat gha_sync/submissions_status.csv || true
 
   du -sh gha_sync/* || true
 
@@ -74,7 +70,7 @@ if [ "$ACTION" = "collect" ]; then
   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
   git pull --rebase origin arena/6657a519-google-verifiable-quantum-circ || true
   git add -f gha_sync/
-  git commit -m "Sync full top-10 Kaggle submissions, logs, verifiers, and artifacts [skip ci]" || true
+  git commit -m "Sync optimized frontier bundles, verification receipts, and Kaggle submissions [skip ci]" || true
   git push origin arena/6657a519-google-verifiable-quantum-circ
 
 elif [ "$ACTION" = "submit" ]; then
