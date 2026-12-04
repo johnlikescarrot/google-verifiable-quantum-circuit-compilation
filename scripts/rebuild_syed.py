@@ -57,72 +57,92 @@ def run_build(task: str, gen: pathlib.Path, kickmix: pathlib.Path,
     return rec
 
 
+CIRCUIT_PIN_NAMES = {"invsqrt.kmb", "dqi.kmb", "submission.npz"}
+
+
 def check_outputs(gen: pathlib.Path, out: pathlib.Path) -> dict:
+    """Check the built circuit files against SHA256SUMS (source files live in
+    the generator dir, not the output dir, so only circuit pins are checked)."""
     sums = read_sums(gen)
     res = {}
+    found_any = False
     for name, want in sums.items():
+        base = name.split("/")[-1]
+        if base not in CIRCUIT_PIN_NAMES:
+            continue
+        found_any = True
         p = out / name
+        if not p.exists():
+            cands = list(out.rglob(name)) + list(out.rglob(base))
+            p = cands[0] if cands else p
         if p.exists():
             got = sha256_file(p)
             res[name] = {"sha256": got, "expected": want, "match": got == want,
                          "size": p.stat().st_size}
         else:
             res[name] = {"present": False, "expected": want}
+    if not found_any:
+        return {}
     return res
 
 
-def verify(out: pathlib.Path, kickmix: pathlib.Path, verifiers: pathlib.Path,
-           shots: dict) -> dict:
+def _run_one(env: dict, name: str, cmd: list, timeout: int) -> dict:
+    t0 = time.time()
+    try:
+        p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return {"exit": "TIMEOUT", "seconds": timeout}
+    except Exception as err:  # noqa: BLE001
+        return {"exit": f"EXC {err!r}"}
+    r = {"exit": p.returncode, "seconds": round(time.time() - t0, 1)}
+    out_txt = (p.stdout or "").strip()
+    # the verifier prints one JSON object, possibly pretty-printed:
+    # scan for the first '{' and take a balanced slice.
+    start = out_txt.find("{")
+    if start >= 0:
+        depth = 0
+        for i in range(start, len(out_txt)):
+            if out_txt[i] == "{":
+                depth += 1
+            elif out_txt[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    try:
+                        r["result"] = json.loads(out_txt[start:i + 1])
+                    except Exception:
+                        pass
+                    break
+    if "result" not in r:
+        r["stdout_tail"] = "\n".join(out_txt.splitlines()[-12:])
+    r["stderr_tail"] = "\n".join((p.stderr or "").strip().splitlines()[-10:])
+    return r
+
+
+def verify_multi(inv_dir, dqi_file, chem_dir, kickmix: pathlib.Path,
+                 verifiers: pathlib.Path, shots: dict) -> dict:
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join(
         [str(kickmix), str(verifiers), env.get("PYTHONPATH", "")])
     env["OPENBLAS_NUM_THREADS"] = "1"
     res = {}
     py = sys.executable
-
-    def one(name, cmd, timeout):
-        t0 = time.time()
-        try:
-            p = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout)
-        except subprocess.TimeoutExpired:
-            res[name] = {"exit": "TIMEOUT", "seconds": timeout}
-            return
-        except Exception as err:  # noqa: BLE001
-            res[name] = {"exit": f"EXC {err!r}"}
-            return
-        r = {"exit": p.returncode, "seconds": round(time.time() - t0, 1)}
-        out_txt = (p.stdout or "").strip()
-        for line in reversed(out_txt.splitlines()):
-            if line.strip().startswith("{"):
-                try:
-                    r["result"] = json.loads(line)
-                    break
-                except Exception:
-                    pass
-        if "result" not in r:
-            r["stdout_tail"] = "\n".join(out_txt.splitlines()[-10:])
-            r["stderr_tail"] = "\n".join((p.stderr or "").strip().splitlines()[-10:])
-        res[name] = r
-
-    inv = out / "invsqrt.kmb"
-    if inv.exists():
-        one("invsqrt", [py, str(verifiers / "invsqrt" / "verify_submission_invsqrt.py"),
-                        str(inv), "--max-x", str(shots["invsqrt_max_x"]),
-                        "--shots-per-x", str(shots["invsqrt_shots"]),
-                        "--salt", "syed-smoke"], 3600)
-    dqi = out / "dqi.kmb"
-    if dqi.exists():
-        one("dqi", [py, str(verifiers / "dqi" / "verify_submission_dqi.py"), str(dqi),
-                    "--num-shots", str(shots["dqi"]), "--batch-size", "256",
-                    "--log2-delta", "-10.0", "--salt", "syed-smoke"], 5400)
-    chem = None
-    for cand in (out / "dfthcsos", out, out.parent / "dfthcsos"):
-        if cand.is_dir() and (cand / "submission.npz").exists():
-            chem = cand
-            break
-    if chem is not None:
-        one("chemistry", [py, str(verifiers / "dfthcsos" / "verify.py"), str(chem),
-                          "--salt", "syed-smoke"], 7200)
+    if inv_dir is not None:
+        res["invsqrt"] = _run_one(
+            env, "invsqrt",
+            [py, str(verifiers / "invsqrt" / "verify_submission_invsqrt.py"),
+             str(inv_dir / "invsqrt.kmb"), "--max-x", str(shots["invsqrt_max_x"]),
+             "--shots-per-x", str(shots["invsqrt_shots"]), "--salt", "syed-smoke"], 3600)
+    if dqi_file is not None:
+        res["dqi"] = _run_one(
+            env, "dqi",
+            [py, str(verifiers / "dqi" / "verify_submission_dqi.py"), str(dqi_file),
+             "--num-shots", str(shots["dqi"]), "--batch-size", "256",
+             "--log2-delta", "-10.0", "--salt", "syed-smoke"], 5400)
+    if chem_dir is not None:
+        res["chemistry"] = _run_one(
+            env, "chemistry",
+            [py, str(verifiers / "dfthcsos" / "verify.py"), str(chem_dir),
+             "--salt", "syed-smoke"], 7200)
     return res
 
 
@@ -157,22 +177,22 @@ def main() -> int:
         rec = run_build(task, gen, args.kickmix, args.verifiers, out, log)
         log[-1]["kickmix_dir_exists"] = (args.kickmix / "kickmix.so").exists()
         log[-1]["verifiers_dir_exists"] = (args.verifiers / "invsqrt").exists()
-        found = list(out.rglob("invsqrt.kmb")) + list(out.rglob("dqi.kmb")) \
-            + list(out.rglob("submission.npz"))
-        search_root = out
-        if found:
-            common = os.path.commonpath([str(f.parent) for f in found])
-            search_root = pathlib.Path(common)
-        rec["outputs"] = check_outputs(gen, search_root)
+        # locate built circuit files anywhere under the task output dir
+        flat_search = list(out.rglob("invsqrt.kmb")) + list(out.rglob("dqi.kmb")) \
+            + list(out.rglob("submission.npz")) + list(out.rglob("angle_k_*.kmb"))
+        rec["built_files"] = {str(f.relative_to(out)): f.stat().st_size
+                              for f in flat_search}
+        rec["outputs"] = check_outputs(gen, out)
         rec["pins_ok"] = all(v.get("match") for v in rec["outputs"].values()) \
             if rec["outputs"] else None
         receipt["tasks"][task] = rec
 
-    flat = out_root
-    if (out_root / "invsqrt" / "invsqrt.kmb").exists():
-        flat = out_root / "invsqrt"
-    receipt["verification"] = verify(
-        flat, args.kickmix, args.verifiers,
+    # verification: invsqrt from its task dir; dqi/chemistry from wherever they landed
+    inv_dir = next((p.parent for p in out_root.rglob("invsqrt.kmb")), None)
+    dqi_file = next((p for p in out_root.rglob("dqi.kmb")), None)
+    chem_dir = next((p.parent for p in out_root.rglob("submission.npz")), None)
+    receipt["verification"] = verify_multi(
+        inv_dir, dqi_file, chem_dir, args.kickmix, args.verifiers,
         {"dqi": args.dqi_shots, "invsqrt_max_x": args.invsqrt_max_x,
          "invsqrt_shots": args.invsqrt_shots})
     receipt["build_log"] = log
