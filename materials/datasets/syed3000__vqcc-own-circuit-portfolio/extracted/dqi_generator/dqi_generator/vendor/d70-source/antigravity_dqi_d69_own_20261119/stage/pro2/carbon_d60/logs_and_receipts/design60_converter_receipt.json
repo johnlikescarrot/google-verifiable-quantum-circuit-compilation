@@ -1,0 +1,806 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "PASS_DESIGN60_CONVERTER_ALL_SUITES_AND_REAL_FINISH_V12_POSTPASS",
+  "provenance": "[M] Official kickmix + unmodified finish_v12.py post-pass",
+  "converter_comparison_q890": {
+    "d56_raw_static_T": 120647,
+    "d60_raw_static_T": 119254,
+    "raw_delta_T": -1393,
+    "d56_postpass": {
+      "raw_static_T": 120647,
+      "retention_saving_T": 96,
+      "fusion_saving_T": 0,
+      "postpass_static_T": 120551,
+      "postpass_Q": 890,
+      "postpass_bits": 1104,
+      "postpass_instructions": 8785323,
+      "postpass_sha256": "ea9789fae0f969da3ee71b8273cd46cd969fd9ba4457ab189a1c741742a2fb07",
+      "postpass_bytes": 80318131,
+      "independent_region_proof_status": "PASS_INDEPENDENT_EXACT_ACTUAL_FUSION_REGIONS",
+      "saved_postpass_kmb": "d56_converter_q890_postpass.kmb"
+    },
+    "d60_postpass": {
+      "raw_static_T": 119254,
+      "retention_saving_T": 136,
+      "fusion_saving_T": 0,
+      "postpass_static_T": 119118,
+      "postpass_Q": 890,
+      "postpass_bits": 1144,
+      "postpass_instructions": 8314637,
+      "postpass_sha256": "f6f078b914f0528269a4a3a819aa5434373728efa9429fa2992cb0bf46e40604",
+      "postpass_bytes": 76111637,
+      "independent_region_proof_status": "PASS_INDEPENDENT_EXACT_ACTUAL_FUSION_REGIONS",
+      "saved_postpass_kmb": "d60_converter_q890_postpass.kmb"
+    },
+    "postpass_delta_T": -1433,
+    "d56_sampled_mean_T_seed137": 119997.40591966173,
+    "d60_sampled_mean_T_seed137": 118686.2135306554,
+    "sampled_mean_delta_T": -1311.192389
+  },
+  "d60_standalone_q877": {
+    "kmb_file": "d60_converter_q877_standalone.kmb",
+    "sha256": "f0c98685c67fac00b1286300cdd9ee95eee958113cff643def0b0b829b89c22e",
+    "bytes": 75759311,
+    "Q": 877,
+    "raw_static_T": 119265,
+    "byte_identical_rebuild": true
+  },
+  "d60_upgrade_manifest": {
+    "design": "Design 60: General Degree-Gap Polynomial Converter Upgrade (60A+60B+60C+60D)",
+    "windows": [
+      17,
+      14,
+      11
+    ],
+    "admitted_window_modes": [
+      "000",
+      "100",
+      "010",
+      "001"
+    ],
+    "within_window_101_exclusions": [
+      "{17,15}",
+      "{14,12}",
+      "{11,9}"
+    ],
+    "within_window_101_rate_per_window": 5.960464477539063e-08,
+    "converter_raw_static_T_d56": 120647,
+    "converter_raw_static_T_d60": 119254,
+    "incremental_raw_static_T_saved_vs_d56": 1393,
+    "cumulative_converter_raw_static_T_saved_vs_stock_v12": 2738,
+    "sub_upgrades": {
+      "d60ab_split_step2_and_zero_witness_swap_n17_n14_T_saved": 702,
+      "d60c_third_window_n11_T_saved": 468,
+      "d60d_scalar_slot_beta_cancel_n1_T_saved": 223
+    },
+    "replaced_v12_functions": [
+      "window_forward_retained_flag.emit (research/common/dqi_source/src/controller_work/after_v3/blocks/window_forward_retained_flag.py)",
+      "window_transpose_handoff.emit (research/common/dqi_source/src/controller_work/after_v3/blocks/window_transpose_handoff.py)",
+      "transpose14_window.{WINDOWS,TRANSPOSE_WINDOWS,emit,Step.shared_source} (research/common/dqi_source/src/controller_work/after_v3/k24/v5_transpose14/transpose14_window.py)",
+      "final_window_phase_pair.{TRANSPOSE_WINDOWS,emit} (research/width_v5/final_window_phase_pair.py)",
+      "transpose14_core.local (research/common/dqi_source/src/controller_work/after_v3/k24/v5_transpose14/transpose14_core.py; preserves 56E frame)",
+      "transpose14_core.scalar_slot (research/common/dqi_source/src/controller_work/after_v3/k24/v5_transpose14/transpose14_core.py)",
+      "scalar_tail_phase_three.scalar_slot (research/width_v5/scalar_tail_phase_three.py)"
+    ],
+    "touches_key_or_source_or_scan": false
+  },
+  "d60_verification_suites": [
+    {
+      "seed": 137,
+      "sampled_mean_T_without_probe": 118686.2135306554,
+      "suites": {
+        "A_weights_0_to_35": {
+          "total_cases": 144,
+          "expected_admitted_cases": 144,
+          "admitted_mid_value_errors": 0,
+          "mid_scratch_errors": 0,
+          "roundtrip_restoration_errors": 0,
+          "roundtrip_scratch_errors": 0,
+          "roundtrip_mask_errors": 0,
+          "roundtrip_unitary_phase_errors": 0,
+          "outside_domain_cases": []
+        },
+        "B_v12_266_panel": {
+          "total_cases": 266,
+          "expected_admitted_cases": 266,
+          "admitted_mid_value_errors": 0,
+          "mid_scratch_errors": 0,
+          "roundtrip_restoration_errors": 0,
+          "roundtrip_scratch_errors": 0,
+          "roundtrip_mask_errors": 0,
+          "roundtrip_unitary_phase_errors": 0,
+          "outside_domain_cases": []
+        },
+        "C_explicit_early_mid_late_gaps": {
+          "total_cases": 56,
+          "expected_admitted_cases": 50,
+          "admitted_mid_value_errors": 0,
+          "mid_scratch_errors": 0,
+          "roundtrip_restoration_errors": 0,
+          "roundtrip_scratch_errors": 0,
+          "roundtrip_mask_errors": 0,
+          "roundtrip_unitary_phase_errors": 0,
+          "outside_domain_cases": [
+            {
+              "name": "diag_within_window_101_17_15_13_gf0",
+              "drops": [
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_17_15_13_gf1",
+              "drops": [
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_14_12_10_gf0",
+              "drops": [
+                1,
+                1,
+                1,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_14_12_10_gf1",
+              "drops": [
+                1,
+                1,
+                1,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_11_9_7_gf0",
+              "drops": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_11_9_7_gf1",
+              "drops": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            }
+          ]
+        },
+        "D_X35_plus_c_family": {
+          "total_cases": 7,
+          "expected_admitted_cases": 0,
+          "admitted_mid_value_errors": 0,
+          "mid_scratch_errors": 0,
+          "roundtrip_restoration_errors": 7,
+          "roundtrip_scratch_errors": 0,
+          "roundtrip_mask_errors": 0,
+          "roundtrip_unitary_phase_errors": 4,
+          "outside_domain_cases": [
+            {
+              "name": "binomial_X35_plus_1_beta1",
+              "drops": [
+                17
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "binomial_X35_plus_299_beta2",
+              "drops": [
+                17
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "binomial_X35_plus_4073_beta3",
+              "drops": [
+                17
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "binomial_X35_plus_3742_beta5",
+              "drops": [
+                17
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "reciprocal_shifted_X35_plus_4073_gamma1",
+              "drops": [
+                1,
+                14,
+                2
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "reciprocal_shifted_X35_plus_4073_gamma2",
+              "drops": [
+                1,
+                14,
+                2
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "reciprocal_shifted_X35_plus_4073_gamma5",
+              "drops": [
+                1,
+                14,
+                2
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "seed": 2137,
+      "sampled_mean_T_without_probe": 118688.27061310782,
+      "suites": {
+        "A_weights_0_to_35": {
+          "total_cases": 144,
+          "expected_admitted_cases": 144,
+          "admitted_mid_value_errors": 0,
+          "mid_scratch_errors": 0,
+          "roundtrip_restoration_errors": 0,
+          "roundtrip_scratch_errors": 0,
+          "roundtrip_mask_errors": 0,
+          "roundtrip_unitary_phase_errors": 0,
+          "outside_domain_cases": []
+        },
+        "B_v12_266_panel": {
+          "total_cases": 266,
+          "expected_admitted_cases": 266,
+          "admitted_mid_value_errors": 0,
+          "mid_scratch_errors": 0,
+          "roundtrip_restoration_errors": 0,
+          "roundtrip_scratch_errors": 0,
+          "roundtrip_mask_errors": 0,
+          "roundtrip_unitary_phase_errors": 0,
+          "outside_domain_cases": []
+        },
+        "C_explicit_early_mid_late_gaps": {
+          "total_cases": 56,
+          "expected_admitted_cases": 50,
+          "admitted_mid_value_errors": 0,
+          "mid_scratch_errors": 0,
+          "roundtrip_restoration_errors": 0,
+          "roundtrip_scratch_errors": 0,
+          "roundtrip_mask_errors": 0,
+          "roundtrip_unitary_phase_errors": 0,
+          "outside_domain_cases": [
+            {
+              "name": "diag_within_window_101_17_15_13_gf0",
+              "drops": [
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_17_15_13_gf1",
+              "drops": [
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_14_12_10_gf0",
+              "drops": [
+                1,
+                1,
+                1,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_14_12_10_gf1",
+              "drops": [
+                1,
+                1,
+                1,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_11_9_7_gf0",
+              "drops": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            },
+            {
+              "name": "diag_within_window_101_11_9_7_gf1",
+              "drops": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                2,
+                2,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": true
+            }
+          ]
+        },
+        "D_X35_plus_c_family": {
+          "total_cases": 7,
+          "expected_admitted_cases": 0,
+          "admitted_mid_value_errors": 0,
+          "mid_scratch_errors": 0,
+          "roundtrip_restoration_errors": 7,
+          "roundtrip_scratch_errors": 0,
+          "roundtrip_mask_errors": 0,
+          "roundtrip_unitary_phase_errors": 4,
+          "outside_domain_cases": [
+            {
+              "name": "binomial_X35_plus_1_beta1",
+              "drops": [
+                17
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "binomial_X35_plus_299_beta2",
+              "drops": [
+                17
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "binomial_X35_plus_4073_beta3",
+              "drops": [
+                17
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "binomial_X35_plus_3742_beta5",
+              "drops": [
+                17
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "reciprocal_shifted_X35_plus_4073_gamma1",
+              "drops": [
+                1,
+                14,
+                2
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "reciprocal_shifted_X35_plus_4073_gamma2",
+              "drops": [
+                1,
+                14,
+                2
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            },
+            {
+              "name": "reciprocal_shifted_X35_plus_4073_gamma5",
+              "drops": [
+                1,
+                14,
+                2
+              ],
+              "oracle_value_matched": false,
+              "roundtrip_restored_clean": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "d56_outside_domain_suite_c": [
+    {
+      "name": "diag_within_window_101_17_15_13_gf0",
+      "drops": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    },
+    {
+      "name": "diag_within_window_101_17_15_13_gf1",
+      "drops": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    },
+    {
+      "name": "diag_within_window_101_14_12_10_gf0",
+      "drops": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    },
+    {
+      "name": "diag_within_window_101_14_12_10_gf1",
+      "drops": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    }
+  ],
+  "d60_outside_domain_suite_c": [
+    {
+      "name": "diag_within_window_101_17_15_13_gf0",
+      "drops": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    },
+    {
+      "name": "diag_within_window_101_17_15_13_gf1",
+      "drops": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    },
+    {
+      "name": "diag_within_window_101_14_12_10_gf0",
+      "drops": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    },
+    {
+      "name": "diag_within_window_101_14_12_10_gf1",
+      "drops": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    },
+    {
+      "name": "diag_within_window_101_11_9_7_gf0",
+      "drops": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    },
+    {
+      "name": "diag_within_window_101_11_9_7_gf1",
+      "drops": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oracle_value_matched": false,
+      "roundtrip_restored_clean": true
+    }
+  ],
+  "seconds": 278.038
+}

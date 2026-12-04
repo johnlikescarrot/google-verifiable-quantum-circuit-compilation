@@ -1,0 +1,13 @@
+
+[colab] A new version of Colab CLI is available: 0.8.0 (current: 0.7.5)
+[colab] Run 'colab update' to update.
+[colab] To silence this check, set "enable_update_check": false in ~/.config/colab-cli/settings.json
+
+el 180.0 rounds 0 tok 0 valid [] done {}
+{'0': ('W03438', 1, 6347, 180.0), '1': ('W03456', 1, 6346, 180.0), '2': ('W02975', 1, 6350, 180.0), '3': ('W02950', 1, 6348, 180.0)}
+09:52:45
+60117 MiB, 92 %, 310.45 W
+[strata] thinking: 6533 of budget 96874 (max 129165) tokens, 36.4 tok/s, 185 s
+[strata] thinking: 6546 of budget 97527 (max 130036) tokens, 36.1 tok/s, 185 s
+[strata] thinking: 6544 of budget 97359 (max 129811) tokens, 36.2 tok/s, 185 s
+{"service": "strata", "model": "edge0-145b-q3k", "loaded": true, "auto_load": true, "structured_output": {"formats": ["json_object", "json_schema"], "method": "prompt_and_validate", "constrained_decoding": false, "stream_buffered": true}, "engine": "0.1.55", "started": 1794908912, "uptime_s": 253, "cache_max_tokens": 131072, "context": {"native": 131072, "max_positions": 131072}, "concurrency": {"serving": 4, "requested": 4}, "dialects": ["/v1/chat/completions", "/v1/messages", "/v1/responses"], "vision": {"enabled": false, "available": false, "error": null}, "image_generation": {"enabled": false}, "activity": {"requests": 5, "in_flight": 4, "last_request_at": 1794908980}, "last_timings": {"cache_n": 0, "prompt_n": 67, "prompt_ms": 637.1, "prompt_per_token_ms": 9.509, "prompt_per_second": 105.2, "predicted_n": 51, "predicted_ms": 555.5, "predicted_per_token_ms": 10.892, "predicted_per_second": 91.8, "draft_n": 51, "draft_n_accepted": 35, "at": 1794908968}, "vram": {"elastic": false}, "machine": {"at": 1794909165, "gpu": {"name": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "used_mib": 60753.0, "total_mib": 97887.0, "util_pct": 75, "temp_c": 55, "power_w": 294.398}, "ram": {"used_gib": 45.5, "total_gib": 176.9}}}

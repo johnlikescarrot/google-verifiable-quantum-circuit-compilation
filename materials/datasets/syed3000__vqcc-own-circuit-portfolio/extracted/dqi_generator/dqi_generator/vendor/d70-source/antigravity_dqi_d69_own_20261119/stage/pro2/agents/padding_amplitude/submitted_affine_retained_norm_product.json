@@ -1,0 +1,817 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "PASS_SUBMITTED_AFFINE_ONE_PRODUCT_VALUE_PHASE_AND_RETENTION_SCREEN",
+  "source_sha256": "21ed87ea6349445b68a283dcaf9e4d26857409274e61c738cba89adf9e6af85b",
+  "frozen_affine_builder_sha256": "28fef941c5397112c23994da9bfe1868688d8c09d6556143f9d7cb5be67b37eb",
+  "frozen_owner_AST_sha256": "459b8c2a6d362dcef1087001f54b37bf5f3c31722b4e1ff20f1587406d729416",
+  "supplied_retention_sha256": "7e33360ca205edd2e6bf1ce11953ba5086b480a4cc102686c348d05d6f2a5565",
+  "classification": "MEASURED_CHANGED_REGION_NATIVE_AND_UNCHANGED_RETENTION_PASS",
+  "components": [
+    {
+      "target_count": 2,
+      "cases": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          4095,
+          0
+        ],
+        [
+          4095,
+          1
+        ],
+        [
+          4096,
+          0
+        ],
+        [
+          4096,
+          1
+        ],
+        [
+          16777215,
+          0
+        ],
+        [
+          16777215,
+          1
+        ],
+        [
+          5699653,
+          0
+        ],
+        [
+          5699653,
+          1
+        ],
+        [
+          1236137,
+          0
+        ],
+        [
+          1236137,
+          1
+        ]
+      ],
+      "callers": [
+        0,
+        1
+      ],
+      "HMR_seeds": [
+        20261116195931,
+        20261116195932
+      ],
+      "checks": [
+        {
+          "owner": "affine120_owner",
+          "seed": 20261116195931,
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "owner": "one_extra_norm_product",
+          "seed": 20261116195931,
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "owner": "affine120_owner",
+          "seed": 20261116195932,
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "owner": "one_extra_norm_product",
+          "seed": 20261116195932,
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        }
+      ],
+      "actual_retained_product": [
+        {
+          "stage": "source_norm_1",
+          "seed": 20261116195931,
+          "norm_values": [
+            0,
+            0,
+            1,
+            1,
+            4,
+            4,
+            3978,
+            3978,
+            2048,
+            2048,
+            759,
+            759,
+            3045,
+            3045,
+            3858,
+            3858
+          ],
+          "held_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual_norm_ids": [
+            865,
+            866,
+            867,
+            868,
+            869,
+            870,
+            871,
+            872,
+            873,
+            874,
+            875,
+            876
+          ],
+          "actual_held_ids": [
+            877
+          ]
+        },
+        {
+          "stage": "source_norm_2",
+          "seed": 20261116195931,
+          "norm_values": [
+            0,
+            0,
+            1,
+            1,
+            4,
+            4,
+            3978,
+            3978,
+            2048,
+            2048,
+            759,
+            759,
+            3045,
+            3045,
+            3858,
+            3858
+          ],
+          "held_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual_norm_ids": [
+            876,
+            875,
+            874,
+            873,
+            872,
+            871,
+            870,
+            869,
+            868,
+            867,
+            866,
+            865
+          ],
+          "actual_held_ids": [
+            877
+          ]
+        },
+        {
+          "stage": "source_norm_1",
+          "seed": 20261116195932,
+          "norm_values": [
+            0,
+            0,
+            1,
+            1,
+            4,
+            4,
+            3978,
+            3978,
+            2048,
+            2048,
+            759,
+            759,
+            3045,
+            3045,
+            3858,
+            3858
+          ],
+          "held_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual_norm_ids": [
+            865,
+            866,
+            867,
+            868,
+            869,
+            870,
+            871,
+            872,
+            873,
+            874,
+            875,
+            876
+          ],
+          "actual_held_ids": [
+            877
+          ]
+        },
+        {
+          "stage": "source_norm_2",
+          "seed": 20261116195932,
+          "norm_values": [
+            0,
+            0,
+            1,
+            1,
+            4,
+            4,
+            3978,
+            3978,
+            2048,
+            2048,
+            759,
+            759,
+            3045,
+            3045,
+            3858,
+            3858
+          ],
+          "held_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual_norm_ids": [
+            876,
+            875,
+            874,
+            873,
+            872,
+            871,
+            870,
+            869,
+            868,
+            867,
+            866,
+            865
+          ],
+          "actual_held_ids": [
+            877
+          ]
+        }
+      ],
+      "natives": [
+        {
+          "owner": "old",
+          "T": 253,
+          "Q": 890,
+          "native_path": "agents/padding_amplitude/submitted_affine_retained_norm_product_2_old.kmb",
+          "native_sha256": "236c902c4047dc496f76934f02af9243d9d9fac3f92fb3da491dc7937ed29e70",
+          "native_bytes": 944234,
+          "byte_rebuilt": true
+        },
+        {
+          "owner": "new",
+          "T": 252,
+          "Q": 890,
+          "native_path": "agents/padding_amplitude/submitted_affine_retained_norm_product_2_new.kmb",
+          "native_sha256": "f8801dde387dac6406e8f20c50f5a2b588e07ab61cd70e0b610186a2a257580a",
+          "native_bytes": 944140,
+          "byte_rebuilt": true
+        }
+      ],
+      "raw_static_saving_T": 1,
+      "unchanged_registered_resident_Q": 865,
+      "actual_opaque_25helper_caller": true,
+      "retention": [
+        {
+          "owner": "old",
+          "raw_T": 253,
+          "retained_T": 253,
+          "Q": 890,
+          "retention_saved_T": 0,
+          "held_products": 0,
+          "input_kmx_sha256": "373e9f9f00cf4cc6212d14b57bb379f1d008b55ff0b486139cbb6515de4dc9cd",
+          "retained_kmx_sha256": "373e9f9f00cf4cc6212d14b57bb379f1d008b55ff0b486139cbb6515de4dc9cd",
+          "detail_sha256": "b5be043fdbe809e953245d8a39d3e4c9fefdfc90148476e3b83da6951cd90daf",
+          "pass_output": "pass 1: 130,059 lines, 890 qubits, 865 register qubits, max bit b1058, 0 candidate chains (0 repeated CCX), 132 scratch free intervals\nassignment: 0 held products, 0 Toffolis saved per shot\nwritten /workspace/scratch/6e6abcbe8279/agents/padding_amplitude/submitted_affine_retained_norm_product_2_old.retained.kmx; new bits 0"
+        },
+        {
+          "owner": "new",
+          "raw_T": 252,
+          "retained_T": 252,
+          "Q": 890,
+          "retention_saved_T": 0,
+          "held_products": 0,
+          "input_kmx_sha256": "a01a2c2b88c6e396ef8247f7a18e623b8acd45d5bee96243d877e389a803c061",
+          "retained_kmx_sha256": "a01a2c2b88c6e396ef8247f7a18e623b8acd45d5bee96243d877e389a803c061",
+          "detail_sha256": "67a83abc990adfebf02a1875f4ec3726970dc119263b7a495629e3e46b43ba6f",
+          "pass_output": "pass 1: 130,049 lines, 890 qubits, 865 register qubits, max bit b1058, 0 candidate chains (0 repeated CCX), 134 scratch free intervals\nassignment: 0 held products, 0 Toffolis saved per shot\nwritten /workspace/scratch/6e6abcbe8279/agents/padding_amplitude/submitted_affine_retained_norm_product_2_new.retained.kmx; new bits 0"
+        }
+      ],
+      "retained_net_saving_T": 1
+    },
+    {
+      "target_count": 4,
+      "cases": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          4095,
+          0
+        ],
+        [
+          4095,
+          1
+        ],
+        [
+          4096,
+          0
+        ],
+        [
+          4096,
+          1
+        ],
+        [
+          16777215,
+          0
+        ],
+        [
+          16777215,
+          1
+        ],
+        [
+          5699653,
+          0
+        ],
+        [
+          5699653,
+          1
+        ],
+        [
+          1236137,
+          0
+        ],
+        [
+          1236137,
+          1
+        ]
+      ],
+      "callers": [
+        0,
+        1
+      ],
+      "HMR_seeds": [
+        20261116195931,
+        20261116195932
+      ],
+      "checks": [
+        {
+          "owner": "affine120_owner",
+          "seed": 20261116195931,
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "owner": "one_extra_norm_product",
+          "seed": 20261116195931,
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "owner": "affine120_owner",
+          "seed": 20261116195932,
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "owner": "one_extra_norm_product",
+          "seed": 20261116195932,
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        }
+      ],
+      "actual_retained_product": [
+        {
+          "stage": "source_norm_1",
+          "seed": 20261116195931,
+          "norm_values": [
+            0,
+            0,
+            1,
+            1,
+            4,
+            4,
+            3978,
+            3978,
+            2048,
+            2048,
+            759,
+            759,
+            3045,
+            3045,
+            3858,
+            3858
+          ],
+          "held_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual_norm_ids": [
+            865,
+            866,
+            867,
+            868,
+            869,
+            870,
+            871,
+            872,
+            873,
+            874,
+            875,
+            876
+          ],
+          "actual_held_ids": [
+            877
+          ]
+        },
+        {
+          "stage": "source_norm_2",
+          "seed": 20261116195931,
+          "norm_values": [
+            0,
+            0,
+            1,
+            1,
+            4,
+            4,
+            3978,
+            3978,
+            2048,
+            2048,
+            759,
+            759,
+            3045,
+            3045,
+            3858,
+            3858
+          ],
+          "held_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual_norm_ids": [
+            876,
+            875,
+            874,
+            873,
+            872,
+            871,
+            870,
+            869,
+            868,
+            867,
+            866,
+            865
+          ],
+          "actual_held_ids": [
+            877
+          ]
+        },
+        {
+          "stage": "source_norm_1",
+          "seed": 20261116195932,
+          "norm_values": [
+            0,
+            0,
+            1,
+            1,
+            4,
+            4,
+            3978,
+            3978,
+            2048,
+            2048,
+            759,
+            759,
+            3045,
+            3045,
+            3858,
+            3858
+          ],
+          "held_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual_norm_ids": [
+            865,
+            866,
+            867,
+            868,
+            869,
+            870,
+            871,
+            872,
+            873,
+            874,
+            875,
+            876
+          ],
+          "actual_held_ids": [
+            877
+          ]
+        },
+        {
+          "stage": "source_norm_2",
+          "seed": 20261116195932,
+          "norm_values": [
+            0,
+            0,
+            1,
+            1,
+            4,
+            4,
+            3978,
+            3978,
+            2048,
+            2048,
+            759,
+            759,
+            3045,
+            3045,
+            3858,
+            3858
+          ],
+          "held_values": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "actual_norm_ids": [
+            876,
+            875,
+            874,
+            873,
+            872,
+            871,
+            870,
+            869,
+            868,
+            867,
+            866,
+            865
+          ],
+          "actual_held_ids": [
+            877
+          ]
+        }
+      ],
+      "natives": [
+        {
+          "owner": "old",
+          "T": 253,
+          "Q": 890,
+          "native_path": "agents/padding_amplitude/submitted_affine_retained_norm_product_4_old.kmb",
+          "native_sha256": "d9b111844bec2a0e637221b19fc313c9afa2f6ff737bac471f4d0445f2bb0144",
+          "native_bytes": 1757822,
+          "byte_rebuilt": true
+        },
+        {
+          "owner": "new",
+          "T": 252,
+          "Q": 890,
+          "native_path": "agents/padding_amplitude/submitted_affine_retained_norm_product_4_new.kmb",
+          "native_sha256": "01a1405dc282fa386e327976124ccafc6b54b198e29ea16e0c9685da85005b3e",
+          "native_bytes": 1757728,
+          "byte_rebuilt": true
+        }
+      ],
+      "raw_static_saving_T": 1,
+      "unchanged_registered_resident_Q": 865,
+      "actual_opaque_25helper_caller": true,
+      "retention": [
+        {
+          "owner": "old",
+          "raw_T": 253,
+          "retained_T": 253,
+          "Q": 890,
+          "retention_saved_T": 0,
+          "held_products": 0,
+          "input_kmx_sha256": "3a372075fd716a5df1e9eb853a87c7f3de391db305f42eea7148995ee969e831",
+          "retained_kmx_sha256": "3a372075fd716a5df1e9eb853a87c7f3de391db305f42eea7148995ee969e831",
+          "detail_sha256": "da80f5c094f8433ea47adfc0e5d0e514d69102a98e735d2af853af55ccf67d24",
+          "pass_output": "pass 1: 245,563 lines, 890 qubits, 865 register qubits, max bit b1201, 0 candidate chains (0 repeated CCX), 132 scratch free intervals\nassignment: 0 held products, 0 Toffolis saved per shot\nwritten /workspace/scratch/6e6abcbe8279/agents/padding_amplitude/submitted_affine_retained_norm_product_4_old.retained.kmx; new bits 0"
+        },
+        {
+          "owner": "new",
+          "raw_T": 252,
+          "retained_T": 252,
+          "Q": 890,
+          "retention_saved_T": 0,
+          "held_products": 0,
+          "input_kmx_sha256": "1d11d26988479acd07e37ccd94b155611619840521606d67cfe824f73a20301d",
+          "retained_kmx_sha256": "1d11d26988479acd07e37ccd94b155611619840521606d67cfe824f73a20301d",
+          "detail_sha256": "bf7183e3145ce78918bce0d0a11434c661d4d932ca447274bc69f7763debdc30",
+          "pass_output": "pass 1: 245,553 lines, 890 qubits, 865 register qubits, max bit b1201, 0 candidate chains (0 repeated CCX), 134 scratch free intervals\nassignment: 0 held products, 0 Toffolis saved per shot\nwritten /workspace/scratch/6e6abcbe8279/agents/padding_amplitude/submitted_affine_retained_norm_product_4_new.retained.kmx; new bits 0"
+        }
+      ],
+      "retained_net_saving_T": 1
+    }
+  ],
+  "algebra": "The chosen literal rank-one product of the actual preserved source halves is computed once in the first norm, reused in the identical second norm, and HMR-erased against its actual source parities. Both norms retain the complete other41 tensor terms and exact linear square terms.",
+  "whole_raw_model_cut_T": 15,
+  "whole_finished_cut_T": null,
+  "actual_scope": "865 resident; original affine source and targets/masks are preserved, including sourcezero. One extra helper increases this component889 to890; the frozen whole parent already peaks890.",
+  "no_width_owner_installed": true,
+  "no_whole_native_or_mean_claim": true,
+  "frozen_affine120_builder_unchanged": true,
+  "seconds": 11.566310818001512
+}

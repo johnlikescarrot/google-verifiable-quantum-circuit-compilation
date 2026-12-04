@@ -1,0 +1,16 @@
+CCX q8 q2 q3
+CX q8 q2
+HMR q8 b860
+Z q19 if b860
+BIT_STORE0 b1
+BIT_INVERT b1 if b860
+CZ q29 q1 if b1
+CX q19 q29
+HMR q19 b861
+CX q29 q1
+Z q26 if b861
+CZ q0 q37 if b861
+BIT_STORE0 b1
+BIT_INVERT b1 if b861
+CZ q26 q42 if b1
+CCZ q0 q37 q42 if b1

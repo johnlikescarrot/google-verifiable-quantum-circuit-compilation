@@ -1,0 +1,142 @@
+{
+ "inputs": 3133452,
+ "measurement_vars": [
+  1320,
+  1320
+ ],
+ "hmr": 1320,
+ "nbits_compared": 9108,
+ "nb_base": 9107,
+ "qubits_equal": true,
+ "sign_equal": true,
+ "zpow_equal": true,
+ "zpow_count": [
+  39,
+  39
+ ],
+ "bits_equal_all": false,
+ "bits_equal_base": false,
+ "bits_differing": [
+  1095,
+  1097,
+  9107
+ ],
+ "scratch_zero_b": true,
+ "exact_equivalent": true,
+ "name": "q43_stack4a",
+ "windows": [
+  "W03438",
+  "W03456"
+ ],
+ "edits": [
+  {
+   "s": 28547,
+   "e": 28608,
+   "task": "W03438",
+   "path": "/content/work/ag/proposals/W03438.txt",
+   "stage_a": {
+    "static_orig": 4,
+    "static_new": 5,
+    "exp_orig": 3.5,
+    "exp_new": 3.25,
+    "ops_new": 97,
+    "status": "valid",
+    "saving_expected_toffoli": 0.25
+   },
+   "fresh": [
+    9107
+   ],
+   "fresh_first": {
+    "9107": "BIT_STORE1 b9107"
+   },
+   "saving": "1/4",
+   "hmr_old": [
+    "HMR q31 b8001",
+    "HMR q10 b1095",
+    "HMR q10 b166",
+    "HMR q31 b166",
+    "HMR q10 b1"
+   ],
+   "hmr_new": [
+    "HMR q31 b8001",
+    "HMR q10 b1095 if b163",
+    "HMR q10 b166 if b163",
+    "HMR q31 b166",
+    "HMR q10 b1"
+   ],
+   "proposal_sha256": "1d262b24fcdc10e63491574001178118ed13fb29621581d8893677452b9ca4b0",
+   "stack3_lines": [
+    28575,
+    28636
+   ],
+   "window_text_occurrences_in_stack3": 1
+  },
+  {
+   "s": 28700,
+   "e": 28754,
+   "task": "W03456",
+   "path": "/content/work/ag/proposals/W03456.txt",
+   "stage_a": {
+    "static_orig": 4,
+    "static_new": 5,
+    "exp_orig": 3.5,
+    "exp_new": 3.25,
+    "ops_new": 85,
+    "status": "valid",
+    "saving_expected_toffoli": 0.25
+   },
+   "fresh": [
+    9107
+   ],
+   "fresh_first": {
+    "9107": "BIT_STORE1 b9107"
+   },
+   "saving": "1/4",
+   "hmr_old": [
+    "HMR q10 b1097",
+    "HMR q10 b150",
+    "HMR q31 b150",
+    "HMR q10 b1"
+   ],
+   "hmr_new": [
+    "HMR q10 b1097 if b163",
+    "HMR q10 b150 if b163",
+    "HMR q31 b150",
+    "HMR q10 b1"
+   ],
+   "proposal_sha256": "a55bf37be87e08ad3b1b41d320ea4da14ffad70f38a3d78d4cf60f44018d03a5",
+   "stack3_lines": [
+    28728,
+    28782
+   ],
+   "window_text_occurrences_in_stack3": 1
+  }
+ ],
+ "line_shift_row25_to_stack3": 27,
+ "base_kmx": "/content/work/circuit/row25.kmx",
+ "stack_kmx": "/content/work/s3/q43_stack3.kmx",
+ "base_sha256": "82dfcaaf6fa06b95dd0ab6162910c3b50bc6ee96aa14c12ef2bf0561c76cbb42",
+ "stack_sha256": "4a0e2d512849df9b7ae4e50572f95ccb59ec60173d0bb97792c221318ef408c5",
+ "fresh_bits": [
+  9107
+ ],
+ "fresh_bit_windows": {
+  "9107": [
+   "W03438",
+   "W03456"
+  ]
+ },
+ "saving_expected_toffoli": "1/2",
+ "expected_toffoli": "11713/8",
+ "expected_toffoli_float": 1464.125,
+ "kmx": "/content/stack4/stack4a/q43_stack4a.kmx",
+ "kmb": "/content/stack4/stack4a/q43_stack4a.kmb",
+ "kmb_sha256": "76e1fb6e94bea411ee0a090a1bdd72e993939a97e466bf610255505c4472ac51",
+ "kmx_sha256": "5e139f0162fb908b2649199fa18200a33da0f18f8b9ce6f0e6d4c764a4e7f489",
+ "num_ops_kmx_lines": 37049,
+ "num_qubits": 43,
+ "static_toffoli_like": 1625,
+ "static_toffoli_like_stack3": 1623,
+ "seconds_build": 0.5,
+ "seconds_xmsim": 131.0
+}

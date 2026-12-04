@@ -1,0 +1,66 @@
+{
+ "summary": {
+  "stats": {
+   "anchors": 33,
+   "groups_tested": 100,
+   "skipped_support": 0,
+   "skipped_reach": 0
+  },
+  "n_candidates": 1,
+  "n_proved_alone": 1,
+  "n_stacked": 1,
+  "stacked_ids": [
+   "F000"
+  ],
+  "saving_expected_stacked": 0.25,
+  "stack_exact_equivalent": true,
+  "stack_proof": {
+   "qubits_equal": true,
+   "sign_equal": true,
+   "zpow_equal": true,
+   "bits_equal_all": true,
+   "scratch_zero_b": true,
+   "seconds": 62.9
+  },
+  "seconds": 132.4
+ },
+ "hits": [
+  {
+   "anchor": 20917,
+   "q": 30,
+   "ccz": [
+    20917,
+    20921
+   ],
+   "lines": [
+    "CCZ q30 q18 q32",
+    "CCZ q8 q30 q32"
+   ],
+   "n_ccz": 2,
+   "r": 1,
+   "saving_static": 1,
+   "replacement": [
+    "CZ q30 q32",
+    "CX q32 q8",
+    "CX q32 q18",
+    "CCZ q30 q8 q18",
+    "CX q32 q18",
+    "CX q32 q8"
+   ],
+   "frame_depth": 2,
+   "frame_prob": 0.25,
+   "saving_expected": 0.25,
+   "uses_facts": false,
+   "vanishing_dim": 0,
+   "id": "F000",
+   "exact_equivalent_alone": true,
+   "proof_alone": {
+    "qubits_equal": true,
+    "sign_equal": true,
+    "zpow_equal": true,
+    "bits_equal_all": true,
+    "seconds": 62.6
+   }
+  }
+ ]
+}

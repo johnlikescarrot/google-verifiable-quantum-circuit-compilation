@@ -1,0 +1,1 @@
+vllm serve /content/models/qwen38 --served-model-name m --dtype auto --max-model-len 53248 --max-num-seqs 64 --gpu-memory-utilization 0.92 --enable-prefix-caching --language-model-only --reasoning-parser qwen3 --host 127.0.0.1 --port 8000

@@ -1,0 +1,35 @@
+CCX q18 q19 q36
+CCX q20 q36 q34
+CX q36 q20
+CX q18 q19
+X q19
+X q18
+X q34
+X q21
+CX q34 q21
+HMR q34 b394
+X q21
+NEG if b394
+X q20
+BIT_STORE0 b1
+BIT_INVERT b1 if b394
+CZ q36 q20 if b1
+HMR q36 b395
+X q20
+NEG if b395
+BIT_STORE0 b1
+BIT_INVERT b1 if b395
+CZ q18 q19 if b1
+X q21
+CX q16 q36
+CX q17 q36
+CCX q16 q17 q36
+CCX q18 q36 q34
+CX q36 q18
+CX q16 q17
+X q17
+X q16
+CX q21 q34
+CX q21 q19
+CX q21 q20
+CCX q34 q19 q20

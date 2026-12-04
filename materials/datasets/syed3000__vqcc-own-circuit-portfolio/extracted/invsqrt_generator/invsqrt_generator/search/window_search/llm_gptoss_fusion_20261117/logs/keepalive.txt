@@ -1,0 +1,294 @@
+
+[colab] A new version of Colab CLI is available: 0.8.0 (current: 0.7.5)
+[colab] Run 'colab update' to update.
+[colab] To silence this check, set "enable_update_check": false in ~/.config/colab-cli/settings.json
+
+09:42:27
+-rw-r--r-- 1 root root        201 Nov 17 09:38 USAGE_POLICY
+09:42:21 MAXLEN 131072
+
+0 %, 0 MiB, 46.07 W
+
+09:43:27
+09:42:21 MAXLEN 131072
+09:42:32 SERVE try1 vllm serve /content/models/gptoss --served-model-name m --max-model-len 131072 --max-num-seqs 8 --gpu-memory-utilization 0.92 --async-scheduling --host 127.0.0.1 --port 8000
+
+0 %, 71319 MiB, 83.40 W
+
+09:44:27
+09:42:21 MAXLEN 131072
+09:42:32 SERVE try1 vllm serve /content/models/gptoss --served-model-name m --max-model-len 131072 --max-num-seqs 8 --gpu-memory-utilization 0.92 --async-scheduling --host 127.0.0.1 --port 8000
+
+0 %, 69725 MiB, 83.63 W
+
+09:45:27
+09:44:59 SMOKE PASS {"A": {"controls": {"W02975": ["valid", 0.25, 0.25], "W03438": ["valid", 0.25, 0.25], "W02950": ["valid", 0.125, 0.125], "W02898": ["valid", 0.25, 0.25], "W03456": ["valid", 0.25, 0.25]}, "own_text": "not_cheaper", "ok": true}, "B": {"http": 200, "secs": 1.3, "completion_tokens":
+pool check not_cheaper
+{ "elapsed_s": 15.0, "rounds_done": 0, "tokens_done": 0, "valid": [], "queue_left": [ "W02950", "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 1, "tokens": 1648, "secs": 15.0 }, "1": { "task": "W03456", "round": 1, "tokens": 1646, "secs": 15.0 }, "2": { "task": "W02975", "round": 1, "tokens": 1646, "secs": 15.0 } }, "done": {}, "stop": false, "reason": "" } 
+100 %, 90293 MiB, 302.40 W
+
+09:46:27
+pool check not_cheaper
+09:45:56 ROUND W02975 1 stop 6196 window bad_resource bit outside list: PUSH_CONDITION if q30
+{ "elapsed_s": 75.0, "rounds_done": 1, "tokens_done": 6196, "valid": [], "queue_left": [ "W02950", "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 1, "tokens": 8247, "secs": 75.0 }, "1": { "task": "W03456", "round": 1, "tokens": 8246, "secs": 75.0 }, "2": { "task": "W02975", "round": 2, "tokens": 2048, "secs": 19.0 } }, "done": {}, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 314.87 W
+
+09:47:27
+pool check not_cheaper
+09:45:56 ROUND W02975 1 stop 6196 window bad_resource bit outside list: PUSH_CONDITION if q30
+{ "elapsed_s": 135.0, "rounds_done": 1, "tokens_done": 6196, "valid": [], "queue_left": [ "W02950", "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 1, "tokens": 14598, "secs": 135.0 }, "1": { "task": "W03456", "round": 1, "tokens": 14597, "secs": 135.0 }, "2": { "task": "W02975", "round": 2, "tokens": 8399, "secs": 79.0 } }, "done": {}, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 323.11 W
+
+09:48:27
+pool check not_cheaper
+09:45:56 ROUND W02975 1 stop 6196 window bad_resource bit outside list: PUSH_CONDITION if q30
+{ "elapsed_s": 195.0, "rounds_done": 1, "tokens_done": 6196, "valid": [], "queue_left": [ "W02950", "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 1, "tokens": 20674, "secs": 195.0 }, "1": { "task": "W03456", "round": 1, "tokens": 20673, "secs": 195.0 }, "2": { "task": "W02975", "round": 2, "tokens": 14475, "secs": 139.0 } }, "done": {}, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 328.54 W
+
+09:49:27
+09:49:13 ROUND W02975 2 stop 20156 window valid 
+09:49:13 VALID W02975 2 {'static_orig': 2, 'static_new': 1, 'exp_orig': 0.5, 'exp_new': 0.25, 'ops_new': 6, 'status': 'valid', 'saving_expected_toffoli': 0.25}
+{ "elapsed_s": 255.0, "rounds_done": 2, "tokens_done": 26352, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 1, "tokens": 26475, "secs": 255.0 }, "1": { "task": "W03456", "round": 1, "tokens": 26474, "secs": 255.0 }, "2": { "task": "W02950", "round": 1, "tokens": 118, "secs": 1.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 327.11 W
+
+09:50:27
+09:49:48 ROUND W03438 1 stop 29753 none none 
+09:50:12 ROUND W03456 1 stop 32289 none none 
+{ "elapsed_s": 315.0, "rounds_done": 4, "tokens_done": 88394, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 2, "tokens": 2744, "secs": 27.0 }, "1": { "task": "W03456", "round": 2, "tokens": 207, "secs": 2.0 }, "2": { "task": "W02950", "round": 1, "tokens": 6143, "secs": 61.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 323.01 W
+
+09:51:27
+09:49:48 ROUND W03438 1 stop 29753 none none 
+09:50:12 ROUND W03456 1 stop 32289 none none 
+{ "elapsed_s": 375.0, "rounds_done": 4, "tokens_done": 88394, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 2, "tokens": 9250, "secs": 87.0 }, "1": { "task": "W03456", "round": 2, "tokens": 6713, "secs": 62.0 }, "2": { "task": "W02950", "round": 1, "tokens": 12649, "secs": 121.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 325.40 W
+
+09:52:27
+09:50:12 ROUND W03456 1 stop 32289 none none 
+09:51:58 ROUND W02950 1 stop 17180 window not_equivalent differs: sign
+{ "elapsed_s": 435.0, "rounds_done": 5, "tokens_done": 105574, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 2, "tokens": 15506, "secs": 147.0 }, "1": { "task": "W03456", "round": 2, "tokens": 12969, "secs": 122.0 }, "2": { "task": "W02950", "round": 2, "tokens": 1722, "secs": 16.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 326.61 W
+
+09:53:27
+09:50:12 ROUND W03456 1 stop 32289 none none 
+09:51:58 ROUND W02950 1 stop 17180 window not_equivalent differs: sign
+{ "elapsed_s": 495.0, "rounds_done": 5, "tokens_done": 105574, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 2, "tokens": 21656, "secs": 207.0 }, "1": { "task": "W03456", "round": 2, "tokens": 19119, "secs": 182.0 }, "2": { "task": "W02950", "round": 2, "tokens": 7872, "secs": 76.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 329.69 W
+
+09:54:27
+09:50:12 ROUND W03456 1 stop 32289 none none 
+09:51:58 ROUND W02950 1 stop 17180 window not_equivalent differs: sign
+{ "elapsed_s": 555.0, "rounds_done": 5, "tokens_done": 105574, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 2, "tokens": 27540, "secs": 267.0 }, "1": { "task": "W03456", "round": 2, "tokens": 25003, "secs": 242.0 }, "2": { "task": "W02950", "round": 2, "tokens": 13756, "secs": 136.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 332.60 W
+
+09:55:27
+09:50:12 ROUND W03456 1 stop 32289 none none 
+09:51:58 ROUND W02950 1 stop 17180 window not_equivalent differs: sign
+{ "elapsed_s": 615.0, "rounds_done": 5, "tokens_done": 105574, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 2, "tokens": 33189, "secs": 327.0 }, "1": { "task": "W03456", "round": 2, "tokens": 30652, "secs": 302.0 }, "2": { "task": "W02950", "round": 2, "tokens": 19404, "secs": 196.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 336.02 W
+
+09:56:27
+09:51:58 ROUND W02950 1 stop 17180 window not_equivalent differs: sign
+09:55:57 ROUND W03438 2 stop 37065 none none 
+{ "elapsed_s": 675.1, "rounds_done": 6, "tokens_done": 142639, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 3, "tokens": 1682, "secs": 17.0 }, "1": { "task": "W03456", "round": 2, "tokens": 36213, "secs": 362.0 }, "2": { "task": "W02950", "round": 2, "tokens": 24966, "secs": 256.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 331.54 W
+
+09:57:27
+09:55:57 ROUND W03438 2 stop 37065 none none 
+09:56:30 ROUND W02950 2 stop 26436 window bad_syntax bad operands: CCX q21 q7 b9107
+{ "elapsed_s": 735.1, "rounds_done": 7, "tokens_done": 169075, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 3, "tokens": 7626, "secs": 77.0 }, "1": { "task": "W03456", "round": 2, "tokens": 42157, "secs": 422.0 }, "2": { "task": "W02950", "round": 3, "tokens": 4471, "secs": 45.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 329.52 W
+
+09:58:27
+09:55:57 ROUND W03438 2 stop 37065 none none 
+09:56:30 ROUND W02950 2 stop 26436 window bad_syntax bad operands: CCX q21 q7 b9107
+{ "elapsed_s": 795.1, "rounds_done": 7, "tokens_done": 169075, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 3, "tokens": 13414, "secs": 137.0 }, "1": { "task": "W03456", "round": 2, "tokens": 47945, "secs": 482.0 }, "2": { "task": "W02950", "round": 3, "tokens": 10259, "secs": 105.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 332.57 W
+
+09:59:27
+09:55:57 ROUND W03438 2 stop 37065 none none 
+09:56:30 ROUND W02950 2 stop 26436 window bad_syntax bad operands: CCX q21 q7 b9107
+{ "elapsed_s": 855.1, "rounds_done": 7, "tokens_done": 169075, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 3, "tokens": 18983, "secs": 197.0 }, "1": { "task": "W03456", "round": 2, "tokens": 53514, "secs": 542.0 }, "2": { "task": "W02950", "round": 3, "tokens": 15828, "secs": 165.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 335.08 W
+
+10:00:27
+09:55:57 ROUND W03438 2 stop 37065 none none 
+09:56:30 ROUND W02950 2 stop 26436 window bad_syntax bad operands: CCX q21 q7 b9107
+{ "elapsed_s": 915.1, "rounds_done": 7, "tokens_done": 169075, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 3, "tokens": 24333, "secs": 257.0 }, "1": { "task": "W03456", "round": 2, "tokens": 58864, "secs": 602.0 }, "2": { "task": "W02950", "round": 3, "tokens": 21178, "secs": 225.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 337.48 W
+
+10:01:27
+10:00:41 ROUND W02950 3 stop 23503 window not_equivalent differs: sign
+10:01:24 ROUND W03456 2 stop 65014 none none 
+{ "elapsed_s": 975.1, "rounds_done": 8, "tokens_done": 192578, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 3, "tokens": 29647, "secs": 317.0 }, "1": { "task": "W03456", "round": 2, "tokens": 64178, "secs": 662.0 }, "2": { "task": "W02950", "round": 4, "tokens": 2986, "secs": 33.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 326.01 W
+
+10:02:27
+10:00:41 ROUND W02950 3 stop 23503 window not_equivalent differs: sign
+10:01:24 ROUND W03456 2 stop 65014 none none 
+{ "elapsed_s": 1035.1, "rounds_done": 9, "tokens_done": 257592, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02898", "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W03438", "round": 3, "tokens": 35600, "secs": 377.0 }, "1": { "task": "W03456", "round": 3, "tokens": 5114, "secs": 51.0 }, "2": { "task": "W02950", "round": 4, "tokens": 8939, "secs": 93.0 } }, "done": { "W02975": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 328.51 W
+
+10:03:27
+10:01:24 ROUND W03456 2 stop 65014 none none 
+10:02:49 ROUND W03438 3 stop 38984 none none 
+{ "elapsed_s": 1095.1, "rounds_done": 10, "tokens_done": 296576, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 1, "tokens": 2699, "secs": 25.0 }, "1": { "task": "W03456", "round": 3, "tokens": 11200, "secs": 111.0 }, "2": { "task": "W02950", "round": 4, "tokens": 15025, "secs": 153.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 326.00 W
+
+10:04:27
+10:01:24 ROUND W03456 2 stop 65014 none none 
+10:02:49 ROUND W03438 3 stop 38984 none none 
+{ "elapsed_s": 1155.1, "rounds_done": 10, "tokens_done": 296576, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 1, "tokens": 8872, "secs": 85.0 }, "1": { "task": "W03456", "round": 3, "tokens": 17373, "secs": 171.0 }, "2": { "task": "W02950", "round": 4, "tokens": 21198, "secs": 213.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 329.15 W
+
+10:05:27
+10:01:24 ROUND W03456 2 stop 65014 none none 
+10:02:49 ROUND W03438 3 stop 38984 none none 
+{ "elapsed_s": 1215.1, "rounds_done": 10, "tokens_done": 296576, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 1, "tokens": 14752, "secs": 145.0 }, "1": { "task": "W03456", "round": 3, "tokens": 23253, "secs": 231.0 }, "2": { "task": "W02950", "round": 4, "tokens": 27078, "secs": 273.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 332.92 W
+
+10:06:27
+10:02:49 ROUND W03438 3 stop 38984 none none 
+10:06:04 ROUND W02898 1 stop 19425 window bad_syntax bad operands: CCX q30 q8 b9107
+{ "elapsed_s": 1275.1, "rounds_done": 11, "tokens_done": 316001, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 2, "tokens": 993, "secs": 10.0 }, "1": { "task": "W03456", "round": 3, "tokens": 28922, "secs": 291.0 }, "2": { "task": "W02950", "round": 4, "tokens": 32747, "secs": 333.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 332.58 W
+
+10:07:27
+10:02:49 ROUND W03438 3 stop 38984 none none 
+10:06:04 ROUND W02898 1 stop 19425 window bad_syntax bad operands: CCX q30 q8 b9107
+{ "elapsed_s": 1335.1, "rounds_done": 11, "tokens_done": 316001, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 2, "tokens": 6675, "secs": 70.0 }, "1": { "task": "W03456", "round": 3, "tokens": 34604, "secs": 351.0 }, "2": { "task": "W02950", "round": 4, "tokens": 38429, "secs": 393.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 335.71 W
+
+10:08:27
+10:02:49 ROUND W03438 3 stop 38984 none none 
+10:06:04 ROUND W02898 1 stop 19425 window bad_syntax bad operands: CCX q30 q8 b9107
+{ "elapsed_s": 1395.1, "rounds_done": 11, "tokens_done": 316001, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 2, "tokens": 12144, "secs": 130.0 }, "1": { "task": "W03456", "round": 3, "tokens": 40073, "secs": 411.0 }, "2": { "task": "W02950", "round": 4, "tokens": 43898, "secs": 453.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 337.68 W
+
+10:09:27
+10:08:52 ROUND W02950 4 stop 47259 none none 
+10:09:04 ROUND W02898 2 stop 16649 none none 
+{ "elapsed_s": 1455.1, "rounds_done": 13, "tokens_done": 379909, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 3, "tokens": 999, "secs": 10.0 }, "1": { "task": "W03456", "round": 3, "tokens": 45580, "secs": 471.0 }, "2": { "task": "W02950", "round": 5, "tokens": 2143, "secs": 22.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 328.61 W
+
+10:10:27
+10:08:52 ROUND W02950 4 stop 47259 none none 
+10:09:04 ROUND W02898 2 stop 16649 none none 
+{ "elapsed_s": 1515.1, "rounds_done": 13, "tokens_done": 379909, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 3, "tokens": 6844, "secs": 70.0 }, "1": { "task": "W03456", "round": 3, "tokens": 51425, "secs": 531.0 }, "2": { "task": "W02950", "round": 5, "tokens": 7988, "secs": 82.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 330.65 W
+
+10:11:27
+10:08:52 ROUND W02950 4 stop 47259 none none 
+10:09:04 ROUND W02898 2 stop 16649 none none 
+{ "elapsed_s": 1575.1, "rounds_done": 13, "tokens_done": 379909, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 3, "tokens": 12460, "secs": 130.0 }, "1": { "task": "W03456", "round": 3, "tokens": 57041, "secs": 591.0 }, "2": { "task": "W02950", "round": 5, "tokens": 13604, "secs": 142.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 333.84 W
+
+10:12:27
+10:09:04 ROUND W02898 2 stop 16649 none none 
+10:12:13 ROUND W03456 3 stop 62334 window not_equivalent differs: q0,sign
+{ "elapsed_s": 1635.1, "rounds_done": 14, "tokens_done": 442243, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 3, "tokens": 17839, "secs": 190.0 }, "1": { "task": "W03456", "round": 4, "tokens": 81, "secs": 1.0 }, "2": { "task": "W02950", "round": 5, "tokens": 18983, "secs": 202.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 328.82 W
+
+10:13:27
+10:09:04 ROUND W02898 2 stop 16649 none none 
+10:12:13 ROUND W03456 3 stop 62334 window not_equivalent differs: q0,sign
+{ "elapsed_s": 1695.1, "rounds_done": 14, "tokens_done": 442243, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 3, "tokens": 23842, "secs": 250.0 }, "1": { "task": "W03456", "round": 4, "tokens": 6084, "secs": 61.0 }, "2": { "task": "W02950", "round": 5, "tokens": 24986, "secs": 262.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 330.13 W
+
+10:14:27
+10:09:04 ROUND W02898 2 stop 16649 none none 
+10:12:13 ROUND W03456 3 stop 62334 window not_equivalent differs: q0,sign
+{ "elapsed_s": 1755.1, "rounds_done": 14, "tokens_done": 442243, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 3, "tokens": 29602, "secs": 310.0 }, "1": { "task": "W03456", "round": 4, "tokens": 11844, "secs": 121.0 }, "2": { "task": "W02950", "round": 5, "tokens": 30746, "secs": 322.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 334.90 W
+
+10:15:27
+10:09:04 ROUND W02898 2 stop 16649 none none 
+10:12:13 ROUND W03456 3 stop 62334 window not_equivalent differs: q0,sign
+{ "elapsed_s": 1815.1, "rounds_done": 14, "tokens_done": 442243, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 3, "tokens": 35137, "secs": 370.0 }, "1": { "task": "W03456", "round": 4, "tokens": 17379, "secs": 181.0 }, "2": { "task": "W02950", "round": 5, "tokens": 36281, "secs": 382.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 337.49 W
+
+10:16:27
+10:16:17 ROUND W02950 5 stop 41810 window valid 
+10:16:17 VALID W02950 5 {'static_orig': 4, 'static_new': 3, 'exp_orig': 0.5, 'exp_new': 0.375, 'ops_new': 17, 'status': 'valid', 'saving_expected_toffoli': 0.125}
+{ "elapsed_s": 1875.1, "rounds_done": 14, "tokens_done": 442243, "valid": [ [ "W02975", 2, 0.25 ] ], "queue_left": [ "W02782", "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 3, "tokens": 40468, "secs": 430.0 }, "1": { "task": "W03456", "round": 4, "tokens": 22710, "secs": 241.0 }, "2": { "task": "W02950", "round": 5, "tokens": 41612, "secs": 442.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 331.21 W
+
+10:17:27
+10:16:17 ROUND W02950 5 stop 41810 window valid 
+10:16:17 VALID W02950 5 {'static_orig': 4, 'static_new': 3, 'exp_orig': 0.5, 'exp_new': 0.375, 'ops_new': 17, 'status': 'valid', 'saving_expected_toffoli': 0.125}
+{ "elapsed_s": 1935.1, "rounds_done": 15, "tokens_done": 484053, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 3, "tokens": 46090, "secs": 490.0 }, "1": { "task": "W03456", "round": 4, "tokens": 28332, "secs": 301.0 }, "2": { "task": "W02782", "round": 1, "tokens": 5421, "secs": 58.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 335.15 W
+
+10:18:27
+10:16:17 VALID W02950 5 {'static_orig': 4, 'static_new': 3, 'exp_orig': 0.5, 'exp_new': 0.375, 'ops_new': 17, 'status': 'valid', 'saving_expected_toffoli': 0.125}
+10:17:39 ROUND W02898 3 stop 48369 window not_equivalent differs: sign
+{ "elapsed_s": 1995.1, "rounds_done": 16, "tokens_done": 532422, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W01781", "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 4, "tokens": 3523, "secs": 35.0 }, "1": { "task": "W03456", "round": 4, "tokens": 34137, "secs": 361.0 }, "2": { "task": "W02782", "round": 1, "tokens": 11226, "secs": 118.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 328.34 W
+
+10:19:28
+10:17:39 ROUND W02898 3 stop 48369 window not_equivalent differs: sign
+10:19:07 ROUND W03456 4 stop 39216 none none 
+{ "elapsed_s": 2055.1, "rounds_done": 17, "tokens_done": 571638, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 4, "tokens": 9419, "secs": 95.0 }, "1": { "task": "W01781", "round": 1, "tokens": 814, "secs": 8.0 }, "2": { "task": "W02782", "round": 1, "tokens": 17122, "secs": 178.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 325.67 W
+
+10:20:28
+10:17:39 ROUND W02898 3 stop 48369 window not_equivalent differs: sign
+10:19:07 ROUND W03456 4 stop 39216 none none 
+{ "elapsed_s": 2115.1, "rounds_done": 17, "tokens_done": 571638, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 4, "tokens": 15598, "secs": 155.0 }, "1": { "task": "W01781", "round": 1, "tokens": 6993, "secs": 68.0 }, "2": { "task": "W02782", "round": 1, "tokens": 23301, "secs": 238.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 329.06 W
+
+10:21:28
+10:17:39 ROUND W02898 3 stop 48369 window not_equivalent differs: sign
+10:19:07 ROUND W03456 4 stop 39216 none none 
+{ "elapsed_s": 2175.1, "rounds_done": 17, "tokens_done": 571638, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 4, "tokens": 21517, "secs": 215.0 }, "1": { "task": "W01781", "round": 1, "tokens": 12912, "secs": 128.0 }, "2": { "task": "W02782", "round": 1, "tokens": 29220, "secs": 298.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 331.97 W
+
+10:22:28
+10:17:39 ROUND W02898 3 stop 48369 window not_equivalent differs: sign
+10:19:07 ROUND W03456 4 stop 39216 none none 
+{ "elapsed_s": 2235.1, "rounds_done": 17, "tokens_done": 571638, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 4, "tokens": 27168, "secs": 275.0 }, "1": { "task": "W01781", "round": 1, "tokens": 18563, "secs": 188.0 }, "2": { "task": "W02782", "round": 1, "tokens": 34871, "secs": 358.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 335.63 W
+
+10:23:28
+10:17:39 ROUND W02898 3 stop 48369 window not_equivalent differs: sign
+10:19:07 ROUND W03456 4 stop 39216 none none 
+{ "elapsed_s": 2295.1, "rounds_done": 17, "tokens_done": 571638, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 4, "tokens": 32603, "secs": 335.0 }, "1": { "task": "W01781", "round": 1, "tokens": 23998, "secs": 248.0 }, "2": { "task": "W02782", "round": 1, "tokens": 40306, "secs": 418.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 337.40 W
+
+10:24:28
+10:23:30 ROUND W02782 1 stop 41717 none none 
+10:24:07 ROUND W02898 4 stop 37573 none none 
+{ "elapsed_s": 2355.1, "rounds_done": 19, "tokens_done": 650928, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 5, "tokens": 730, "secs": 7.0 }, "1": { "task": "W01781", "round": 1, "tokens": 29701, "secs": 308.0 }, "2": { "task": "W02782", "round": 2, "tokens": 4289, "secs": 44.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 327.58 W
+
+10:25:28
+10:23:30 ROUND W02782 1 stop 41717 none none 
+10:24:07 ROUND W02898 4 stop 37573 none none 
+{ "elapsed_s": 2415.2, "rounds_done": 19, "tokens_done": 650928, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 5, "tokens": 6800, "secs": 67.0 }, "1": { "task": "W01781", "round": 1, "tokens": 35771, "secs": 368.0 }, "2": { "task": "W02782", "round": 2, "tokens": 10359, "secs": 104.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 331.04 W
+
+10:26:28
+10:24:07 ROUND W02898 4 stop 37573 none none 
+10:25:53 ROUND W02782 2 stop 14106 window bad_resource bit outside list: PUSH_CONDITION if q7
+{ "elapsed_s": 2475.2, "rounds_done": 20, "tokens_done": 665034, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 5, "tokens": 12632, "secs": 127.0 }, "1": { "task": "W01781", "round": 1, "tokens": 41603, "secs": 428.0 }, "2": { "task": "W02782", "round": 3, "tokens": 2082, "secs": 21.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 332.58 W
+
+10:27:28
+10:26:29 ROUND W02898 5 stop 14020 window bad_syntax bad operands: CCX q30 q8 b9107
+10:27:23 ROUND W01781 1 stop 48275 none none 
+{ "elapsed_s": 2535.2, "rounds_done": 21, "tokens_done": 679054, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 6, "tokens": 4451, "secs": 46.0 }, "1": { "task": "W01781", "round": 1, "tokens": 47445, "secs": 488.0 }, "2": { "task": "W02782", "round": 3, "tokens": 7924, "secs": 81.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 323.60 W
+
+10:28:28
+10:26:29 ROUND W02898 5 stop 14020 window bad_syntax bad operands: CCX q30 q8 b9107
+10:27:23 ROUND W01781 1 stop 48275 none none 
+{ "elapsed_s": 2595.2, "rounds_done": 22, "tokens_done": 727329, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 6, "tokens": 10755, "secs": 106.0 }, "1": { "task": "W01781", "round": 2, "tokens": 5471, "secs": 51.0 }, "2": { "task": "W02782", "round": 3, "tokens": 14229, "secs": 141.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 326.95 W
+
+10:29:28
+10:26:29 ROUND W02898 5 stop 14020 window bad_syntax bad operands: CCX q30 q8 b9107
+10:27:23 ROUND W01781 1 stop 48275 none none 
+{ "elapsed_s": 2655.2, "rounds_done": 22, "tokens_done": 727329, "valid": [ [ "W02975", 2, 0.25 ], [ "W02950", 5, 0.125 ] ], "queue_left": [ "W00900", "W02847", "W00571", "W03876", "W03862", "W03402", "W00139", "W03868", "W03873", "W02545", "W02836", "W03207" ], "slots": { "0": { "task": "W02898", "round": 6, "tokens": 16880, "secs": 166.0 }, "1": { "task": "W01781", "round": 2, "tokens": 11596, "secs": 111.0 }, "2": { "task": "W02782", "round": 3, "tokens": 20354, "secs": 201.0 } }, "done": { "W02975": "valid", "W03438": "no_cheaper", "W02950": "valid", "W03456": "no_cheaper" }, "stop": false, "reason": "" } 
+100 %, 90295 MiB, 330.42 W
+
+keepalive end ALL_DONE

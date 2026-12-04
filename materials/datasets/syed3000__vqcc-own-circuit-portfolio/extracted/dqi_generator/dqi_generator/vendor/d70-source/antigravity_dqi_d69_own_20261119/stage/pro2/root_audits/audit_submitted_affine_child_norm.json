@@ -1,0 +1,132 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "PASS_ROOT_SUBMITTED_D56_RETAINED_GF64_AFFINE_PHASE_COMPONENT",
+  "source_sha256": "cbaf9071707e25197b21c5fa3dfdda01438b1de09c7c9ea90a746f6b57caa1e0",
+  "literal_owner_source_sha256": "46be7cd76c31049bc38c329f61f81c589e629e934226bd20673feb79cf22cd43",
+  "literal_function_AST_sha256": "459b8c2a6d362dcef1087001f54b37bf5f3c31722b4e1ff20f1587406d729416",
+  "actual_submitted_arithmetic_source_sha256": "e51535ecf80568d4a67b1406e3afeae718364587bec787f9aa7c6638d48d614a",
+  "root_independent_oracle": "GF24 binary-extension exponentiation over independently coded GF4096",
+  "cases": [
+    0,
+    1,
+    2,
+    4095,
+    4096,
+    16777215,
+    5699653,
+    1236137
+  ],
+  "components": [
+    {
+      "target_count": 0,
+      "prior_T": 177,
+      "new_T": 169,
+      "cut_T": 8,
+      "Q": 890,
+      "native_sha256": "80459f30d0f259fd481f4fb3b69c8152ae8807b1a44201b5de2025836f133d22",
+      "native_bytes": 123073,
+      "byte_rebuilt": true,
+      "checks": [
+        {
+          "seed": 20261116114811,
+          "owner": "prior",
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "seed": 20261116114811,
+          "owner": "retained_child",
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "seed": 20261116114812,
+          "owner": "prior",
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "seed": 20261116114812,
+          "owner": "retained_child",
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        }
+      ],
+      "original_norm_and_retained_child_checked_at_phase_payment": true
+    },
+    {
+      "target_count": 2,
+      "prior_T": 261,
+      "new_T": 253,
+      "cut_T": 8,
+      "Q": 890,
+      "native_sha256": "1ab5d0a09cfa723e86feadeec6a3b3003baf6473094df7e254d9c1e36f5b4ae3",
+      "native_bytes": 942427,
+      "byte_rebuilt": true,
+      "checks": [
+        {
+          "seed": 20261116114811,
+          "owner": "prior",
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "seed": 20261116114811,
+          "owner": "retained_child",
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "seed": 20261116114812,
+          "owner": "prior",
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        },
+        {
+          "seed": 20261116114812,
+          "owner": "retained_child",
+          "errors": {
+            "values": 0,
+            "masks": 0,
+            "helpers": 0,
+            "phase": 0
+          }
+        }
+      ],
+      "original_norm_and_retained_child_checked_at_phase_payment": true
+    }
+  ],
+  "D42_and_D56_owners_unchanged": true,
+  "classification": "MEASURED_OFFICIAL_ENGINE_CHANGED_REGION; WHOLE_CALL_COUNT_AND_FINISHING_PENDING",
+  "current_bank_modified": false,
+  "whole_cut_credited_T": 0,
+  "seconds": 5.737534312000207
+}

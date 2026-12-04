@@ -1,0 +1,569 @@
+{
+ "summary": {
+  "g_answers_finished": 22,
+  "g_tokens_median": 34677.0,
+  "g_tokens_max": 65014,
+  "g_tokens_min": 6196,
+  "q_tokens_median_same_windows": 95054.0,
+  "g_valid": [
+   "W02975",
+   "W02950"
+  ],
+  "q_valid_same_windows": [
+   "W02975",
+   "W02950",
+   "W02898"
+  ]
+ },
+ "rows": [
+  {
+   "task": "W03438",
+   "control": true,
+   "g_final": "no_cheaper",
+   "g_rounds": 3,
+   "g_pushbacks": 2,
+   "g_status": [
+    "none",
+    "none",
+    "none"
+   ],
+   "g_tokens": [
+    29753,
+    37065,
+    38984
+   ],
+   "g_finish": [
+    "stop",
+    "stop",
+    "stop"
+   ],
+   "g_gen_s": [
+    288.3,
+    369.3,
+    411.9
+   ],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    112520
+   ]
+  },
+  {
+   "task": "W03456",
+   "control": true,
+   "g_final": "no_cheaper",
+   "g_rounds": 4,
+   "g_pushbacks": 2,
+   "g_status": [
+    "none",
+    "none",
+    "not_equivalent",
+    "none"
+   ],
+   "g_tokens": [
+    32289,
+    65014,
+    62334,
+    39216
+   ],
+   "g_finish": [
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+   ],
+   "g_gen_s": [
+    313.1,
+    671.4,
+    649.7,
+    413.1
+   ],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    137079
+   ]
+  },
+  {
+   "task": "W02975",
+   "control": true,
+   "g_final": "valid",
+   "g_rounds": 2,
+   "g_pushbacks": 0,
+   "g_status": [
+    "bad_resource",
+    "valid"
+   ],
+   "g_tokens": [
+    6196,
+    20156
+   ],
+   "g_finish": [
+    "stop",
+    "stop"
+   ],
+   "g_gen_s": [
+    56.2,
+    197.5
+   ],
+   "g_valid_round": 2,
+   "g_saving": 0.25,
+   "q_final": "valid",
+   "q_rounds": 1,
+   "q_status": [
+    "valid"
+   ],
+   "q_tokens": [
+    24595
+   ]
+  },
+  {
+   "task": "W02950",
+   "control": true,
+   "g_final": "valid",
+   "g_rounds": 5,
+   "g_pushbacks": 1,
+   "g_status": [
+    "not_equivalent",
+    "bad_syntax",
+    "not_equivalent",
+    "none",
+    "valid"
+   ],
+   "g_tokens": [
+    17180,
+    26436,
+    23503,
+    47259,
+    41810
+   ],
+   "g_finish": [
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop"
+   ],
+   "g_gen_s": [
+    164.9,
+    271.7,
+    251.6,
+    491.2,
+    444.3
+   ],
+   "g_valid_round": 5,
+   "g_saving": 0.125,
+   "q_final": "valid",
+   "q_rounds": 1,
+   "q_status": [
+    "valid"
+   ],
+   "q_tokens": [
+    63653
+   ]
+  },
+  {
+   "task": "W02898",
+   "control": true,
+   "g_final": "cut",
+   "g_rounds": 6,
+   "g_pushbacks": 2,
+   "g_status": [
+    "bad_syntax",
+    "none",
+    "not_equivalent",
+    "none",
+    "bad_syntax",
+    "cut"
+   ],
+   "g_tokens": [
+    19425,
+    16649,
+    48369,
+    37573,
+    14020,
+    22707
+   ],
+   "g_finish": [
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "stop",
+    "cut"
+   ],
+   "g_gen_s": [
+    195.2,
+    180.2,
+    515.1,
+    387.9,
+    141.5,
+    225.6
+   ],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "valid",
+   "q_rounds": 1,
+   "q_status": [
+    "valid"
+   ],
+   "q_tokens": [
+    28993
+   ]
+  },
+  {
+   "task": "W02782",
+   "control": false,
+   "g_final": "cut",
+   "g_rounds": 3,
+   "g_pushbacks": 1,
+   "g_status": [
+    "none",
+    "bad_resource",
+    "cut"
+   ],
+   "g_tokens": [
+    41717,
+    14106,
+    26180
+   ],
+   "g_finish": [
+    "stop",
+    "stop",
+    "cut"
+   ],
+   "g_gen_s": [
+    433.7,
+    142.8,
+    261.3
+   ],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 4,
+   "q_status": [
+    "not_equivalent",
+    "not_equivalent",
+    "not_equivalent",
+    "none"
+   ],
+   "q_tokens": [
+    107150,
+    86957,
+    101665,
+    107661
+   ]
+  },
+  {
+   "task": "W01781",
+   "control": false,
+   "g_final": "cut",
+   "g_rounds": 2,
+   "g_pushbacks": 1,
+   "g_status": [
+    "none",
+    "cut"
+   ],
+   "g_tokens": [
+    48275,
+    17423
+   ],
+   "g_finish": [
+    "stop",
+    "cut"
+   ],
+   "g_gen_s": [
+    496.4,
+    171.4
+   ],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    88443
+   ]
+  },
+  {
+   "task": "W00900",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    106654
+   ]
+  },
+  {
+   "task": "W02847",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    102232
+   ]
+  },
+  {
+   "task": "W00571",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    101874
+   ]
+  },
+  {
+   "task": "W03876",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 2,
+   "q_status": [
+    "bad_syntax",
+    "none"
+   ],
+   "q_tokens": [
+    123846,
+    90767
+   ]
+  },
+  {
+   "task": "W03862",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    101965
+   ]
+  },
+  {
+   "task": "W03402",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 2,
+   "q_status": [
+    "not_equivalent",
+    "none"
+   ],
+   "q_tokens": [
+    136420,
+    122013
+   ]
+  },
+  {
+   "task": "W00139",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "exhausted",
+   "q_rounds": 6,
+   "q_status": [
+    "not_equivalent",
+    "not_equivalent",
+    "not_equivalent",
+    "not_equivalent",
+    "not_equivalent",
+    "not_equivalent"
+   ],
+   "q_tokens": [
+    74476,
+    96626,
+    62692,
+    39227,
+    59442,
+    62890
+   ]
+  },
+  {
+   "task": "W03868",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    125621
+   ]
+  },
+  {
+   "task": "W03873",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    115045
+   ]
+  },
+  {
+   "task": "W02545",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    91489
+   ]
+  },
+  {
+   "task": "W02836",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 2,
+   "q_status": [
+    "bad_syntax",
+    "none"
+   ],
+   "q_tokens": [
+    51863,
+    66356
+   ]
+  },
+  {
+   "task": "W03207",
+   "control": false,
+   "g_final": "not_started",
+   "g_rounds": 0,
+   "g_pushbacks": 0,
+   "g_status": [],
+   "g_tokens": [],
+   "g_finish": [],
+   "g_gen_s": [],
+   "g_valid_round": null,
+   "g_saving": null,
+   "q_final": "no_cheaper",
+   "q_rounds": 1,
+   "q_status": [
+    "none"
+   ],
+   "q_tokens": [
+    76024
+   ]
+  }
+ ]
+}

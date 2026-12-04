@@ -1,0 +1,48 @@
+PUSH_CONDITION if b236
+X q9
+X q20
+CX q34 q0
+CX q34 q9
+CCX q0 q9 q19
+CX q34 q19
+CZ q21 q20
+CZ q21 q19
+CZ q20 q19
+CX q34 q19
+HMR q19 b1
+CZ q0 q9 if b1
+CX q34 q0
+CX q34 q9
+X q9
+X q20
+POP_CONDITION
+HMR q34 b236
+PUSH_CONDITION if b236
+X q5
+X q6
+X q27
+CX q36 q16
+CX q36 q5
+CCX q16 q5 q19
+CX q36 q19
+CX q19 q17
+CX q19 q6
+CCX q17 q6 q26
+CX q19 q26
+CZ q18 q27
+CZ q18 q26
+CZ q27 q26
+CX q19 q26
+HMR q26 b1
+CZ q17 q6 if b1
+CX q19 q17
+CX q19 q6
+CX q36 q19
+HMR q19 b1
+CZ q16 q5 if b1
+CX q36 q16
+CX q36 q5
+X q5
+X q6
+X q27
+POP_CONDITION

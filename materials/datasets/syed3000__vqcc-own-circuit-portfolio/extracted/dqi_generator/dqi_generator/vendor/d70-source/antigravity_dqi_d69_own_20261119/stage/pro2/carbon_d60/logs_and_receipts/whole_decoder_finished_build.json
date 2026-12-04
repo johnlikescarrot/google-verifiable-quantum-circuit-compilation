@@ -1,0 +1,46 @@
+{
+  "notice": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "status": "COMPLETE_NEW_V12_EMITTED_PENDING_PROOFS_REPRODUCTION_AND_COMMON_INPUT_DRAWS",
+  "input": {
+    "Q": 890,
+    "static_T": 365664,
+    "sha256": "1f0595c55eb54c04dedac8842ae7fa191216471cc8ccc435b01ab85fa372b55a",
+    "bytes": 796085526,
+    "compressed_sha256": "3fb26fa085fc135c9ff6ac546be4ff14dc2fcc7402d2f13042215d51a270624e",
+    "compressed_bytes": 127191315
+  },
+  "output": {
+    "Q": 890,
+    "static_T": 365496,
+    "instructions": 101586733,
+    "bits": 97687,
+    "sha256": "f23f4dccd18bcb619337e104b4c54bfd40b2f68acf6beda467028ed401dd648e",
+    "bytes": 796276686
+  },
+  "raw_to_final_static_saving_T": 168,
+  "retention_saving_T": 168,
+  "fusion_saving_T": 0,
+  "fusion_extra_classical_bits": 0,
+  "fusion_extra_quantum_bits": 0,
+  "fusion_certificate_sha256": "5cb74e1f72742463d24aade4ab04e7cf58d3bceec5a7e3bbfec1f72bf95f661f",
+  "measurement_controlled_product_census": {
+    "certificate_sha256": "214a8b49c367037a85b0784d0f620a40a5d11617cf5e95c2997d90bfa09cd976",
+    "unconditional_saving_lower_bound_T": 0,
+    "conditional_gates_removed": 0,
+    "extra_savings_credited_T": 0
+  },
+  "lowering_identity": "CX(a,b); CCX(c,b,a); CX(a,b) = CSWAP(c,a,b), preserving any classical guard",
+  "seconds": 420.27682442999867,
+  "elapsed_time_scope": "Complete postprocessing including pre-serialization passes",
+  "fresh_process_serialization": true,
+  "metadata_recovered_from_completed_kmb": false,
+  "changed_region_source": "/working_dir/c_2e8de3d1a52a0b9b/work/tmp_v12_d60_stage/work_d60/lowered.kmx.gz",
+  "changed_region_source_sha256": "560cd60bacea546f396c4d7e3b9754e3dc800678a9742cdf468141524ca2bc0b",
+  "fused_source_sha256": "5feb366e87d9e0288585a734f11da27095833d5e8d6d7860e45b1d4eb4028667",
+  "instructions_for_region_proof": "The controller requires the exact independent changed-region proof before native final parsing and may release the hash-bound lowered cache afterwards",
+  "limits": [
+    "This postprocessor performs no native samples, full draws or submissions.",
+    "Delivery requires fresh independent fusion proof, frozen byte reproduction, short native diagnostics and separately coordinated matched common-input draws.",
+    "The primary NEW_V12 mean must come from the complete measured circuit; the exact endpoint delta is separate from the inherited three-family model interval."
+  ]
+}

@@ -1,0 +1,79 @@
+
+[colab] A new version of Colab CLI is available: 0.8.0 (current: 0.7.5)
+[colab] Run 'colab update' to update.
+[colab] To silence this check, set "enable_update_check": false in ~/.config/colab-cli/settings.json
+
+09:55:16
+loop
+smoke.json
+8326 bash /content/work/colab/run_loop.sh 2 1794911700
+8327 python3 /content/work/colab/loop_edge0.py
+8375 python3 /content/work/colab/loop_edge0.py
+8376 python3 /content/work/colab/loop_edge0.py
+8377 python3 /content/work/colab/loop_edge0.py
+8378 python3 /content/work/colab/loop_edge0.py
+8379 python3 /content/work/colab/loop_edge0.py
+8380 python3 /content/work/colab/loop_edge0.py
+8381 python3 /content/work/colab/loop_edge0.py
+8382 python3 /content/work/colab/loop_edge0.py
+8383 python3 /content/work/colab/loop_edge0.py
+8384 python3 /content/work/colab/loop_edge0.py
+8385 python3 /content/work/colab/loop_edge0.py
+8386 python3 /content/work/colab/loop_edge0.py
+8387 python3 /content/work/colab/loop_edge0.py
+8388 python3 /content/work/colab/loop_edge0.py
+8389 python3 /content/work/colab/loop_edge0.py
+8390 python3 /content/work/colab/loop_edge0.py
+8794 /bin/bash -c date -u +%T; ls /content/out; pgrep -af 'loop_edge0|run_loop' | cut -c1-120; tail -8 /content/server_p
+[strata] thinking: 2106 of budget 96709 (max 128945) tokens, 65.1 tok/s, 85 s
+[strata] thinking: 2111 of budget 96874 (max 129165) tokens, 65.3 tok/s, 86 s
+[strata] thinking: 2172 of budget 96709 (max 128945) tokens, 65.2 tok/s, 87 s
+[strata] thinking: 2177 of budget 96874 (max 129165) tokens, 65.3 tok/s, 87 s
+[strata] thinking: 2238 of budget 96709 (max 128945) tokens, 65.2 tok/s, 88 s
+[strata] thinking: 2243 of budget 96874 (max 129165) tokens, 65.3 tok/s, 88 s
+[strata] thinking: 2304 of budget 96709 (max 128945) tokens, 65.2 tok/s, 89 s
+[strata] thinking: 2309 of budget 96874 (max 129165) tokens, 65.3 tok/s, 89 s
+{"serving": 4, "requested": 4}
+{'service': 'strata', 'model': 'edge0-145b-q3k', 'loaded': True, 'auto_load': True, 'structured_output': {'formats': ['json_object', 'json_schema'], 'method': 'prompt_and_validate', 'constrained_decoding': False, 'stream_buffered': True}, 'engine': '0.1.55', 'started': 1794908912, 'uptime_s': 404, 'cache_max_tokens': 131072, 'context': {'native': 131072, 'max_positions': 131072}, 'dialects': ['/v1/chat/completions', '/v1/messages', '/v1/responses'], 'vision': {'enabled': False, 'available': False, 'error': None}, 'image_generation': {'enabled': False}, 'activity': {'requests': 7, 'in_flight': 2, 'last_request_at': 1794909280}, 'last_timings': {'cache_n': 0, 'prompt_n': 1028, 'prompt_ms': 3618.3, 'prompt_per_token_ms': 3.52, 'prompt_per_second': 284.1, 'predicted_n': 10895, 'predicted_ms': 25.8, 'predicted_per_token_ms': 12.9, 'predicted_per_second': 77.5, 'draft_n': 0, 'draft_n_accepted': 0, 'at': 1794909280}, 'vram': {'elastic': False}, 'machine': {'at': 1794909316, 'gpu': {'name': 'NVIDIA RTX PRO 6000 Blackwell Server Edition', 'used_mib': 60787.0, 'total_mib': 97887.0, 'util_pct': 98, 'temp_c': 57, 'power_w': 315.63}, 'ram': {'used_gib': 45.5, 'total_gib': 176.9}}}
+{
+"elapsed_s": 75.0,
+"rounds_done": 0,
+"tokens_done": 0,
+"valid": [],
+"queue_left": [
+"W02975",
+"W02950",
+"W02898",
+"W02782",
+"W01781",
+"W00900",
+"W02847",
+"W00571",
+"W03876",
+"W03862",
+"W03402",
+"W00139",
+"W03868",
+"W03873",
+"W02545",
+"W02836",
+"W03207"
+],
+"slots": {
+"0": {
+"task": "W03438",
+"round": 1,
+"tokens": 1422,
+"secs": 75.0
+},
+"1": {
+"task": "W03456",
+"round": 1,
+"tokens": 1423,
+"secs": 75.0
+}
+},
+"done": {},
+"stop": false,
+"reason": ""
+}

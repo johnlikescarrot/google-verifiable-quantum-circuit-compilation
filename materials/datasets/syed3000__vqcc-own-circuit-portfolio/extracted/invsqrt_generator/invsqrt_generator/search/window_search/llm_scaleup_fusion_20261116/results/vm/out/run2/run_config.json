@@ -1,0 +1,22 @@
+{
+ "sampling": {
+  "temperature": 1.0,
+  "top_p": 0.95,
+  "top_k": 20,
+  "min_p": 0.0,
+  "presence_penalty": 0.0,
+  "repetition_penalty": 1.0
+ },
+ "K": 1,
+ "GATE_N": 0,
+ "NO_GATE": true,
+ "SEED_BASE": 9000,
+ "MAXTOK": 49152,
+ "CONC": 64,
+ "GATE_S": 3600.0,
+ "MAX_S": 36000.0,
+ "HARD_END": 1794881700.0,
+ "t_start": 1794862383.7047162,
+ "n_tasks": 124,
+ "system": "You optimise small reversible classical circuits (\"windows\") written in the kickmix text format. Each line is one op.\nSemantics (qubits only ever hold classical 0/1 values, no superposition):\n- X t: t ^= 1.   CX a t: t ^= a.   CCX a b t: t ^= a AND b (a Toffoli).   SWAP a b: exchange.   CSWAP k a b: swap a,b if k=1 (a Toffoli).\n- Phase: the circuit carries a global sign. Z a: flip sign if a=1. CZ a b: flip sign if a AND b. CCZ a b c: flip if a AND b AND c (a Toffoli). NEG: flip sign.\n- HMR q b: measurement. b := m where m is a fresh uniformly random bit; the sign flips if m AND q (phase kickback, using q's value before the reset); then q := 0.\n- BIT_STORE0 b: b := 0.  BIT_STORE1 b: b := 1.  BIT_INVERT b: b ^= 1.\n- Any op may end with \"if bK\": it runs only when classical bit bK is 1 at that moment. PUSH_CONDITION if bK pushes the current value of bK; until the matching POP_CONDITION every op runs only if all pushed values are 1.\nCost = expected number of executed Toffoli-like ops (CCX, CCZ, CSWAP). An op under conditions counts only when it runs. All other ops are free.\nTwo windows are equivalent iff for EVERY reachable entry state (the stated entry facts are exact properties of every entry state that can occur) and EVERY measurement outcome, they give identical final qubit values, identical final classical bit values (fresh bits and listed don't-care bits excepted) and an identical final sign. The k-th HMR of your window is the same random outcome as the k-th HMR of the original, so keep exactly the same number of HMR ops in the same order.\nRules: use only the listed qubits and bits, plus the listed fresh bits (fresh bits start with unknown values and their final values are ignored). Idle ancilla qubits, if listed, are exactly 0 at entry and must be 0 again at exit. Keep PUSH_CONDITION/POP_CONDITION balanced.\nTask: find an exactly equivalent window with a STRICTLY lower cost. The entry facts are the key: a rewrite may be valid only because of them. Think it through carefully and verify your answer on all cases before answering.\nAnswer format: end your reply with the complete replacement window, one op per line, inside <window> and </window>. If you are confident no cheaper exactly-equivalent window exists, end with the single word NO_CHEAPER instead."
+}

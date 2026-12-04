@@ -1,0 +1,50 @@
+CCX q10 q15 q35
+CX q33 q15
+CX q32 q15
+CX q30 q15
+CX q28 q15
+CX q20 q15
+CX q33 q10
+CX q32 q10
+CX q30 q10
+X q35
+CX q7 q35
+CX q19 q35
+CX q13 q35
+CX q15 q35
+CX q20 q35
+CX q10 q35
+CX q31 q35
+CX q34 q35
+CX q28 q7
+CX q30 q7
+CX q32 q7
+CX q7 q28
+CX q33 q28
+CCX q7 q28 q26
+CX q33 q28
+CX q7 q28
+CX q32 q7
+CX q30 q7
+CX q28 q7
+CX q10 q26
+CX q28 q26
+CCX q31 q26 q35
+HMR q26 b9106
+Z q7 if b9106
+Z q10 if b9106
+Z q28 if b9106
+Z q30 if b9106
+Z q32 if b9106
+CZ q7 q28 if b9106
+CZ q7 q33 if b9106
+CZ q28 q30 if b9106
+CZ q28 q32 if b9106
+CZ q28 q33 if b9106
+CZ q30 q33 if b9106
+CZ q32 q33 if b9106
+Z q35 if b9105
+SWAP q35 q7
+CX q7 q20
+X q20
+CCX q20 q13 q19

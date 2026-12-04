@@ -1,0 +1,28 @@
+CCX q10 q3 q8
+CX q2 q3
+CX q26 q10
+CX q2 q10
+CX q8 q11
+CX q8 q4
+X q4
+CCX q11 q4 q19
+X q4
+CX q8 q4
+CX q8 q11
+CX q8 q19
+HMR q8 b9032
+Z q10 if b9032
+Z q3 if b9032
+CZ q10 q3 if b9032
+CZ q10 q2 if b9032
+CZ q3 q2 if b9032
+CZ q3 q26 if b9032
+CZ q2 q26 if b9032
+BIT_STORE0 b9032
+X q5
+X q6
+X q27
+X q9
+CX q19 q12
+CX q19 q5
+CCX q12 q5 q36

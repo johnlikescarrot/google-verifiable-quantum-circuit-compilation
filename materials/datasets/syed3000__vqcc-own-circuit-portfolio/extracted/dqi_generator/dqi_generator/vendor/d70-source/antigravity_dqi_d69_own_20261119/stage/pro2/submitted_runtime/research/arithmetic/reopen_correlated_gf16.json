@@ -1,0 +1,81 @@
+{
+  "copyright": "Copyright 2026 Syed Asad Ali. Licensed under Apache-2.0. Credits: Syed Asad Ali, working with a team of AI agents (GPT-6 Astra Pro, Gemini 4 Argon, Fable 5.2, Mythos 5.2 and Opus 5.5), with Claude Science supporting the research.",
+  "classification": "EXACT_RANK12_GF16_CORRELATED_PAIR",
+  "field_polynomial": 19,
+  "output": "low4=ab;high4=ab^2",
+  "rank": 12,
+  "output_slice_dimension": 8,
+  "nonzero_slice_matrix_rank_histogram": {
+    "4": 30,
+    "3": 225
+  },
+  "rankone_cosets": 225,
+  "search_trials": 63,
+  "terms": [
+    [
+      14,
+      9,
+      6
+    ],
+    [
+      4,
+      4,
+      174
+    ],
+    [
+      7,
+      12,
+      126
+    ],
+    [
+      6,
+      14,
+      231
+    ],
+    [
+      4,
+      2,
+      157
+    ],
+    [
+      5,
+      7,
+      66
+    ],
+    [
+      3,
+      5,
+      190
+    ],
+    [
+      2,
+      13,
+      249
+    ],
+    [
+      12,
+      8,
+      127
+    ],
+    [
+      15,
+      12,
+      182
+    ],
+    [
+      10,
+      11,
+      99
+    ],
+    [
+      9,
+      1,
+      237
+    ]
+  ],
+  "exact_input_checks": 256,
+  "lower_bound": "Aminimalrterm decomposition hasrindependent rankonegenerators. Thequotientby8dimoutputslices hasdimensionr-8. Sliceminrank3 forcesrankoneimagesdistinctnonzero. Thusr<=11 wouldallowatmost2^(r-8)-1<=7rankonegenerators, contradictingr>=8.",
+  "limitations": [
+    "Binaryseparatedbilinearrankonly; no fullGF24or decoderclaim inthisreceipt."
+  ]
+}

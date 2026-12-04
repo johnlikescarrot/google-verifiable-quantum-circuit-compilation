@@ -1,0 +1,26 @@
+pool check not_cheaper
+09:45:56 ROUND W02975 1 stop 6196 window bad_resource bit outside list: PUSH_CONDITION if q30
+09:49:13 ROUND W02975 2 stop 20156 window valid 
+09:49:13 VALID W02975 2 {'static_orig': 2, 'static_new': 1, 'exp_orig': 0.5, 'exp_new': 0.25, 'ops_new': 6, 'status': 'valid', 'saving_expected_toffoli': 0.25}
+09:49:48 ROUND W03438 1 stop 29753 none none 
+09:50:12 ROUND W03456 1 stop 32289 none none 
+09:51:58 ROUND W02950 1 stop 17180 window not_equivalent differs: sign
+09:55:57 ROUND W03438 2 stop 37065 none none 
+09:56:30 ROUND W02950 2 stop 26436 window bad_syntax bad operands: CCX q21 q7 b9107
+10:00:41 ROUND W02950 3 stop 23503 window not_equivalent differs: sign
+10:01:24 ROUND W03456 2 stop 65014 none none 
+10:02:49 ROUND W03438 3 stop 38984 none none 
+10:06:04 ROUND W02898 1 stop 19425 window bad_syntax bad operands: CCX q30 q8 b9107
+10:08:52 ROUND W02950 4 stop 47259 none none 
+10:09:04 ROUND W02898 2 stop 16649 none none 
+10:12:13 ROUND W03456 3 stop 62334 window not_equivalent differs: q0,sign
+10:16:17 ROUND W02950 5 stop 41810 window valid 
+10:16:17 VALID W02950 5 {'static_orig': 4, 'static_new': 3, 'exp_orig': 0.5, 'exp_new': 0.375, 'ops_new': 17, 'status': 'valid', 'saving_expected_toffoli': 0.125}
+10:17:39 ROUND W02898 3 stop 48369 window not_equivalent differs: sign
+10:19:07 ROUND W03456 4 stop 39216 none none 
+10:23:30 ROUND W02782 1 stop 41717 none none 
+10:24:07 ROUND W02898 4 stop 37573 none none 
+10:25:53 ROUND W02782 2 stop 14106 window bad_resource bit outside list: PUSH_CONDITION if q7
+10:26:29 ROUND W02898 5 stop 14020 window bad_syntax bad operands: CCX q30 q8 b9107
+10:27:23 ROUND W01781 1 stop 48275 none none 
+FINISHED HARD_END elapsed 2715 s, 22 rounds, 727329 tokens, valid [['W02975', 2, 0.25], ['W02950', 5, 0.125]]
