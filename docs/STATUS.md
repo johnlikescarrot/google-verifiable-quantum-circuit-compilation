@@ -29,17 +29,18 @@ PR #16 open (never merge). All progress is synced to this PR by design.
    ladder R0–R5, competitive context). All 10 top-10 notebooks identified; the frontier
    set is a verified fixed point (kozykappa audit); beating 35.26648 requires our own
    circuits (structural wins), per the S1.3 decision.
-5. **Local oracle** — `.venv-vqcc` + `work/` mirror (verifiers, sample submission incl.
-   886 MB dqi.kmb, public-floor evidence pins). Full invsqrt baseline verification has
-   been running since 15:26 UTC (expect 2,076,774.2337, empty salt). Kickmix PyPI 1.0.0
-   works on py3.11; official `kickmix.so` needs py3.13+GLIBCXX_3.4.32 → Actions runners.
+5. **Local oracle — PROVEN** — `.venv-vqcc` + `work/` mirror. Full invsqrt baseline
+   verification finished 15:52 UTC: **PASS, score 2,076,774.233715282** (host value
+   2,076,774.233715 ✓), Q=260, 7,735 T, 37 rotations @ ε=1.5289e-12, 200,540,928 shots,
+   worst_error/tol 0.477, sha `e2bf8eb6…` (= nasir ledger's kaggle baseline pin).
+   Local verification is byte-identical to the host's. Kickmix PyPI 1.0.0 works on
+   py3.11; official `kickmix.so` needs py3.13+GLIBCXX_3.4.32 → Actions runners.
 6. **Submission pipeline** — `.github/workflows/kaggle_submit.yml` (dispatch, refuses
    without secrets; zips `submission/submission.zip`; uploads via kaggle CLI; records
    ref + score back to the PR).
 
 ## In flight
 
-- invsqrt local baseline (oracle proof) — ~17 min CPU × 2 workers at last check.
 - Kickmix evidence run 47366313660 — rebuild step in progress on runner.
 - Kaggle collect run 47366313885 — both jobs completed; pw sync produced no new files
   (pw job writes only on changes; `kaggle_raw/pw/**` still not landing — known issue,
