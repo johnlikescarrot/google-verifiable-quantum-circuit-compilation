@@ -1,7 +1,13 @@
 # STATUS — PR #16 work log (always-current snapshot)
 
-Last updated: 2026-12-04 15:45 UTC. Branch `arena/2c4764e9-google-verifiable-quantum-circ`,
+Last updated: 2026-12-04 16:45 UTC. Branch `arena/2c4764e9-google-verifiable-quantum-circ`,
 PR #16 open (never merge). All progress is synced to this PR by design.
+
+**Headline results so far:** local oracle PROVEN (invsqrt baseline = host value exactly);
+Syed generator set REBUILT on Actions (invsqrt `321aff83` Q=46 smoke-PASS, dqi `7cbe8ecf`
+455 MB, chemistry loaders + npz `6418ec8e`); tonylica rebuild pipeline green; frontier
+collection pipeline green (anonymous); Kaggle credentialed pull ready but blocked on
+secrets; frontier proven to be a fixed point → >35.26648 needs our own circuits (R4/R5).
 
 ## Done
 
@@ -52,14 +58,10 @@ PR #16 open (never merge). All progress is synced to this PR by design.
 
 ## In flight
 
-- Kickmix evidence run 47366313660 — rebuild step in progress on runner (tonylica
-  generate.py; DQI assembly is the slow part, ~1.5 GiB RAM on runner).
-- Syed rebuild run — queued after 47366313660 (same mirror, py3.13).
-- Kaggle collect run 47366313885 — both jobs completed; pw sync produced no new files
-  (pw job writes only on changes; `kaggle_raw/pw/**` still not landing — known issue,
-  low priority since the frontier is covered by GitHub mirrors + pins).
-- GitHub API rate limit hit 15:54 UTC (shared with the user's other agent sessions);
-  polling paused ~60 min, git-based checks continue.
+- Syed rebuild re-run with fixed receipt logic (circuit-pin-only check) — will confirm
+  pins_ok=True + full dqi/chemistry smoke scores on next trigger.
+- GitHub API rate limit intermittently shared with the user's other agent sessions;
+  git-based polling continues regardless.
 
 ## Blocked on user
 
