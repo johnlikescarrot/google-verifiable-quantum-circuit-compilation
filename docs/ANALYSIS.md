@@ -84,6 +84,51 @@ circuit**: 60,127.7628 vs 60,127.7864 on the default salt, obtained by swapping
 one commuting CX pair. It is not a 4.89% improvement and must not be reported as
 one.
 
+## Where the remaining 4.89% can come from
+
+The audit of all ten archives (`materials/portfolio-audits.json`) reproduces the
+same counted quantities everywhere:
+
+| Task | Q | counted Toffoli-like | note |
+|---|---|---|---|
+| `invsqrt` | 36 | 1,762 gates, 1,433.2538 executed per shot | 48 gates never execute; 1-ULP rotation refit is worth 0.000139 |
+| `dqi` | 900 | 318,962 | \(Q^2 T = 2.5836\times10^{11}\) |
+| `dfthcsos` | 128 max | 3,225 total over 15 loaders | bit-identical in every archive |
+
+For `dqi` the published cost is \(3.05023\times10^{11}\), while \(Q^2T\) alone is
+\(2.5836\times10^{11}\). The ratio is
+
+$$\frac{3.05023\times10^{11}}{900^2\times318{,}962} = 1.1806.$$
+
+So the decoder currently pays a **1.18\times multiplicative penalty** through
+\(R(\epsilon_+)\): the upper confidence bound on its failure rate is what
+dominates, not its gate count. That single factor is larger than the whole
+4.89% target:
+
+- if \(R\) were driven to 1.0 with the circuit unchanged, `dqi` would gain
+  1.1806x and the score would become **35.54**, above the 35.26648 frontier;
+- \(R\) only has to improve by about 12.9% (to \(\approx1.046\)) for `dqi`
+  alone to reach the target;
+- by contrast, `invsqrt` alone would need to become **13.3% cheaper**
+  (60,127.79 → 52,109), and its measured local headroom is 0.000139, i.e. nine
+  orders of magnitude short.
+
+This reframes the task: the frontier is not gate-count limited on `dqi`, it is
+**confidence-bound limited**. Two routes follow, and both need the competition
+verifier to settle:
+
+1. **Lower the failure rate** of the `dqi` decoder without changing \(Q\) or
+   \(T\) -- e.g. remove a salt-dependent failure mode. `prvsiyan` reports the
+   public DQI has salt-dependent failures, and `alexchilton` studied which
+   circuits survive private salts; that is exactly the evidence needed.
+2. **Raise the confidence bound's precision** by running more shots, which is
+   not available to a submitter — the metric fixes the shot count — so route 1
+   is the only viable one.
+
+Chemistry cannot supply the gap: the 15 loaders are byte-identical in every
+archive and 0 of 3,225 Toffolis were removable over all 1,219 addresses, so a
+chemistry contribution requires re-synthesis, not selection.
+
 ## What the top notebooks already establish
 
 - The chemistry loaders were classically simulated over all 1,219 addresses in
