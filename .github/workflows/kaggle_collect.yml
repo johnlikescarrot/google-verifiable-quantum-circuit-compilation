@@ -1,0 +1,109 @@
+name: Kaggle Collect
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/**'
+    paths:
+      - '.github/workflows/kaggle_collect.yml'
+      - '.github/workflows/kickmix.yml'
+      - 'scripts/collect_kaggle.py'
+      - 'scripts/collect_kaggle_playwright.py'
+      - '.trigger-collect'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaggle-collect
+  cancel-in-progress: false
+
+jobs:
+  collect-http:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          set -x
+          pip install requests kaggle beautifulsoup4 lxml 2>&1 | tail -3
+      - name: Collect (requests-based, anonymous + credentialed)
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          set -x
+          mkdir -p kaggle_raw
+          { python scripts/collect_kaggle.py || echo "COLLECT_FAILED exit=$?"; } 2>&1 | tee kaggle_raw/collect_http.log | tail -60
+      - name: Sync results to branch
+        if: always()
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          set -x
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Compress bulky HTML so the git tree stays small.
+          find kaggle_raw -name '*.html' -size +40k -exec gzip -f {} \; 2>/dev/null || true
+          find kaggle_raw -name '*.bin' -delete 2>/dev/null || true
+          git add -A kaggle_raw kaggle_data 2>/dev/null || true
+          git status --porcelain > /tmp/status.txt 2>&1 || true
+          cat /tmp/status.txt | head -40
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync Kaggle collection (http) run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}"
+            git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
+          else
+            echo "NO_CHANGES_TO_COMMIT"
+          fi
+          {
+            echo "== run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT} =="
+            echo "== git status =="; cat /tmp/status.txt
+            echo "== last commit =="; git log --oneline -2
+          } > /tmp/dbg.txt
+          git add -A kaggle_raw 2>/dev/null || true
+          git commit -m "chore: collect-http debug ${GITHUB_RUN_ID}" --allow-empty -q 2>/dev/null || true
+          git push origin HEAD:${GITHUB_REF_NAME} 2>&1 | tail -2 || true
+
+  collect-pw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: |
+          set -x
+          pip install playwright 2>&1 | tail -2
+          python -m playwright install --with-deps chromium 2>&1 | tail -3
+          python -m playwright --version
+      - name: Collect rendered kernel pages with Playwright
+        run: |
+          set -x
+          mkdir -p kaggle_raw kaggle_data/extracted
+          { python scripts/collect_kaggle_playwright.py || echo "PW_FAILED exit=$?"; } 2>&1 | tee kaggle_raw/pw_run.log | tail -80
+      - name: Compress + sync results to branch
+        if: always()
+        run: |
+          set -x
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p kaggle_raw kaggle_data/extracted
+          find kaggle_raw/pw -name '*.json' -exec gzip -f {} \; 2>/dev/null || true
+          find kaggle_raw/pw -name '*.html' -exec gzip -f {} \; 2>/dev/null || true
+          git add -A kaggle_raw || true
+          git add -A kaggle_data || true
+          git status --porcelain | head -40
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync Kaggle collection (playwright) run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}"
+            git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
+          else
+            echo "NO_CHANGES_TO_COMMIT"
+          fi
