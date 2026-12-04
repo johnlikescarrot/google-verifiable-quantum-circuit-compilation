@@ -1083,6 +1083,44 @@ def summarize(manifest: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def publish_audits(args: argparse.Namespace) -> int:
+    """Collapse per-portfolio validator/auditor reports into one committed file."""
+    audits_dir = args.root / "audits"
+    portfolios: dict[str, dict[str, Any]] = {}
+    for path in sorted(audits_dir.glob("*.json")):
+        stem = path.name.removesuffix(".json")
+        if "__" not in stem:
+            continue
+        tag, _, kind = stem.rpartition("__")
+        record = json.loads(path.read_text())
+        portfolios.setdefault(tag, {"tag": tag})[kind] = {
+            key: value
+            for key, value in record.items()
+            if key in {"ok", "errors", "warnings", "archive_bytes", "layout", "circuits", "tasks", "npz"}
+        }
+    result = {
+        "schema_version": 1,
+        "generated_at_utc": utc_now(),
+        "portfolios": [portfolios[tag] for tag in sorted(portfolios)],
+        "summary": {
+            "portfolios": len(portfolios),
+            "valid": sum(
+                1
+                for row in portfolios.values()
+                if row.get("validate", {}).get("ok") is True
+            ),
+            "invalid": sum(
+                1
+                for row in portfolios.values()
+                if row.get("validate", {}).get("ok") is False
+            ),
+        },
+    }
+    write_json(args.output, result)
+    print(json.dumps(result["summary"], indent=2), flush=True)
+    return 0
+
+
 def analyze(args: argparse.Namespace) -> int:
     root = args.root.resolve()
     records: list[dict[str, Any]] = []
@@ -1243,6 +1281,15 @@ def main() -> int:
         help="also write a small component-level summary suitable for committing",
     )
     analyze_parser.set_defaults(func=analyze)
+
+    audits_parser = subparsers.add_parser(
+        "publish-audits", help="merge validator and auditor reports into one file"
+    )
+    audits_parser.add_argument("--root", type=Path, default=ROOT / "materials" / "downloads")
+    audits_parser.add_argument(
+        "--output", type=Path, default=ROOT / "materials" / "portfolio-audits.json"
+    )
+    audits_parser.set_defaults(func=publish_audits)
     args = parser.parse_args()
     return int(args.func(args))
 

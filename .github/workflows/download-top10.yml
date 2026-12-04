@@ -102,6 +102,9 @@ jobs:
             python tools/audit_circuit.py "$archive" \
               --json "materials/downloads/audits/${tag}__audit.json" || true
           done
+          python tools/kaggle_materials.py publish-audits \
+            --root materials/downloads \
+            --output materials/portfolio-audits.json
 
       - name: Upload analysis and logs artifact
         if: always()
@@ -133,7 +136,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add materials/last-download-summary.json materials/top10.json materials/component-analysis.json
+          git add materials/last-download-summary.json materials/top10.json \
+            materials/component-analysis.json materials/portfolio-audits.json
           if git diff --cached --quiet; then
             echo "No summary changes to commit."
           else
