@@ -29,8 +29,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install kaggle requests playwright
-          playwright install chromium
+          pip install kaggle six kagglehub requests
 
       - name: Run Kaggle probe & fetch
         env:
@@ -48,11 +47,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -d "data/top10_kernels" ]; then
             find data/top10_kernels -type f -size +45M -print > data/top10_kernels/_oversized_files.txt || true
-            # Stage all files <= 45MB
             find data/top10_kernels -type f -size -45M -exec git add -f {} +
           fi
           if ! git diff --cached --quiet; then
-            git commit -m "Sync Kaggle probe/fetch output [skip ci]"
+            git commit -m "Sync Kaggle probe v2 output [skip ci]"
             git pull --rebase origin arena/378fbafa-google-verifiable-quantum-circ
             git push origin arena/378fbafa-google-verifiable-quantum-circ
           else
