@@ -99,12 +99,17 @@ def main() -> int:
         return 1
 
     env = dict(os.environ)
-    # kickmix lives in data/comp/kickmix (the official bundle) or is installed
-    # from PyPI; put both on the path so the official binary wins when present.
-    paths = [str(COMP / "kickmix"), str(COMP)]
+    # The bundled kickmix.so is built for the Kaggle image (CPython 3.13), so it
+    # only works on a matching interpreter; otherwise use the PyPI wheel of the
+    # same kickmix version, which is ABI-compatible across minor versions.
+    use_bundled = (COMP / "kickmix" / "kickmix.so").exists() and sys.version_info[:2] == (3, 13)
+    paths = [str(COMP)]
+    if use_bundled:
+        paths.insert(0, str(COMP / "kickmix"))
     if env.get("PYTHONPATH"):
         paths.append(env["PYTHONPATH"])
     env["PYTHONPATH"] = ":".join(paths)
+    print(f"kickmix source: {'official bundle (cp313)' if use_bundled else 'installed package'}")
 
     results: dict[str, dict] = {}
     for task in tasks:
@@ -141,7 +146,9 @@ def main() -> int:
         score = math.prod(ratios) ** (1 / 3) if all(ratios) else 0.0
         print("\n--- ratios ---")
         for t, r in zip(tasks, ratios):
-            print(f"  {t:9s} ref {REF_COST[t]:>18.4f} / ours {results[t].get('score'):>18.4f} = {r:.6f}")
+            cost = results[t].get("score")
+            shown = f"{cost:>18.4f}" if isinstance(cost, (int, float)) else f"{'n/a':>18s}"
+            print(f"  {t:9s} ref {REF_COST[t]:>18.4f} / ours {shown} = {r:.6f}")
         print(f"  GEOMEAN SCORE = {score:.5f}  ({'PASS' if ok else 'FAIL'})")
 
     report = {

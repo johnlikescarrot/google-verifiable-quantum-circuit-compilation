@@ -94,7 +94,13 @@ def main() -> int:
             run(["xz", "-dc", str(xz_path)], cwd=None) if False else None
             with xz_path.open("rb") as fin, out.open("wb") as fout:
                 subprocess.run(["xz", "-dc"], stdin=fin, stdout=fout, check=True)
-            xz_path.unlink(missing_ok=True)
+            # keep the .xz next to it: the dfthcsos verifier looks for the plain
+            # file, while the mirror needs the compressed copy dropped by the
+            # sparse checkout (no space is wasted: the xz is kept only if small)
+            if xz_path.stat().st_size < 1 << 20:
+                pass
+            else:
+                xz_path.unlink(missing_ok=True)
 
     manifest = {
         "mirror": args.mirror,

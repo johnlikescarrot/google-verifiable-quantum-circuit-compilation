@@ -1,18 +1,18 @@
 name: gen
 
-# Build the *source-owned* circuit generators (tonylica 32.85306 kit, vendored in
-# the maxoubvd mirror) inside a CPython 3.13 runner, verify the SHA-256 of every
-# rebuilt circuit, and record the official costs.
+# Source-owned rebuild of a public Apache-2.0 generator kit (vendored in the
+# maxoubvd/google-quantum-ai mirror) on CPython 3.13, then official verification.
+# Trigger by touching TRIGGER_GEN.
 on:
   push:
     branches: ["arena/**"]
-    paths: ["TRIGGER_GEN", "scripts/gen/**", ".github/workflows/gen.yml"]
+    paths: ["TRIGGER_GEN", "scripts/gen/**", ".github/workflows/gen.yml", "scripts/fetch_official_bundle.py"]
   workflow_dispatch:
     inputs:
-      task:
-        description: "task to build (all|invsqrt|dqi|chemistry)"
+      kit:
+        description: "generator kit to build (tonylica|thembones)"
         required: false
-        default: "all"
+        default: "tonylica"
 
 permissions:
   contents: write
@@ -20,56 +20,58 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 240
+    env:
+      KIT: ${{ github.event.inputs.kit || 'tonylica' }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Vendor the generator kit (sparse)
-        run: |
-          git clone --filter=blob:none --sparse --depth 1 \
-            https://github.com/maxoubvd/google-quantum-ai /tmp/mirror
-          cd /tmp/mirror
-          git sparse-checkout set third_party/tonylica-32-85306-task-generators
-          cp -r third_party/tonylica-32-85306-task-generators /tmp/gen
-          du -sh /tmp/gen/*
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Install numpy
-        run: python -m pip install -q --upgrade pip numpy
-      - name: Build + hash-check the release circuits
+      - name: Install deps
+        run: python -m pip install -q --upgrade pip numpy scipy
+      - name: Fetch official bundle (kickmix + verifiers + FCIDUMP)
+        run: python scripts/fetch_official_bundle.py
+      - name: Vendor generator kit
+        run: |
+          git clone --filter=blob:none --sparse --depth 1 https://github.com/maxoubvd/google-quantum-ai /tmp/mirror
+          cd /tmp/mirror
+          if [ "$KIT" = "thembones" ]; then
+            git sparse-checkout set third_party/thembones-milestone-generators-v2
+            cp -r third_party/thembones-milestone-generators-v2 /tmp/gen
+          else
+            git sparse-checkout set third_party/tonylica-32-85306-task-generators
+            cp -r third_party/tonylica-32-85306-task-generators /tmp/gen
+          fi
+          du -sh /tmp/gen; ls /tmp/gen | head -20
+      - name: Build (tonylica kit) + hash check
+        if: env.KIT != 'thembones'
         run: |
           set -o pipefail
           mkdir -p reports
-          python /tmp/gen/generate.py ${{ github.event.inputs.task || 'all' }} --output /tmp/out 2>&1 | tee reports/gen_build.log
+          python /tmp/gen/generate.py all --output /tmp/out 2>&1 | tee reports/gen_build.log
           python - <<'PY' 2>&1 | tee -a reports/gen_build.log
           import hashlib, json, pathlib
           man = json.loads(pathlib.Path('/tmp/gen/expected_sha256.json').read_text())
           got, ok = {}, True
           for name, want in man.items():
               p = pathlib.Path('/tmp/out') / name
-              if not p.exists():
-                  got[name] = 'MISSING'; ok = False; continue
-              have = hashlib.file_digest(p.open('rb'), 'sha256').hexdigest()
-              got[name] = 'OK' if have == want else f'MISMATCH {have[:12]}'
+              have = hashlib.file_digest(p.open('rb'), 'sha256').hexdigest() if p.exists() else 'MISSING'
+              got[name] = 'OK' if have == want else f'BAD {have[:12]}'
               ok &= have == want
-          print(json.dumps(got, indent=1))
-          print('ALL MATCH' if ok else 'MISMATCHES PRESENT')
+          print(json.dumps(got, indent=1)); print('ALL MATCH' if ok else 'MISMATCHES PRESENT')
           pathlib.Path('reports/gen_hashes.json').write_text(json.dumps(got, indent=2) + '\n')
           PY
       - name: Official verification of the rebuilt portfolio
+        if: env.KIT != 'thembones'
         continue-on-error: true
         run: |
           set -o pipefail
-          python -m pip install -q scipy
-          git clone --filter=blob:none --sparse --depth 1 https://github.com/maxoubvd/google-quantum-ai /tmp/bundle
-          (cd /tmp/bundle && git sparse-checkout set google-verifiable-quantum-circuit-compilation/verifiers google-verifiable-quantum-circuit-compilation/kickmix)
-          mkdir -p data
-          ln -sfn /tmp/bundle/google-verifiable-quantum-circuit-compilation data/comp
           mkdir -p /tmp/sub && cp -r /tmp/out/. /tmp/sub/
           python scripts/verify_submission.py /tmp/sub --report reports/gen_verify.json 2>&1 | tee reports/gen_verify.log
       - name: Commit reports
         if: always()
         run: |
-          bash scripts/ci_commit.sh "gen: source rebuild of the 18-member portfolio $(date -u +%FT%TZ)"
+          bash scripts/ci_commit.sh "gen: $KIT rebuild + official verification $(date -u +%FT%TZ)"
