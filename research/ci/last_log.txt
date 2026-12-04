@@ -1,0 +1,28 @@
+=== step.sh 2026-12-04T16:09:15Z on x86_64, 4 cpu ===
+Python 3.13.18
+               total        used        free      shared  buff/cache   available
+Mem:              15           0          14           0           0          14
+=== fetch competition data
+cloning maxoubvd/google-quantum-ai (depth 1, blob-filtered)...
+--- fetched:
+total 1088
+drwxr-xr-x 5 runner runner    4096 Dec  4 16:09 .
+drwxr-xr-x 3 runner runner    4096 Dec  4 16:09 ..
+drwxr-xr-x 2 runner runner    4096 Dec  4 16:09 kickmix
+drwxr-xr-x 3 runner runner    4096 Dec  4 16:09 sample_submission
+-rw-r--r-- 1 runner runner 1092999 Dec  4 16:09 verifiable_circuit_compilation.pdf
+drwxr-xr-x 5 runner runner    4096 Dec  4 16:09 verifiers
+3.1M	work/comp/kickmix
+872M	work/comp/sample_submission
+1.1M	work/comp/verifiable_circuit_compilation.pdf
+35M	work/comp/verifiers
+=== build circuits from source
+=== dqi: Syed Asad Ali v12 generator (unchanged) + QV-DQI-1 inverse pass
+== 1. Syed Asad Ali's v12 DQI generator (unchanged)
+unzip:  cannot find or open /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/vendor/syed-asad-ali-v12/dqi_source.zip, /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/vendor/syed-asad-ali-v12/dqi_source.zip.zip or /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/vendor/syed-asad-ali-v12/dqi_source.zip.ZIP.
+=== verify built circuits (official verifiers, competition kickmix)
+  baseline dqi: 24439463583672.929688  (74.5s)
+dqi       FAIL cost=inf (0.0s)
+SCORE FAILED rc=1
+=== done 2026-12-04T16:10:39Z
+STEP_EXIT_CODE=0
