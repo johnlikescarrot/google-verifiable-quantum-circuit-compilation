@@ -18,7 +18,7 @@ concurrency:
 jobs:
   harvest:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,9 +30,9 @@ jobs:
           python-version: "3.11"
 
       - name: Install helpers
-        run: pip install -q requests remotezip
+        run: pip install -q requests remotezip kickmix numpy kaggle scipy
 
-      - name: Harvest (sources + datasets + output probes)
+      - name: Harvest (sources + datasets + screen + outputs)
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
@@ -43,9 +43,10 @@ jobs:
           git config user.name "arena-agent"
           git config user.email "agent@arena.ai"
           # keep raw binaries out of git (re-derivable); commit sources + reports
-          git add materials/sources materials/harvest2 materials/probes harvest2_run.log || true
+          git add materials/sources materials/harvest2 materials/probes \
+                  materials/extracted materials/pages harvest2_run.log || true
           git diff --cached --quiet && echo "no changes" && exit 0
-          git commit -m "harvest2: notebook sources, dataset manifests, output endpoint probes [skip ci]"
+          git commit -m "harvest2: notebook sources, dataset manifests, circuit screen, pages [skip ci]"
           for i in 1 2 3 4 5; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME" && break
             sleep 10
@@ -58,5 +59,7 @@ jobs:
           path: |
             materials/raw/datasets/**
             materials/raw/signed_urls.json
+            materials/raw/lb/**
+            materials/kernel_outputs/**
           retention-days: 7
           if-no-files-found: warn
