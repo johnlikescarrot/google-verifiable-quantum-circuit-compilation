@@ -1,0 +1,98 @@
+name: Kaggle Collect
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaggle-collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install --quiet requests kaggle
+
+      - name: Preflight (egress + credentials)
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          python - <<'EOF'
+          import os, requests
+          u = os.environ.get("KAGGLE_USERNAME", "").strip()
+          k = os.environ.get("KAGGLE_KEY", "").strip()
+          print(f"Kaggle credentials present: {bool(u and k)}")
+          for url in [
+              "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/code",
+              "https://www.kaggle.com/api/v1/competitions/list",
+          ]:
+              try:
+                  r = requests.get(url, timeout=30, auth=(u, k) if u and k else None)
+                  print(f"{url} -> {r.status_code} ({len(r.content)} bytes)")
+              except Exception as e:
+                  print(f"{url} -> EXC {e!r}")
+          EOF
+
+      - name: Collect Kaggle materials (anonymous + credentialed)
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python scripts/collect_kaggle.py
+
+      - name: Show manifest summary
+        if: always()
+        run: |
+          python - <<'EOF'
+          import json, pathlib
+          p = pathlib.Path("kaggle_raw/manifest.json")
+          if p.exists():
+              m = json.loads(p.read_text())
+              for f in m["fetched"]:
+                  print(f"{f['status']:>12}  {f['url'][:110]}")
+              for n in m["note"]:
+                  print("NOTE:", n)
+          else:
+              print("no manifest produced")
+          EOF
+
+      - name: Upload raw Kaggle materials
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-raw
+          path: |
+            kaggle_raw/
+            kaggle_data/extracted/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Commit extracted sources back to the branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          shopt -s nullglob
+          files=(kaggle_data/extracted/*.ipynb kaggle_raw/manifest.json kaggle_raw/top_kernels.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git add "${files[@]}" || true
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "chore: sync Kaggle collection results from Actions run ${GITHUB_RUN_ID}"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi

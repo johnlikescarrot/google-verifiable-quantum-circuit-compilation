@@ -1,0 +1,63 @@
+name: Kaggle Submit
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: 'Submission message for Kaggle'
+        required: true
+        default: 'Arena agent submission: optimized kickmix circuits'
+      zip_path:
+        description: 'Path to the submission zip'
+        required: true
+        default: 'submission/submission.zip'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check credentials are configured
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo "::error::KAGGLE_USERNAME / KAGGLE_KEY repository secrets are not set."
+            echo "Add them under Settings -> Secrets and variables -> Actions, then re-run."
+            exit 1
+          fi
+          echo "credentials present"
+
+      - name: Install kaggle CLI
+        run: pip install --quiet kaggle
+
+      - name: Validate submission zip layout
+        run: python scripts/validate_submission.py "${{ inputs.zip_path }}"
+
+      - name: Submit to Kaggle
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          kaggle competitions submit \
+            -c google-verifiable-quantum-circuit-compilation \
+            -f "${{ inputs.zip_path }}" \
+            -m "${{ inputs.message }}"
+
+      - name: Show latest submissions
+        if: always()
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation | head -20 || true
