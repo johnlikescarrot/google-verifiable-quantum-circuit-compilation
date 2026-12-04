@@ -80,7 +80,10 @@ jobs:
           if [ -d materials/downloads ]; then
             python tools/kaggle_materials.py analyze \
               --root materials/downloads \
-              --output materials/downloads/analysis.json
+              --output materials/downloads/analysis.json \
+              --compact-output materials/component-analysis.json
+          else
+            echo "No downloads to analyze."
           fi
 
       - name: Upload analysis and logs artifact
@@ -113,7 +116,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add materials/last-download-summary.json materials/top10.json
+          git add materials/last-download-summary.json materials/top10.json materials/component-analysis.json
           if git diff --cached --quiet; then
             echo "No summary changes to commit."
           else

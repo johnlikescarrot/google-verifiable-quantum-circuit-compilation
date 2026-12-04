@@ -1129,6 +1129,27 @@ def analyze(args: argparse.Namespace) -> int:
         },
     }
     write_json(args.output, result)
+    if args.compact_output:
+        write_json(
+            args.compact_output,
+            {
+                "schema_version": 1,
+                "analyzed_at_utc": result["analyzed_at_utc"],
+                "summary": result["summary"],
+                "portfolios": [
+                    {
+                        "path": portfolio["path"],
+                        "bytes": portfolio["bytes"],
+                        "sha256": portfolio["sha256"],
+                        "valid_layout": portfolio["valid_layout"],
+                        "components": portfolio["components"],
+                        "members": portfolio["members"],
+                    }
+                    for portfolio in portfolios
+                ],
+                "errors": errors,
+            },
+        )
     print(json.dumps(result["summary"], indent=2))
     for portfolio in portfolios:
         print(
@@ -1216,6 +1237,11 @@ def main() -> int:
     analyze_parser = subparsers.add_parser("analyze", help="hash and inspect downloaded materials")
     analyze_parser.add_argument("--root", type=Path, default=ROOT / "materials" / "downloads")
     analyze_parser.add_argument("--output", type=Path, default=ROOT / "materials" / "analysis.json")
+    analyze_parser.add_argument(
+        "--compact-output",
+        type=Path,
+        help="also write a small component-level summary suitable for committing",
+    )
     analyze_parser.set_defaults(func=analyze)
     args = parser.parse_args()
     return int(args.func(args))
