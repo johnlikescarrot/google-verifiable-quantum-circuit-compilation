@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Surgical, disk-safe Step 2 downloader for VQCC:
-1. Pulls upstream compiler/generator Kaggle notebooks (.ipynb + .log + metadata) by slug & author search.
-2. Uses list_tree_dataset_files BEFORE downloading any dataset file so multi-GB datasets never fill disk.
-3. Extracts exact 33.62344 frontier components:
+Surgical, anonymous-safe Step 2 downloader for VQCC:
+1. Uses Kaggle web session + kagglesdk/kagglehub (works with or without Kaggle auth, never calls KaggleApi.authenticate()).
+2. Discovers and pulls upstream compiler/generator Kaggle notebooks (.ipynb + .log + metadata).
+3. Uses list_tree_dataset_files BEFORE downloading any dataset file so multi-GB datasets never fill disk.
+4. Extracts exact 33.62344 frontier components:
    - invsqrt.kmb (19ac00a3, 300 KB) + dfthcsos/angle_k_0..14.kmb + Aaron's submission.npz from aaronflouro/vqcc-33-62172-bundle
-   - goodpjw2008's 27ee56ef submission.npz from ozertuu/quantum-sim-linalg-cache (or reconstructs from Rank 08)
+   - goodpjw2008's 27ee56ef submission.npz from ozertuu/quantum-sim-linalg-cache
    - dqi_3fb3bafb.kmb.xz (45 MB) split into 23 MB chunks (<25 MB/file for clean git sync)
    - Latest syed3000/vqcc-own-circuit-portfolio source code & upstream dataset manifests.
 """
@@ -15,10 +16,7 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
-import traceback
 import zipfile
-from functools import partial
 from pathlib import Path
 
 TEMP_KAGGLE_CACHE = Path("/tmp/kh_cache_step2")
@@ -28,8 +26,13 @@ os.environ["KAGGLEHUB_CACHE"] = str(TEMP_KAGGLE_CACHE)
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 from kaggle_auth_helper import setup_kaggle_credentials
+from kaggle_download_top10 import (
+    COMP_ID,
+    create_web_session,
+    normalize_ref_from_web_kernel,
+    pull_kernel_version,
+)
 
-COMP_ID = "google-verifiable-quantum-circuit-compilation"
 OUT_UPSTREAM_NB = REPO_ROOT / "downloads" / "upstream_compilers"
 OUT_FRONTIER = REPO_ROOT / "downloads" / "frontier_33_62344"
 OUT_DS_META = REPO_ROOT / "downloads" / "datasets_code_and_meta"
@@ -48,17 +51,6 @@ def sha256_bytes(b: bytes) -> str:
     return hashlib.sha256(b).hexdigest()
 
 
-def sha256_file(p: Path) -> str:
-    h = hashlib.sha256()
-    with open(p, "rb") as f:
-        while True:
-            chunk = f.read(1024 * 1024)
-            if not chunk:
-                break
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def git_checkpoint_push(commit_msg: str):
     branch = os.environ.get("GITHUB_REF_NAME", "").strip()
     if not branch:
@@ -70,15 +62,48 @@ def git_checkpoint_push(commit_msg: str):
             cwd=str(REPO_ROOT),
             check=False,
         )
-        subprocess.run(["git", "add", "-A"], cwd=str(REPO_ROOT), check=False)
+        subprocess.run(["git", "add", "downloads/"], cwd=str(REPO_ROOT), check=False)
         diff_rc = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(REPO_ROOT)).returncode
         if diff_rc != 0:
             subprocess.run(["git", "commit", "-m", f"{commit_msg} [skip ci]"], cwd=str(REPO_ROOT), check=False)
-            subprocess.run(["git", "pull", "--rebase", "origin", branch], cwd=str(REPO_ROOT), check=False)
-            rc = subprocess.run(["git", "push", "origin", f"HEAD:{branch}"], cwd=str(REPO_ROOT)).returncode
-            print(f"[git-checkpoint] pushed '{commit_msg}' rc={rc}", flush=True)
+            for _ in range(3):
+                r1 = subprocess.run(["git", "pull", "--rebase", "origin", branch], cwd=str(REPO_ROOT), check=False)
+                r2 = subprocess.run(["git", "push", "origin", f"HEAD:{branch}"], cwd=str(REPO_ROOT), check=False)
+                if r1.returncode == 0 and r2.returncode == 0:
+                    print(f"[git-checkpoint] pushed '{commit_msg}'", flush=True)
+                    break
     except Exception as e:
         print(f"[git-checkpoint] warning: {e}", flush=True)
+
+
+def web_search_kernels(sess, xsrf: str, search: str = "", sort_by: str = "SCORE_DESCENDING", page_size: int = 40):
+    url = "https://www.kaggle.com/api/i/kernels.KernelsService/ListKernels"
+    headers = {"X-XSRF-TOKEN": xsrf, "Content-Type": "application/json"} if xsrf else {}
+    payload = {
+        "kernelFilterCriteria": {
+            "search": search,
+            "listRequest": {
+                "competitionId": COMP_ID,
+                "sortBy": sort_by,
+                "pageSize": page_size,
+                "page": 1,
+            },
+        },
+        "detailFilterCriteria": {
+            "deletedAccessBehavior": "RETURN_NOTHING",
+            "unauthorizedAccessBehavior": "RETURN_NOTHING",
+            "excludeResultsFilesOutputs": True,
+            "wantOutputFiles": False,
+        },
+    }
+    try:
+        r = sess.post(url, headers=headers, json=payload, timeout=30)
+        if r.status_code == 200:
+            data = r.json()
+            return data.get("kernels") or data.get("results") or []
+    except Exception as e:
+        print(f"[web_search_kernels] search={search!r} sort={sort_by} err: {e}", flush=True)
+    return []
 
 
 def list_dataset_tree(ds_ref: str):
@@ -132,60 +157,14 @@ def download_single_dataset_file(ds_ref: str, rel_path: str) -> Path:
     return Path(p)
 
 
-def pull_kernel_lightweight(api, ref: str, dest: Path):
-    """Pull only .ipynb, metadata, and .log (never multi-GB .kmb outputs)."""
-    dest.mkdir(parents=True, exist_ok=True)
-    info = {"ref": ref}
-    try:
-        api.kernels_pull(ref, path=str(dest), metadata=True)
-        info["pulled_code"] = True
-    except Exception as e:
-        info["pull_error"] = str(e)
-    # Also try small log files via notebook_output_download ONLY if total output is small?
-    # Better: api.kernels_output pulls small log files, Wait: kernels_output downloads ALL output files!
-    # Instead, check output file list via kagglesdk first!
-    try:
-        from kagglehub.clients import build_kaggle_client
-        from kagglesdk.kernels.types.kernels_api_service import ApiListKernelSessionOutputRequest
-        owner, slug = ref.split("/", 1)
-        with build_kaggle_client() as kc:
-            req = ApiListKernelSessionOutputRequest()
-            req.user_name = owner
-            req.kernel_slug = slug
-            resp = kc.kernels.kernels_api_client.list_kernel_session_output(req)
-            info["log_url_present"] = bool(getattr(resp, "log", None))
-            log_text = getattr(resp, "log", None)
-            if log_text:
-                (dest / "session_log.json").write_text(
-                    log_text if isinstance(log_text, str) else json.dumps(log_text, default=str)
-                )
-            out_files = []
-            for f in (getattr(resp, "files", None) or []):
-                fname = getattr(f, "file_name", "") or getattr(f, "url", "")
-                furl = getattr(f, "url", "")
-                out_files.append({"file_name": fname})
-                # Download small json/txt/log/py/md files directly if URL is signed
-                low = fname.lower()
-                if furl and low.endswith((".log", ".json", ".txt", ".md", ".py", ".csv")) and not low.endswith(".kmb"):
-                    import requests
-                    r = requests.get(furl, timeout=30)
-                    if r.ok and len(r.content) < 5 * 1024 * 1024:
-                        safe_p = dest / "outputs" / fname
-                        safe_p.parent.mkdir(parents=True, exist_ok=True)
-                        safe_p.write_bytes(r.content)
-            info["output_files"] = out_files
-    except Exception as e:
-        info["session_output_note"] = str(e)
-    (dest / "info.json").write_text(json.dumps(info, indent=2, default=str))
-    return info
-
-
 def main():
-    setup_kaggle_credentials()
+    auth_diag = setup_kaggle_credentials()
+    print(f"[Step 2] Auth diagnostics: is_authenticated={auth_diag.get('is_authenticated')}", flush=True)
     from kaggle.api.kaggle_api_extended import KaggleApi
 
+    # Do NOT call api.authenticate() because kaggle==2.2.5 sys.exit(1)s when anonymous!
     api = KaggleApi()
-    api.authenticate()
+    sess, xsrf = create_web_session()
 
     OUT_UPSTREAM_NB.mkdir(parents=True, exist_ok=True)
     OUT_FRONTIER.mkdir(parents=True, exist_ok=True)
@@ -193,7 +172,6 @@ def main():
 
     print(f"[Step 2A] Free disk at start: {free_disk_bytes() / 1e9:.2f} GB", flush=True)
 
-    # 1. Discover & pull key compiler/generator notebooks
     explicit_kernels = [
         "aaronflouro/pushing-the-limits-bundle-apache-2-0",
         "b05204047elias/vqcc-33-40-sota-deferred-phase-repair",
@@ -209,84 +187,71 @@ def main():
         "alexchilton/24-94-lb-verified-three-task-portfolio",
         "kozykappa/vqcc-shorter-loaders-verified-post-processing",
     ]
-    # Also search competition kernels by key authors / terms
-    search_terms = [
+    key_authors = {
         "maoxin123",
-        "36-qubit",
-        "35-qubit",
-        "invsqrt",
         "tonylica",
-        "rithvik",
-        "ruijie",
+        "rithvikredrouthu",
+        "ruijiezhao666",
         "aaronflouro",
         "goodpjw2008",
-        "loader",
-        "hankel",
-        "dqi",
-    ]
+        "b05204047elias",
+        "manwithacat",
+        "konradbhopenottaken",
+        "syed3000",
+        "atakanaldemir",
+        "evgendvorkin",
+        "varianceofx",
+        "somejoint",
+        "logiclab",
+    }
     discovered_refs = set(explicit_kernels)
     search_catalog = []
-    for term in search_terms:
-        try:
-            ks = api.kernels_list(competition=COMP_ID, search=term, page_size=25)
-            for k in ks:
-                ref = getattr(k, "ref", "")
-                title = getattr(k, "title", "")
-                author = ref.split("/")[0] if "/" in ref else ""
-                search_catalog.append({"term": term, "ref": ref, "title": title})
-                if author in {
-                    "maoxin123",
-                    "tonylica",
-                    "rithvikredrouthu",
-                    "ruijiezhao666",
-                    "aaronflouro",
-                    "goodpjw2008",
-                    "b05204047elias",
-                    "manwithacat",
-                    "konradbhopenottaken",
-                    "syed3000",
-                    "atakanaldemir",
-                    "evgendvorkin",
-                    "varianceofx",
-                    "somejoint",
-                    "logiclab",
-                }:
-                    discovered_refs.add(ref)
-        except Exception as e:
-            print(f"Search '{term}' warning: {e}", flush=True)
 
-    # Also list newest top-50 competition kernels by dateRun & scoreDescending just in case new kernels appeared!
-    for sort_by in ["scoreDescending", "dateRun", "voteCount"]:
-        try:
-            ks = api.kernels_list(competition=COMP_ID, sort_by=sort_by, page_size=40)
-            for k in ks:
-                ref = getattr(k, "ref", "")
-                title = getattr(k, "title", "")
-                search_catalog.append({"sort_by": sort_by, "ref": ref, "title": title})
-                author = ref.split("/")[0] if "/" in ref else ""
-                if author in {
-                    "maoxin123",
-                    "tonylica",
-                    "rithvikredrouthu",
-                    "ruijiezhao666",
-                    "aaronflouro",
-                    "goodpjw2008",
-                    "b05204047elias",
-                    "manwithacat",
-                    "konradbhopenottaken",
-                    "syed3000",
-                }:
+    for term in ["maoxin123", "36-qubit", "35-qubit", "invsqrt", "tonylica", "rithvik", "ruijie", "aaronflouro", "goodpjw2008", "loader", "hankel"]:
+        wks = web_search_kernels(sess, xsrf, search=term, sort_by="SCORE_DESCENDING", page_size=30)
+        for wk in wks:
+            ref = normalize_ref_from_web_kernel(wk)
+            title = wk.get("title", "")
+            score = wk.get("bestPublicScore")
+            if ref:
+                search_catalog.append({"term": term, "ref": ref, "title": title, "score": score})
+                if ref.split("/")[0] in key_authors:
                     discovered_refs.add(ref)
-        except Exception as e:
-            print(f"Sort '{sort_by}' warning: {e}", flush=True)
+
+    for sort_by in ["SCORE_DESCENDING", "DATE_RUN", "VOTE_COUNT"]:
+        wks = web_search_kernels(sess, xsrf, search="", sort_by=sort_by, page_size=50)
+        for wk in wks:
+            ref = normalize_ref_from_web_kernel(wk)
+            title = wk.get("title", "")
+            score = wk.get("bestPublicScore")
+            if ref:
+                search_catalog.append({"sort_by": sort_by, "ref": ref, "title": title, "score": score})
+                if ref.split("/")[0] in key_authors or (score is not None and float(score) > 33.62344):
+                    discovered_refs.add(ref)
 
     (OUT_UPSTREAM_NB / "search_catalog.json").write_text(json.dumps(search_catalog, indent=2))
     print(f"[Step 2A] Pulling {len(discovered_refs)} upstream compiler notebooks (code + logs only)...", flush=True)
 
     for ref in sorted(discovered_refs):
-        slug_dir = OUT_UPSTREAM_NB / ref.replace("/", "__")
+        if "/" not in ref:
+            continue
+        owner, slug = ref.split("/", 1)
+        slug_dir = OUT_UPSTREAM_NB / f"{owner}__{slug}"
         print(f"  -> pulling kernel {ref}", flush=True)
-        pull_kernel_lightweight(api, ref, slug_dir)
+        try:
+            pull_kernel_version(
+                api=api,
+                sess=sess,
+                xsrf=xsrf,
+                owner=owner,
+                slug=slug,
+                version_num=None,
+                dest_dir=slug_dir,
+                script_version_id=None,
+                download_outputs=False,
+            )
+        except Exception as e:
+            print(f"     pull warning {ref}: {e}", flush=True)
 
     git_checkpoint_push("chore(ci): sync upstream compiler notebooks and search catalog")
 
@@ -313,15 +278,13 @@ def main():
 
     (OUT_DS_META / "dataset_trees.json").write_text(json.dumps(ds_trees, indent=2))
 
-    # 2A. Download ALL files <= 15 MB from syed3000/vqcc-own-circuit-portfolio (latest generator source!)
+    # 2A. Download ALL files <= 20 MB from syed3000/vqcc-own-circuit-portfolio (latest generator source!)
     if "files" in ds_trees.get("syed3000/vqcc-own-circuit-portfolio", {}):
         syed_dest = OUT_DS_META / "syed3000__vqcc-own-circuit-portfolio"
         syed_dest.mkdir(parents=True, exist_ok=True)
         for f in ds_trees["syed3000/vqcc-own-circuit-portfolio"]["files"]:
-            rel = f["path"]
-            sz = f["size"]
+            rel, sz = f["path"], f["size"]
             low = rel.lower()
-            # Skip huge compiled .kmb binaries (>5 MB), keep all source code / zip / tar / py / md / npz <= 20 MB
             if sz <= 20 * 1024 * 1024 and not (low.endswith((".kmb", ".kmx")) and sz > 2 * 1024 * 1024):
                 try:
                     p = download_single_dataset_file("syed3000/vqcc-own-circuit-portfolio", rel)
@@ -331,23 +294,22 @@ def main():
                     clean_temp_cache()
                 except Exception as e:
                     print(f"  syed file {rel} err: {e}", flush=True)
+                    clean_temp_cache()
 
     # 2B. Extract invsqrt.kmb (19ac00a3) + dfthcsos/* from aaronflouro/vqcc-33-62172-bundle
     if "files" in ds_trees.get("aaronflouro/vqcc-33-62172-bundle", {}):
         aaron_meta_dest = OUT_DS_META / "aaronflouro__vqcc-33-62172-bundle"
         aaron_meta_dest.mkdir(parents=True, exist_ok=True)
         for f in ds_trees["aaronflouro/vqcc-33-62172-bundle"]["files"]:
-            rel = f["path"]
-            sz = f["size"]
+            rel, sz = f["path"], f["size"]
             print(f"  aaron bundle file: {rel} ({sz} B)", flush=True)
-            if sz <= 90 * 1024 * 1024:
+            if sz <= 95 * 1024 * 1024:
                 try:
                     p = download_single_dataset_file("aaronflouro/vqcc-33-62172-bundle", rel)
                     if sz <= 5 * 1024 * 1024 and not rel.endswith((".bin", ".zip", ".kmb")):
                         dst = aaron_meta_dest / rel
                         dst.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy2(p, dst)
-                    # Check if it's the 78MB zip archive (submission_zip.bin or .zip)
                     if zipfile.is_zipfile(p):
                         with zipfile.ZipFile(p, "r") as zf:
                             for member in zf.namelist():
@@ -364,8 +326,7 @@ def main():
                     print(f"  aaron file {rel} err: {e}", flush=True)
                     clean_temp_cache()
 
-    # 2C. Reconstruct goodpjw2008's exact 33.62344 submission.npz (v4 27ee56ef AND v6 zero-kick)
-    # First check ozertuu/quantum-sim-linalg-cache for small files or submission.zip
+    # 2C. Extract goodpjw2008's exact 33.62344 submission.npz (27ee56ef) from ozertuu/quantum-sim-linalg-cache
     if "files" in ds_trees.get("ozertuu/quantum-sim-linalg-cache", {}):
         for f in ds_trees["ozertuu/quantum-sim-linalg-cache"]["files"]:
             rel, sz = f["path"], f["size"]
@@ -430,7 +391,6 @@ def main():
                         dst.parent.mkdir(parents=True, exist_ok=True)
                         shutil.copy2(p, dst)
                     elif "3fb3bafb" in rel or rel.endswith(".xz"):
-                        # Split into 23 MiB chunks so every git file is < 25 MiB
                         raw = p.read_bytes()
                         h = sha256_bytes(raw)
                         chunk_sz = 23 * 1024 * 1024
