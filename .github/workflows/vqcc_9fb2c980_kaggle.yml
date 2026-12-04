@@ -46,24 +46,32 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install Kaggle CLI & basic tools
+      - name: Install Kaggle CLI & dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install --upgrade kaggle kagglehub requests numpy scipy
+          pip install --upgrade six python-dateutil urllib3 requests kaggle kagglehub numpy scipy
 
       - name: Run Top-10 Kaggle downloader
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_USER: ${{ secrets.KAGGLE_USER }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_KEY: ${{ secrets.KAGGLE_API_KEY }}
+          KAGGLE_SECRET: ${{ secrets.KAGGLE_SECRET }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
+          KAGGLE_BEARER_TOKEN: ${{ secrets.KAGGLE_BEARER_TOKEN }}
           KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_CONFIG: ${{ secrets.KAGGLE_CONFIG }}
+          KAGGLE_CREDENTIALS: ${{ secrets.KAGGLE_CREDENTIALS }}
+          KAGGLE_AUTH: ${{ secrets.KAGGLE_AUTH }}
+          KAGGLE_COOKIE: ${{ secrets.KAGGLE_COOKIE }}
           VQCC_TOP_N: '10'
           VQCC_DOWNLOAD_INPUTS: ${{ github.event.inputs.download_inputs || '1' }}
           VQCC_DOWNLOAD_OUTPUTS: ${{ github.event.inputs.download_outputs || '1' }}
           VQCC_DOWNLOAD_COMPETITION: ${{ github.event.inputs.download_competition || '1' }}
-          VQCC_MAX_SINGLE_DATASET_MB: '350'
-          VQCC_MAX_TOTAL_INPUTS_MB: '4000'
+          VQCC_MAX_SINGLE_DATASET_MB: '400'
+          VQCC_MAX_TOTAL_INPUTS_MB: '4500'
         run: |
           python scripts/download_top10_kaggle.py
           echo "=== Disk usage after download ==="
@@ -88,12 +96,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Verify no secret files or oversized files are staged
-          git add submissions/ data/ docs/
+          git add -A submissions/ data/ docs/
           echo "=== Staged summary ==="
-          git status --short | head -n 100
-          TOTAL_BYTES=$(git diff --cached --numstat | awk '{print $3}' | xargs -r stat -c%s 2>/dev/null | awk '{s+=$1} END {print s+0}')
-          echo "Total staged size (bytes): ${TOTAL_BYTES}"
+          git status --short | head -n 120
 
           if git diff --cached --quiet; then
             echo "No changes to commit."

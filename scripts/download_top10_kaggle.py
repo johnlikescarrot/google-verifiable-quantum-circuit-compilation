@@ -2,14 +2,9 @@
 """Download and inventory the top-10 highest-scoring Kaggle notebooks for
 Google Quantum AI - Verifiable Quantum Circuit Compilation (competitionId=161954).
 
-Handles:
-  - Kaggle API authentication via KAGGLE_API_TOKEN (KGAT_...), KAGGLE_USERNAME+KAGGLE_KEY,
-    or KAGGLE_JSON (without ever printing or persisting secret values inside the repo).
-  - Unauthenticated public fallback via Kaggle web JSON / scriptcontent endpoints.
-  - Full download of source code, metadata, cell outputs, run logs, output files,
-    referenced input datasets / upstream kernel outputs, competition data, and metric notebook.
-  - SHA-256 deduplication across all downloaded circuits and zip archives.
-  - Git-friendly mirror into `submissions/top10/` + `docs/KAGGLE_DOWNLOAD_REPORT.md` + `data/inventory.json`.
+Uses `requests` with proper cookies/redirects/compression + `kaggle` CLI / `kagglehub`
++ unauthenticated public Kaggle API/web fallbacks.
+NEVER prints or persists secret values inside the repository.
 """
 
 from __future__ import annotations
@@ -22,16 +17,14 @@ import os
 import pathlib
 import re
 import shutil
-import stat
 import subprocess
-import sys
 import time
-import urllib.error
 import urllib.parse
-import urllib.request
 import zipfile
 from datetime import datetime, timezone
 from typing import Any
+
+import requests
 
 COMPETITION_SLUG = "google-verifiable-quantum-circuit-compilation"
 COMPETITION_ID = 161954
@@ -40,14 +33,14 @@ TARGET_URL = (
     f"?competitionId={COMPETITION_ID}&sortBy=scoreDescending&excludeNonAccessedDatasources=true"
 )
 TOP_N = int(os.environ.get("VQCC_TOP_N", "10"))
-MAX_SINGLE_DATASET_MB = int(os.environ.get("VQCC_MAX_SINGLE_DATASET_MB", "350"))
-MAX_TOTAL_INPUTS_MB = int(os.environ.get("VQCC_MAX_TOTAL_INPUTS_MB", "4000"))
+MAX_SINGLE_DATASET_MB = int(os.environ.get("VQCC_MAX_SINGLE_DATASET_MB", "400"))
+MAX_TOTAL_INPUTS_MB = int(os.environ.get("VQCC_MAX_TOTAL_INPUTS_MB", "4500"))
+MAX_SINGLE_OUTPUT_MB = int(os.environ.get("VQCC_MAX_SINGLE_OUTPUT_MB", "400"))
 MAX_GIT_FILE_BYTES = int(os.environ.get("VQCC_MAX_GIT_FILE_BYTES", str(2 * 1024 * 1024)))
 DOWNLOAD_INPUTS = os.environ.get("VQCC_DOWNLOAD_INPUTS", "1") == "1"
 DOWNLOAD_OUTPUTS = os.environ.get("VQCC_DOWNLOAD_OUTPUTS", "1") == "1"
 DOWNLOAD_COMPETITION = os.environ.get("VQCC_DOWNLOAD_COMPETITION", "1") == "1"
 
-# Fallback snapshot observed directly from TARGET_URL in case anonymous listing fails
 FALLBACK_TOP_SLUGS: list[dict[str, Any]] = [
     {"ref": "kozykappa/vqcc-33-62344-where-the-frontier-is-tight", "title": "VQCC 33.62344 | Where the Frontier Is Tight", "score": 33.62344},
     {"ref": "dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction", "title": "Quantum Circuits 21.37712 | Fused DQI Reproduction", "score": 33.62344},
@@ -70,7 +63,7 @@ DOCS_DIR = ROOT / "docs"
 
 USER_AGENT = (
     "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 )
 
 
@@ -80,10 +73,6 @@ def sha256_file(path: pathlib.Path) -> str:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
-
-
-def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
 
 
 def safe_slug(ref: str) -> str:
@@ -136,35 +125,56 @@ def run_cmd(cmd: list[str], timeout: int = 300, cwd: pathlib.Path | None = None)
 
 def setup_kaggle_auth() -> dict[str, Any]:
     """Configure ~/.kaggle credentials from env vars without ever exposing secret values."""
-    presence = {
-        "KAGGLE_USERNAME": bool(os.environ.get("KAGGLE_USERNAME", "").strip()),
-        "KAGGLE_KEY": bool(os.environ.get("KAGGLE_KEY", "").strip()),
-        "KAGGLE_API_TOKEN": bool(os.environ.get("KAGGLE_API_TOKEN", "").strip()),
-        "KAGGLE_TOKEN": bool(os.environ.get("KAGGLE_TOKEN", "").strip()),
-        "KAGGLE_JSON": bool(os.environ.get("KAGGLE_JSON", "").strip()),
-    }
+    secret_env_names = [
+        "KAGGLE_USERNAME",
+        "KAGGLE_USER",
+        "KAGGLE_KEY",
+        "KAGGLE_API_KEY",
+        "KAGGLE_SECRET",
+        "KAGGLE_API_TOKEN",
+        "KAGGLE_TOKEN",
+        "KAGGLE_BEARER_TOKEN",
+        "KAGGLE_JSON",
+        "KAGGLE_CONFIG",
+        "KAGGLE_CREDENTIALS",
+        "KAGGLE_AUTH",
+        "KAGGLE_COOKIE",
+    ]
+    presence = {name: bool(os.environ.get(name, "").strip()) for name in secret_env_names}
+
     kaggle_dir = pathlib.Path.home() / ".kaggle"
     kaggle_dir.mkdir(parents=True, exist_ok=True)
     os.chmod(kaggle_dir, 0o700)
 
+    # Parse any JSON credential blob
+    for jname in ("KAGGLE_JSON", "KAGGLE_CONFIG", "KAGGLE_CREDENTIALS", "KAGGLE_AUTH"):
+        raw_json = os.environ.get(jname, "").strip()
+        if raw_json.startswith("{"):
+            try:
+                parsed = json.loads(raw_json)
+                if isinstance(parsed, dict):
+                    if parsed.get("username") and parsed.get("key"):
+                        os.environ.setdefault("KAGGLE_USERNAME", str(parsed["username"]))
+                        os.environ.setdefault("KAGGLE_KEY", str(parsed["key"]))
+                    for tk in ("token", "api_token", "access_token", "kaggle_api_token"):
+                        if parsed.get(tk):
+                            os.environ.setdefault("KAGGLE_API_TOKEN", str(parsed[tk]))
+            except Exception:
+                pass
+
+    token = (
+        os.environ.get("KAGGLE_API_TOKEN", "").strip()
+        or os.environ.get("KAGGLE_TOKEN", "").strip()
+        or os.environ.get("KAGGLE_BEARER_TOKEN", "").strip()
+    )
+    user = os.environ.get("KAGGLE_USERNAME", "").strip() or os.environ.get("KAGGLE_USER", "").strip()
+    key = (
+        os.environ.get("KAGGLE_KEY", "").strip()
+        or os.environ.get("KAGGLE_API_KEY", "").strip()
+        or os.environ.get("KAGGLE_SECRET", "").strip()
+    )
+
     auth_mode = "none"
-    raw_json = os.environ.get("KAGGLE_JSON", "").strip()
-    if raw_json:
-        try:
-            parsed = json.loads(raw_json)
-            if isinstance(parsed, dict):
-                if parsed.get("username") and parsed.get("key"):
-                    os.environ.setdefault("KAGGLE_USERNAME", str(parsed["username"]))
-                    os.environ.setdefault("KAGGLE_KEY", str(parsed["key"]))
-                if parsed.get("token"):
-                    os.environ.setdefault("KAGGLE_API_TOKEN", str(parsed["token"]))
-        except Exception:
-            pass
-
-    token = os.environ.get("KAGGLE_API_TOKEN", "").strip() or os.environ.get("KAGGLE_TOKEN", "").strip()
-    user = os.environ.get("KAGGLE_USERNAME", "").strip()
-    key = os.environ.get("KAGGLE_KEY", "").strip()
-
     if token:
         os.environ["KAGGLE_API_TOKEN"] = token
         tok_path = kaggle_dir / "access_token"
@@ -173,6 +183,8 @@ def setup_kaggle_auth() -> dict[str, Any]:
         auth_mode = "bearer_token"
 
     if user and key:
+        os.environ["KAGGLE_USERNAME"] = user
+        os.environ["KAGGLE_KEY"] = key
         kj_path = kaggle_dir / "kaggle.json"
         kj_path.write_text(json.dumps({"username": user, "key": key}), encoding="utf-8")
         os.chmod(kj_path, 0o600)
@@ -185,7 +197,6 @@ def setup_kaggle_auth() -> dict[str, Any]:
             ["kaggle", "competitions", "files", "-c", COMPETITION_SLUG, "-v"],
             timeout=60,
         )
-        # Redact any accidental credential substrings just in case
         for secret in (token, key):
             if secret and len(secret) >= 6:
                 auth_test["stdout"] = auth_test["stdout"].replace(secret, "***REDACTED***")
@@ -193,8 +204,9 @@ def setup_kaggle_auth() -> dict[str, Any]:
 
     return {
         "env_presence": presence,
+        "any_secret_set": any(presence.values()),
         "auth_mode": auth_mode,
-        "kaggle_cli_version": cli_check["stdout"].strip() or cli_check["stderr"].strip(),
+        "kaggle_cli_version": (cli_check["stdout"].strip() or cli_check["stderr"].strip())[:300],
         "competition_files_auth_ok": bool(auth_test and auth_test["ok"]),
         "competition_files_check_msg": (
             (auth_test["stderr"] or auth_test["stdout"])[:500] if auth_test else "no credentials set"
@@ -202,111 +214,144 @@ def setup_kaggle_auth() -> dict[str, Any]:
     }
 
 
-def make_api_headers() -> dict[str, str]:
-    headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
-    token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
-    user = os.environ.get("KAGGLE_USERNAME", "").strip()
-    key = os.environ.get("KAGGLE_KEY", "").strip()
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    elif user and key:
-        b64 = base64.b64encode(f"{user}:{key}".encode("utf-8")).decode("ascii")
-        headers["Authorization"] = f"Basic {b64}"
-    return headers
-
-
-def http_get_bytes(url: str, headers: dict[str, str] | None = None, timeout: int = 120) -> tuple[int, bytes, dict[str, str]]:
-    req = urllib.request.Request(url, headers=headers or {"User-Agent": USER_AGENT})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, resp.read(), dict(resp.headers)
-    except urllib.error.HTTPError as exc:
-        body = b""
-        try:
-            body = exc.read()[:4096]
-        except Exception:
-            pass
-        return exc.code, body, dict(exc.headers)
-    except Exception as exc:
-        return -1, str(exc).encode("utf-8", errors="replace"), {}
-
-
-class KaggleWebClient:
-    """Best-effort client for Kaggle's public internal JSON endpoints (with XSRF cookie)."""
-
-    def __init__(self) -> None:
-        import http.cookiejar
-
-        self.jar = http.cookiejar.CookieJar()
-        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
-        self.xsrf: str | None = None
-
-    def bootstrap(self, url: str = TARGET_URL) -> str:
-        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        try:
-            with self.opener.open(req, timeout=45) as resp:
-                body = resp.read().decode("utf-8", errors="replace")
-            for c in self.jar:
-                if c.name == "XSRF-TOKEN":
-                    self.xsrf = urllib.parse.unquote(c.value)
-            return body
-        except Exception:
-            return ""
-
-    def post_rpc(self, path: str, payload: dict[str, Any], timeout: int = 45) -> tuple[int, Any]:
-        if not self.xsrf:
-            self.bootstrap()
-        url = f"https://www.kaggle.com/api/i/{path}"
-        data = json.dumps(payload).encode("utf-8")
-        headers = {
+def make_session(with_api_auth: bool = True) -> requests.Session:
+    s = requests.Session()
+    s.headers.update(
+        {
             "User-Agent": USER_AGENT,
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "Origin": "https://www.kaggle.com",
-            "Referer": TARGET_URL,
+            "Accept-Language": "en-US,en;q=0.9",
         }
-        if self.xsrf:
-            headers["X-XSRF-TOKEN"] = self.xsrf
-        req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-        try:
-            with self.opener.open(req, timeout=timeout) as resp:
-                raw = resp.read().decode("utf-8", errors="replace")
-                return resp.status, json.loads(raw)
-        except urllib.error.HTTPError as exc:
-            raw = exc.read().decode("utf-8", errors="replace")[:2000]
-            return exc.code, {"error": raw}
-        except Exception as exc:
-            return -1, {"error": f"{type(exc).__name__}: {exc}"}
-
-    def get_page(self, url: str, timeout: int = 45) -> tuple[int, str]:
-        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        try:
-            with self.opener.open(req, timeout=timeout) as resp:
-                return resp.status, resp.read().decode("utf-8", errors="replace")
-        except urllib.error.HTTPError as exc:
-            return exc.code, exc.read().decode("utf-8", errors="replace")[:2000]
-        except Exception as exc:
-            return -1, f"{type(exc).__name__}: {exc}"
+    )
+    if with_api_auth:
+        token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
+        user = os.environ.get("KAGGLE_USERNAME", "").strip()
+        key = os.environ.get("KAGGLE_KEY", "").strip()
+        if token:
+            s.headers["Authorization"] = f"Bearer {token}"
+        elif user and key:
+            b64 = base64.b64encode(f"{user}:{key}".encode("utf-8")).decode("ascii")
+            s.headers["Authorization"] = f"Basic {b64}"
+    cookie_hdr = os.environ.get("KAGGLE_COOKIE", "").strip()
+    if cookie_hdr:
+        s.headers["Cookie"] = cookie_hdr
+    return s
 
 
-def extract_kaggle_state(html_text: str) -> list[dict[str, Any]]:
-    """Extract JSON objects embedded in Kaggle.State.push(...) script tags."""
+def extract_kaggle_state_balanced(html_text: str) -> list[dict[str, Any]]:
+    """Extract JSON objects inside Kaggle.State.push({...}) using balanced JSONDecoder."""
     out: list[dict[str, Any]] = []
-    for m in re.finditer(r"Kaggle\.State\.push\((\{.*?\})\);</script>", html_text, re.DOTALL):
+    decoder = json.JSONDecoder()
+    marker = "Kaggle.State.push("
+    pos = 0
+    while True:
+        idx = html_text.find(marker, pos)
+        if idx == -1:
+            break
+        start = idx + len(marker)
+        while start < len(html_text) and html_text[start] in " \t\r\n":
+            start += 1
         try:
-            out.append(json.loads(m.group(1)))
+            obj, end = decoder.raw_decode(html_text, start)
+            if isinstance(obj, dict):
+                out.append(obj)
+            pos = end
         except Exception:
-            pass
+            pos = start + 1
     return out
 
 
-def discover_top_kernels(web: KaggleWebClient, auth_mode: str) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Discover the top-N kernels by scoreDescending using multiple methods."""
+def stream_download(sess: requests.Session, url: str, dst: pathlib.Path, max_bytes: int, timeout: int = 180) -> dict[str, Any]:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with sess.get(url, stream=True, timeout=timeout, allow_redirects=True) as r:
+            ct = r.headers.get("Content-Type", "")
+            cl = r.headers.get("Content-Length")
+            cd = r.headers.get("Content-Disposition", "")
+            if r.status_code != 200:
+                snippet = ""
+                try:
+                    snippet = r.text[:300]
+                except Exception:
+                    pass
+                return {"ok": False, "status": r.status_code, "content_type": ct, "final_url": r.url[:200], "snippet": snippet}
+            if cl and cl.isdigit() and int(cl) > max_bytes:
+                return {"ok": False, "status": 200, "skipped": f"content-length {int(cl)} > {max_bytes}", "content_type": ct}
+            written = 0
+            first_bytes = b""
+            with dst.open("wb") as f:
+                for chunk in r.iter_content(chunk_size=1024 * 512):
+                    if not chunk:
+                        continue
+                    if not first_bytes:
+                        first_bytes = chunk[:256]
+                    written += len(chunk)
+                    if written > max_bytes:
+                        f.close()
+                        dst.unlink(missing_ok=True)
+                        return {"ok": False, "status": 200, "skipped": f"stream exceeded {max_bytes} bytes"}
+                    f.write(chunk)
+            # Detect accidental HTML login/challenge page when downloading binary/code
+            if "text/html" in ct.lower() and (first_bytes.lstrip().startswith(b"<!DOCTYPE") or first_bytes.lstrip().startswith(b"<html")):
+                preview = first_bytes.decode("utf-8", errors="replace")
+                dst.unlink(missing_ok=True)
+                return {"ok": False, "status": 200, "html_interstitial": True, "content_type": ct, "final_url": r.url[:200], "snippet": preview[:250]}
+            return {"ok": True, "status": 200, "bytes": written, "content_type": ct, "content_disposition": cd}
+    except Exception as exc:
+        dst.unlink(missing_ok=True)
+        return {"ok": False, "status": -1, "error": f"{type(exc).__name__}: {exc}"}
+
+
+def bootstrap_web(web_sess: requests.Session) -> dict[str, Any]:
     diag: dict[str, Any] = {}
+    r = web_sess.get(TARGET_URL, timeout=45, allow_redirects=True)
+    diag["target_status"] = r.status_code
+    diag["target_final_url"] = r.url[:200]
+    diag["target_content_type"] = r.headers.get("Content-Type", "")
+    diag["target_len"] = len(r.text)
+    diag["cookies"] = sorted(web_sess.cookies.keys())
+    diag["has_kaggle_state"] = "Kaggle.State.push(" in r.text
+    diag["target_head"] = r.text[:400].replace("\n", " ")
+    xsrf = web_sess.cookies.get("XSRF-TOKEN")
+    if xsrf:
+        web_sess.headers["X-XSRF-TOKEN"] = urllib.parse.unquote(xsrf)
+        diag["xsrf_acquired"] = True
+    else:
+        diag["xsrf_acquired"] = False
+    return diag
+
+
+def post_rpc(web_sess: requests.Session, path: str, payload: dict[str, Any], timeout: int = 45) -> tuple[int, Any, str]:
+    url = f"https://www.kaggle.com/api/i/{path}"
+    hdrs = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Origin": "https://www.kaggle.com",
+        "Referer": TARGET_URL,
+    }
+    xsrf = web_sess.cookies.get("XSRF-TOKEN")
+    if xsrf:
+        hdrs["X-XSRF-TOKEN"] = urllib.parse.unquote(xsrf)
+    try:
+        r = web_sess.post(url, json=payload, headers=hdrs, timeout=timeout)
+        ct = r.headers.get("Content-Type", "")
+        if r.status_code == 200 and r.text.strip():
+            try:
+                return r.status_code, r.json(), ct
+            except Exception:
+                return r.status_code, {"raw_head": r.text[:500]}, ct
+        return r.status_code, {"raw_head": r.text[:500]}, ct
+    except Exception as exc:
+        return -1, {"error": f"{type(exc).__name__}: {exc}"}, ""
+
+
+def discover_top_kernels(web_sess: requests.Session, api_sess: requests.Session) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    diag: dict[str, Any] = {}
+    diag["bootstrap"] = bootstrap_web(web_sess)
     candidates: list[dict[str, Any]] = []
 
-    # Method 1: Kaggle internal web RPC (matches the exact URL filter excludeNonAccessedDatasources=true!)
-    status, rpc_data = web.post_rpc(
+    # 1. Probe Kaggle Web RPC ListKernels
+    status, rpc_data, ct = post_rpc(
+        web_sess,
         "kernels.KernelsService/ListKernels",
         {
             "kernelFilterCriteria": {
@@ -324,11 +369,11 @@ def discover_top_kernels(web: KaggleWebClient, auth_mode: str) -> tuple[list[dic
         },
     )
     diag["rpc_list_status"] = status
+    diag["rpc_list_ct"] = ct
     if status == 200 and isinstance(rpc_data, dict) and rpc_data.get("kernels"):
         diag["rpc_list_count"] = len(rpc_data["kernels"])
         for k in rpc_data["kernels"]:
             script_url = k.get("scriptUrl", "") or ""
-            # e.g. /code/owner/slug
             parts = [p for p in script_url.strip("/").split("/") if p]
             if len(parts) >= 3 and parts[0] == "code":
                 ref = f"{parts[1]}/{parts[2]}"
@@ -351,28 +396,44 @@ def discover_top_kernels(web: KaggleWebClient, auth_mode: str) -> tuple[list[dic
                     "script_version_id": k.get("scriptVersionId") or k.get("currentRunningVersionId"),
                     "language": k.get("languageName"),
                     "datasource_count": k.get("totalDataSources"),
-                    "raw_rpc": k,
                     "discovery_source": "web_rpc",
                 }
             )
     else:
-        diag["rpc_list_error"] = str(rpc_data)[:400]
+        diag["rpc_list_preview"] = str(rpc_data)[:400]
 
-    # Method 2: Kaggle v1 REST API (if authenticated or public)
+    # 2. Probe Kaggle public REST API v1 kernels/list (works unauthenticated too if not WAF-blocked!)
     api_url = (
         f"https://www.kaggle.com/api/v1/kernels/list"
         f"?competition={urllib.parse.quote(COMPETITION_SLUG)}"
         f"&sortBy=scoreDescending&pageSize=25"
     )
-    a_status, a_body, _ = http_get_bytes(api_url, headers=make_api_headers(), timeout=45)
-    diag["api_v1_list_status"] = a_status
     api_items: list[dict[str, Any]] = []
-    if a_status == 200:
-        try:
-            api_items = json.loads(a_body.decode("utf-8"))
-            diag["api_v1_list_count"] = len(api_items)
-        except Exception as exc:
-            diag["api_v1_parse_error"] = str(exc)
+    try:
+        ra = api_sess.get(api_url, headers={"Accept": "application/json"}, timeout=45)
+        diag["api_v1_list_status"] = ra.status_code
+        diag["api_v1_list_ct"] = ra.headers.get("Content-Type", "")
+        diag["api_v1_list_len"] = len(ra.content)
+        if ra.status_code == 200 and ra.text.strip():
+            try:
+                parsed = ra.json()
+                if isinstance(parsed, list):
+                    api_items = parsed
+                    diag["api_v1_list_count"] = len(api_items)
+                else:
+                    diag["api_v1_list_preview"] = str(parsed)[:400]
+            except Exception:
+                diag["api_v1_list_preview"] = ra.text[:400]
+    except Exception as exc:
+        diag["api_v1_list_err"] = str(exc)
+
+    # 3. Also test `kaggle kernels list` CLI directly (with `six` installed)
+    cli_list = run_cmd(
+        ["kaggle", "kernels", "list", "--competition", COMPETITION_SLUG, "--sort-by", "scoreDescending", "--page-size", "15", "-v"],
+        timeout=60,
+    )
+    diag["cli_list_ok"] = cli_list["ok"]
+    diag["cli_list_preview"] = (cli_list["stdout"] or cli_list["stderr"])[:500]
 
     if not candidates and api_items:
         for item in api_items:
@@ -386,15 +447,12 @@ def discover_top_kernels(web: KaggleWebClient, auth_mode: str) -> tuple[list[dic
                         "votes": item.get("totalVotes"),
                         "last_run_time": item.get("lastRunTime"),
                         "language": item.get("language"),
-                        "raw_api_v1": item,
                         "discovery_source": "api_v1",
                     }
                 )
     elif candidates and api_items:
-        # Save api_v1 order for audit comparison
         diag["api_v1_top10_refs"] = [x.get("ref") for x in api_items[:10]]
 
-    # Method 3: Fallback snapshot
     if not candidates:
         diag["used_fallback_slugs"] = True
         for item in FALLBACK_TOP_SLUGS:
@@ -402,7 +460,6 @@ def discover_top_kernels(web: KaggleWebClient, auth_mode: str) -> tuple[list[dic
             c["discovery_source"] = "fallback_snapshot"
             candidates.append(c)
 
-    # Deduplicate preserving order
     seen: set[str] = set()
     unique: list[dict[str, Any]] = []
     for c in candidates:
@@ -411,12 +468,10 @@ def discover_top_kernels(web: KaggleWebClient, auth_mode: str) -> tuple[list[dic
             seen.add(r)
             unique.append(c)
 
-    # Save full listing for reference
     (DATA_DIR / "top_kernels_raw_listing.json").write_text(
         json.dumps({"diag": diag, "web_candidates": unique[:25], "api_v1_items": api_items[:25]}, indent=2, default=str),
         encoding="utf-8",
     )
-
     return unique[:TOP_N], diag
 
 
@@ -465,7 +520,6 @@ def inventory_dir(base: pathlib.Path) -> list[dict[str, Any]]:
 
 
 def extract_notebook_readable_py(ipynb_path: pathlib.Path, out_py: pathlib.Path, out_outputs_txt: pathlib.Path) -> dict[str, Any]:
-    """Convert .ipynb into a clean .py source representation + separate cell text outputs file."""
     stats = {"code_cells": 0, "markdown_cells": 0, "cells_with_outputs": 0}
     try:
         nb = json.loads(ipynb_path.read_text(encoding="utf-8", errors="replace"))
@@ -518,82 +572,143 @@ def extract_notebook_readable_py(ipynb_path: pathlib.Path, out_py: pathlib.Path,
     out_py.write_text("".join(py_lines), encoding="utf-8")
     out_text = "".join(out_lines)
     if len(out_text.encode("utf-8")) > MAX_GIT_FILE_BYTES:
-        out_text = out_text[: MAX_GIT_FILE_BYTES // 2] + "\n... [TRUNCATED FOR GIT; SEE ACTIONS ARTIFACT] ...\n" + out_text[-(MAX_GIT_FILE_BYTES // 3):]
+        out_text = (
+            out_text[: MAX_GIT_FILE_BYTES // 2]
+            + "\n... [TRUNCATED FOR GIT; SEE ACTIONS ARTIFACT] ...\n"
+            + out_text[-(MAX_GIT_FILE_BYTES // 3) :]
+        )
     if stats["cells_with_outputs"] > 0:
         out_outputs_txt.write_text(out_text, encoding="utf-8")
     return stats
 
 
-def download_rendered_notebook_and_meta(web: KaggleWebClient, owner: str, slug: str, raw_kdir: pathlib.Path, version_id: int | None) -> dict[str, Any]:
-    """Fetch public Kaggle page state, rendered notebook (with outputs), logs, and output listing."""
+def collect_datasources_from_obj(obj: Any, ds_refs: set[str], kr_refs: set[str], comp_refs: set[str], model_refs: set[str]) -> None:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            kl = k.lower()
+            if isinstance(v, str):
+                if v.startswith("/datasets/"):
+                    parts = [p for p in v.split("/") if p]
+                    if len(parts) >= 3:
+                        ds_refs.add(f"{parts[1]}/{parts[2]}")
+                elif v.startswith("/code/") and kl in ("datasourceurl", "kernelurl", "url", "scripturl", "reference"):
+                    parts = [p for p in v.split("/") if p]
+                    if len(parts) >= 3:
+                        kr_refs.add(f"{parts[1]}/{parts[2]}")
+                elif v.startswith("/competitions/") and kl in ("datasourceurl", "competitionurl", "url"):
+                    parts = [p for p in v.split("/") if p]
+                    if len(parts) >= 2:
+                        comp_refs.add(parts[1])
+                elif v.startswith("/models/"):
+                    parts = [p for p in v.split("/") if p]
+                    if len(parts) >= 3:
+                        model_refs.add(f"{parts[1]}/{parts[2]}")
+            elif kl in ("datasetsources", "dataset_sources", "datasetdatasources") and isinstance(v, list):
+                for item in v:
+                    if isinstance(item, str) and "/" in item:
+                        ds_refs.add(item.strip("/"))
+                    else:
+                        collect_datasources_from_obj(item, ds_refs, kr_refs, comp_refs, model_refs)
+                continue
+            elif kl in ("kernelsources", "kernel_sources", "kerneldatasources") and isinstance(v, list):
+                for item in v:
+                    if isinstance(item, str) and "/" in item:
+                        kr_refs.add(item.strip("/"))
+                    else:
+                        collect_datasources_from_obj(item, ds_refs, kr_refs, comp_refs, model_refs)
+                continue
+            collect_datasources_from_obj(v, ds_refs, kr_refs, comp_refs, model_refs)
+    elif isinstance(obj, list):
+        for item in obj:
+            collect_datasources_from_obj(item, ds_refs, kr_refs, comp_refs, model_refs)
+
+
+def fetch_kernel_via_web(web_sess: requests.Session, owner: str, slug: str, raw_kdir: pathlib.Path, version_id: int | None) -> dict[str, Any]:
     info: dict[str, Any] = {}
     url = f"https://www.kaggle.com/code/{owner}/{slug}"
-    status, page_html = web.get_page(url)
-    info["page_status"] = status
-    states = extract_kaggle_state(page_html) if status == 200 else []
+    r = web_sess.get(url, timeout=45, allow_redirects=True)
+    info["page_status"] = r.status_code
+    info["page_len"] = len(r.text)
+    info["page_ct"] = r.headers.get("Content-Type", "")
+    states = extract_kaggle_state_balanced(r.text) if r.status_code == 200 else []
+    info["state_blocks"] = len(states)
+    if not states and r.status_code == 200:
+        info["page_head"] = r.text[:400].replace("\n", " ")
+
+    ds_refs: set[str] = set()
+    kr_refs: set[str] = set()
+    comp_refs: set[str] = set()
+    model_refs: set[str] = set()
+    output_file_urls: list[dict[str, Any]] = []
+
     if states:
-        (raw_kdir / "web_page_state.json").write_text(
-            json.dumps(states, indent=2, default=str), encoding="utf-8"
-        )
-        # Extract key fields like scriptVersionId, dataSources, bestPublicScore, logUrl, renderedOutputUrl
-        blob_str = json.dumps(states)
+        (raw_kdir / "web_page_state.json").write_text(json.dumps(states, indent=2, default=str), encoding="utf-8")
+        blob_str = json.dumps(states, default=str)
         if not version_id:
-            m = re.search(r'"scriptVersionId"\s*:\s*(\d+)', blob_str)
-            if m:
-                version_id = int(m.group(1))
+            for pat in (r'"scriptVersionId"\s*:\s*(\d+)', r'"currentKernelVersionId"\s*:\s*(\d+)', r'"versionId"\s*:\s*(\d+)'):
+                m = re.search(pat, blob_str)
+                if m:
+                    version_id = int(m.group(1))
+                    break
         m_score = re.search(r'"bestPublicScore"\s*:\s*([0-9.]+)', blob_str)
         if m_score:
             info["page_best_public_score"] = float(m_score.group(1))
         m_ver = re.search(r'"versionNumber"\s*:\s*(\d+)', blob_str)
         if m_ver:
             info["version_number"] = int(m_ver.group(1))
-        m_rendered = re.search(r'"renderedOutputUrl"\s*:\s*"([^"]+)"', blob_str)
-        if m_rendered:
-            info["rendered_output_url"] = m_rendered.group(1)
+        for field in ("renderedOutputUrl", "logUrl", "sourceCodeUrl", "notebookUrl"):
+            m = re.search(rf'"{field}"\s*:\s*"(https?://[^"]+)"', blob_str)
+            if m:
+                info[field] = m.group(1)
 
-        # Recursively find datasource URLs / kernel refs / dataset refs
-        ds_refs: set[str] = set()
-        kr_refs: set[str] = set()
-        for m_ds in re.finditer(r'"datasetUrl"\s*:\s*"/datasets/([^"]+)"', blob_str):
-            ds_refs.add(m_ds.group(1))
-        for m_ds in re.finditer(r'"dataSourceUrl"\s*:\s*"/datasets/([^"]+)"', blob_str):
-            ds_refs.add(m_ds.group(1))
-        for m_kr in re.finditer(r'"dataSourceUrl"\s*:\s*"/code/([^"]+)"', blob_str):
-            kr_refs.add(m_kr.group(1))
-        for m_kr in re.finditer(r'"kernelUrl"\s*:\s*"/code/([^"]+)"', blob_str):
-            kr_refs.add(m_kr.group(1))
-        if ds_refs:
-            info["web_dataset_sources"] = sorted(ds_refs)
-        if kr_refs:
-            info["web_kernel_sources"] = sorted(kr_refs)
+        # Pull datasource references from structured state
+        for st_obj in states:
+            if "kernelRun" in st_obj or "dataSources" in st_obj or "kernel" in st_obj:
+                collect_datasources_from_obj(st_obj, ds_refs, kr_refs, comp_refs, model_refs)
+        kr_refs.discard(f"{owner}/{slug}")
 
-        # Find inline scriptVersion log URLs or output file URLs
-        m_log = re.search(r'"logUrl"\s*:\s*"([^"]+)"', blob_str)
-        if m_log:
-            info["log_url"] = m_log.group(1)
-        m_nb_out = re.search(r'"sourceCodeUrl"\s*:\s*"([^"]+)"', blob_str)
-        if m_nb_out:
-            info["source_code_url"] = m_nb_out.group(1)
+    # Also query /input page for complete datasource list if needed
+    gst, gdata, _ = post_rpc(
+        web_sess,
+        "kernels.KernelsService/GetKernel",
+        {"userName": owner, "kernelSlug": slug},
+    )
+    info["rpc_get_kernel_status"] = gst
+    if gst == 200 and isinstance(gdata, dict) and ("id" in gdata or "kernel" in gdata or "scriptVersionId" in gdata):
+        (raw_kdir / "rpc_kernel_detail.json").write_text(json.dumps(gdata, indent=2, default=str), encoding="utf-8")
+        collect_datasources_from_obj(gdata, ds_refs, kr_refs, comp_refs, model_refs)
+        kr_refs.discard(f"{owner}/{slug}")
+        if not version_id:
+            m = re.search(r'"scriptVersionId"\s*:\s*(\d+)', json.dumps(gdata))
+            if m:
+                version_id = int(m.group(1))
 
     info["script_version_id"] = version_id
+    info["web_dataset_sources"] = sorted(ds_refs)
+    info["web_kernel_sources"] = sorted(kr_refs)
+    info["web_competition_sources"] = sorted(comp_refs)
+    info["web_model_sources"] = sorted(model_refs)
 
     if version_id:
-        # 1. Raw source download endpoint (works even without Kaggle auth for public notebooks!)
+        # Source code download (usually public!)
         src_url = f"https://www.kaggle.com/kernels/scriptcontent/{version_id}/download"
-        st, body, hdrs = http_get_bytes(src_url, timeout=90)
-        info["scriptcontent_download_status"] = st
-        if st == 200 and body:
-            cd = hdrs.get("Content-Disposition", "")
+        tmp_dst = raw_kdir / "source_web" / f"{slug}.ipynb"
+        dl = stream_download(web_sess, src_url, tmp_dst, max_bytes=100 * 1024 * 1024, timeout=90)
+        info["scriptcontent_dl"] = dl
+        if dl.get("ok"):
+            cd = dl.get("content_disposition", "")
             m_fn = re.search(r'filename="?([^";]+)"?', cd)
-            fname = m_fn.group(1) if m_fn else f"{slug}.ipynb"
-            out_path = raw_kdir / "source_web" / fname
-            out_path.parent.mkdir(parents=True, exist_ok=True)
-            out_path.write_bytes(body)
-            info["scriptcontent_file"] = str(out_path.relative_to(raw_kdir))
-            info["scriptcontent_bytes"] = len(body)
+            if m_fn and m_fn.group(1) != tmp_dst.name:
+                target = tmp_dst.parent / pathlib.Path(m_fn.group(1)).name
+                tmp_dst.rename(target)
+                info["scriptcontent_file"] = str(target.relative_to(raw_kdir))
+            else:
+                info["scriptcontent_file"] = str(tmp_dst.relative_to(raw_kdir))
 
-        # 2. Fetch rendered kernel log via RPC
-        lst, ldata = web.post_rpc(
+        # Rendered notebook JSON (often hosted on GCS signed URL in renderedOutputUrl!)
+        # Also RPC GetKernelVersionLog
+        lst, ldata, _ = post_rpc(
+            web_sess,
             "kernels.KernelsService/GetKernelVersionLog",
             {"scriptVersionId": version_id},
         )
@@ -611,133 +726,141 @@ def download_rendered_notebook_and_meta(web: KaggleWebClient, owner: str, slug: 
                 (log_dir / "rpc_kernel.log").write_text(str(ldata["log"]), encoding="utf-8")
             info["rpc_log_saved"] = True
 
-        # 3. Also query output files via RPC
-        ost, odata = web.post_rpc(
+        # RPC ListKernelVersionOutputFiles
+        ost, odata, _ = post_rpc(
+            web_sess,
             "kernels.KernelsService/ListKernelVersionOutputFiles",
             {"scriptVersionId": version_id, "pageSize": 200},
         )
         info["rpc_output_list_status"] = ost
-        if ost == 200 and isinstance(odata, dict):
-            (raw_kdir / "rpc_output_files.json").write_text(
-                json.dumps(odata, indent=2, default=str), encoding="utf-8"
-            )
-            files_list = odata.get("files") or odata.get("outputFiles") or []
-            info["rpc_output_file_count"] = len(files_list)
+        if ost == 200 and isinstance(odata, dict) and ("files" in odata or "outputFiles" in odata or "nodes" in odata):
+            (raw_kdir / "rpc_output_files.json").write_text(json.dumps(odata, indent=2, default=str), encoding="utf-8")
+            for item in (odata.get("files") or odata.get("outputFiles") or odata.get("nodes") or []):
+                if isinstance(item, dict):
+                    u = item.get("url") or item.get("downloadUrl")
+                    fn = item.get("fileName") or item.get("name")
+                    if fn:
+                        output_file_urls.append({"name": fn, "url": u, "size": item.get("totalBytes") or item.get("size")})
+            info["rpc_output_files"] = len(output_file_urls)
 
-        # 4. Also try GetKernelVersion / GetKernel RPC for full datasource links
-        gst, gdata = web.post_rpc(
-            "kernels.KernelsService/GetKernel",
-            {"userName": owner, "kernelSlug": slug},
+        # RPC ListKernelVersionDataSources (get exact input datasets & upstream kernels!)
+        dst_st, dst_data, _ = post_rpc(
+            web_sess,
+            "kernels.KernelsService/ListKernelSessionDataSources",
+            {"scriptVersionId": version_id},
         )
-        info["rpc_get_kernel_status"] = gst
-        if gst == 200 and isinstance(gdata, dict):
-            (raw_kdir / "rpc_kernel_detail.json").write_text(
-                json.dumps(gdata, indent=2, default=str), encoding="utf-8"
-            )
+        info["rpc_ds_status"] = dst_st
+        if dst_st == 200 and isinstance(dst_data, dict):
+            (raw_kdir / "rpc_datasources.json").write_text(json.dumps(dst_data, indent=2, default=str), encoding="utf-8")
+            collect_datasources_from_obj(dst_data, ds_refs, kr_refs, comp_refs, model_refs)
+            kr_refs.discard(f"{owner}/{slug}")
+            info["web_dataset_sources"] = sorted(ds_refs)
+            info["web_kernel_sources"] = sorted(kr_refs)
 
-    # 5. If log_url was found, fetch it directly
-    if info.get("log_url"):
-        st, body, _ = http_get_bytes(info["log_url"], timeout=60)
-        info["log_url_status"] = st
-        if st == 200 and body:
-            log_dir = raw_kdir / "logs"
-            log_dir.mkdir(parents=True, exist_ok=True)
-            (log_dir / "direct_kernel.log").write_bytes(body)
+    # Fetch signed renderedOutputUrl (HTML with all cell outputs) & logUrl if present
+    if info.get("renderedOutputUrl"):
+        rd = web_sess.get(info["renderedOutputUrl"], timeout=60)
+        info["rendered_output_status"] = rd.status_code
+        if rd.status_code == 200 and rd.content:
+            (raw_kdir / "rendered_output.html").write_bytes(rd.content)
+            info["rendered_output_bytes"] = len(rd.content)
 
-    # 6. Check notebook /log page if no log saved yet
-    if not (raw_kdir / "logs").exists():
-        st, log_html = web.get_page(f"https://www.kaggle.com/code/{owner}/{slug}/log")
-        if st == 200:
-            lstates = extract_kaggle_state(log_html)
-            if lstates:
-                (raw_kdir / "web_log_state.json").write_text(
-                    json.dumps(lstates, indent=2, default=str), encoding="utf-8"
-                )
+    if info.get("logUrl"):
+        dl_log = stream_download(web_sess, info["logUrl"], raw_kdir / "logs" / "direct_kernel.log", max_bytes=50 * 1024 * 1024, timeout=60)
+        info["log_url_dl"] = dl_log
 
-    # 7. Check rendered HTML output (contains stdout/tables even when .ipynb lacks outputs!)
-    if info.get("rendered_output_url"):
-        st, body, _ = http_get_bytes(info["rendered_output_url"], timeout=60)
-        info["rendered_output_status"] = st
-        if st == 200 and body:
-            (raw_kdir / "rendered_output.html").write_bytes(body)
-            info["rendered_output_bytes"] = len(body)
+    # Download individual output files if RPC gave direct URLs
+    if DOWNLOAD_OUTPUTS and output_file_urls:
+        max_b = MAX_SINGLE_OUTPUT_MB * 1024 * 1024
+        out_dir = raw_kdir / "output"
+        for item in output_file_urls:
+            if item.get("url"):
+                rel_name = item["name"].lstrip("/")
+                stream_download(web_sess, item["url"], out_dir / rel_name, max_bytes=max_b, timeout=300)
 
     return info
 
 
-def download_rendered_notebook_outputs_via_api(owner: str, slug: str, raw_kdir: pathlib.Path) -> dict[str, Any]:
-    """Use Kaggle v1 API to pull source + list output files + download outputs."""
+def fetch_kernel_via_api(api_sess: requests.Session, owner: str, slug: str, raw_kdir: pathlib.Path, auth_mode: str) -> dict[str, Any]:
+    """Use Kaggle v1 REST API & CLI (even unauthenticated pull works on many public endpoints!)."""
     res: dict[str, Any] = {}
-    headers = make_api_headers()
-    if "Authorization" not in headers:
-        res["skipped"] = "no_api_auth"
-        return res
+    # Try REST API v1 pull directly (works for public notebooks sometimes even without auth!)
+    pull_url = f"https://www.kaggle.com/api/v1/kernels/pull?userName={urllib.parse.quote(owner)}&kernelSlug={urllib.parse.quote(slug)}"
+    try:
+        rp = api_sess.get(pull_url, headers={"Accept": "application/json"}, timeout=90)
+        res["api_pull_status"] = rp.status_code
+        res["api_pull_ct"] = rp.headers.get("Content-Type", "")
+        if rp.status_code == 200 and rp.text.strip():
+            pdata = rp.json()
+            src_dir = raw_kdir / "source_api"
+            src_dir.mkdir(parents=True, exist_ok=True)
+            meta = pdata.get("metadata") or {}
+            blob = pdata.get("blob") or {}
+            (src_dir / "kernel-metadata.json").write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
+            src_code = blob.get("source")
+            if isinstance(src_code, str) and src_code.strip():
+                is_nb = (blob.get("kernelType") or meta.get("kernelType") or "").lower() == "notebook" or src_code.lstrip().startswith("{")
+                ext = ".ipynb" if is_nb else ".py"
+                (src_dir / f"{slug}{ext}").write_text(src_code, encoding="utf-8")
+                res["api_pull_source_bytes"] = len(src_code.encode("utf-8"))
+        else:
+            res["api_pull_preview"] = rp.text[:250]
+    except Exception as exc:
+        res["api_pull_err"] = str(exc)[:250]
 
-    # Pull source + metadata via CLI
-    src_dir = raw_kdir / "source_cli"
-    src_dir.mkdir(parents=True, exist_ok=True)
-    pull_r = run_cmd(["kaggle", "kernels", "pull", "-m", "-p", str(src_dir), f"{owner}/{slug}"], timeout=120)
-    res["cli_pull_ok"] = pull_r["ok"]
-    res["cli_pull_msg"] = (pull_r["stdout"] + " " + pull_r["stderr"]).strip()[:400]
-
-    # Status check
-    stat_r = run_cmd(["kaggle", "kernels", "status", f"{owner}/{slug}"], timeout=60)
-    res["cli_status_ok"] = stat_r["ok"]
-    res["cli_status"] = (stat_r["stdout"] + " " + stat_r["stderr"]).strip()[:300]
-
-    # List output via REST API v1
-    out_api_url = f"https://www.kaggle.com/api/v1/kernels/output?userName={urllib.parse.quote(owner)}&kernelSlug={urllib.parse.quote(slug)}"
-    st, body, _ = http_get_bytes(out_api_url, headers=headers, timeout=90)
-    res["api_output_list_status"] = st
-    if st == 200:
-        try:
-            odata = json.loads(body.decode("utf-8"))
+    # Try REST API v1 kernel output listing (includes log + signed file download URLs!)
+    out_url = f"https://www.kaggle.com/api/v1/kernels/output?userName={urllib.parse.quote(owner)}&kernelSlug={urllib.parse.quote(slug)}"
+    try:
+        ro = api_sess.get(out_url, headers={"Accept": "application/json"}, timeout=90)
+        res["api_output_status"] = ro.status_code
+        if ro.status_code == 200 and ro.text.strip():
+            odata = ro.json()
             (raw_kdir / "api_v1_output.json").write_text(json.dumps(odata, indent=2, default=str), encoding="utf-8")
             if odata.get("log"):
                 log_dir = raw_kdir / "logs"
                 log_dir.mkdir(parents=True, exist_ok=True)
                 (log_dir / "api_v1_kernel.log").write_text(str(odata["log"]), encoding="utf-8")
                 res["api_log_bytes"] = len(str(odata["log"]))
-            res["api_output_files_count"] = len(odata.get("files") or [])
-        except Exception as exc:
-            res["api_output_parse_err"] = str(exc)
+            files = odata.get("files") or []
+            res["api_output_file_count"] = len(files)
+            if DOWNLOAD_OUTPUTS and files:
+                out_dir = raw_kdir / "output"
+                max_b = MAX_SINGLE_OUTPUT_MB * 1024 * 1024
+                dl_count = 0
+                for fi in files:
+                    u = fi.get("url")
+                    fn = fi.get("fileName")
+                    if u and fn:
+                        dst = out_dir / fn.lstrip("/")
+                        if not dst.exists():
+                            dlr = stream_download(api_sess, u, dst, max_bytes=max_b, timeout=300)
+                            if dlr.get("ok"):
+                                dl_count += 1
+                res["api_output_downloaded"] = dl_count
+        else:
+            res["api_output_preview"] = ro.text[:250]
+    except Exception as exc:
+        res["api_output_err"] = str(exc)[:250]
 
-    # Download output files via CLI
-    if DOWNLOAD_OUTPUTS:
-        out_dir = raw_kdir / "output"
-        out_dir.mkdir(parents=True, exist_ok=True)
-        out_r = run_cmd(["kaggle", "kernels", "output", f"{owner}/{slug}", "-p", str(out_dir)], timeout=600)
-        res["cli_output_ok"] = out_r["ok"]
-        res["cli_output_msg"] = (out_r["stdout"] + " " + out_r["stderr"]).strip()[:500]
-        res["cli_output_elapsed_s"] = out_r["elapsed_s"]
+    # If authenticated, also run `kaggle` CLI as backup if anything wasn't saved
+    if auth_mode != "none":
+        if not (raw_kdir / "source_api").exists():
+            src_dir = raw_kdir / "source_cli"
+            src_dir.mkdir(parents=True, exist_ok=True)
+            pr = run_cmd(["kaggle", "kernels", "pull", "-m", "-p", str(src_dir), f"{owner}/{slug}"], timeout=120)
+            res["cli_pull_ok"] = pr["ok"]
+        if DOWNLOAD_OUTPUTS and not ((raw_kdir / "output").exists() and any((raw_kdir / "output").rglob("*"))):
+            out_dir = raw_kdir / "output"
+            out_dir.mkdir(parents=True, exist_ok=True)
+            orr = run_cmd(["kaggle", "kernels", "output", f"{owner}/{slug}", "-p", str(out_dir)], timeout=600)
+            res["cli_output_ok"] = orr["ok"]
+            res["cli_output_msg"] = (orr["stdout"] + " " + orr["stderr"]).strip()[:300]
 
-    return res
-
-
-def download_unauth_outputs_fallback(owner: str, slug: str, version_id: int | None, raw_kdir: pathlib.Path) -> dict[str, Any]:
-    """If authenticated output download did not run/succeed, try public Kaggle output zip endpoint."""
-    res: dict[str, Any] = {}
-    out_dir = raw_kdir / "output"
-    if out_dir.exists() and any(out_dir.rglob("*")):
-        res["already_present"] = True
-        return res
-    if not version_id:
-        res["skipped"] = "no_version_id"
-        return res
-    # Try public kernel output download URL
-    url = f"https://www.kaggle.com/kernels/scriptcontent/{version_id}/output"
-    st, body, hdrs = http_get_bytes(url, timeout=180)
-    res["scriptcontent_output_status"] = st
-    res["content_type"] = hdrs.get("Content-Type", "")
-    if st == 200 and body and not body.lstrip().startswith(b"<!DOCTYPE"):
-        out_dir.mkdir(parents=True, exist_ok=True)
-        fname = "output.zip" if body[:2] == b"PK" else "output.bin"
-        (out_dir / fname).write_bytes(body)
-        res["saved_bytes"] = len(body)
     return res
 
 
 def download_input_sources(
+    api_sess: requests.Session,
     dataset_refs: set[str],
     kernel_refs: set[str],
     auth_mode: str,
@@ -747,53 +870,48 @@ def download_input_sources(
     max_total_bytes = MAX_TOTAL_INPUTS_MB * 1024 * 1024
     max_single_bytes = MAX_SINGLE_DATASET_MB * 1024 * 1024
 
-    if auth_mode == "none":
-        summary["note"] = "Skipped authenticated input dataset/competition downloads because no Kaggle credentials are configured."
-        # Still try to list public dataset metadata via web/api
-        for dref in sorted(dataset_refs):
-            summary["datasets"][dref] = {"status": "requires_auth"}
-        for kref in sorted(kernel_refs):
-            summary["kernels"][kref] = {"status": "requires_auth"}
-        return summary
-
-    # 1. Competition data
+    # 1. Competition data (always attempt when auth set; also check unauth status cleanly)
     if DOWNLOAD_COMPETITION:
         comp_dir = RAW_DIR / "inputs" / "competition"
         comp_dir.mkdir(parents=True, exist_ok=True)
-        fl = run_cmd(["kaggle", "competitions", "files", "-c", COMPETITION_SLUG, "-v"], timeout=60)
-        summary["competition"]["files_list_ok"] = fl["ok"]
-        summary["competition"]["files_list"] = fl["stdout"][:4000] if fl["ok"] else fl["stderr"][:1000]
-        if fl["ok"]:
-            dl = run_cmd(
-                ["kaggle", "competitions", "download", "-c", COMPETITION_SLUG, "-p", str(comp_dir)],
-                timeout=600,
-            )
-            summary["competition"]["download_ok"] = dl["ok"]
-            summary["competition"]["download_msg"] = (dl["stdout"] + " " + dl["stderr"]).strip()[:500]
-            summary["competition"]["inventory"] = inventory_dir(comp_dir)
-            comp_bytes = sum(x["size_bytes"] for x in summary["competition"]["inventory"])
-            summary["competition"]["total_bytes"] = comp_bytes
+        if auth_mode != "none":
+            fl = run_cmd(["kaggle", "competitions", "files", "-c", COMPETITION_SLUG, "-v"], timeout=60)
+            summary["competition"]["files_list_ok"] = fl["ok"]
+            summary["competition"]["files_list"] = fl["stdout"][:4000] if fl["ok"] else fl["stderr"][:1000]
+            if fl["ok"]:
+                dl = run_cmd(
+                    ["kaggle", "competitions", "download", "-c", COMPETITION_SLUG, "-p", str(comp_dir)],
+                    timeout=600,
+                )
+                summary["competition"]["download_ok"] = dl["ok"]
+                summary["competition"]["download_msg"] = (dl["stdout"] + " " + dl["stderr"]).strip()[:500]
+                summary["competition"]["inventory"] = inventory_dir(comp_dir)
+                summary["competition"]["total_bytes"] = sum(x["size_bytes"] for x in summary["competition"]["inventory"])
+        else:
+            # Check if public API exposes file list
+            rc = api_sess.get(f"https://www.kaggle.com/api/v1/competitions/data/list/{COMPETITION_SLUG}", timeout=30)
+            summary["competition"]["unauth_list_status"] = rc.status_code
+            summary["competition"]["files_list_ok"] = False
+            summary["competition"]["download_ok"] = False
+            summary["competition"]["download_msg"] = "Requires Kaggle credentials + accepted competition rules."
 
     if not DOWNLOAD_INPUTS:
-        summary["note"] = "VQCC_DOWNLOAD_INPUTS=0"
         return summary
 
-    headers = make_api_headers()
-
-    # 2. Referenced datasets
+    # 2. Referenced public datasets (kagglehub / REST API v1 allows public dataset download even without auth!)
     for dref in sorted(dataset_refs):
         parts = dref.strip("/").split("/")
         if len(parts) < 2:
             continue
         owner, dslug = parts[0], parts[1]
         clean_ref = f"{owner}/{dslug}"
-        meta_url = f"https://www.kaggle.com/api/v1/datasets/view/{urllib.parse.quote(owner)}/{urllib.parse.quote(dslug)}"
-        st, body, _ = http_get_bytes(meta_url, headers=headers, timeout=45)
-        dinfo: dict[str, Any] = {"view_status": st}
+        dinfo: dict[str, Any] = {}
         est_bytes = 0
-        if st == 200:
-            try:
-                dj = json.loads(body.decode("utf-8"))
+        try:
+            rv = api_sess.get(f"https://www.kaggle.com/api/v1/datasets/view/{urllib.parse.quote(owner)}/{urllib.parse.quote(dslug)}", timeout=45)
+            dinfo["view_status"] = rv.status_code
+            if rv.status_code == 200 and rv.text.strip():
+                dj = rv.json()
                 est_bytes = int(dj.get("totalBytes") or 0)
                 dinfo["title"] = dj.get("title")
                 dinfo["total_bytes_reported"] = est_bytes
@@ -801,24 +919,35 @@ def download_input_sources(
                 dinfo["current_version"] = dj.get("currentVersionNumber")
                 dinfo["license"] = dj.get("licenseName")
                 dinfo["last_updated"] = dj.get("lastUpdated")
-            except Exception:
-                pass
+        except Exception as exc:
+            dinfo["view_err"] = str(exc)[:200]
+
         if est_bytes > max_single_bytes:
             dinfo["status"] = f"skipped_too_large ({format_bytes(est_bytes)} > {MAX_SINGLE_DATASET_MB} MB)"
-            # Still list filenames
-            fl = run_cmd(["kaggle", "datasets", "files", clean_ref, "-v"], timeout=45)
-            dinfo["files_listing"] = fl["stdout"][:3000] if fl["ok"] else fl["stderr"][:500]
         elif total_bytes + est_bytes > max_total_bytes:
             dinfo["status"] = "skipped_total_budget_exceeded"
         else:
             ddir = RAW_DIR / "inputs" / "datasets" / safe_slug(clean_ref)
             ddir.mkdir(parents=True, exist_ok=True)
-            dl = run_cmd(
-                ["kaggle", "datasets", "download", clean_ref, "-p", str(ddir), "--unzip"],
-                timeout=300,
-            )
-            dinfo["download_ok"] = dl["ok"]
-            dinfo["download_msg"] = (dl["stdout"] + " " + dl["stderr"]).strip()[:400]
+            zip_dst = ddir / f"{dslug}.zip"
+            dl_url = f"https://www.kaggle.com/api/v1/datasets/download/{urllib.parse.quote(owner)}/{urllib.parse.quote(dslug)}"
+            dlr = stream_download(api_sess, dl_url, zip_dst, max_bytes=max_single_bytes, timeout=300)
+            dinfo["api_dl"] = dlr
+            if dlr.get("ok") and zip_dst.exists():
+                try:
+                    with zipfile.ZipFile(zip_dst, "r") as zf:
+                        zf.extractall(ddir)
+                    zip_dst.unlink(missing_ok=True)
+                    dinfo["status"] = "downloaded"
+                except Exception as exc:
+                    dinfo["unzip_err"] = str(exc)[:200]
+                    dinfo["status"] = "downloaded_zip"
+            elif auth_mode != "none":
+                dl_cli = run_cmd(["kaggle", "datasets", "download", clean_ref, "-p", str(ddir), "--unzip"], timeout=300)
+                dinfo["cli_dl_ok"] = dl_cli["ok"]
+                dinfo["status"] = "downloaded" if dl_cli["ok"] else "download_failed"
+            else:
+                dinfo["status"] = f"failed_unauth (status={dlr.get('status')})"
             inv = inventory_dir(ddir)
             dinfo["file_count"] = len(inv)
             actual_bytes = sum(x["size_bytes"] for x in inv)
@@ -826,29 +955,23 @@ def download_input_sources(
             dinfo["actual_human"] = format_bytes(actual_bytes)
             dinfo["files"] = inv[:200]
             total_bytes += actual_bytes
-            dinfo["status"] = "downloaded" if dl["ok"] else "download_failed"
         summary["datasets"][clean_ref] = dinfo
 
-    # 3. Referenced upstream kernel sources (source code + metadata + outputs if within budget)
+    # 3. Referenced upstream kernels (pull source + output via API even unauth!)
     for kref in sorted(kernel_refs):
         parts = kref.strip("/").split("/")
         if len(parts) < 2:
             continue
         owner, kslug = parts[0], parts[1]
         clean_ref = f"{owner}/{kslug}"
-        kinfo: dict[str, Any] = {}
         kdir = RAW_DIR / "inputs" / "kernels" / safe_slug(clean_ref)
         kdir.mkdir(parents=True, exist_ok=True)
-        pr = run_cmd(["kaggle", "kernels", "pull", "-m", "-p", str(kdir / "source"), clean_ref], timeout=90)
-        kinfo["pull_ok"] = pr["ok"]
-        if total_bytes < max_total_bytes:
-            orr = run_cmd(["kaggle", "kernels", "output", clean_ref, "-p", str(kdir / "output")], timeout=240)
-            kinfo["output_ok"] = orr["ok"]
-            kinfo["output_msg"] = (orr["stdout"] + " " + orr["stderr"]).strip()[:300]
+        kinfo = fetch_kernel_via_api(api_sess, owner, kslug, kdir, auth_mode)
         inv = inventory_dir(kdir)
         actual_bytes = sum(x["size_bytes"] for x in inv)
         kinfo["actual_bytes"] = actual_bytes
         kinfo["actual_human"] = format_bytes(actual_bytes)
+        kinfo["file_count"] = len(inv)
         kinfo["files"] = inv[:100]
         total_bytes += actual_bytes
         summary["kernels"][clean_ref] = kinfo
@@ -862,8 +985,7 @@ def copy_if_small(src: pathlib.Path, dst: pathlib.Path, max_bytes: int = MAX_GIT
     if not src.exists() or not src.is_file():
         return False
     dst.parent.mkdir(parents=True, exist_ok=True)
-    sz = src.stat().st_size
-    if sz <= max_bytes:
+    if src.stat().st_size <= max_bytes:
         shutil.copy2(src, dst)
         return True
     return False
@@ -882,8 +1004,7 @@ def copy_log_truncated(src: pathlib.Path, dst: pathlib.Path, max_bytes: int = MA
 
 
 def build_circuit_dedup_table(kernel_records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Compare sha256 of invsqrt, dqi, and dfthcsos files across all downloaded top-10 outputs."""
-    by_role: dict[str, dict[str, list[str]]] = {"invsqrt": {}, "dqi": {}, "dfthcsos_npz": {}, "submission_zip": {}}
+    by_role: dict[str, dict[str, list[str]]] = {"submission_zip": {}, "invsqrt": {}, "dqi": {}, "dfthcsos_npz": {}}
     for rec in kernel_records:
         label = f"#{rec['rank']:02d} {rec['ref']}"
         for f in rec.get("output_inventory", []):
@@ -919,13 +1040,14 @@ def render_markdown_report(inventory: dict[str, Any]) -> str:
         f"- **Generated (UTC):** `{inventory['generated_utc']}`",
         f"- **Competition:** `{COMPETITION_SLUG}` (ID `{COMPETITION_ID}`)",
         f"- **Source URL:** {TARGET_URL}",
-        f"- **Auth Mode:** `{auth['auth_mode']}` | CLI: `{auth['kaggle_cli_version']}`",
+        f"- **Auth Mode:** `{auth['auth_mode']}` | **Any Secret Set:** `{auth['any_secret_set']}`",
+        f"- **Kaggle CLI:** `{auth['kaggle_cli_version']}`",
         f"- **Competition Files Auth OK:** `{auth['competition_files_auth_ok']}`",
         f"- **Secrets Presence (boolean only):** `{json.dumps(auth['env_presence'])}`",
         "",
         "## Top 10 Highest-Scoring Public Notebooks",
         "",
-        "| Rank | Kernel Ref | Score | Title | Source Pulled | Logs Saved | Outputs Count | Datasets Referenced | Upstream Kernels |",
+        "| Rank | Kernel Ref | Score | Title | Source | Logs | Outputs | Datasets | Upstream Kernels |",
         "| ---: | --- | ---: | --- | :---: | :---: | ---: | ---: | ---: |",
     ]
     for rec in inventory["kernels"]:
@@ -945,7 +1067,7 @@ def render_markdown_report(inventory: dict[str, Any]) -> str:
         groups = dedup.get(role, {})
         lines.append(f"### `{role}` ({len(groups)} unique hash{'es' if len(groups) != 1 else ''})")
         if not groups:
-            lines.append("- _None downloaded yet._")
+            lines.append("- _None downloaded._")
         else:
             for h, owners in groups.items():
                 lines.append(f"- **`{h}`** ({len(owners)}x): " + ", ".join(owners))
@@ -954,7 +1076,7 @@ def render_markdown_report(inventory: dict[str, Any]) -> str:
     lines.extend(["## Referenced Input Datasets", ""])
     ds_map = (inventory.get("inputs") or {}).get("datasets", {})
     if not ds_map:
-        lines.append("_No dataset references extracted._")
+        lines.append("_None extracted._")
     else:
         lines.append("| Dataset Ref | Status | Size | Files | License |")
         lines.append("| --- | --- | ---: | ---: | --- |")
@@ -968,20 +1090,21 @@ def render_markdown_report(inventory: dict[str, Any]) -> str:
     lines.extend(["", "## Referenced Upstream Kernels", ""])
     kr_map = (inventory.get("inputs") or {}).get("kernels", {})
     if not kr_map:
-        lines.append("_No upstream kernel references extracted._")
+        lines.append("_None extracted._")
     else:
-        lines.append("| Kernel Ref | Source Pulled | Output Pulled | Size |")
-        lines.append("| --- | :---: | :---: | ---: |")
+        lines.append("| Kernel Ref | API Pull | API Output Files | Downloaded | Size |")
+        lines.append("| --- | :---: | ---: | ---: | ---: |")
         for kref, kinfo in sorted(kr_map.items()):
             lines.append(
-                f"| `{kref}` | {'✅' if kinfo.get('pull_ok') else '❌'} | "
-                f"{'✅' if kinfo.get('output_ok') else '❌'} | {kinfo.get('actual_human', '-')} |"
+                f"| `{kref}` | `{kinfo.get('api_pull_status')}` | "
+                f"{kinfo.get('api_output_file_count', '-')} | "
+                f"{kinfo.get('api_output_downloaded', '-')} | "
+                f"{kinfo.get('actual_human', '-')} |"
             )
 
     comp = (inventory.get("inputs") or {}).get("competition", {})
     lines.extend(["", "## Competition Data", ""])
-    lines.append(f"- `files_list_ok`: `{comp.get('files_list_ok')}`")
-    lines.append(f"- `download_ok`: `{comp.get('download_ok')}`")
+    lines.append(f"- `files_list_ok`: `{comp.get('files_list_ok')}` | `download_ok`: `{comp.get('download_ok')}`")
     if comp.get("total_bytes") is not None:
         lines.append(f"- `total_size`: `{format_bytes(comp['total_bytes'])}`")
     if comp.get("download_msg"):
@@ -993,14 +1116,14 @@ def render_markdown_report(inventory: dict[str, Any]) -> str:
         lines.append(f"- **Title:** {rec.get('title')}")
         lines.append(f"- **URL:** https://www.kaggle.com/code/{rec['ref']}")
         lines.append(f"- **Version ID:** `{rec.get('script_version_id')}` | **Discovery:** `{rec.get('discovery_source')}`")
-        lines.append(f"- **Source Files (Git):** `{rec.get('git_files', [])}`")
+        lines.append(f"- **Git Files:** `{rec.get('git_files', [])}`")
         if rec.get("dataset_sources"):
-            lines.append(f"- **Dataset Sources:** {', '.join(f'`{d}`' for d in rec['dataset_sources'])}")
+            lines.append(f"- **Dataset Sources ({len(rec['dataset_sources'])}):** {', '.join(f'`{d}`' for d in rec['dataset_sources'])}")
         if rec.get("kernel_sources"):
-            lines.append(f"- **Kernel Sources:** {', '.join(f'`{k}`' for k in rec['kernel_sources'])}")
+            lines.append(f"- **Kernel Sources ({len(rec['kernel_sources'])}):** {', '.join(f'`{k}`' for k in rec['kernel_sources'])}")
         if rec.get("output_inventory"):
-            lines.append("- **Output Files:**")
-            for f in rec["output_inventory"][:30]:
+            lines.append(f"- **Output Files ({len(rec['output_inventory'])}):**")
+            for f in rec["output_inventory"][:40]:
                 lines.append(f"  - `{f['rel_path']}` ({f['size_human']}, sha256=`{(f.get('sha256') or '')[:12]}`)")
                 zc = f.get("zip_contents")
                 if zc and zc.get("valid_zip"):
@@ -1011,6 +1134,9 @@ def render_markdown_report(inventory: dict[str, Any]) -> str:
 
 
 def main() -> int:
+    # Clean previous git mirror of top10 so stale files don't linger
+    if GIT_SUBMISSIONS_DIR.exists():
+        shutil.rmtree(GIT_SUBMISSIONS_DIR)
     RAW_DIR.mkdir(parents=True, exist_ok=True)
     GIT_SUBMISSIONS_DIR.mkdir(parents=True, exist_ok=True)
     GIT_METRIC_DIR.mkdir(parents=True, exist_ok=True)
@@ -1021,21 +1147,24 @@ def main() -> int:
     auth = setup_kaggle_auth()
     print(json.dumps(auth, indent=2))
 
+    web_sess = make_session(with_api_auth=False)
+    api_sess = make_session(with_api_auth=True)
+
     print("=== [2/5] Discovering Top-10 Kernels ===")
-    web = KaggleWebClient()
-    top_kernels, disc_diag = discover_top_kernels(web, auth["auth_mode"])
-    print(f"Discovered {len(top_kernels)} kernels. Diag: {json.dumps(disc_diag, default=str)[:800]}")
+    top_kernels, disc_diag = discover_top_kernels(web_sess, api_sess)
+    print(f"Discovered {len(top_kernels)} kernels.")
+    print(f"Diag: {json.dumps(disc_diag, default=str)[:1500]}")
     for i, k in enumerate(top_kernels, 1):
-        print(f"  #{i:02d} {k['ref']}  score={k.get('score')}  src={k.get('discovery_source')}")
+        print(f"  #{i:02d} {k['ref']}  score={k.get('score')}  src={k.get('discovery_source')}  ver={k.get('script_version_id')}")
 
     print("=== [3/5] Pulling Official Metric Notebook ===")
     metric_raw = RAW_DIR / "metric"
     metric_raw.mkdir(parents=True, exist_ok=True)
-    metric_web = download_rendered_notebook_and_meta(web, "metric", "google-quantum-ai-metric", metric_raw, None)
-    metric_api = download_rendered_notebook_outputs_via_api("metric", "google-quantum-ai-metric", metric_raw)
-    for src_sub in (metric_raw / "source_cli", metric_raw / "source_web"):
+    metric_web = fetch_kernel_via_web(web_sess, "metric", "google-quantum-ai-metric", metric_raw, None)
+    metric_api = fetch_kernel_via_api(api_sess, "metric", "google-quantum-ai-metric", metric_raw, auth["auth_mode"])
+    for src_sub in (metric_raw / "source_api", metric_raw / "source_cli", metric_raw / "source_web"):
         if src_sub.exists():
-            for p in src_sub.iterdir():
+            for p in sorted(src_sub.iterdir()):
                 if p.is_file():
                     copy_if_small(p, GIT_METRIC_DIR / p.name)
                     if p.suffix == ".ipynb":
@@ -1056,27 +1185,38 @@ def main() -> int:
         git_kdir.mkdir(parents=True, exist_ok=True)
 
         print(f"\n--- [{rank:02d}/{len(top_kernels)}] {ref} (score={k.get('score')}) ---")
-        web_info = download_rendered_notebook_and_meta(web, owner, slug, raw_kdir, k.get("script_version_id"))
-        api_info = download_rendered_notebook_outputs_via_api(owner, slug, raw_kdir)
-        unauth_out = download_unauth_outputs_fallback(owner, slug, web_info.get("script_version_id"), raw_kdir)
+        api_info = fetch_kernel_via_api(api_sess, owner, slug, raw_kdir, auth["auth_mode"])
+        web_info = fetch_kernel_via_web(web_sess, owner, slug, raw_kdir, k.get("script_version_id"))
 
         # Merge metadata & datasource lists
         ds_sources: set[str] = set(web_info.get("web_dataset_sources") or [])
         kr_sources: set[str] = set(web_info.get("web_kernel_sources") or [])
-        comp_sources: set[str] = set()
+        comp_sources: set[str] = set(web_info.get("web_competition_sources") or [])
 
-        meta_path = raw_kdir / "source_cli" / "kernel-metadata.json"
-        if meta_path.exists():
-            try:
-                meta = json.loads(meta_path.read_text(encoding="utf-8"))
-                ds_sources.update(meta.get("dataset_sources") or [])
-                kr_sources.update(meta.get("kernel_sources") or [])
-                comp_sources.update(meta.get("competition_sources") or [])
-                shutil.copy2(meta_path, git_kdir / "kernel-metadata.json")
-            except Exception:
-                pass
-        else:
-            # Synthesize metadata JSON from discovery + web_info
+        meta_written = False
+        for mp in (raw_kdir / "source_api" / "kernel-metadata.json", raw_kdir / "source_cli" / "kernel-metadata.json"):
+            if mp.exists():
+                try:
+                    meta = json.loads(mp.read_text(encoding="utf-8"))
+                    for key in ("datasetDataSources", "dataset_sources", "datasetSources"):
+                        for v in (meta.get(key) or []):
+                            if isinstance(v, str) and "/" in v:
+                                ds_sources.add(v.strip("/"))
+                    for key in ("kernelDataSources", "kernel_sources", "kernelSources"):
+                        for v in (meta.get(key) or []):
+                            if isinstance(v, str) and "/" in v:
+                                kr_sources.add(v.strip("/"))
+                    for key in ("competitionDataSources", "competition_sources", "competitionSources"):
+                        for v in (meta.get(key) or []):
+                            if isinstance(v, str):
+                                comp_sources.add(v.strip("/"))
+                    if not meta_written:
+                        shutil.copy2(mp, git_kdir / "kernel-metadata.json")
+                        meta_written = True
+                except Exception:
+                    pass
+
+        if not meta_written:
             synth = {
                 "id": ref,
                 "title": k.get("title"),
@@ -1085,34 +1225,32 @@ def main() -> int:
                 "version_number": web_info.get("version_number"),
                 "dataset_sources": sorted(ds_sources),
                 "kernel_sources": sorted(kr_sources),
-                "competition_sources": [COMPETITION_SLUG],
+                "competition_sources": sorted(comp_sources or {COMPETITION_SLUG}),
                 "source": "synthesized_from_web",
             }
             (git_kdir / "kernel-metadata.json").write_text(json.dumps(synth, indent=2), encoding="utf-8")
 
-        # Don't recurse on self
         kr_sources.discard(ref)
         all_dataset_refs.update(ds_sources)
         all_kernel_refs.update(kr_sources)
 
-        # Copy source code into git-friendly directory & extract readable .py + outputs
+        # Copy source code into git-friendly folder & extract readable .py + cell outputs
         source_saved = False
         nb_stats: dict[str, Any] = {}
         chosen_nb: pathlib.Path | None = None
-        for src_sub in (raw_kdir / "source_cli", raw_kdir / "source_web"):
+        for src_sub in (raw_kdir / "source_api", raw_kdir / "source_cli", raw_kdir / "source_web"):
             if not src_sub.exists():
                 continue
             for p in sorted(src_sub.iterdir()):
-                if p.is_file() and p.name != "kernel-metadata.json":
-                    if p.suffix in (".ipynb", ".py", ".r", ".R", ".rmd", ".jl"):
-                        if not source_saved:
-                            copy_if_small(p, git_kdir / p.name)
-                            source_saved = True
-                            if p.suffix == ".ipynb":
-                                chosen_nb = p
-                        elif chosen_nb is None and p.suffix == ".ipynb":
+                if p.is_file() and p.name != "kernel-metadata.json" and p.suffix in (".ipynb", ".py", ".r", ".R", ".rmd", ".jl"):
+                    if not source_saved:
+                        copy_if_small(p, git_kdir / p.name)
+                        source_saved = True
+                        if p.suffix == ".ipynb":
                             chosen_nb = p
-                            copy_if_small(p, git_kdir / p.name)
+                    elif chosen_nb is None and p.suffix == ".ipynb":
+                        chosen_nb = p
+                        copy_if_small(p, git_kdir / p.name)
         if chosen_nb is not None:
             nb_stats = extract_notebook_readable_py(
                 chosen_nb,
@@ -1120,7 +1258,16 @@ def main() -> int:
                 git_kdir / "notebook_cell_outputs.txt",
             )
 
-        # Copy logs into git-friendly directory
+        # Also extract `/kaggle/input/...` paths referenced directly inside source code!
+        code_text_for_scan = ""
+        if (git_kdir / "notebook_code.py").exists():
+            code_text_for_scan = (git_kdir / "notebook_code.py").read_text(encoding="utf-8", errors="replace")
+        else:
+            for p in git_kdir.glob("*.py"):
+                code_text_for_scan += p.read_text(encoding="utf-8", errors="replace")
+        input_paths_in_code = sorted(set(re.findall(r"/kaggle/input/[A-Za-z0-9_./-]+", code_text_for_scan)))[:100]
+
+        # Copy logs
         logs_saved = False
         log_candidates: list[pathlib.Path] = []
         if (raw_kdir / "logs").exists():
@@ -1132,11 +1279,10 @@ def main() -> int:
                 copy_log_truncated(lp, git_kdir / "logs" / lp.name)
                 logs_saved = True
 
-        # Extract plain text summary from rendered_output.html if present & small outputs missing
+        # Extract <pre> stdout blocks from rendered_output.html if present
         rhtml = raw_kdir / "rendered_output.html"
         if rhtml.exists() and rhtml.stat().st_size > 0:
             raw_html = rhtml.read_text(encoding="utf-8", errors="replace")
-            # Strip script/style blocks and HTML tags to keep stdout/tables compactly readable
             cleaned = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", raw_html, flags=re.DOTALL | re.IGNORECASE)
             pre_blocks = re.findall(r"<pre[^>]*>(.*?)</pre>", cleaned, flags=re.DOTALL | re.IGNORECASE)
             if pre_blocks:
@@ -1145,9 +1291,7 @@ def main() -> int:
                 p_out.write_text(pre_txt, encoding="utf-8")
                 copy_log_truncated(p_out, git_kdir / "rendered_pre_blocks.txt", max_bytes=512 * 1024)
 
-        # Inventory output files (full copies live in raw_bundle artifact)
         out_inv = inventory_dir(raw_kdir / "output")
-        # Copy small JSON/CSV/TXT/MD summary output files (not .log already copied) to git
         if (raw_kdir / "output").exists():
             for op in sorted((raw_kdir / "output").rglob("*")):
                 if op.is_file() and op.suffix.lower() in (".json", ".txt", ".md", ".csv", ".py") and op.stat().st_size <= 512 * 1024:
@@ -1169,23 +1313,25 @@ def main() -> int:
             "dataset_sources": sorted(ds_sources),
             "kernel_sources": sorted(kr_sources),
             "competition_sources": sorted(comp_sources),
-            "web_info": {kk: vv for kk, vv in web_info.items() if kk not in ("rendered_output_url", "log_url", "source_code_url")},
+            "input_paths_in_code": input_paths_in_code,
+            "web_info": {kk: vv for kk, vv in web_info.items() if kk not in ("renderedOutputUrl", "logUrl", "sourceCodeUrl", "notebookUrl")},
             "api_info": api_info,
-            "unauth_out": unauth_out,
             "output_inventory": out_inv,
         }
         (git_kdir / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
         manifest["git_files"] = sorted(str(p.relative_to(git_kdir)) for p in git_kdir.rglob("*") if p.is_file())
         kernel_records.append(manifest)
         print(
-            f"  source_saved={source_saved} logs_saved={logs_saved} "
-            f"outputs={len(out_inv)} datasets={len(ds_sources)} kernels={len(kr_sources)}"
+            f"  api_pull={api_info.get('api_pull_status')} api_out={api_info.get('api_output_status')} "
+            f"web_states={web_info.get('state_blocks')} ver={web_info.get('script_version_id')} "
+            f"source={source_saved} logs={logs_saved} outputs={len(out_inv)} "
+            f"ds={len(ds_sources)} kr={len(kr_sources)}"
         )
 
     print("\n=== [5/5] Downloading Referenced Input Datasets, Upstream Kernels & Competition Data ===")
     print(f"Unique dataset refs ({len(all_dataset_refs)}): {sorted(all_dataset_refs)}")
     print(f"Unique upstream kernel refs ({len(all_kernel_refs)}): {sorted(all_kernel_refs)}")
-    inputs_summary = download_input_sources(all_dataset_refs, all_kernel_refs, auth["auth_mode"])
+    inputs_summary = download_input_sources(api_sess, all_dataset_refs, all_kernel_refs, auth["auth_mode"])
 
     dedup = build_circuit_dedup_table(kernel_records)
     inventory = {
@@ -1195,7 +1341,10 @@ def main() -> int:
         "target_url": TARGET_URL,
         "auth": auth,
         "discovery_diag": disc_diag,
-        "metric": {"web": metric_web, "api": metric_api},
+        "metric": {
+            "web": {kk: vv for kk, vv in metric_web.items() if kk not in ("renderedOutputUrl", "logUrl", "sourceCodeUrl", "notebookUrl")},
+            "api": metric_api,
+        },
         "kernels": kernel_records,
         "inputs": inputs_summary,
         "circuit_dedup": dedup,
