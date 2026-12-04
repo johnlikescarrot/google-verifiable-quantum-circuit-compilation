@@ -191,7 +191,7 @@ def main() -> int:
             refs = refs_from_html(html)
         status["code_page_refs"] = refs
         excerpt = {
-            "html_len": len(h),
+            "html_len": len(html),
             "title": re.findall(r"<title>(.*?)</title>", html)[:3],
             "code_links": refs_from_html(html)[:50],
             "state_push_count": html.count("Kaggle.State.push"),
