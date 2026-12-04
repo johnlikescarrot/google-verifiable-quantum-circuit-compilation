@@ -1,0 +1,140 @@
+[{"stream_name":"stderr","time":8.651515062,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.651590643,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.65159947,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.651604457,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.399343048,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.399379826,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.399385739,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.399390169,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":10.767035784,"data":"Writing rootgen.py\n"}
+,{"stream_name":"stdout","time":10.793937007,"data":"Writing interrogate.py\n"}
+,{"stream_name":"stdout","time":10.815042083,"data":"Writing lowerbound.py\n"}
+,{"stream_name":"stdout","time":10.84531823,"data":"Writing mc_sat.py\n"}
+,{"stream_name":"stdout","time":10.894969269,"data":"Writing inv_square_k4.py\n"}
+,{"stream_name":"stdout","time":11.118170436,"data":"{\r\n"}
+,{"stream_name":"stdout","time":11.118207512,"data":" \"generator\": \"rootgen.py\",\r\n"}
+,{"stream_name":"stdout","time":11.118214298,"data":" \"bits\": 22,\r\n"}
+,{"stream_name":"stdout","time":11.118219176,"data":" \"digits\": 9,\r\n"}
+,{"stream_name":"stdout","time":11.118223777,"data":" \"split\": 7,\r\n"}
+,{"stream_name":"stdout","time":11.118228855,"data":" \"uncompute\": \"measure\",\r\n"}
+,{"stream_name":"stdout","time":11.118233773,"data":" \"pool\": [\r\n"}
+,{"stream_name":"stdout","time":11.118238698,"data":"  22,\r\n"}
+,{"stream_name":"stdout","time":11.118243106,"data":"  23,\r\n"}
+,{"stream_name":"stdout","time":11.118247504,"data":"  24,\r\n"}
+,{"stream_name":"stdout","time":11.118251276,"data":"  25,\r\n"}
+,{"stream_name":"stdout","time":11.118255005,"data":"  27,\r\n"}
+,{"stream_name":"stdout","time":11.118258727,"data":"  29,\r\n"}
+,{"stream_name":"stdout","time":11.118262499,"data":"  31,\r\n"}
+,{"stream_name":"stdout","time":11.118266276,"data":"  34,\r\n"}
+,{"stream_name":"stdout","time":11.118269929,"data":"  35\r\n"}
+,{"stream_name":"stdout","time":11.118273778,"data":" ],\r\n"}
+,{"stream_name":"stdout","time":11.118277509,"data":" \"stages\": [\r\n"}
+,{"stream_name":"stdout","time":11.118281372,"data":"  \"ROOT\",\r\n"}
+,{"stream_name":"stdout","time":11.118285179,"data":"  \"CENTRE\",\r\n"}
+,{"stream_name":"stdout","time":11.118289013,"data":"  \"CENTRE_INV\",\r\n"}
+,{"stream_name":"stdout","time":11.11829277,"data":"  \"ROOT_INV\"\r\n"}
+,{"stream_name":"stdout","time":11.118296677,"data":" ],\r\n"}
+,{"stream_name":"stdout","time":11.118300426,"data":" \"records\": [\r\n"}
+,{"stream_name":"stdout","time":11.118310458,"data":"  5001,\r\n"}
+,{"stream_name":"stdout","time":11.118314377,"data":"  5088\r\n"}
+,{"stream_name":"stdout","time":11.118338574,"data":" ],\r\n"}
+,{"stream_name":"stdout","time":11.118343081,"data":" \"flag\": [\r\n"}
+,{"stream_name":"stdout","time":11.118347934,"data":"  31,\r\n"}
+,{"stream_name":"stdout","time":11.118351921,"data":"  18\r\n"}
+,{"stream_name":"stdout","time":11.118376332,"data":" ],\r\n"}
+,{"stream_name":"stdout","time":11.118380597,"data":" \"ops\": {\r\n"}
+,{"stream_name":"stdout","time":11.118384543,"data":"  \"ROOT\": 780,\r\n"}
+,{"stream_name":"stdout","time":11.118388433,"data":"  \"CENTRE\": 205,\r\n"}
+,{"stream_name":"stdout","time":11.118392553,"data":"  \"CENTRE_INV\": 205,\r\n"}
+,{"stream_name":"stdout","time":11.118396382,"data":"  \"ROOT_INV\": 779\r\n"}
+,{"stream_name":"stdout","time":11.118400443,"data":" },\r\n"}
+,{"stream_name":"stdout","time":11.118404236,"data":" \"toffolis\": {\r\n"}
+,{"stream_name":"stdout","time":11.118408098,"data":"  \"ROOT\": 35,\r\n"}
+,{"stream_name":"stdout","time":11.118411944,"data":"  \"CENTRE\": 9,\r\n"}
+,{"stream_name":"stdout","time":11.118416263,"data":"  \"CENTRE_INV\": 9,\r\n"}
+,{"stream_name":"stdout","time":11.118424909,"data":"  \"ROOT_INV\": 35\r\n"}
+,{"stream_name":"stdout","time":11.118441173,"data":" },\r\n"}
+,{"stream_name":"stdout","time":11.118445338,"data":" \"measurements\": {\r\n"}
+,{"stream_name":"stdout","time":11.118449915,"data":"  \"ROOT\": 36,\r\n"}
+,{"stream_name":"stdout","time":11.429062845,"data":"Static price table, K = 9 digits [static model]\r\n"}
+,{"stream_name":"stdout","time":11.429104685,"data":"  non-restoring, radix 2, ripple, temporary-AND carries (this generator, --uncompute measure)           44 each way  carries held 9  (built)\r\n"}
+,{"stream_name":"stdout","time":11.4291108,"data":"  same, carries removed by a second Toffoli (--uncompute toffoli)                                       88 each way  carries held 9  (built)\r\n"}
+,{"stream_name":"stdout","time":11.429115929,"data":"  same recurrence, two alternating carry wires, phase debts repaid in the inverse                       44 each way  carries held 2  (not built; forward price equal, inverse pays pebbling)\r\n"}
+,{"stream_name":"stdout","time":11.429122275,"data":"  restoring, radix 2 (trial subtract + controlled add-back)                                            116 each way  carries held 18  (not built; another seam)\r\n"}
+,{"stream_name":"stdout","time":11.429127425,"data":"  non-restoring, radix 4 (two digits a step: one add of +-Q and one of +-3Q, or two radix-2 adds)       44 each way  carries held 9  (not built; no saving over radix 2)\r\n"}
+,{"stream_name":"stdout","time":11.429132617,"data":"  bias first: n - 0x5555.. once, then plain +-4Q adds (rows of k - 2)                                   44 each way  carries held 18  (not built; equal price, root differs on rare rows)\r\n"}
+,{"stream_name":"stdout","time":11.429137837,"data":"  carry-lookahead or carry-save adders                                                                   -           carries held -  (more Toffolis than ripple at any width; depth is not priced)\r\n"}
+,{"stream_name":"stdout","time":11.429142995,"data":"  out of place (keep n, write the root elsewhere)                                                        -           carries held -  (needs about B more wires; over the 36-wire cap)\r\n"}
+,{"stream_name":"stdout","time":13.368325726,"data":"forward, top digit 1               max degree 16   bound 20   (best D: [13, 14])\r\n"}
+,{"stream_name":"stdout","time":14.030902226,"data":"forward, top digit 2               max degree 16   bound 20   (best D: [14])\r\n"}
+,{"stream_name":"stdout","time":14.744283398,"data":"forward, top digit 3               max degree 16   bound 20   (best D: [13, 14])\r\n"}
+,{"stream_name":"stdout","time":15.40640455,"data":"inverse, 0 \u003c= delta \u003c 2^13         max degree 16   bound 20   (best D: [14])\r\n"}
+,{"stream_name":"stdout","time":15.406441664,"data":"K = 9 digits: forward \u003e= 20, inverse \u003e= 20, pair \u003e= 40   | non-restoring ripple design: 44 + 44 = 88\r\n"}
+,{"stream_name":"stdout","time":15.718958656,"data":"rows 192 mismatches 0 ANDs 7 (design: 9)\r\n"}
+,{"stream_name":"stdout","time":15.845963556,"data":"kissat not found: run `python3 mc_sat.py 3 fwd 4` (UNSAT) and `python3 mc_sat.py 3 fwd 5` (SAT) locally\n"}
+,{"stream_name":"stdout","time":20.207499781,"data":"{'history': 0, 'lanes_with_nonzero_top_digit': 3133452, 'A_seam': True, 'B_other_wires_unchanged': True, 'C_no_phase_forward': True, 'D_inverse_restores_wires': True, 'D_inverse_no_phase': True, 'max_abs_delta': 16364, 'toffolis_forward': 44.0, 'toffolis_inverse': 44.0, 'peak_wires_in_use': 31, 'ok': True}\r\n"}
+,{"stream_name":"stdout","time":23.162124933,"data":"{'history': 1, 'lanes_with_nonzero_top_digit': 3133452, 'A_seam': True, 'B_other_wires_unchanged': True, 'C_no_phase_forward': True, 'D_inverse_restores_wires': True, 'D_inverse_no_phase': True, 'max_abs_delta': 16364, 'toffolis_forward': 44.0, 'toffolis_inverse': 44.0, 'peak_wires_in_use': 31, 'ok': True}\r\n"}
+,{"stream_name":"stdout","time":26.164111844,"data":"{'history': 1000, 'lanes_with_nonzero_top_digit': 3133452, 'A_seam': True, 'B_other_wires_unchanged': True, 'C_no_phase_forward': True, 'D_inverse_restores_wires': True, 'D_inverse_no_phase': True, 'max_abs_delta': 16364, 'toffolis_forward': 44.0, 'toffolis_inverse': 44.0, 'peak_wires_in_use': 31, 'ok': True}\r\n"}
+,{"stream_name":"stdout","time":29.167178339,"data":"{'history': 1001, 'lanes_with_nonzero_top_digit': 3133452, 'A_seam': True, 'B_other_wires_unchanged': True, 'C_no_phase_forward': True, 'D_inverse_restores_wires': True, 'D_inverse_no_phase': True, 'max_abs_delta': 16364, 'toffolis_forward': 44.0, 'toffolis_inverse': 44.0, 'peak_wires_in_use': 31, 'ok': True}\r\n"}
+,{"stream_name":"stdout","time":36.088935838,"data":"negative control: forward Toffoli 485 dropped              detected\r\n"}
+,{"stream_name":"stdout","time":42.922028053,"data":"negative control: inverse repayment CZ 505 dropped         detected\r\n"}
+,{"stream_name":"stdout","time":49.645312768,"data":"negative control: inverse Toffoli 452 dropped              detected\r\n"}
+,{"stream_name":"stdout","time":49.645347985,"data":"\r\n"}
+,{"stream_name":"stdout","time":49.645352677,"data":"RESULT  ALL OK   lanes 3133452   histories [0, 1, 1000, 1001]\r\n"}
+,{"stream_name":"stdout","time":49.645356343,"data":"Toffolis  forward 44 static / 44.0000 mean   inverse 44 static / 44.0000 mean   total 88 static / 88.0000 mean\r\n"}
+,{"stream_name":"stdout","time":49.645360077,"data":"Wires in use  at entry 22   peak 31   measurements 89\r\n"}
+,{"stream_name":"stdout","time":49.645364525,"data":"Toffolis per digit step:\r\n"}
+,{"stream_name":"stdout","time":49.64540338,"data":"  ROOT | digit step 1            2.000\r\n"}
+,{"stream_name":"stdout","time":49.645409492,"data":"  ROOT | digit step 2            3.000\r\n"}
+,{"stream_name":"stdout","time":49.645414594,"data":"  ROOT | digit step 3            4.000\r\n"}
+,{"stream_name":"stdout","time":49.645419347,"data":"  ROOT | digit step 4            5.000\r\n"}
+,{"stream_name":"stdout","time":49.645424778,"data":"  ROOT | digit step 5            6.000\r\n"}
+,{"stream_name":"stdout","time":49.645429684,"data":"  ROOT | digit step 6            7.000\r\n"}
+,{"stream_name":"stdout","time":49.645440393,"data":"  ROOT | digit step 7            8.000\r\n"}
+,{"stream_name":"stdout","time":49.645444739,"data":"  CENTRE | digit step 8          9.000\r\n"}
+,{"stream_name":"stdout","time":49.645447951,"data":"  CENTRE_INV | digit step 8      9.000\r\n"}
+,{"stream_name":"stdout","time":49.645451145,"data":"  ROOT_INV | digit step 7        8.000\r\n"}
+,{"stream_name":"stdout","time":49.645454407,"data":"  ROOT_INV | digit step 6        7.000\r\n"}
+,{"stream_name":"stdout","time":49.645468099,"data":"  ROOT_INV | digit step 5        6.000\r\n"}
+,{"stream_name":"stdout","time":49.645486885,"data":"  ROOT_INV | digit step 4        5.000\r\n"}
+,{"stream_name":"stdout","time":49.645491533,"data":"  ROOT_INV | digit step 3        4.000\r\n"}
+,{"stream_name":"stdout","time":49.645495964,"data":"  ROOT_INV | digit step 2        3.000\r\n"}
+,{"stream_name":"stdout","time":49.64550032,"data":"  ROOT_INV | digit step 1        2.000\r\n"}
+,{"stream_name":"stdout","time":50.026546784,"data":"{'history': 0, 'lanes_with_nonzero_top_digit': 3072, 'A_seam': True, 'B_other_wires_unchanged': True, 'C_no_phase_forward': True, 'D_inverse_restores_wires': True, 'D_inverse_no_phase': True, 'max_abs_delta': 126, 'toffolis_forward': 20.0, 'toffolis_inverse': 20.0, 'peak_wires_in_use': 18, 'ok': True}\r\n"}
+,{"stream_name":"stdout","time":50.026590458,"data":"{'history': 1, 'lanes_with_nonzero_top_digit': 3072, 'A_seam': True, 'B_other_wires_unchanged': True, 'C_no_phase_forward': True, 'D_inverse_restores_wires': True, 'D_inverse_no_phase': True, 'max_abs_delta': 126, 'toffolis_forward': 20.0, 'toffolis_inverse': 20.0, 'peak_wires_in_use': 18, 'ok': True}\r\n"}
+,{"stream_name":"stdout","time":50.07722199,"data":"{'history': 1000, 'lanes_with_nonzero_top_digit': 3072, 'A_seam': True, 'B_other_wires_unchanged': True, 'C_no_phase_forward': True, 'D_inverse_restores_wires': True, 'D_inverse_no_phase': True, 'max_abs_delta': 126, 'toffolis_forward': 20.0, 'toffolis_inverse': 20.0, 'peak_wires_in_use': 18, 'ok': True}\r\n"}
+,{"stream_name":"stdout","time":50.077260682,"data":"{'history': 1001, 'lanes_with_nonzero_top_digit': 3072, 'A_seam': True, 'B_other_wires_unchanged': True, 'C_no_phase_forward': True, 'D_inverse_restores_wires': True, 'D_inverse_no_phase': True, 'max_abs_delta': 126, 'toffolis_forward': 20.0, 'toffolis_inverse': 20.0, 'peak_wires_in_use': 18, 'ok': True}\r\n"}
+,{"stream_name":"stdout","time":50.077266811,"data":"negative control: forward Toffoli 222 dropped              detected\r\n"}
+,{"stream_name":"stdout","time":50.077271013,"data":"negative control: inverse repayment CZ 234 dropped         detected\r\n"}
+,{"stream_name":"stdout","time":50.077274871,"data":"negative control: inverse Toffoli 195 dropped              detected\r\n"}
+,{"stream_name":"stdout","time":50.077278808,"data":"\r\n"}
+,{"stream_name":"stdout","time":50.077282506,"data":"RESULT  ALL OK   lanes 3072   histories [0, 1, 1000, 1001]\r\n"}
+,{"stream_name":"stdout","time":50.077286591,"data":"Toffolis  forward 20 static / 20.0000 mean   inverse 20 static / 20.0000 mean   total 40 static / 40.0000 mean\r\n"}
+,{"stream_name":"stdout","time":50.077290877,"data":"Wires in use  at entry 12   peak 18   measurements 40\r\n"}
+,{"stream_name":"stdout","time":50.07729464,"data":"Toffolis per digit step:\r\n"}
+,{"stream_name":"stdout","time":50.077298595,"data":"  ROOT | digit step 1            2.000\r\n"}
+,{"stream_name":"stdout","time":50.077302514,"data":"  ROOT | digit step 2            3.000\r\n"}
+,{"stream_name":"stdout","time":50.077306462,"data":"  ROOT | digit step 3            4.000\r\n"}
+,{"stream_name":"stdout","time":50.077310222,"data":"  ROOT | digit step 4            5.000\r\n"}
+,{"stream_name":"stdout","time":50.077314193,"data":"  CENTRE | digit step 5          6.000\r\n"}
+,{"stream_name":"stdout","time":50.077318283,"data":"  CENTRE_INV | digit step 5      6.000\r\n"}
+,{"stream_name":"stdout","time":50.077322362,"data":"  ROOT_INV | digit step 4        5.000\r\n"}
+,{"stream_name":"stdout","time":50.077326508,"data":"  ROOT_INV | digit step 3        4.000\r\n"}
+,{"stream_name":"stdout","time":50.077330357,"data":"  ROOT_INV | digit step 2        3.000\r\n"}
+,{"stream_name":"stdout","time":50.077352873,"data":"  ROOT_INV | digit step 1        2.000\r\n"}
+,{"stream_name":"stdout","time":50.491408877,"data":"Downstream price of the divisor width m [static model]; baseline m = 9 is the measured build (1587.4)\r\n"}
+,{"stream_name":"stdout","time":50.491447243,"data":"  m =  7  DIV2 pair  202.5  MAIN pair  433.8  HO pair  303.1  unchanged  622.8  total  1562.1  (-25.3)\r\n"}
+,{"stream_name":"stdout","time":50.491453997,"data":"  m =  8  DIV2 pair  224.4  MAIN pair  506.1  HO pair  218.3  unchanged  622.8  total  1571.6  (-15.8)\r\n"}
+,{"stream_name":"stdout","time":50.491458878,"data":"  m =  9  DIV2 pair  243.0  MAIN pair  578.4  HO pair  143.2  unchanged  622.8  total  1587.4  (+0.0)\r\n"}
+,{"stream_name":"stdout","time":50.491463639,"data":"  m = 10  DIV2 pair  258.2  MAIN pair  650.7  HO pair   77.9  unchanged  622.8  total  1609.5  (+22.1)\r\n"}
+,{"stream_name":"stdout","time":50.49146968,"data":"  m = 11  DIV2 pair  270.0  MAIN pair  723.0  HO pair   43.8  unchanged  622.8  total  1659.5  (+72.1)\r\n"}
+,{"stream_name":"stdout","time":50.49147475,"data":"  m = 12  DIV2 pair  278.4  MAIN pair  795.3  HO pair   19.5  unchanged  622.8  total  1715.9  (+128.5)\r\n"}
+,{"stream_name":"stderr","time":53.895122169,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":53.895175449,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":54.070685328,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":54.070721452,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":55.041504454,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":55.14943041,"data":"[NbConvertApp] Writing 110952 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":58.419861163,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":59.25607501,"data":"[NbConvertApp] Writing 614820 bytes to __results__.html\n"}
+]

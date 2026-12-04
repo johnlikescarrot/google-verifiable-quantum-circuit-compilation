@@ -1,0 +1,73 @@
+[{"stream_name":"stderr","time":10.583042114,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.583154033,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.58315914,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.583162006,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.449168264,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.449227032,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.44923518,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.449239532,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":144.94626016,"data":"competition: /kaggle/input/competitions/google-verifiable-quantum-circuit-compilation \n"}
+,{"stream_name":"stdout","time":144.946314093,"data":"tools: /kaggle/input/datasets/manwithacat/vqcc-loader-workbench/tools \n"}
+,{"stream_name":"stdout","time":144.946321284,"data":"public circuits: /kaggle/input/datasets/manwithacat/vqcc-apache-public-circuits \n"}
+,{"stream_name":"stdout","time":144.946326241,"data":"Syed v17 chemistry generator: /kaggle/input/datasets/syed3000/vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator\n"}
+,{"stream_name":"stdout","time":156.507836897,"data":"rebuilt 15 loaders in 11.5 s; byte-identical to the published files: 15/15\n"}
+,{"stream_name":"stdout","time":157.026707406,"data":"Syed Asad Ali v17 (8-bit)     4028 per pass  [291, 286, 286, 286, 263, 263, 263, 263, 261, 263, 261, 263, 259, 262, 258]\n"}
+,{"stream_name":"stdout","time":158.121039668,"data":"ThemBones (7-bit)             3468 per pass  [263, 251, 223, 221, 222, 251, 222, 251, 217, 221, 221, 250, 221, 217, 217]\n"}
+,{"stream_name":"stdout","time":158.977366405,"data":"Shut up and Calculate         3414 per pass  [247, 242, 223, 221, 222, 242, 222, 242, 216, 221, 221, 242, 221, 216, 216]\n"}
+,{"stream_name":"stdout","time":160.197402923,"data":"maoxin123                     3375 per pass  [246, 241, 218, 218, 218, 241, 218, 241, 213, 218, 218, 241, 218, 213, 213]\n"}
+,{"stream_name":"stdout","time":160.863395048,"data":"ThemBones  qubits 120, Toffolis 223: cached ANDs 74, other ANDs 146, peak cache wires alive 77\n"}
+,{"stream_name":"stdout","time":160.863432598,"data":"           cached-function degrees {0: 2, 2: 17, 3: 24, 4: 22, 5: 8, 6: 1}; high-degree mixed caches: 0\n"}
+,{"stream_name":"stdout","time":160.983374989,"data":"maoxin123  qubits 128, Toffolis 218: cached ANDs 82, other ANDs 135, peak cache wires alive 83\n"}
+,{"stream_name":"stdout","time":160.983415321,"data":"           cached-function degrees {0: 2, 2: 18, 3: 27, 4: 17, 5: 7, 6: 3, 9: 3, 10: 5}; high-degree mixed caches: 8\n"}
+,{"stream_name":"stdout","time":173.560366277,"data":"ThemBones (7-bit)  all checks pass on 15 loaders: True; 3468 ANDs, 2086 (60%) read the previous words, 35 mixed caches (12 s)\n"}
+,{"stream_name":"stdout","time":185.518780261,"data":"maoxin123          all checks pass on 15 loaders: True; 3375 ANDs, 1793 (53%) read the previous words, 705 mixed caches (12 s)\n"}
+,{"stream_name":"stdout","time":185.51882678,"data":"\n"}
+,{"stream_name":"stdout","time":185.518832196,"data":"maoxin123 angle_k_2: {'features': 218, 'cached': 82, 'products': 136, 'reading_previous_words': 142}\n"}
+,{"stream_name":"stdout","time":185.518836305,"data":"    L5 = x7 ^ x8\n"}
+,{"stream_name":"stdout","time":185.518860752,"data":"    c4 = f['c4'] = (x4) \u0026 (L5)   # cache, high cache, degree 2\n"}
+,{"stream_name":"stdout","time":185.51887397,"data":"    L6 = x4 ^ x7\n"}
+,{"stream_name":"stdout","time":185.518878702,"data":"    c5 = f['c5'] = (x5) \u0026 (L6)   # cache, high cache, degree 2\n"}
+,{"stream_name":"stdout","time":185.518882547,"data":"    c6 = f['c6'] = (c0) \u0026 (x7)   # cache, high cache, degree 3\n"}
+,{"stream_name":"stdout","time":185.51888648,"data":"    c7 = f['c7'] = (x6) \u0026 (L5)   # cache, high cache, degree 2\n"}
+,{"stream_name":"stdout","time":185.518891001,"data":"    h4_6_7 = f['h4_6_7'] = (h4_6) \u0026 (x7)   # cache, high cache, degree 3\n"}
+,{"stream_name":"stdout","time":185.518894967,"data":"    c9 = f['c9'] = (h5_6) \u0026 (L6)   # cache, high cache, degree 3\n"}
+,{"stream_name":"stdout","time":185.518899441,"data":"    c10 = f['c10'] = (c3) \u0026 (x7 ^ x9)   # cache, high cache, degree 4\n"}
+,{"stream_name":"stdout","time":185.518902555,"data":"    L7 = x8 ^ x9\n"}
+,{"stream_name":"stdout","time":185.51890644,"data":"    c11 = f['c11'] = (x4) \u0026 (L7)   # cache, high cache, degree 2\n"}
+,{"stream_name":"stdout","time":185.518910674,"data":"    L3 = x4 ^ x8 \n"}
+,{"stream_name":"stdout","time":185.518914844,"data":"    ...\n"}
+,{"stream_name":"stdout","time":187.096048235,"data":"angle_k_0  246 ANDs: kept the original (prototype does not fit the cap yet)\n"}
+,{"stream_name":"stdout","time":189.82186355300001,"data":"angle_k_1  241 ANDs: kept the original (prototype does not fit the cap yet)\n"}
+,{"stream_name":"stdout","time":190.22579975,"data":"angle_k_2  218 ANDs: emitted, 128 qubits, 218 Toffolis\n"}
+,{"stream_name":"stdout","time":190.6488055,"data":"angle_k_3  218 ANDs: emitted, 128 qubits, 218 Toffolis\n"}
+,{"stream_name":"stdout","time":191.065835857,"data":"angle_k_4  218 ANDs: emitted, 128 qubits, 218 Toffolis\n"}
+,{"stream_name":"stdout","time":193.753095187,"data":"angle_k_5  241 ANDs: kept the original (prototype does not fit the cap yet)\n"}
+,{"stream_name":"stdout","time":194.165609847,"data":"angle_k_6  218 ANDs: emitted, 128 qubits, 218 Toffolis\n"}
+,{"stream_name":"stdout","time":196.907643121,"data":"angle_k_7  241 ANDs: kept the original (prototype does not fit the cap yet)\n"}
+,{"stream_name":"stdout","time":197.310582219,"data":"angle_k_8  213 ANDs: emitted, 128 qubits, 213 Toffolis\n"}
+,{"stream_name":"stdout","time":197.726848267,"data":"angle_k_9  218 ANDs: emitted, 128 qubits, 218 Toffolis\n"}
+,{"stream_name":"stdout","time":198.13141715,"data":"angle_k_10 218 ANDs: emitted, 128 qubits, 218 Toffolis\n"}
+,{"stream_name":"stdout","time":200.878936376,"data":"angle_k_11 241 ANDs: kept the original (prototype does not fit the cap yet)\n"}
+,{"stream_name":"stdout","time":201.352418667,"data":"angle_k_12 218 ANDs: emitted, 128 qubits, 218 Toffolis\n"}
+,{"stream_name":"stdout","time":201.7488897,"data":"angle_k_13 213 ANDs: emitted, 128 qubits, 213 Toffolis\n"}
+,{"stream_name":"stdout","time":202.152361789,"data":"angle_k_14 213 ANDs: emitted, 128 qubits, 213 Toffolis\n"}
+,{"stream_name":"stdout","time":203.927280121,"data":"chain check: words equal the original's True | clean True | reverse pass True\n"}
+,{"stream_name":"stdout","time":231.280331448,"data":"official verifier with 10 emitted loaders: PASS, cost 251,774,848.45 (maoxin123's own: 251,774,848.45); 46 s\n"}
+,{"stream_name":"stdout","time":257.63722536,"data":"build.py expects: [\"assert digest(HERE/'syed_source.zip')=='1c3d7d7b66ad4df27ad216d03c3b77a095554580e84e5363b366f4512b7d241d'\"]\n"}
+,{"stream_name":"stdout","time":257.63727067,"data":"present as a zip: False | present as a folder: True\n"}
+,{"stream_name":"stdout","time":257.807907334,"data":"invsqrt   d2148a7cd7a4  Rithvik Redrouthu (team Shut up and Calculate)  https://www.kaggle.com/code/rithvikredrouthu/shut-up-and-calculate-vqcc-32-86114\n"}
+,{"stream_name":"stdout","time":257.807945627,"data":"dqi       4b5721411adc  Tony Li (Entangled Team)  https://www.kaggle.com/code/tonylica/quantum-ai-32-85306-ready\n"}
+,{"stream_name":"stdout","time":262.306251661,"data":"chemistry ba8a0d69a2d2  maoxin123  https://www.kaggle.com/code/maoxin123/qcc-33-135-3-375-toffoli-chemistry-loaders\n"}
+,{"stream_name":"stdout","time":284.947052563,"data":"chemistry: PASS cost 251774848.45254695 Toffolis 13250.0 (23 s, official verifier)\n"}
+,{"stream_name":"stdout","time":306.976612057,"data":"submission.zip: 77972655 bytes, 18 members\n"}
+,{"stream_name":"stderr","time":310.493082234,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":310.493121887,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":310.699951739,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":310.699980019,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":311.683827297,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":311.787936387,"data":"[NbConvertApp] Writing 103106 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":315.068740317,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":315.791328297,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":315.791361606,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":315.791736101,"data":"[NbConvertApp] Writing 365807 bytes to __results__.html\n"}
+]

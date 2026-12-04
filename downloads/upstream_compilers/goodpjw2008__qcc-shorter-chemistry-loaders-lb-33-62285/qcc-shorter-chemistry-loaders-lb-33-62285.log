@@ -1,0 +1,158 @@
+[{"stream_name":"stderr","time":9.032462564,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":9.03254287,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":10.405012618,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":10.405065546,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":10.405070426,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":10.4050735,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11.329233009,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11.329281227,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11.329286879,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11.32929124,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":34.021126334,"data":"[  0.3 min] table ec85d969 rebuilt from our version 37 table 6d455bb8 (output of wenbodai portfolio): 2,958 words changed; all arrays but W and H2_I equal ec85d969's (sha256 of their bytes)\n"}
+,{"stream_name":"stdout","time":34.02235118,"data":"[  0.3 min] invsqrt.kmb              \u003c- /kaggle/input/qcc-33-328-36-qubit-invsqrt-at-60-566/submission.zip:invsqrt.kmb\n"}
+,{"stream_name":"stdout","time":34.023312825,"data":"[  0.3 min] dqi.kmb                  \u003c- /kaggle/input/qcc-33-31027-verified-three-task-portfolio/submission.zip:dqi.kmb\n"}
+,{"stream_name":"stdout","time":34.024193872,"data":"[  0.3 min] dqi_3fb3bafb.kmb         \u003c- /kaggle/input/qcc-light-mu-selector-dqi/dqi_3fb3bafb.kmb.xz\n"}
+,{"stream_name":"stdout","time":34.02508591,"data":"[  0.3 min] dfthcsos/angle_k_0.kmb   \u003c- /kaggle/input/qcc-33-31027-verified-three-task-portfolio/submission.zip:dfthcsos/angle_k_0.kmb\n"}
+,{"stream_name":"stdout","time":34.025984735,"data":"[  0.3 min] dfthcsos/angle_k_13.kmb  \u003c- embedded in this notebook\n"}
+,{"stream_name":"stdout","time":34.02677861,"data":"[  0.3 min] dfthcsos/angle_k_14.kmb  \u003c- embedded in this notebook\n"}
+,{"stream_name":"stdout","time":34.027609303,"data":"[  0.3 min] table_wenbodai           \u003c- /kaggle/input/qcc-33-31027-verified-three-task-portfolio/submission.zip:dfthcsos/submission.npz\n"}
+,{"stream_name":"stdout","time":34.029470656,"data":"[  0.3 min] maoxin123's loaders attached: [0, 13, 14] (the others are only used for a check of maoxin123's own words; their headers equal loader 0's)\n"}
+,{"stream_name":"stdout","time":34.030296046,"data":"[  0.3 min] all inputs found and pinned by sha256\n"}
+,{"stream_name":"stdout","time":34.099121611,"data":"[  0.3 min] version 49 submits Aaron Flouro's table with our refit (cell after the invsqrt draw); our version-48 weights are not embedded any more, so the table built here keeps the public weights (only its words matter for our loaders below)\n"}
+,{"stream_name":"stdout","time":34.100187755,"data":"{'U': ((9, 127, 76), 'float64'), 'W': ((9, 127, 46), 'float64'), 'H2_I': ((9, 46), 'float64'), 'H1_I': ((), 'float32'), 'Hsym_lower': ((2926,), 'float32'), 'tree_edges': ((75, 2), 'int64'), 'angle_words': ((1219, 75), 'int64')}\n"}
+,{"stream_name":"stdout","time":34.100246527,"data":"maoxin123's own weights are no longer attached; measured in our version 27 (official verifier): all 52,578 entries of W changed (max |dW| 2.2e-02), zeros 0 -\u003e 11,271, lambda_eff 46.916188549 -\u003e 46.914265624\n"}
+,{"stream_name":"stdout","time":34.100254816,"data":"versions 30 to 38 refit them again for the new live words of batches 3 to 10; versions 39 to 43 refit Atakan Aldemir's table (42: new words of batches 1 and 2), version 44 is ozertuu's refit of that table refit once more by us, version 47 refits ozertuu's table for the new words of batches 3 and 4, version 48 applies them to ozertuu's newer refit (0f045997) and refits: zeros 11,048, lambda_eff 46.914265624 -\u003e 46.910271650 (official verifier below)\n"}
+,{"stream_name":"stdout","time":34.779179846,"data":" batch  public  ours  qubits   forward / back on all 1,219 addresses     dead words used\n"}
+,{"stream_name":"stdout","time":35.154859252,"data":"     0     245   245     128   public: loads its batch and undoes itself            0\n"}
+,{"stream_name":"stdout","time":35.463778088,"data":"     1     240   240     128   ours: loads its batch and undoes itself           67   + 13 live words\n"}
+,{"stream_name":"stdout","time":35.463817331,"data":"     2     217   213     128   ours: loads its batch and undoes itself           53   + 16 live words\n"}
+,{"stream_name":"stdout","time":35.89921263,"data":"     3     217   212     128   ours: loads its batch and undoes itself          208   + 99 live words\n"}
+,{"stream_name":"stdout","time":36.116909324,"data":"     4     217   212     128   ours: loads its batch and undoes itself          184   + 116 live words\n"}
+,{"stream_name":"stdout","time":36.40454863,"data":"     5     240   240     128   ours: loads its batch and undoes itself           54   + 41 live words\n"}
+,{"stream_name":"stdout","time":36.640032737,"data":"     6     217   213     128   ours: loads its batch and undoes itself          107   + 71 live words\n"}
+,{"stream_name":"stdout","time":36.945505675,"data":"     7     240   240     128   ours: loads its batch and undoes itself          113   + 52 live words\n"}
+,{"stream_name":"stdout","time":36.945545326,"data":"     8     211   205     128   ours: loads its batch and undoes itself          178   + 70 live words\n"}
+,{"stream_name":"stdout","time":37.364781364,"data":"     9     217   212     128   ours: loads its batch and undoes itself          209   + 189 live words\n"}
+,{"stream_name":"stdout","time":37.575665929,"data":"    10     217   212     128   ours: loads its batch and undoes itself          176   + 94 live words\n"}
+,{"stream_name":"stdout","time":37.887071555,"data":"    11     240   240     128   ours: loads its batch and undoes itself          215\n"}
+,{"stream_name":"stdout","time":37.887107955,"data":"    12     217   209     128   ours: loads its batch and undoes itself          186\n"}
+,{"stream_name":"stdout","time":39.047309222,"data":"    13     211   206     128   ours: loads its batch and undoes itself          233\n"}
+,{"stream_name":"stdout","time":39.1739056,"data":"    14     211   205     128   ours: loads its batch and undoes itself          268\n"}
+,{"stream_name":"stdout","time":39.173953238,"data":"one pass: 3,357 -\u003e 3,304 Toffolis;  T = 2 x 3,304 + 6,500 = 13,108\n"}
+,{"stream_name":"stdout","time":39.173959204,"data":"2,251 of 2,400 dead words are new; they only occur where the amplitude is zero, so they do not move lambda_eff.\n"}
+,{"stream_name":"stdout","time":39.173963842,"data":"761 live words of batches [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] are new (word descent of versions 30 to 42; the weights above are refitted for them); all 91,425 words match the verified table (sha256 9b6c3f72).\n"}
+,{"stream_name":"stdout","time":39.294696573,"data":"invsqrt c52e0b94: 35,560 operations on 36 qubits (q0 to q35)\n"}
+,{"stream_name":"stdout","time":39.294754498,"data":"   CX 20,088, X 5,776, CCX 1,728, HMR 1,633, CZ 1,549, BIT_INVERT 1,263, PUSH_CONDITION 1,244, POP_CONDITION 1,244, Z 827, SWAP 87, CSWAP 54, Z_POW 37\n"}
+,{"stream_name":"stdout","time":39.294761272,"data":"versions 39 and 40 used maoxin123's 37-qubit fb9f8e5a: cost 60,639.93, 1401.8753 Toffolis and 2.4999 T per shot (official verifier)\n"}
+,{"stream_name":"stdout","time":71.629679685,"data":"  evgendvorkin: CCZ q103 q54 q163 -\u003e CZ q103 q54                 CCZ q103 q54 q163              -\u003e CZ q103 q54\n"}
+,{"stream_name":"stdout","time":74.244681412,"data":"  ozertuu: delete CCZ q63 q507 q204 if b49140                    CCZ q63 q507 q204 if b49140    -\u003e (deleted)\n"}
+,{"stream_name":"stdout","time":79.474718896,"data":"  ours: zero-test chain position 17: CCX q7 q337 q83 -\u003e CX q7 q83 CCX q7 q337 q83                -\u003e CX q7 q83\n"}
+,{"stream_name":"stdout","time":79.474775781,"data":"  ours: zero-test chain position 18: CCX q83 q692 q26 -\u003e CX q83 q26 CCX q83 q692 q26               -\u003e CX q83 q26\n"}
+,{"stream_name":"stdout","time":87.772478541,"data":"  ours: zero-test chain position 19: CCX q26 q471 q219 -\u003e CX q26 q219 CCX q26 q471 q219              -\u003e CX q26 q219\n"}
+,{"stream_name":"stdout","time":93.623176673,"data":"  ours: zero-test chain position 20: CCX q219 q254 q189 -\u003e CX q219 q189 CCX q219 q254 q189             -\u003e CX q219 q189\n"}
+,{"stream_name":"stdout","time":93.623235053,"data":"  ours: zero-test chain position 21: CCX q189 q355 q179 -\u003e CX q189 q179 CCX q189 q355 q179             -\u003e CX q189 q179\n"}
+,{"stream_name":"stdout","time":93.623241765,"data":"  ours: zero-test chain position 22: CCX q179 q483 q85 -\u003e CX q179 q85 CCX q179 q483 q85              -\u003e CX q179 q85\n"}
+,{"stream_name":"stdout","time":96.963035075,"data":"  ours: zero-test chain position 23: CCX q85 q300 q188 -\u003e CX q85 q188 CCX q85 q300 q188              -\u003e CX q85 q188\n"}
+,{"stream_name":"stdout","time":96.963090882,"data":"  ours: zero-test chain position 24: CCX q188 q585 q78 -\u003e CX q188 q78 CCX q188 q585 q78              -\u003e CX q188 q78\n"}
+,{"stream_name":"stdout","time":100.543947229,"data":"  logiclab: 17-bit zero test position 13: CCX q131 q156 q103 -\u003e CX q131 q103 CCX q131 q156 q103             -\u003e CX q131 q103\n"}
+,{"stream_name":"stdout","time":102.865328431,"data":"  logiclab: 17-bit zero test position 14: CCX q103 q276 q210 -\u003e CX q103 q210 CCX q103 q276 q210             -\u003e CX q103 q210\n"}
+,{"stream_name":"stdout","time":104.213525799,"data":"  logiclab: 17-bit zero test position 15: CCX q210 q83 q103 -\u003e CX q210 q103 CCX q210 q83 q103              -\u003e CX q210 q103\n"}
+,{"stream_name":"stdout","time":104.213569169,"data":"static Toffoli-like gates: CCX 312,254 -\u003e 312,243, CCZ 6,718 -\u003e 6,716\n"}
+,{"stream_name":"stdout","time":146.735889681,"data":"[  2.2 min] dqi.kmb = 4b572141 with 13 rewrites, sha256 b183c793 (pinned), 900 qubits\n"}
+,{"stream_name":"stderr","time":187.438865757,"data":"ops simulated 69782188\n"}
+,{"stream_name":"stderr","time":187.974817111,"data":"ops simulated 69782188\n"}
+,{"stream_name":"stderr","time":187.974861773,"data":"\n"}
+,{"stream_name":"stderr","time":187.974868397,"data":"ops simulated 69782188\n"}
+,{"stream_name":"stdout","time":188.87829048,"data":"[  2.9 min] scan official: 318,972 Toffoli-like gates, mean executed per shot 316,123.4\n"}
+,{"stream_name":"stderr","time":226.803975007,"data":"ops simulated 69782188\n"}
+,{"stream_name":"stderr","time":227.656132734,"data":"ops simulated 69782188\n"}
+,{"stream_name":"stderr","time":227.65616321,"data":"\n"}
+,{"stream_name":"stderr","time":227.656167931,"data":"ops simulated 69782188\n"}
+,{"stream_name":"stdout","time":228.367557392,"data":"[  3.5 min] scan stress: 318,972 Toffoli-like gates, mean executed per shot 316,135.3\n"}
+,{"stream_name":"stdout","time":228.448338229,"data":"\n"}
+,{"stream_name":"stdout","time":228.448405674,"data":"24-bit zero test: shots where the rewrite CCX -\u003e CX at position j would be wrong (16,384 shots each)\n"}
+,{"stream_name":"stdout","time":228.448416059,"data":"position     1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16   17   18   19   20   21   22   23   24\n"}
+,{"stream_name":"stdout","time":228.448420901,"data":"official     2    1    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0\n"}
+,{"stream_name":"stdout","time":228.448424854,"data":"stress     231  133   57   41   16    9    0    0    1    0    0    0    0    0    0    0    0    0    0    0    0    0    0    0\n"}
+,{"stream_name":"stdout","time":228.44842855,"data":"rewritten:                                                                                    *    *    *    *    *    *    *    *\n"}
+,{"stream_name":"stdout","time":228.448432644,"data":"\n"}
+,{"stream_name":"stdout","time":228.448436213,"data":"ozertuu's CCZ: run on 8,168 official shots, all three controls 1 on 0 of them;  evgendvorkin's CCZ: wrong on 0 shots\n"}
+,{"stream_name":"stdout","time":228.44844,"data":"The counts halve from one position to the next, as for independent bits; positions 17 to 24 are never wrong here.\n"}
+,{"stream_name":"stdout","time":228.448443442,"data":"\n"}
+,{"stream_name":"stdout","time":228.448446844,"data":"17-bit zero test: shots where the rewrite at position j would be wrong (16,384 shots each)\n"}
+,{"stream_name":"stdout","time":228.448450578,"data":"position     1    2    3    4    5    6    7    8    9   10   11   12   13   14   15   16\n"}
+,{"stream_name":"stdout","time":228.448454825,"data":"official    17   11    5    5    1    0    0    0    0    0    0    0    0    0    0    0\n"}
+,{"stream_name":"stdout","time":228.448458816,"data":"stress       3    5    3    1    0    1    0    0    0    0    0    0    0    0    0    0\n"}
+,{"stream_name":"stdout","time":228.448462472,"data":"rewritten:                                                                *    *    *    *   (13-15 logiclab, 16 evgendvorkin)\n"}
+,{"stream_name":"stdout","time":229.090454141,"data":"three new rewrites: +0.000052 from Toffolis, 0.0686 expected failed shots (P(at least one) = 0.066), expected change on a fresh draw -0.00342\n"}
+,{"stream_name":"stdout","time":229.090510382,"data":"For a final selection on the private salt we would pick the same chemistry with the DQI 6f78ecdd of version 22.\n"}
+,{"stream_name":"stdout","time":233.078198035,"data":"[  3.6 min] dqi.kmb = konrad's 3fb3bafb (sha256 3fb3bafb, pinned), 1,014,609,960 bytes; b183c793 kept aside\n"}
+,{"stream_name":"stdout","time":233.313720646,"data":"version 39 files             DQI 6f292c66  invsqrt fb9f8e5a  public 33.31435\n"}
+,{"stream_name":"stdout","time":233.313768802,"data":"pair 1                       DQI 3bfc0146  invsqrt af767af2  public 33.31439  \u003c- version 40 (versions 40 to 42 used this DQI)\n"}
+,{"stream_name":"stdout","time":233.313775697,"data":"pair 2                       DQI efb7e2a6  invsqrt c62beacb  public 33.31435\n"}
+,{"stream_name":"stdout","time":233.3137804,"data":"pair 3                       DQI bc9a142a  invsqrt d502b3c1  public 33.26344\n"}
+,{"stream_name":"stdout","time":233.313784636,"data":"The expected private score is the same for all four: the private tests are another draw, and the cost of each circuit is unchanged.\n"}
+,{"stream_name":"stdout","time":233.487653304,"data":"[  3.6 min] invsqrt c52e0b94 -\u003e c04bf1d0: 35,560 -\u003e 35,471 operations, Toffoli gates in the file 1,789 -\u003e 1,764\n"}
+,{"stream_name":"stdout","time":233.544647573,"data":"   b291: operations 6,451 to 6,897 (447 ops) -\u003e 0 ops, repaid by 1 NEG, 24 Z at operations 6,898 to 24,083: -10.0625 Toffolis per shot\n"}
+,{"stream_name":"stdout","time":233.544748229,"data":"   b517: operations 11,573 to 11,585 (13 ops) -\u003e 13 ops, repaid by 2 NEG, 10 Z, 50 CZ at operations 11,573 to 11,726: -0.75 Toffolis per shot\n"}
+,{"stream_name":"stdout","time":233.544771086,"data":"   b1179: operations 21,410 to 21,410 (1 ops) -\u003e 1 ops, repaid by 2 Z, 21 CZ at operations 21,410 to 23,005: -0.5 Toffolis per shot\n"}
+,{"stream_name":"stdout","time":233.544774853,"data":"   total -11.3125 Toffolis per shot (Elias's exact counts); the verifier cell measures the file\n"}
+,{"stream_name":"stdout","time":234.346043983,"data":"[  3.6 min] invsqrt c04bf1d0 -\u003e 4c903fac: 35,494 -\u003e 35,503 lines; b1408 written once, then 279 operations under it (35 Toffoli gates) never run; 9 Z_POW gates under if b2124 repay the phase\n"}
+,{"stream_name":"stdout","time":234.835267028,"data":"[  3.6 min] invsqrt.kmb: 4c903fac -\u003e b05cce12 (4 of 301,473 bytes differ; swapped CX q23 q18 and CX q22 q21)\n"}
+,{"stream_name":"stdout","time":235.052737191,"data":"version 47 files             DQI 3fb3bafb  invsqrt 4c903fac  public 33.40544\n"}
+,{"stream_name":"stdout","time":235.052788851,"data":"pair 1 (2 December)          DQI 3fb3bafb  invsqrt b05cce12  public 33.40545  \u003c- this version\n"}
+,{"stream_name":"stdout","time":235.052795928,"data":"The expected private score is the same for every row: the private tests are another draw, and the cost of each circuit is unchanged.\n"}
+,{"stream_name":"stdout","time":236.01548437,"data":"[  3.7 min] Aaron Flouro's bundle: /kaggle/input/vqcc-33-62172-bundle/submission_zip.bin (78,043,054 bytes, sha256 8ad8ecbd)\n"}
+,{"stream_name":"stdout","time":236.205456617,"data":"[  3.7 min] invsqrt -\u003e 19ac00a3; 15 loaders -\u003e Aaron Flouro's; table: their words, U and tree, our W and H2_I (51,435 of 51,435 entries changed, max |dW| 3.9e-01, zeros 0 -\u003e 1854)\n"}
+,{"stream_name":"stdout","time":236.425443793,"data":"version 48: our loaders and words            chemistry 249,034,435.52  lambda_eff 46.910271650  T 13,108  invsqrt 60,145.76\n"}
+,{"stream_name":"stdout","time":236.425493678,"data":"Aaron Flouro: their loaders and weights      chemistry 244,318,102.78  lambda_eff 46.865644405  T 12,872  invsqrt 60,127.79\n"}
+,{"stream_name":"stdout","time":236.425499473,"data":"version 49: their loaders, our refit         chemistry 244,316,574.14  lambda_eff 46.865351177  T 12,872  invsqrt 60,127.79\n"}
+,{"stream_name":"stdout","time":236.42550535,"data":"version 50: their loaders, refit again       chemistry 244,309,440.86  lambda_eff 46.863982856  T 12,872  invsqrt 60,127.79\n"}
+,{"stream_name":"stdout","time":236.497619039,"data":"[  3.7 min] comparison, measured in version 29 (official verifier): maoxin123's 3,357 loaders with our weights of then 251,069,667.91; version 29 itself 249,055,638.49 (lambda_eff 46.914265624, T 13,108)\n"}
+,{"stream_name":"stdout","time":264.252825454,"data":"[  4.1 min] dfthcsos                                   PASS cost 244,309,440.86  lambda_eff 46.863982856  T 12872.0  error_1 0.019999999960  error_2 0.019999999961  E_gap 3.914898000017\n"}
+,{"stream_name":"stdout","time":948.548084511,"data":"[ 15.5 min] invsqrt 19ac00a3 PASS cost 60,127.7864  Toffolis/shot 1433.2505  T/shot 4.4999  rotations 33.0  eps 3.035e-13\n"}
+,{"stream_name":"stdout","time":1211.775350381,"data":"[ 19.9 min] dqi (its own default salt) {'status': 'PASS', 'score': 306423123329.58777, 'num_qubits': 900, 'toffoli_count': 316111.1348046875, 'value_errors': 1, 'phase_errors': 0}\n"}
+,{"stream_name":"stdout","time":1657.763242768,"data":"[ 27.4 min] dqi 4b572141  seed 777 {'status': 'PASS', 'score': 306444441208.9138, 'num_qubits': 900, 'toffoli_count': 316133.1266796875, 'value_errors': 1, 'phase_errors': 0}\n"}
+,{"stream_name":"stdout","time":1657.764884874,"data":"[ 27.4 min] dqi this DQI  seed 777 {'status': 'PASS', 'score': 306425709304.61176, 'num_qubits': 900, 'toffoli_count': 316113.8025390625, 'value_errors': 1, 'phase_errors': 0}\n"}
+,{"stream_name":"stdout","time":1657.927771155,"data":"paired saving: -19.3241 Toffolis per shot; failed shots 1 (4b572141) and 1 (this DQI) on the same shots\n"}
+,{"stream_name":"stdout","time":1657.927800718,"data":"\n"}
+,{"stream_name":"stdout","time":1657.927806506,"data":"task                        cost    reference / cost\n"}
+,{"stream_name":"stdout","time":1657.927811662,"data":"invsqrt                60,127.79            34.53934\n"}
+,{"stream_name":"stdout","time":1657.92781648,"data":"dqi           306,423,123,329.59            79.75724\n"}
+,{"stream_name":"stdout","time":1657.927821112,"data":"dfthcsos          244,309,440.86            13.73504\n"}
+,{"stream_name":"stdout","time":1657.927825895,"data":"score                                      33.571548   (geometric mean, default salt)\n"}
+,{"stream_name":"stdout","time":1657.927830662,"data":"  seed 777 (same shots for both DQIs): 4b572141 33.570769, this DQI 33.571453 (+0.000684)\n"}
+,{"stream_name":"stdout","time":1657.927835521,"data":"  The default-salt draw of each file decides how many of its 102,400 shots hit an inherited decoder failure; each failed shot costs about 0.05.\n"}
+,{"stream_name":"stdout","time":1706.301375911,"data":"[ 28.2 min] READY submission.zip 144.4 MiB; score 33.571548 with the official verifiers (default salt)\n"}
+,{"stream_name":"stdout","time":1706.928058822,"data":"lambda_eff 46.91426586894 -\u003e 46.86398285579 (-5.03e-02); error_1 0.019999999960000, error_2 0.019999999961071\n"}
+,{"stream_name":"stdout","time":1706.928098783,"data":"score change from the weights alone: +1.19e-02; the shorter loaders 4 (version 27) and 14 (version 29) add about +0.00169 each, the invsqrt of version 28 about +0.028\n"}
+,{"stream_name":"stdout","time":1707.327616993,"data":"then: group 4 (15 banks) in 20 minutes, group 5 (the last 15 banks) in 2 minutes, all 76 banks satisfy their class\n"}
+,{"stream_name":"stdout","time":1707.754836929,"data":"column 6: 8 group-4 searches (2 found a group), 2 group-5 searches (1 found), solved after 8.2 h\n"}
+,{"stream_name":"stdout","time":1707.754875563,"data":"column 9: 3 group-4 searches (1 found a group), 1 group-5 searches (1 found), solved after 7.7 h\n"}
+,{"stream_name":"stdout","time":1708.798663405,"data":"lambda_eff 46.914265624 -\u003e 46.910271650 (-0.003994); the chemistry cost falls by the same factor (0.0085 %), about +0.00094 on the score\n"}
+,{"stream_name":"stdout","time":1709.188221339,"data":"version 27: list A 211 groups, list B 218 groups, list C 900 groups; solved after 12.7 h\n"}
+,{"stream_name":"stdout","time":1709.188260904,"data":"version 36: list A 165 groups, list B 159 groups, list C 900 groups; solved after 5.7 h\n"}
+,{"stream_name":"stdout","time":1709.188267958,"data":"version 42: list A 200 groups, list B 200 groups, list C 900 groups; solved after 4.4 h\n"}
+,{"stream_name":"stdout","time":1709.188273215,"data":"version 47: list A 200 groups, list B 200 groups, list C 900 groups; solved after 3.2 h\n"}
+,{"stream_name":"stderr","time":1714.166338875,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1714.166429231,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1714.402754017,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1714.40278774,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1715.511303254,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1715.69492506,"data":"[NbConvertApp] Writing 2825982 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1719.101999206,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1720.691826214,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":1720.691870857,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.692371435,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.69424103,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.694258354,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.694262643,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.694266572,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.694269879,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.694273997,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.694469543,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.694479743,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.69467982,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.694994005,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":1720.6953359,"data":"[NbConvertApp] Writing 2022958 bytes to __results__.html\n"}
+]
