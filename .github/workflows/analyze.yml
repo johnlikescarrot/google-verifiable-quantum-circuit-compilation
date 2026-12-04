@@ -25,9 +25,11 @@ jobs:
       - name: Install deps
         run: python -m pip install -q --upgrade pip numpy scipy
       - name: Fetch all reachable assets
+        continue-on-error: true
         run: |
-          python scripts/fetch_official_bundle.py
-          python scripts/fetch_public_assets.py
+          python scripts/fetch_official_bundle.py || echo "bundle fetch failed"
+          python scripts/fetch_public_assets.py || echo "assets fetch failed"
+          du -sh data/assets/* 2>/dev/null | head
       - name: Census + report
         run: |
           set -o pipefail

@@ -38,7 +38,8 @@ Workflows: `gen` (source rebuild + verify), `verify` (score a portfolio),
 `kaggle` (the official lane, inert until credentials exist).
 
 Everything runs with the **unmodified official verifiers**, so quoted numbers are
-the numbers Kaggle produces.  `docs/STATE.md` is the live log: what is verified,
+the numbers Kaggle produces.  `docs/ANALYSIS.md` is the in-depth analysis of all
+the materials (score decomposition, exchange rates, what is left to gain).  `docs/STATE.md` is the live log: what is verified,
 what the gap is and which levers remain.  `docs/KAGGLE_ACCESS.md` explains the
 one manual step left (a Kaggle API token as repository secrets) and exactly what
 happens after it is added.
