@@ -1,11 +1,6 @@
 name: Download top 10 Kaggle submissions
 
 on:
-  push:
-    branches:
-      - arena/3c503d61-google-verifiable-quantum-circ
-    paths:
-      - .github/workflows/download-top10.yml
   workflow_dispatch:
     inputs:
       download_inputs:
@@ -88,12 +83,27 @@ jobs:
               --output materials/downloads/analysis.json
           fi
 
-      - name: Upload complete materials artifact
+      - name: Upload analysis and logs artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: kaggle-top10-materials-${{ github.run_id }}
-          path: materials/downloads/
+          name: kaggle-top10-analysis-${{ github.run_id }}
+          path: |
+            materials/downloads/
+            !materials/downloads/**/*.zip
+            !materials/downloads/inputs/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
+
+      - name: Upload selected output archives
+        if: always() && inputs.only != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-top10-archives-${{ github.run_id }}
+          path: |
+            materials/downloads/**/*.zip
+            materials/downloads/**/*.npz
           if-no-files-found: warn
           retention-days: 30
           compression-level: 0
