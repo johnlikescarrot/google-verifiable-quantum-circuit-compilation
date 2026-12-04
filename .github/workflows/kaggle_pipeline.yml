@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 jobs:
-  fetch-top10:
+  fetch-outputs-and-logs:
     if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -29,16 +29,17 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install kaggle six kagglehub requests
+          pip install kaggle six numpy requests
+          pip install kickmix || true
 
-      - name: Download top 10 Kaggle kernels & probe outputs
+      - name: Download all 10 kernel outputs & logs and inspect
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
         run: |
-          python3 scripts/download_top10.py
+          python3 scripts/fetch_all_materials.py
 
       - name: Commit and push results to PR branch
         if: always()
@@ -46,11 +47,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -d "data/top10_kernels" ]; then
-            find data/top10_kernels -type f -size +45M -print > data/top10_kernels/_oversized_files.txt || true
-            find data/top10_kernels -type f -size -45M -exec git add -f {} +
+            find data/top10_kernels -type f -size -20M -exec git add -f {} +
           fi
           if ! git diff --cached --quiet; then
-            git commit -m "Sync top 10 Kaggle kernels & output probe [skip ci]"
+            git commit -m "Sync top 10 kernel logs, small outputs, and archive inventories [skip ci]"
             git pull --rebase origin arena/378fbafa-google-verifiable-quantum-circ
             git push origin arena/378fbafa-google-verifiable-quantum-circ
           else
