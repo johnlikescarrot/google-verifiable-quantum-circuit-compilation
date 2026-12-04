@@ -2,6 +2,12 @@ name: Download Kaggle top-10 VQCC sources
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - arena/a703600e-google-verifiable-quantum-circ
+    paths:
+      - .github/workflows/download-kaggle-top10.yml
+      - scripts/download_kaggle_top10.py
 
 permissions:
   contents: write
