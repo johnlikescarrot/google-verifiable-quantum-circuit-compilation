@@ -65,35 +65,9 @@ def run_cmd(
 
 
 def setup_kaggle_auth() -> bool:
-    """Discover and configure Kaggle credentials from any secret/variable convention safely."""
+    """Configure Kaggle credentials safely if present."""
     kaggle_dir = Path.home() / ".kaggle"
     kaggle_dir.mkdir(parents=True, exist_ok=True)
-
-    # Inspect secret & variable key names ONLY (never print values!)
-    for map_env, label in [("ALL_SECRETS_JSON", "secrets"), ("ALL_VARS_JSON", "vars")]:
-        raw_map = os.environ.get(map_env, "").strip()
-        if raw_map.startswith("{"):
-            try:
-                parsed_map = json.loads(raw_map)
-                safe_keys = sorted(k for k in parsed_map.keys() if k != "GITHUB_TOKEN")
-                log(f"Available GitHub {label} keys: {safe_keys}")
-                for k, v in parsed_map.items():
-                    if k == "GITHUB_TOKEN" or not isinstance(v, str) or not v.strip():
-                        continue
-                    ku = k.upper()
-                    vs = v.strip()
-                    if vs.startswith("KGAT_") and not os.environ.get("KAGGLE_API_TOKEN"):
-                        os.environ["KAGGLE_API_TOKEN"] = vs
-                    elif vs.startswith("{") and ("username" in vs or "key" in vs):
-                        os.environ.setdefault("KAGGLE_JSON", vs)
-                    elif "KAGGLE" in ku and "USER" in ku:
-                        os.environ.setdefault("KAGGLE_USERNAME", vs)
-                    elif "KAGGLE" in ku and ("TOKEN" in ku or "PAT" in ku):
-                        os.environ.setdefault("KAGGLE_API_TOKEN", vs)
-                    elif "KAGGLE" in ku and ("KEY" in ku or "SECRET" in ku):
-                        os.environ.setdefault("KAGGLE_KEY", vs)
-            except Exception as exc:
-                log(f"Warning inspecting {label} map: {exc}")
 
     for json_var in ["KAGGLE_JSON", "KAGGLE_CONFIG", "KAGGLE_CREDENTIALS"]:
         raw = os.environ.get(json_var, "").strip()

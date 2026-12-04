@@ -33,8 +33,6 @@ jobs:
 
       - name: Run Kaggle pipeline action
         env:
-          ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
-          ALL_VARS_JSON: ${{ toJSON(vars) }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
