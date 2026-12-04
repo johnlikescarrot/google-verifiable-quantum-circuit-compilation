@@ -314,13 +314,15 @@ try:
     if task == "invsqrt":
         mod = load_module("verify_invsqrt", ver_dir / "invsqrt" / "verify_submission_invsqrt.py")
         circuit = km.Circuit.from_file(str(artifact))
-        spec = mod.ProblemSpecInvSqrt(shots_per_x=int(opts.get("shots_per_x") or mod.DEFAULT_SHOTS_PER_X))
+        spec = mod.ProblemSpecInvSqrt.for_n_p(int(opts.get("n_p") or 10),
+                                              shots_per_x=int(opts.get("shots_per_x") or mod.DEFAULT_SHOTS_PER_X))
         payload = mod.verify(circuit, spec, salt=opts.get("salt", ""), seed=opts.get("seed"),
                              batch_size=int(opts.get("batch_size") or mod.DEFAULT_BATCH_SIZE))
     elif task == "dqi":
         mod = load_module("verify_dqi", ver_dir / "dqi" / "verify_submission_dqi.py")
         circuit = km.Circuit.from_file(str(artifact))
-        spec = mod.ProblemSpecDQI(num_shots=int(opts.get("num_shots") or mod.DEFAULT_NUM_SHOTS))
+        spec = mod.ProblemSpecDQI.benchmark_instance(
+            num_shots=int(opts.get("num_shots") or mod.DEFAULT_NUM_SHOTS))
         payload = mod.verify(circuit, spec, salt=opts.get("salt", ""), seed=opts.get("seed"),
                              batch_size=int(opts.get("batch_size") or mod.DEFAULT_BATCH_SIZE))
     elif task == "dfthcsos":
