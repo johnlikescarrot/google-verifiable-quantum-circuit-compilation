@@ -1,114 +1,131 @@
 # VQCC competition analysis (working document)
 
 Competition: [Google Quantum AI — Verifiable Quantum Circuit Compilation](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation) (id 161954).
-Target: **> 35.26648** (current #1 public LB score, team "Entangled Team").
-Timeline: final submission deadline 2027-01-20 23:59 UTC. 10,714 entrants, 71k submissions.
+Target: **> 35.26648** (current #1 public-LB score, team "Entangled Team").
+Final submission deadline: 2027-01-20 23:59 UTC. 10,714 entrants, 71,006 submissions.
 
-## Scoring (from the metric notebook, `kaggle.com/code/metric/google-quantum-ai-metric`, v10)
+## Scoring (metric notebook v10, fetched anonymously; verifiers from the data mirror)
 
-`score() = geometric mean over the 3 benchmarks of baseline_cost / cost`, higher is better.
-- The reference `sample_submission` scores 1.0. Halving every benchmark's cost scores 2.0.
-- Each benchmark × leaderboard split is verified with a **secret salt** (Fiat–Shamir):
-  tests are seeded from `hash(submission) XOR salt`, so circuits must be *exactly* correct
-  on the fuzz-tested input distribution, not tuned to a fixed test set.
-- Public LB uses ~50% of test data; private LB the other 50% (final standings may differ).
-- Hard structural gates in the metric: allowed instruction whitelist
-  (`X CX CCX Z CZ CCZ Z_POW NEG SWAP CSWAP R HMR BIT_INVERT BIT_STORE0 BIT_STORE1
-  PUSH_CONDITION POP_CONDITION INFO_TAG DEBUG_PRINT`), qubit/bit id cap
-  `2**30 // 1536 ≈ 699,050`, npz ≤ 2^26 bytes, every register named,
-  `dfthcsos` angle circuits ≤ 128 qubits each (verifier `QUBIT_CAP`).
+`score = geomean(baseline_cost / cost)` over the 3 benchmarks; reference `sample_submission` = 1.0.
+Each benchmark × split verified under a **secret salt** (Fiat–Shamir: tests seeded from
+`SHA256(circuit bytes) ⊕ salt`), so circuits must be exactly correct on the fuzz distribution.
+Public LB ≈ 50% of test data; final standings use the other 50%.
 
-### The three benchmarks
+### Host baseline costs (sample_submission, measured locally by jday96314 & nasir26)
 
-| Task | Contract | Cost (lower = better) |
-| --- | --- | --- |
-| `invsqrt` | Map \|x⟩\|0⟩ ↦ e^{2πi/x}\|x⟩\|0⟩ for x = 1..3,133,452 (22-qubit register `x`), phase within 2^{-24}/x turns; each input tested 64×; verifier spec `ProblemSpecInvSqrt.for_n_p(10)` | `Q × (Toffoli + T/4)` (rotations priced in T gates) |
-| `dqi` | Reversible RS(4095, 4025)/GF(2^12) syndrome decoder: syndromes in `S0..S69`, classical record `M` in `E0..E4094`; restore syndromes, apply phase (−1)^{Σ popcount(e_j ∧ M_j)}; 102,400 shots; failures tolerated but priced | `R(ε⁺) × Q² × T`, R(ε)=ln2 − ln(½+2ε) repetition factor |
-| `dfthcsos` | ANGLE_k circuits (k=0..n−1) loading Givens-rotation angles of a factorized FeMoCo (76o/113e) Hamiltonian + `submission.npz` (`U`:(R,B,ORBITALS), `W`:(R,B,C), `H2_I`:(R,C), `H1_I`:(), `Hsym_lower`:(ORBITALS·(ORBITALS+1)/2,), `tree_edges`:(ORBITALS−1,2) uint) | `λ_eff × T_total × Q_total` over the whole block encoding; rejected if >128 qubits/circuit, Hamiltonian >20 mHa from reference, Λ>49.0, Egap>3.914898 Ha |
+| Task | Baseline cost | Q | Mean Toffolis | Shots |
+|---|---:|---:|---:|---:|
+| invsqrt | 2,076,774.2337 | 260 | 7,735 (+rotation synthesis → C=7,987.59) | 200,540,928 (all x∈[1,3,133,452] × 64) |
+| dqi | 24,439,463,583,672.93 | 1,893 | 5,725,108.38 | 102,400 (R≈1.19126 even at 0 errors) |
+| dfthcsos | 3,355,599,588.3155 | 730 | 93,237 | 254,464 (64/address × 3,976 addresses) |
 
-## Public leaderboard snapshot (2026-12-04)
+### Task contracts (from verifiers + SCORING_README.md + jday/docs/verifiers.md)
 
-| # | Team | Score |
-| --- | --- | --- |
-| 1 | Entangled Team (Sypetkowski, Day, Yeo, Jack, Li) | **35.26648** |
-| 2 | Cat with 2 Qubits | 35.03188 |
-| 3 | Z³C¹oherence | 34.38385 |
-| 4 | Md Boktiar Mahbub Murad | 34.16254 |
-| 5 | Quinn Gao | 34.14833 |
-| 6 | Jongwon | 34.11107 |
-| 7 | SuperPosition | 34.10444 |
-| 8 | David Pilný | 34.09100 |
-| 9 | Remielle Dan | 34.07840 |
-| 10 | Yuqi_Jiang_PSU | 34.04173 |
-| 11 | NeuralCodeGolf Revenger | 33.96420 |
-| 12 | codebeforework | 33.94019 |
-| 13 | Christoffer Thimsen | 33.86322 |
-| 14 | GoooLooo | 33.85169 |
-| 15 | KEPLER | 33.84166 |
+- **invsqrt**: one 22-qubit register `x` (little endian), |x⟩|0⟩↦e^{2πi/√x}|x⟩|0⟩, every x
+  tested 64×; tolerance 2^-24/√x turns; 64-bit fixed-point phase compare; **0 failures allowed**.
+  Cost `Q × (meanCCX/CCZ/CSWAP + T/4)`; non-Clifford Z_POW rotations synthesized at
+  `T(ε)=0.56·log2(1/ε)+5.3` each with ε the largest that fits the leftover phase margin.
+- **dqi**: RS(4095,4025)/GF(2^12); registers `S0..S69` (quantum syndromes) + `E0..E4094`
+  (classical masks); restore syndromes + clean scratch while applying
+  `(−1)^{Σ_j popcount(e_j & M_j)}`; **Z_POW prohibited**; 102,400 shots in batches of 256;
+  error weights 0..35 drawn from squared principal-eigenvector weights.
+  Cost `R(ε⁺)·Q²·meanT`, `R(ε)=ln2/(−ln(½+2√ε))`; Clopper–Pearson ε⁺ (conf 1−2^-128) must be < 1/16.
+- **dfthcsos**: FeMoCo76o113e (76 orbitals, 113 electrons, E_upper=−22140.27335 Ha).
+  ANGLE_k family: `ANGLE_k: |a⟩|z⟩→|a⟩|z⊕δ[k,a]⟩` with δ[k,a]=batch[k,a]⊕batch[k−1,a]
+  (δ[0,a]=batch[0,a]); `selection` = exactly ceil(log2(76+R·B)) qubits; `word_0..word_{J-1}`
+  registers of `brot` qubits each; XOR-difference streaming; reverse traversal clears words;
+  **no Z_POW**; workspace clean; 64 shots/address. NPZ: U(R,B,76), W(R,B,C), H2_I(R,C),
+  H1_I(), Hsym_lower(2926,), tree_edges(75,2) uint; H1_I/Hsym_lower ignored (host shifts used).
+  Acceptance: error_1, error_2 ≤ 0.020 Ha; **Λ > 49.0** and **E_gap > 3.914898 Ha** (strict);
+  0 < E_gap < 2Λ. Cost `λ_eff·T_total·Q_total`, `λ_eff = sqrt(E_gap·(2Λ−E_gap))`,
+  T_total = simulated ANGLE (fwd+rev) + analytic PREPARE/Givens; Q_total = persistent +
+  max(shared temporaries). Baseline: (R,B,C)=(65,60,60), brot=12, J=8, K=10 circuits,
+  119 q / 3,974 T each; heuristic 13,757 T; T_total 93,237; Q_total 730; λ_eff 49.3014.
 
-## Top-10 public notebooks (code tab, sortBy=scoreDescending, 2026-12-04)
+## Public leaderboard (2026-12-04)
 
-All cluster at ≈33.6234 — the private-LB leaders (≥34) apparently keep better
-circuits private. The public frontier is a shared "portfolio" ecosystem:
+1. **Entangled Team** (Sypetkowski, Day, Yeo, Jack vd, **Tony Li/tonylica**) — **35.26648**
+2. Cat with 2 Qubits (ren4yu, pjmathematician, dziyanavalenta, cody11null, **Syed Asad Ali/syed3000**) — 35.03188
+3. Z³C¹oherence — 34.38385 · 4. Murad — 34.16254 · 5. Quinn Gao — 34.14833 · 6. Jongwon — 34.11107
+7. SuperPosition — 34.10444 · 8. David Pilný — 34.09100 · 9. Remielle Dan — 34.07840 · 10. Yuqi_Jiang_PSU — 34.04173
 
-1. kozykappa — "VQCC 33.62344 | Where the Frontier Is Tight" (36 votes)
-2. dennis6886 — "Quantum Circuits 21.37712 | Fused DQI Reproduction" (53)
-3. areebbb — "QAI | Trim the Loader, Tune the Circuit | 33.62344" (91)
-4. alexchilton — "33.62 LB | Which Circuits Survive Private Salt?" (104)
-5. ozertuu — "Google Quantum AI VQCC 33.62344 SOTA Apex" (98)
-6. mizeroluckygall — "Quantum Circuits | 33.62344 One-Norm Kink Refit" (57)
-7. jinusun — "VQCC | LB 33.62344 | Slack Step + Kink Audit" (14)
-8. goodpjw2008 — "QCC | Past the One-Norm Kink | LB 33.62344" (31)
-9. prvsiyan — "Verifier-Guided Quantum Circuit Optimization" (75)
-10. ghazarosbarseghyan91 — "VQCC EDA, errors, ablation, explainability, etc" (10)
+## Public frontier (code tab, all top-10 notebooks ≈ 33.6234)
 
-Observations from areebbb's notebook (fetched anonymously):
-- The community re-uses each other's `submission.zip` archives via datasets
-  ("Circuits That Survived the Salt", "QCC circuits live", "QCC DQI 392k-Toffoli
-  decoder", "VQCC Own-Circuit Portfolio"). goodpjw2008's archive (18 members:
-  invsqrt.kmb, dqi.kmb, 15× angle_k_*.kmb, submission.npz) is a known-good base.
-- Score movement comes from **dfthcsos chemistry refits**: a better tensor
-  factorization of the FeMoCo Hamiltonian cut cost ×22.91 vs the stock baseline
-  at 12,872 Toffolis/block and 405 qubits (QROM-based loaders).
-- "One-norm kink" refit: orthant-wise L-BFGS on the exact one-norm objective so
-  coefficients can sit exactly at zero (sparse factorization → fewer/smaller
-  angle circuits, lower λ_eff).
+Best known public per-task costs (alexchilton's salt-survival study, v85):
 
-## Local toolchain
+| Task | Best public cost | Ratio | What it is |
+|---|---:|---:|---|
+| invsqrt | 60,127.79 | 34.54 | 36 qubits, 1,433.25 T/shot, 4.5 T, 33 rotations — Elias T.-H. Shieh's deferred phase repair on maoxin123's c52e0b94, second pass + "Win A" edit by Aaron Flouro (dataset `aaronflouro/vqcc-33-62172-bundle`) |
+| dqi | 3.05023e11 | 80.12 | 900 q, ~316,111 T/shot, 1 failed shot @default salt — The Loose Goose's 6-anchor selector `3fb3bafb` on **Tony Li's decoder `4b572141`** + 10 public gate rewrites (dataset `qcc-light-mu-selector-dqi`) |
+| dfthcsos | 2.442966e8 | 13.74 | λ_eff 46.8615, T_total 12,872, Q 405 — goodpjw2008's 4th one-norm refit of Aaron Flouro's weights (npz `27ee56ef`, 11,024 zero W entries) on Aaron Flouro's 15 loaders; 3,225 angle T/pass |
 
-- `kickmix` **1.0.0 is on PyPI** → build/simulate circuits locally
-  (`pip install kickmix`).
-- Qualtran repo has `kickmix/` (C++ core + generators) and `docs/kickmix/`
-  (format v2, binary format, instruction set, API reference) — cloned for study.
-- Competition data (authoritative verifiers + `sample_submission` reference
-  circuits + `kickmix.so`) needs an authenticated Kaggle account that joined the
-  competition → via `KAGGLE_USERNAME`/`KAGGLE_KEY` secrets in the collect workflow.
-- Paper: arXiv:2610.23832 (Khattar, Rubin, Gidney, Broughton, Low, Babbush),
-  "Leveraging verifiable structure in quantum circuits to find more efficient
-  compilations with agentic AI" — §III.A/B/C define the three benchmarks.
+Geomean check: (34.54 × 80.12 × 13.74)^⅓ = **33.624** ✓ = the public plateau.
+To beat 35.26648: product of ratios > **43,878** (public best = 38,027; need **+15.4%**).
+E.g. chemistry 13.74→15.9 alone, or ~+5% on every task, or better dqi+invsqrt combos.
+
+Competitor intel (mirror `Analysis/IDEAS.md`, 2026-11-18): leaders' gap ≈ 28% cost cut on ONE
+task (invsqrt ≈32 qubits or dqi ≈264k Toffolis at the time); chemistry "boxed in" by the cost
+model (λ_eff near its floor; realistic total −2.5..−3.5%).
+
+## Materials located (no Kaggle login needed)
+
+| What | Where | Notes |
+|---|---|---|
+| **Full competition data mirror** (kickmix.so, verifiers/, sample_submission/, paper PDF, Kaggle discussions, generators, analyses) | github.com/**maxoubvd/google-quantum-ai** (531 MB, cloned to /tmp/gqai) | Apache-2.0; contains `third_party/tonylica-32-85306-task-generators` (**offline rebuild of Tony Li's 32.85306 submission**: dqi.kmb `4b572141…`, 15 chemistry loaders, invsqrt `68eb8c13`, `generate.py`, `expected_sha256.json`), `third_party/syed3000-vqcc-own-circuit-portfolio-v12` (LB#2 member's source portfolio), `third_party/thembones-milestone-generators-v2`, own `generators/`, `Analysis/`, `Instructions/discussion/`, `changelog/` |
+| Solution archive w/ docs (verifier contracts, host baselines, 6 optimization iterations, Schur/CF DQI research) | github.com/**jday96314/QuantumAI-archive** (25 MB, /tmp/jday) | Apache-2.0; `docs/host_baselines.md`, `docs/verifiers.md`, iterations 1-6; author of Kaggle dataset "QCC Schur CF dqi rebuild" |
+| Circuit anatomy + measured ledgers (invsqrt/dqi/dfthcsos), vendored metric harness | github.com/**nasir26/vqcc-kaggle** (/tmp/nasir) | `docs/*_anatomy.md`, `ledger/baseline_costs.json`, `harness/score.py` |
+| Early-entry reproducible build (ANGLE loaders 4,503/pass; DQI 893→892 q) | github.com/**wahyurahmaniar/Verifiable-Quantum-Circuit-Compilation** (/tmp/vqcc_wahyu) | points to dataset `ahoirg/qcc-reproducible-circuit-assets` (build_dqi.py, dqi-source-bundle.json, invsqrt.kmb `bce2948f`, C40 table npz) |
+| kickmix library (PyPI 1.0.0 installed in `.venv-vqcc`; C++ source + docs) | pypi + github.com/quantumlib/Qualtran (`kickmix/`, `docs/kickmix/`) | PyPI build works on py3.11 here; competition `.so` needs py3.13+GLIBCXX_3.4.32 → use Actions runners for `.so`-bound steps |
+| Paper (full text) | arxiv.org/abs/2610.23832 (fetch_page OK) | §III = benchmark contracts; Baseline I details: normalize→cubic poly (coeffs a0..a3/b0..b3)→Newton→Z_POW per bit→uncompute |
+
+Still Kaggle-only (needs `KAGGLE_USERNAME`/`KAGGLE_KEY` secrets): the frontier **compiled**
+circuits — `aaronflouro/vqcc-33-62172-bundle` (best invsqrt + 15 loaders + refit npz),
+`qcc-light-mu-selector-dqi`, `prvsiyan/vqcc-frontier-components`, goodpjw2008's archives,
+"Circuits That Survived the Salt", `ahoirg/qcc-reproducible-circuit-assets`, and the final
+`kaggle competitions submit` itself.
+
+## Top-10 public notebooks (code tab, score-desc, 2026-12-04)
+
+kozykappa/vqcc-33-62344-where-the-frontier-is-tight · dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction ·
+areebbb/qai-trim-the-loader-tune-the-circuit-33-62344 · alexchilton/33-62-lb-which-circuits-survive-private-salt ·
+ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex · mizeroluckygall/quantum-circuits-33-62344-one-norm-kink-refit ·
+jinusun/vqcc-lb-33-62344-slack-step-kink-audit · goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344 ·
+prvsiyan/verifier-guided-quantum-circuit-optimization · ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc
+
+Collection status: anonymous HTTP fetch of all 10 pages + metric + log/output views committed
+(`kaggle_raw/`); pages are JS shells, so full notebook JSON needs the Playwright job (fixing)
+or Kaggle API creds. Notebook *content* is being read directly via the rendered-page path for
+analysis (alexchilton v85 = 86 chunks read selectively).
+
+## Local toolchain status
+
+- `.venv-vqcc`: kickmix 1.0.0 (PyPI) + numpy — works on py3.11.
+- `work/verifiers` + `work/sample_submission` copied from the mirror (gitignored; dqi.kmb
+  886 MB extracted from xz).
+- **invsqrt baseline verification running in background** (`work/invsqrt_baseline.log`) —
+  expect score ≈ 2,076,774.23 (empty salt, local).
+- Sandbox: 2 CPU / 3 GB RAM → full DQI verification (886 MB circuit) belongs on Actions runners.
 
 ## Optimization plan (toward > 35.26648)
 
-1. **Collect** top-10 notebooks + metric + datasets (GitHub Actions, this branch).
-2. **Extract** their circuits/factorizations; identify the best known
-   invsqrt / dqi / dfthcsos cost triples; recompute implied per-task ratios.
-3. **Reproduce baseline costs locally** with kickmix (cost = operation
-   statistics; verifier scripts reconstructable from the paper + metric).
-4. **Optimize each task**:
-   - invsqrt: better 1/√x phasing (Newton + bit-level tricks, measured-phase
-     polynomials, fewer Toffolis via carry-save/multi-bit recoding); cost = Q×(T+T_g/4).
-   - dqi: smaller/faster RS decoder (syndrome → error-sign computation), trade
-     ε (failure rate) against Q²·T·R(ε).
-   - dfthcsos: better FeMoCo Hamiltonian factorization (sparse one-norm refits,
-     orbit optimization), smaller Givens trees, fewer ANGLE circuits, tighter
-     λ_eff under the Λ/Egap/Hamiltonian-accuracy constraints.
-5. **Validate** locally (fuzz-test like the verifiers: all valid inputs or many
-   random ones, check input restoration, scratch cleanliness, phases).
-6. **Package** `submission/submission.zip` (exact required layout) and submit via
-   the Kaggle Submit workflow once credentials are configured.
+1. ✅ Collect: mirror + GitHub archives (done); Kaggle notebook/dataset pulls (needs secrets).
+2. **Rebuild known-best circuits from source** (Actions, py3.13): Tony Li generator →
+   dqi `4b572141` (sha-pinned); verify hash; then apply the documented public rewrites
+   (goodpjw2008 zero-test cuts, Dvorkin CCZ→CZ, Özer CCZ deletion, Loose Goose selector)
+   where sources exist.
+3. **Chemistry**: rebuild loaders from `loaders_kmx`/plans; evaluate factorization variants
+   (one-norm/sparse refits à la goodpjw2008/Atakan) against error_1/error_2 ≤ 0.02, Λ>49,
+   E_gap>3.9149 with the local verifier; push T_total and Q_total down (smaller brot?
+   fewer passes? better trees? joint W/H2_I refits).
+4. **invsqrt**: start from reference builder; port documented gains (36-qubit family-C m=7
+   pipeline, deferred phase repair, rotation minimax LP refits); target < 60,128.
+5. **dqi**: start from Tony Li's 4b572141 rebuild; port selector/rewrite lineage; watch
+   failed-shot risk under multiple salts (each failed shot ≈ +0.45% DQI ratio cost).
+6. Package `submission/submission.zip` (exact layout), validate, multi-salt verify (Actions),
+   submit via `kaggle_submit` workflow once secrets exist.
 
 ## Blockers / needs from the user
 
-- `KAGGLE_USERNAME` + `KAGGLE_KEY` **repository secrets** (for competition-data
-  download, kernel outputs, and the final submission). Not needed for the
-  anonymous collection of public notebook pages.
+- Repo secrets `KAGGLE_USERNAME` + `KAGGLE_KEY` (account must have joined the competition):
+  needed for frontier compiled circuits (Kaggle datasets) and the final submission.
+  Add under Settings → Secrets and variables → Actions. Never paste them in chat.

@@ -81,12 +81,12 @@ jobs:
         run: |
           set -x
           pip install playwright 2>&1 | tail -2
-          python -m playwright install chromium 2>&1 | tail -3
+          python -m playwright install --with-deps chromium 2>&1 | tail -3
           python -m playwright --version
       - name: Collect rendered kernel pages with Playwright
         run: |
           set -x
-          mkdir -p kaggle_raw
+          mkdir -p kaggle_raw kaggle_data/extracted
           { python scripts/collect_kaggle_playwright.py || echo "PW_FAILED exit=$?"; } 2>&1 | tee kaggle_raw/pw_run.log | tail -80
       - name: Compress + sync results to branch
         if: always()
@@ -94,9 +94,11 @@ jobs:
           set -x
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p kaggle_raw kaggle_data/extracted
           find kaggle_raw/pw -name '*.json' -exec gzip -f {} \; 2>/dev/null || true
           find kaggle_raw/pw -name '*.html' -exec gzip -f {} \; 2>/dev/null || true
-          git add -A kaggle_raw kaggle_data 2>/dev/null || true
+          git add -A kaggle_raw || true
+          git add -A kaggle_data || true
           git status --porcelain | head -40
           if ! git diff --cached --quiet; then
             git commit -m "chore: sync Kaggle collection (playwright) run ${GITHUB_RUN_ID} attempt ${GITHUB_RUN_ATTEMPT}"
