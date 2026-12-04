@@ -63,14 +63,32 @@ jobs:
 
       - name: Collect rendered kernel pages with Playwright
         continue-on-error: true
-        run: python scripts/collect_kaggle_playwright.py
+        run: |
+          python scripts/collect_kaggle_playwright.py > kaggle_raw/pw_run.log 2>&1
+          echo "playwright_exit=$?" >> kaggle_raw/pw_run.log
+          tail -50 kaggle_raw/pw_run.log || true
 
       - name: Compress Playwright captures for committing
         if: always()
         run: |
           find kaggle_raw/pw -name '*.json' -exec gzip -f {} \; 2>/dev/null || true
           find kaggle_raw/pw -name '*.html' -exec gzip -f {} \; 2>/dev/null || true
-          ls -la kaggle_raw/pw 2>/dev/null | head
+          ls -laR kaggle_raw/pw 2>/dev/null | head -40 || true
+
+      - name: CI diagnostics (committed for remote visibility)
+        if: always()
+        run: |
+          {
+            echo "== date =="; date -u
+            echo "== pip (relevant) =="; pip list 2>/dev/null | grep -i -E "playwright|kaggle|requests|lxml|beautifulsoup" || true
+            echo "== playwright version =="; python -m playwright --version 2>&1 || true
+            echo "== chromium cache =="; ls -la "$HOME/.cache/ms-playwright" 2>/dev/null || echo "no ms-playwright cache"
+            echo "== pw_run.log (tail 80) =="; tail -80 kaggle_raw/pw_run.log 2>/dev/null || echo "no pw_run.log"
+            echo "== kaggle_raw tree =="; find kaggle_raw -type f 2>/dev/null | head -200
+            echo "== kaggle_data tree =="; find kaggle_data -type f 2>/dev/null | head -100
+            echo "== egress check =="; curl -sS -o /dev/null -w "kaggle code tab: %{http_code} %{size_download}B\n" -A "Mozilla/5.0" "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/code" || true
+          } > kaggle_raw/ci_diagnostics.txt 2>&1
+          cat kaggle_raw/ci_diagnostics.txt | head -60
 
       - name: Show manifest summary
         if: always()
@@ -120,7 +138,10 @@ jobs:
             kaggle_raw/pw/summary.json
             kaggle_raw/pw/*/*.json.gz
             kaggle_raw/pw/*/network/*.json.gz
+            kaggle_raw/pw/*/network/all_responses.txt
             kaggle_raw/pw/*/page_rendered.html.gz
+            kaggle_raw/pw_run.log
+            kaggle_raw/ci_diagnostics.txt
           )
           if [ ${#files[@]} -eq 0 ]; then
             echo "nothing to commit"

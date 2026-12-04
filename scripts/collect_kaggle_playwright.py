@@ -119,11 +119,13 @@ def collect_one(browser, user_slug: str) -> dict:
     )
     page = ctx.new_page()
     captures: list[tuple[str, str]] = []
+    all_resp_lines: list[str] = []
 
     def on_response(resp):
         try:
             ct = (resp.headers or {}).get("content-type", "")
             url = resp.url
+            all_resp_lines.append(f"{resp.status} {ct.split(';')[0]} {len(url) and ''}{url}")
             if "json" not in ct and not re.search(r"/api/|kernel|notebook", url):
                 return
             body = resp.text()
@@ -133,20 +135,33 @@ def collect_one(browser, user_slug: str) -> dict:
             result["errors"].append(f"response hook: {err!r}")
 
     page.on("response", on_response)
+    page.on("console", lambda m: result["errors"].append(f"console.{m.type}: {m.text[:200]}")
+            if m.type in {"error", "warning"} else None)
 
     url = f"https://www.kaggle.com/code/{user_slug}"
     try:
         page.goto(url, wait_until="domcontentloaded", timeout=90_000)
         # Let the notebook render / XHRs settle.
-        for _ in range(3):
-            page.wait_for_timeout(4000)
-            if page.evaluate("() => document.querySelectorAll('.cm-content, .jp-Cell, pre code').length") > 3:
+        for _ in range(4):
+            page.wait_for_timeout(3500)
+            try:
+                n = page.evaluate("() => document.querySelectorAll('.cm-content, .jp-Cell, pre code, .cell').length")
+            except Exception:  # noqa: BLE001
+                n = 0
+            if n and n > 3:
                 break
         # Scroll to force lazy content (best effort).
         page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
-        page.wait_for_timeout(2500)
+        page.wait_for_timeout(2000)
+        result["final_url"] = page.url
+        result["title"] = page.title()
     except Exception as err:  # noqa: BLE001
         result["errors"].append(f"goto: {err!r}")
+    finally:
+        try:
+            (out / "network" / "all_responses.txt").write_text("\n".join(all_resp_lines))
+        except Exception:  # noqa: BLE001
+            pass
 
     # Save rendered HTML.
     try:
@@ -211,20 +226,25 @@ def collect_one(browser, user_slug: str) -> dict:
 def main() -> int:
     targets = targets()
     log(f"targets: {targets}")
-    summary = []
-    with sync_playwright() as p:
-        browser = p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
-        for t in targets:
-            for attempt in range(2):
-                try:
-                    summary.append(collect_one(browser, t))
-                    break
-                except Exception as err:  # noqa: BLE001
-                    log(f"  {t} attempt {attempt} failed: {err!r}")
-                    if attempt == 1:
-                        summary.append({"tag": t, "fatal": repr(err)})
-            time.sleep(2)
-        browser.close()
+    summary: list[dict] = []
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"])
+            for t in targets:
+                for attempt in range(2):
+                    try:
+                        summary.append(collect_one(browser, t))
+                        break
+                    except Exception as err:  # noqa: BLE001
+                        log(f"  {t} attempt {attempt} failed: {err!r}")
+                        if attempt == 1:
+                            summary.append({"tag": t, "fatal": repr(err)})
+                time.sleep(2)
+            browser.close()
+    except Exception as err:  # noqa: BLE001
+        log(f"FATAL playwright error: {err!r}")
+        summary.append({"fatal": repr(err)})
+    PW.mkdir(parents=True, exist_ok=True)
     (PW / "summary.json").write_text(json.dumps(summary, indent=2))
     ok = sum(1 for s in summary if s.get("notebook"))
     log(f"done: {ok}/{len(summary)} notebooks extracted")
