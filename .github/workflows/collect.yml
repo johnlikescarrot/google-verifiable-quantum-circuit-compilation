@@ -1,0 +1,33 @@
+name: Collect Kaggle code
+on:
+  push:
+    branches: [arena/d79275d2-google-verifiable-quantum-circ]
+    paths: ['.github/workflows/collect.yml', 'scripts/collect.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install kaggle==2.2.5
+      - name: Download accessible material
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          test -n "$KAGGLE_USERNAME" && test -n "$KAGGLE_KEY" || { echo 'Missing Kaggle Actions secrets'; exit 1; }
+          python scripts/collect.py
+      - name: Preserve downloaded files and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-collection
+          path: collection/
+          if-no-files-found: warn
+          retention-days: 7
