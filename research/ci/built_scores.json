@@ -3,16 +3,51 @@
   "salt": "",
   "tasks": {
     "invsqrt": {
-      "ok": false,
-      "seconds": 0.0,
-      "status": "FAIL ValueError: expected exactly one invsqrt file, found 0",
-      "score": Infinity
+      "ok": true,
+      "seconds": 199.3,
+      "status": "PASS",
+      "score": 80162.73214111096,
+      "toffoli_equivalent": 1742.6680900241513,
+      "toffoli_count": 1511.5700305625394,
+      "max_toffoli_count": 1599,
+      "t_count": 1.0,
+      "rotation_count": 33.0,
+      "rotation_eps": 6.418510368591089e-13,
+      "num_qubits": 46,
+      "reaction_depth": 1322,
+      "num_ops": 34789,
+      "verified_shots": 200540928,
+      "worst_error_over_tolerance": 0.973575996935943,
+      "worst_x": 54566,
+      "circuit_sha256": "321aff83636214196daa9cbc9dcc9c5e12a155bcff8d9989e98b8cee40935177",
+      "improvement": 25.906979194016532
     },
     "dqi": {
-      "ok": false,
-      "seconds": 0.0,
-      "status": "FAIL ValueError: expected exactly one dqi file, found 0",
-      "score": Infinity
+      "ok": true,
+      "seconds": 44.7,
+      "status": "PASS",
+      "score": 362295196037.0558,
+      "m": 4095,
+      "n": 70,
+      "degree": 12,
+      "r": 2016,
+      "verified_shots": 102400,
+      "value_errors": 1,
+      "phase_errors": 0,
+      "empirical_error_rate": 9.765625e-06,
+      "effective_error_rate": 0.0009104197583220583,
+      "log2_delta": -128.0,
+      "repetition_factor": 1.1967314991687559,
+      "mean_error_weight": 31.046737331746634,
+      "toffoli_count": 383056.05461914063,
+      "max_toffoli_count": 383903,
+      "reaction_depth": 41284,
+      "num_ops": 52964855,
+      "num_qubits": 889,
+      "num_bits": 53911,
+      "circuit_sha256": "7df2940d0122544dfa956428a5c122c545aa2cf0c8f889a5f6c8585647122919",
+      "improvement": 67.45732168409224
     }
-  }
+  },
+  "geometric_mean": 41.804490540537124
 }

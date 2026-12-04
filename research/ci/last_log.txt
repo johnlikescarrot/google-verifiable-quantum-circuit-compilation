@@ -1,53 +1,78 @@
-=== step.sh 2026-12-04T16:28:45Z on x86_64, 4 cpu ===
+=== step.sh 2026-12-04T17:27:38Z on x86_64, 4 cpu ===
 Python 3.13.18
                total        used        free      shared  buff/cache   available
-Mem:              15           0          14           0           0          14
-=== fetch competition data
+Mem:              15           1          13           0           1          14
 cloning maxoubvd/google-quantum-ai (depth 1, blob-filtered)...
 --- fetched:
 total 1088
-drwxr-xr-x 5 runner runner    4096 Dec  4 16:28 .
-drwxr-xr-x 3 runner runner    4096 Dec  4 16:28 ..
-drwxr-xr-x 2 runner runner    4096 Dec  4 16:28 kickmix
-drwxr-xr-x 3 runner runner    4096 Dec  4 16:28 sample_submission
--rw-r--r-- 1 runner runner 1092999 Dec  4 16:28 verifiable_circuit_compilation.pdf
-drwxr-xr-x 5 runner runner    4096 Dec  4 16:28 verifiers
+drwxr-xr-x 5 runner runner    4096 Dec  4 17:27 .
+drwxr-xr-x 3 runner runner    4096 Dec  4 17:27 ..
+drwxr-xr-x 2 runner runner    4096 Dec  4 17:27 kickmix
+drwxr-xr-x 3 runner runner    4096 Dec  4 17:27 sample_submission
+-rw-r--r-- 1 runner runner 1092999 Dec  4 17:27 verifiable_circuit_compilation.pdf
+drwxr-xr-x 5 runner runner    4096 Dec  4 17:27 verifiers
 3.1M	work/comp/kickmix
 872M	work/comp/sample_submission
 1.1M	work/comp/verifiable_circuit_compilation.pdf
 35M	work/comp/verifiers
-=== build circuits from source
+=== assemble the candidate archive from the build outputs
 === dqi: Syed Asad Ali v12 generator (unchanged) + QV-DQI-1 inverse pass
 == 1. Syed Asad Ali's v12 DQI generator (unchanged)
-build.sh: building dqi.kmb in /tmp/tmp.ZzuqErEDXf/gen/dqi_build.0mvSJv (about 3 minutes)
-{"command": ["/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13", "-B", "/tmp/tmp.ZzuqErEDXf/gen/dqi_build.0mvSJv/root/controller_work/after_v3/integration_v7/build_v7.py", "--output", "/tmp/tmp.ZzuqErEDXf/gen/dqi_build.0mvSJv/out/dqi.kmb", "--log-directory", "/tmp/tmp.ZzuqErEDXf/gen/dqi_build.0mvSJv/build-v6"], "cwd": "/tmp/tmp.ZzuqErEDXf/gen/dqi_build.0mvSJv/root", "start_unix": 1796401738.8522112, "rss_soft": 4000000000, "available_reserve": 4000000000, "peak_rss": 1039773696, "status": "complete", "stopped": false, "save_policy": "Completed-stage logs remain on disk; split the interrupted stage before retry.", "process_group": 2548, "elapsed_seconds": 135.45080614089966, "current_rss": 161525760, "available_bytes": 15257448448, "exit_code": 0}
+build.sh: building dqi.kmb in /tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY (about 3 minutes)
+{"command": ["/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13", "-B", "/tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/root/controller_work/after_v3/integration_v7/build_v7.py", "--output", "/tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/out/dqi.kmb", "--log-directory", "/tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/build-v6"], "cwd": "/tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/root", "start_unix": 1796405269.2918143, "rss_soft": 4000000000, "available_reserve": 4000000000, "peak_rss": 1039921152, "status": "complete", "stopped": false, "save_policy": "Completed-stage logs remain on disk; split the interrupted stage before retry.", "process_group": 2315, "elapsed_seconds": 71.46152710914612, "current_rss": 160624640, "available_bytes": 15254626304, "exit_code": 0}
 BUILT dqi.kmb 7cbe8ecf6f6e9743529b574f019504bb1712ce06fbb570c719ce9d9e2c914cd9
-build.sh: 455590024 bytes in 136s; build logs in /tmp/tmp.ZzuqErEDXf/gen/dqi_build.0mvSJv/build-v6
+build.sh: 455590024 bytes in 71s; build logs in /tmp/tmp.CqL8Z5bO3J/gen/dqi_build.RvzqJY/build-v6
 == 2. inverse pass
+{
+ "target": "/tmp/tmp.CqL8Z5bO3J/v12out/dqi.kmb",
+ "old_template": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/templates/gf64_inverse20_old.kmb",
+ "new_leaf": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/templates/gf64_inverse19_records.kmb",
+ "occurrences": 108,
+ "template_matches": 108,
+ "replaced": 100,
+ "kept_unclean": 8,
+ "all_sites": false
+}
+== 3. apply
+BUILT dqi.kmb 7df2940d0122544dfa956428a5c122c545aa2cf0c8f889a5f6c8585647122919
+matches /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/releases/2026-11-19-qv-dqi-1.json
+=== invsqrt: Syed Asad Ali v12 generator (unchanged)
+python 3.13.18 (linux x86_64), numpy 2.5.5
+relocated 11 files to /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.xPb7l0/tree
+build: s15k7a at Q46, 26 patch args, work tree /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.xPb7l0/tree
+generator done (6 s)
+pipeline done (30 s)
+post pass done (42 s)
+proof: PASS_EXACT_NATIVE_TEXT_ALL_REQUESTED_INPUTS_ALL_HMR_TRANSCRIPTS
+wall time 42 s; work tree /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/sc/work_invsqrt/invsqrt_build.xPb7l0
+BUILT invsqrt.kmb 321aff83636214196daa9cbc9dcc9c5e12a155bcff8d9989e98b8cee40935177
+=== built:
+-rw-r--r-- 1 runner runner 455942424 Dec  4 17:29 work/cand/sc/dqi.kmb
+-rw-r--r-- 1 runner runner    291626 Dec  4 17:29 work/cand/sc/invsqrt.kmb
+7df2940d0122544dfa956428a5c122c545aa2cf0c8f889a5f6c8585647122919  work/cand/sc/dqi.kmb
+321aff83636214196daa9cbc9dcc9c5e12a155bcff8d9989e98b8cee40935177  work/cand/sc/invsqrt.kmb
+=== score the built circuits
+  baseline invsqrt: 2076774.233715  (249.7s)
+  baseline dqi: 24439463583672.929688  (71.5s)
+invsqrt   PASS cost=80162.73214111096 (199.3s) improvement=25.907
+dqi       PASS cost=362295196037.0558 (44.7s) improvement=67.457
+
+=== SCORE (geometric mean of improvements) = 41.80449 ===
+=== package + self-check
 Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/qv_inverse19_pass.py", line 140, in <module>
-    main()
-    ~~~~^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/qv_inverse19_pass.py", line 54, in main
-    ko, kn = K.read(old), K.read(new)
-             ~~~~~~^^^^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/qhdl_kmb.py", line 67, in read
-    raw = np.memmap(path, dtype=np.uint8, mode='r')
-  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy/_core/memmap.py", line 235, in __new__
-    f_ctx = open(
-        os.fspath(filename),
-        ('r' if mode == 'c' else mode) + 'b'
-    )
-FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/vendor/qvcc-voodoo/qv/templates/gf64_inverse20_old.kmb'
-=== verify the built circuits
-  baseline invsqrt: 2076774.233715  (477.5s)
-  baseline dqi: 24439463583672.929688  (136.1s)
-invsqrt   FAIL cost=inf (0.0s)
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/make_submission.py", line 156, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/make_submission.py", line 126, in main
+    shutil.copytree(src, root)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/shutil.py", line 591, in copytree
+    with os.scandir(src) as itr:
+         ~~~~~~~~~~^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/cand/inzainos'
+PACK rc=1
+=== score the SELF-BUILT archive (the deliverable), dqi only here (invsqrt is 8 min)
 dqi       FAIL cost=inf (0.0s)
-SCORE rc=1
-=== analyse every reference-submission member we can (bronze sanity)
-work/comp/sample_submission/invsqrt.kmb                    Q=  260 bits=    1 CCX=    7735 T=      1 ZPOW=  37 ops=    62160 depth= 4005
-    registers(1): [('x', km.array([km.q(0), km.q(1), km.q(2), km.q(3), km.q(4), km.q(5), km.q(6), km.q(7), km.q(8), km.q(9), km.q(10), km.q(11), km.q(12), km.q(13), km.q(14), km.q(15), km.q(16), km.q(17), km.q(18), km.q(19), km.q(20), km.q(21)]))]
-    ops: [('CX', 28750), ('CCX', 6915), ('R', 6727), ('HMR', 6727), ('CZ', 6723), ('X', 4712), ('CSWAP', 820), ('INFO_TAG', 628)]
-=== done 2026-12-04T16:41:30Z
+SCORE2 rc=1
+=== done 2026-12-04T17:39:18Z
 STEP_EXIT_CODE=0
