@@ -1,20 +1,5 @@
 kickmix imported OK
-invsqrt cost=2.07677e+06 (114.2s)
-dqi cost=2.44395e+13 (71.1s)
-Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 131, in <module>
-    main()
-    ~~~~^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 106, in main
-    base = score_submission(comp_data, sample, km, args.shot_divisor, args.salt)
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py", line 78, in score_submission
-    r = dfv.verify(str(df_dir), salt=salt, shots_per_address=max(1, dfv.SHOTS_PER_ADDRESS // shot_divisor))
-  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 653, in verify
-    inputs = load_inputs(factorization)
-  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py", line 219, in load_inputs
-    ref = load_reference(check_fcidump())
-                         ~~~~~~~~~~~~~^^
-  File "/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/scoreinfra/reference.py", line 97, in check_fcidump
-    raise FileNotFoundError(f"FCIDUMP not found: {path}")
-FileNotFoundError: FCIDUMP not found: /tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/FeMoCo76o113e.fcidump
-
+invsqrt cost=2.07677e+06 (201.7s)
+dqi cost=2.44395e+13 (129.7s)
+dfthcsos cost=3.3556e+09 (15.6s)
+BASELINE: {"invsqrt": 2076774.233715282, "dqi": 24439458769618.297, "dfthcsos": 3355599588.3155375}

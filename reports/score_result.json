@@ -1,4 +1,35 @@
 {
-  "error": "FCIDUMP not found: /tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/FeMoCo76o113e.fcidump",
-  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py\", line 131, in <module>\n    main()\n    ~~~~^^\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py\", line 106, in main\n    base = score_submission(comp_data, sample, km, args.shot_divisor, args.salt)\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/score_local.py\", line 78, in score_submission\n    r = dfv.verify(str(df_dir), salt=salt, shots_per_address=max(1, dfv.SHOTS_PER_ADDRESS // shot_divisor))\n  File \"/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py\", line 653, in verify\n    inputs = load_inputs(factorization)\n  File \"/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/verify.py\", line 219, in load_inputs\n    ref = load_reference(check_fcidump())\n                         ~~~~~~~~~~~~~^^\n  File \"/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/scoreinfra/reference.py\", line 97, in check_fcidump\n    raise FileNotFoundError(f\"FCIDUMP not found: {path}\")\nFileNotFoundError: FCIDUMP not found: /tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/FeMoCo76o113e.fcidump\n"
+  "baseline": {
+    "invsqrt": {
+      "cost": 2076774.233715282,
+      "seconds": 201.71549940109253,
+      "detail": {
+        "status": "PASS",
+        "toffoli_equivalent": 7987.593206597238,
+        "toffoli_count": 7735.0,
+        "max_toffoli_count": 7735,
+        "t_count": 1.0,
+        "rotation_count": 37.0,
+        "rotation_eps": 1.5289254939242122e-12,
+        "num_qubits": 260,
+        "reaction_depth": 4005,
+        "num_ops": 62160,
+        "verified_shots": 12533808,
+        "worst_error_over_tolerance": 0.4769116097939472,
+        "worst_x": 2588411,
+        "circuit_sha256": "e2bf8eb64350a4460a271fc7f1d591ef125b1e276377e9a0f64b96ab3ca321e1"
+      }
+    },
+    "dqi": {
+      "cost": 24439458769618.297,
+      "seconds": 129.71150970458984
+    },
+    "dfthcsos": {
+      "cost": 3355599588.3155375,
+      "seconds": 15.633791208267212,
+      "lambda_eff": 49.30136925057439,
+      "toffoli": 93237.0,
+      "qubits": 730
+    }
+  }
 }
