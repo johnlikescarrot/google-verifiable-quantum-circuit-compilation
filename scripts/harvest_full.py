@@ -52,17 +52,29 @@ NOTEBOOKS = [
     ("ghazarosbarseghyan91", "vqcc-eda-errors-ablation-explainability-etc"),
     ("metric", "google-quantum-ai-metric"),
 ]
-# Full-zip datasets (small enough to download whole).
+# Full-zip datasets (small enough to download whole; sizes probed at runtime —
+# anything >2.5 GB is skipped to keep the runner disk-safe).
 DATASETS_FULL = [
     ("aaronflouro", "vqcc-33-62172-bundle"),
     ("sohier", "verifiable-circuit-compilation-starter-kit"),
-]
-# Large datasets: remotezip selective extraction (first the index files, then
-# the circuits the manifest ranks best).
-DATASETS_SELECT = [
-    ("manwithacat", "vqcc-apache-public-circuits"),
+    ("prvsiyan", "vqcc-frontier-components"),
+    ("syed3000", "vqcc-own-circuit-portfolio"),
+    ("danishlynxthembones", "vqcc-thembones-milestone-set"),
+    ("maoxin123", "qcc-dqi-392k-toffoli-decoder"),
+    ("iwanttorungemma9b", "vqcc-team-experiments-condensed"),
+    ("prvsiyan", "vqcc-verified-best-of-circuits-1106a"),
+    ("mrmeows", "qcc-1375-open-circuits"),
+    ("ghazarosbarseghyan91", "vqcc-33-29009-portfolio-and-ablation"),
+    ("tonylica", "quantum-ai-32-85306-ready-input"),
+    ("evgendvorkin", "proba-2"),
+    ("marculera", "dfthc-c44-build"),
     ("manwithacat", "vqcc-hedge-wizardry"),
     ("konradbhopenottaken", "qcc-light-mu-selector-dqi"),
+]
+# Huge datasets: remotezip selective extraction (index files first, then the
+# circuits the manifest ranks best).
+DATASETS_SELECT = [
+    ("manwithacat", "vqcc-apache-public-circuits"),
 ]
 
 
@@ -170,32 +182,34 @@ def extract_source(body: bytes) -> tuple[str | None, str | None]:
 
 # ---------------------------------------------------------------- datasets
 def signed_url_for_dataset(owner: str, slug: str) -> tuple[str | None, dict]:
-    """Follow the anonymous download redirect; return the signed GCS URL."""
+    """Follow the anonymous download redirect; return the signed GCS URL.
+
+    urlopen follows the 302 to storage.googleapis.com; geturl() then holds the
+    signed URL (verified working in the first probe run). We only read a few
+    bytes so the 10 GB body is never buffered.
+    """
     url = f"https://www.kaggle.com/api/v1/datasets/download/{owner}/{slug}"
     rec: dict = {"url": url}
-    class NoRedir(urllib.request.HTTPRedirectHandler):
-        def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: N802
-            return None
-    opener = urllib.request.build_opener(NoRedir)
     req = urllib.request.Request(url)
     req.add_header("User-Agent", UA)
     try:
-        with opener.open(req, timeout=60, context=CTX) as r:
+        with urllib.request.urlopen(req, timeout=120, context=CTX) as r:
+            r.read(128)
+            final = r.geturl()
             rec["status"] = r.status
-            rec["location"] = r.headers.get("Location")
+            rec["final_url"] = final
+            rec["content_type"] = r.headers.get("Content-Type")
+            rec["content_length"] = r.headers.get("Content-Length")
     except urllib.error.HTTPError as e:
         rec["status"] = e.code
-        rec["location"] = e.headers.get("Location")
-        if e.code not in (301, 302, 303, 307, 308):
-            rec["body_head"] = (e.read(300) if e.fp else b"").decode("utf-8", "replace")
-            return None, rec
+        rec["body_head"] = (e.read(300) if e.fp else b"").decode("utf-8", "replace")
+        return None, rec
     except Exception as e:  # noqa: BLE001
         rec["error"] = repr(e)
         return None, rec
-    loc = rec.get("location")
-    if loc and loc.startswith("http"):
+    if final.startswith("https://storage.googleapis.com/"):
         rec["signed_ok"] = True
-        return loc, rec
+        return final, rec
     return None, rec
 
 
@@ -203,9 +217,17 @@ def download_full(owner: str, slug: str) -> dict:
     rec: dict = {"dataset": f"{owner}/{slug}"}
     signed, srec = signed_url_for_dataset(owner, slug)
     rec["redirect"] = {k: (v[:200] if isinstance(v, str) else v)
-                       for k, v in srec.items() if k != "location"}
+                       for k, v in srec.items() if k != "final_url"}
     if not signed:
         rec["error"] = "no signed url"
+        return rec
+    # size gate from the redirect response headers
+    try:
+        clen = int(srec.get("content_length") or 0)
+    except (TypeError, ValueError):
+        clen = 0
+    if clen > 2_500_000_000:
+        rec["skipped"] = f"too big: {clen}"
         return rec
     dest = RAW / "datasets" / owner / f"{slug}.zip"
     dest.parent.mkdir(parents=True, exist_ok=True)
