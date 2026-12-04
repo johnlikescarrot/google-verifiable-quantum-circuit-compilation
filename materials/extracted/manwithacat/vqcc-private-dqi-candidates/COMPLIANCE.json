@@ -1,0 +1,1667 @@
+{
+ "schema": "qv-compliance/2",
+ "built_from_source": true,
+ "public_kmb_inputs": [],
+ "decision": {
+  "by": "user (team owner), 2026-11-20",
+  "text": "Exegesis: Team ThemBones' pinned table and loader-search outputs are treated as outputs of their published tools (see pinned_generator_outputs). The DQI leg is built entirely from Matt Liston's published generator."
+ },
+ "inputs": [
+  {
+   "kind": "generator source, run inside the notebook (card C62, 23 Nov)",
+   "url": "https://www.kaggle.com/datasets/mliston/vqcc-milestone-generators-32-30740 (version of 2026-11-20 22:57 UTC; generators/rebuild_all.sh --no-sandbox)",
+   "kit_tree_sha256": "9dcd5076ff272f3f96dba9918f5cea998636601343fdf1e96b0fc905ffb8bf8a",
+   "note": "From 23 Nov the Quantum Voodoo 2 notebook builds all three circuits in its own run from this kit (team ThemBones' generator release v2, unchanged; Matt Liston's DQI compiler) and our dfthc_refit (embedded). The circuits in this dataset are the earlier pinned builds, kept for comparison; the submission comes from the notebook run."
+  },
+  {
+   "kind": "our tool",
+   "sha256": "2af786bf4a9c13035391dfd604c32962348a18841d8b233a3f8e40c3ad2b6c8a",
+   "url": "tools/h8-loaders (embedded in the notebook; copy in generator_changes/h8-loaders): rebuild of the ten wired chemistry angle loaders",
+   "plans_manifest_sha256": "40d90ebffc0b186d77b7611071b0d6de12e724a19c14cb16067bc98456839767",
+   "note": "Our code. Plans in plans/ are outputs of its own search (h8_loaders.py search) on QV2's target, using team ThemBones' unchanged chem_c4_dump.py and exact pricer from the attached kit read-only. No public loader is read."
+  },
+  {
+   "kind": "generator source",
+   "url": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators (version 2, 2026-11-20 16:02 UTC)"
+  },
+  {
+   "kind": "generator source",
+   "url": "https://www.kaggle.com/datasets/mliston/vqcc-milestone-generators-32-30740 (DQI: generators/dqi/rebuild.py, his compiler on Syed Asad Ali's v12 source)",
+   "kit_tree_sha256": "9dcd5076ff272f3f96dba9918f5cea998636601343fdf1e96b0fc905ffb8bf8a"
+  },
+  {
+   "kind": "build environment",
+   "note": "mliston's DQI kit run unchanged by our kitenv (card C55): two environment adaptations, os.sched_getaffinity provided and the Linux kickmix.so import redirected to the accepted macOS build; output compared by SHA-256 with the published file (match)",
+   "sha256": "393c87d2427d520f07e221e71a1f8b5c4d6922b8b91a5399651751bdceef6756"
+  },
+  {
+   "kind": "competition data",
+   "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/data"
+  },
+  {
+   "kind": "our tool",
+   "url": "tools/dfthc-refit/dfthc_refit.py (weights refit and gauge)"
+  },
+  {
+   "kind": "our generator change (invsqrt)",
+   "url": "Team ThemBones' srcM/invsqrt_fc2_patch_h1c.py and srcM/invsqrt_fc_s8m3.py: guard lend also at block 29; idea credited to Almond Labs (LEND29)"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d12d0480072db860a34a5db70174c7c75c6f4e3f114d86034cae6ed4372714b3",
+   "path": "bin/sha256sum"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d99d587083341ff3c84729c1d4543559654dbe06d2902c429141203ffe474cc5",
+   "path": "bin/taskset"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "262359426382eec0eb86a83431c0aa88cd6ef98758f72d5de1d817fb690588e5",
+   "path": "home/Quantum/tools/audit_micro_invsqrt.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "fa7dfca0c0bcb7661f3e7e7d14e2680533ad27a64bfa5bd4c83fe4de12c0d6a7",
+   "path": "home/Quantum/tools/dqi_int_kmbw.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "83c2d3cd46ce1e0726f919d5e63636dd6d1a4640f96525a902f84be0ab212f08",
+   "path": "home/Quantum/tools/f9_i1_h6vloc.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "07543f05814fe4bce1012027eff7ff02eb7e6994982dc8d6404e5084a329f2b5",
+   "path": "home/Quantum/tools/f9_i1_stack.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "9ff66a47306d8d9777c3d1838ed6f08c1d7d45c5ad099384c2eb34a7d47d8b82",
+   "path": "home/Quantum/tools/inv_i39_chicheck.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "58c68d3b36c57ff8b3b02764fd248a95065e5b55f13cfc76463285b7ba846136",
+   "path": "home/Quantum/tools/inv_i39_patch_slot.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "668eb516f8f1f2a11874e79ab5807ad8b67c5f388a4bf56c526a9bfe8cb47a88",
+   "path": "home/Quantum/tools/inv_i39_patch_slot2.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "15cd61d8927bc7c13c096cf14ae2934a9ab0446977c4179d76ab0aae5a50a505",
+   "path": "home/Quantum/tools/inv_i39_patch_slot3.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "89d6da5f82294f8de9cad5d9de7e082caa0237c3278d1615406911b5fbe958b7",
+   "path": "home/Quantum/tools/inv_i39_patch_slot4.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "db78dea8f78283dea37ae2f6e4d7960348ad50e68c632aac0abe1d292e911043",
+   "path": "home/Quantum/tools/inv_i39_patch_slot5.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "739b353878d296eebef8b0361d9c4192e8d991d67bb4fe8996446eb7c4d983bb",
+   "path": "home/Quantum/tools/inv_i39_relabel.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "3275711ec593fa12a239d6c2329cb733eadda7a9a2978783378c844db691a871",
+   "path": "home/Quantum/tools/inv_i39_slotmodel.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "db06c7d790c1e963e41ccc04a5c8b8a28d590e2a2c05d7d9b54ccbcda60a1536",
+   "path": "home/Quantum/tools/inv_i39_ssat.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d779c7a5da476cebb3776dea6dfc17e1fc97be4e8dd0ef21e58faa88f133e3e8",
+   "path": "home/Quantum/tools/inv_i39_udeg.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b884a6661121c2c1406c66dde3d3db1625ab759ca8078a45e3c45edd50b57be4",
+   "path": "home/Quantum/tools/inv_i39_uspec.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0fae9cbdf7ced6a14c500e20b112dc12e7a15a36371ba317a33f1090c9ec9808",
+   "path": "home/Quantum/tools/inv_i39_xpair.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "13cda49c0ea9481664c3eacebde20afa4ca5f885d7aa39fdd8bcefdc397b18df",
+   "path": "home/Quantum/tools/invsqrt_fc17_skipe.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "909a328134c7880b71d4f496079aaf5a04ea382dfa13bd21e5254a078e3b1182",
+   "path": "home/Quantum/tools/invsqrt_fc18_patch_m9.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d2ea41ca9af05744c1e24065492c2af3da1335310fad8201f70cafd0940097ff",
+   "path": "home/Quantum/tools/invsqrt_fc18_patch_r25c.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "fea1bd16e791a8feb4ef2760bf3300da39bcb5a1058b27913036d04dfdd32c0a",
+   "path": "home/Quantum/tools/invsqrt_fc18_r25c.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0a93a0c4d49f1e28c388419ce61c0b3ea37189452e9f6445aa2c665081bcdc03",
+   "path": "home/Quantum/tools/invsqrt_fc2_chi.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "49628f2db696ed3c02bab6163842ddee880b09f660cd56365c92cbf5ad9daa69",
+   "path": "home/Quantum/tools/invsqrt_fc2_count.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b8922b6cb7cab959ea81265aab0c8738e9747b98aaf7110e617cb200ef323d00",
+   "path": "home/Quantum/tools/invsqrt_fc2_d42m.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b631b811c8ad27ce911c687859ef1bac8d91c8ff487700d8afe8d7cfef95722e",
+   "path": "home/Quantum/tools/invsqrt_fc2_h1lp.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ff1c1ac47fb2290e728300f3e62fea1a1af2c21b21c1763be6284869c59777e2",
+   "path": "home/Quantum/tools/invsqrt_fc2_h1m2.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "e16dc370fc21a7bbce149064d32c63b5615a53cd70f2c1ac93016da915aefc81",
+   "path": "home/Quantum/tools/invsqrt_fc2_k4fuse.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b25e01e6be6cecb72a56343d72416f7d8a98f6f3eda2e1f3e64cc5057816aa5e",
+   "path": "home/Quantum/tools/invsqrt_fc2_k4prof.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2e09affd151313a5c031b81fd2a6e08453f5d65baaa9cbb834b2108452600aa7",
+   "path": "home/Quantum/tools/invsqrt_fc2_patch_frac.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c2af304a13a0fa9e9e7f59c7a4ed89f58fa707dbaa43d855e470a8825500f198",
+   "path": "home/Quantum/tools/invsqrt_fc2_patch_h1b.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f8bd2c63c882e4b1896ec8e7abd17e1cd17aceb4c9cc2efc395a0970483b9fd8",
+   "path": "home/Quantum/tools/invsqrt_fc2_patch_h1c.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c6c6473b958a54e9bd928dc5b4c6f7646e6dcc765f762fb19aaae0c12216d03f",
+   "path": "home/Quantum/tools/invsqrt_fc2_patch_w26.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "51ac04ec8a2504299b29b649108cf71b83110bc756ef1dc02b02683f676276cd",
+   "path": "home/Quantum/tools/invsqrt_fc2_slot26.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1d912cf70db704a1713863c05b6a02a630fe4213bdf3d2e87fa684b8bdda798e",
+   "path": "home/Quantum/tools/invsqrt_fc_affprobe.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "61c3e9808f6d6ea2a76f02411e47012e5df372d2bedc411376c19339e465b5db",
+   "path": "home/Quantum/tools/invsqrt_fc_arith.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2ef02b3856ea58a31dd917314ea18219f5581770ab992d5e280db78f628282e3",
+   "path": "home/Quantum/tools/invsqrt_fc_g8.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "59a6e86dfd35e8179183f59bb822748610cb062169aae5dfee506f8f4e579939",
+   "path": "home/Quantum/tools/invsqrt_fc_gen.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "96f8ea76db9ca2b787f57e5ef056d9ae376bd8db1a3447d97d2c51018d5a511b",
+   "path": "home/Quantum/tools/invsqrt_fc_gnr.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "8bc755e72033c83dd49c4234e8a7c8e2409b482397317dbb7da33d50b3790c7e",
+   "path": "home/Quantum/tools/invsqrt_fc_inj.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "53734a08157326d7b3cb8c8cc2124316aa9bb23ecf6ab3ff1f78454bab59ad7b",
+   "path": "home/Quantum/tools/invsqrt_fc_kit.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "81ee878de9f1ec18f348ac98ea47617923b1f55240eb1d7ca699f74ec6fa3fbd",
+   "path": "home/Quantum/tools/invsqrt_fc_lateinj.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "cec8c0e064e03f64f19df9b8d69d868e2fa231d85e51846802bb375845382393",
+   "path": "home/Quantum/tools/invsqrt_fc_narrow.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1a414e44cce439730464ab4fae8818f026b18f0b59146de2ed1cebaf6178ad82",
+   "path": "home/Quantum/tools/invsqrt_fc_narrow_r32.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ca32e6538e58c5228a8465d9827100dcf2cc6d1f5babff844e81624fe85d335f",
+   "path": "home/Quantum/tools/invsqrt_fc_run8.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "27c58372846c4b547a278d6296c6549960436a09e0597118116fbde3c8d11a0e",
+   "path": "home/Quantum/tools/invsqrt_fc_s18cubrank.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "289990ecd90c66ea385b2baa34ae5c12243199a17df1c129998abe3f283e1b68",
+   "path": "home/Quantum/tools/invsqrt_fc_s18debt.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "dcaa947cabc2a705ecb2c6ce5c0647b86a13a90e5f33c9db0aa3e6573e89a9ed",
+   "path": "home/Quantum/tools/invsqrt_fc_s18m9frame.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b51b66fc687b55acb51affbc7057801816d8e81f10b5d5b3f6058512127cd48f",
+   "path": "home/Quantum/tools/invsqrt_fc_s18m9q.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ebde3cdc9099667ecb7ffdb62bdc36f78c94be8497a898f7a49ee8842322754e",
+   "path": "home/Quantum/tools/invsqrt_fc_s18r25.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "7d4b56e3dfc52a4c973bb106ad9ae872079531e190602798b8242499c1122ca8",
+   "path": "home/Quantum/tools/invsqrt_fc_s19r91pass.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "03e3f90bc0192b747b8bb08d79c419892b2e92635cc24d3b187850f127e87147",
+   "path": "home/Quantum/tools/invsqrt_fc_s19stage.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "86d2acd289f3f3fb7dc8cbb3839e64e1ef9614da19536d5b0e7a0eb7a254fbad",
+   "path": "home/Quantum/tools/invsqrt_fc_s7hop.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a1468b4328d591a71d0c9d8b21a3d34d9d15f279f0218f470b0597b3621954e8",
+   "path": "home/Quantum/tools/invsqrt_fc_s7tmerge.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f4941ed83e83903fbe9e95ae8a6657cb8a818f522d6680305e48f8daf60b4a9f",
+   "path": "home/Quantum/tools/invsqrt_fk_angles.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "487ce336aaa1ff731b3e9a5f7f3f4919268868c098d4958e7b8423ae192c3663",
+   "path": "home/Quantum/tools/invsqrt_fk_epN.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1f673fa52fc57d64bcea1d820a986f698a3caa1d011a4ef19c48902289d8e136",
+   "path": "home/Quantum/tools/invsqrt_fk_epgen.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "fc22b17219c1576f61530028f092856565e52f161de480b1a058a98dc4de1a71",
+   "path": "home/Quantum/tools/invsqrt_fk_epkit.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "40193422347fe900b2b3a464eceaadad7ac78a58c868bdcfc82062f7a97208af",
+   "path": "home/Quantum/tools/invsqrt_fk_minand_sb.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "505fd9f7e25cd13506080be9c178505ebebe5a985beebdc18c89341fc094d224",
+   "path": "home/Quantum/tools/invsqrt_fk_minandm.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "4319c2938fed7e5860331fd139542d16c0af68ec0f2ee7a84afae762689891ae",
+   "path": "home/Quantum/tools/invsqrt_fk_nwret.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0f429343d9ef32619aa32f48f8f780b611b4652d0263e9e90770c9eef5e60883",
+   "path": "home/Quantum/tools/invsqrt_fk_relabel.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "bd1815a1e82c1fb4b9db653781ad156da10ab435dcdc3603556bc1024c3427c4",
+   "path": "home/Quantum/tools/invsqrt_fk_ringN.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "30f139ff192b4ac82aa6a594a0e34cabaf6864fd40abcac26c6b55c28e3d2dd8",
+   "path": "home/Quantum/tools/invsqrt_fk_router.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "6fa45b38ebf1a37540dffa04a8cf6ae83fcb977852e711cddd109197135467b4",
+   "path": "home/Quantum/tools/invsqrt_fk_rtclass.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2e5052279cc96b35826174b73d059a9d637989cc6f85f0a02d94a68a2204d5c4",
+   "path": "home/Quantum/tools/invsqrt_fk_rteval.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "69439410fd82a17f39e8ab7628ecba3c0a499f4278bfc8e8fc1cc41b25f9362d",
+   "path": "home/Quantum/tools/invsqrt_fk_rtsat.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "6bfba57b61b1a2b2c77ace4f061cc1888a4b3d3aed5243265e065f4d2da1be03",
+   "path": "home/Quantum/tools/invsqrt_fk_rtsearch.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "95ce347c9720694c5922fc04724641781870ff0bc9435deb0e223ce0f85fbbf5",
+   "path": "home/Quantum/tools/invsqrt_fk_signsat.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "5b19d96894ecf1f69ebb8bf7d396aea7f034c2043d9106f08e07639612bd3bbf",
+   "path": "home/Quantum/tools/invsqrt_fk_w24ret.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c230d9d5124cac70451243c4d9fbf2792897465fdd01fb5bf0bdce8d90852e4e",
+   "path": "home/Quantum/tools/invsqrt_fl_minand.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "08793d1a180d750cbac4db2687457bcbc6fafaa6926b62a715355f0423dc54cb",
+   "path": "home/Quantum/tools/invsqrt_fw_c1add.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ec101580cd63a683f39b627ae8b01ff0763b42958947d833c699654789dbe223",
+   "path": "home/Quantum/tools/invsqrt_fw_chiprog.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0f9e0e543eb0c4e295d54d93c5e6b0b8e364ba15c5a8331a0657f87c3fb06210",
+   "path": "home/Quantum/tools/invsqrt_fw_fcgen.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "98c28c493fbc4f4b6955c2264e9727d94bcee39f2bcba97cfc6f7895a80c6a65",
+   "path": "home/Quantum/tools/invsqrt_fw_fcpol.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "20ed5b0a77be601cc507e9b0a359f1d7a6c2eee84d6f6db4d3f1de1a138b6128",
+   "path": "home/Quantum/tools/invsqrt_fw_fcpolrun.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a2e776c43c96eaf6167f8732c0c8d3a5821b827398ad35fcd4ac4518a544784e",
+   "path": "home/Quantum/tools/invsqrt_fw_patch_prodmask.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "78964649a8e620962b656a2b180c861b55cd3027929cded383a207b2c75b7175",
+   "path": "home/Quantum/tools/invsqrt_fw_rw.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "dc148a58bf74f2db2a013570581a5b61d4febb77f97cc21f62418767757e1b6b",
+   "path": "home/Quantum/tools/invsqrt_fw_sim.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ffad5a77257566a8de218f8b34fe65f28d92a78416143a105c849e103aabe799",
+   "path": "home/Quantum/tools/invsqrt_fx_xc.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2995f055864d6a43daa3dbd739655862bb0bc24841325367dcd8b30e8eda0333",
+   "path": "home/Quantum/tools/invsqrt_fx_xcrun.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a64a8f451ff23ae7441a7c69e5cf73d99a17c1140c7036241071ec95fb791f45",
+   "path": "home/Quantum/tools/invsqrt_gen_build.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "5a0b6077244d6083d94213f4b21871d6027c07a616835ff5bf9fadd63ad07d97",
+   "path": "home/Quantum/tools/invsqrt_gen_c2exp.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "34c068d957906dc268c07820e4eaaaaabe6491302d662a121458c55d637fc09d",
+   "path": "home/Quantum/tools/invsqrt_gen_circ.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2cbd2789879f03e41bea2025ab0a82b27065800a034cea66fd4976fcdb324f4c",
+   "path": "home/Quantum/tools/invsqrt_gen_code.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "836d908e697658c4f0ce99f63f46429f70750cf969f4e2749ad25cadbd70cb0b",
+   "path": "home/Quantum/tools/invsqrt_gen_g3.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d1eed51be4d816e1ac53e63ef49fbfd2cc4a0da76f2eee45e8a4df814bba2dd5",
+   "path": "home/Quantum/tools/invsqrt_gen_g4.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1688d86eacbadada007288171d84fc1895fa786d6237e7b2f8631172f9882f41",
+   "path": "home/Quantum/tools/invsqrt_gen_g5.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0d3629c6a24e68aab1edf5936ccdf971bb359a04bde7d802758f4b9f481fdc6a",
+   "path": "home/Quantum/tools/invsqrt_gen_g6.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "6423eaa913c4292b3aa08741fe95dfd7dd3e589b34ceed251de5633ca5bd32ec",
+   "path": "home/Quantum/tools/invsqrt_gen_hand.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "34a9c49dd9ea56701ff73a4512cf3719ef7cb859884dec32bd7f7d72e1618293",
+   "path": "home/Quantum/tools/invsqrt_gen_lutcmp.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "16db95832981d397cacca9f4f9f9944686d63d88c5c46773524b08c907277f54",
+   "path": "home/Quantum/tools/invsqrt_gen_model.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "e5065b458c267ba8b667b9628a47029bc2b15117dd2021181b6e9b780fc5e0bd",
+   "path": "home/Quantum/tools/invsqrt_gen_newbest.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c9a742c2bc640f18fa1b90bffe3685741b701b6df69f66b98f6f7c05c41435db",
+   "path": "home/Quantum/tools/invsqrt_gen_parts.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "5fd603f694ea60697bbf2e44df2ac9eefe29a175df4bc65cd0b28a928cdedc5c",
+   "path": "home/Quantum/tools/invsqrt_gen_pool.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "49528455643a9d06c12a75f7f3e11c9180fe3681302ea7127c3511207f34c451",
+   "path": "home/Quantum/tools/invsqrt_gen_rows2p1.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "188310f99239700bb382e69fc67fe81aa3f9f8a4aedbf1442435a73579b924fa",
+   "path": "home/Quantum/tools/invsqrt_gen_rowsb1.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "13e029fe419971b042d5701d57a9b99a5ffef06e3e628fb35d4f4318a0123c2e",
+   "path": "home/Quantum/tools/invsqrt_gen_rowsb2.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "4a063c2c58de5917a6dcf7fddd98d97949158ec1b07c75e46353cc0de0d0d6e9",
+   "path": "home/Quantum/tools/invsqrt_gen_rowsb3.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "6cc9b8ec1c00462e0e470a00dcd92cadc69841619f187131fa81192977522053",
+   "path": "home/Quantum/tools/invsqrt_gen_sep.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "970578b99ac79e442f4ad6ceb3c90762d47929e8336231d2327339f43e8bae6f",
+   "path": "home/Quantum/tools/invsqrt_gen_sweep.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "bc6bdcc1c2fcfc89e83b62a08ddba4b1cba440c51723cb967e3286fbf5da02f9",
+   "path": "home/Quantum/tools/invsqrt_gen_tabs.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "491d10c5a595129447dbd86c93f51b991aee647ef85960aafafea783a37f2de0",
+   "path": "home/Quantum/tools/invsqrt_gen_trim.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b24d1d7b9c667ca47339e3830cd6b3c85c4534d2388e5ee7028b14a4a575e47b",
+   "path": "home/Quantum/tools/invsqrt_int_ainv.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "354df984dd8836d96dddc3c1fe3e0e77f7d07c40def5732c27accdc1db86cd07",
+   "path": "home/Quantum/tools/invsqrt_int_g2angles.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "87c60bb6c6685912c734d2aca13488ecefc4f51ec559d61276214cc86b1385b6",
+   "path": "home/Quantum/tools/invsqrt_int_phmod.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "5f96e27023b09f590e56460eeb2850f6556a06c87124ba5d7e669135f88ee736",
+   "path": "home/Quantum/tools/invsqrt_lib.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "6ae444ae2aabf5e91c62a6be2573247ae79a2e70bdd1daa07a73506a2f3eb891",
+   "path": "home/Quantum/tools/invsqrt_ph_bwdsets.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f1be65861bc4ea175a65e5a16f1cec13719756ce004c4a999b6a21f9386818dd",
+   "path": "home/Quantum/tools/invsqrt_ph_mknet.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "13b6ebd7f14bc348b605001ab4af6d80239188e7464b898e2bb3daf1f5e51dbe",
+   "path": "home/Quantum/tools/invsqrt_ph_mod.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f6dd1b9c083e7cb7b9fc3da716568f03b78122c623d25bd9b3581a4b790ad618",
+   "path": "home/Quantum/tools/invsqrt_ph_net.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "72026c4b568b07bb25ce7a612487a0d4d3bdaf8e2c4c3a9a0e1253d9011d7501",
+   "path": "home/Quantum/tools/invsqrt_ph_netsat.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "26e9a56f37f0141d69b59c876c61a1bfd6b52be82d9c462e3603cff1bdab750d",
+   "path": "home/Quantum/tools/invsqrt_ph_netsearch.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1a378bff4f59d610aa8ee74c03e757c82f802163dc649bc35b7a47097bde0bf2",
+   "path": "home/Quantum/tools/invsqrt_ph_stream.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "77997c428e40598fe7da80e32a6581ef2bcfca4cc3600cd0f4709e4af2728ae3",
+   "path": "home/Quantum/tools/invsqrt_ph_sx.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "3148341e01518d30ddc8fd2e092fd9318652c633754f7c1b3977dc48a3ff3846",
+   "path": "home/Quantum/tools/invsqrt_pp_affine.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "580a6cfcf6f42498e5eb7110a5f58aa50534ecefae5f68c9b8ddd2146e3509a1",
+   "path": "home/Quantum/tools/invsqrt_pp_affwrite.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "6ddd6de3dbbc8f8978ffddae7be56307119d5d06e731931dc4fbac8182f99c9b",
+   "path": "home/Quantum/tools/invsqrt_pp_alap.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b9b81dd7d804bf5ab2b735c5c4b31a944efa11d63b32bbb50f4ab79ad30303bc",
+   "path": "home/Quantum/tools/invsqrt_pp_asap.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "94af334d27b2ce7fccb96876acdf50adb4c340713375e3063822353d06101bae",
+   "path": "home/Quantum/tools/invsqrt_pp_blocks.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "5435f683e30a2e3b79c39725837b5e5a35be56cdcd516e704d121ce5e02b8187",
+   "path": "home/Quantum/tools/invsqrt_pp_exlinks.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "dbc610d8128704d874bf625d57ee1b07c37046e7fd8525a0175702c54025a84b",
+   "path": "home/Quantum/tools/invsqrt_pp_hold.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2a68483b84955c6c275ca0fc25ea04fd561ef6aad01f63a2d9391b2daec537d9",
+   "path": "home/Quantum/tools/invsqrt_pp_hop.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "49213a712edbbd2447b8145082ff5124437e5e2b2b0915d4c0d17dbb6e624204",
+   "path": "home/Quantum/tools/invsqrt_pp_links.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b537e9f82d21dc85d1ed7017b8be76a01837ffd62ff4c59dab4a73d170232229",
+   "path": "home/Quantum/tools/invsqrt_pp_pubc3q.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0f4c98ea6fc171be5acf1fb33a2f98bfd04ea036277d26974e8bf8c3aae6e151",
+   "path": "home/Quantum/tools/invsqrt_pp_pubpass.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c6542e5986b390a32d85aa66a8ef99f10f7a19ff86bd41441679ccdd856c086b",
+   "path": "home/Quantum/tools/invsqrt_pp_pubrw.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "66a0196488030b80e841ff47e52d63ebd28dca5d034b38052fc0108f3b140565",
+   "path": "home/Quantum/tools/invsqrt_pp_sim.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2595e4a7c96b0707bb741293a7ab903cd556d605c6ca7111aa1224dbeb144308",
+   "path": "home/Quantum/tools/invsqrt_pp_smallfn.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "4979b43763f8deda3fe0dee1cebcf6341ab073f2826ce871f72475e941060649",
+   "path": "home/Quantum/tools/invsqrt_pp_squeeze.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "3d600e3c450e606f10ec2514c8a2721632c68d0d7a6817e0563569e7baf4a182",
+   "path": "home/Quantum/tools/invsqrt_pp_width.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "49528455643a9d06c12a75f7f3e11c9180fe3681302ea7127c3511207f34c451",
+   "path": "home/Quantum/tools/invsqrt_rows2_b.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "4a063c2c58de5917a6dcf7fddd98d97949158ec1b07c75e46353cc0de0d0d6e9",
+   "path": "home/Quantum/tools/invsqrt_rows_b.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "6fc4c99e8d393a55838ce14b0b9361cb152106cc415dba54c13ee9811c2377d7",
+   "path": "home/Quantum/tools/invsqrt_s2_core.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "5ec61837c82dc268b0c04d615025947e9892273a31e83cdeef0958e81324d737",
+   "path": "home/Quantum/tools/invsqrt_s2_root.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "e887b42cb7a5e85471735be8fc9509e7aab62abafadd6a55468d9e745eae873a",
+   "path": "home/Quantum/tools/invsqrt_sw_model.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2f912832dc9852d764c5cfdbb94d0f56bf29fc722d3e474cd49e8f0fd73e914e",
+   "path": "home/Quantum/tools/invsqrt_zpol_phmod.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "6f2bd5a8f9cf2ca79b08685c06c839598c471b5d5952645af3f663d8fdd57b7b",
+   "path": "home/Quantum/tools/kmb.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "84a62e8d4c4a125c86e27efa55dde965e74774b7f3a5e309be6e876f56180ccf",
+   "path": "home/Quantum/tools/lut_synth_core.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "54884791852b739ada8f2df13e2a48ad75ea8c2ae3af046bc72460d6ec29daf6",
+   "path": "home/Quantum/tools/lut_synth_fast.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "4a6b172179ce1b8ff58a8c58f35a477eadf475ec030d951764f326580f81d1ba",
+   "path": "home/Quantum/tools/lut_synth_gen.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d359fe46d3ae5c620d6ae4f9e03f325b41094f4a8f21b2c263b52bd5206e3410",
+   "path": "home/Quantum/tools/lut_synth_inv_a.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "3076e782e9c62d60462b88be59038bb5eaee01398e69f44091f09eb50e6f3676",
+   "path": "home/Quantum/tools/lut_synth_smooth.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f7325634c9ff1c4e725ad5431e0cb9bc08aaeaa1e9f28304f63efbbd6d921859",
+   "path": "home/Quantum/tools/qcc_verify.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "cae01beac45f5baf7dacda5bb971e5dd07875d65083eee7c821e8f93a1850ed8",
+   "path": "home/Quantum/tools/r31_inv-hyb_model.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f46053f85979a451eb3f5d86488fd76195e35019c5fce5be10bfcd6f095c26f3",
+   "path": "home/Quantum/tools/r31_inv-wire_invadd.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2ea285f3f3029f9f30596d6c4595d19bbda38a42b02aaeb90c69f00a3baf695b",
+   "path": "home/Quantum/tools/r31_inv-wire_rows.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "cd67a7b3ecfba0874439e02420d07856cee476c920982f4f1ab64e6f7fc47342",
+   "path": "home/Quantum/tools/r31_inv-wire_tof.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "3a2f47a6e3666f58d53bcea45f46678e4ada334898a3abe3cb3683a2a77c93e5",
+   "path": "home/Quantum/tools/r31_inv_hyb_rp_margin.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a46487f99949113d3a2a47770d565e31c1c8ea507552c60562c2412f3248e596",
+   "path": "home/Quantum/tools/r32_inv-clean_pebble.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f0350bb240148a8c617dd471ea5b0748188708bf5a1f3620b0410cef8ca06592",
+   "path": "home/Quantum/tools/r32_inv-clean_sign.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a4e64bb5f9f4e328f0625ac659e02f0b01c12fd3940d23439bb72c32c5cc581d",
+   "path": "home/Quantum/tools/r32_inv_clean_rp_game.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "39529c1e341882567a51fa0e0bd649b61a183401e7a8595ef2e2e629516ab909",
+   "path": "home/Quantum/tools/r33_inv-wire2_cm.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c75fa794a1d2c3870a153b7766f83216cf32a27333d9209fdf5e2b45b93c550e",
+   "path": "home/Quantum/tools/r33_inv-wire2_report.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "821dee065dacd96981d21d30b043c3e2e363206f5ef54064d26d9f82bbbc92ef",
+   "path": "home/Quantum/tools/r33_inv-wire2_rowlaw.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "13ddd24fc9ddf1f39e36f52d335b52493e63001d7bc78a72ba590075de0d4e61",
+   "path": "home/Quantum/tools/r33_inv_wire2_rp_tail.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "48501b35f5cb965c64fc185bcb7f2312804cbaaed0cf144dc14d30227e8245ad",
+   "path": "home/Quantum/tools/r36_inv_corr_patch.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "e8b654610cdb3a3cde371453398658989e7ef5630ead8c459c370412c6b1742c",
+   "path": "home/Quantum/tools/r36_inv_corr_ref.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "e94d2388051710a7cbfc4a23494df924aad0cb0abe1ba4f37e4ca43ec65edbf4",
+   "path": "home/Quantum/tools/r37_inv_40_model.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0d1bacb327df59cd885e48d75550bcf3a27f70ab148b16ef7c20dd0c110e5683",
+   "path": "home/Quantum/tools/r37_inv_40_ref.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "074af0018e309d9d96b97a1c119c844e0f67f539331b71a55636672892fd8101",
+   "path": "home/Quantum/tools/r37_inv_40_ring.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d3db217aea3f3b64a5e258b787ef0d97a6f3af8b03111193515057aa5c51ad83",
+   "path": "home/Quantum/tools/r41_inv_main_xc.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "30c71fd96e963057799f3e77a4757af662bf33b2b7516d57c6796fb3a59f8b2f",
+   "path": "home/Quantum/tools/r54_inv_tail_alt.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "84ee37af297814345f7da1a0a81d9794443de5afb6da81d0eff2ca3352b3d8f0",
+   "path": "home/Quantum/tools/r54_inv_tail_dc.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "195a69be34d28b0bcb12ed93587512c6f2d9dc17c1e4dcae62eda1d873478578",
+   "path": "home/Quantum/tools/r54_inv_tail_dump.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2008521af20e147ad1e18b46dbf4fcf0b1094c0e6955f1579c794c88e1ca3d58",
+   "path": "home/Quantum/tools/r54_inv_tail_sat.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "56c3c792cc77c907da15d8eee7a442c9e086cfd31f3632daf120410fe8ee2ccc",
+   "path": "home/Quantum/tools/r57_inv_arch2_model.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "db57c42b6be78db90b5f66b2121b6828c3567c37051dd9ea8de38ab7c78cba09",
+   "path": "home/Quantum/tools/r58_inv_38_redund.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ee13717e10766e04b0aeb0b9381118d116b55f760a324161de60d68cce6642c9",
+   "path": "home/Quantum/tools/r62_inv_word_p1.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "49143b90f7c44155c3f1e77d8a800817e0fdcb197d76049f312a5605ce475289",
+   "path": "home/Quantum/tools/r62_inv_word_p2.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f514c3af95495cef56c1b987031a7d9e45c9b1f4441afabdc3cf2d7295667c84",
+   "path": "home/Quantum/tools/r63_inv_ghost_chk.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "88338378c684319635b38db4a468a3dce113b69040e0eeda03f99d8f51b0aeff",
+   "path": "home/Quantum/tools/r63_inv_ghost_early.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "7bc8214ac7a60029b960b39c9f06230c6cc5946d0588e2be2eb769bdf90f99f9",
+   "path": "home/Quantum/tools/r63_inv_ghost_state.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "91c5b6852086ebdf56766f5d2ebd3b9d53810104f9e79bc0f3c90e490c6af296",
+   "path": "home/Quantum/tools/r64_inv_stack_xcrun.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "af5187707e574e35a2576b65fbb453a4aa097aba3e239abc610738ed11180406",
+   "path": "home/Quantum/tools/r65_inv_chainall_carry.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0c6f9615261342a9c0662277c35fb663ba68a77e4c98ed6bf01b2377dc96c85a",
+   "path": "home/Quantum/tools/r65_inv_file38_compact.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "794a229dee4ff503c9a0028053cec3ee89dfe3f5ef3621ec94958d729f7b5564",
+   "path": "home/Quantum/tools/r91_inv_step_build_exact.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "03ea2b49cface345a1f206c78c423b07038affbd006b52c6190b055a31a7539d",
+   "path": "home/Quantum/tools/r91_inv_step_build_patch.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f5cea9b5517685068dd868b9fcaa9b4b0d024edb936be098c61fb41332e80abb",
+   "path": "home/Quantum/tools/r91_inv_step_exec.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b3950fcba98019e1121c0d2608f6cedceebf338205d4849e94969fe0e92ddf80",
+   "path": "home/Quantum/tools/r91_inv_step_width.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "7299c1fe715975c0b08099f9c69a53226f3da2b050331c14c8c27bad74cff75d",
+   "path": "home/Quantum/tools/s5_inv_h1end_build.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "4d69a29d18624006c7e46efad56e816b8d03c3f14d8549492463cdfae1afdc4a",
+   "path": "home/Quantum/tools/s5_inv_h1end_finish.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "bba4e3ac79780294ac74b79dc1e9dc7cfa10c55e3bf8392f759a99e113c43542",
+   "path": "home/Quantum/tools/s5_inv_h1end_genpatch.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "08fa07cd200c335bf2b2d78f5b115b4d409d4ee67fec1e1521b8552035cd514a",
+   "path": "home/Quantum/tools/s5_inv_h1end_ndiff.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "349b9fb4b33c17cf131e9b33f5400aa7cc635150f84e7cd7b2acee6775820038",
+   "path": "home/Quantum/tools/s5_inv_h1end_patch_b196.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c159b43c15b9f0a9edcbe970bb593fb60bddec5074eca865502863317f5a50cd",
+   "path": "home/Quantum/tools/sh/inv_i39_emitchk.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1d85ae27d61e67334c04253ead69615ef889af5e08f2070d8fe9296f37edcfac",
+   "path": "home/Quantum/tools/sh/inv_i39_q18find.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f8928404e5ef43c306b436c9cc88a161dd810d7828bb536f77546262cef1f361",
+   "path": "home/Quantum/tools/sh/inv_i39_s17hold.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1016fe12b9a339e19c07590f20775793316dae1fee08d0cc48131520f63e693a",
+   "path": "home/Quantum/tools/sh/invsqrt_fc16_holdB.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d905b7d0300136231058f90d1e42374df5f697ea9964484009e159700f687478",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s17hold.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "348370dc0f9685bbba608824ccef2a9f5d555abd6074879c2bbcf31d09d1f3cb",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s17pack.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0436fee0b1b2c41cdf3bd78e389712bea5a338569760aa0af182363dab5e21b0",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s18emit.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "87917db8d14796c97114e787d96ce2348f24de41229b92da8f520d781c7c8df9",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s18hold.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "29d7bfa66666484122d272c00886f118eb0ee0796f3eb07f4ceb4300d0c88d2a",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s18pack.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "28364c135d01e1adb674e3d72d4f445c56e17e7a6677fc12ffc8961b52d8875a",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s18q18.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "060a1f830f37ceca61c89bd4d3c54c5e4934ad62e8fd328559e343b72eb4b8dc",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s18q18m.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "55fb2f3a87cd1c93495ad228da2cefdc9e0d14673c9a3ffa0804798f744452a9",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s19hold.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "40d5d5a687ff0e5850634a92ec2c71b328cc31de60d18700a5f2958b83721f0b",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s7pubchain.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "22b25376016e6ca85cc934a602221c2481916b67e29dc2ff590dde39a668ac9a",
+   "path": "home/Quantum/tools/sh/invsqrt_fc_s7service.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "01f8fa38ccedcc86aa21004efd9eede32efa2098cc60c16d6747544ffc876b5b",
+   "path": "home/Quantum/tools/sh/invsqrt_gen_ext.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c1f295a11ae635797e6826fc45b3d4f4c7d226e5471219617c36cbba0a8c5ec1",
+   "path": "home/Quantum/tools/sh/invsqrt_gen_run.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "4b67c4232187ad3c88c1bea09f5ff53d089b5669c02be5b3820dded8cdf90d5d",
+   "path": "home/Quantum/tools/sh/invsqrt_pp_affpass.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b23e4b40bc5afd6b62a7b8b5c95cb49904ac0846686336c7b20c010f66ceee25",
+   "path": "home/Quantum/tools/sh/invsqrt_pp_pubchain.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a389c49ee68787489203a35f9d0571fea279a7ce411553a519ba73c0e61daa4b",
+   "path": "home/Quantum/tools/sh/invsqrt_pp_pubfull.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c1d1e0cb1d46f4132a9f9cf63589764003a64563fb32f61b05c8a376ed80b840",
+   "path": "home/Quantum/tools/sh/invsqrt_pp_service.sh"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "335bd8ac5e235f03c2cfd893b8a4e682fdcc7bd45681195a2af07bf961a06011",
+   "path": "home/qcc/data/kickmix/kickmix.cpython-313-darwin.so"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c1672423dedfa3d339fecac8f583480ea23681a1d9dca63469f074ecb8f8e81c",
+   "path": "home/qcc/ws/invsqrt_fc/best/r59b0/SOURCE.txt"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "07ceb23532b750b1aa415d99e22fad36ef48d8c34b4810a3e62edbb93d5a3c94",
+   "path": "home/qcc/ws/invsqrt_fc/best/r59b0/angles.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c3edf55514a1a6864da7397d810705b22d98ae8e9a701ce63dbc23e4d55f0ed5",
+   "path": "home/qcc/ws/invsqrt_fc/best/r59b0/cfg.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f9afb1cada5c7b5a9643e24ad04f906d6b552d047c91ef5150ed2d52a6de6039",
+   "path": "home/qcc/ws/invsqrt_fc/best/r59b0/coset23b_full.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "beeb738232001f38ed1ea1b18fcad3980082efbb3a18513b5d79145158fa572d",
+   "path": "home/qcc/ws/invsqrt_fc/best/r59b0/router.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a07c622fe6c01c2617e6623a08716f4dde3c30d26074e4b019c4f2b08b56c85a",
+   "path": "home/qcc/ws/invsqrt_fc/s18/cfg/cfg_M.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a90f4539370c04f66c001461547cd1e3c4417a738ef114dbdc8c9f6d5fbab22c",
+   "path": "home/qcc/ws/invsqrt_fc/s18/cfg/cfg_b312g.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "fdf7352fb683d3bea0035b00014cd0db031836ba9f40595660cd650c84dbc0c2",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/SHA256SUMS"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1684586c17aa512a0e27f68c4ed838d5a2fb2e26775317a127c735ed97dfa353",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/SHA256SUMS.f3"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ce719555de1e6ccbf73cfecbfba1aefaa4e930cb55363ee9fc50a6da4acd6db4",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/SHA256SUMS.m7"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "3d27d075f9d500893b8d81969b8ebb46bcb66515ed2847aa29aee3e69a7feb43",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/cfg_rebuild.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b770429f79629dbfbf993e49249089940019151954960ed8168c240b99128119",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/cub_k7a_acc.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "66199baf66527b82972ca0e002e5aaa36604bfe27ec7d14c655740cf3a263341",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/cub_n31_acc.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0746c8bc53ab51bad7940b55d6ef409c6b6240777c628ed6843899e5797c36f7",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/cub_n468_acc.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "913cc1cf78af307150603bfeba30f7b0565fd8f915e14a2fe83a85ac6cde9141",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/cub_n6_acc.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "46037c94e22a1e85f465b8612d237263c7e93aea30660b3585d677fbd8572f6b",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/cub_r48g70a_acc.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "77681be1b09f99bababe235a65958d523654911e1d6a1d2ffebe00003a86625b",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/cub_rot2e6e_acc.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ca014635b25ab394e5837e05cd19a6cdd40fd0a25ece0c5af74b24f9b7005035",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/cub_s2_acc.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "aefa41245f07f28ee52683f2e2628ffe9dab063f93f3f94988f7bd51fb7818ca",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/cub_setF6_acc.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "65ed80c96b234e434d0cf51e714562e8744cb69bcaa57b41ff6c82020cf5259d",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q18.prog.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "96ea7094872a9a35dbf4be572a717672e1987e3d0a03a4c036c48fd4c02c3587",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q18.prog.json.ch1_10and"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "860bc024092eea686728129449beec616e6d891ec99164ffcb5bbc8fccdfef76",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q19.prog.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "13e6fac7f16b771c75bc0c890e4b8f187c220f5e0b13bc3b4a4ec42867fdf2f1",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q20.prog.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "c2c0f802704edb558add6297ddaedc24011ffd2229393c817c984ea72ea41257",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/fcsup/sc8_q21.prog.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "98093352ca1378fa7201d780cd5fc903bfe7634cd13db447fce3bf12fe5ddb70",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc16_r24n.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "e97eb5eb4f78aca88dd90236b61b9e3cde581ecbdd67b15e526f29018bc20f04",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc17_skipe.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "fea1bd16e791a8feb4ef2760bf3300da39bcb5a1058b27913036d04dfdd32c0a",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc18_r25c.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "8c859bf9bab43e454747e8b8e8478d11ebf6d988be9e48bedf819addc985d745",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_k4fuse.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "b89a5dddf4f83c6fc3daf3db95c9a3fe832f965ff1d80f19292046472f772553",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_lanes.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d506f383d1d0a79471cb8a4978fb8244253733a6bcc1a6131f80308423edfe5c",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_h1b.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "84562c4ce29110e5e8df05de2643bf087e0b036b74357bef1973f496360a6dae",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_h1c.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d27fc0607f4994e52189331ea8a97b1ef6d1f413d114e5a4ab2da40e4cc701b2",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_h1c.py.r62_p1"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a33160f59dfd1a412090bb5d7fce09979bcb3757d76160fe6fdd976d84eab79e",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_h1c.py.r62_p2"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "567e27f02e162545d1d735c8f5212a437ab4086ac4c35c83afdffaa68c028e4b",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_norm.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "d8b436daefebd653e00b296c21fad41ba3251659e4493ec799c7aa48fa6d995a",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc2_patch_w26.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "775a446f972c99721cbf466e2709c523eb80fc84ce32db9bc0fd460bdccaa152",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_arith.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "06d7363a93f6536d6ac9a39e5a07146dfa717f2ec82cda1c26cb4c7676c2e259",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_emit8.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ee923b77e038040aa53ae0062e24c9eeca6f05c30b7d410eeb08985ac18816c8",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_g8.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "5d49e94438a35a3af1df6721949ab156154670556325b3aed819d326bcae2f9b",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_g8.py.orig_k9f"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "84dd0e5c02dec59f1ba0f79c9d96713be9e594e44d45791700cd1c82b73db976",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_g8.py.orig_r56"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "59a6e86dfd35e8179183f59bb822748610cb062169aae5dfee506f8f4e579939",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_gen.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "96f8ea76db9ca2b787f57e5ef056d9ae376bd8db1a3447d97d2c51018d5a511b",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_gnr.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "98bf7ae0f61c3d33d22e4c903eddf314642854b727e4e83cbb34fb9d5935fa67",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_kit.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "cec8c0e064e03f64f19df9b8d69d868e2fa231d85e51846802bb375845382393",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_narrow.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1a414e44cce439730464ab4fae8818f026b18f0b59146de2ed1cebaf6178ad82",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_narrow_r32.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ca32e6538e58c5228a8465d9827100dcf2cc6d1f5babff844e81624fe85d335f",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_run8.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "f6bc73e4251b72ec44cbc3a9dca75abcfd783d93f723f213fd04e5d903ec04d1",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_s8m3.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "36375103c87761ad1c1c86abe2d0d73019bf2f4781499306e30164f5591842e7",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fc_s8spanemit.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "91ce11196febc7a2685d4d072c21cad522269d3f7b61d93db2c43cc3ce3d2eef",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_epN.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "1f673fa52fc57d64bcea1d820a986f698a3caa1d011a4ef19c48902289d8e136",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_epgen.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "fc22b17219c1576f61530028f092856565e52f161de480b1a058a98dc4de1a71",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_epkit.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "bd1815a1e82c1fb4b9db653781ad156da10ab435dcdc3603556bc1024c3427c4",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_ringN.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "30f139ff192b4ac82aa6a594a0e34cabaf6864fd40abcac26c6b55c28e3d2dd8",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_router.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2e5052279cc96b35826174b73d059a9d637989cc6f85f0a02d94a68a2204d5c4",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_rteval.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a3b3c3f6f712ca69a1b4c54be03b1536fc2bde9466d00e3ec67dc723d7d12e3f",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_w24ret.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "9d85e80d05c760abc4a7c818a269c84ad4bcf49f3ff847d93bec60a4feb85446",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fk_w24ret.py.with_r64p4"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "08793d1a180d750cbac4db2687457bcbc6fafaa6926b62a715355f0423dc54cb",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_c1add.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0cd2ddc03151a5e29ce160480aaff8a91fefba0aa80f508f53608c5b6acb5537",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_chiprog.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0f9e0e543eb0c4e295d54d93c5e6b0b8e364ba15c5a8331a0657f87c3fb06210",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_fcgen.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "98c28c493fbc4f4b6955c2264e9727d94bcee39f2bcba97cfc6f7895a80c6a65",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_fcpol.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "20ed5b0a77be601cc507e9b0a359f1d7a6c2eee84d6f6db4d3f1de1a138b6128",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_fcpolrun.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0689282c9cd3665e0e5651aab56d50ba3ceef43db500a46c578eb0789e154425",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_m7chi.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "230e3c5cc2b8023c3ae74f1cff3da281e2059b2354c0c013dea9c46a6045a6c7",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_m7gv.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "07b2f1d51fe4d31adffd356260d3fa09c7f451166e4f2f606e9f3da06828e03b",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fw_m7mux.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "ffad5a77257566a8de218f8b34fe65f28d92a78416143a105c849e103aabe799",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fx_xc.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "2995f055864d6a43daa3dbd739655862bb0bc24841325367dcd8b30e8eda0333",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_fx_xcrun.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "e887b42cb7a5e85471735be8fc9509e7aab62abafadd6a55468d9e745eae873a",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/invsqrt_sw_model.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "19c3da221158acc40b4aa98fc8839c2a84033849c15c50c132fb15b6db279520",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/m7_prog_w23.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "954fda79dea1f18a0a8df6b139b739100e3d415e768f57e16810d99b91421fab",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/m7_prog_w23_bw.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "82ccfb2ff9081fae95da0ac91e36a725a611f4d0d9fa6afc66ce0b235249985d",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/m7_prog_w23_fc16.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "4e0f938f9118c876c3bb275968f3cfd269cb444ec160c42caa758d73d2ad888b",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/m7_prog_w24.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a46487f99949113d3a2a47770d565e31c1c8ea507552c60562c2412f3248e596",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/r32_inv-clean_pebble.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "a4e64bb5f9f4e328f0625ac659e02f0b01c12fd3940d23439bb72c32c5cc581d",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/r32_inv_clean_rp_game.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "cc2335ce03d327b6006403cbd5f859204cd1d1a3b8004992ef36b1617ccaa75e",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/r56_levj.py"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "0189248373a55d941cfebb41a87a9a9c1fdb88df7b3fa143e3ff4060b63ebfda",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/stages_34021.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "5bbe6a79c5946f40209beb6548db4e678d90d17f966636c7b47559f710842df5",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/w22_k6_m7.prog.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "72c7db40421d4e8c9e809eaf6669761010828c415d725a882abf5c78c0c8107e",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/w22_k6_m7_bw.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "86b39a410809a2099c9ed6c78f08b831b1dc12a1276351ff835ad595067e1ad2",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/w22_k6_m7_fc16.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "6d09ede3ff50c59e768640425c28b2390c7123742bb8d7a0bc2636f1afd2b1da",
+   "path": "home/qcc/ws/invsqrt_fc/s18/srcM/w24_k2.prog.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "cd9962f2d80a7256176f605923feb842a9c7c08d720185a6af21ac925b0f897c",
+   "path": "home/qcc/ws/invsqrt_fc/s19/q18/q18_p7.json"
+  },
+  {
+   "kind": "invsqrt build input",
+   "sha256": "bd993b27c27c5bc596b14e150baf25685504d3a2cfe7478b1c61261fc293d875",
+   "path": "prog/dq18c.staged.json"
+  },
+  {
+   "kind": "chemistry generator input (ours, h8-loaders H9, 1 Dec)",
+   "path": "generator_changes/h8-loaders/plans/k14_h9.json",
+   "sha256": "c3ae265844d28b711ff7fa1786e7cbc7cfdec07e7a229819ce75332ed6ac7e3d"
+  },
+  {
+   "kind": "chemistry generator input (ours, h8-loaders H9, 1 Dec)",
+   "path": "generator_changes/h8-loaders/plans/qv2_dead_mask.npy",
+   "sha256": "0218f53ffaa81e6001be40c48c9193cc4b5695f9d76115c2fdfd407d87bd74ab"
+  },
+  {
+   "kind": "chemistry generator input (ours, h8-loaders H9, 1 Dec)",
+   "path": "generator_changes/h8-loaders/plans/H9.json",
+   "sha256": "df9cf223b0729710ccbcacceb311b41e2a75bb8a8ffc1e5d6860e78798bbdced"
+  },
+  {
+   "kind": "chemistry generator input (ours, h8-loaders H9, 1 Dec)",
+   "path": "generator_changes/h8-loaders/plans/MANIFEST.json",
+   "sha256": "1d27df7dd04eb51ad7541b3e926e3089b63b69edbfe397b6185029e61af96f51"
+  },
+  {
+   "kind": "chemistry generator input (ours, h8-loaders H9, 1 Dec)",
+   "path": "generator_changes/h8-loaders/h8_loaders.py",
+   "sha256": "e701360c42ee899ed2a8541852330e730f3c1df571b9df03d24a453654db4916"
+  }
+ ],
+ "pinned_generator_outputs": [
+  {
+   "name": "chem/loaders_kmx/angle_k_0.kmx",
+   "sha256": "c26bc0fb1faa19f2bad3ddedbea64d54263fc33477dce4c0e8d20d7192eb2b40",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_1.kmx",
+   "sha256": "5baea04829ebc022201b30a714bbf1ba55af37411a9638ee3e48946af180098d",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_10.kmx",
+   "sha256": "3b52cbc7a4664266407cae251a4b08f134980acb20fe91bf9b55c0eab340c89f",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_11.kmx",
+   "sha256": "d00a572900856d90a1f8ce36e7c570380ca3986063c4e64905d1847a33507827",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_12.kmx",
+   "sha256": "178f1970a0bd7c26bc676ce08979d5afebf87e24d418a65cdfb728ded8134924",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_13.kmx",
+   "sha256": "d7e09225b8e32ea9e884535b12ead7d687cf7ac8aef51eab564a6e6cf75c103b",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_14.kmx",
+   "sha256": "4cbc15a6ace0374e5b425aa718e1919f2b1f3b6703a983430baf636ab2f45038",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_2.kmx",
+   "sha256": "753db4d9abf2afa4a9f40244156dfd2badce284a2f2adf991f0d8561448cd0bc",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_3.kmx",
+   "sha256": "198e723478e3810dee20a3401bca60c6784bc6ff3b341dafb5f53e6dc640024d",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_4.kmx",
+   "sha256": "1388a41d090b2fb27b0cf8a342c564e22b243f6acec39e3d0c33a41a40e28fd7",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_5.kmx",
+   "sha256": "f81db14db64595a58245556a50b34fee02d56d2f0f6e69ae82b57e0b2e2cbaa3",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_6.kmx",
+   "sha256": "2d227f25826e880823b3c43057b99c3b9ffa784653ba75a051b010799b6284e3",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_7.kmx",
+   "sha256": "4ee935908463321ce0945a81ccfa1f23ddb03d3d00e69c2f0f6432797b165477",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_8.kmx",
+   "sha256": "8080d047d527521a8cc6d6a97968ce257e6d57b73a2155e72698696589932460",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/loaders_kmx/angle_k_9.kmx",
+   "sha256": "501bc5472b59371f51774d2a344091c541a04a4968da717290c90efe63f53d0a",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  },
+  {
+   "name": "chem/table/asm_words.npz",
+   "sha256": "3677889f764d107d05f9fc02488b6b6988e841ffd1e14b0289bea38d5a6874dd",
+   "source": "https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators v2",
+   "interpretation": "Treated as an output of ThemBones' published Apache-2.0 tools: the authors publish the tools that produced it and document that it is a pinned result of a run whose seeds or inputs are not all published. By this interpretation it is generator data, not a public circuit taken as input and optimised.",
+   "decided_by": "user (team owner), 2026-11-20"
+  }
+ ],
+ "circuits": {
+  "invsqrt/50f0140e0b6f.kmb": "50f0140e0b6f37d4728047fc0791cc85958ee40977a54d84ad597f94ee5c0e19",
+  "dqi/3c03fa53dd86.kmb": "3c03fa53dd86be8e2ea3caa5d37597d371bc49426605a57a6ae8d31adc3c2ef3",
+  "chemistry/ab58f03091f1/angle_k_0.kmx": "c26bc0fb1faa19f2bad3ddedbea64d54263fc33477dce4c0e8d20d7192eb2b40",
+  "chemistry/ab58f03091f1/angle_k_1.kmx": "5baea04829ebc022201b30a714bbf1ba55af37411a9638ee3e48946af180098d",
+  "chemistry/ab58f03091f1/angle_k_10.kmx": "d8bac83597115316c1ce144b0b933d7679f653cd3d8a3eaa55d848552053995d",
+  "chemistry/ab58f03091f1/angle_k_11.kmx": "d00a572900856d90a1f8ce36e7c570380ca3986063c4e64905d1847a33507827",
+  "chemistry/ab58f03091f1/angle_k_12.kmx": "f777fbe25daed996a33dd3edf7135287cfa76127b4215ef873a7575689922cef",
+  "chemistry/ab58f03091f1/angle_k_13.kmx": "af589d7735139f71ffc61b6f10ef8786897b94fa179baee106c75d4803489e2d",
+  "chemistry/ab58f03091f1/angle_k_14.kmx": "078d36eef81739202567e21b6998a936e19addbd85853a7394ca23ac265d2c53",
+  "chemistry/ab58f03091f1/angle_k_2.kmx": "995bfba5ab1accb0646a970dbe69c865196b7f52250ae046c0c2d50cb09a74a0",
+  "chemistry/ab58f03091f1/angle_k_3.kmx": "d3c84ab680fdbd08a68bf10650481ac7d2749d61216fc2c0b682bea4413a39ea",
+  "chemistry/ab58f03091f1/angle_k_4.kmx": "eccc1284dc4249adfbe5b14fcf2d5b2a40a1c9065b0cf3885269fd1742330286",
+  "chemistry/ab58f03091f1/angle_k_5.kmx": "f81db14db64595a58245556a50b34fee02d56d2f0f6e69ae82b57e0b2e2cbaa3",
+  "chemistry/ab58f03091f1/angle_k_6.kmx": "f44aefa9b66eb6972414fe8c070d97f4991b60285b3cec5c8d9c92877136b2b2",
+  "chemistry/ab58f03091f1/angle_k_7.kmx": "4ee935908463321ce0945a81ccfa1f23ddb03d3d00e69c2f0f6432797b165477",
+  "chemistry/ab58f03091f1/angle_k_8.kmx": "ca21e5fa2985e4155643b272638a8bb089c6abbc13a4a2ab8041dccf2a462f73",
+  "chemistry/ab58f03091f1/angle_k_9.kmx": "ce5bbc3e8447987683dc7f789c185b4e81059d94adbff8d269a88b52789c5937",
+  "chemistry/ab58f03091f1/submission.npz": "52328453dfeeb06a4be804578f50fa415e9585d84311a9db3fb69f0125e69e00",
+  "chemistry/b37d41fa3b44/angle_k_0.kmx": "c26bc0fb1faa19f2bad3ddedbea64d54263fc33477dce4c0e8d20d7192eb2b40",
+  "chemistry/b37d41fa3b44/angle_k_1.kmx": "5baea04829ebc022201b30a714bbf1ba55af37411a9638ee3e48946af180098d",
+  "chemistry/b37d41fa3b44/angle_k_10.kmx": "d8bac83597115316c1ce144b0b933d7679f653cd3d8a3eaa55d848552053995d",
+  "chemistry/b37d41fa3b44/angle_k_11.kmx": "d00a572900856d90a1f8ce36e7c570380ca3986063c4e64905d1847a33507827",
+  "chemistry/b37d41fa3b44/angle_k_12.kmx": "f777fbe25daed996a33dd3edf7135287cfa76127b4215ef873a7575689922cef",
+  "chemistry/b37d41fa3b44/angle_k_13.kmx": "af589d7735139f71ffc61b6f10ef8786897b94fa179baee106c75d4803489e2d",
+  "chemistry/b37d41fa3b44/angle_k_14.kmx": "b58f64a0e814a46fcd1919738e070390f2aed558a8dec742238c8bbd672cae1a",
+  "chemistry/b37d41fa3b44/angle_k_2.kmx": "995bfba5ab1accb0646a970dbe69c865196b7f52250ae046c0c2d50cb09a74a0",
+  "chemistry/b37d41fa3b44/angle_k_3.kmx": "d3c84ab680fdbd08a68bf10650481ac7d2749d61216fc2c0b682bea4413a39ea",
+  "chemistry/b37d41fa3b44/angle_k_4.kmx": "eccc1284dc4249adfbe5b14fcf2d5b2a40a1c9065b0cf3885269fd1742330286",
+  "chemistry/b37d41fa3b44/angle_k_5.kmx": "f81db14db64595a58245556a50b34fee02d56d2f0f6e69ae82b57e0b2e2cbaa3",
+  "chemistry/b37d41fa3b44/angle_k_6.kmx": "f44aefa9b66eb6972414fe8c070d97f4991b60285b3cec5c8d9c92877136b2b2",
+  "chemistry/b37d41fa3b44/angle_k_7.kmx": "4ee935908463321ce0945a81ccfa1f23ddb03d3d00e69c2f0f6432797b165477",
+  "chemistry/b37d41fa3b44/angle_k_8.kmx": "ca21e5fa2985e4155643b272638a8bb089c6abbc13a4a2ab8041dccf2a462f73",
+  "chemistry/b37d41fa3b44/angle_k_9.kmx": "ce5bbc3e8447987683dc7f789c185b4e81059d94adbff8d269a88b52789c5937",
+  "chemistry/b37d41fa3b44/submission.npz": "54727f4789b6e306ae1f58a4b53c3a1bdb1afec49e51902cff01c8febceca375"
+ },
+ "notebook_build": {
+  "kernel": "manwithacat/quantum-voodoo-2-electric-boogaloo",
+  "since": "2026-11-23",
+  "private_test": "manwithacat/qv2-generator-build-private v2: invsqrt and DQI byte-identical to the pinned files; official verifier PASS 63,035.53 / 317,508,715,032 (default salt) / 255,340,760.33; GM 32.18078",
+  "private_test_h8": "manwithacat/qv2-generator-build-private v4 (25 Nov): invsqrt PASS 63,035.53, DQI PASS 317,508,715,032 (default salt), chemistry PASS 254,428,823.45 with the H8 loaders; GM 32.21919",
+  "h9": "h8-loaders replay with plans/H9.json: k14 from the H9 dead-word plan; local official verifier PASS 254,350,976.18 on the identical family (outputs/h9-k14-qv2-family-verify-2026-11-26/report.json)"
+ }
+}

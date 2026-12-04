@@ -1,0 +1,24 @@
+{
+ "candidate_sha256": "b99bf23306f625f1d2f8137905d625f4dc72450fa2a742c7ece2703f3f3fa1bc",
+ "qubits": 891,
+ "num_ops": 58336135,
+ "sources": {
+  "unsynthesis section": {
+   "sha256": "fd0ef09efd45f9f772e2c83100c3ccf8f93332057b1814a69f1dc56c9851df9e",
+   "author": "Akmal Xodarev (busyaprime)",
+   "source": "https://www.kaggle.com/datasets/busyaprime/33-qcc-v8-members v10, Apache-2.0"
+  },
+  "everything else (including the unextract section)": {
+   "sha256": "1c43b7ff2fcf2aaa9a4e13b276cdf6e621a5dbb8f5e6119856cad3c807ecd472",
+   "author": "Alex Chilton's decoder version, released by Leo Tang",
+   "source": "https://www.kaggle.com/code/leotang09/vqcc-t7421-submission v17, Apache-2.0"
+  }
+ },
+ "join": "the two circuits are byte-identical over the stretch where they are joined; the candidate takes fd0ef09efd45's operations up to the join and 1c43b7ff2fcf's operations after it",
+ "static_toffolis_max_per_shot": {
+  "graft": 397135,
+  "base_1c43b7ff2fcf": 397149,
+  "unsynthesis_source_fd0ef09efd45": 397177
+ },
+ "tier": "static Toffoli counts from the verifier summary (max_toffoli_count); costs in verify_summary.json and draws_48.csv"
+}

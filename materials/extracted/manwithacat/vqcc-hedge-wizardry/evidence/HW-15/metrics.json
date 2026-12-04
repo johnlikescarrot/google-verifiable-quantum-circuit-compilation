@@ -1,0 +1,42 @@
+{
+ "base": {
+  "e1_mHa": 10.270472386660202,
+  "e2_mHa": 19.999650033498263,
+  "E_gap_Ha": 3.9148992000045837,
+  "gap_margin_Ha": 1.2000045837012863e-06,
+  "Lambda": 284.3927855703766,
+  "lambda_eff": 47.025649827374934,
+  "full_cost": 313678954.0955252,
+  "qubits": 428,
+  "toffolis": 15585.0
+ },
+ "candidate": {
+  "e1_mHa": 10.508353750967128,
+  "e2_mHa": 19.999650261129634,
+  "E_gap_Ha": 3.9148992010705115,
+  "gap_margin_Ha": 1.2010705114917641e-06,
+  "Lambda": 284.3664512208214,
+  "lambda_eff": 47.02345744026866,
+  "full_cost": 313664330.0404193,
+  "qubits": 428,
+  "toffolis": 15585.0
+ },
+ "source_family": "4a9adf368a10836489d73b376a3c0ebc08cdeb11788d24a095312ca4459f7b24",
+ "candidate_family": "bf016fb054d5c45fd810c2d5afebd65af4911019a6b272c1037bcb4603c9ee1d",
+ "tool": "dfthc_refit 1.1.0 (arm B: refit alternated with exact Jacobi column gauge)",
+ "rounds": 3,
+ "stop": "GAIN_BELOW_REL_TIE",
+ "lambda_eff_change_rel": -4.662109113483284e-05,
+ "kkt_after": {
+  "mu": [
+   0.018807167647522962,
+   -118.5021584770472,
+   0.12318599942960907
+  ],
+  "first_order_gain_rel": 1.8057330181095974e-06,
+  "wrong_sign": [
+   "error_1"
+  ]
+ },
+ "tiers": "base metrics: official evaluate_circuits (as run by dfthc_refit); candidate: local official verifier, default salt"
+}

@@ -1,0 +1,42 @@
+{
+ "tier": "local official verifier (unchanged DQI verifier, local kickmix build, default salt); the 48-draw block is our local engine over fixed anchored salts sweep-0..47 (a local prescreen, parity-proven)",
+ "base": {
+  "sha256": "eea2d627326328cfce2ebdf1791c1097c01c268cacafc60254ee432ad0ed4028",
+  "author": "Atakan Aldemir",
+  "notebook": "https://www.kaggle.com/code/atakanaldemir/qcc-terminal-readout-and-phase-folds",
+  "notebook_version": 44,
+  "licence": "Apache-2.0",
+  "cost_default_salt": 346737629865.83606,
+  "toffolis_mean_default_salt": 367463.52274414065,
+  "qubits": 890,
+  "value_errors": 0,
+  "phase_errors": 0
+ },
+ "candidate": {
+  "sha256": "957d673345413fb770f32d041174277a6f662ae0b24348a4fdcda79705bce9fb",
+  "cost_default_salt": 348246849661.4793,
+  "toffolis_mean_default_salt": 367375.7289648437,
+  "qubits": 890,
+  "value_errors": 1,
+  "phase_errors": 0
+ },
+ "draws_48": {
+  "base_mean_cost": 347490752101.36786,
+  "candidate_mean_cost": 347407528466.4667,
+  "mean_dcost_pct": -0.023949884823670775,
+  "mean_toffolis_saved": 88.00697163899288,
+  "toffolis_saved_range": [
+   87.21937500004424,
+   88.57404296874302
+  ],
+  "failing_draws": 21,
+  "failed_shots_each": 23,
+  "same_failing_draws": true
+ },
+ "gm_static_model": {
+  "expected_gm_base": 28.117877865797787,
+  "expected_gm_candidate": 28.120122957393132,
+  "gain_pct": 0.007984569838659361,
+  "other_tasks": "invsqrt 0af21cb82332 (74,797.37), chemistry 045d092cd78b (294,763,643.30)"
+ }
+}

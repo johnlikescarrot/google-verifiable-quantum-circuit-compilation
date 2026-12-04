@@ -1,0 +1,38 @@
+{
+ "invsqrt": {
+  "sha12": "50f0140e0b6f",
+  "sha256": "50f0140e0b6f37d4728047fc0791cc85958ee40977a54d84ad597f94ee5c0e19",
+  "path": "invsqrt/50f0140e0b6f.kmb",
+  "qubits": 39,
+  "local_task_score": "63035.528374193724",
+  "base": "Team ThemBones' invsqrt generator (fork of Syed Asad Ali's), https://www.kaggle.com/code/danishlynxthembones/gift-from-thembones-vqcc-31-67924",
+  "change": "rebuilt by us from Team ThemBones' generator, plus one generator change: the guard-wire lend also at block 29 (idea credited to Almond Labs, LEND29)"
+ },
+ "dqi": {
+  "sha12": "3c03fa53dd86",
+  "sha256": "3c03fa53dd86be8e2ea3caa5d37597d371bc49426605a57a6ae8d31adc3c2ef3",
+  "path": "dqi/3c03fa53dd86.kmb",
+  "qubits": 889,
+  "local_task_score": "317508715032.3",
+  "base": "Matt Liston's DQI generator (his compiler on Syed Asad Ali's v12 source), https://www.kaggle.com/datasets/mliston/vqcc-milestone-generators-32-30740",
+  "change": "rebuilt by us from his published generator, byte for byte (unchanged)"
+ },
+ "chemistry": {
+  "sha12": "d45f3ae7f681",
+  "sha256": "d45f3ae7f681e21fed278067731226a928cbeeea644270c33855fcc39446385b",
+  "path": "chemistry/d45f3ae7f681",
+  "qubits": 405,
+  "local_task_score": "255339189.77543312",
+  "base": "Team ThemBones' 7-bit table and 15 loaders (pinned generator outputs), https://www.kaggle.com/datasets/danishlynxthembones/vqcc-thembones-milestone-generators",
+  "change": "weights refitted and gauged by our dfthc_refit (lambda_eff 46.92372)"
+ },
+ "chemistry_h8": {
+  "sha12": "ab58f03091f1",
+  "sha256": "ab58f03091f121f3ef97135d17565399b3f0edbd2913f9cb6210c6b51a7c5839",
+  "path": "chemistry/ab58f03091f1",
+  "qubits": 405,
+  "local_task_score": "254426992.61",
+  "base": "the chemistry family above (ThemBones' table and loaders, our refit)",
+  "change": "ten wired angle loaders rebuilt by our h8-loaders (8 mixed caches on low columns 7 and 14): 3,468 -> 3,444 angle Toffolis per pass"
+ }
+}

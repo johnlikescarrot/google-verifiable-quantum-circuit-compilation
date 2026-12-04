@@ -1,0 +1,119 @@
+{
+ "card": "experiments/2026-10-25-flatland-projection-search.md",
+ "evidence_tier": "local analysis with the official equations",
+ "inputs": {
+  "public_npz_sha256": "a29cb868d59906bebcda50c1c44c14090d503665700d725027e25016544782fd",
+  "dfthc_math_sha256": "ae82898d47a7a86b96378fb906e0f8a9f46003065cf19c7c09952a123b5b5af8",
+  "this_script_sha256": "4be6ac0380faf8e184a7fe8d523b5afb39d0944ba3fd37be7fa130e203788a63",
+  "fixed_shifts_sha256": "7b7facf63fe35a9d9d3d00787ffdb700c863fa845fe4724d7f7c54778151cd87",
+  "fcidump_sha256": "e5a48af746fd075026dec9e8f5df2d363802a121e8c53af9a0b984bde695e1bd"
+ },
+ "controls": {
+  "public_decoded_words_mHa_scorer": 19.989998994445443,
+  "continuous_retrain_final_E2_mHa_float64": 17.072248476805413,
+  "eckart_young_floor_rank384_mHa": 4.984116764773707,
+  "public_Lambda": 303.74823977050306,
+  "public_lambda_eff": 48.61060373952581,
+  "public_weights_decoded_11bit_official_arith_mHa": 19.989998994445443,
+  "public_weights_stored_float_U_official_arith_mHa": 19.989998994445468
+ },
+ "decoded_11bit": {
+  "M_cond": 72.9976086836393,
+  "n_negative_eigs_Sstar": 1,
+  "Sstar_top_eigs": [
+   1.675886075136232,
+   1.3270437468965897,
+   1.092687631098958,
+   1.0428641670612186,
+   0.9762510232877074
+  ],
+  "case1_unconstrained_error2_mHa_pair": 19.19123750532251,
+  "case1_unconstrained_error2_mHa_official_fulltensor": 19.19123749855588,
+  "negative_mass_clipped": {
+   "sum_abs": 0.020444584999082784,
+   "max_abs": 0.020444584999082784,
+   "fraction_of_trace_abs": 0.0007595898738885839,
+   "fro_fraction": 0.005856552747039932
+  },
+  "case2_psd_error2_mHa_pair": 20.362917628945706,
+  "case2_psd_error2_mHa_official": 20.362917630113667,
+  "case2_psd_numerical_rank": 495,
+  "case3_psd_rank384_error2_mHa_official": 30.837311549391405,
+  "case3_psd_rank384_error2_mHa_pair": 30.837311547984612,
+  "case3_eigs_dropped_sum": 0.2905963423963591,
+  "case3_unclipped_rank384_error2_mHa_INFEASIBLE_if_indefinite": 30.42573196374923,
+  "case3_unclipped_kept_negative_eigs": 1,
+  "metric_aware_rank384_scorer": {
+   "offsets": "Woff = 0",
+   "metrics": {
+    "error_1": 15.159637953233004,
+    "error_2": 0.01946563424361311,
+    "Lambda": 2186.0124232201943,
+    "E_SOS": -23097.697092749648,
+    "E_gap": 957.4237427496482,
+    "lambda_eff": 1808.098495296279,
+    "gap_in_domain": true
+   },
+   "accepted_official": false
+  },
+  "case3_scorer": {
+   "offsets": "Woff = 0 (H2_I = sum_b w); the public Woff are tied to the public copy basis and not applicable",
+   "metrics": {
+    "error_1": 15.159637953233004,
+    "error_2": 0.030837311549391407,
+    "Lambda": 2200.5443887225224,
+    "E_SOS": -23097.697092749648,
+    "E_gap": 957.4237427496482,
+    "lambda_eff": 1815.7771521566638,
+    "gap_in_domain": true
+   },
+   "accepted_official": false,
+   "public_Lambda": 294.94,
+   "public_lambda_eff": 47.8955
+  },
+  "metric_aware": {
+   "psd_full_error2_mHa": 19.19217730719693,
+   "psd_rank384_error2_mHa_pair": 19.465634242976655,
+   "psd_rank384_error2_mHa_official": 19.46563424361311,
+   "negative_mass_in_P": 0.00018992864223994099,
+   "note": "exact minimiser of ||M S M^T - T|| over PSD S of rank<=384 for this dictionary (Eckart-Young in the QR metric); the card's literal clip of S* is not the minimiser"
+  },
+  "seconds": 25.244431972503662
+ },
+ "stored_float_U": {
+  "M_cond": 72.99760868363946,
+  "n_negative_eigs_Sstar": 1,
+  "Sstar_top_eigs": [
+   1.6758860751362306,
+   1.3270437468965892,
+   1.092687631098958,
+   1.042864167061218,
+   0.9762510232877067
+  ],
+  "case1_unconstrained_error2_mHa_pair": 19.191237506062997,
+  "case1_unconstrained_error2_mHa_official_fulltensor": 19.191237498555886,
+  "negative_mass_clipped": {
+   "sum_abs": 0.020444584999083647,
+   "max_abs": 0.020444584999083647,
+   "fraction_of_trace_abs": 0.0007595898738886161,
+   "fro_fraction": 0.0058565527470401816
+  },
+  "case2_psd_error2_mHa_pair": 20.362917624060554,
+  "case2_psd_error2_mHa_official": 20.36291763011387,
+  "case2_psd_numerical_rank": 495,
+  "case3_psd_rank384_error2_mHa_official": 30.837311549391625,
+  "case3_psd_rank384_error2_mHa_pair": 30.837311548445445,
+  "case3_eigs_dropped_sum": 0.29059634239635557,
+  "case3_unclipped_rank384_error2_mHa_INFEASIBLE_if_indefinite": 30.42573196468336,
+  "case3_unclipped_kept_negative_eigs": 1,
+  "metric_aware": {
+   "psd_full_error2_mHa": 19.19217730719693,
+   "psd_rank384_error2_mHa_pair": 19.465634242246608,
+   "psd_rank384_error2_mHa_official": 19.46563424361313,
+   "negative_mass_in_P": 0.00018992864223995522,
+   "note": "exact minimiser of ||M S M^T - T|| over PSD S of rank<=384 for this dictionary (Eckart-Young in the QR metric); the card's literal clip of S* is not the minimiser"
+  },
+  "seconds": 14.249917030334473
+ },
+ "wall_seconds": 62.57445979118347
+}

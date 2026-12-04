@@ -1,0 +1,63 @@
+{
+ "tier": "local official verifier (unchanged dfthcsos verifier, local kickmix build, default salt); chemistry has no random draw",
+ "base": {
+  "family_sha256": "2464e562c0c94b5c32c10d10b42df283fe6185a339f5e164a6abf9656dbd8c6d",
+  "source": "https://www.kaggle.com/code/goodpjw2008/qcc-shorter-chemistry-loaders-lb-33-62285",
+  "version": "53",
+  "licence": "Apache-2.0",
+  "metrics": {
+   "e1_mHa": 19.99999996000036,
+   "e2_mHa": 19.9999999610706,
+   "E_gap_Ha": 3.914898000017274,
+   "lambda_eff": 46.863982855786894
+  },
+  "cost": 244309440.86447397,
+  "qubits": 405,
+  "toffolis": 12872.0
+ },
+ "candidate": {
+  "family_sha256": "7961b0d6d9ae970762d2690a10d9ed908644b0167357419aac395ad4b6e322c1",
+  "submission_npz_sha256": "a15f8e887e366f83c5af9d6d2a7ec899d36886a1013111887354b9a43e03309a",
+  "metrics": {
+   "e1_mHa": 19.998999923031167,
+   "e2_mHa": 19.999000012326473,
+   "E_gap_Ha": 3.9149079912385787,
+   "lambda_eff": 46.8627150714594
+  },
+  "cost": 244302831.7019293,
+  "qubits": 405,
+  "toffolis": 12872.0,
+  "changed_arrays": [
+   "H2_I",
+   "W"
+  ]
+ },
+ "refit": {
+  "tool": "chem_lambda_refit (the refit stage of our dfthc_refit method, no gauge step)",
+  "targets": {
+   "error_1_mHa": 19.999,
+   "error_2_mHa": 19.999,
+   "gap_above_floor_Ha": 1e-05
+  },
+  "stages": [
+   {
+    "stage": "public base",
+    "lambda_eff": 46.863982855786894
+   },
+   {
+    "stage": "refit 1 (1,000 evaluations, budget)",
+    "lambda_eff": 46.86281427210528
+   },
+   {
+    "stage": "refit 2 (532 evaluations, stalled, KKT residual 8.0e-5)",
+    "lambda_eff": 46.8627150714594
+   }
+  ]
+ },
+ "gm_static_model": {
+  "expected_gm_base": 33.622784532445806,
+  "expected_gm_candidate": 33.62308773052004,
+  "gain_pct": 0.0009017637249586485,
+  "other_tasks": "invsqrt 19ac00a3612d (60,127.79), DQI 6f292c66cf0b zero-failure cost (3.050244e+11)"
+ }
+}

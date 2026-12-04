@@ -1,0 +1,40 @@
+{
+ "tier": "local official verifier (unchanged DQI verifier, local kickmix build, default salt); the 48-draw block is our local engine over fixed anchored salts sweep-0..47 (a local prescreen, parity-proven)",
+ "base": {
+  "sha256": "4b350932b03931af6040c871209da62aa0ebc74cfac3e77efcb6384e027285cc",
+  "author": "Hayato Hikawa",
+  "dataset": "https://www.kaggle.com/datasets/hayatohikawa/qcc-c8-milestone-portfolio",
+  "dataset_version": 2,
+  "licence": "Apache-2.0",
+  "cost_default_salt": 347760709936.5516,
+  "toffolis_mean_default_salt": 368547.7563964844,
+  "qubits": 890,
+  "value_errors": 0,
+  "phase_errors": 0
+ },
+ "candidate": {
+  "sha256": "8ef5b6791625a776af69d38c449fe5414a94c27976bc1b9d24771219c6d082f7",
+  "cost_default_salt": 350709741575.9003,
+  "toffolis_mean_default_salt": 368539.892265625,
+  "qubits": 890,
+  "value_errors": 2,
+  "phase_errors": 0
+ },
+ "draws_48": {
+  "base_mean_cost": 348516136295.77655,
+  "candidate_mean_cost": 348508571119.3537,
+  "mean_dcost_pct": -0.0021706818235878167,
+  "base_mean_toffolis": 368547.7951334635,
+  "candidate_mean_toffolis": 368539.7951334635,
+  "failing_draws_base": 21,
+  "failing_draws_candidate": 21,
+  "same_failing_draws": true
+ },
+ "gm_static_model": {
+  "expected_gm_base": 28.04370452115319,
+  "expected_gm_candidate": 28.043907437288542,
+  "gain_pct": 0.0007235710788311422,
+  "other_tasks": "invsqrt 47b318383a03 (75,170.62), chemistry 045d092cd78b (294,763,643.30)"
+ },
+ "note": "the verifier seeds each run from the file hash, so the candidate meets different inputs at the default salt and draws two failed shots there; over the same 48 fixed draws both files fail in the same 21 draws"
+}

@@ -1,0 +1,67 @@
+{
+ "tier": "official verifier, unchanged, on a local macOS build of kickmix (accepted parity with the hosted verifier); default (empty) salt, circuit-hash seed",
+ "kickmix_sha256": "335bd8ac5e235f03c2cfd893b8a4e682fdcc7bd45681195a2af07bf961a06011",
+ "verifier_sha256": {
+  "invsqrt/verify_submission_invsqrt.py": "ddef520dec6b68d1cf0a6f328ddd36d79eb84570b9192cf3f7acaf073f06733a",
+  "dqi/verify_submission_dqi.py": "f14274bc0943fb9769ddb01131be6063191a15009fe1caf1d4bdd9fd25194e65",
+  "dfthcsos/verify.py": "0775be7a528922367caebe9e4d051d6199811f1aefeaa4b793eaaa4621b8ec9d"
+ },
+ "settings": {
+  "salt": "",
+  "seed": "circuit hash derived",
+  "workers": 6,
+  "invsqrt_workers": 8,
+  "scheduler": "official"
+ },
+ "summary": {
+  "status": "PASS",
+  "score": 317574154.534703,
+  "lambda_eff": 47.03021411961679,
+  "toffoli_count": 15777.0,
+  "num_qubits": 428,
+  "brot": 8,
+  "batch_size": 5,
+  "num_circuits": 15,
+  "reaction_depth": 238,
+  "num_ops": 662868,
+  "verified_shots": 87232,
+  "submission_sha256": "779a5f6c8eb406fd7e2264d2e94db78e8aab86a6fa418b8264932a0646b65687",
+  "resources": {
+   "brot": 8,
+   "keep_bits": 10,
+   "angles_toffoli_per_pass": 4518.0,
+   "angles_toffoli": 9036.0,
+   "angles_qubits": 128,
+   "angles_selection_qubits": 11,
+   "angles_persistent_qubits": 40,
+   "angles_temporary_qubits": 77,
+   "outer_state_prep_toffoli": 320,
+   "inner_state_prep_toffoli": 4171,
+   "givens_rotations_toffoli": 2250,
+   "outer_state_prep_persistent_qubits": 40,
+   "outer_state_prep_temporary_qubits": 90,
+   "outer_state_prep_qubits": 130,
+   "inner_state_prep_persistent_qubits": 45,
+   "inner_state_prep_temporary_qubits": 303,
+   "inner_state_prep_qubits": 348,
+   "heuristic_persistent_qubits": 85,
+   "heuristic_temporary_qubits": 303,
+   "heuristic_toffoli": 6741,
+   "heuristic_qubits": 388,
+   "persistent_qubits": 125,
+   "temporary_qubits": 303,
+   "toffoli": 15777.0,
+   "qubits": 428,
+   "angles_within_cap": true
+  },
+  "metrics": {
+   "error_1": 0.015245173861278672,
+   "error_2": 0.019999999780079766,
+   "Lambda": 284.4476501277688,
+   "E_SOS": -22144.188248701,
+   "E_gap": 3.9148987010012206,
+   "lambda_eff": 47.03021411961679,
+   "gap_in_domain": true
+  }
+ }
+}

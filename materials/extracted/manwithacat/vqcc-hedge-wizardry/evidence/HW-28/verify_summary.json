@@ -1,0 +1,56 @@
+{
+ "tier": "official verifier, unchanged, on a local macOS build of kickmix (accepted parity with the hosted verifier); default (empty) salt, circuit-hash seed",
+ "kickmix_sha256": "335bd8ac5e235f03c2cfd893b8a4e682fdcc7bd45681195a2af07bf961a06011",
+ "verifier_sha256": {
+  "invsqrt/verify_submission_invsqrt.py": "ddef520dec6b68d1cf0a6f328ddd36d79eb84570b9192cf3f7acaf073f06733a",
+  "dqi/verify_submission_dqi.py": "f14274bc0943fb9769ddb01131be6063191a15009fe1caf1d4bdd9fd25194e65",
+  "dfthcsos/verify.py": "0775be7a528922367caebe9e4d051d6199811f1aefeaa4b793eaaa4621b8ec9d"
+ },
+ "settings": {
+  "salt": "",
+  "seed": "circuit hash derived",
+  "workers": 6,
+  "invsqrt_workers": 8,
+  "scheduler": "official"
+ },
+ "summary": {
+  "status": "PASS",
+  "score": 347045216047.3212,
+  "m": 4095,
+  "n": 70,
+  "degree": 12,
+  "r": 2016,
+  "verified_shots": 102400,
+  "value_errors": 0,
+  "phase_errors": 0,
+  "empirical_error_rate": 0.0,
+  "effective_error_rate": 0.0008660587301657926,
+  "log2_delta": -128.0,
+  "repetition_factor": 1.1912604648115832,
+  "mean_error_weight": 31.046737331746655,
+  "toffoli_count": 367789.4945800781,
+  "max_toffoli_count": 368662,
+  "reaction_depth": 40196,
+  "num_ops": 57667026,
+  "shot_operation_counts": {
+   "NEG": 102681,
+   "BIT_INVERT": 574704110489,
+   "BIT_STORE0": 286711484655,
+   "BIT_STORE1": 2999770763,
+   "X": 10998128226,
+   "Z": 2120119562,
+   "R": 4880109596,
+   "HMR": 7305537728,
+   "CX": 3062752884676,
+   "CZ": 26963880051,
+   "SWAP": 25982887364,
+   "CCX": 37051274352,
+   "CCZ": 610369893,
+   "POP_CONDITION": 262286643200,
+   "PUSH_CONDITION": 262286643200
+  },
+  "num_qubits": 890,
+  "num_bits": 59894,
+  "circuit_sha256": "b0983d55f58db5b743702bf269683e30a7fe9eacccafa9607c8d930d0327eb27"
+ }
+}

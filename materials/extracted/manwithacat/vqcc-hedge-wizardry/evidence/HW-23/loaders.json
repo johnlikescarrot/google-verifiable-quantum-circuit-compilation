@@ -1,0 +1,286 @@
+{
+ "family_sha256": "81db735f32b5c0b4aba8cc00cab9ec5bb314965d89895a02e925b3c43ab23560",
+ "toffolis_per_pass": 4216,
+ "base_toffolis_per_pass": 4220,
+ "table_sha256": "d8fc306f818282d95a3414ca681ae412814cba91439c826612fda2fbbb002cda",
+ "table_conventions": {
+  "shape": [
+   1220,
+   75
+  ],
+  "brot": 8,
+  "storage_kind": "unsigned",
+  "tree": "binomial",
+  "gauge": "pi",
+  "off_gauge_entries": 18867,
+  "off_gauge_share": 0.2061967213114754,
+  "rows_off_gauge": 685,
+  "patterns": 8,
+  "exact_symmetry": true,
+  "max_projector_change": 6.661338147750939e-16,
+  "pattern_low_bits": true
+ },
+ "note": "Atakan Aldemir's angle table is stored in a 'pi gauge': on about 21% of the entries the top bit (bit 7) differs from bit 6, by a flip pattern fixed per column and a function of the low 4 address bits; flipping it back leaves every projector u u^T unchanged (exact symmetry). Loaders 8, 11, 12 and 14 were re-planned with 196 products (dfthc_refit 1.5.0-dev shared planner, padded rows free) and emitted with a gauge-aware version of Lera's (marculera) tensorqrom emitter: the low cache is built first, each borrowed top bit is cleared of the incoming gauge through it and restored with bit 6 and the outgoing gauge after the high cache is erased; a word whose gauge changes between slots keeps its top bit (+1 qubit: slot 14). Native check on the loaded words and on random words of the incoming gauge. Words and submission.npz unchanged from HW-21.",
+ "loaders": [
+  {
+   "k": 0,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 297,
+   "qubits": 128,
+   "kmb_sha256": "b0e603bf6f90bfe9f27d93e2b085d649cf2932d0f4b20b9ec22b1c5491c12d25"
+  },
+  {
+   "k": 1,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 295,
+   "qubits": 127,
+   "kmb_sha256": "15384a923159a09d37d9b1c8f7b6468e04fc880314f54e881f104d732e3c8d55"
+  },
+  {
+   "k": 2,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 294,
+   "qubits": 128,
+   "kmb_sha256": "ff1e91e052b6653c97169f5d24b85c496861cd6413e2a75a621dd234e5b26a5c"
+  },
+  {
+   "k": 3,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 294,
+   "qubits": 128,
+   "kmb_sha256": "048447aace1613678d3956295f6bc6181f0eb40a9f2ec750a4b490938507661e"
+  },
+  {
+   "k": 4,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 276,
+   "qubits": 127,
+   "kmb_sha256": "d6d1ecc4c5f9ab0dfd6d3c6753a2a5904595d8188c07ce9d77647df936140037"
+  },
+  {
+   "k": 5,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 276,
+   "qubits": 126,
+   "kmb_sha256": "ef43133bf95ba16904e92ca8d8d21175c1f52446d498e371148d6f84ae2e21a8"
+  },
+  {
+   "k": 6,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 276,
+   "qubits": 126,
+   "kmb_sha256": "4b3d7e85559d5f149cce9bfe874b36834444b8d02fe9fd6e606fa7d18ecf354f"
+  },
+  {
+   "k": 7,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 276,
+   "qubits": 126,
+   "kmb_sha256": "295988026f2243dbaefaa0e9c3454e8f7c10492bd2c444af9575a5204d482086"
+  },
+  {
+   "k": 8,
+   "source": "replanned (HW-23)",
+   "products": 196,
+   "toffolis": 276,
+   "shipped_toffolis": 277,
+   "qubits": 126,
+   "shipped_qubits": 126,
+   "plan_sha256": "fc0408e6447a0113344ddb0857850c97c41e46c665c93fe1755ac944405d41f3",
+   "kmb_sha256": "6ec5b170e22cb2f8b50610dbc15cc446c42e6d00a48ef4b8e6d5c3ecd24f301f",
+   "shipped_kmb_sha256": "bbc4cf813a98bb5ef3fc9718f4b69549c832a6986519529e88f9db6157554607",
+   "lent_top_bits": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "gauge_in": [
+    "0001000100010001",
+    "0000000000000000",
+    "0000010100000101",
+    "0000001100000011",
+    "0000000001010101"
+   ],
+   "gauge_out": [
+    "0001000100010001",
+    "0000000000000000",
+    "0000010100000101",
+    "0000001100000011",
+    "0000000001010101"
+   ],
+   "pad_rows_changed": [
+    1227,
+    1228,
+    1229,
+    1230,
+    1231
+   ],
+   "native_check": {
+    "status": "PASS",
+    "shots": 3660,
+    "inputs": "gauge (b_(k-1), b_k, random of the incoming gauge)"
+   }
+  },
+  {
+   "k": 9,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 276,
+   "qubits": 126,
+   "kmb_sha256": "51f44a395f3bf9b287b8941079bf36fc3b4908ace66d9b7163b367df153aa161"
+  },
+  {
+   "k": 10,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 276,
+   "qubits": 126,
+   "kmb_sha256": "069b075d201caf5fa4fb6aa0d446c32941d6c87c6d6524a601ee5a12fbe42162"
+  },
+  {
+   "k": 11,
+   "source": "replanned (HW-23)",
+   "products": 196,
+   "toffolis": 276,
+   "shipped_toffolis": 277,
+   "qubits": 126,
+   "shipped_qubits": 126,
+   "plan_sha256": "61a9c9158b4f4ce12fc02d47ed6e5019eb9e350934c1e1cf7af3dc9edf897b91",
+   "kmb_sha256": "d4f6e0605ac576f32c37be5bbd694c3d4f4c9c888625c8080d19293b912bf565",
+   "shipped_kmb_sha256": "674d346066308fc460656213bb0575c6e9c25b7ead52ec6ca83acb472f68ead7",
+   "lent_top_bits": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "gauge_in": [
+    "0001000100010001",
+    "0000000000000000",
+    "0000010100000101",
+    "0000001100000011",
+    "0000000001010101"
+   ],
+   "gauge_out": [
+    "0001000100010001",
+    "0000000000000000",
+    "0000010100000101",
+    "0000001100000011",
+    "0000000001010101"
+   ],
+   "pad_rows_changed": [
+    1224,
+    1225,
+    1226,
+    1227,
+    1228,
+    1229,
+    1230,
+    1231
+   ],
+   "native_check": {
+    "status": "PASS",
+    "shots": 3660,
+    "inputs": "gauge (b_(k-1), b_k, random of the incoming gauge)"
+   }
+  },
+  {
+   "k": 12,
+   "source": "replanned (HW-23)",
+   "products": 196,
+   "toffolis": 276,
+   "shipped_toffolis": 277,
+   "qubits": 126,
+   "shipped_qubits": 126,
+   "plan_sha256": "9232df976c78687f93795c2e3038c24da1259ae1c568b6ab040d70d2296338b6",
+   "kmb_sha256": "35282d7578430fda0e5929d9209a18c8a0237e522a907ce7355636b596326b17",
+   "shipped_kmb_sha256": "a2ca6e3e3155ab3ab1744b5c60d3908a14c25f074f2153b73f77aca7917fee3a",
+   "lent_top_bits": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "gauge_in": [
+    "0001000100010001",
+    "0000000000000000",
+    "0000010100000101",
+    "0000001100000011",
+    "0000000001010101"
+   ],
+   "gauge_out": [
+    "0001000100010001",
+    "0000000000000000",
+    "0000010100000101",
+    "0000001100000011",
+    "0000000001010101"
+   ],
+   "pad_rows_changed": [
+    1223,
+    1225,
+    1227,
+    1229,
+    1230,
+    1231
+   ],
+   "native_check": {
+    "status": "PASS",
+    "shots": 3660,
+    "inputs": "gauge (b_(k-1), b_k, random of the incoming gauge)"
+   }
+  },
+  {
+   "k": 13,
+   "source": "shipped (Atakan Aldemir, as in aba448aeadb5)",
+   "toffolis": 276,
+   "qubits": 126,
+   "kmb_sha256": "895994d4e230404b8e51f669cd048d76efd809a93090cdcded7c7034a8848d94"
+  },
+  {
+   "k": 14,
+   "source": "replanned (HW-23)",
+   "products": 196,
+   "toffolis": 276,
+   "shipped_toffolis": 277,
+   "qubits": 127,
+   "shipped_qubits": 127,
+   "plan_sha256": "629c777deab0b4868b5a970c9065c81d40c0f198ad5dff87c6bfb1631c5490fb",
+   "kmb_sha256": "725ca30bd9676838830d0c67e10c0cb726107fd8e9e88e64d880d02dec3055a9",
+   "shipped_kmb_sha256": "3cc8eba4bd70b1b88b9360c3ccfa9ce1128ba51c5e1dab27a2a652e2c7188edd",
+   "lent_top_bits": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "gauge_in": [
+    "0001000100010001",
+    "0000000000000000",
+    "0000010100000101",
+    "0000001100000011",
+    "0000000001010101"
+   ],
+   "gauge_out": [
+    "0000000000000000",
+    "0000000000000000",
+    "0000010100000101",
+    "0000001100000011",
+    "0000000001010101"
+   ],
+   "pad_rows_changed": [
+    1227,
+    1228,
+    1229,
+    1230,
+    1231
+   ],
+   "native_check": {
+    "status": "PASS",
+    "shots": 3660,
+    "inputs": "gauge (b_(k-1), b_k, random of the incoming gauge)"
+   }
+  }
+ ]
+}

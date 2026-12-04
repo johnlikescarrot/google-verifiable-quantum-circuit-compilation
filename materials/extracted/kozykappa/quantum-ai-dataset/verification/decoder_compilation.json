@@ -1,0 +1,32 @@
+{
+  "original_qubits": 1818,
+  "output_qubits": 1818,
+  "removed_toffolis": 231,
+  "rewrites": {
+    "and_implication": 231
+  },
+  "instructions": {
+    "APPEND_TO_REGISTER": 49980,
+    "REGISTER": 4165,
+    "X": 119515,
+    "INFO_TAG": 1290426,
+    "CX": 36247979,
+    "R": 64596,
+    "CCX": 546896,
+    "HMR": 200946,
+    "CZ": 1167860,
+    "CSWAP": 36840,
+    "PUSH_CONDITION": 383947,
+    "Z": 89988,
+    "POP_CONDITION": 383947,
+    "BIT_STORE0": 359339,
+    "BIT_INVERT": 1767830,
+    "SWAP": 1425340,
+    "BIT_STORE1": 49140
+  },
+  "proof": "Only exact Boolean implications are rewritten; physical slots are reused only when clean across every active/inactive classical branch.",
+  "qubits": 1818,
+  "static_toffoli": 583505,
+  "proxy_loss": 1928556379620,
+  "seconds": 230.26697251799942
+}

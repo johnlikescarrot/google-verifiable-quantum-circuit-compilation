@@ -1,0 +1,19 @@
+19:42:30Z + colab exec -s chem-1 --timeout 3300 -f /Volumes/SSD/Kaggle/competitions/google-verifiable-quantum-circuit-compilation/outputs/colab-chem-2026-10-25/remote_run.py --env STAGE=1 --env SHAPE=1 496 300 --env MINUTES=35 --env CKPT_MINUTES=3
+
+[colab] A new version of Colab CLI is available: 0.7.5 (current: 0.7.4)
+[colab] Run 'colab update' to update.
+[colab] To silence this check, set "enable_update_check": false in ~/.config/colab-cli/settings.json
+
+RUN: /usr/bin/python3 /content/work/scripts/chemistry_campaign/pipeline.py train --shape 1 496 300 --minutes 35.0 --checkpoint-minutes 3.0 --out-dir /content/out/stage-1-1x496x300 --device cuda --no-reuse --verifiers-numeric /content/work/data/official_extracted_full/verifiers --warm-npz /content/work/outputs/chemistry-recipes-2026-10-25/datasets/anazemcev/thc_femoco_thc_r5.npz
+oat32", "integer_brot": null, "status": "PARTIAL_CONTINUOUS_NO_OFFICIAL_CIRCUIT_PASS"}
+{"iteration": 297, "E2": 0.022444788278076666, "float_objective": 0.022444787905693948, "best_E2": 0.022444788278076666, "damping": 1e-08, "seconds": 126.82181009300075, "R": 1, "B": 496, "C": 300, "device": "cuda", "dtype": "float32", "integer_brot": null, "status": "PARTIAL_CONTINUOUS_NO_OFFICIAL_CIRCUIT_PASS"}
+{"iteration": 298, "E2": 0.022444512061160563, "float_objective": 0.022444516896793623, "best_E2": 0.022444512061160563, "damping": 1e-08, "seconds": 127.2429631720006, "R": 1, "B": 496, "C": 300, "device": "cuda", "dtype": "float32", "integer_brot": null, "status": "PARTIAL_CONTINUOUS_NO_OFFICIAL_CIRCUIT_PASS"}
+{"iteration": 299, "E2": 0.022444236445235112, "float_objective": 0.022444241994470225, "best_E2": 0.022444236445235112, "damping": 1e-08, "seconds": 127.66181123200022, "R": 1, "B": 496, "C": 300, "device": "cuda", "dtype": "float32", "integer_brot": null, "status": "PARTIAL_CONTINUOUS_NO_OFFICIAL_CIRCUIT_PASS"}
+{"iteration": 300, "E2": 0.022443970025325277, "float_objective": 0.02244397486917575, "best_E2": 0.022443970025325277, "damping": 1e-08, "seconds": 128.08140832000026, "R": 1, "B": 496, "C": 300, "device": "cuda", "dtype": "float32", "integer_brot": null, "status": "PARTIAL_CONTINUOUS_NO_OFFICIAL_CIRCUIT_PASS"}
+wrote /content/out/stage-1-1x496x300/train_report.json: status=gate_failed
+  gate continuous_error_2_le_15mHa: FAIL (value 22.443970025325278, limit 15.0)
+
+{"stage": "1", "shape": ["1", "496", "300"], "phase": "exit-2", "returncode": 2, "gen": 15}
+An exception has occurred, use %tb to see the full traceback.
+[0;31mSystemExit[0m[0;31m:[0m 2
+

@@ -1,0 +1,10 @@
+step,stage,run,lambda_eff,projected_cost,note
+0,start,ec11a966fb64 (Isabe11aM00re; Özer's weights in a column gauge),48.29318180658761,337780864.96,public base
+1,refit 1,B1_refit_from_ec11,48.28045931734076,337691879.04,"4,000 evaluations, budget"
+2,gauge 1,B2_gauge,48.27910050801749,337682375.01,exact Jacobi + smoothed-L1 L-BFGS
+3,refit 2,B3_refit,48.275612815891165,337657980.77,"4,000 evaluations, budget"
+4,gauge 2,B4_gauge,48.27519153895054,337655034.20,
+5,refit 3,B5_refit,48.2747504125613,337651948.79,"stalled after 1,362 evaluations"
+6,gauge 3,B6_gauge,48.274644701505295,337651209.41,
+7,refit 4,B7_refit,48.274644701505295,337651209.41,"stalled after 119 evaluations, no gain"
+8,gauge 4 (final),B8_gauge,48.27461605796711,337651009.06,HW-03 candidate

@@ -1,0 +1,42 @@
+{
+ "tier": "local official verifier (unchanged DQI verifier, local kickmix build, default salt); the 48-draw block is our local engine over fixed anchored salts sweep-0..47 (a local prescreen, parity-proven)",
+ "base": {
+  "sha256": "66b4f18b85273bdc0b325500c43a810aba2772275b977f371731cfc400a315c2",
+  "author": "Balram Srinivasan",
+  "dataset": "https://www.kaggle.com/datasets/balramsrinivasan/vqcc-28-10-norm-preserving-dqi-closings",
+  "dataset_version": 2,
+  "licence": "Apache-2.0",
+  "cost_default_salt": 347128304010.81165,
+  "toffolis_mean_default_salt": 367877.5490429688,
+  "qubits": 890,
+  "value_errors": 0,
+  "phase_errors": 0
+ },
+ "candidate": {
+  "sha256": "b0983d55f58db5b743702bf269683e30a7fe9eacccafa9607c8d930d0327eb27",
+  "cost_default_salt": 347045216047.3212,
+  "toffolis_mean_default_salt": 367789.4945800781,
+  "qubits": 890,
+  "value_errors": 0,
+  "phase_errors": 0
+ },
+ "draws_48": {
+  "base_mean_cost": 347882254717.43384,
+  "candidate_mean_cost": 347799059527.9835,
+  "mean_dcost_pct": -0.02391475515699515,
+  "mean_toffolis_saved": 87.9769447835303,
+  "toffolis_saved_range": [
+   87.65319335937966,
+   88.65638671873603
+  ],
+  "failing_draws": 21,
+  "failed_shots_each": 23,
+  "same_failing_draws": true
+ },
+ "gm_static_model": {
+  "expected_gm_base": 28.107326063010635,
+  "expected_gm_candidate": 28.109567019702716,
+  "gain_pct": 0.007972856212146162,
+  "other_tasks": "invsqrt 0af21cb82332 (74,797.37), chemistry 045d092cd78b (294,763,643.30)"
+ }
+}

@@ -1,0 +1,41 @@
+{
+  "status": "PASS",
+  "fusion_oracle": {
+    "status": "PASS",
+    "rows": 3133452,
+    "worst_error_over_tolerance": 0.9628198916787619,
+    "minimum_margin_units": 40189295
+  },
+  "fresh_fusion_circuit_checks": {
+    "status": "PASS",
+    "fresh_branch_shots": 32768,
+    "worst_error_over_tolerance": 0.8519262006490866
+  },
+  "arbitrary_target_lookup": {
+    "status": "PASS",
+    "shots": 3840,
+    "arbitrary_output_words": true,
+    "selection_restored": true,
+    "scratch_clean": true,
+    "phase_clean": true
+  },
+  "decoder_smoke": {
+    "status": "PASS",
+    "shots": 2048
+  },
+  "sparse_dqi_label_check": {
+    "status": "PASS",
+    "cases": 1024
+  },
+  "known_decoder_failure": {
+    "status": "REPRODUCED_ON_BOTH_DECODERS",
+    "error_weight": 30
+  },
+  "rebuilt_arithmetic_and_lookups": {
+    "status": "PASS",
+    "selected_files": 18
+  },
+  "coefficient_bank_tables": 7,
+  "selected_archive_members": 18,
+  "note": "Original complete task reports are separate. This audit repeats data semantics and circuit smoke checks."
+}

@@ -1,0 +1,213 @@
+{
+  "schema": "chemistry-campaign-report/1",
+  "stage": "refit",
+  "status": "ok",
+  "evidence_tier": "local prescreen",
+  "started_utc": "2026-10-25T21:52:10Z",
+  "finished_utc": "2026-10-25T22:04:07Z",
+  "wall_seconds": 716.94,
+  "argv": [
+    "scripts/chemistry_campaign/pipeline.py",
+    "refit",
+    "--compact",
+    "outputs/chemistry-recipes-2026-10-25/datasets/anazemcev/thc_selected_compact.npz",
+    "--out-dir",
+    "outputs/chemistry-campaign-2026-10-25/refit-extension/public-19p99-10stages",
+    "--verifiers-numeric",
+    "data/official_extracted_full/verifiers",
+    "--device",
+    "cpu",
+    "--error-limit",
+    "0.01999",
+    "--max-evals",
+    "20000",
+    "--stages",
+    "10"
+  ],
+  "inputs": {
+    "compact_npz": {
+      "path": "outputs/chemistry-recipes-2026-10-25/datasets/anazemcev/thc_selected_compact.npz",
+      "sha256": "141d368ebd6517d3875a38e4e416b4886adb1efc7bd3df901e69436a96af49a9",
+      "bytes": 1884386
+    }
+  },
+  "parameters": {
+    "brot": 11,
+    "error_limit": 0.01999,
+    "gap_margin": 2e-05,
+    "max_evals": 20000,
+    "homotopy": [
+      [
+        0.1,
+        500
+      ],
+      [
+        0.01,
+        500
+      ],
+      [
+        0.001,
+        500
+      ],
+      [
+        0.0001,
+        500
+      ]
+    ],
+    "stages": 10
+  },
+  "seeds": {
+    "note": "deterministic: no RNG, caps are evaluation counts, selection by exact lambda_eff"
+  },
+  "environment": {
+    "python": "3.12.11",
+    "platform": "macOS-26.7.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "executable": "/Users/james/.pyenv/versions/3.12.11/bin/python3",
+    "numpy": "2.0.2",
+    "scipy": "1.16.3",
+    "OMP_NUM_THREADS": "6",
+    "OPENBLAS_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1"
+  },
+  "metrics": {
+    "before": {
+      "error_1": 0.006325973483087904,
+      "error_2": 0.019998999999999892,
+      "Lambda": 294.93632694523865,
+      "E_SOS": -22144.188267999998,
+      "E_gap": 3.914917999998579,
+      "lambda_eff": 47.895474603307235,
+      "gap_in_domain": true
+    },
+    "after": {
+      "error_1": 0.006378634243950916,
+      "error_2": 0.019989999999999928,
+      "Lambda": 294.46225156990636,
+      "E_SOS": -22144.188267999998,
+      "E_gap": 3.914917999998579,
+      "lambda_eff": 47.85670856876348,
+      "gap_in_domain": true
+    },
+    "stages": [
+      {
+        "stage": 1,
+        "seconds": 69.55847737495787,
+        "calls": 5719,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.88815285447137,
+        "model_best_lambda": 47.88815285447207
+      },
+      {
+        "stage": 2,
+        "seconds": 69.12541687488556,
+        "calls": 5903,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.88115670630901,
+        "model_best_lambda": 47.88115670632213
+      },
+      {
+        "stage": 3,
+        "seconds": 70.53510766709223,
+        "calls": 5934,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.87646355105214,
+        "model_best_lambda": 47.876463551047294
+      },
+      {
+        "stage": 4,
+        "seconds": 70.63829520787112,
+        "calls": 5955,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.87268986996417,
+        "model_best_lambda": 47.872689869950364
+      },
+      {
+        "stage": 5,
+        "seconds": 70.52838683291338,
+        "calls": 5880,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.869144172112605,
+        "model_best_lambda": 47.86914417212227
+      },
+      {
+        "stage": 6,
+        "seconds": 70.9496601249557,
+        "calls": 5970,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.86615455821039,
+        "model_best_lambda": 47.8661545581952
+      },
+      {
+        "stage": 7,
+        "seconds": 68.32551404112019,
+        "calls": 5718,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.8633317152986,
+        "model_best_lambda": 47.863331715306195
+      },
+      {
+        "stage": 8,
+        "seconds": 68.23504245793447,
+        "calls": 5959,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.860991879716735,
+        "model_best_lambda": 47.860991879724324
+      },
+      {
+        "stage": 9,
+        "seconds": 68.9500744161196,
+        "calls": 5862,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.858732669881284,
+        "model_best_lambda": 47.858732669890266
+      },
+      {
+        "stage": 10,
+        "seconds": 69.05948266689666,
+        "calls": 5977,
+        "stop": "ITERATION_LIMIT",
+        "selected_lambda_eff": 47.85670856876348,
+        "model_best_lambda": 47.856708568772454
+      }
+    ],
+    "would_pass_at_relaxed_guard_19.99": true
+  },
+  "gates": {
+    "error_1_le_guard": {
+      "value": 0.006378634243950916,
+      "limit": 0.01999,
+      "pass": true
+    },
+    "error_2_le_guard": {
+      "value": 0.019989999999999928,
+      "limit": 0.01999,
+      "pass": true
+    },
+    "Lambda_gt_49": {
+      "value": 294.46225156990636,
+      "limit": 49.0,
+      "pass": true
+    },
+    "E_gap_above_floor_plus_margin": {
+      "value": 3.914917999998579,
+      "limit": 3.914916,
+      "pass": true
+    },
+    "gap_in_domain": {
+      "value": true,
+      "limit": true,
+      "pass": true
+    }
+  },
+  "outputs": {
+    "refit_compact": {
+      "path": "outputs/chemistry-campaign-2026-10-25/refit-extension/public-19p99-10stages/refit_compact.npz",
+      "sha256": "c3990d752f73c6988847c810930916f68bb663552cf6dd25febbdeea0ea08be4",
+      "bytes": 1556440
+    }
+  },
+  "notes": [
+    "in-memory patch of thc_joint.py (sha256 9cf370d78e344968b0a9eaab6929d5e59b88c3552ba346f64e1e6d2f75a5d5c1): selection feasibility uses the run's error cap instead of 0.020**2 ; first-evaluation lambda_eff is inf when the input violates the guard"
+  ]
+}

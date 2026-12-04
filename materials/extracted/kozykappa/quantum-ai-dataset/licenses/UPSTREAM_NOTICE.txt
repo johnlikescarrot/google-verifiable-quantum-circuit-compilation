@@ -1,0 +1,37 @@
+Quantum Circuits: Open QROM, Measured Gains (2026)
+Original experiments, explanations and added implementations: anazemcev / ViberTeam.
+Released under the Apache License, Version 2.0, subject to upstream notices.
+
+Attribution and dependencies
+
+Google Quantum AI competition authors: task specifications, reference circuits,
+Kickmix simulator and unchanged official verification/file-reader code.
+https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation
+
+Rudra Bhaskar: direct polynomial phasing, retained coefficient table and
+low-memory arithmetic adapted by the inverse-square-root implementation.
+https://www.kaggle.com/code/rudrabhaskar/direct-polynomial-phasing-verified-search?scriptVersionId=361364488
+
+LightningV08: compressed normalization flags.
+https://www.kaggle.com/code/lightningv08/quantum-circuits-memory-algebra
+
+Kozykappa: physical ensemble compression, sparse column rotations, and prior
+public work on reachable-control simplification and clean-wire allocation.
+https://www.kaggle.com/code/kozykappa/quantum-circuits-sparse-sos-factors-and-circuit
+
+k256.dev: public compiled DQI decoder and starting chemistry factorization.
+The decoder's original generator is not included in that publication.
+https://www.kaggle.com/code/k256net/claude?scriptVersionId=361337610
+
+Accessible public dependency mirror: Kirill Tymchishin, version 7, labelled
+Apache 2.0 by Kaggle. Both reused artifacts are pinned by SHA-256. This mirror
+label alone does not establish the full upstream ownership chain.
+https://www.kaggle.com/code/kirilltym/quantum-circuits-qrom-tower42?scriptVersionId=361358116
+
+Added changes: split-phase scheduling and separate stage caches for invsqrt;
+independent bounded Boolean-polynomial circuit simplification for DQI;
+alternating sparse rotations and effective-norm optimization for chemistry;
+layout/precision experiments, resource explanations and full verification reports.
+
+The scored archive, generated candidates and public dependencies are identified
+separately in the notebook's reports. No endorsement by upstream authors is implied.

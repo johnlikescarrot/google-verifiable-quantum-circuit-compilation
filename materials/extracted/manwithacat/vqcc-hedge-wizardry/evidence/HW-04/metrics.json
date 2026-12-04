@@ -1,0 +1,36 @@
+{
+ "tier": "local run of the unmodified official dfthcsos verifier (accepted macOS kickmix build), default salt",
+ "base": {
+  "family_sha256": "e9a9289ab06e3fd664942ad493e0c93da84b855409abc831468bf9415f543603",
+  "cost": 331760020.0398695,
+  "error_1": 0.013908783095062034,
+  "error_2": 0.01997984661142938,
+  "Lambda": 285.0212835744897,
+  "E_gap": 3.915397382203082,
+  "lambda_eff": 47.08091798700272
+ },
+ "candidate": {
+  "family_sha256": "02f8f7d9d75a4694efdd55f284299492aed0f765fe6f87611739ede36cae506a",
+  "npz_sha256": "8ea801a126127113865e3f9488ad35bcdc9091265b6e23d8b15a637a827b2c74",
+  "status": "PASS",
+  "cost": 331025488.42506784,
+  "qubits": 428,
+  "toffoli": 16464.0,
+  "error_1": 0.01999989999870292,
+  "error_2": 0.01999990000003078,
+  "Lambda": 283.80486665326333,
+  "E_gap": 3.9148990000576305,
+  "lambda_eff": 46.976678715763285
+ },
+ "control_hold_e1_refit_3000": 46.98900257882003,
+ "gm_note": "GM with HW-03's invsqrt 67482db6c538 and DQI 5faba4591853 at the default salt (arithmetic on local verifier costs)",
+ "gm_base": 23.32059107854456,
+ "gm_candidate": 23.33782747229824,
+ "gm_gain_pct": 0.07391062128583314,
+ "delta_cost_pct": -0.2214045003714915,
+ "superseded_c43_point": {
+  "family_sha256": "00f7bc48446ab266d59c6bcd62c8fd6510acc72d63f2b07d28b0c4724a7515e5",
+  "cost": 332839107.02278876,
+  "card": "experiments/2026-10-31-chemistry-c43-refit.md"
+ }
+}

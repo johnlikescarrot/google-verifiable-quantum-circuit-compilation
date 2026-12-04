@@ -1,0 +1,166 @@
+{
+  "schema": "chemistry-campaign-report/1",
+  "stage": "train",
+  "status": "gate_failed",
+  "evidence_tier": "local prescreen",
+  "started_utc": "2026-10-25T20:28:47Z",
+  "finished_utc": "2026-10-25T21:04:00Z",
+  "wall_seconds": 2113.522,
+  "argv": [
+    "scripts/chemistry_campaign/pipeline.py",
+    "train",
+    "--shape",
+    "1",
+    "460",
+    "384",
+    "--init",
+    "warm",
+    "--warm-npz",
+    "outputs/chemistry-recipes-2026-10-25/datasets/anazemcev/thc_femoco_thc_r5.npz",
+    "--verifiers-numeric",
+    "data/official_extracted_full/verifiers",
+    "--device",
+    "cpu",
+    "--minutes",
+    "35",
+    "--checkpoint-minutes",
+    "5",
+    "--gn-iterations",
+    "1500",
+    "--out-dir",
+    "outputs/chemistry-campaign-2026-10-25/local-diag/r1_b460_c384_gn1500"
+  ],
+  "inputs": {
+    "warm_npz": {
+      "path": "outputs/chemistry-recipes-2026-10-25/datasets/anazemcev/thc_femoco_thc_r5.npz",
+      "sha256": "a29cb868d59906bebcda50c1c44c14090d503665700d725027e25016544782fd",
+      "bytes": 2186188
+    }
+  },
+  "parameters": {
+    "shape": [
+      1,
+      460,
+      384
+    ],
+    "init": "warm",
+    "minutes": 35.0,
+    "checkpoint_minutes": 5.0,
+    "gn_fraction": 0.4,
+    "device": "cpu",
+    "dtype": "auto",
+    "regularizer": 2e-06,
+    "steps_per_chunk": 10000,
+    "target_E2_mHa": 15.0,
+    "seed": 95101,
+    "jax_epochs": 20000
+  },
+  "seeds": {
+    "numpy": 95101,
+    "torch": 95101,
+    "init_is_deterministic": true
+  },
+  "environment": {
+    "python": "3.12.11",
+    "platform": "macOS-26.7.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "executable": "/Users/james/.pyenv/versions/3.12.11/bin/python3",
+    "numpy": "2.0.2",
+    "scipy": "1.16.3",
+    "torch": "2.9.1",
+    "cuda_available": false,
+    "OMP_NUM_THREADS": "5",
+    "OPENBLAS_NUM_THREADS": null,
+    "MKL_NUM_THREADS": "5",
+    "device_used": "cpu"
+  },
+  "metrics": {
+    "init": {
+      "method": "WARM_GLUZDOV_V4",
+      "source_shape": [
+        1,
+        496,
+        384
+      ],
+      "source_E2_mHa": 19.989998994445504,
+      "prune": {
+        "method": "ADAPTIVE_SCHUR_SINGLE_PROJECTOR_DELETION_WITH_SUBSEQUENT_U_W_RETRAINING",
+        "steps": 36
+      },
+      "after_prune_E2_mHa": 123.23062618013373,
+      "E2_mHa": 123.23062618013373
+    },
+    "initial_E2_mHa": 123.23062618013373,
+    "final_E2_mHa_float64": 21.640914685499684,
+    "chunks": [
+      {
+        "phase": "lbfgs",
+        "seconds": 300.30186091689393,
+        "steps": 555,
+        "calls": 3342,
+        "E2_mHa": 24.41624900813344
+      },
+      {
+        "phase": "lbfgs",
+        "seconds": 300.1234067080077,
+        "steps": 524,
+        "calls": 3156,
+        "E2_mHa": 23.145660804711515
+      },
+      {
+        "phase": "lbfgs",
+        "seconds": 300.5576744999271,
+        "steps": 532,
+        "calls": 3203,
+        "E2_mHa": 22.585999831361253
+      },
+      {
+        "phase": "lbfgs",
+        "seconds": 300.21909545804374,
+        "steps": 532,
+        "calls": 3204,
+        "E2_mHa": 22.295477958544225
+      },
+      {
+        "phase": "lbfgs",
+        "seconds": 58.97988350014202,
+        "steps": 105,
+        "calls": 632,
+        "E2_mHa": 22.264011504672553
+      },
+      {
+        "phase": "gn",
+        "seconds": 841.091399082914,
+        "iterations": 222,
+        "E2_mHa": 21.640914685499684
+      }
+    ],
+    "elapsed_lbfgs_s": 1260.1819210830145,
+    "elapsed_gn_s": 841.091399082914,
+    "wall_seconds_this_run": 2113.490688333055,
+    "device": "cpu",
+    "dtype": "float64",
+    "shape": [
+      1,
+      460,
+      384
+    ],
+    "wall_cap_s": 2100.0,
+    "stopped_by": "wall_clock_cap"
+  },
+  "gates": {
+    "continuous_error_2_le_15mHa": {
+      "value": 21.640914685499684,
+      "limit": 15.0,
+      "pass": false
+    }
+  },
+  "outputs": {
+    "structural_npz": {
+      "path": "outputs/chemistry-campaign-2026-10-25/local-diag/r1_b460_c384_gn1500/structural.npz",
+      "sha256": "07b716b7594a053bd81029a0c8186cf0a7920d1969c6a16ff11ca42a6e141e4a",
+      "bytes": 1625165
+    }
+  },
+  "notes": []
+}

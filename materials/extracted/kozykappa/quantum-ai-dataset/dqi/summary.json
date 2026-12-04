@@ -1,0 +1,16 @@
+{
+  "rows": 1024,
+  "field_degree": 12,
+  "positions": 4095,
+  "syndromes": 70,
+  "weighted_sample_seed": 2026102301,
+  "label_check": {
+    "status": "PASS",
+    "cases": 1024,
+    "sparse_labels_reconstruct": true
+  },
+  "sparse_error_labels": "CSR: error_indptr, error_positions, error_values",
+  "phase": "popcount(error_value & record[position]) parity",
+  "hard_case": "A reproduced allowed failure of the existing decoder, not a guaranteed-correct target implementation.",
+  "evaluation": "Diagnostic examples are public; general performance requires fresh official sampling."
+}

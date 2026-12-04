@@ -1,0 +1,1674 @@
+{
+ "verb": "ledger",
+ "mode": "compare",
+ "circuits": [
+  {
+   "path": "circuits/7f3d64c1b4aa.kmb",
+   "sha12": "7f3d64c1b4aa",
+   "ops": 59851905,
+   "qubits": 889
+  },
+  {
+   "path": "circuits/40fa4ebf25b2.kmb",
+   "sha12": "40fa4ebf25b2",
+   "ops": 59864413,
+   "qubits": 888
+  }
+ ],
+ "facts": {
+  "width": [
+   889,
+   888
+  ],
+  "rate_teq_per_qubit": 999.63,
+  "capital_teq": -999.6,
+  "expense_teq": 496.0,
+  "net_teq": -503.6,
+  "cost_b_over_a": 0.998865,
+  "d_liabilities": 256,
+  "d_fixups": 208,
+  "values_matched": 33190,
+  "values_b_only": 1067,
+  "values_a_only": 807,
+  "reading": "accrual: B releases values by HMR (+256 records, repaid by +208 fix-ups) and pays +496.0 T-eq to recompute, to hold 1 wire(s) less",
+  "expense_basis": "toffoli_used",
+  "uncoverable_runs": [
+   0,
+   19
+  ],
+  "releases_to_cover": [
+   16,
+   40
+  ]
+ },
+ "reconciliation": [
+  {
+   "stage": "mask_projection",
+   "matched": 0,
+   "a_only": 0,
+   "b_only": 0,
+   "d_peak": 0,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": 0,
+   "batch_a": [
+    0,
+    0,
+    0
+   ],
+   "batch_b": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "stage": "initial",
+   "matched": 0,
+   "a_only": 0,
+   "b_only": 0,
+   "d_peak": 0,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": 0,
+   "batch_a": [
+    0,
+    2388214,
+    0
+   ],
+   "batch_b": [
+    0,
+    2388214,
+    0
+   ]
+  },
+  {
+   "stage": "extract",
+   "matched": 3517,
+   "a_only": 1,
+   "b_only": 1,
+   "d_peak": 0,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": 0,
+   "b_accum_before_a": 0,
+   "a_first_accum": 6523882,
+   "b_accum_span": [
+    6523882,
+    6523882
+   ],
+   "batch_a": [
+    22098,
+    4572548,
+    615
+   ],
+   "batch_b": [
+    22098,
+    4572548,
+    615
+   ]
+  },
+  {
+   "stage": "synthesis",
+   "matched": 1456,
+   "a_only": 12,
+   "b_only": 12,
+   "d_peak": 0,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": 0,
+   "b_accum_before_a": 0,
+   "a_first_accum": 7056533,
+   "b_accum_span": [
+    7056533,
+    7056533
+   ],
+   "batch_a": [
+    1411,
+    7152559,
+    381
+   ],
+   "batch_b": [
+    1411,
+    7152559,
+    381
+   ]
+  },
+  {
+   "stage": "convert",
+   "matched": 4296,
+   "a_only": 0,
+   "b_only": 0,
+   "d_peak": 0,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": 0,
+   "batch_a": [
+    44535,
+    13995869,
+    1753
+   ],
+   "batch_b": [
+    44535,
+    13995869,
+    1753
+   ]
+  },
+  {
+   "stage": "scan",
+   "matched": 12075,
+   "a_only": 0,
+   "b_only": 0,
+   "d_peak": 0,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": 0,
+   "batch_a": [
+    1144,
+    17538736,
+    1144
+   ],
+   "batch_b": [
+    1144,
+    17538736,
+    1144
+   ]
+  },
+  {
+   "stage": "unconvert",
+   "matched": 4838,
+   "a_only": 17,
+   "b_only": 17,
+   "d_peak": 0,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": -4,
+   "b_accum_before_a": 0,
+   "a_first_accum": 44052518,
+   "b_accum_span": [
+    44052518,
+    44052518
+   ],
+   "batch_a": [
+    54817,
+    43511966,
+    3401
+   ],
+   "batch_b": [
+    54817,
+    43511966,
+    3401
+   ]
+  },
+  {
+   "stage": "unsynthesis",
+   "matched": 2231,
+   "a_only": 0,
+   "b_only": 0,
+   "d_peak": -4,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": 0,
+   "b_accum_before_a": 0,
+   "a_first_accum": 45905840,
+   "b_accum_span": [
+    45905844,
+    45905844
+   ],
+   "batch_a": [
+    49615,
+    51330724,
+    5307
+   ],
+   "batch_b": [
+    49626,
+    51330605,
+    5312
+   ]
+  },
+  {
+   "stage": "unextract",
+   "matched": 4777,
+   "a_only": 777,
+   "b_only": 1037,
+   "d_peak": -1,
+   "d_toffoli": 496,
+   "d_hmr": 256,
+   "d_accrual": 256,
+   "d_fixups": 208,
+   "d_accum": 69,
+   "batch_a": [
+    60719,
+    58839328,
+    3848
+   ],
+   "batch_b": [
+    60719,
+    58851836,
+    3848
+   ]
+  },
+  {
+   "stage": "uninitial",
+   "matched": 0,
+   "a_only": 0,
+   "b_only": 0,
+   "d_peak": 0,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": 0,
+   "batch_a": [
+    0,
+    59502049,
+    0
+   ],
+   "batch_b": [
+    0,
+    59514557,
+    0
+   ]
+  },
+  {
+   "stage": "restore_masks",
+   "matched": 0,
+   "a_only": 0,
+   "b_only": 0,
+   "d_peak": 0,
+   "d_toffoli": 0,
+   "d_hmr": 0,
+   "d_accrual": 0,
+   "d_fixups": 0,
+   "d_accum": 0,
+   "batch_a": [
+    0,
+    59757718,
+    0
+   ],
+   "batch_b": [
+    0,
+    59770226,
+    0
+   ]
+  }
+ ],
+ "trial_balance": [
+  [
+   {
+    "stage": "mask_projection",
+    "ops": 2388214,
+    "peak": 840,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 0,
+    "contra": 0,
+    "accrual": 0,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 0,
+    "fixups": 0,
+    "batch": [
+     0,
+     0,
+     0
+    ],
+    "toffoli": 0,
+    "capital": 33505.2
+   },
+   {
+    "stage": "initial",
+    "ops": 255759,
+    "peak": 840,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 0,
+    "contra": 0,
+    "accrual": 0,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 0,
+    "fixups": 0,
+    "batch": [
+     0,
+     2388214,
+     0
+    ],
+    "toffoli": 0,
+    "capital": 3588.1
+   },
+   {
+    "stage": "extract",
+    "ops": 4412559,
+    "peak": 888,
+    "live": 857,
+    "open": 17,
+    "debts": 3521,
+    "opened": 3518,
+    "contra": 0,
+    "accrual": 3360,
+    "dead-tail": 141,
+    "accum": 1230,
+    "hmr": 7345,
+    "fixups": 114993,
+    "batch": [
+     22098,
+     4572548,
+     615
+    ],
+    "toffoli": 65834,
+    "capital": 64446.7
+   },
+   {
+    "stage": "synthesis",
+    "ops": 5180828,
+    "peak": 888,
+    "live": 885,
+    "open": 45,
+    "debts": 4433,
+    "opened": 1468,
+    "contra": 0,
+    "accrual": 723,
+    "dead-tail": 717,
+    "accum": 344,
+    "hmr": 1535,
+    "fixups": 1653,
+    "batch": [
+     1411,
+     7152559,
+     381
+    ],
+    "toffoli": 33037,
+    "capital": 76576.5
+   },
+   {
+    "stage": "convert",
+    "ops": 5025131,
+    "peak": 888,
+    "live": 860,
+    "open": 20,
+    "debts": 5228,
+    "opened": 4296,
+    "contra": 0,
+    "accrual": 3880,
+    "dead-tail": 441,
+    "accum": 1141,
+    "hmr": 11957,
+    "fixups": 154919,
+    "batch": [
+     44535,
+     13995869,
+     1753
+    ],
+    "toffoli": 63336,
+    "capital": 73843.0
+   },
+   {
+    "stage": "scan",
+    "ops": 23493565,
+    "peak": 863,
+    "live": 860,
+    "open": 20,
+    "debts": 5228,
+    "opened": 12075,
+    "contra": 0,
+    "accrual": 12075,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 44275,
+    "fixups": 44275,
+    "batch": [
+     1144,
+     17538736,
+     1144
+    ],
+    "toffoli": 44275,
+    "capital": 337477.1
+   },
+   {
+    "stage": "unconvert",
+    "ops": 5128825,
+    "peak": 888,
+    "live": 870,
+    "open": 30,
+    "debts": 4433,
+    "opened": 4855,
+    "contra": 0,
+    "accrual": 4445,
+    "dead-tail": 400,
+    "accum": 1177,
+    "hmr": 13185,
+    "fixups": 185000,
+    "batch": [
+     54817,
+     43511966,
+     3401
+    ],
+    "toffoli": 65674,
+    "capital": 75393.9
+   },
+   {
+    "stage": "unsynthesis",
+    "ops": 6139859,
+    "peak": 888,
+    "live": 861,
+    "open": 21,
+    "debts": 3521,
+    "opened": 2231,
+    "contra": 0,
+    "accrual": 1855,
+    "dead-tail": 385,
+    "accum": 980,
+    "hmr": 14811,
+    "fixups": 150885,
+    "batch": [
+     49615,
+     51330724,
+     5307
+    ],
+    "toffoli": 54128,
+    "capital": 90762.9
+   },
+   {
+    "stage": "unextract",
+    "ops": 7477309,
+    "peak": 889,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 5554,
+    "contra": 12,
+    "accrual": 5114,
+    "dead-tail": 449,
+    "accum": 1922,
+    "hmr": 11022,
+    "fixups": 294226,
+    "batch": [
+     60719,
+     58839328,
+     3848
+    ],
+    "toffoli": 118050,
+    "capital": 110174.3
+   },
+   {
+    "stage": "uninitial",
+    "ops": 255669,
+    "peak": 840,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 0,
+    "contra": 0,
+    "accrual": 0,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 0,
+    "fixups": 0,
+    "batch": [
+     0,
+     59502049,
+     0
+    ],
+    "toffoli": 0,
+    "capital": 3586.9
+   },
+   {
+    "stage": "restore_masks",
+    "ops": 94187,
+    "peak": 840,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 0,
+    "contra": 0,
+    "accrual": 0,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 0,
+    "fixups": 0,
+    "batch": [
+     0,
+     59757718,
+     0
+    ],
+    "toffoli": 0,
+    "capital": 1321.4
+   }
+  ],
+  [
+   {
+    "stage": "mask_projection",
+    "ops": 2388214,
+    "peak": 840,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 0,
+    "contra": 0,
+    "accrual": 0,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 0,
+    "fixups": 0,
+    "batch": [
+     0,
+     0,
+     0
+    ],
+    "toffoli": 0,
+    "capital": 33573.4
+   },
+   {
+    "stage": "initial",
+    "ops": 255759,
+    "peak": 840,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 0,
+    "contra": 0,
+    "accrual": 0,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 0,
+    "fixups": 0,
+    "batch": [
+     0,
+     2388214,
+     0
+    ],
+    "toffoli": 0,
+    "capital": 3595.4
+   },
+   {
+    "stage": "extract",
+    "ops": 4412559,
+    "peak": 888,
+    "live": 857,
+    "open": 17,
+    "debts": 3521,
+    "opened": 3518,
+    "contra": 0,
+    "accrual": 3360,
+    "dead-tail": 141,
+    "accum": 1230,
+    "hmr": 7345,
+    "fixups": 114993,
+    "batch": [
+     22098,
+     4572548,
+     615
+    ],
+    "toffoli": 65834,
+    "capital": 64577.8
+   },
+   {
+    "stage": "synthesis",
+    "ops": 5180828,
+    "peak": 888,
+    "live": 885,
+    "open": 45,
+    "debts": 4433,
+    "opened": 1468,
+    "contra": 0,
+    "accrual": 723,
+    "dead-tail": 717,
+    "accum": 344,
+    "hmr": 1535,
+    "fixups": 1653,
+    "batch": [
+     1411,
+     7152559,
+     381
+    ],
+    "toffoli": 33037,
+    "capital": 76732.2
+   },
+   {
+    "stage": "convert",
+    "ops": 5025131,
+    "peak": 888,
+    "live": 860,
+    "open": 20,
+    "debts": 5228,
+    "opened": 4296,
+    "contra": 0,
+    "accrual": 3880,
+    "dead-tail": 441,
+    "accum": 1141,
+    "hmr": 11957,
+    "fixups": 154919,
+    "batch": [
+     44535,
+     13995869,
+     1753
+    ],
+    "toffoli": 63336,
+    "capital": 73993.2
+   },
+   {
+    "stage": "scan",
+    "ops": 23493565,
+    "peak": 863,
+    "live": 860,
+    "open": 20,
+    "debts": 5228,
+    "opened": 12075,
+    "contra": 0,
+    "accrual": 12075,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 44275,
+    "fixups": 44275,
+    "batch": [
+     1144,
+     17538736,
+     1144
+    ],
+    "toffoli": 44275,
+    "capital": 338163.6
+   },
+   {
+    "stage": "unconvert",
+    "ops": 5128829,
+    "peak": 888,
+    "live": 866,
+    "open": 26,
+    "debts": 4433,
+    "opened": 4855,
+    "contra": 0,
+    "accrual": 4445,
+    "dead-tail": 404,
+    "accum": 1173,
+    "hmr": 13185,
+    "fixups": 185000,
+    "batch": [
+     54817,
+     43511966,
+     3401
+    ],
+    "toffoli": 65674,
+    "capital": 75544.1
+   },
+   {
+    "stage": "unsynthesis",
+    "ops": 6139859,
+    "peak": 884,
+    "live": 857,
+    "open": 17,
+    "debts": 3521,
+    "opened": 2231,
+    "contra": 0,
+    "accrual": 1855,
+    "dead-tail": 385,
+    "accum": 980,
+    "hmr": 14811,
+    "fixups": 150885,
+    "batch": [
+     49626,
+     51330605,
+     5312
+    ],
+    "toffoli": 54128,
+    "capital": 90536.5
+   },
+   {
+    "stage": "unextract",
+    "ops": 7489813,
+    "peak": 888,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 5814,
+    "contra": 12,
+    "accrual": 5370,
+    "dead-tail": 449,
+    "accum": 1991,
+    "hmr": 11278,
+    "fixups": 294434,
+    "batch": [
+     60719,
+     58851836,
+     3848
+    ],
+    "toffoli": 118546,
+    "capital": 110207.3
+   },
+   {
+    "stage": "uninitial",
+    "ops": 255669,
+    "peak": 840,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 0,
+    "contra": 0,
+    "accrual": 0,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 0,
+    "fixups": 0,
+    "batch": [
+     0,
+     59514557,
+     0
+    ],
+    "toffoli": 0,
+    "capital": 3594.2
+   },
+   {
+    "stage": "restore_masks",
+    "ops": 94187,
+    "peak": 840,
+    "live": 840,
+    "open": 0,
+    "debts": 0,
+    "opened": 0,
+    "contra": 0,
+    "accrual": 0,
+    "dead-tail": 0,
+    "accum": 0,
+    "hmr": 0,
+    "fixups": 0,
+    "batch": [
+     0,
+     59770226,
+     0
+    ],
+    "toffoli": 0,
+    "capital": 1324.1
+   }
+  ]
+ ],
+ "summaries": [
+  {
+   "task": "dqi",
+   "Q": 889,
+   "width": 889,
+   "rate": 999.63,
+   "rate_basis": "2 T / Q: d(R Q\u00b2 T)/dQ in Toffolis",
+   "values": {
+    "contra": 12,
+    "accrual": 31452,
+    "dead-tail": 2533
+   },
+   "liabilities": 104130,
+   "fixups": 945951,
+   "registers": 840,
+   "capital_charged": 888668.0,
+   "capital_used": 870676.0,
+   "utilisation": 0.9798,
+   "model": {
+    "task": "dqi",
+    "Q": 889,
+    "toffoli_static": 444334,
+    "toffoli_used": 444334.0,
+    "toffoli_basis": "static count (upper bound)",
+    "R": 1.1913,
+    "formula": "R \u00d7 Q\u00b2 \u00d7 Toffolis",
+    "cost": 418344640983.24,
+    "reference_cost": 24439463583672.93,
+    "score_ratio": 58.41945
+   }
+  },
+  {
+   "task": "dqi",
+   "Q": 888,
+   "width": 888,
+   "rate": 1001.87,
+   "rate_basis": "2 T / Q: d(R Q\u00b2 T)/dQ in Toffolis",
+   "values": {
+    "contra": 12,
+    "accrual": 31708,
+    "dead-tail": 2537
+   },
+   "liabilities": 104386,
+   "fixups": 946159,
+   "registers": 840,
+   "capital_charged": 889660.0,
+   "capital_used": 871841.9,
+   "utilisation": 0.98,
+   "model": {
+    "task": "dqi",
+    "Q": 888,
+    "toffoli_static": 444830,
+    "toffoli_used": 444830.0,
+    "toffoli_basis": "static count (upper bound)",
+    "R": 1.1913,
+    "formula": "R \u00d7 Q\u00b2 \u00d7 Toffolis",
+    "cost": 417869951184.58,
+    "reference_cost": 24439463583672.93,
+    "score_ratio": 58.48581
+   }
+  }
+ ],
+ "paying_twice": [
+  {
+   "static": {
+    "tier": "static",
+    "groups": 2,
+    "recomputed": 2,
+    "uncompute_pairs": 2,
+    "basis": "CCX whose controls hold the same wire versions as an earlier CCX"
+   }
+  },
+  {
+   "static": {
+    "tier": "static",
+    "groups": 50,
+    "recomputed": 98,
+    "uncompute_pairs": 98,
+    "basis": "CCX whose controls hold the same wire versions as an earlier CCX"
+   }
+  }
+ ],
+ "close": [
+  {
+   "tier": "static",
+   "unpaid_records": 0,
+   "open_debts": 0,
+   "contra_unverified": 12
+  },
+  {
+   "tier": "static",
+   "unpaid_records": 0,
+   "open_debts": 0,
+   "contra_unverified": 12
+  }
+ ],
+ "aged_top": [
+  [
+   {
+    "wire": "q859",
+    "open": 52179927,
+    "close": 52845366,
+    "span": 665440,
+    "idle_at_peak": 243627,
+    "runs_covered": 11,
+    "idle": 602725,
+    "idle_from": 52234958,
+    "idle_to": 52837683,
+    "peak_gap_from": 52234958,
+    "peak_gap_to": 52837683,
+    "settle": "accrual",
+    "toffoli_entries": 1,
+    "idle_capital_teq": 10.1,
+    "stages": "unextract\u2192unextract"
+   },
+   {
+    "wire": "q856",
+    "open": 45837452,
+    "close": 52838489,
+    "span": 7001038,
+    "idle_at_peak": 237243,
+    "runs_covered": 2,
+    "idle": 6764952,
+    "idle_from": 45837475,
+    "idle_to": 52602427,
+    "peak_gap_from": 52627180,
+    "peak_gap_to": 52837751,
+    "settle": "accrual",
+    "toffoli_entries": 17,
+    "idle_capital_teq": 113.0,
+    "stages": "unconvert\u2192unextract"
+   },
+   {
+    "wire": "q857",
+    "open": 45837456,
+    "close": 52838488,
+    "span": 7001033,
+    "idle_at_peak": 236923,
+    "runs_covered": 2,
+    "idle": 6764957,
+    "idle_from": 45837471,
+    "idle_to": 52602428,
+    "peak_gap_from": 52627193,
+    "peak_gap_to": 52837750,
+    "settle": "accrual",
+    "toffoli_entries": 38,
+    "idle_capital_teq": 113.0,
+    "stages": "unconvert\u2192unextract"
+   }
+  ],
+  [
+   {
+    "wire": "q847",
+    "open": 6947548,
+    "close": 52232852,
+    "span": 45285305,
+    "idle_at_peak": 4764332,
+    "runs_covered": 1383,
+    "idle": 44736892,
+    "idle_from": 7167857,
+    "idle_to": 51904749,
+    "peak_gap_from": 7167857,
+    "peak_gap_to": 51904749,
+    "settle": "accrual",
+    "toffoli_entries": 23,
+    "idle_capital_teq": 748.7,
+    "stages": "extract\u2192unextract"
+   },
+   {
+    "wire": "q852",
+    "open": 7056544,
+    "close": 52025455,
+    "span": 44968912,
+    "idle_at_peak": 4759162,
+    "runs_covered": 1379,
+    "idle": 4462133,
+    "idle_from": 41398303,
+    "idle_to": 45860436,
+    "peak_gap_from": 41398303,
+    "peak_gap_to": 45860436,
+    "settle": "accrual",
+    "toffoli_entries": 6,
+    "idle_capital_teq": 74.7,
+    "stages": "synthesis\u2192unextract"
+   },
+   {
+    "wire": "q842",
+    "open": 7056535,
+    "close": 52025039,
+    "span": 44968505,
+    "idle_at_peak": 4759150,
+    "runs_covered": 1379,
+    "idle": 4462090,
+    "idle_from": 41398336,
+    "idle_to": 45860426,
+    "peak_gap_from": 41398336,
+    "peak_gap_to": 45860426,
+    "settle": "dead-tail",
+    "toffoli_entries": 210,
+    "idle_capital_teq": 74.7,
+    "stages": "synthesis\u2192unextract"
+   }
+  ]
+ ],
+ "full_width_runs": [
+  {
+   "width": 889,
+   "runs": 82,
+   "ops_at_full": 1552246,
+   "coverable": 82,
+   "uncoverable": 0,
+   "uncoverable_ops": 0,
+   "verdict": "every full-width run has an idle value; 16 release(s) cover all 82 (exact): necessary for Q - 1, not sufficient",
+   "by_stage": {
+    "unextract": {
+     "runs": 82,
+     "uncoverable": 0,
+     "uncoverable_ops": 0
+    }
+   },
+   "uncoverable_runs": [],
+   "hitting_set": {
+    "size": 16,
+    "exact": true,
+    "lower_bound": 16,
+    "method": "greedy, equal to the packing lower bound (optimal)",
+    "runs_to_cover": 82,
+    "candidates": 678,
+    "kernel": {
+     "runs": 16,
+     "candidates": 16
+    },
+    "releases": [
+     {
+      "value": "q859@52179927",
+      "wire": "q859",
+      "open": 52179927,
+      "close": 52845366,
+      "runs_covered": 11,
+      "idle_at_peak": 243627
+     },
+     {
+      "value": "q853@52845225",
+      "wire": "q853",
+      "open": 52845225,
+      "close": 53632007,
+      "runs_covered": 9,
+      "idle_at_peak": 227471
+     },
+     {
+      "value": "q879@52617844",
+      "wire": "q879",
+      "open": 52617844,
+      "close": 52844606,
+      "runs_covered": 1,
+      "idle_at_peak": 224456
+     },
+     {
+      "value": "q854@53631866",
+      "wire": "q854",
+      "open": 53631866,
+      "close": 54369465,
+      "runs_covered": 9,
+      "idle_at_peak": 213685
+     },
+     {
+      "value": "q874@53416633",
+      "wire": "q874",
+      "open": 53416633,
+      "close": 53631247,
+      "runs_covered": 1,
+      "idle_at_peak": 212246
+     },
+     {
+      "value": "q853@54369324",
+      "wire": "q853",
+      "open": 54369324,
+      "close": 55056362,
+      "runs_covered": 9,
+      "idle_at_peak": 200459
+     },
+     {
+      "value": "q874@54167895",
+      "wire": "q874",
+      "open": 54167895,
+      "close": 54368705,
+      "runs_covered": 1,
+      "idle_at_peak": 198460
+     },
+     {
+      "value": "q854@55056221",
+      "wire": "q854",
+      "open": 55056221,
+      "close": 55692310,
+      "runs_covered": 9,
+      "idle_at_peak": 186681
+     },
+     {
+      "value": "q874@54868016",
+      "wire": "q874",
+      "open": 54868016,
+      "close": 55055602,
+      "runs_covered": 1,
+      "idle_at_peak": 185234
+     },
+     {
+      "value": "q853@55692169",
+      "wire": "q853",
+      "open": 55692169,
+      "close": 56277501,
+      "runs_covered": 9,
+      "idle_at_peak": 173591
+     },
+     {
+      "value": "q874@55517764",
+      "wire": "q874",
+      "open": 55517764,
+      "close": 55691550,
+      "runs_covered": 1,
+      "idle_at_peak": 171456
+     },
+     {
+      "value": "q854@56277360",
+      "wire": "q854",
+      "open": 56277360,
+      "close": 56811799,
+      "runs_covered": 9,
+      "idle_at_peak": 159905
+     },
+     {
+      "value": "q874@56116025",
+      "wire": "q874",
+      "open": 56116025,
+      "close": 56276741,
+      "runs_covered": 1,
+      "idle_at_peak": 158366
+     },
+     {
+      "value": "q853@56811658",
+      "wire": "q853",
+      "open": 56811658,
+      "close": 57295430,
+      "runs_covered": 9,
+      "idle_at_peak": 146635
+     },
+     {
+      "value": "q874@56664031",
+      "wire": "q874",
+      "open": 56664031,
+      "close": 56811039,
+      "runs_covered": 1,
+      "idle_at_peak": 144680
+     },
+     {
+      "value": "q874@57161168",
+      "wire": "q874",
+      "open": 57161168,
+      "close": 57294904,
+      "runs_covered": 1,
+      "idle_at_peak": 131410
+     }
+    ],
+    "runs_left_uncovered": 0
+   },
+   "run_rows_total": 82
+  },
+  {
+   "width": 888,
+   "runs": 1590,
+   "ops_at_full": 6461575,
+   "coverable": 1571,
+   "uncoverable": 19,
+   "uncoverable_ops": 270509,
+   "verdict": "Q cannot fall by releases alone: 19 of 1590 full-width runs have no idle value (270,509 ops); narrowing them needs a different computation, not a release",
+   "by_stage": {
+    "extract": {
+     "runs": 100,
+     "uncoverable": 9,
+     "uncoverable_ops": 128943
+    },
+    "synthesis": {
+     "runs": 5,
+     "uncoverable": 0,
+     "uncoverable_ops": 0
+    },
+    "convert": {
+     "runs": 641,
+     "uncoverable": 0,
+     "uncoverable_ops": 0
+    },
+    "unconvert": {
+     "runs": 735,
+     "uncoverable": 0,
+     "uncoverable_ops": 0
+    },
+    "unextract": {
+     "runs": 109,
+     "uncoverable": 10,
+     "uncoverable_ops": 141566
+    }
+   },
+   "uncoverable_runs": [
+    [
+     4333462,
+     4347788,
+     14327,
+     "extract"
+    ],
+    [
+     4573321,
+     4587647,
+     14327,
+     "extract"
+    ],
+    [
+     4836577,
+     4850903,
+     14327,
+     "extract"
+    ],
+    [
+     5123702,
+     5138028,
+     14327,
+     "extract"
+    ],
+    [
+     5434714,
+     5449040,
+     14327,
+     "extract"
+    ],
+    [
+     5769377,
+     5783703,
+     14327,
+     "extract"
+    ],
+    [
+     6127509,
+     6141835,
+     14327,
+     "extract"
+    ],
+    [
+     6509308,
+     6523634,
+     14327,
+     "extract"
+    ],
+    [
+     6914948,
+     6929274,
+     14327,
+     "extract"
+    ],
+    [
+     52603053,
+     52617391,
+     14339,
+     "unextract"
+    ],
+    [
+     53403405,
+     53417743,
+     14339,
+     "unextract"
+    ],
+    [
+     54156230,
+     54170568,
+     14339,
+     "unextract"
+    ],
+    [
+     54857914,
+     54872252,
+     14339,
+     "unextract"
+    ],
+    [
+     55509225,
+     55523563,
+     14339,
+     "unextract"
+    ],
+    [
+     56109049,
+     56123387,
+     14339,
+     "unextract"
+    ],
+    [
+     56658618,
+     56672956,
+     14339,
+     "unextract"
+    ],
+    [
+     57157318,
+     57171656,
+     14339,
+     "unextract"
+    ],
+    [
+     57605502,
+     57619840,
+     14339,
+     "unextract"
+    ],
+    [
+     57621215,
+     57633729,
+     12515,
+     "unextract"
+    ]
+   ],
+   "hitting_set": {
+    "size": 40,
+    "exact": true,
+    "lower_bound": 40,
+    "method": "exact: branch and bound on the reduced instance (44 nodes)",
+    "runs_to_cover": 1571,
+    "candidates": 2872,
+    "kernel": {
+     "runs": 148,
+     "candidates": 45
+    },
+    "releases": [
+     {
+      "value": "q847@6947548",
+      "wire": "q847",
+      "open": 6947548,
+      "close": 52232852,
+      "runs_covered": 1383,
+      "idle_at_peak": 4764332
+     },
+     {
+      "value": "q862@6929522",
+      "wire": "q862",
+      "open": 6929522,
+      "close": 14026968,
+      "runs_covered": 564,
+      "idle_at_peak": 1450535
+     },
+     {
+      "value": "q853@52846792",
+      "wire": "q853",
+      "open": 52846792,
+      "close": 53057642,
+      "runs_covered": 4,
+      "idle_at_peak": 208295
+     },
+     {
+      "value": "q855@52631414",
+      "wire": "q855",
+      "open": 52631414,
+      "close": 53055532,
+      "runs_covered": 2,
+      "idle_at_peak": 205290
+     },
+     {
+      "value": "q854@53634996",
+      "wire": "q854",
+      "open": 53634996,
+      "close": 53834390,
+      "runs_covered": 4,
+      "idle_at_peak": 196858
+     },
+     {
+      "value": "q853@53431890",
+      "wire": "q853",
+      "open": 53431890,
+      "close": 53832289,
+      "runs_covered": 2,
+      "idle_at_peak": 194015
+     },
+     {
+      "value": "q864@54374017",
+      "wire": "q864",
+      "open": 54374017,
+      "close": 54559491,
+      "runs_covered": 4,
+      "idle_at_peak": 182937
+     },
+     {
+      "value": "q853@54184679",
+      "wire": "q853",
+      "open": 54184679,
+      "close": 54557389,
+      "runs_covered": 2,
+      "idle_at_peak": 180256
+     },
+     {
+      "value": "q864@55062477",
+      "wire": "q864",
+      "open": 55062477,
+      "close": 55234723,
+      "runs_covered": 4,
+      "idle_at_peak": 169720
+     },
+     {
+      "value": "q853@54886367",
+      "wire": "q853",
+      "open": 54886367,
+      "close": 55232632,
+      "runs_covered": 2,
+      "idle_at_peak": 167201
+     },
+     {
+      "value": "q864@55699988",
+      "wire": "q864",
+      "open": 55699988,
+      "close": 55858336,
+      "runs_covered": 4,
+      "idle_at_peak": 155812
+     },
+     {
+      "value": "q853@55537634",
+      "wire": "q853",
+      "open": 55537634,
+      "close": 55856235,
+      "runs_covered": 2,
+      "idle_at_peak": 153455
+     },
+     {
+      "value": "q864@56286742",
+      "wire": "q864",
+      "open": 56286742,
+      "close": 56432022,
+      "runs_covered": 4,
+      "idle_at_peak": 142755
+     },
+     {
+      "value": "q853@56137498",
+      "wire": "q853",
+      "open": 56137498,
+      "close": 56429932,
+      "runs_covered": 2,
+      "idle_at_peak": 140560
+     },
+     {
+      "value": "q864@56822603",
+      "wire": "q864",
+      "open": 56822603,
+      "close": 56954059,
+      "runs_covered": 4,
+      "idle_at_peak": 128932
+     },
+     {
+      "value": "q853@56687023",
+      "wire": "q853",
+      "open": 56687023,
+      "close": 56951970,
+      "runs_covered": 2,
+      "idle_at_peak": 126899
+     },
+     {
+      "value": "q873@57620276",
+      "wire": "q873",
+      "open": 57620276,
+      "close": 57740348,
+      "runs_covered": 1,
+      "idle_at_peak": 117772
+     },
+     {
+      "value": "q848@57633834",
+      "wire": "q848",
+      "open": 57633834,
+      "close": 57838712,
+      "runs_covered": 1,
+      "idle_at_peak": 104698
+     },
+     {
+      "value": "q868@6142083",
+      "wire": "q868",
+      "open": 6142083,
+      "close": 6914166,
+      "runs_covered": 5,
+      "idle_at_peak": 32587
+     },
+     {
+      "value": "q868@5449288",
+      "wire": "q868",
+      "open": 5449288,
+      "close": 6126727,
+      "runs_covered": 5,
+      "idle_at_peak": 32587
+     },
+     {
+      "value": "q863@4851151",
+      "wire": "q863",
+      "open": 4851151,
+      "close": 5433932,
+      "runs_covered": 5,
+      "idle_at_peak": 32587
+     },
+     {
+      "value": "q880@4348036",
+      "wire": "q880",
+      "open": 4348036,
+      "close": 4835795,
+      "runs_covered": 5,
+      "idle_at_peak": 32587
+     },
+     {
+      "value": "q860@57426113",
+      "wire": "q860",
+      "open": 57426113,
+      "close": 57633743,
+      "runs_covered": 6,
+      "idle_at_peak": 26758
+     },
+     {
+      "value": "q872@4367392",
+      "wire": "q872",
+      "open": 4367392,
+      "close": 4601940,
+      "runs_covered": 8,
+      "idle_at_peak": 24034
+     },
+     {
+      "value": "q874@4607264",
+      "wire": "q874",
+      "open": 4607264,
+      "close": 4865196,
+      "runs_covered": 8,
+      "idle_at_peak": 24034
+     },
+     {
+      "value": "q877@4870521",
+      "wire": "q877",
+      "open": 4870521,
+      "close": 5152321,
+      "runs_covered": 8,
+      "idle_at_peak": 24034
+     },
+     {
+      "value": "q877@5157657",
+      "wire": "q877",
+      "open": 5157657,
+      "close": 5463333,
+      "runs_covered": 8,
+      "idle_at_peak": 24034
+     },
+     {
+      "value": "q877@5468659",
+      "wire": "q877",
+      "open": 5468659,
+      "close": 5797996,
+      "runs_covered": 8,
+      "idle_at_peak": 24034
+     },
+     {
+      "value": "q877@5803333",
+      "wire": "q877",
+      "open": 5803333,
+      "close": 6156128,
+      "runs_covered": 8,
+      "idle_at_peak": 24034
+     },
+     {
+      "value": "q877@6161464",
+      "wire": "q877",
+      "open": 6161464,
+      "close": 6537927,
+      "runs_covered": 8,
+      "idle_at_peak": 24034
+     },
+     {
+      "value": "q877@6543272",
+      "wire": "q877",
+      "open": 6543272,
+      "close": 6943567,
+      "runs_covered": 8,
+      "idle_at_peak": 24034
+     },
+     {
+      "value": "q865@4151135",
+      "wire": "q865",
+      "open": 4151135,
+      "close": 4362081,
+      "runs_covered": 7,
+      "idle_at_peak": 22790
+     },
+     {
+      "value": "q857@53055597",
+      "wire": "q857",
+      "open": 53055597,
+      "close": 53431732,
+      "runs_covered": 7,
+      "idle_at_peak": 20210
+     },
+     {
+      "value": "q856@53832354",
+      "wire": "q856",
+      "open": 53832354,
+      "close": 54184539,
+      "runs_covered": 7,
+      "idle_at_peak": 20210
+     },
+     {
+      "value": "q855@54557454",
+      "wire": "q855",
+      "open": 54557454,
+      "close": 54886225,
+      "runs_covered": 7,
+      "idle_at_peak": 20210
+     },
+     {
+      "value": "q855@55232697",
+      "wire": "q855",
+      "open": 55232697,
+      "close": 55537514,
+      "runs_covered": 7,
+      "idle_at_peak": 20210
+     },
+     {
+      "value": "q855@55856300",
+      "wire": "q855",
+      "open": 55856300,
+      "close": 56137358,
+      "runs_covered": 7,
+      "idle_at_peak": 20210
+     },
+     {
+      "value": "q855@56429997",
+      "wire": "q855",
+      "open": 56429997,
+      "close": 56686905,
+      "runs_covered": 7,
+      "idle_at_peak": 20210
+     },
+     {
+      "value": "q855@56952035",
+      "wire": "q855",
+      "open": 56952035,
+      "close": 57185603,
+      "runs_covered": 7,
+      "idle_at_peak": 20210
+     },
+     {
+      "value": "q856@52235082",
+      "wire": "q856",
+      "open": 52235082,
+      "close": 52631306,
+      "runs_covered": 7,
+      "idle_at_peak": 19916
+     }
+    ],
+    "runs_left_uncovered": 19
+   },
+   "run_rows_total": 1590
+  }
+ ],
+ "definitions": {
+  "account": "a wire; register wires grouped by register (numbered families folded: S0..S69 -> S*)",
+  "entry": "an op touching the account: toffoli (CCX/CSWAP target), data (CX/X/SWAP target), phase (Z/CZ/CCZ/Z_POW), control, settle (R/HMR)",
+  "value": "one lifetime of a non-register wire (the width verb's interval): opened at its first touch after a reset, closed at an unconditional R/HMR or at its last touch",
+  "contra": "value closed at its last touch: erased by unitary uncompute (presumed statically; checked exactly for invsqrt)",
+  "accrual": "value closed by HMR whose record later conditions fix-ups: a phase liability until the last one",
+  "dead-tail": "value closed by R, or by HMR whose record nothing reads",
+  "liability": "one HMR record, open from the HMR to the last op it (or a bit derived from it) conditions",
+  "trial balance": "at each stage cut: values open across the cut, liabilities open across it, live width",
+  "capital": "qubit-ops \u00d7 rate / ops: T-eq of width used; charged = certified width \u00d7 rate",
+  "idle at peak": "ops at full width strictly inside a value's idle gaps (no entry on the wire); the aged list is ranked by it, then by the longest idle gap (idle)",
+  "idle capital": "idle_capital_teq = longest idle gap \u00d7 rate / ops. Additive bookkeeping, NOT a saving: width is a maximum, so Q falls only if every full-width run is covered by a release",
+  "full-width run": "a maximal op range at the certified width; a value covers it when one of its idle gaps holds the whole run (static)",
+  "uncoverable run": "a full-width run no scratch value is idle across: no release can narrow it, so Q cannot fall by releases alone",
+  "hitting set": "fewest release candidates (values) covering every coverable full-width run, unit cost each; necessary for Q - 1, not sufficient (the release and any recompute must fit below the peak)",
+  "paying twice": "a CCX computing the same AND as an earlier one (exact: equal on every x; static: same wire versions)"
+ }
+}

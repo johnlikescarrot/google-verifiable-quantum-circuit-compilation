@@ -1,0 +1,249 @@
+{
+ "mliston-dqi": {
+  "about": "mliston 32.30740 kit: own DQI compiler on Syed Asad Ali's v12 source (generators/dqi/rebuild.py)",
+  "argv": [
+   "{py}",
+   "-I",
+   "{kit}/generators/dqi/rebuild.py",
+   "--official",
+   "{official}",
+   "--python",
+   "{py}",
+   "--out",
+   "{out}",
+   "--no-sandbox"
+  ],
+  "output": "{out}/build/dqi.kmb",
+  "expect": "3c03fa53dd86be8e2ea3caa5d37597d371bc49426605a57a6ae8d31adc3c2ef3",
+  "copy_kit": true,
+  "rewrites": [
+   [
+    "generators/dqi/rebuild.py",
+    "'PATH=/usr/bin:/bin'",
+    "'PATH={gnubin}:/usr/bin:/bin'",
+    "the launcher adds `taskset -c` when it finds taskset, then runs under env -i PATH=/usr/bin:/bin; prepend kitenv gnubin so the pass-through taskset resolves"
+   ]
+  ],
+  "timeout": 7200
+ },
+ "mliston-invsqrt": {
+  "about": "mliston 32.30740 kit: ThemBones' generator release v2 + mliston's LEND29-style recipe (invsqrt/rebuild.sh)",
+  "argv": [
+   "/opt/homebrew/bin/bash",
+   "{kit}/generators/invsqrt/rebuild.sh",
+   "--official",
+   "{official}",
+   "--python-gen",
+   "{py}",
+   "--out",
+   "{out}",
+   "--no-sandbox",
+   "--cpu",
+   "0"
+  ],
+  "output": "{out}/invsqrt.kmb",
+  "expect": "50f0140e0b6f37d4728047fc0791cc85958ee40977a54d84ad597f94ee5c0e19",
+  "copy_kit": true,
+  "extras": true,
+  "timeout": 7200,
+  "rewrites": [
+   [
+    "generators/invsqrt/build_driver.sh",
+    "PATH=/usr/bin:/bin HOME=$H",
+    "PATH={gnubin}:/usr/bin:/bin HOME=$H",
+    "inner steps run under env -i PATH=/usr/bin:/bin; prepend kitenv gnubin (GNU tools, taskset)"
+   ]
+  ]
+ },
+ "mliston-chem": {
+  "about": "mliston 32.30740 kit: ThemBones' 15 chemistry loaders from .kmx + gauge (chem/rebuild.sh)",
+  "argv": [
+   "/opt/homebrew/bin/bash",
+   "{kit}/generators/chem/rebuild.sh",
+   "--official",
+   "{official}",
+   "--python-gen",
+   "{py}",
+   "--python",
+   "{py}",
+   "--out",
+   "{out}",
+   "--no-sandbox",
+   "--cpu",
+   "0",
+   "--verify"
+  ],
+  "output": "{out}/carried/dfthcsos/submission.npz",
+  "expect": "e05fb18f",
+  "success": "ALL CHECKS PASSED",
+  "copy_kit": true,
+  "extras": true,
+  "timeout": 7200,
+  "rewrites": [
+   [
+    "generators/chem/rebuild.sh",
+    "PATH=/usr/bin:/bin HOME=$H",
+    "PATH={gnubin}:/usr/bin:/bin HOME=$H",
+    "inner steps run under env -i PATH=/usr/bin:/bin; prepend kitenv gnubin (GNU tools, taskset)"
+   ]
+  ]
+ },
+ "syed-v17-dqi": {
+  "about": "Syed Asad Ali v17 (28.71 stack): DQI generator, profile stack100 (dqi_generator/build.py)",
+  "argv": [
+   "{py}",
+   "-E",
+   "-s",
+   "{kit}/dqi_generator/dqi_generator/build.py",
+   "--profile",
+   "stack100",
+   "--out",
+   "{out}"
+  ],
+  "not_isolated": "build.py imports sibling modules from its own folder (the kit's documented command is plain `python build.py`); run with -E -s from the run directory inside the sandbox instead of -I",
+  "env": {
+   "VQCC_COMPETITION_DIR": "{official}"
+  },
+  "copy_kit": true,
+  "rezip": [
+   [
+    "dqi_generator/dqi_generator/vendor/d70-source.zip",
+    "dqi_generator/dqi_generator/vendor/d70-source",
+    [
+     "dqi_generator/dqi_generator/manifest.json",
+     "files"
+    ]
+   ]
+  ],
+  "rewrites": [
+   [
+    "dqi_generator/dqi_generator/build.py",
+    "    if digest(archive) != manifest['archive_sha256']:\n        raise ValueError('Source archive checksum mismatch')\n",
+    "    # kitenv C55: archive re-packed from Kaggle's unpacked tree; members still checked against manifest['files']\n",
+    "Kaggle unpacked vendor/d70-source.zip; all 630 members match manifest['files'] (checked again by the kit on extraction); only the whole-archive hash check is dropped"
+   ]
+  ],
+  "output": "{out}/dqi.kmb",
+  "expect": "a31716fa3d8966fa3f44a852cabd7b4cc112cd7991ed5b6c4e9ff1df8b5f9fe2",
+  "timeout": 10800
+ },
+ "syed-v17-invsqrt": {
+  "about": "Syed Asad Ali v17: 43-qubit invsqrt fusion generator (invsqrt_generator/build.py)",
+  "argv": [
+   "{py}",
+   "-E",
+   "-s",
+   "{kit}/invsqrt_generator/invsqrt_generator/build.py",
+   "--out",
+   "{out}"
+  ],
+  "not_isolated": "build.py imports sibling modules (prepare.py); kit's documented command is `python -B build.py`",
+  "env": {
+   "VQCC_COMPETITION_DIR": "{official}"
+  },
+  "copy_kit": true,
+  "regzip": [
+   [
+    "invsqrt_generator/invsqrt_generator/syed_source",
+    "invsqrt_generator/invsqrt_generator/syed_source/dag.json"
+   ]
+  ],
+  "rewrites": [
+   [
+    "invsqrt_generator/invsqrt_generator/build.py",
+    "    assert digest(HERE/'syed_source.zip')=='1c3d7d7b66ad4df27ad216d03c3b77a095554580e84e5363b366f4512b7d241d'\n    with zipfile.ZipFile(HERE/'syed_source.zip')as z:z.extractall(work)\n",
+    "    __import__('shutil').copytree(HERE/'syed_source',work,dirs_exist_ok=True)  # kitenv C55: Kaggle unpacked syed_source.zip\n",
+    "Kaggle unpacks *.zip in datasets: syed_source.zip arrives as syed_source/ (1,019 files) and no deterministic repack reproduces its sha256 1c3d7d7b...; copy the unpacked tree instead. The final output hash still binds."
+   ]
+  ],
+  "output": "{out}/invsqrt.kmb",
+  "expect": "70fe5f79d56bd48cd8fc9602757a0520b4d11859967627906cccb3dec25b7692",
+  "timeout": 10800
+ },
+ "syed-v17-chem": {
+  "about": "Syed Asad Ali v17: 15 chemistry loaders from the table and certified loader plans (rebuild.py)",
+  "argv": [
+   "{py}",
+   "-I",
+   "{kit}/dfthcsos_generator/dfthcsos_generator/rebuild.py",
+   "--submission",
+   "{kit}/dfthcsos_generator/dfthcsos_generator/submission.npz",
+   "--output",
+   "{out}/circuits",
+   "--source-output",
+   "{out}/sources"
+  ],
+  "env": {
+   "VQCC_COMPETITION_DIR": "{official}"
+  },
+  "output": "{out}/circuits/angle_k_0.kmb",
+  "expect": "ed0e37917eb890d5f85feb0befb13a0ab28ed63e502e55a9255a734a756ae95a",
+  "compare_sha256sums": [
+   "{kit}/SHA256SUMS",
+   "dfthcsos__angle_k_",
+   "{out}/circuits/angle_k_"
+  ],
+  "timeout": 3600
+ },
+ "diana-v156-dqi": {
+  "about": "Diana (dziyanavalenta) v156 DQI generator: Syed v12 builder lineage, release d80 (build.py OUTDIR)",
+  "argv": [
+   "{py}",
+   "-E",
+   "-s",
+   "{kit}/dqi_source/build.py",
+   "{out}"
+  ],
+  "not_isolated": "generic build.py runs the release's own scripts from its repo/ (documented: `python -B build.py OUTDIR`)",
+  "copy_kit": true,
+  "output": "{out}/dqi.kmb",
+  "expect": "1abd01dedaea",
+  "compare_sha256sums": [
+   "{kit}/dqi_source/SHA256SUMS",
+   "",
+   "{out}/"
+  ],
+  "timeout": 10800
+ },
+ "diana-v155-isr": {
+  "about": "Diana v155 invsqrt (ISR) generator: ThemBones generator run end to end, dial w8 (build.py OUTDIR)",
+  "argv": [
+   "{py}",
+   "-E",
+   "-s",
+   "{kit}/isr_source/build.py",
+   "{out}"
+  ],
+  "not_isolated": "generic build.py runs the release's own scripts from its repo/ (documented: `python -B build.py OUTDIR`)",
+  "copy_kit": true,
+  "output": "{out}/invsqrt.kmb",
+  "expect": "b4ba2126a1ac",
+  "compare_sha256sums": [
+   "{kit}/isr_source/SHA256SUMS",
+   "",
+   "{out}/"
+  ],
+  "timeout": 10800
+ },
+ "diana-v154-chem": {
+  "about": "Diana v154 chemistry generator: 757 exact loaders from ThemBones table data (build.py OUTDIR)",
+  "argv": [
+   "{py}",
+   "-E",
+   "-s",
+   "{kit}/chemistry_source/build.py",
+   "{out}"
+  ],
+  "not_isolated": "generic build.py runs the release's own scripts from its repo/ (documented: `python -B build.py OUTDIR`)",
+  "extras": true,
+  "copy_kit": true,
+  "output": "{out}/dfthcsos/angle_k_0.kmb",
+  "expect": "70a26b87ca38",
+  "compare_sha256sums": [
+   "{kit}/chemistry_source/SHA256SUMS",
+   "",
+   "{out}/"
+  ],
+  "timeout": 10800
+ }
+}

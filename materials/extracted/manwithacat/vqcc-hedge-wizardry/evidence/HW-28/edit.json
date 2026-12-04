@@ -1,0 +1,14 @@
+{
+ "candidate_sha256": "b0983d55f58db5b743702bf269683e30a7fe9eacccafa9607c8d930d0327eb27",
+ "base_sha256": "66b4f18b85273bdc0b325500c43a810aba2772275b977f371731cfc400a315c2",
+ "tools": [
+  "qhdl measure-out --task dqi --range 0:57666786 (vqcc-tools)",
+  "qhdl measure-first --apply (vqcc-tools)"
+ ],
+ "measure_out_sites": 80,
+ "measure_out_found": 1844,
+ "measure_out_skipped_no_spare": 1652,
+ "measure_out_skipped_spare_booked": 112,
+ "measure_first_sites": 8,
+ "what": "80 products that are later removed by a cancelling Toffoli are instead copied onto a free spare wire and removed by measuring that spare (HMR) plus a classically conditioned CZ; eight write-only runs on q864 are measured first. About 88 Toffolis fewer per shot; qubits unchanged."
+}
