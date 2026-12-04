@@ -13,7 +13,7 @@ permissions:
 jobs:
   kaggle-ops:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Checkout working branch
         uses: actions/checkout@v4
@@ -29,10 +29,12 @@ jobs:
       - name: Install Kaggle CLI & dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -U kaggle kagglehub requests
+          python -m pip install -U six kaggle kagglehub requests
 
       - name: Run Kaggle pipeline action
         env:
+          ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
+          ALL_VARS_JSON: ${{ toJSON(vars) }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
@@ -51,9 +53,9 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf work_tmp
-          git add -A kaggle_info competition_data* top10_submissions* shared_inputs* 2>/dev/null || true
+          git add -A kaggle_info top10_submissions archives 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore(kaggle-sync): sync Kaggle materials and pipeline outputs [skip ci]"
+            git commit -m "chore(kaggle-sync): sync all top-10 notebooks, datasets, outputs, logs & metric [skip ci]"
             git pull --rebase origin arena/78a07abe-google-verifiable-quantum-circ
             git push origin HEAD:arena/78a07abe-google-verifiable-quantum-circ
           else
