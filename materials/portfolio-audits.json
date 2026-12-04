@@ -1,0 +1,2311 @@
+{
+  "generated_at_utc": "2026-12-04T16:31:57.006976+00:00",
+  "portfolios": [
+    {
+      "audit": {
+        "archive_bytes": 151341059,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "alexchilton__33-62-lb-which-circuits-survive-private-salt",
+      "validate": {
+        "archive_bytes": 151341059,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    },
+    {
+      "audit": {
+        "archive_bytes": 151341059,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "areebbb__qai-trim-the-loader-tune-the-circuit-33-62344",
+      "validate": {
+        "archive_bytes": 151341059,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    },
+    {
+      "audit": {
+        "archive_bytes": 151341059,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction",
+      "validate": {
+        "archive_bytes": 151341059,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    },
+    {
+      "audit": {
+        "archive_bytes": 151341059,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "ghazarosbarseghyan91__vqcc-eda-errors-ablation-explainability-etc",
+      "validate": {
+        "archive_bytes": 151341059,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    },
+    {
+      "audit": {
+        "archive_bytes": 151340888,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344",
+      "validate": {
+        "archive_bytes": 151340888,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    },
+    {
+      "audit": {
+        "archive_bytes": 151341059,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "jinusun__vqcc-lb-33-62344-slack-step-kink-audit",
+      "validate": {
+        "archive_bytes": 151341059,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    },
+    {
+      "audit": {
+        "archive_bytes": 151341065,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "kozykappa__vqcc-33-62344-where-the-frontier-is-tight",
+      "validate": {
+        "archive_bytes": 151341065,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    },
+    {
+      "audit": {
+        "archive_bytes": 151341059,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "mizeroluckygall__quantum-circuits-33-62344-one-norm-kink-refit",
+      "validate": {
+        "archive_bytes": 151341059,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    },
+    {
+      "audit": {
+        "archive_bytes": 151341059,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "ozertuu__google-quantum-ai-vqcc-33-62344-sota-apex",
+      "validate": {
+        "archive_bytes": 151341059,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    },
+    {
+      "audit": {
+        "archive_bytes": 1022173556,
+        "tasks": {
+          "dfthcsos": {
+            "circuits": 15,
+            "max_qubits": 128,
+            "per_circuit": [
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_0.kmb",
+                "qubits": 128,
+                "toffoli_like": 245
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_1.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_10.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_11.kmb",
+                "qubits": 128,
+                "toffoli_like": 239
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_12.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_13.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_14.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_2.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_3.kmb",
+                "qubits": 128,
+                "toffoli_like": 200
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_4.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_5.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_6.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_7.kmb",
+                "qubits": 128,
+                "toffoli_like": 240
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_8.kmb",
+                "qubits": 128,
+                "toffoli_like": 205
+              },
+              {
+                "bits": 1,
+                "member": "dfthcsos/angle_k_9.kmb",
+                "qubits": 128,
+                "toffoli_like": 199
+              }
+            ],
+            "total_toffoli_like": 3225
+          },
+          "dqi": {
+            "cost_units_without_R": 258359220000,
+            "instructions": {
+              "BIT_INVERT": 54802001,
+              "BIT_STORE0": 12238780,
+              "BIT_STORE1": 196489,
+              "CCX": 312246,
+              "CCZ": 6716,
+              "CX": 38856026,
+              "CZ": 1773985,
+              "HMR": 80632,
+              "NEG": 309,
+              "POP_CONDITION": 11287062,
+              "PUSH_CONDITION": 11287062,
+              "R": 40741,
+              "SWAP": 557467,
+              "X": 202688,
+              "Z": 403839
+            },
+            "member": "dqi.kmb",
+            "qubit_squared": 810000,
+            "qubits": 900,
+            "toffoli_like": 318962
+          },
+          "invsqrt": {
+            "cost_units": 63432.0,
+            "instructions": {
+              "BIT_INVERT": 1255,
+              "CCX": 1700,
+              "CCZ": 8,
+              "CSWAP": 54,
+              "CX": 19812,
+              "CZ": 1592,
+              "HMR": 1606,
+              "NEG": 25,
+              "POP_CONDITION": 1343,
+              "PUSH_CONDITION": 1343,
+              "SWAP": 87,
+              "X": 5697,
+              "Z": 858,
+              "Z_POW": 46
+            },
+            "member": "invsqrt.kmb",
+            "qubits": 36,
+            "rotation_headroom": {
+              "cost_per_rotation_flip": 9.0,
+              "cost_units_current": 63432.0,
+              "explanation": "one rotation flip moves T by 1, i.e. 0.25 cost units per qubit"
+            },
+            "rotations": 46,
+            "t_gates": 0,
+            "toffoli_like": 1762
+          }
+        },
+        "warnings": []
+      },
+      "tag": "prvsiyan__verifier-guided-quantum-circuit-optimization",
+      "validate": {
+        "archive_bytes": 1022173556,
+        "circuits": {
+          "dqi.kmb": {
+            "bits": 691866,
+            "qubits": 900,
+            "registers": 4165,
+            "toffoli_like": 318962
+          },
+          "invsqrt.kmb": {
+            "bits": 2142,
+            "qubits": 36,
+            "registers": 1,
+            "toffoli_like": 1762
+          }
+        },
+        "errors": [],
+        "layout": {
+          "chemistry_circuits": 15,
+          "dqi": "dqi.kmb",
+          "invsqrt": "invsqrt.kmb",
+          "npz": "dfthcsos/submission.npz"
+        },
+        "npz": {
+          "arrays": {
+            "H1_I": {
+              "dtype": "float32",
+              "shape": []
+            },
+            "H2_I": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                45
+              ]
+            },
+            "Hsym_lower": {
+              "dtype": "float32",
+              "shape": [
+                2926
+              ]
+            },
+            "U": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                76
+              ]
+            },
+            "W": {
+              "dtype": "float64",
+              "shape": [
+                9,
+                127,
+                45
+              ]
+            },
+            "tree_edges": {
+              "dtype": "int64",
+              "shape": [
+                75,
+                2
+              ]
+            }
+          },
+          "bytes": 1122572
+        },
+        "ok": true,
+        "warnings": []
+      }
+    }
+  ],
+  "schema_version": 1,
+  "summary": {
+    "invalid": 0,
+    "portfolios": 10,
+    "valid": 10
+  }
+}

@@ -1,0 +1,146 @@
+name: Download top 10 Kaggle submissions
+
+on:
+  workflow_dispatch:
+    inputs:
+      download_inputs:
+        description: Download deduplicated referenced competition/dataset/notebook inputs
+        type: boolean
+        default: true
+      require_complete:
+        description: Fail if any notebook lacks an official source or output archive
+        type: boolean
+        default: true
+      refresh_ranking:
+        description: Refresh the scoreDescending ranking before downloading
+        type: boolean
+        default: false
+      only:
+        description: Comma-separated author/slug substrings to restrict the download
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaggle-top10-download
+  cancel-in-progress: false
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+    timeout-minutes: 480
+    steps:
+      - name: Check out the active PR branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install downloader dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Download source, outputs, logs, and referenced inputs
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          mkdir -p materials/downloads
+          args=(--manifest materials/top10.json --root materials/downloads --limit 10 --report materials/last-download-summary.json)
+          if [[ "${{ github.event_name }}" != "workflow_dispatch" || "${{ inputs.download_inputs }}" == "true" ]]; then
+            args+=(--download-inputs)
+          else
+            args+=(--no-download-inputs)
+          fi
+          if [[ "${{ github.event_name }}" != "workflow_dispatch" || "${{ inputs.require_complete }}" == "true" ]]; then
+            args+=(--require-complete)
+          else
+            args+=(--no-require-complete)
+          fi
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.refresh_ranking }}" == "true" ]]; then
+            args+=(--refresh-ranking)
+          fi
+          IFS=',' read -r -a only_list <<< "${{ inputs.only }}"
+          for needle in "${only_list[@]}"; do
+            if [[ -n "${needle// /}" ]]; then
+              args+=(--only "${needle// /}")
+            fi
+          done
+          python tools/kaggle_materials.py download "${args[@]}"
+
+      - name: Analyze all downloaded materials
+        if: always()
+        run: |
+          if [ -d materials/downloads ]; then
+            python tools/kaggle_materials.py analyze \
+              --root materials/downloads \
+              --output materials/downloads/analysis.json \
+              --compact-output materials/component-analysis.json
+          else
+            echo "No downloads to analyze."
+          fi
+
+      - name: Test the submission tools
+        if: always()
+        run: python -m pytest tests -q
+
+      - name: Validate and audit every downloaded portfolio
+        if: always()
+        run: |
+          shopt -s globstar nullglob
+          mkdir -p materials/downloads/audits
+          for archive in materials/downloads/**/output/submission*.zip; do
+            tag=$(echo "$archive" | sed 's|materials/downloads/notebooks/||; s|/output/.*||')
+            python tools/validate_submission.py "$archive" \
+              --json "materials/downloads/audits/${tag}__validate.json" || true
+            python tools/audit_circuit.py "$archive" \
+              --json "materials/downloads/audits/${tag}__audit.json" || true
+          done
+          python tools/kaggle_materials.py publish-audits \
+            --root materials/downloads \
+            --output materials/portfolio-audits.json
+
+      - name: Upload analysis and logs artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-top10-analysis-${{ github.run_id }}
+          path: |
+            materials/downloads/
+            !materials/downloads/**/*.zip
+            !materials/downloads/inputs/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
+
+      - name: Upload selected output archives
+        if: always() && inputs.only != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-top10-archives-${{ github.run_id }}
+          path: |
+            materials/downloads/**/*.zip
+            materials/downloads/**/*.npz
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 0
+
+      - name: Synchronize run summary to the same PR
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add materials/last-download-summary.json materials/top10.json \
+            materials/component-analysis.json materials/portfolio-audits.json
+          if git diff --cached --quiet; then
+            echo "No summary changes to commit."
+          else
+            git commit -m "chore: record Kaggle top-10 download run [skip ci]"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
