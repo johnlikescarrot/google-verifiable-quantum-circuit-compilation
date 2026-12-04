@@ -1,0 +1,131 @@
+name: VQCC 9fb2c980 - Parallel DF-THC Shape Sweep (FeMoCo76o113e)
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage1_iters:
+        description: "Stage 1 L-BFGS iterations (accuracy)"
+        default: "3500"
+      stage2_iters:
+        description: "Stage 2 L-BFGS iterations (lambda_h2 reg)"
+        default: "1500"
+  push:
+    branches:
+      - arena/9fb2c980-google-verifiable-quantum-circ
+    paths:
+      - 'scripts/train_dfthc_shape.py'
+      - '.github/workflows/vqcc_9fb2c980_dfthc_sweep.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    fail-fast: false
+    strategy:
+      matrix:
+        cfg:
+          - { tag: "r9_b127_c41", R: 9,  B: 127, C: 41, init: "warm" }
+          - { tag: "r9_b127_c38", R: 9,  B: 127, C: 38, init: "warm" }
+          - { tag: "r9_b105_c45", R: 9,  B: 105, C: 45, init: "warm" }
+          - { tag: "r10_b94_c40", R: 10, B: 94,  C: 40, init: "cholesky" }
+          - { tag: "r12_b79_c34", R: 12, B: 79,  C: 34, init: "cholesky" }
+          - { tag: "r14_b63_c29", R: 14, B: 63,  C: 29, init: "cholesky" }
+          - { tag: "r15_b63_c27", R: 15, B: 63,  C: 27, init: "cholesky" }
+          - { tag: "r12_b63_c32", R: 12, B: 63,  C: 32, init: "cholesky" }
+          - { tag: "r18_b63_c23", R: 18, B: 63,  C: 23, init: "cholesky" }
+          - { tag: "r20_b47_c20", R: 20, B: 47,  C: 20, init: "cholesky" }
+          - { tag: "r24_b31_c17", R: 24, B: 31,  C: 17, init: "cholesky" }
+          - { tag: "r30_b31_c14", R: 30, B: 31,  C: 14, init: "cholesky" }
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install numpy, scipy, kickmix
+        run: pip install --quiet numpy scipy kickmix
+
+      - name: Fetch Apache-2.0 official verifiers & decompress FeMoCo FCIDUMP
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/maxoubvd/google-quantum-ai.git /tmp/vqcc_ref
+          git -C /tmp/vqcc_ref sparse-checkout set google-verifiable-quantum-circuit-compilation/verifiers
+          FC_XZ=$(find /tmp/vqcc_ref -name 'FeMoCo76o113e.fcidump.xz' | head -n 1)
+          xz -dk "$FC_XZ"
+          echo "e5a48af746fd075026dec9e8f5df2d363802a121e8c53af9a0b984bde695e1bd  ${FC_XZ%.xz}" | sha256sum -c -
+
+      - name: Train ${{ matrix.cfg.tag }}
+        env:
+          OMP_NUM_THREADS: "4"
+          OPENBLAS_NUM_THREADS: "4"
+          MKL_NUM_THREADS: "4"
+        run: |
+          S1="${{ inputs.stage1_iters || '3500' }}"
+          S2="${{ inputs.stage2_iters || '1500' }}"
+          python scripts/train_dfthc_shape.py \
+            --R ${{ matrix.cfg.R }} \
+            --B ${{ matrix.cfg.B }} \
+            --C ${{ matrix.cfg.C }} \
+            --init ${{ matrix.cfg.init }} \
+            --prefit-iters 150 \
+            --stage1-iters "$S1" \
+            --stage2-iters "$S2" \
+            --verifiers-root /tmp/vqcc_ref/google-verifiable-quantum-circuit-compilation/verifiers \
+            --out-dir /tmp/dfthc_out
+
+      - name: Upload trained checkpoint & summary
+        uses: actions/upload-artifact@v4
+        with:
+          name: dfthc-${{ matrix.cfg.tag }}-${{ github.run_number }}
+          path: /tmp/dfthc_out/
+          retention-days: 14
+
+  summarize:
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+
+      - name: Download all summary JSONs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: dfthc-*-${{ github.run_number }}
+          path: /tmp/all_dfthc
+
+      - name: Aggregate summary table
+        run: |
+          python3 - <<'PY'
+          import glob, json, pathlib
+          rows = []
+          for p in sorted(glob.glob("/tmp/all_dfthc/**/*_summary.json", recursive=True)):
+              rows.append(json.loads(pathlib.Path(p).read_text()))
+          rows.sort(key=lambda r: (0 if r["best"]["error_2"] <= 0.020 else 1, r["projected"]["brot7"]["est_cost_scaled"] if r["best"]["error_2"] <= 0.020 else r["best"]["error_2"]))
+          out = pathlib.Path("data/dfthc_sweep_summary.json")
+          out.write_text(json.dumps({"run_number": "${{ github.run_number }}", "results": rows}, indent=2), encoding="utf-8")
+          print(f"{'tag':14s} {'RC':>3} {'A':>4} {'e2_s1':>7} {'e2_s2':>7} {'lam':>7} {'b7_LBsc':>7} {'b7_LBpp':>7} {'b6_LBsc':>7} {'b6_LBpp':>7} {'s':>6}")
+          for r in rows:
+              print(f"{r['tag']:14s} {r['RC']:3d} {r['A']:4d} {r['s1']['error_2']*1000:7.2f} {r['s2']['error_2']*1000:7.2f} {r['best']['lambda_eff']:7.3f} {r['projected']['brot7']['est_LB_scaled']:7.3f} {r['projected']['brot7']['est_LB_pp_nogpu']:7.3f} {r['projected']['brot6']['est_LB_scaled']:7.3f} {r['projected']['brot6']['est_LB_pp_nogpu']:7.3f} {r['elapsed_s']:6.0f}")
+          PY
+
+      - name: Commit JSON summary
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/dfthc_sweep_summary.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "results(dfthcsos): record 12-shape parallel DF-THC sweep summary [skip ci]"
+          git pull --rebase origin arena/9fb2c980-google-verifiable-quantum-circ
+          git push origin HEAD:arena/9fb2c980-google-verifiable-quantum-circ
