@@ -92,7 +92,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A reports docs/STATUS.md harvest/manifest.json 2>/dev/null || true
+          for p in reports docs harvest/manifest.json; do
+            if [ -e "$p" ]; then git add -A -- "$p" || true; fi
+          done
           if git diff --cached --quiet; then
             echo "nothing to sync"
           else
