@@ -20,6 +20,10 @@ on:
         description: Refresh the scoreDescending ranking before downloading
         type: boolean
         default: false
+      only:
+        description: Comma-separated author/slug substrings to restrict the download
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -67,6 +71,12 @@ jobs:
           if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.refresh_ranking }}" == "true" ]]; then
             args+=(--refresh-ranking)
           fi
+          IFS=',' read -r -a only_list <<< "${{ inputs.only }}"
+          for needle in "${only_list[@]}"; do
+            if [[ -n "${needle// /}" ]]; then
+              args+=(--only "${needle// /}")
+            fi
+          done
           python tools/kaggle_materials.py download "${args[@]}"
 
       - name: Analyze all downloaded materials

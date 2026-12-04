@@ -952,6 +952,16 @@ def download(args: argparse.Namespace) -> int:
     root.mkdir(parents=True, exist_ok=True)
     authenticated = configure_kaggle_auth()
     notebooks = load_or_discover(args.manifest, args.limit, args.refresh_ranking)
+    if args.only:
+        needles = [needle.strip().lower() for needle in args.only if needle.strip()]
+        notebooks = [
+            item
+            for item in notebooks
+            if any(needle in kernel_ref(item).lower() for needle in needles)
+        ]
+        if not notebooks:
+            print(f"No notebooks matched --only {args.only}", file=sys.stderr)
+            return 2
     manifest: dict[str, Any] = {
         "schema_version": 1,
         "started_at_utc": utc_now(),
@@ -1191,6 +1201,12 @@ def main() -> int:
     download_parser.add_argument("--manifest", type=Path, default=ROOT / "materials" / "top10.json")
     download_parser.add_argument("--root", type=Path, default=ROOT / "materials" / "downloads")
     download_parser.add_argument("--limit", type=int, default=10)
+    download_parser.add_argument(
+        "--only",
+        action="append",
+        default=[],
+        help="restrict to notebooks whose author/slug contains any of these substrings",
+    )
     download_parser.add_argument("--refresh-ranking", action="store_true")
     download_parser.add_argument("--download-inputs", action=argparse.BooleanOptionalAction, default=True)
     download_parser.add_argument("--require-complete", action=argparse.BooleanOptionalAction, default=True)
