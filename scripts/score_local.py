@@ -125,4 +125,14 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        import traceback
+        tb = traceback.format_exc()
+        print(tb, flush=True)
+        try:
+            pathlib.Path("score_result.json").write_text(json.dumps({"error": str(e), "traceback": tb}, indent=2))
+        except Exception:
+            pass
+        sys.exit(1)

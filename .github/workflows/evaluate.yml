@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.13'
       - name: Read trigger config
         id: cfg
         run: |
@@ -69,12 +69,13 @@ jobs:
           fi
       - name: Score
         run: |
+          mkdir -p reports
           COMP_DATA=/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation
           python scripts/score_local.py --comp-data "$COMP_DATA" \
             --submission "${{ steps.loc.outputs.sub }}" \
             --shot-divisor ${{ steps.cfg.outputs.shot_divisor }} \
             ${{ steps.loc.outputs.flag }} \
-            --out score_result.json
+            --out score_result.json 2>&1 | tee reports/eval_log.txt
       - name: Upload result
         if: always()
         uses: actions/upload-artifact@v4
