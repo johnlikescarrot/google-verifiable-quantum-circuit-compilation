@@ -72,3 +72,28 @@ i.e. ~+15% on the *product* of the three costs. No single re-shuffle of public m
    (`manwithacat/vqcc-quantum-voodoo` vendors Syed Asad Ali's v12 generators unchanged).
 2. Verify every candidate locally at the public salt with `scripts/score_submission.py`.
 3. Assemble `submission.zip` and hand the user a one-command submission path once credentials exist.
+
+---
+
+# UPDATE — build-from-source verified (CI run 2026-12-04T17:27Z)
+
+The pipeline now builds both circuits from vendored Apache-2.0 generator sources on an Actions
+runner and verifies them with the **official** verifiers at the official problem sizes.
+
+| member | SHA-256 | verified cost (salt '') | reference | gain |
+|---|---|---:|---:|---:|
+| `invsqrt.kmb` | `321aff8363621419…` (identical to the published 321aff83) | **80,162.73** PASS | 2,076,774.23 | **25.91×** |
+| `dqi.kmb` | `7df2940d0122544d…` (v12 `7cbe8ecf` + QV-DQI-1 pass) | **362,295,196,037.06** PASS | 24,439,463,583,672.93 | **67.46×** |
+
+Both hashes are reproduced byte-for-byte from source, so the build is deterministic and matches the
+authors' published artefacts. Build times on a 4-core runner: dqi 71 s (+ inverse pass), invsqrt 42 s.
+
+Note the published `321aff83` invsqrt (46 qubits, 1,511.57 Toffoli-equivalents) verifies at 80,162.73,
+i.e. **25.9×**, which is *worse* than the frontier's 60,127.79 (36 qubits, 34.54×). Quibit width again
+decides: 46 → 36 qubits is the whole difference.
+
+Remaining leg: `dfthcsos`. The only complete public archive I have is the weak Inzainos one
+(its own CHANGELOG records 5.00379 verified on Kaggle); its angle circuits are 119 qubits with 3,974
+Toffolis each, versus the frontier's 405 qubits / 13,108 Toffolis total — and its `submission.npz`
+carries a different `angle_words` convention that the verifier does not accept, which is the failure
+to chase next.
