@@ -1,0 +1,117 @@
+{
+  "credentials": {
+    "has_kaggle_username": false,
+    "has_kaggle_key": false,
+    "has_kaggle_api_token": false,
+    "has_kaggle_json": false
+  },
+  "kaggle_version": {
+    "cmd": [
+      "kaggle",
+      "--version"
+    ],
+    "returncode": 0,
+    "stdout": "Kaggle CLI 2.2.5\n",
+    "stderr": ""
+  },
+  "kaggle_kernels_list": {
+    "cmd": [
+      "kaggle",
+      "kernels",
+      "list",
+      "--competition",
+      "google-verifiable-quantum-circuit-compilation",
+      "--sort-by",
+      "scoreDescending",
+      "--page-size",
+      "10"
+    ],
+    "returncode": 1,
+    "stdout": "Authentication required to call the Kaggle API.\n\nFirst, you will need a Kaggle account. You can sign up at\n  https://www.kaggle.com/account/login\n\nRecommended: log in with OAuth via a web-based authorization flow.\nNo token to manage; credentials are cached locally for you.\n    kaggle auth login\n\nIf you'd rather not use OAuth, generate an API token at\n  https://www.kaggle.com/settings/api  (click \"Generate New Token\" under \"API\")\nand supply it to the CLI in one of these ways:\n\n  Option A: Environment variable\n    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI\n\n  Option B: API token file\n    Save the token to ~/.kaggle/access_token\n",
+    "stderr": ""
+  },
+  "kaggle_kernels_pull": {
+    "cmd": [
+      "kaggle",
+      "kernels",
+      "pull",
+      "kozykappa/vqcc-33-62344-where-the-frontier-is-tight",
+      "-p",
+      "data/top10_kernels/test_pull",
+      "-m"
+    ],
+    "returncode": 0,
+    "stdout": "Source code and metadata downloaded to data/top10_kernels/test_pull\n",
+    "stderr": ""
+  },
+  "kaggle_comp_files": {
+    "cmd": [
+      "kaggle",
+      "competitions",
+      "files",
+      "-c",
+      "google-verifiable-quantum-circuit-compilation"
+    ],
+    "returncode": 1,
+    "stdout": "Authentication required to call the Kaggle API.\n\nFirst, you will need a Kaggle account. You can sign up at\n  https://www.kaggle.com/account/login\n\nRecommended: log in with OAuth via a web-based authorization flow.\nNo token to manage; credentials are cached locally for you.\n    kaggle auth login\n\nIf you'd rather not use OAuth, generate an API token at\n  https://www.kaggle.com/settings/api  (click \"Generate New Token\" under \"API\")\nand supply it to the CLI in one of these ways:\n\n  Option A: Environment variable\n    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI\n\n  Option B: API token file\n    Save the token to ~/.kaggle/access_token\n",
+    "stderr": ""
+  },
+  "direct_scriptcontent": {
+    "url": "https://www.kaggle.com/kernels/scriptcontent/378064838/download",
+    "status_code": 200,
+    "content_type": "application/octet-stream",
+    "len": 41752,
+    "preview": "{\"cells\":[{\"cell_type\":\"markdown\",\"id\":\"a2edb5cb\",\"metadata\":{\"papermill\":{\"duration\":0.003023,\"end_time\":\"2026-12-04T11:51:32.213388+00:00\",\"exception\":false,\"start_time\":\"2026-12-04T11:51:32.210365+00:00\",\"status\":\"completed\"},\"tags\":[]},\"source\":[\"# VQCC 33.62344 | Where the Frontier Is Tight (credited fork)\\n\",\"\\n\",\"**A credited fork** of the reproduction of *Google Quantum AI VQCC 33.62344 SOTA Apex* by **ozertuu** (V106). `submission.zip` is **the scored archive**: all 18 members are checked by size, CRC-32 and SHA-256 before and after, and a final SHA-256 check stops the run with an error if the zip changed. So this notebook scores exactly 33.62344.\\n\",\"\\n\",\"| Task | File | Note |\\n\",\"|---|---|---|\\n\",\"| invsqrt | `19ac00a3`, 36 qubits | Aaron Flouro's, on Elias T.-H. Shieh's deferred phase repair (60,127.79) |\\n\",\"| DQI | `3fb3bafb`, 900 qubits | The Loose Goose's six-anchor selector with goodpjw2008's commuting-CX draw |\\n\",\"| chemistry | 15 loaders `f5edd890\u2026` (3,225 Toffolis per pass) + weights `27ee56ef` | the step from 33.62341 to 33.62344 is a weight refit only |\\n\",\"\\n\",\"## Where the frontier is tight (measured by kozykappa)\\n\",\"\\n\",\"**1. Chemistry loaders: 0 of 3,225 Toffolis removable.** All 15 loaders were simulated classically on all 1,219 addresses, forward (batch k\u22121 \u2192 k) and reverse, exactly as the verifier runs them. Every loader reproduces its words, and no Toffoli has a constant control, equal or opposite controls, or never fires.\\n\",\"\\n\",\"| Loader | "
+  },
+  "kagglehub_version": "1.0.3",
+  "kagglehub_attrs": [
+    "KaggleDatasetAdapter",
+    "PolarsFrameType",
+    "auth",
+    "cache",
+    "clients",
+    "colab_cache_resolver",
+    "competition",
+    "competition_download",
+    "config",
+    "dataset_download",
+    "dataset_load",
+    "dataset_paths",
+    "dataset_upload",
+    "datasets",
+    "datasets_enums",
+    "datasets_helpers",
+    "enum",
+    "env",
+    "exceptions",
+    "gcs_upload",
+    "get_package_asset_path",
+    "handle",
+    "http_resolver",
+    "integrity",
+    "kaggle_cache_resolver",
+    "kagglehub",
+    "load_dataset",
+    "logger",
+    "login",
+    "model_download",
+    "model_upload",
+    "models",
+    "models_helpers",
+    "notebook_output_download",
+    "notebooks",
+    "package_import",
+    "packages",
+    "registry",
+    "resolver",
+    "signing",
+    "tracker",
+    "utility_script_install",
+    "utility_scripts",
+    "whoami"
+  ],
+  "kagglehub_public_readme": {
+    "ok": false,
+    "error": "404 Client Error.\n\nResource not found at URL: https://kaggle.com/datasets/manwithacat/vqcc-apache-public-circuits/versions/237\nPlease make sure you specified the correct resource identifiers."
+  }
+}
