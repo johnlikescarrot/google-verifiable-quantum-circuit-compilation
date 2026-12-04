@@ -1,5 +1,11 @@
 {
-  "all_pass": false,
+  "all_pass": true,
+  "geometric_mean": 32.85306473608298,
+  "ratios": {
+    "dfthcsos": 13.148138997038588,
+    "dqi": 80.11844881875989,
+    "invsqrt": 33.661297287833115
+  },
   "verifications": {
     "dfthcsos": {
       "cmd": [
@@ -10,7 +16,7 @@
         "work/built/dfthcsos",
         "{\"shots_per_address\": 64, \"salt\": \"\"}"
       ],
-      "elapsed_s": 12.2,
+      "elapsed_s": 12.7,
       "payload": {
         "batch_size": 5,
         "brot": 7,
@@ -73,7 +79,7 @@
         "work/built/dqi.kmb",
         "{\"num_shots\": 102400, \"batch_size\": 0, \"salt\": \"\"}"
       ],
-      "elapsed_s": 83.4,
+      "elapsed_s": 82.0,
       "payload": {
         "circuit_sha256": "4b5721411adc239f61fc11c773a2358b75dfe7cb15586efae4f0459c77d77e52",
         "degree": 12,
@@ -125,12 +131,25 @@
         "work/built/invsqrt.kmb",
         "{\"shots_per_x\": 1, \"batch_size\": 0, \"salt\": \"\"}"
       ],
-      "elapsed_s": 0.2,
+      "elapsed_s": 29.3,
       "payload": {
-        "error": "ValueError: num_shots must be a multiple of batch_size=256, got 3133452.",
-        "status": "FAIL",
-        "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/run_verifier.py\", line 26, in <module>\n    payload = mod.verify(circuit, spec, salt=opts.get(\"salt\", \"\"), seed=opts.get(\"seed\"),\n                         batch_size=int(opts.get(\"batch_size\") or mod.DEFAULT_BATCH_SIZE))\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/verifiers/invsqrt/verify_submission_invsqrt.py\", line 248, in verify\n    raise ValueError(f'num_shots must be a multiple of batch_size={batch_size}, got {num_shots}.')\nValueError: num_shots must be a multiple of batch_size=256, got 3133452.\n"
-      }
+        "circuit_sha256": "68eb8c13ebc75c5e443ed5a8c6357c2c77e6676c499ed1324108bf025faf1489",
+        "max_toffoli_count": 1452,
+        "num_ops": 24387,
+        "num_qubits": 39,
+        "reaction_depth": 1231,
+        "rotation_count": 33.0,
+        "rotation_eps": 1.2357022033283555e-13,
+        "score": 61696.20308917603,
+        "status": "PASS",
+        "t_count": 1.0,
+        "toffoli_count": 1339.8745536871156,
+        "toffoli_equivalent": 1581.953925363488,
+        "verified_shots": 3133452,
+        "worst_error_over_tolerance": 0.9998178006580166,
+        "worst_x": 70
+      },
+      "ratio": 33.661297287833115
     }
   }
 }
