@@ -1,0 +1,143 @@
+name: VQCC pipeline
+
+on:
+  push:
+    branches: ["arena/**"]
+    paths:
+      - "scripts/**"
+      - "profiles/**"
+      - ".github/workflows/vqcc.yml"
+      - "docs/**"
+  workflow_dispatch:
+    inputs:
+      invsqrt_shots_per_x:
+        description: "invsqrt shots per x (1 = every input once)"
+        default: "1"
+      dqi_shots:
+        description: "dqi shots (multiple of 256)"
+        default: "1024"
+      chem_shots:
+        description: "dfthcsos shots per address"
+        default: "8"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vqcc-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  # Keep Kaggle secrets in the environment only where needed; never echo them.
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  build:
+    name: rebuild + verify + pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy>=2.0" scipy
+
+      - name: System info
+        run: |
+          nproc; free -g | head -2; df -h / | tail -1
+          python -VV
+          python -c "import numpy; print('numpy', numpy.__version__)"
+
+      - name: Vendor upstream (pinned) + engine
+        run: python scripts/vqcc_pipeline.py vendor --work work
+
+      - name: Select profile
+        id: profile
+        run: |
+          python - <<'EOF'
+          import json, os
+          name = os.environ.get("VQCC_PROFILE", "tonylica_32853")
+          p = json.load(open(f"profiles/{name}.json"))
+          print("profile:", p["name"], "-", p.get("description", ""))
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"name={name}\n")
+          EOF
+
+      - name: Build circuits from source
+        env:
+          VQCC_PROFILE: tonylica_32853
+        run: |
+          python scripts/vqcc_pipeline.py build --work work --profile profiles/${VQCC_PROFILE}.json
+
+      - name: Verify with the official verifiers
+        env:
+          INV: ${{ github.event.inputs.invsqrt_shots_per_x || '1' }}
+          DQI: ${{ github.event.inputs.dqi_shots || '1024' }}
+          CHEM: ${{ github.event.inputs.chem_shots || '8' }}
+        run: |
+          export PYTHONPATH="$PWD/work/engine:${PYTHONPATH}"
+          export LD_LIBRARY_PATH="$PWD/work/engine:${LD_LIBRARY_PATH}"
+          python -c "import kickmix; print('kickmix:', kickmix.__file__)"
+          python scripts/vqcc_pipeline.py verify --work work \
+            --invsqrt-shots-per-x "$INV" --dqi-shots "$DQI" --chem-shots "$CHEM"
+
+      - name: Pack submission.zip
+        run: python scripts/vqcc_pipeline.py pack --work work
+
+      - name: Summarise
+        run: |
+          python - <<'EOF'
+          import json, pathlib
+          def show(p):
+              path = pathlib.Path(p)
+              if path.exists():
+                  print(f"===== {p} =====")
+                  print(path.read_text()[:6000])
+          show("work/build_report.json")
+          show("work/verify/verify_report.json")
+          show("work/out/submission_manifest.json")
+          EOF
+
+      - name: Upload submission + reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-submission-${{ github.run_id }}
+          path: |
+            work/out/submission.zip
+            work/out/submission_manifest.json
+            work/verify/verify_report.json
+            work/build_report.json
+            work/vendor_manifest.json
+          retention-days: 5
+          if-no-files-found: error
+
+      - name: Commit reports back to the branch
+        if: always()
+        run: |
+          mkdir -p reports
+          python - <<'EOF'
+          import json, pathlib, shutil, time
+          dest = pathlib.Path("reports")
+          dest.mkdir(exist_ok=True)
+          for src in ["work/build_report.json", "work/verify/verify_report.json",
+                      "work/out/submission_manifest.json", "work/vendor_manifest.json"]:
+              p = pathlib.Path(src)
+              if p.exists():
+                  shutil.copy2(p, dest / p.name)
+          stamp = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "run_id": "${{ github.run_id }}", "commit": "${{ github.sha }}"}
+          (dest / "run.json").write_text(json.dumps(stamp, indent=2) + "\n")
+          EOF
+          git config user.name "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git add -A reports
+          git commit -m "vqcc: pipeline reports (run ${{ github.run_id }})" || echo "nothing to commit"
+          git push origin HEAD:${{ github.ref_name }} || echo "push skipped"
