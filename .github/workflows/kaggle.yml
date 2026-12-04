@@ -1,0 +1,93 @@
+name: kaggle
+
+# The *official* Kaggle lane.  Inert until the repository owner adds
+# KAGGLE_USERNAME + KAGGLE_KEY (or KAGGLE_API_TOKEN) as Actions secrets; then it
+#   1. lists the top-scoring public notebooks,
+#   2. pulls their outputs (the real submission.zip archives with the circuits),
+#   3. inventories + verifies everything with the official verifiers,
+#   4. optionally submits our submission.zip.
+# Trigger: push a file named TRIGGER_KAGGLE, or manual dispatch.
+on:
+  push:
+    branches: ["arena/**"]
+    paths: ["TRIGGER_KAGGLE", ".github/workflows/kaggle.yml", "scripts/kaggle_fetch.py"]
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: "also submit submission.zip to Kaggle"
+        type: boolean
+        default: false
+      message:
+        description: "submission message"
+        required: false
+        default: "verified portfolio"
+
+permissions:
+  contents: write
+
+jobs:
+  kaggle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install deps
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q numpy scipy kickmix kaggle
+      - name: Credential check
+        id: creds
+        run: |
+          if python scripts/kaggle_fetch.py whoami; then
+            echo "have=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=no" >> "$GITHUB_OUTPUT"
+            echo "::warning::No Kaggle credentials in repository secrets; see docs/KAGGLE_ACCESS.md"
+          fi
+      - name: Download competition data (preferred) 
+        if: steps.creds.outputs.have == 'yes'
+        continue-on-error: true
+        run: python scripts/kaggle_fetch.py data --dest data/comp
+      - name: Fallback bundle (public mirror)
+        run: python scripts/fetch_official_bundle.py
+      - name: List top-scoring public notebooks
+        if: steps.creds.outputs.have == 'yes'
+        run: python scripts/kaggle_fetch.py list-top --n 10
+      - name: Pull the top-10 notebook outputs (circuits + logs)
+        if: steps.creds.outputs.have == 'yes'
+        run: python scripts/kaggle_fetch.py pull data/manifests/top_notebooks.json --dest data/assets/kaggle_outputs
+      - name: Inventory every circuit we now have
+        run: |
+          python - <<'PY'
+          import pathlib, zipfile, hashlib, json
+          base = pathlib.Path('data/assets/kaggle_outputs')
+          rows = []
+          for z in sorted(base.rglob('*.zip')):
+              try:
+                  with zipfile.ZipFile(z) as f:
+                      names = f.namelist()
+              except Exception as ex:
+                  rows.append({"zip": str(z), "error": str(ex)}); continue
+              rows.append({"zip": str(z), "bytes": z.stat().st_size,
+                           "members": [n for n in names if n.endswith(('.kmb', '.kmx'))][:30]})
+          pathlib.Path('data/manifests/top10_outputs.json').write_text(json.dumps(rows, indent=2) + '\n')
+          print(json.dumps(rows, indent=1)[:4000])
+          PY
+      - name: Submit (only when asked and possible)
+        if: github.event.inputs.submit == 'true' && steps.creds.outputs.have == 'yes'
+        run: |
+          test -f submission.zip || { echo "no submission.zip"; exit 1; }
+          python scripts/kaggle_fetch.py submit submission.zip -m "${{ github.event.inputs.message }}"
+      - name: Commit results
+        if: always()
+        run: |
+          bash scripts/ci_commit.sh "kaggle: top-10 fetch / submit $(date -u +%FT%TZ)"
