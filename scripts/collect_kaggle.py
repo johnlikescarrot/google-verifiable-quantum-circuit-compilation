@@ -21,6 +21,7 @@ the run can be debugged from the committed artifacts alone.
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import os
 import pathlib
@@ -397,6 +398,130 @@ def fetch_dataset(s: requests.Session, owner: str, slug: str) -> None:
 # --------------------------------------------------------------------------
 
 
+# --------------------------------------------------------------------------
+# Credentialed frontier pull: the compiled frontier circuits live ONLY on
+# Kaggle datasets/notebook outputs. This function is a no-op without creds.
+# Every artifact is hashed; only sha256 + size + path go into the manifest.
+# --------------------------------------------------------------------------
+
+FRONTIER_DATASETS = [
+    "aaronflouro/vqcc-33-62172-bundle",
+    "konradbhopenottaken/qcc-light-mu-selector-dqi",
+    "ahoirg/qcc-reproducible-circuit-assets",
+    "prvsiyan/vqcc-frontier-components",
+    "marculera/c40-table",
+    "sohier/verifiable-circuit-compilation-starter-kit",
+]
+# Kaggle notebook outputs that ship full submission.zip member sets.
+FRONTIER_KERNEL_OUTPUTS = [
+    "alexchilton/33-62-lb-which-circuits-survive-private-salt",
+    "kozykappa/vqcc-33-62344-where-the-frontier-is-tight",
+    "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344",
+]
+
+# sha256 of the members of the 35.26648-class submission (public-floor pins +
+# priyanshuanubis notebook cell): used to flag when a zip contains them.
+FRONTIER_MEMBER_SHA256 = {
+    "invsqrt.kmb": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+    "dqi.kmb": "3fb3bafb43fe78f55c2d3f8b8ca996dd20738f177992cef3fca227b481ffcc0f",
+    "dfthcsos/submission.npz": "9868aa694cf6d3145ddeb2a1976e61725595bfbf69957fc1a2d5d1aed2020f2c",
+    "dfthcsos/angle_k_0.kmb": "f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea",
+}
+
+
+def sha256_file(p: pathlib.Path) -> str:
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def harvest_tree(root: pathlib.Path) -> dict[str, dict[str, Any]]:
+    """Walk a downloaded tree; record size/sha256 per file; flag frontier pins."""
+    out: dict[str, Any] = {}
+    if not root.exists():
+        return out
+    for p in sorted(root.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root).as_posix()
+        try:
+            size = p.stat().st_size
+            sha = sha256_file(p)
+        except Exception as err:  # noqa: BLE001
+            out[rel] = {"error": repr(err)}
+            continue
+        out[rel] = {"size": size, "sha256": sha}
+        for name, want in FRONTIER_MEMBER_SHA256.items():
+            if sha == want:
+                out[rel]["frontier_pin"] = name
+        # unpack submission zips one level so pins are visible from the manifest
+        if rel.endswith((".zip", ".bin")) and size > 1_000_000:
+            stage = root.parent / ("unpacked_" + re.sub(r"[^A-Za-z0-9_.-]", "_", rel))
+            try:
+                import zipfile as _zf
+
+                if _zf.is_zipfile(p):
+                    stage.mkdir(exist_ok=True)
+                    with _zf.ZipFile(p) as z:
+                        z.extractall(stage)
+                    out.update({f"UNPACKED/{rel}/{k}": v
+                                for k, v in harvest_tree(stage).items()})
+                    log(f"  unpacked {p} -> {stage}")
+            except Exception as err:  # noqa: BLE001
+                log(f"  !! unpack {p}: {err!r}")
+    return out
+
+
+def run_kaggle_cli(args: list[str], timeout: int) -> subprocess.CompletedProcess | None:
+    env = dict(os.environ, KAGGLE_USERNAME=KAGGLE_USER, KAGGLE_KEY=KAGGLE_KEY)
+    try:
+        p = subprocess.run(["kaggle", *args], env=env, timeout=timeout,
+                           capture_output=True, text=True)
+        if p.stdout.strip():
+            log("  stdout: " + p.stdout.strip()[:800])
+        if p.stderr.strip():
+            log("  stderr: " + p.stderr.strip()[:800])
+        record("cli:kaggle " + " ".join(args), p.returncode, None, "frontier pull")
+        return p
+    except Exception as err:  # noqa: BLE001
+        log(f"  !! {err!r}")
+        record("cli:kaggle " + " ".join(args), f"EXC {err!r}", None, "frontier pull")
+        return None
+
+
+def pull_frontier() -> None:
+    """Download every known frontier dataset + notebook output (credentialed)."""
+    if not HAVE_CREDS:
+        log("frontier pull skipped: no KAGGLE_USERNAME/KAGGLE_KEY")
+        MANIFEST["note"].append("frontier_pull: skipped, no credentials")
+        return
+    run_cli(["pip", "install", "--quiet", "kaggle"], "kaggle cli install", timeout=600)
+    out_root = RAW / "frontier"
+    out_root.mkdir(parents=True, exist_ok=True)
+    for ds in FRONTIER_DATASETS:
+        owner, slug = ds.split("/")
+        dest = out_root / "datasets" / owner / slug
+        dest.mkdir(parents=True, exist_ok=True)
+        p = run_kaggle_cli(["datasets", "download", "-d", ds, "-p", str(dest), "--unzip",
+                            "--delete-old"], timeout=3600)
+        MANIFEST["fetched"].append({"kind": "dataset", "ref": ds,
+                                    "exit": None if p is None else p.returncode,
+                                    "files": harvest_tree(dest)})
+    for user, slug in FRONTIER_KERNEL_OUTPUTS:
+        dest = out_root / "kernel_outputs" / user / slug
+        dest.mkdir(parents=True, exist_ok=True)
+        p = run_kaggle_cli(["kernels", "output", "-p", str(dest), "--unzip",
+                            f"{user}/{slug}"], timeout=3600)
+        MANIFEST["fetched"].append({"kind": "kernel_output", "ref": f"{user}/{slug}",
+                                    "exit": None if p is None else p.returncode,
+                                    "files": harvest_tree(dest)})
+    (RAW / "frontier" / "harvest.json").write_text(
+        json.dumps({e["ref"]: e.get("files", {})
+                    for e in MANIFEST["fetched"] if "files" in e}, indent=2))
+
+
 def run_cli(cmd: list[str], note: str, timeout: int = 2400) -> int:
     if not HAVE_CREDS:
         log(f"skip (no creds): {note}")
@@ -464,6 +589,7 @@ def main() -> int:
     if HAVE_CREDS:
         run_cli(["kaggle", "competitions", "download", "-c", COMPETITION,
                  "-p", str(RAW / "competition_data")], "competition data download", timeout=3600)
+        pull_frontier()
 
     (RAW / "manifest.json").write_text(json.dumps(MANIFEST, indent=2))
     n = sum(1 for p in RAW.rglob("*") if p.is_file())

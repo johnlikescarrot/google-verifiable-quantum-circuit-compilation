@@ -1,0 +1,85 @@
+name: Kickmix Build & Verify
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'invsqrt | dqi | chemistry | rebuild | all'
+        required: true
+        default: 'rebuild'
+  push:
+    branches:
+      - 'arena/**'
+    paths:
+      - '.github/workflows/kickmix.yml'
+      - 'scripts/rebuild_frontier.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kickmix-verify
+  cancel-in-progress: false
+
+jobs:
+  rebuild-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Sync frontier mirrors into the workspace
+        run: |
+          set -x
+          rm -rf /tmp/gqai
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/maxoubvd/google-quantum-ai.git /tmp/gqai 2>&1 | tail -2
+          cd /tmp/gqai
+          git sparse-checkout set third_party/tonylica-32-85306-task-generators \
+            third_party/syed3000-vqcc-own-circuit-portfolio-v12 \
+            third_party/thembones-milestone-generators-v2 \
+            generators verifiers sample_submission kickmix 2>&1 | tail -2
+          du -sh /tmp/gqai/third_party/* 2>/dev/null || true
+          # The public-floor evidence (pins + sha-verified member record) lives
+          # outside the mirror; it is small and text-only.
+          rm -rf /tmp/cld
+          git clone --depth 1 https://github.com/clduab11/quantum-hackathon.git /tmp/cld 2>&1 | tail -1
+          cp -r /tmp/cld/ledger/evidence/public-floor-20261201 ./public_floor_evidence
+      - name: Rebuild Tony Li 32.85306 circuits (sha-pinned)
+        run: |
+          set -x
+          mkdir -p build
+          cd /tmp/gqai/third_party/tonylica-32-85306-task-generators
+          python generate.py all --output "$GITHUB_WORKSPACE/build/tonylica" 2>&1 | tail -20
+          cd "$GITHUB_WORKSPACE/build"
+          ls -la tonylica 2>/dev/null || true
+          sha256sum tonylica/dqi.kmb tonylica/invsqrt.kmb tonylica/dfthcsos/*.kmb 2>/dev/null || true
+      - name: Verify with official verifiers
+        if: always()
+        run: |
+          set -x
+          python scripts/rebuild_frontier.py --build-dir build/tonylica \
+            --kickmix /tmp/gqai/third_party/tonylica-32-85306-task-generators/runtime/kickmix \
+            --verifiers /tmp/gqai/verifiers 2>&1 | tee build/verify.log | tail -40
+      - name: Sync results to branch
+        if: always()
+        run: |
+          set -x
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p kaggle_data/extracted
+          # Keep only small evidence artifacts in git; never commit big .kmb files.
+          find build -name '*.log' -o -name '*.json' -o -name '*.txt' 2>/dev/null | while read -r f; do
+            cp "$f" "kaggle_data/extracted/$(echo "$f" | tr '/' '_')" 2>/dev/null || true
+          done
+          find build -name '*.sha256' -exec cp {} kaggle_data/extracted/ \; 2>/dev/null || true
+          git add -A kaggle_data 2>/dev/null || true
+          git status --porcelain | head -20
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: kickmix rebuild/verify run ${GITHUB_RUN_ID}"
+            git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
+          else
+            echo "NO_CHANGES_TO_COMMIT"
+          fi
