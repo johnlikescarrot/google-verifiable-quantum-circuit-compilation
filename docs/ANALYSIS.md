@@ -19,6 +19,29 @@ Because the overall metric is a geometric mean, the required improvement can
 come from any combination of task-level cost reductions whose product is at
 least \(1.04887\).
 
+### Exact per-task cost functions (competition evaluation page)
+
+$$\text{Score}=\left(\prod_{b=1}^{3}\frac{cost_b^{\text{ref}}}{cost_b}\right)^{1/3}$$
+
+| Task | Cost | Notes |
+|---|---|---|
+| `invsqrt` | \(Q \times C\), \(C = T_{\text{Toffoli}} + T_{\text{T}}/4\) | per shot |
+| `dqi` | \(R(\epsilon_+) \times Q^2 \times T\), \(R(\epsilon)=\ln 2-\ln(\tfrac12+2\epsilon)\) | per shot; \(\epsilon_+\) is an upper confidence bound on decoder failure |
+| `dfthcsos` | \(\lambda_{\text{eff}} \times T \times Q\), \(\lambda_{\text{eff}}=E_{gap}(2\Lambda-E_{gap})\) | whole block encoding; any ANGLE circuit wider than **128 qubits** is rejected |
+
+Consequences for the search:
+
+- `dqi` is quadratic in qubits, so a decoder change that trades qubit count for
+  a small Toffoli increase is usually favourable, while Toffoli-only savings are
+  heavily diluted by \(Q^2 \approx 810{,}000\).
+- `dfthcsos` cost depends on the **whole** block encoding, not just the submitted
+  ANGLEs, so the 15 loaders and `submission.npz` must be optimised jointly.
+- `invsqrt` is linear in qubits and nearly linear in Toffoli-equivalents, so the
+  proportional saving needed there is the most directly actionable.
+
+The leaderboard's 35.26648 requires a geometric-mean ratio of 1.04887, i.e. a
+uniform **4.89%** cost cut (or an equivalent combination across tasks).
+
 ## Leading public portfolio
 
 The leading notebooks publish an 18-member, 151,341,059-byte archive with these
