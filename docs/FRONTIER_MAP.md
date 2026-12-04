@@ -63,3 +63,13 @@ R3 is the *verification ladder*: we can only run it once Kaggle datasets are pul
 - `kaggle_submit.yml` — dispatch-triggered; needs secrets; refuses to run without them.
 - Local: `.venv-vqcc` + `work/` mirror; invsqrt baseline verification running (expect
   2,076,774.2337 with empty salt) — proves the local oracle before we trust it.
+## 5. Competitive context (maxoubvd PLAN.md, 2026-11-28 snapshot)
+
+- Leaderboard rose 28.23 → 33.10 (20–21 Nov) → 33.62344 (3 Dec). Private leaders were at
+  34.8–35.3 in late Nov; the public set has never reached them.
+- The mirror team's own ladder: 27.00209 (v12 generators) → 28.23444 (public set) →
+  33.10186 (21 Nov frontier set) → 33.29 projected (maoxin123 8-salt set, 28 Nov).
+- Their Phase 3 = "beyond the public set from our own source: new kernels, widths, fits";
+  Phase 4 (17–20 Jan) = private-salt robustness first. Same strategy we need.
+- Exchange rates at the 21 Nov frontier (their table): chemistry was the cheapest task to
+  improve per unit effort; invsqrt was qubit-floor-bound; dqi needed a decoder redesign.
