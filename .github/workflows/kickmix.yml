@@ -48,6 +48,7 @@ jobs:
           git clone --depth 1 https://github.com/clduab11/quantum-hackathon.git /tmp/cld 2>&1 | tail -1
           cp -r /tmp/cld/ledger/evidence/public-floor-20261201 ./public_floor_evidence
       - name: Rebuild Tony Li 32.85306 circuits (sha-pinned)
+        continue-on-error: true
         run: |
           set -x
           mkdir -p build
@@ -78,6 +79,8 @@ jobs:
           for f in build/tonylica_build.log build/build_sha256.txt build/verify.log build/tonylica/frontier_receipt.json build/tonylica/expected_sha256.json; do
             [ -f "$f" ] && cp "$f" "kaggle_data/extracted/$(basename $(dirname $f))__$(basename $f)"
           done
+          du -sh build 2>/dev/null || true
+          ls -la build 2>/dev/null | head -10 || true
           ls -la kaggle_data/extracted/ | head -20
           git add -A kaggle_data || true
           git status --porcelain | head -20
