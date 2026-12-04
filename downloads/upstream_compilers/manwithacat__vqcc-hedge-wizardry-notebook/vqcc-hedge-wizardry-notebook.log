@@ -1,0 +1,44 @@
+[{"stream_name":"stderr","time":8.913871533,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.913933854,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.913941336,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.913945366,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.6708336,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.670869732,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.670875979,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.670879968,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":36.399100682,"data":"30 entries in entries.csv (sha256 861de294afbc9251...)\n"}
+,{"stream_name":"stdout","time":47.908893917,"data":"manifest: /kaggle/input/datasets/manwithacat/vqcc-apache-public-circuits/manifest.csv (844 circuits, sha256 3a2bd9f6daeed981...)\n"}
+,{"stream_name":"stdout","time":47.908941477,"data":"invsqrt   156 candidates; picked 19ac00a3612d ranking cost 6.012779e+04 (default salt); default-salt cost 6.012779e+04\n"}
+,{"stream_name":"stdout","time":47.90894859,"data":"dqi       166 candidates; picked 6f292c66cf0b ranking cost 3.050244e+11 (zero-failure); default-salt cost 3.064253e+11; ties within noise, earlier public kept: bdf9ad29dc76, 3fb3bafb43fe\n"}
+,{"stream_name":"stdout","time":47.908962685,"data":"chemistry 522 candidates; picked 2464e562c0c9 ranking cost 2.443094e+08 (default salt); default-salt cost 2.443094e+08\n"}
+,{"stream_name":"stdout","time":47.908967602,"data":"parts/assembly_best.json: verified 2.443094e+08 (2026-12-02) vs best single family 2464e562c0c9 2.443094e+08\n"}
+,{"stream_name":"stdout","time":53.795791887,"data":"assembled and hash-checked: ['dfthcsos', 'dqi.kmb', 'invsqrt.kmb']\n"}
+,{"stream_name":"stdout","time":104.224411829,"data":"invsqrt: public 19ac00a3612d (6.012779e+04, default salt) stays; best entry HW-26 1ba197b02771 (7.867357e+04) does not beat it beyond the tie threshold\n"}
+,{"stream_name":"stdout","time":104.224450127,"data":"dqi: public 6f292c66cf0b (3.050244e+11, zero-failure) stays; best entry HW-31 f6b555a64f59 (3.458686e+11) does not beat it beyond the tie threshold\n"}
+,{"stream_name":"stdout","time":104.224458331,"data":"chemistry: Hedge Wizardry HW-32 7961b0d6d9ae (405 qubits, ranking cost 2.443028e+08) replaces public 2464e562c0c9 by goodpjw2008 (2.443094e+08, default salt): -0.003%\n"}
+,{"stream_name":"stdout","time":117.066743,"data":"kickmix_tools 0.3.0 from /kaggle/usr/lib/notebooks/manwithacat/kickmix_tools\n"}
+,{"stream_name":"stdout","time":118.688469455,"data":"fork: installed via local wheel kickmix-0.3.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (SHA-256 matches SHA256SUMS)\n"}
+,{"stream_name":"stdout","time":118.68850713,"data":"fork: directory /tmp/kickmix_fork\n"}
+,{"stream_name":"stdout","time":118.688512964,"data":"fork: kickmix 0.3.1, kickmix_tools 0.3.0\n"}
+,{"stream_name":"stdout","time":118.688519002,"data":"fork provenance: {'kickmix_tools_version': '0.3.0', 'fork_version': '0.3.1', 'fork_install': 'local wheel kickmix-0.3.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (SHA-256 matches SHA256SUMS)', 'fork_build_dir': '/tmp/kickmix_fork', 'engine_version': None, 'engine_install': None, 'engine_build_dir': None}\n"}
+,{"stream_name":"stdout","time":120.082165805,"data":"engine: installed via local wheel /kaggle/input/kickmix-engine-wheels/kickmix_engine-0.6.0-cp312-abi3-manylinux_2_28_x86_64.whl (SHA-256 matches SHA256SUMS.txt and release-manifest.json; sha256 76f02ccec00ab978...)\n"}
+,{"stream_name":"stdout","time":120.082220659,"data":"engine: directory /kaggle/working/kickmix_engine\n"}
+,{"stream_name":"stdout","time":120.08222663,"data":"engine: kickmix-engine 0.6.0, kickmix_tools 0.3.0\n"}
+,{"stream_name":"stdout","time":120.082231017,"data":"kickmix-engine: /kaggle/working/kickmix_engine\n"}
+,{"stream_name":"stdout","time":130.986072828,"data":"competition data: /kaggle/input/competitions/google-verifiable-quantum-circuit-compilation\n"}
+,{"stream_name":"stdout","time":156.157325052,"data":"— = not applicable (only the DQI verifier counts value and phase errors) or not recorded in a reused report.\n"}
+,{"stream_name":"stdout","time":156.157371161,"data":"verification: 1 pick(s) verified this run, 2 reused an earlier official-verifier PASS for the exact bytes (FORCE_FULL_VERIFY = False)\n"}
+,{"stream_name":"stdout","time":156.157376832,"data":"  invsqrt: reused: manifest.csv local report (local official verifier, default salt), 2026-12-02; report sha256 0b7f19934582dfbc…\n"}
+,{"stream_name":"stdout","time":156.157380891,"data":"  dqi: reused: manifest.csv local report (local official verifier, default salt), 2026-11-29; report sha256 399080554bef8f08…\n"}
+,{"stream_name":"stdout","time":156.157384467,"data":"  chemistry: verified this run: kickmix-engine (official verifier file, engine simulator)\n"}
+,{"stream_name":"stdout","time":156.157387989,"data":"expected geometric mean: 33.62309 (DQI zero-failure); this run's single default-salt draw: 33.57177\n"}
+,{"stream_name":"stdout","time":187.120024158,"data":"wrote /kaggle/working/submission.zip and /kaggle/working/check.json\n"}
+,{"stream_name":"stderr","time":191.360394495,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":191.360435322,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":191.58301397,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":191.58304835,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":192.621251073,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":192.734597225,"data":"[NbConvertApp] Writing 220918 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":196.063495351,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":197.008071986,"data":"[NbConvertApp] Writing 625181 bytes to __results__.html\n"}
+]

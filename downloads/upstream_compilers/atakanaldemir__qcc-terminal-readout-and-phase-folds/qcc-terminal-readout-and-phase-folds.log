@@ -1,0 +1,75 @@
+[{"stream_name":"stderr","time":7.692547865,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.692604715,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.692608895,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.692611455,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.334832051,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.334878541,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.334883311,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.334886671,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":23.418042084,"data":"Official inputs and all18candidate members: exact SHA256 PASS\n"}
+,{"stream_name":"stdout","time":23.881622086,"data":"Original409 research archive members retained exact; new review/own sources appended. Public Python never executed.\n"}
+,{"stream_name":"stdout","time":23.962815064,"data":"Own228 reviewed streaming sources/native fixtures exact SHA PASS\n"}
+,{"stream_name":"stdout","time":24.030361728,"data":"Own230 POSIX archive pins PASS. New inverse attribution and exact own prior evidence explicit.\n"}
+,{"stream_name":"stdout","time":29.243969094,"data":"{\"mode\":\"apply\",\"edits\":0,\"source_static_Toffoli\":1560,\"candidate_static_Toffoli\":1560,\"saved_static_Toffoli\":0,\"Q\":44}\n"}
+,{"stream_name":"stdout","time":29.244017223,"data":"\n"}
+,{"stream_name":"stdout","time":29.256146338,"data":"{\"mode\":\"l1-plan-symbolic\",\"Q\":7,\"source_ops\":5,\"chains\":1,\"saved_static_Toffoli\":1,\"new_classical_bits\":1,\"exact_product_restoration\":true,\"changed_then_restored_controls\":0,\"all_cache_intervals_idle\":true,\"all_caches_unconditionally_HMR_reset\":true,\"exact_DAG_nodes\":12,\"exact_DAG_terms\":14,\"independent_active_cuts\":1,\"certificates\":[{\"cache\":6,\"first\":1,\"second\":4,\"prior_HMR\":0,\"a\":0,\"b\":1,\"target\":2,\"exact_product_id\":9}]}\n"}
+,{"stream_name":"stdout","time":29.256191348,"data":"\n"}
+,{"stream_name":"stdout","time":29.269134042,"data":"{\"mode\":\"apply\",\"edits\":2,\"source_static_Toffoli\":2,\"candidate_static_Toffoli\":1,\"saved_static_Toffoli\":1,\"Q\":7}\n"}
+,{"stream_name":"stdout","time":29.269176482,"data":"\n"}
+,{"stream_name":"stdout","time":29.280463927,"data":"{\"mode\":\"l1-plan-symbolic\",\"Q\":8,\"source_ops\":7,\"chains\":2,\"saved_static_Toffoli\":2,\"new_classical_bits\":1,\"exact_product_restoration\":true,\"changed_then_restored_controls\":0,\"all_cache_intervals_idle\":true,\"all_caches_unconditionally_HMR_reset\":true,\"exact_DAG_nodes\":15,\"exact_DAG_terms\":21,\"independent_active_cuts\":1,\"certificates\":[{\"cache\":6,\"first\":2,\"second\":5,\"prior_HMR\":0,\"a\":0,\"b\":1,\"target\":2,\"exact_product_id\":9},{\"cache\":7,\"first\":3,\"second\":6,\"prior_HMR\":1,\"a\":4,\"b\":5,\"target\":3,\"exact_product_id\":11}]}\n"}
+,{"stream_name":"stdout","time":29.280509167,"data":"\n"}
+,{"stream_name":"stdout","time":29.292670042,"data":"{\"mode\":\"apply\",\"edits\":4,\"source_static_Toffoli\":4,\"candidate_static_Toffoli\":2,\"saved_static_Toffoli\":2,\"Q\":8}\n"}
+,{"stream_name":"stdout","time":29.292704162,"data":"\n"}
+,{"stream_name":"stdout","time":29.305412616,"data":"{\"mode\":\"l1-plan-symbolic\",\"Q\":7,\"source_ops\":6,\"chains\":1,\"saved_static_Toffoli\":1,\"new_classical_bits\":1,\"exact_product_restoration\":true,\"changed_then_restored_controls\":1,\"all_cache_intervals_idle\":true,\"all_caches_unconditionally_HMR_reset\":true,\"exact_DAG_nodes\":13,\"exact_DAG_terms\":16,\"independent_active_cuts\":1,\"certificates\":[{\"cache\":6,\"first\":1,\"second\":5,\"prior_HMR\":0,\"a\":0,\"b\":1,\"target\":2,\"exact_product_id\":9}]}\n"}
+,{"stream_name":"stdout","time":29.305488905,"data":"\n"}
+,{"stream_name":"stdout","time":29.318672039,"data":"{\"mode\":\"apply\",\"edits\":2,\"source_static_Toffoli\":2,\"candidate_static_Toffoli\":1,\"saved_static_Toffoli\":1,\"Q\":7}\n"}
+,{"stream_name":"stdout","time":29.318718299,"data":"\n"}
+,{"stream_name":"stdout","time":29.330744393,"data":"\n"}
+,{"stream_name":"stdout","time":29.334314189,"data":"ERROR: cache touched within retained interval\n"}
+,{"stream_name":"stdout","time":29.334334019,"data":"\n"}
+,{"stream_name":"stdout","time":29.342921038,"data":"\n"}
+,{"stream_name":"stdout","time":29.343701847,"data":"Unproved product at chain 0 cache 6 first 1 second 4 controls 0,1 last writes 2,-1 expressions 9,12 DAG 13\n"}
+,{"stream_name":"stdout","time":29.343713467,"data":"ERROR: exact XOR-AND product not restored\n"}
+,{"stream_name":"stdout","time":29.343717557,"data":"\n"}
+,{"stream_name":"stdout","time":29.355851902,"data":"\n"}
+,{"stream_name":"stdout","time":29.356659301,"data":"ERROR: symbolic cut within captured scope\n"}
+,{"stream_name":"stdout","time":29.356699501,"data":"\n"}
+,{"stream_name":"stdout","time":29.372482131,"data":"{\"mode\":\"own231-scoped-plan\",\"Q\":9,\"chains\":1,\"saved_static_Toffoli\":1,\"scoped_chains\":1,\"different_target_pairs\":1,\"path_merged_zero_certificates\":1,\"identical_live_scope_certified\":true,\"scope_bits_unchanged\":true,\"all_cache_intervals_idle\":true,\"all_caches_path_clean\":true,\"arbitrary_cut_product_restoration_proven\":false}\n"}
+,{"stream_name":"stdout","time":29.37252716,"data":"\n"}
+,{"stream_name":"stdout","time":29.38094896,"data":"{\"mode\":\"apply\",\"edits\":2,\"source_static_Toffoli\":3,\"candidate_static_Toffoli\":2,\"saved_static_Toffoli\":1,\"Q\":9}\n"}
+,{"stream_name":"stdout","time":29.38097755,"data":"\n"}
+,{"stream_name":"stdout","time":29.395783541,"data":"{\"mode\":\"own231-scoped-plan\",\"Q\":9,\"chains\":1,\"saved_static_Toffoli\":1,\"scoped_chains\":1,\"different_target_pairs\":1,\"path_merged_zero_certificates\":1,\"identical_live_scope_certified\":true,\"scope_bits_unchanged\":true,\"all_cache_intervals_idle\":true,\"all_caches_path_clean\":true,\"arbitrary_cut_product_restoration_proven\":false}\n"}
+,{"stream_name":"stdout","time":29.395827311,"data":"\n"}
+,{"stream_name":"stdout","time":29.40421892,"data":"{\"mode\":\"apply\",\"edits\":2,\"source_static_Toffoli\":3,\"candidate_static_Toffoli\":2,\"saved_static_Toffoli\":1,\"Q\":9}\n"}
+,{"stream_name":"stdout","time":29.40425086,"data":"\n"}
+,{"stream_name":"stdout","time":29.416084536,"data":"\n"}
+,{"stream_name":"stdout","time":29.419611981,"data":"ERROR: scope bit changed within retention\n"}
+,{"stream_name":"stdout","time":29.419637891,"data":"\n"}
+,{"stream_name":"stdout","time":29.427697671,"data":"\n"}
+,{"stream_name":"stdout","time":29.42843163,"data":"ERROR: cache lacks path-merged clean-HMR proof\n"}
+,{"stream_name":"stdout","time":29.42845097,"data":"\n"}
+,{"stream_name":"stdout","time":29.440228625,"data":"\n"}
+,{"stream_name":"stdout","time":29.441074634,"data":"ERROR: first/second scope identities differ\n"}
+,{"stream_name":"stdout","time":29.441093484,"data":"\n"}
+,{"stream_name":"stdout","time":40.06866831,"data":"{\"mode\":\"merge\",\"source_ops\":57666786,\"stable_segments\":138,\"windows\":24,\"saved_static_Toffoli\":400,\"Q\":890}\n"}
+,{"stream_name":"stdout","time":40.06873457,"data":"\n"}
+,{"stream_name":"stdout","time":46.533653391,"data":"{\"mode\":\"apply\",\"edits\":24,\"source_static_Toffoli\":368750,\"candidate_static_Toffoli\":368350,\"saved_static_Toffoli\":400,\"Q\":890}\n"}
+,{"stream_name":"stdout","time":46.533706931,"data":"\n"}
+,{"stream_name":"stdout","time":51.167934029,"data":"{\"mode\":\"merge\",\"source_ops\":57667186,\"stable_segments\":122,\"windows\":0,\"saved_static_Toffoli\":0,\"Q\":890}\n"}
+,{"stream_name":"stdout","time":51.167986369,"data":"\n"}
+,{"stream_name":"stdout","time":58.524314736,"data":"{\"mode\":\"own231-scoped-plan\",\"Q\":890,\"chains\":14,\"saved_static_Toffoli\":14,\"scoped_chains\":12,\"different_target_pairs\":12,\"path_merged_zero_certificates\":14,\"identical_live_scope_certified\":true,\"scope_bits_unchanged\":true,\"all_cache_intervals_idle\":true,\"all_caches_path_clean\":true,\"arbitrary_cut_product_restoration_proven\":false}\n"}
+,{"stream_name":"stdout","time":58.524354676,"data":"\n"}
+,{"stream_name":"stdout","time":64.913272819,"data":"{\"mode\":\"apply\",\"edits\":28,\"source_static_Toffoli\":368350,\"candidate_static_Toffoli\":368336,\"saved_static_Toffoli\":14,\"Q\":890}\n"}
+,{"stream_name":"stdout","time":64.913319199,"data":"\n"}
+,{"stream_name":"stdout","time":65.266831794,"data":"BEGIN_GF24_RETAINED14_44_AUDIT\n"}
+,{"stream_name":"stdout","time":65.266890024,"data":"{\"DQI_repair_branch_preserved\": true, \"applied\": {\"result\": {\"Q\": 890, \"candidate_static_Toffoli\": 368336, \"edits\": 28, \"mode\": \"apply\", \"saved_static_Toffoli\": 14, \"source_static_Toffoli\": 368350}, \"returncode\": 0, \"seconds\": 6.399514936000003, \"stderr\": \"\"}, \"baseline40_SHA\": \"127c4a26f40b32030c1a841df4665a4a8055bea0dfc2d8dd264aa6e4201dc8f7\", \"chain_file_sha256\": \"0f01c8565fc01aa18d28461032a1e2aecfce813d30935d5a9f2b7a7a11241934\", \"creates_competition_entry\": false, \"creates_submission_ZIP\": false, \"current_branch_retained14\": true, \"custom_child_RSS_bytes\": 215900160, \"new_DQI_sha256\": \"eea2d627326328cfce2ebdf1791c1097c01c268cacafc60254ee432ad0ed4028\", \"new_full_original_and_matched_native_pending\": true, \"old37_branch_preserved\": true, \"plan_sha256\": \"ffa1e90cc418584172ac4db4cd150ebe712a145ada8b8bbcb7af84c19bef97ad\", \"scope_zero_idle_lifetime\": {\"result\": {\"Q\": 890, \"all_cache_intervals_idle\": true, \"all_caches_path_clean\": true, \"arbitrary_cut_product_restoration_proven\": false, \"chains\": 14, \"different_target_pairs\": 12, \"identical_live_scope_certified\": true, \"mode\": \"own231-scoped-plan\", \"path_merged_zero_certificates\": 14, \"saved_static_Toffoli\": 14, \"scope_bits_unchanged\": true, \"scoped_chains\": 12}, \"returncode\": 0, \"seconds\": 6.727027502999988, \"stderr\": \"\"}, \"status\": \"GF24_MERGE400_RETAINED14_STRUCTURAL_PASS_FRESH_FULL_PENDING\", \"universal_equivalence_claim\": false}\n"}
+,{"stream_name":"stdout","time":65.266927354,"data":"END_GF24_RETAINED14_44_AUDIT\n"}
+,{"stream_name":"stderr","time":68.210593251,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":68.210629742,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":68.399423028,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":68.399468078,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":69.219991271,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":69.300790419,"data":"[NbConvertApp] Writing 873019 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":72.188467786,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":72.806699186,"data":"[NbConvertApp] Writing 1261908 bytes to __results__.html\n"}
+]

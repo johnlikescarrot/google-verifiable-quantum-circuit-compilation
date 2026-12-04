@@ -1,0 +1,66 @@
+[
+ {
+  "name": "threaded SHA-256 over all candidate files",
+  "replaces": "one file after another",
+  "before": 3237.4195689999397,
+  "after": 3191.4173579998533,
+  "unit": "ms",
+  "why": "50 files, 1,036 MB; hashlib drops the GIL on large blocks"
+ },
+ {
+  "name": "4 MiB read blocks",
+  "replaces": "64 KiB blocks",
+  "before": 3061.083051999958,
+  "after": 3142.8734470000563,
+  "unit": "ms",
+  "why": "one 1,015 MB file; fewer Python-level iterations (best block here: 64 KiB)"
+ },
+ {
+  "name": "zip-directory fingerprints",
+  "replaces": "unpacking and hashing every member",
+  "before": 13143.644836000021,
+  "after": 1.3905069999964326,
+  "unit": "ms",
+  "why": "2 attached archives; the CRC-32 and size are already stored in each zip"
+ },
+ {
+  "name": "hash while copying",
+  "replaces": "copy, then read again to hash",
+  "before": 3667.840905000048,
+  "after": 4205.552610999803,
+  "unit": "ms",
+  "why": "the second read of a 590 MB file disappears"
+ },
+ {
+  "name": "raw-inflate member reader",
+  "replaces": "zipfile's ZipExtFile",
+  "before": 5849.348581999948,
+  "after": 6614.191180000034,
+  "unit": "ms",
+  "why": "dqi.kmb, 1,015 MB inflated; reads the compressed bytes in 4 MiB blocks instead of 4 KiB and checks the CRC-32 itself"
+ },
+ {
+  "name": "streaming packer with pipelined hashing",
+  "replaces": "read each member whole, writestr, hash afterwards",
+  "before": 4737.276404000113,
+  "after": 3685.3202899997086,
+  "unit": "ms",
+  "why": "holds 4 MiB instead of 1,015 MB in memory; same archive bytes and member hashes (asserted)"
+ },
+ {
+  "name": "hash on a helper thread",
+  "replaces": "hash inside the copy loop",
+  "before": 3777.8825390000748,
+  "after": 3689.2512699996587,
+  "unit": "ms",
+  "why": "SHA-256 of block k overlaps the read of block k+1 and the write of block k"
+ },
+ {
+  "name": "fingerprint dedupe before verifying",
+  "replaces": "verify every copy found",
+  "before": 100.13833333333335,
+  "after": 34.18500000000001,
+  "unit": "minutes",
+  "why": "9 component sightings collapse to 5 distinct units"
+ }
+]
