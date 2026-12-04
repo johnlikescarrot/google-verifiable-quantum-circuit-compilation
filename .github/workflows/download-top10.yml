@@ -1,6 +1,11 @@
 name: Download top 10 Kaggle submissions
 
 on:
+  push:
+    branches:
+      - arena/3c503d61-google-verifiable-quantum-circ
+    paths:
+      - .github/workflows/download-top10.yml
   workflow_dispatch:
     inputs:
       download_inputs:
@@ -48,14 +53,21 @@ jobs:
           PYTHONUNBUFFERED: "1"
         run: |
           mkdir -p materials/downloads
-          python tools/kaggle_materials.py download \
-            --manifest materials/top10.json \
-            --root materials/downloads \
-            --limit 10 \
-            --report materials/last-download-summary.json \
-            ${{ inputs.download_inputs && '--download-inputs' || '--no-download-inputs' }} \
-            ${{ inputs.require_complete && '--require-complete' || '--no-require-complete' }} \
-            ${{ inputs.refresh_ranking && '--refresh-ranking' || '' }}
+          args=(--manifest materials/top10.json --root materials/downloads --limit 10 --report materials/last-download-summary.json)
+          if [[ "${{ github.event_name }}" != "workflow_dispatch" || "${{ inputs.download_inputs }}" == "true" ]]; then
+            args+=(--download-inputs)
+          else
+            args+=(--no-download-inputs)
+          fi
+          if [[ "${{ github.event_name }}" != "workflow_dispatch" || "${{ inputs.require_complete }}" == "true" ]]; then
+            args+=(--require-complete)
+          else
+            args+=(--no-require-complete)
+          fi
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.refresh_ranking }}" == "true" ]]; then
+            args+=(--refresh-ranking)
+          fi
+          python tools/kaggle_materials.py download "${args[@]}"
 
       - name: Analyze all downloaded materials
         if: always()
