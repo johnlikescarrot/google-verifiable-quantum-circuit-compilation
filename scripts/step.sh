@@ -1,13 +1,29 @@
 #!/usr/bin/env bash
-# Exactly one command for the CI runner to execute. Edit this file, then push (see
-# scripts/ci_run.py); the push triggers the run.  Keep it short: the real work belongs in
-# scripts/ or workflows/, which this file may call.
-#
-# The runner runs from the repository root with the competition data NOT pre-fetched, so this
-# step must fetch it itself (scripts/fetch_competition_data.sh) when needed.
+# Exactly one command for the CI runner. Edit this file, then push; the push triggers the run.
+# Everything this step produces that must survive MUST be written under a tracked path
+# (research/ci/), because work/ is git-ignored and Actions logs/artifacts are unreachable here.
 set -uo pipefail
 
-echo "=== step.sh $(date -u +%FT%TZ) ==="
+LOGDIR=research/ci
+mkdir -p "$LOGDIR"
+LOG="$LOGDIR/last_log.txt"
+: > "$LOG"
+exec > >(tee -a "$LOG") 2>&1
+
+echo "=== step.sh $(date -u +%FT%TZ) on $(uname -m), $(nproc) cpu ==="
+python3 -V
+free -g | head -2
+
 python3 -m pip install --quiet numpy scipy 2>&1 | tail -2
-bash scripts/fetch_competition_data.sh 2>&1 | tail -5
-echo "=== python $(python3 -V) ==="
+
+echo "=== fetch competition data"
+bash scripts/fetch_competition_data.sh || { echo "FETCH FAILED"; exit 1; }
+
+echo "=== build circuits from source"
+bash scripts/build_circuits.sh work/cand/sc
+
+echo "=== verify built circuits (official verifiers, competition kickmix)"
+python3 scripts/score_submission.py work/cand/sc --tasks dqi --salt '' \
+        --json-out "$LOGDIR/built_scores.json" || echo "SCORE FAILED rc=$?"
+
+echo "=== done $(date -u +%FT%TZ)"
