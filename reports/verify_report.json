@@ -1,0 +1,51 @@
+{
+  "verifications": {
+    "dfthcsos": {
+      "cmd": [
+        "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+        "work/verifiers/dfthcsos/verify.py",
+        "work/built/dfthcsos",
+        "--shots-per-address",
+        "8"
+      ],
+      "elapsed_s": 0.7,
+      "payload": {
+        "raw": "{\n  \"status\": \"FAIL\",\n  \"error\": \"FCIDUMP not found: /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/verifiers/dfthcsos/FeMoCo76o113e.fcidump\"\n}\n",
+        "status": "FAIL",
+        "stderr": ""
+      }
+    },
+    "dqi": {
+      "cmd": [
+        "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+        "work/verifiers/dqi/verify_submission_dqi.py",
+        "work/built/dqi.kmb",
+        "--num-shots",
+        "1024"
+      ],
+      "elapsed_s": 4.1,
+      "payload": {
+        "raw": "{\n  \"status\": \"FAIL\",\n  \"error\": \"Effective error rate 0.0830 >= 1/16 at log2_delta=-128.0 (empirical=0.0000, value_errors=0/1024, phase_errors=0/1024)\"\n}\n",
+        "status": "FAIL",
+        "stderr": ""
+      }
+    },
+    "invsqrt": {
+      "cmd": [
+        "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+        "work/verifiers/invsqrt/verify_submission_invsqrt.py",
+        "work/built/invsqrt.kmb",
+        "--shots-per-x",
+        "1",
+        "--batch-size",
+        "12"
+      ],
+      "elapsed_s": 39.6,
+      "payload": {
+        "raw": "{\n  \"status\": \"PASS\",\n  \"score\": 61696.20308917603,\n  \"toffoli_equivalent\": 1581.953925363488,\n  \"toffoli_count\": 1339.8745536871156,\n  \"max_toffoli_count\": 1452,\n  \"t_count\": 1.0,\n  \"rotation_count\": 33.0,\n  \"rotation_eps\": 1.2357022033283555e-13,\n  \"num_qubits\": 39,\n  \"reaction_depth\": 1231,\n  \"num_ops\": 24387,\n  \"verified_shots\": 3133452,\n  \"worst_error_over_tolerance\": 0.9998178006580166,\n  \"worst_x\": 70,\n  \"circuit_sha256\": \"68eb8c13ebc75c5e443ed5a8c6357c2c77e6676c499ed1324108bf025faf1489\"\n}\n",
+        "status": "FAIL",
+        "stderr": ""
+      }
+    }
+  }
+}

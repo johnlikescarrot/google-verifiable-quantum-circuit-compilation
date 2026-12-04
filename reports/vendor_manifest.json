@@ -1,0 +1,36 @@
+{
+  "engine_kickmix_sha256": "c66b3216c4029e0cdfd09054306aa0feadf53ab2f50c1164e37f752874e5005e",
+  "upstream": {
+    "manwithacat/vqcc-quantum-voodoo": {
+      "members": [
+        "vendor",
+        "qv",
+        "build"
+      ],
+      "tarball": "https://codeload.github.com/manwithacat/vqcc-quantum-voodoo/tar.gz/HEAD"
+    },
+    "maxoubvd/google-quantum-ai": {
+      "members": [
+        "google-verifiable-quantum-circuit-compilation/verifiers",
+        "google-verifiable-quantum-circuit-compilation/kickmix",
+        "google-verifiable-quantum-circuit-compilation/sample_submission",
+        "third_party/tonylica-32-85306-task-generators",
+        "third_party/syed3000-vqcc-own-circuit-portfolio-v12"
+      ],
+      "tarball": "https://codeload.github.com/maxoubvd/google-quantum-ai/tar.gz/8b8630ceebbac8320b0df98533b4af6aa700782d"
+    }
+  },
+  "verifiers": {
+    "__init__.py": "e9a6ecf253c343528578be5fa92eb820ccade63333aebb784552fb4ae75dbc0b",
+    "angle_k_reference_circuit.py": "8daccdca69f2d718b0176cd9281803df84a988ea5ac6c167fbb02e461ac2b371",
+    "circuits.py": "fc027b52fdcebe14404f403a089122485d097ed65d03e6d989623d620b1ab68c",
+    "costs_prepare.py": "7f1e190c42fc5325f3e6689fbbef51f95b0cb12f1c828cda92b6c088e72206da",
+    "dfthc_math.py": "ae82898d47a7a86b96378fb906e0f8a9f46003065cf19c7c09952a123b5b5af8",
+    "dqi_reference_circuit.py": "2b8e1b80a806157c333a7e308eaf2499ee09de499efbc05875202c327959959e",
+    "nr_reference_circuit.py": "bb90330dcf774f7b502de471293facba67f27952cc8808fe4a9970a9b1322e23",
+    "reference.py": "a2d5a63191d655729e29f0fde1e85fe4630bf896a91a63bb894d8d7daf71ed39",
+    "verify.py": "0775be7a528922367caebe9e4d051d6199811f1aefeaa4b793eaaa4621b8ec9d",
+    "verify_submission_dqi.py": "f14274bc0943fb9769ddb01131be6063191a15009fe1caf1d4bdd9fd25194e65",
+    "verify_submission_invsqrt.py": "ddef520dec6b68d1cf0a6f328ddd36d79eb84570b9192cf3f7acaf073f06733a"
+  }
+}
