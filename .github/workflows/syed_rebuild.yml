@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Clone mirror (sparse: generators + third_party + verifiers + kickmix)
+      - name: Clone mirror (sparse generators, third_party, verifiers, kickmix)
         run: |
           set -x
           rm -rf /tmp/gqai
