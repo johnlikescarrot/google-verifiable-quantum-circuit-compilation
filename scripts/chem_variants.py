@@ -36,10 +36,9 @@ def sha(p: Path) -> str:
 def find_kits() -> dict[str, Path]:
     """Locate the two vendored generator kits inside the fetched assets."""
     out: dict[str, Path] = {}
-    base = ROOT / "data" / "assets" / "maxoubvd_third_party"
-    for cand in base.rglob("tonylica-32-85306-task-generators"):
+    for cand in (ROOT / "data" / "assets").rglob("tonylica-32-85306-task-generators"):
         out.setdefault("tonylica", cand)
-    for cand in base.rglob("thembones-milestone-generators-v2"):
+    for cand in (ROOT / "data" / "assets").rglob("thembones-milestone-generators-v2"):
         out.setdefault("thembones", cand)
     return out
 
@@ -74,6 +73,33 @@ def main() -> int:
               f"tonylica {r['thembones_bytes'] and ''}{r['tonylica_bytes']} "
               f"thembones {r['thembones_bytes']}")
 
+    # decide which family is cheaper for the swappable indices
+    print("\ncheaper family per index (static Toffolis):")
+    cheap = {}
+    try:
+        import sys as _s
+        _s.path.insert(0, str(ROOT / "data" / "comp" / "kickmix"))
+        import kickmix as km
+        for k in range(15):
+            toff = {}
+            for fam, base in (("tonylica", t), ("thembones", b)):
+                p = base / "loaders_kmx" / f"angle_k_{k}.kmx"
+                if not p.exists():
+                    p = base / "loaders_kmx" / f"angle_k_{k}.kmb"
+                if p.exists():
+                    try:
+                        toff[fam] = km.Circuit.from_file(str(p)).operation_statistics().num_toffoli_like
+                    except Exception:
+                        pass
+            if len(toff) == 2 and toff["tonylica"] != toff["thembones"]:
+                best = min(toff, key=toff.get)
+                cheap[k] = best
+                print(f"  k{k:02d}: tonylica {toff['tonylica']} thembones {toff['thembones']} -> {best}")
+    except ImportError:
+        print("  (kickmix not importable; skipping census)")
+    (ROOT / "data" / "manifests").mkdir(parents=True, exist_ok=True)
+    (ROOT / "data" / "manifests" / "chem_cheap_kits.json").write_text(json.dumps(cheap, indent=2) + "\n")
+
     if args.build:
         out = Path(args.build)
         if out.exists():
@@ -93,7 +119,13 @@ def main() -> int:
                 shutil.copyfile(src, dst)
                 swapped.append(k)
         print(f"swapped loaders: {swapped}")
-        env = {"PYTHONPATH": str(ROOT / "data" / "comp" / "kickmix"), "PATH": "/usr/bin:/bin"}
+        kms = ROOT / "data" / "comp" / "kickmix" / "kickmix.so"
+        if not kms.exists():
+            print(f"missing {kms} (run scripts/fetch_official_bundle.py)", file=sys.stderr)
+            return 2
+        import os
+        env = dict(os.environ)
+        env["PYTHONPATH"] = str(kms.parent) + (":" + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
         proc = subprocess.run([sys.executable, "build.py", str(out)], cwd=work, env=env,
                               capture_output=True, text=True)
         print(proc.stdout[-2000:])
