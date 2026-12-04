@@ -29,8 +29,8 @@ jobs:
   sweep:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    fail-fast: false
     strategy:
+      fail-fast: false
       max-parallel: 20
       matrix:
         cfg:
@@ -87,10 +87,10 @@ jobs:
           OPENBLAS_NUM_THREADS: "4"
           MKL_NUM_THREADS: "4"
         run: |
-          S1="${{ inputs.stage1_iters || '10000' }}"
-          S2="${{ inputs.stage2_iters || '3500' }}"
-          B1="${{ inputs.s1_budget_s || '3000' }}"
-          B2="${{ inputs.s2_budget_s || '1400' }}"
+          S1="${{ github.event.inputs.stage1_iters || '10000' }}"
+          S2="${{ github.event.inputs.stage2_iters || '3500' }}"
+          B1="${{ github.event.inputs.s1_budget_s || '3000' }}"
+          B2="${{ github.event.inputs.s2_budget_s || '1400' }}"
           python scripts/train_dfthc_shape.py \
             --R ${{ matrix.cfg.R }} \
             --B ${{ matrix.cfg.B }} \
