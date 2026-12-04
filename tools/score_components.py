@@ -30,9 +30,11 @@ def main() -> int:
     # Reference costs published in the competition material and reproduced by
     # the official baseline verifiers. They are recorded explicitly so a score
     # can never be inferred from an unlabeled notebook claim.
+    # Exact values, as read from the verifier receipts by a public notebook
+    # (prvsiyan v76) and confirmed by reproducing the published 33.62342.
     references = {
-        "invsqrt": 2076774.0,
-        "dqi": 24400000000000.0,
+        "invsqrt": 2076774.233715282,
+        "dqi": 24439463583672.93,
         "dfthcsos": 3355599588.3155365,
     }
     ratios = {name: references[name] / costs[name] for name in costs}
