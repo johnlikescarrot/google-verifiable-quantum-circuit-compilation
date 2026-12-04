@@ -35,12 +35,18 @@ jobs:
       - name: Download top-10 notebooks, outputs, logs, and linked inputs
         run: |
           mkdir -p research/kaggle_top10
+          set +e
           python scripts/download_kaggle_top10.py \
             --output artifacts/kaggle_top10 \
             2>&1 | tee research/kaggle_top10/download.log
-          cp artifacts/kaggle_top10/SUMMARY.md research/kaggle_top10/SUMMARY.md
-          cp artifacts/kaggle_top10/snapshot.json research/kaggle_top10/snapshot.json
-          cp artifacts/kaggle_top10/competition-code-page.txt research/kaggle_top10/competition-code-page.txt
+          download_status=${PIPESTATUS[0]}
+          set -e
+          for file in SUMMARY.md snapshot.json competition-code-page.txt competition-code-page.html; do
+            if [ -f "artifacts/kaggle_top10/$file" ]; then
+              cp "artifacts/kaggle_top10/$file" "research/kaggle_top10/$file"
+            fi
+          done
+          exit "$download_status"
 
       - name: Publish complete archive artifact
         if: always()
@@ -48,7 +54,7 @@ jobs:
         with:
           name: kaggle-top10-vqcc-${{ github.run_id }}
           path: artifacts/kaggle_top10
-          if-no-files-found: error
+          if-no-files-found: warn
           retention-days: 90
           compression-level: 6
 
