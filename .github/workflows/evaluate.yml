@@ -1,28 +1,13 @@
 name: Evaluate submission
 
 on:
-  workflow_dispatch:
-    inputs:
-      submission_run_id:
-        description: 'Actions run id to download submission artifact from (blank = baseline only)'
-        required: false
-        default: ''
-      submission_artifact:
-        description: 'Artifact name containing submission.zip'
-        required: false
-        default: 'kaggle-large-files'
-      submission_path:
-        description: 'Path to submission.zip within artifact/repo'
-        required: false
-        default: ''
-      shot_divisor:
-        description: 'Verification shot divisor (1 = full, >1 = faster estimate)'
-        required: false
-        default: '8'
-      baseline_only:
-        description: 'Only score the baseline (true/false)'
-        required: false
-        default: 'true'
+  push:
+    branches: ['arena/100778a2-google-verifiable-quantum-circ']
+    paths:
+      - '.github/workflows/evaluate.yml'
+      - 'eval_trigger.json'
+      - 'scripts/score_local.py'
+      - 'scripts/setup_env.sh'
 
 permissions:
   contents: write
@@ -40,27 +25,43 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Read trigger config
+        id: cfg
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          cfg = json.loads(pathlib.Path('eval_trigger.json').read_text()) if pathlib.Path('eval_trigger.json').exists() else {}
+          out = pathlib.Path(os.environ['GITHUB_OUTPUT'])
+          with out.open('a') as f:
+              f.write(f"shot_divisor={cfg.get('shot_divisor', 8)}\n")
+              f.write(f"baseline_only={str(cfg.get('baseline_only', True)).lower()}\n")
+              f.write(f"submission_run_id={cfg.get('submission_run_id', '')}\n")
+              f.write(f"submission_artifact={cfg.get('submission_artifact', 'kaggle-large-files')}\n")
+              f.write(f"submission_path={cfg.get('submission_path', '')}\n")
+          print('config:', cfg)
+          PY
       - name: Set up competition data + build kickmix
         run: bash scripts/setup_env.sh
       - name: Download submission artifact
-        if: ${{ inputs.submission_run_id != '' }}
+        if: ${{ steps.cfg.outputs.submission_run_id != '' }}
         uses: actions/download-artifact@v4
         with:
-          name: ${{ inputs.submission_artifact }}
-          run-id: ${{ inputs.submission_run_id }}
+          name: ${{ steps.cfg.outputs.submission_artifact }}
+          run-id: ${{ steps.cfg.outputs.submission_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: incoming/
       - name: Locate submission.zip
         id: loc
         run: |
-          if [ "${{ inputs.baseline_only }}" = "true" ]; then
+          if [ "${{ steps.cfg.outputs.baseline_only }}" = "true" ]; then
             echo "flag=--baseline-only" >> $GITHUB_OUTPUT
             echo "sub=" >> $GITHUB_OUTPUT
           else
-            P="${{ inputs.submission_path }}"
+            P="${{ steps.cfg.outputs.submission_path }}"
             if [ -z "$P" ]; then P=$(find incoming -name 'submission.zip' | head -1); fi
             echo "sub=$P" >> $GITHUB_OUTPUT
             echo "flag=" >> $GITHUB_OUTPUT
@@ -71,7 +72,7 @@ jobs:
           COMP_DATA=/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation
           python scripts/score_local.py --comp-data "$COMP_DATA" \
             --submission "${{ steps.loc.outputs.sub }}" \
-            --shot-divisor ${{ inputs.shot_divisor }} \
+            --shot-divisor ${{ steps.cfg.outputs.shot_divisor }} \
             ${{ steps.loc.outputs.flag }} \
             --out score_result.json
       - name: Upload result
