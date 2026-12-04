@@ -40,23 +40,29 @@ jobs:
       - name: Submit submission.zip and poll score
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_USER: ${{ secrets.KAGGLE_USER }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_ACCESS_TOKEN: ${{ secrets.KAGGLE_ACCESS_TOKEN }}
           KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
           KAGGLE_API_KEY: ${{ secrets.KAGGLE_API_KEY }}
+          KAGGLE_SECRET: ${{ secrets.KAGGLE_SECRET }}
           KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
           KAGGLE_CREDENTIALS: ${{ secrets.KAGGLE_CREDENTIALS }}
           KAGGLE_CONFIG: ${{ secrets.KAGGLE_CONFIG }}
+          KAGGLE_AUTH: ${{ secrets.KAGGLE_AUTH }}
           SUBMISSION_MESSAGE: ${{ github.event.inputs.message || 'Optimized verifiable quantum circuit compilation' }}
         run: |
-          python scripts/submit_to_kaggle.py
+          set -o pipefail
+          mkdir -p materials
+          python -u scripts/submit_to_kaggle.py 2>&1 | tee materials/submit_run.log
 
       - name: Sync submission status back to branch
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add materials/latest_submission_status.json 2>/dev/null || true
+          git add materials/latest_submission_status.json materials/submit_run.log 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No submission status update to push"
           else

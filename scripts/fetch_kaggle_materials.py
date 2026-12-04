@@ -38,21 +38,24 @@ TOTAL_MATERIALS_CAP = 72 * 1024 * 1024    # 72 MB total cap in materials/ to sta
 
 def setup_kaggle_auth() -> None:
     """Configure Kaggle authentication from whichever GitHub secret env vars are present.
-    Never logs secret values."""
-    present = [
-        k for k in (
-            "KAGGLE_USERNAME", "KAGGLE_KEY", "KAGGLE_API_TOKEN",
-            "KAGGLE_TOKEN", "KAGGLE_API_KEY", "KAGGLE_JSON",
-            "KAGGLE_CREDENTIALS", "KAGGLE_CONFIG",
-        )
-        if os.environ.get(k, "").strip()
-    ]
+    Never logs secret values. Removes any empty KAGGLE_* env vars so KaggleApi does not
+    treat empty strings as configured credentials."""
+    # First remove all empty/whitespace-only KAGGLE_* variables injected by workflow env mapping
+    for k in list(os.environ.keys()):
+        if k.startswith("KAGGLE_") and not os.environ.get(k, "").strip():
+            os.environ.pop(k, None)
+
+    present = sorted(k for k in os.environ.keys() if k.startswith("KAGGLE_"))
     print(f"[auth] Non-empty Kaggle env var names detected: {present}")
 
     kaggle_dir = Path.home() / ".kaggle"
     kaggle_json_path = kaggle_dir / "kaggle.json"
 
-    for json_var in ("KAGGLE_JSON", "KAGGLE_CREDENTIALS", "KAGGLE_CONFIG"):
+    # Map KAGGLE_USER -> KAGGLE_USERNAME if needed
+    if os.environ.get("KAGGLE_USER") and not os.environ.get("KAGGLE_USERNAME"):
+        os.environ["KAGGLE_USERNAME"] = os.environ.pop("KAGGLE_USER").strip()
+
+    for json_var in ("KAGGLE_JSON", "KAGGLE_CREDENTIALS", "KAGGLE_CONFIG", "KAGGLE_AUTH"):
         raw = os.environ.get(json_var, "").strip()
         if raw.startswith("{"):
             kaggle_dir.mkdir(parents=True, exist_ok=True)
@@ -61,16 +64,19 @@ def setup_kaggle_auth() -> None:
             try:
                 parsed = json.loads(raw)
                 if parsed.get("username") and not os.environ.get("KAGGLE_USERNAME"):
-                    os.environ["KAGGLE_USERNAME"] = str(parsed["username"])
+                    os.environ["KAGGLE_USERNAME"] = str(parsed["username"]).strip()
                 if parsed.get("key") and not os.environ.get("KAGGLE_KEY"):
-                    os.environ["KAGGLE_KEY"] = str(parsed["key"])
+                    os.environ["KAGGLE_KEY"] = str(parsed["key"]).strip()
+                if parsed.get("token") and not os.environ.get("KAGGLE_API_TOKEN"):
+                    os.environ["KAGGLE_API_TOKEN"] = str(parsed["token"]).strip()
             except Exception:
                 pass
+            os.environ.pop(json_var, None)
             break
 
-    if not os.environ.get("KAGGLE_API_TOKEN"):
-        tok = os.environ.get("KAGGLE_TOKEN", "").strip()
-        if tok:
+    for tok_var in ("KAGGLE_ACCESS_TOKEN", "KAGGLE_TOKEN"):
+        tok = os.environ.pop(tok_var, "").strip()
+        if tok and not os.environ.get("KAGGLE_API_TOKEN"):
             if tok.startswith("{"):
                 kaggle_dir.mkdir(parents=True, exist_ok=True)
                 kaggle_json_path.write_text(tok, encoding="utf-8")
@@ -80,17 +86,31 @@ def setup_kaggle_auth() -> None:
             elif not os.environ.get("KAGGLE_KEY"):
                 os.environ["KAGGLE_KEY"] = tok
 
-    api_key = os.environ.get("KAGGLE_API_KEY", "").strip()
-    if api_key:
-        if api_key.startswith("KGAT_") and not os.environ.get("KAGGLE_API_TOKEN"):
-            os.environ["KAGGLE_API_TOKEN"] = api_key
-        elif not os.environ.get("KAGGLE_KEY"):
-            os.environ["KAGGLE_KEY"] = api_key
+    for key_var in ("KAGGLE_API_KEY", "KAGGLE_SECRET"):
+        api_key = os.environ.pop(key_var, "").strip()
+        if api_key:
+            if api_key.startswith("KGAT_") and not os.environ.get("KAGGLE_API_TOKEN"):
+                os.environ["KAGGLE_API_TOKEN"] = api_key
+            elif not os.environ.get("KAGGLE_KEY"):
+                os.environ["KAGGLE_KEY"] = api_key
 
-    # If KAGGLE_KEY itself is actually a KGAT_ v2 token, mirror it to KAGGLE_API_TOKEN
+    # If KAGGLE_KEY itself is actually a KGAT_ v2 token, move it to KAGGLE_API_TOKEN
     kkey = os.environ.get("KAGGLE_KEY", "").strip()
-    if kkey.startswith("KGAT_") and not os.environ.get("KAGGLE_API_TOKEN"):
-        os.environ["KAGGLE_API_TOKEN"] = kkey
+    if kkey.startswith("KGAT_"):
+        if not os.environ.get("KAGGLE_API_TOKEN"):
+            os.environ["KAGGLE_API_TOKEN"] = kkey
+        if not os.environ.get("KAGGLE_USERNAME"):
+            os.environ.pop("KAGGLE_KEY", None)
+
+    # Also write ~/.kaggle/access_token if KAGGLE_API_TOKEN is set
+    if os.environ.get("KAGGLE_API_TOKEN"):
+        kaggle_dir.mkdir(parents=True, exist_ok=True)
+        tok_file = kaggle_dir / "access_token"
+        tok_file.write_text(os.environ["KAGGLE_API_TOKEN"].strip(), encoding="utf-8")
+        tok_file.chmod(0o600)
+
+    final_present = sorted(k for k in os.environ.keys() if k.startswith("KAGGLE_"))
+    print(f"[auth] Normalized Kaggle env var names: {final_present}")
 
 
 def sha256_file(path: Path) -> str:
@@ -623,8 +643,19 @@ def main() -> None:
     comp_dir = raw_root / "competition_data"
     comp_dir.mkdir(parents=True, exist_ok=True)
     print(f"[kaggle] Downloading competition data for {COMPETITION} ...")
-    api.competition_download_files(COMPETITION, path=str(comp_dir), force=True, quiet=False, unzip=True)
-    safe_unpack_archives(comp_dir)
+    try:
+        api.competition_download_files(COMPETITION, path=str(comp_dir), force=True, quiet=False, unzip=True)
+        safe_unpack_archives(comp_dir)
+    except Exception as e:
+        print(f"[kaggle] competition_download_files warning: {e}")
+        try:
+            import kagglehub
+            dl_path = kagglehub.competition_download(COMPETITION)
+            print(f"[kagglehub] Downloaded competition data to {dl_path}")
+            shutil.copytree(dl_path, comp_dir, dirs_exist_ok=True)
+            safe_unpack_archives(comp_dir)
+        except Exception as e2:
+            print(f"[kagglehub] competition_download warning: {e2}")
 
     # 3. Discover EXACT top 10 highest-scoring code submissions via Playwright + Kaggle API
     pw_info = scrape_top_kernels_playwright()
