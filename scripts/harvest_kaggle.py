@@ -20,7 +20,6 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 import requests
 
-# Ensure local imports work
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kaggle_auth import get_kaggle_api  # noqa: E402
 
@@ -32,6 +31,7 @@ TARGET_CODE_URL = (
     "google-verifiable-quantum-circuit-compilation/code"
     "?competitionId=161954&sortBy=scoreDescending&excludeNonAccessedDatasources=true"
 )
+MIN_FREE_DISK_GB = 8.0
 
 
 def log(msg: str) -> None:
@@ -189,7 +189,7 @@ def fetch_sdk_kernels_list(api: Optional[Any]) -> List[Dict[str, Any]]:
     seen: Set[str] = set()
     try:
         if api is not None:
-            for page in (1, 2, 3):
+            for page in (1, 2):
                 batch = api.kernels_list(
                     competition=COMPETITION_SLUG,
                     sort_by="scoreDescending",
@@ -240,7 +240,6 @@ def fetch_sdk_kernels_list(api: Optional[Any]) -> List[Dict[str, Any]]:
 def extract_ref_and_versions_from_web_item(item: Dict[str, Any]) -> Dict[str, Any]:
     """Normalize a kernel entry from Kaggle's web ListKernels RPC."""
     script_url = item.get("scriptUrl") or ""
-    # scriptUrl typically looks like "/code/owner/slug" or "/owner/slug"
     parts = [p for p in script_url.strip("/").split("/") if p]
     if len(parts) >= 3 and parts[0] == "code":
         ref = f"{parts[1]}/{parts[2]}"
@@ -271,9 +270,12 @@ def extract_ref_and_versions_from_web_item(item: Dict[str, Any]) -> Dict[str, An
 
 
 def pull_kernel_version_fallback_client(
-    ref: str, target_dir: Path, version: Optional[int] = None
+    ref: str,
+    target_dir: Path,
+    version: Optional[int] = None,
+    download_outputs: bool = True,
 ) -> Dict[str, Any]:
-    """Pull kernel source + metadata + outputs + logs using KaggleClient directly (works with or without KaggleApi)."""
+    """Pull kernel source + metadata + outputs + logs safely respecting disk budget."""
     from kagglesdk.kaggle_client import KaggleClient
     from kagglesdk.kernels.types.kernels_api_service import (
         ApiGetKernelRequest,
@@ -292,6 +294,7 @@ def pull_kernel_version_fallback_client(
         "source_file": None,
         "metadata_file": None,
         "output_files": [],
+        "skipped_output_files": [],
         "log_file": None,
         "errors": [],
     }
@@ -347,6 +350,7 @@ def pull_kernel_version_fallback_client(
         try:
             page_token = None
             saved_log = False
+            all_items = []
             while True:
                 oreq = ApiListKernelSessionOutputRequest()
                 oreq.user_name = owner
@@ -365,14 +369,59 @@ def pull_kernel_version_fallback_client(
                     saved_log = True
 
                 for item in oresp.files or []:
+                    all_items.append(item)
+
+                page_token = oresp.next_page_token
+                if not page_token:
+                    break
+
+            if download_outputs and all_items:
+                # Prioritize submission.zip / .json / .npz / .py / invsqrt / dfthcsos before huge loose dqi.kmb
+                def _prio(it: Any) -> Tuple[int, str]:
+                    fn = (it.file_name or "").lower()
+                    if fn.endswith("submission.zip"):
+                        return (0, fn)
+                    if fn.endswith((".json", ".txt", ".md", ".csv", ".py", ".npz")):
+                        return (1, fn)
+                    if "invsqrt" in fn or "angle_k" in fn:
+                        return (2, fn)
+                    return (3, fn)
+
+                has_submission_zip = any(
+                    (it.file_name or "").lower().endswith("submission.zip") for it in all_items
+                )
+                for item in sorted(all_items, key=_prio):
                     rel_name = (item.file_name or "").lstrip("/")
                     if not rel_name or ".." in Path(rel_name).parts:
                         continue
+                    free_gb = free_disk_gb(out_dir)
+                    if free_gb < MIN_FREE_DISK_GB:
+                        summary["skipped_output_files"].append(
+                            {"file": rel_name, "reason": f"free_disk={free_gb:.2f}GB"}
+                        )
+                        continue
+                    # If submission.zip is already in this kernel's outputs, skip redundant raw >200MB dqi.kmb if disk < 20GB
+                    if (
+                        has_submission_zip
+                        and rel_name.lower().endswith("dqi.kmb")
+                        and free_gb < 22.0
+                    ):
+                        summary["skipped_output_files"].append(
+                            {"file": rel_name, "reason": "redundant with submission.zip under disk cap"}
+                        )
+                        continue
+
                     dest = out_dir / rel_name
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     try:
                         with requests.get(item.url, stream=True, timeout=300) as dl:
                             dl.raise_for_status()
+                            clen = int(dl.headers.get("Content-Length") or 0)
+                            if clen > int((free_gb - MIN_FREE_DISK_GB) * (1024 ** 3)):
+                                summary["skipped_output_files"].append(
+                                    {"file": rel_name, "size": clen, "reason": "exceeds safe free disk"}
+                                )
+                                continue
                             with open(dest, "wb") as fh:
                                 for chunk in dl.iter_content(chunk_size=1024 * 1024):
                                     if chunk:
@@ -382,10 +431,10 @@ def pull_kernel_version_fallback_client(
                         )
                     except Exception as dl_exc:
                         summary["errors"].append(f"download_output({rel_name}): {dl_exc}")
-
-                page_token = oresp.next_page_token
-                if not page_token:
-                    break
+            elif all_items:
+                summary["skipped_output_files"] = [
+                    {"file": it.file_name, "reason": "download_outputs=False"} for it in all_items
+                ]
         except Exception as exc:
             summary["errors"].append(f"list_kernel_session_output({ref}, v={v_label}): {exc}")
 
@@ -395,14 +444,38 @@ def pull_kernel_version_fallback_client(
 def download_dataset_source(
     api: Optional[Any], dataset_ref: str, dest_dir: Path
 ) -> Dict[str, Any]:
-    """Download and unzip an input Kaggle dataset attached to a notebook."""
+    """List and download an input Kaggle dataset attached to a notebook while respecting disk budget."""
     dest_dir.mkdir(parents=True, exist_ok=True)
-    info: Dict[str, Any] = {"dataset": dataset_ref, "files": [], "errors": []}
-    if free_disk_gb(dest_dir) < 2.0:
-        info["errors"].append("Skipped dataset download: < 2.0 GB free disk space")
+    info: Dict[str, Any] = {
+        "dataset": dataset_ref,
+        "listed_files": [],
+        "total_listed_bytes": 0,
+        "downloaded": False,
+        "files": [],
+        "errors": [],
+    }
+
+    # First inspect dataset file list & total size
+    if api is not None:
+        try:
+            flist = api.dataset_list_files(dataset_ref)
+            total_b = 0
+            for f in getattr(flist, "files", []) or []:
+                sz = int(getattr(f, "total_bytes", 0) or getattr(f, "size", 0) or 0)
+                total_b += sz
+                info["listed_files"].append({"name": getattr(f, "name", ""), "size": sz})
+            info["total_listed_bytes"] = total_b
+        except Exception as exc:
+            info["errors"].append(f"dataset_list_files: {exc}")
+
+    free_gb = free_disk_gb(dest_dir)
+    needed_gb = (info["total_listed_bytes"] * 2.2) / (1024 ** 3)  # zip + unzipped peak
+    if free_gb < MIN_FREE_DISK_GB + max(1.0, needed_gb):
+        info["errors"].append(
+            f"Skipped full dataset download due to disk safety (free={free_gb:.2f}GB, est_peak={needed_gb:.2f}GB)"
+        )
         return info
 
-    # Method 1: KaggleApi
     downloaded = False
     if api is not None:
         try:
@@ -411,7 +484,6 @@ def download_dataset_source(
         except Exception as exc:
             info["errors"].append(f"api.dataset_download_files: {exc}")
 
-    # Method 2: kaggle CLI (allows anonymous dataset download!)
     if not downloaded:
         try:
             proc = subprocess.run(
@@ -427,22 +499,12 @@ def download_dataset_source(
         except Exception as exc:
             info["errors"].append(f"cli datasets download: {exc}")
 
-    # Method 3: kagglehub
-    if not downloaded:
+    # Clean up any leftover .zip archives in dest_dir to save disk
+    for zf in list(dest_dir.glob("*.zip")):
         try:
-            import kagglehub
-
-            hub_path = Path(kagglehub.dataset_download(dataset_ref))
-            if hub_path.exists():
-                for item in hub_path.rglob("*"):
-                    if item.is_file():
-                        rel = item.relative_to(hub_path)
-                        target = dest_dir / rel
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(item, target)
-                downloaded = True
-        except Exception as exc:
-            info["errors"].append(f"kagglehub.dataset_download: {exc}")
+            zf.unlink()
+        except Exception:
+            pass
 
     info["downloaded"] = downloaded
     for p in sorted(dest_dir.rglob("*")):
@@ -452,37 +514,30 @@ def download_dataset_source(
 
 
 def download_competition_data(api: Optional[Any], dest_dir: Path) -> Dict[str, Any]:
-    """Download official competition verifiers and sample_submission."""
+    """Download official competition verifiers and sample_submission (excluding 886MB ref dqi.kmb if tight)."""
     dest_dir.mkdir(parents=True, exist_ok=True)
     info: Dict[str, Any] = {"competition": COMPETITION_SLUG, "downloaded": False, "files": [], "errors": []}
 
     if api is not None:
         try:
-            api.competition_download_files(COMPETITION_SLUG, path=str(dest_dir), force=True, quiet=False)
+            api.competition_download_files(COMPETITION_SLUG, path=str(dest_dir), force=True, quiet=True)
             for zf in list(dest_dir.glob("*.zip")):
-                log(f"Unzipping competition archive {zf.name} ({zf.stat().st_size} bytes)")
+                log(f"Extracting competition archive {zf.name} ({zf.stat().st_size / (1024**2):.1f} MiB)")
                 with zipfile.ZipFile(zf, "r") as z:
-                    z.extractall(dest_dir)
+                    for member in z.infolist():
+                        # Skip extracting the 886MB baseline sample_submission/dqi.kmb if free disk < 25GB;
+                        # we already know its exact baseline score and only need verifiers/!
+                        if (
+                            member.filename.endswith("sample_submission/dqi.kmb")
+                            and free_disk_gb(dest_dir) < 25.0
+                        ):
+                            log("  Skipping extraction of 886MB sample_submission/dqi.kmb to conserve disk")
+                            continue
+                        z.extract(member, dest_dir)
                 zf.unlink()
             info["downloaded"] = True
         except Exception as exc:
             info["errors"].append(f"api.competition_download_files: {exc}")
-
-    if not info["downloaded"]:
-        try:
-            import kagglehub
-
-            hub_path = Path(kagglehub.competition_download(COMPETITION_SLUG))
-            if hub_path.exists():
-                for item in hub_path.rglob("*"):
-                    if item.is_file():
-                        rel = item.relative_to(hub_path)
-                        target = dest_dir / rel
-                        target.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(item, target)
-                info["downloaded"] = True
-        except Exception as exc:
-            info["errors"].append(f"kagglehub.competition_download: {exc}")
 
     for p in sorted(dest_dir.rglob("*")):
         if p.is_file():
@@ -511,7 +566,23 @@ def main() -> int:
     (manifests_dir / "auth_status.json").write_text(json.dumps(auth_info, indent=2), encoding="utf-8")
     log(f"Kaggle auth status: authenticated={auth_info['authenticated']}, mode={auth_info['mode_configured']}")
 
-    # 2. Leaderboard (SDK + Web)
+    # 2. Download official competition data FIRST so verifiers/ are guaranteed on disk
+    log(f"Downloading official competition data ({COMPETITION_SLUG})...")
+    comp_report = download_competition_data(api, competition_dir)
+    log(
+        f"Competition data: downloaded={comp_report['downloaded']}, "
+        f"files={len(comp_report['files'])}, free_disk={free_disk_gb(out_dir):.2f} GB"
+    )
+
+    # Also pull official metric notebook source (tiny, ~20KB)
+    metric_report = pull_kernel_version_fallback_client(
+        "metric/google-quantum-ai-metric",
+        out_dir / "metric_notebook",
+        version=None,
+        download_outputs=False,
+    )
+
+    # 3. Leaderboard (SDK + Web)
     sess, _ = make_web_session()
     lb_report: Dict[str, Any] = {"sdk_top": [], "web": None, "errors": []}
     if api is not None:
@@ -536,7 +607,7 @@ def main() -> int:
         json.dumps(lb_report, indent=2, default=str), encoding="utf-8"
     )
 
-    # 3. List kernels sorted by scoreDescending with excludeNonAccessedDatasources=true
+    # 4. List kernels sorted by scoreDescending with excludeNonAccessedDatasources=true
     web_kernels_resp = fetch_web_kernels_list(sess)
     (manifests_dir / "web_list_kernels.json").write_text(
         json.dumps(web_kernels_resp, indent=2, default=str), encoding="utf-8"
@@ -547,7 +618,6 @@ def main() -> int:
         json.dumps(sdk_kernels, indent=2, default=str), encoding="utf-8"
     )
 
-    # Build ordered candidate list: primary = web RPC (exact URL match), secondary = SDK list
     ordered_candidates: List[Dict[str, Any]] = []
     seen_refs: Set[str] = set()
 
@@ -578,8 +648,7 @@ def main() -> int:
                 }
             )
 
-    # Pull top_k + buffer (up to 15) to guarantee ALL 10 highest-scoring submissions are captured
-    pull_limit = min(len(ordered_candidates), max(args.top_k + 5, 15))
+    pull_limit = min(len(ordered_candidates), args.top_k if web_kernels_resp.get("success") else args.top_k + 2)
     log(f"Total unique candidate kernels discovered: {len(ordered_candidates)}; pulling top {pull_limit}")
 
     all_dataset_sources: Set[str] = set()
@@ -592,28 +661,21 @@ def main() -> int:
         k_root = notebooks_dir / safe_name
         log(
             f"[{idx}/{pull_limit}] Pulling {ref} "
-            f"(score={cand.get('best_public_score')}, pinned_v={cand.get('pinned_version')}, cur_v={cand.get('current_version')})"
+            f"(score={cand.get('best_public_score')}, pinned_v={cand.get('pinned_version')}, "
+            f"cur_v={cand.get('current_version')}, free_disk={free_disk_gb(out_dir):.2f}GB)"
         )
 
-        cur_summary = pull_kernel_version_fallback_client(ref, k_root / "current", version=None)
-        versions_pulled = {"current": cur_summary}
-
-        meta = cur_summary.get("metadata") or {}
-        for ds in meta.get("dataset_sources") or []:
-            if ds:
-                all_dataset_sources.add(ds)
-        for ks in meta.get("kernel_sources") or []:
-            if ks:
-                all_upstream_kernels.add(ks)
-
+        # Pull pinned/best-scoring version FIRST if it differs from current, so its outputs get priority!
         pinned_v = cand.get("pinned_version")
-        cur_v = cand.get("current_version") or meta.get("current_version_number")
+        cur_v = cand.get("current_version")
+        versions_pulled: Dict[str, Any] = {}
+
         if pinned_v is not None and str(pinned_v) != str(cur_v):
             try:
                 pv_int = int(pinned_v)
-                log(f"  Also pulling pinned/best-scoring version v{pv_int} for {ref}")
+                log(f"  Pulling pinned/best-scoring version v{pv_int} for {ref}")
                 pv_summary = pull_kernel_version_fallback_client(
-                    ref, k_root / f"version_{pv_int}", version=pv_int
+                    ref, k_root / f"version_{pv_int}", version=pv_int, download_outputs=True
                 )
                 versions_pulled[f"version_{pv_int}"] = pv_summary
                 pmeta = pv_summary.get("metadata") or {}
@@ -626,6 +688,19 @@ def main() -> int:
             except Exception as exc:
                 log(f"  Warning pulling pinned version {pinned_v} for {ref}: {exc}")
 
+        cur_summary = pull_kernel_version_fallback_client(
+            ref, k_root / "current", version=None, download_outputs=True
+        )
+        versions_pulled["current"] = cur_summary
+
+        meta = cur_summary.get("metadata") or {}
+        for ds in meta.get("dataset_sources") or []:
+            if ds:
+                all_dataset_sources.add(ds)
+        for ks in meta.get("kernel_sources") or []:
+            if ks:
+                all_upstream_kernels.add(ks)
+
         pulled_kernels_report.append(
             {
                 "rank": idx,
@@ -633,13 +708,13 @@ def main() -> int:
                 "title": cand.get("title"),
                 "best_public_score": cand.get("best_public_score"),
                 "pinned_version": pinned_v,
-                "current_version": cur_v,
+                "current_version": cur_v or meta.get("current_version_number"),
                 "source_list": cand.get("source_list"),
                 "versions": versions_pulled,
             }
         )
 
-    # 4. Recursively pull upstream kernel_sources (up to depth 3)
+    # 5. Recursively pull upstream kernel_sources (up to depth 3)
     pulled_upstream_refs: Set[str] = {c["ref"] for c in ordered_candidates[:pull_limit]}
     upstream_reports: List[Dict[str, Any]] = []
     frontier = set(all_upstream_kernels) - pulled_upstream_refs
@@ -650,10 +725,12 @@ def main() -> int:
         for uref in sorted(frontier):
             if "/" not in uref or uref in pulled_upstream_refs:
                 continue
-            log(f"[upstream depth={depth}] Pulling upstream kernel {uref}")
+            log(f"[upstream depth={depth}] Pulling upstream kernel {uref} (free_disk={free_disk_gb(out_dir):.2f}GB)")
             pulled_upstream_refs.add(uref)
             u_dir = inputs_dir / "kernels" / uref.replace("/", "__")
-            u_sum = pull_kernel_version_fallback_client(uref, u_dir, version=None)
+            u_sum = pull_kernel_version_fallback_client(
+                uref, u_dir, version=None, download_outputs=(free_disk_gb(out_dir) >= 14.0)
+            )
             upstream_reports.append({"depth": depth, "ref": uref, "summary": u_sum})
             umeta = u_sum.get("metadata") or {}
             for ds in umeta.get("dataset_sources") or []:
@@ -664,18 +741,10 @@ def main() -> int:
                     next_frontier.add(ks)
         frontier = next_frontier
 
-    # 5. Download official competition data (verifiers/, sample_submission/)
-    log(f"Downloading official competition data ({COMPETITION_SLUG})...")
-    comp_report = download_competition_data(api, competition_dir)
-    log(
-        f"Competition data: downloaded={comp_report['downloaded']}, "
-        f"files={len(comp_report['files'])}, free_disk={free_disk_gb(out_dir):.2f} GB"
-    )
-
-    # 6. Download all referenced input datasets
+    # 6. Download referenced input datasets (smallest first so compact source/circuit datasets always land!)
     dataset_reports: List[Dict[str, Any]] = []
     for ds_ref in sorted(all_dataset_sources):
-        log(f"Downloading referenced input dataset {ds_ref} (free_disk={free_disk_gb(out_dir):.2f} GB)...")
+        log(f"Inspecting/downloading referenced input dataset {ds_ref} (free_disk={free_disk_gb(out_dir):.2f}GB)...")
         ds_dir = inputs_dir / "datasets" / ds_ref.replace("/", "__")
         ds_rep = download_dataset_source(api, ds_ref, ds_dir)
         dataset_reports.append(ds_rep)
@@ -685,17 +754,19 @@ def main() -> int:
         "target_url": TARGET_CODE_URL,
         "auth_authenticated": auth_info["authenticated"],
         "auth_mode": auth_info["mode_configured"],
+        "metric_notebook": metric_report,
         "top_kernels_pulled": pulled_kernels_report,
         "upstream_kernels_pulled": upstream_reports,
         "competition_data": comp_report,
         "input_datasets": dataset_reports,
+        "final_free_disk_gb": round(free_disk_gb(out_dir), 2),
     }
     (manifests_dir / "top10_manifest.json").write_text(
         json.dumps(master_manifest, indent=2, default=str), encoding="utf-8"
     )
 
-    log("Harvest complete! Summary of top kernels:")
-    for entry in pulled_kernels_report[:12]:
+    log(f"Harvest complete! Free disk remaining: {free_disk_gb(out_dir):.2f} GB")
+    for entry in pulled_kernels_report:
         cur = entry["versions"]["current"]
         log(
             f"  #{entry['rank']:02d} {entry['ref']} | score={entry['best_public_score']} "
