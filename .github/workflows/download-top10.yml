@@ -1,0 +1,80 @@
+name: Collect and inspect Kaggle code
+
+on:
+  workflow_dispatch:
+    inputs:
+      verify_full:
+        description: 'Run all official verifiers at their default shot counts'
+        type: boolean
+        default: false
+      candidate:
+        description: 'Optional path of a collected candidate to select'
+        type: string
+        default: ''
+  push:
+    branches: ['arena/6d29950f-google-verifiable-quantum-circ']
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Check Kaggle credentials
+        run: |
+          if [ -z "$KAGGLE_USERNAME" ] || [ -z "$KAGGLE_KEY" ]; then
+            echo '::error::Add repository Actions secrets KAGGLE_USERNAME and KAGGLE_KEY and accept the competition rules.'
+            exit 1
+          fi
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Download notebooks, outputs, data and referenced inputs
+        run: python scripts/download_top10.py --out-dir downloaded
+      - name: Unpack competition verifiers
+        run: |
+          mkdir -p competition_data/unzipped
+          archives=(downloaded/competition_data/*.zip)
+          if [ ! -f "${archives[0]}" ]; then echo '::error::Competition zip missing'; exit 1; fi
+          unzip -q "${archives[0]}" -d competition_data/unzipped
+      - name: Inventory and select an unverified candidate
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+        run: |
+          args=()
+          if [ -n "$CANDIDATE" ]; then args+=(--select "$CANDIDATE"); fi
+          python scripts/analyze.py --downloaded downloaded "${args[@]}"
+      - name: Run local verifiers
+        env:
+          VERIFY_FULL: ${{ inputs.verify_full }}
+        run: |
+          if [ "$VERIFY_FULL" = 'true' ]; then mode=--full; else mode=--fast; fi
+          python scripts/verify_submission.py "$mode"
+      - name: Preserve collected data, including partial results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: collected-data
+          path: downloaded/
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Preserve reports and candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: analysis-and-candidate
+          path: |
+            analysis_report.json
+            verification_report.json
+            submission.zip
+          if-no-files-found: ignore
+          retention-days: 7
