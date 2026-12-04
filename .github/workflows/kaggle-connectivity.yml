@@ -23,12 +23,12 @@ jobs:
 
           url = 'https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation'
           try:
-              with urlopen(Request(url, method='HEAD'), timeout=30) as response:
+              with urlopen(Request(url, headers={'User-Agent': 'Mozilla/5.0'}), timeout=30) as response:
                   print('Kaggle HTTPS responded with status', response.status)
           except HTTPError as exc:
-              print('Kaggle HTTPS responded with status', exc.code)
+              print(f'::error::Kaggle HTTPS returned HTTP {exc.code}')
               raise SystemExit(1)
           except URLError as exc:
-              print('Kaggle HTTPS connection failed:', exc.reason)
+              print(f'::error::Kaggle HTTPS connection failed: {type(exc.reason).__name__}')
               raise SystemExit(1)
           PY
