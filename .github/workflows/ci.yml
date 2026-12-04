@@ -1,0 +1,37 @@
+name: ci
+
+# Runs scripts/step.sh on an ubuntu runner and commits results back to the branch.
+# The automation token cannot write Actions secrets nor read Actions logs, so this file is the
+# only transport for long-running / high-memory work, and every result is committed.
+on:
+  push:
+    branches: ["arena/57b6dae4-google-verifiable-quantum-circ"]
+    paths: ["scripts/step.sh", ".github/workflows/ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ci-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Show environment
+        run: |
+          python -V; nproc; free -g | head -2; df -h / | tail -1
+      - name: Run step
+        env:
+          CI_DISK_CLEAN: "1"
+        run: bash scripts/ci_run.sh
