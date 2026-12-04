@@ -1,0 +1,106 @@
+name: kaggle
+
+on:
+  push:
+    branches: ["arena/**"]
+    paths:
+      - ".github/workflows/kaggle.yml"
+      - "scripts/**"
+      - "TRIGGER"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "probe | harvest | submit"
+        required: false
+        default: "probe"
+      message:
+        description: "submission message"
+        required: false
+        default: "VQCC portfolio"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: kaggle-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install "kaggle>=1.6.17" requests numpy
+
+      - name: Resolve action
+        id: act
+        run: |
+          A="${{ github.event.inputs.action }}"
+          if [ -z "$A" ]; then A=$(cat TRIGGER 2>/dev/null || echo probe); fi
+          echo "action=$A" >> "$GITHUB_OUTPUT"
+          echo "Resolved action: $A"
+
+      - name: Probe environment and Kaggle reachability
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python scripts/probe_env.py
+
+      - name: Harvest top-10 public code submissions
+        if: steps.act.outputs.action == 'harvest'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python scripts/harvest.py
+
+      - name: Submit
+        if: steps.act.outputs.action == 'submit'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: python scripts/submit.py --message "${{ github.event.inputs.message }}"
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-reports-${{ github.run_number }}
+          path: |
+            reports/
+            harvest/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit results back to branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for p in reports docs harvest/manifest.json; do
+            if [ -e "$p" ]; then git add -A -- "$p" || true; fi
+          done
+          if git diff --cached --quiet; then
+            echo "nothing to sync"
+          else
+            git commit -m "ci(kaggle): ${{ steps.act.outputs.action }} results [run ${{ github.run_number }}]"
+            for i in 1 2 3; do
+              git pull --rebase origin "${{ github.ref_name }}" && git push origin HEAD:"${{ github.ref_name }}" && break
+              sleep 5
+            done
+          fi

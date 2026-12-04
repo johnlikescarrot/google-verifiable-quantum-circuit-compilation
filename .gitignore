@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+# large competition binaries are fetched in CI, pinned by hash, never committed
+data/raw/
+data/competition/
+harvest/blobs/
+*.kmb
+*.kmx
+submission.zip
