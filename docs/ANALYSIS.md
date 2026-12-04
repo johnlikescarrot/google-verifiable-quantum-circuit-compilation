@@ -21,7 +21,10 @@ least \(1.04887\).
 
 ### Exact per-task cost functions (competition evaluation page)
 
-$$\text{Score}=\left(\prod_{b=1}^{3}\frac{cost_b^{\text{ref}}}{cost_b}\right)^{1/3}$$
+$$\text{Score}=\left(\prod_{b=1}^{3}\frac{cost_b^{\text{baseline}}}{cost_b}\right)^{1/3}$$
+
+The hosts' reference submission scores 1.0, and halving every benchmark's cost
+scores 2.0 (competition metric notebook, `metric/google-quantum-ai-metric`).
 
 | Task | Cost | Notes |
 |---|---|---|

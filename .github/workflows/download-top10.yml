@@ -86,6 +86,23 @@ jobs:
             echo "No downloads to analyze."
           fi
 
+      - name: Test the submission tools
+        if: always()
+        run: python -m pytest tests -q
+
+      - name: Validate and audit every downloaded portfolio
+        if: always()
+        run: |
+          shopt -s globstar nullglob
+          mkdir -p materials/downloads/audits
+          for archive in materials/downloads/**/output/submission*.zip; do
+            tag=$(echo "$archive" | sed 's|materials/downloads/notebooks/||; s|/output/.*||')
+            python tools/validate_submission.py "$archive" \
+              --json "materials/downloads/audits/${tag}__validate.json" || true
+            python tools/audit_circuit.py "$archive" \
+              --json "materials/downloads/audits/${tag}__audit.json" || true
+          done
+
       - name: Upload analysis and logs artifact
         if: always()
         uses: actions/upload-artifact@v4
