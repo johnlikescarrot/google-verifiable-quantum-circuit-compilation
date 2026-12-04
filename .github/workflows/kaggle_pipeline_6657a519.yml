@@ -61,9 +61,36 @@ jobs:
           echo "Running ACTION=$ACTION TAG=$TAG"
 
           if [ "$ACTION" = "collect" ]; then
-            python3 scripts/gha_kaggle_collect.py
+            mkdir -p logs release_out
+            python3 scripts/gha_kaggle_collect.py 2>&1 | tee logs/collect.log
 
-            mkdir -p release_out
+            # Sync lightweight logs & manifests directly to current branch (git fetch works over github.com!)
+            mkdir -p gha_sync
+            cp logs/collect.log gha_sync/collect.log || true
+            cp kaggle_bundle/inventory.json gha_sync/inventory.json || true
+            cp kaggle_bundle/top10_manifest.json gha_sync/top10_manifest.json || true
+            cp kaggle_bundle/kaggle_cli_kernels_list.csv gha_sync/kaggle_cli_kernels_list.csv || true
+
+            # Also copy downloaded top10 notebooks/logs if <= 80MB total
+            TOP10_KB=$(du -sk kaggle_bundle/top10_submissions 2>/dev/null | awk '{print $1}' || echo 999999)
+            echo "top10_submissions size KB: $TOP10_KB" | tee -a gha_sync/collect.log
+            if [ "$TOP10_KB" -lt 80000 ]; then
+              rm -rf gha_sync/top10_submissions
+              cp -r kaggle_bundle/top10_submissions gha_sync/top10_submissions || true
+            fi
+
+            # Copy verifiers & starter_kit (excluding >20MB binaries if needed, or split)
+            if [ -d "kaggle_bundle/competition" ]; then
+              mkdir -p gha_sync/competition
+              rsync -av --max-size=45m kaggle_bundle/competition/ gha_sync/competition/ || true
+            fi
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git pull --rebase origin arena/6657a519-google-verifiable-quantum-circ || true
+            git add -f gha_sync/
+            git commit -m "Sync GHA Kaggle collection outputs & logs [skip ci]" || true
+            git push origin arena/6657a519-google-verifiable-quantum-circ || true
             # Package lightweight code/notebooks/logs/verifiers/sample_submission archive first for immediate analysis
             tar -czf release_out/top10_sources_and_logs.tar.gz \
               kaggle_bundle/top10_manifest.json \
