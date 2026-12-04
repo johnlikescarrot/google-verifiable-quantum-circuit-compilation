@@ -147,8 +147,15 @@ def discover_notebooks(client: KaggleClient, html_refs: list[str]) -> list[dict[
     request.sort_by = KernelsListSortType.SCORE_DESCENDING
     request.page = 1
     request.page_size = 50
-    response = client.kernels.kernels_api_client.list_kernels(request)
-    records = [jsonable(item) for item in response.kernels]
+    try:
+        response = client.kernels.kernels_api_client.list_kernels(request)
+        records = [jsonable(item) for item in response.kernels]
+    except Exception as exc:
+        # Kaggle's current SDK protects ListKernels even for public notebooks.
+        # The competition Code page is public and remains the authoritative
+        # score-descending ranking, so retain those references as the fallback.
+        print(f"WARNING: SDK notebook listing unavailable ({exc}); using public Code page", flush=True)
+        records = [{"ref": ref} for ref in html_refs[:10]]
 
     # Prefer the exact ordering rendered by the competition Code page.  The API
     # remains the source of metadata and is also the fallback if HTML changes.
