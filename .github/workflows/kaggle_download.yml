@@ -1,6 +1,13 @@
 name: Kaggle Download & Competition Sync
 
 on:
+  push:
+    branches:
+      - 'arena/**'
+    paths:
+      - '.github/workflows/kaggle_download.yml'
+      - 'scripts/download_kaggle_top10.py'
+      - 'actions_trigger.txt'
   workflow_dispatch:
     inputs:
       action:
