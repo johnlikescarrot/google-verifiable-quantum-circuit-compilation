@@ -42,23 +42,23 @@ if [ "$ACTION" = "collect" ]; then
 
   python3 scripts/gha_pack_sync.py || true
 
-  # Submit our two verified bundles (V1 Frontier+ and V2 Multi-Salt Zero-Fail) to Kaggle
-  if [ -f "gha_sync/submission_v1_frontier_plus.zip" ]; then
+  # Submit our two verified bundles (V1 Frontier+ and V2 Multi-Salt Zero-Fail) to Kaggle if credentials are set
+  if [ -f "work_frontier/submission_v1_frontier_plus.zip" ]; then
     echo "Submitting V1 (Frontier+ Givens+OWL-QN + LP InvSqrt + 6-anchor DQI)..."
     kaggle competitions submit -c google-verifiable-quantum-circuit-compilation \
-      -f gha_sync/submission_v1_frontier_plus.zip \
+      -f work_frontier/submission_v1_frontier_plus.zip \
       -m "V1 Frontier+: O(45) Givens+OWL-QN chemistry refit + 33-angle LP invsqrt + 6-anchor DQI" \
       2>&1 | tee gha_sync/submit_v1.log || true
     sleep 5
   fi
 
-  if [ -f "gha_sync/submission_v2_multisalt_zero_fail.zip" ]; then
+  if [ -f "work_frontier/submission_v2_multisalt_zero_fail.zip" ]; then
     echo "Submitting V2 (Multi-Salt Zero-Fail Hardened DQI + Optimized Chemistry/InvSqrt)..."
     kaggle competitions submit -c google-verifiable-quantum-circuit-compilation \
-      -f gha_sync/submission_v2_multisalt_zero_fail.zip \
+      -f work_frontier/submission_v2_multisalt_zero_fail.zip \
       -m "V2 MultiSalt Hardened: 0-fail multi-salt DQI + O(45) Givens+OWL-QN chemistry + LP invsqrt" \
       2>&1 | tee gha_sync/submit_v2.log || true
-    sleep 8
+    sleep 5
   fi
 
   kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation -v > gha_sync/submissions_status.csv 2>&1 || true

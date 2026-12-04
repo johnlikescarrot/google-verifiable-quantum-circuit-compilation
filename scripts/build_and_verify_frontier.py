@@ -103,7 +103,7 @@ def index_downloaded_blobs(bundle_root: Path) -> tuple[dict[str, bytes], dict[st
                 register_blob(p.read_bytes())
             except Exception:
                 pass
-        elif p.suffix in (".zip", ".bin") and p.stat().st_size < 150_000_000:
+        elif p.suffix in (".zip", ".bin") and p.stat().st_size < 500_000_000:
             if zipfile.is_zipfile(p):
                 try:
                     with zipfile.ZipFile(p, "r") as zf:
@@ -112,6 +112,15 @@ def index_downloaded_blobs(bundle_root: Path) -> tuple[dict[str, bytes], dict[st
                                 register_blob(zf.read(name))
                 except Exception:
                     pass
+        elif p.suffix in (".json", ".log") and p.stat().st_size < 5_000_000:
+            # Copy small JSON receipts/logs into gha_sync/receipts/ for inspection
+            try:
+                rdir = REPO_ROOT / "gha_sync" / "receipts"
+                rdir.mkdir(parents=True, exist_ok=True)
+                parent_tag = p.parent.parent.name if p.parent.name == "output" else p.parent.name
+                shutil.copy2(p, rdir / f"{parent_tag}__{p.name}")
+            except Exception:
+                pass
 
     print(f"[frontier] Indexed {len(by_sha)} unique .kmb/.npz blobs from {bundle_root}")
     return by_sha, by_prefix8
@@ -245,17 +254,26 @@ def main() -> None:
     else:
         dqi_v2 = dqi_v1
 
-    # 5. Package both deterministic submission.zip bundles
-    zip_v1 = sync_dir / "submission_v1_frontier_plus.zip"
-    zip_v2 = sync_dir / "submission_v2_multisalt_zero_fail.zip"
+    # 5. Package both deterministic submission.zip bundles in work_dir (since each zip is ~144 MB > GitHub's 100 MB single-file limit)
+    zip_v1 = work_dir / "submission_v1_frontier_plus.zip"
+    zip_v2 = work_dir / "submission_v2_multisalt_zero_fail.zip"
 
     manifest_v1 = build_submission_zip(zip_v1, best_invsqrt, dqi_v1, chem_dir)
     manifest_v2 = build_submission_zip(zip_v2, best_invsqrt, dqi_v2, chem_dir)
 
-    # Copy V1 to root `submission.zip` as primary submission
-    shutil.copy2(zip_v1, REPO_ROOT / "submission.zip")
-    # Also copy the improved submission.npz to gha_sync for inspection
+    # Save compact (<25 MB total) frontier components into gha_sync/frontier_components/ for git sync
+    comp_sync = sync_dir / "frontier_components"
+    (comp_sync / "dfthcsos").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(best_invsqrt, comp_sync / "invsqrt.kmb")
+    shutil.copy2(npz_path, comp_sync / "dfthcsos" / "submission.npz")
     shutil.copy2(npz_path, sync_dir / "optimized_submission.npz")
+    for k in range(15):
+        shutil.copy2(chem_dir / f"angle_k_{k}.kmb", comp_sync / "dfthcsos" / f"angle_k_{k}.kmb")
+
+    # Compress dqi_v1 (and dqi_v2 if different) with zstd -19 so it is ~18 MB (<100 MB GitHub limit)
+    subprocess.run(["zstd", "-19", "-T0", "-f", str(dqi_v1), "-o", str(comp_sync / "dqi_v1.kmb.zst")], check=False)
+    if dqi_v2 != dqi_v1:
+        subprocess.run(["zstd", "-19", "-T0", "-f", str(dqi_v2), "-o", str(comp_sync / "dqi_v2.kmb.zst")], check=False)
 
     summary = {
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

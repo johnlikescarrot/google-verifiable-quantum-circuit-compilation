@@ -183,29 +183,24 @@ KNOWN_URL_TOP_KERNELS = [
 
 
 def download_competition_files():
-    COMP_OUT.mkdir(parents=True, exist_ok=True)
-    extract_dir = COMP_OUT / "extracted"
-    extract_dir.mkdir(parents=True, exist_ok=True)
-    # Download only FeMoCo76o113e.fcidump (17 MB) directly if possible, fallback to full competition zip
-    res = run([
-        "kaggle", "competitions", "download", "-c", COMP_SLUG,
-        "-f", "verifiers/dfthcsos/FeMoCo76o113e.fcidump",
-        "-p", str(extract_dir),
-    ], timeout=300)
-    for z in extract_dir.glob("*.zip"):
-        run(["unzip", "-q", "-o", str(z), "-d", str(extract_dir)], timeout=180)
-        z.unlink(missing_ok=True)
-    if not list(extract_dir.rglob("FeMoCo76o113e.fcidump")):
-        run(["kaggle", "competitions", "download", "-c", COMP_SLUG, "-p", str(COMP_OUT)], timeout=600)
-        for z in COMP_OUT.glob("*.zip"):
-            run(["unzip", "-q", "-o", str(z), "-d", str(extract_dir)], timeout=300)
-            z.unlink(missing_ok=True)
-    for fc in extract_dir.rglob("FeMoCo76o113e.fcidump"):
-        dst = Path("verifiers/dfthcsos/FeMoCo76o113e.fcidump")
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(fc, dst)
-        print(f"Installed {dst} ({dst.stat().st_size} bytes)", flush=True)
-        break
+    df_dir = Path("verifiers/dfthcsos")
+    df_dir.mkdir(parents=True, exist_ok=True)
+    shifts_dst = df_dir / "FeMoCo76o113e.fixed_shifts.npz"
+    fcidump_dst = df_dir / "FeMoCo76o113e.fcidump"
+    fcidump_xz = df_dir / "FeMoCo76o113e.fcidump.xz"
+
+    base_raw = (
+        "https://github.com/maxoubvd/google-quantum-ai/raw/main/"
+        "google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos"
+    )
+    if not shifts_dst.is_file():
+        run(["curl", "-fsSL", f"{base_raw}/FeMoCo76o113e.fixed_shifts.npz", "-o", str(shifts_dst)], check=True, timeout=60)
+        print(f"Downloaded {shifts_dst} ({shifts_dst.stat().st_size} bytes)", flush=True)
+
+    if not fcidump_dst.is_file():
+        run(["curl", "-fsSL", f"{base_raw}/FeMoCo76o113e.fcidump.xz", "-o", str(fcidump_xz)], check=True, timeout=180)
+        run(["xz", "-d", "-f", str(fcidump_xz)], check=True, timeout=180)
+        print(f"Decompressed {fcidump_dst} ({fcidump_dst.stat().st_size} bytes)", flush=True)
 
 
 def download_kernel_all(idx: int, ref: str, info: dict):
