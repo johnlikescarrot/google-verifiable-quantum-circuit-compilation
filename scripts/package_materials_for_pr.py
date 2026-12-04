@@ -1,21 +1,20 @@
 #!/usr/bin/env python3
 """Inventory kaggle_downloads/, unzip competition_data, and copy lightweight
-notebooks, scripts, logs, metadata, and verifiers into materials/ for PR sync.
+notebooks, scripts, logs, metadata, verifiers, and SOTA invsqrt/chem circuits
+into materials/ for PR sync.
 """
-import json
-import os
 import shutil
 import zipfile
 from pathlib import Path
 
 SRC = Path("kaggle_downloads")
 DST = Path("materials")
-MAX_FILE_BYTES = 2 * 1024 * 1024  # 2 MB per file for git sync
-MAX_TOTAL_BYTES = 40 * 1024 * 1024  # 40 MB cap for git sync
+MAX_FILE_BYTES = 5 * 1024 * 1024   # 5 MB per file
+MAX_TOTAL_BYTES = 45 * 1024 * 1024 # 45 MB total cap
 
 TEXT_EXTS = {
     ".ipynb", ".py", ".md", ".txt", ".log", ".json", ".csv", ".tsv",
-    ".sh", ".yaml", ".yml", ".toml", ".kmx",
+    ".sh", ".yaml", ".yml", ".toml", ".kmx", ".c", ".cc", ".h",
 }
 
 
@@ -69,11 +68,14 @@ def main():
 
     running_total = [0]
 
-    # Copy top-level metadata files
-    for fname in ["top10_refs.json", "referenced_sources.json"]:
+    for fname in ["top10_refs.json", "referenced_sources.json", "kaggle_auth_status.json"]:
         p = SRC / fname
         if p.exists():
             copy_safe(p, DST / fname, running_total)
+
+    probe = SRC / "competition_data" / "probe_data_list.txt"
+    if probe.exists():
+        copy_safe(probe, DST / "competition" / "probe_data_list.txt", running_total)
 
     # Copy top 10 kernel notebooks, metadata, logs, and text outputs
     k_root = SRC / "kernels"
@@ -86,13 +88,19 @@ def main():
                 if not p.is_file():
                     continue
                 rel = p.relative_to(kdir)
-                # Skip huge raw HTML page dumps & redundant pull_response.json if ipynb exists
                 if rel.name in {"kernel_page.html", "pull_response.json"}:
                     continue
                 if p.suffix.lower() in TEXT_EXTS or rel.name == "kernel-metadata.json":
                     copy_safe(p, out_kdir / rel, running_total)
 
-    # Copy referenced kernels (only code/metadata/logs)
+    # Copy 05_ozertuu's SOTA invsqrt.kmb + dfthcsos/ (~7.5 MB total)
+    sota_sub = SRC / "kernels" / "05_ozertuu__google-quantum-ai-vqcc-33-62344-sota-apex" / "output" / "submission"
+    if sota_sub.exists():
+        for p in sorted(sota_sub.rglob("*")):
+            if p.is_file() and p.name != "dqi.kmb":
+                copy_safe(p, DST / "sota_33_62344" / p.relative_to(sota_sub), running_total)
+
+    # Copy referenced kernels (code/metadata/logs)
     rk_root = SRC / "referenced_kernels"
     if rk_root.exists():
         for kdir in sorted(rk_root.iterdir()):
@@ -103,10 +111,10 @@ def main():
                 if not p.is_file():
                     continue
                 rel = p.relative_to(kdir)
-                if p.suffix.lower() in TEXT_EXTS:
+                if p.suffix.lower() in TEXT_EXTS or rel.name == "kernel-metadata.json":
                     copy_safe(p, out_kdir / rel, running_total)
 
-    # Copy verifiers/ and paper from competition_data/extracted
+    # Copy verifiers/ from competition_data/extracted if present
     comp_ext = SRC / "competition_data" / "extracted"
     if comp_ext.exists():
         pdf = comp_ext / "verifiable_circuit_compilation.pdf"
@@ -117,14 +125,15 @@ def main():
             for p in sorted(vdir.rglob("*")):
                 if p.is_file() and p.suffix.lower() in TEXT_EXTS | {".npz", ".json"}:
                     copy_safe(p, DST / "competition" / "verifiers" / p.relative_to(vdir), running_total)
-        # Also copy any small text/python files in datasets (like starter kit)
+
+    # Copy datasets text/code/npz files under 5 MB
     ds_root = SRC / "datasets"
     if ds_root.exists():
         for ddir in sorted(ds_root.iterdir()):
             if not ddir.is_dir():
                 continue
             for p in sorted(ddir.rglob("*")):
-                if p.is_file() and p.suffix.lower() in TEXT_EXTS:
+                if p.is_file() and p.suffix.lower() in TEXT_EXTS | {".npz"}:
                     copy_safe(p, DST / "datasets" / ddir.name / p.relative_to(ddir), running_total)
 
     print(f"Packaged materials/ total bytes: {running_total[0]} ({running_total[0] / (1024**2):.2f} MB)")
