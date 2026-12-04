@@ -56,6 +56,31 @@ key components:
 The leading archive SHA-256 published by a fork is
 `9654da5bdfbd885c0e3f1c941094978d4e29a02df697899f792c91b3aa7b0364`.
 
+## Deduplicated corpus (first complete download)
+
+All ten notebooks were downloaded completely on 2026-12-04 via versioned
+notebook JSON plus signed output files. `materials/component-analysis.json`
+records every portfolio's archive SHA-256, member hashes and layout validity.
+Eleven archives (one notebook ships two) collapse to **four distinct component
+signatures**:
+
+| Signature | `invsqrt.kmb` | `dqi.kmb` | `submission.npz` | Archives |
+|---|---|---|---|---|
+| A (scored) | `19ac00a3612d` | `3fb3bafb43fe` | `27ee56ef7383` | 8 archives, incl. `9654da5bdfbd` |
+| B | `19ac00a3612d` | `3fb3bafb43fe` | `738527f3287c` | `goodpjw2008` |
+| C (re-draw) | `648b715b4653` | `3fb3bafb43fe` | `27ee56ef7383` | `kozykappa/submission_redraw.zip` |
+| D | `19ac00a3612d` | `3fb3bafb43fe` | `e7e71e75a2df` | `prvsiyan` (1,022,173,556 B) |
+
+All fifteen chemistry loaders (`f5edd890…`, `0022d6b1…`, …) are **byte-identical
+across every archive**, and so is `dqi.kmb`. The ten notebooks therefore provide
+only **two** genuinely new components beyond the scored baseline: one alternate
+invsqrt (C) and two alternate factorizations (B, D).
+
+Signature C is explicitly documented by its author as **draw noise, not a better
+circuit**: 60,127.7628 vs 60,127.7864 on the default salt, obtained by swapping
+one commuting CX pair. It is not a 4.89% improvement and must not be reported as
+one.
+
 ## What the top notebooks already establish
 
 - The chemistry loaders were classically simulated over all 1,219 addresses in
