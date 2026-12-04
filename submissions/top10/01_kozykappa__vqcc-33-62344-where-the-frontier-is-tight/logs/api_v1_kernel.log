@@ -1,0 +1,34 @@
+[{"stream_name":"stderr","time":14.301679432,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":14.301857247,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":14.301869974,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":14.301874838,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":15.390238205,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":15.390391241,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":15.390400655,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":15.390405219,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":77.591204658,"data":"{'tag': '1204-verified-qcc-01-377907652', 'filename': 'submission.zip', 'sha256': '9654da5bdfbd885c0e3f1c941094978d4e29a02df697899f792c91b3aa7b0364', 'size': 151341059}\n"}
+,{"stream_name":"stdout","time":77.766795754,"data":"competition data: /kaggle/input/competitions/google-verifiable-quantum-circuit-compilation\n"}
+,{"stream_name":"stdout","time":77.804319078,"data":"Writing /tmp/vqcc_tools/invfit.py\n"}
+,{"stream_name":"stdout","time":77.822557725,"data":"Writing /tmp/vqcc_tools/tightness.py\n"}
+,{"stream_name":"stdout","time":78.713651306,"data":"auditing invsqrt 19ac00a3612d\n"}
+,{"stream_name":"stdout","time":244.828997363,"data":"Toffoli audit: 1762 Toffoli-like gates, 1,433.2538 run per shot\n"}
+,{"stream_name":"stdout","time":244.829038549,"data":"  never runs                                           48\n"}
+,{"stream_name":"stdout","time":244.829045289,"data":"  a control always 0 (delete)                          0\n"}
+,{"stream_name":"stdout","time":244.829049879,"data":"  controls always equal (2-qubit gate)                 0\n"}
+,{"stream_name":"stdout","time":244.829054632,"data":"  a control always 1 (2-qubit gate)                    0\n"}
+,{"stream_name":"stdout","time":244.829059119,"data":"  CCX target always 0 after (free measured uncompute)  0\n"}
+,{"stream_name":"stdout","time":338.272564659,"data":"rotation minimax: {\"status\": \"ok\", \"n_rot_before\": 33, \"n_rot_after\": 33, \"margin_before\": 58803256.0, \"margin_after\": 58803290.0, \"toffoli_equiv_saving_per_shot\": 3.8538422302281106e-06}\n"}
+,{"stream_name":"stdout","time":338.2726206,"data":"left on the table: 0.000139 in invsqrt cost (not applied)\n"}
+,{"stream_name":"stdout","time":342.505919333,"data":"swapped CX q15 q6 \u003c-\u003e CX q16 q7 (line 19214) | 4 bytes differ | 19ac00a3 -\u003e 648b715b\n"}
+,{"stream_name":"stdout","time":1058.855490179,"data":"official invsqrt verifier on the re-draw: PASS 60127.7627607106 Q 36\n"}
+,{"stream_name":"stdout","time":1099.527896801,"data":"wrote /kaggle/working/submission_redraw.zip 151.3 MB (extra try; submission.zip is unchanged)\n"}
+,{"stream_name":"stdout","time":1100.035810172,"data":"submission.zip unchanged by this fork: 9654da5bdfbd885c\n"}
+,{"stream_name":"stderr","time":1104.650077753,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":1104.650123869,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":1105.061246207,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":1105.061301599,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":1106.262549622,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":1106.36972655,"data":"[NbConvertApp] Writing 46812 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":1109.832262495,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1110.700024459,"data":"[NbConvertApp] Writing 444491 bytes to __results__.html\n"}
+]

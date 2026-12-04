@@ -1,0 +1,57 @@
+name: VQCC 9fb2c980 - Profile Frontier Circuits & Pull Generators
+
+on:
+  push:
+    branches:
+      - arena/9fb2c980-google-verifiable-quantum-circ
+    paths:
+      - '.github/workflows/vqcc_9fb2c980_profile.yml'
+      - 'scripts/profile_frontier.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vqcc-9fb2c980-profile
+  cancel-in-progress: false
+
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install kickmix & numpy
+        run: pip install --quiet kickmix numpy requests
+
+      - name: Run frontier profiler & stage small Apache-2.0 baseline assets
+        run: |
+          python scripts/profile_frontier.py
+          du -sh assets/ data/profiles/ submissions/upstream_generators/
+
+      - name: Clean temp dir
+        run: rm -rf raw_profile_tmp
+
+      - name: Commit profiles, upstream generator .py files & small Apache-2.0 assets
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A assets/ data/profiles/ submissions/upstream_generators/
+          if git diff --cached --quiet; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git commit -m "chore(analysis): add frontier circuit profiles, upstream generator sources & baseline invsqrt/dfthcsos assets [skip ci]"
+          git pull --rebase origin arena/9fb2c980-google-verifiable-quantum-circ
+          git push origin HEAD:arena/9fb2c980-google-verifiable-quantum-circ

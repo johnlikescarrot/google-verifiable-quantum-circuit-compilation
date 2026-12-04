@@ -1,0 +1,33 @@
+# Credentials & secrets (never commit)
+kaggle.json
+access_token
+.env
+.env.*
+*.pem
+*.key
+
+# Large raw download bundle (stored in GitHub Actions artifacts, not Git)
+raw_bundle/
+raw_profile_tmp/
+*.tar.gz
+*.tgz
+
+# Python / build caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+target/
+build/
+dist/
+*.egg-info/
+.DS_Store
+
+# Competition official data (kept out of public git history; fetched in CI/local)
+competition_data/
+verifiers/
+sample_submission/

@@ -1,0 +1,117 @@
+name: VQCC 9fb2c980 - Download Top-10 Kaggle Submissions
+
+on:
+  push:
+    branches:
+      - arena/9fb2c980-google-verifiable-quantum-circ
+    paths:
+      - '.github/workflows/vqcc_9fb2c980_kaggle.yml'
+      - 'scripts/download_top10_kaggle.py'
+      - '.trigger-download'
+  workflow_dispatch:
+    inputs:
+      download_inputs:
+        description: 'Download referenced input datasets & upstream kernels (1 or 0)'
+        default: '1'
+      download_outputs:
+        description: 'Download kernel output files (1 or 0)'
+        default: '1'
+      download_competition:
+        description: 'Download official competition data (1 or 0)'
+        default: '1'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vqcc-9fb2c980-download
+  cancel-in-progress: false
+
+jobs:
+  download-top10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          fetch-depth: 1
+
+      - name: Check available disk space
+        run: df -h
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Kaggle CLI & dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade six python-dateutil urllib3 requests kaggle kagglehub numpy scipy
+
+      - name: Run Top-10 Kaggle downloader
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_USER: ${{ secrets.KAGGLE_USER }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_KEY: ${{ secrets.KAGGLE_API_KEY }}
+          KAGGLE_SECRET: ${{ secrets.KAGGLE_SECRET }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
+          KAGGLE_BEARER_TOKEN: ${{ secrets.KAGGLE_BEARER_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_CONFIG: ${{ secrets.KAGGLE_CONFIG }}
+          KAGGLE_CREDENTIALS: ${{ secrets.KAGGLE_CREDENTIALS }}
+          KAGGLE_AUTH: ${{ secrets.KAGGLE_AUTH }}
+          KAGGLE_COOKIE: ${{ secrets.KAGGLE_COOKIE }}
+          VQCC_TOP_N: '10'
+          VQCC_DOWNLOAD_INPUTS: ${{ github.event.inputs.download_inputs || '1' }}
+          VQCC_DOWNLOAD_OUTPUTS: ${{ github.event.inputs.download_outputs || '1' }}
+          VQCC_DOWNLOAD_COMPETITION: ${{ github.event.inputs.download_competition || '1' }}
+          VQCC_MAX_SINGLE_DATASET_MB: '400'
+          VQCC_MAX_TOTAL_INPUTS_MB: '4500'
+        run: |
+          python scripts/download_top10_kaggle.py
+          echo "=== Disk usage after download ==="
+          du -sh raw_bundle submissions data docs 2>/dev/null || true
+          du -sh raw_bundle/* 2>/dev/null || true
+
+      - name: Upload raw_bundle as GitHub Actions artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-9fb2c980-top10-raw-${{ github.run_number }}
+          path: |
+            raw_bundle/
+            data/inventory.json
+            docs/KAGGLE_DOWNLOAD_REPORT.md
+          retention-days: 14
+          if-no-files-found: warn
+          compression-level: 6
+
+      - name: Commit git-friendly notebooks, logs, manifests & report to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A submissions/ data/ docs/
+          echo "=== Staged summary ==="
+          git status --short | head -n 120
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(kaggle): sync top-10 submissions metadata, code, logs & report (run #${GITHUB_RUN_NUMBER}) [skip ci]"
+          git pull --rebase origin arena/9fb2c980-google-verifiable-quantum-circ
+          git push origin HEAD:arena/9fb2c980-google-verifiable-quantum-circ
+
+      - name: Write job summary
+        if: always()
+        run: |
+          if [ -f docs/KAGGLE_DOWNLOAD_REPORT.md ]; then
+            cat docs/KAGGLE_DOWNLOAD_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          fi

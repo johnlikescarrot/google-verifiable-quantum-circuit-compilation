@@ -1,0 +1,375 @@
+[{"stream_name":"stderr","time":8.071512696,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.071566926,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.071572926,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.071576706,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.693209074,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.693259994,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.693266464,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.693270424,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":17.470971664,"data":"portfolio_33_62340 {'invsqrt.kmb': '19ac00a3', 'dqi.kmb': '3fb3bafb', 'dfthcsos/submission.npz': '6397f39e'}\n"}
+,{"stream_name":"stdout","time":21.846569954,"data":"portfolio_33_62335 {'invsqrt.kmb': '19ac00a3', 'dqi.kmb': '3fb3bafb', 'dfthcsos/submission.npz': 'c3a2d3a4'}\n"}
+,{"stream_name":"stdout","time":25.518626641,"data":"portfolio_33_40547 {'invsqrt.kmb': 'b05cce12', 'dqi.kmb': '3bfc0146', 'dfthcsos/submission.npz': '8a40735e'}\n"}
+,{"stream_name":"stdout","time":29.171892838,"data":"portfolio_33_40539 {'invsqrt.kmb': '4c903fac', 'dqi.kmb': '3bfc0146', 'dfthcsos/submission.npz': '721a4c28'}\n"}
+,{"stream_name":"stdout","time":32.771903427,"data":"portfolio_33_40289 {'invsqrt.kmb': 'c04bf1d0', 'dqi.kmb': '3bfc0146', 'dfthcsos/submission.npz': '4f814bfe'}\n"}
+,{"stream_name":"stdout","time":36.462309512,"data":"portfolio_33_32784 {'invsqrt.kmb': 'c52e0b94', 'dqi.kmb': '3bfc0146', 'dfthcsos/submission.npz': 'cb4ff0b9'}\n"}
+,{"stream_name":"stdout","time":39.903969977,"data":"predecessor_33_31072 {'invsqrt.kmb': '6709af70', 'dqi.kmb': 'b183c793', 'dfthcsos/submission.npz': '6a16f180'}\n"}
+,{"stream_name":"stdout","time":42.987937855,"data":"salt_robust_33_3105 {'invsqrt.kmb': '6709af70', 'dqi.kmb': 'b183c793', 'dfthcsos/submission.npz': '905b24bf'}\n"}
+,{"stream_name":"stdout","time":46.056829273,"data":"predecessor_33_29009 {'invsqrt.kmb': 'b08370f2', 'dqi.kmb': '6f78ecdd', 'dfthcsos/submission.npz': 'f2b6cc37'}\n"}
+,{"stream_name":"stdout","time":49.182648769,"data":"predecessor_33_28871 {'invsqrt.kmb': '75e43352', 'dqi.kmb': '6f78ecdd', 'dfthcsos/submission.npz': '0395a644'}\n"}
+,{"stream_name":"stdout","time":52.129965871,"data":"predecessor_33_17067 {'invsqrt.kmb': 'bb676b95', 'dqi.kmb': '6f78ecdd', 'dfthcsos/submission.npz': 'e337917c'}\n"}
+,{"stream_name":"stdout","time":440.93421028,"data":"  verified portfolio_33_62340/invsqrt: PASS cost 60,127.7648 [389 s]\n"}
+,{"stream_name":"stdout","time":612.496632914,"data":"  verified portfolio_33_62340/dqi: PASS cost 307,617,521,171.3693 [164 s]\n"}
+,{"stream_name":"stdout","time":631.864377429,"data":"  verified portfolio_33_62340/dfthcsos: PASS cost 244,297,358.4074 [19 s]\n"}
+,{"stream_name":"stdout","time":631.866140049,"data":"\n"}
+,{"stream_name":"stdout","time":631.866164999,"data":"geometric mean on this salt 33.52860 (official verify of the leaderboard mix: 33.6234)\n"}
+,{"stream_name":"stdout","time":631.866170189,"data":"\n"}
+,{"stream_name":"stdout","time":631.866174239,"data":"task      | cost             | reference / cost | share of ln(score)\n"}
+,{"stream_name":"stdout","time":631.866179099,"data":"invsqrt   |      60,127.7648 |         34.53936 |   33.62%\n"}
+,{"stream_name":"stdout","time":631.866194689,"data":"dqi       | 307,617,521,171.3693 |         79.44757 |   41.52%\n"}
+,{"stream_name":"stdout","time":631.866196859,"data":"dfthcsos  | 244,297,358.4074 |         13.73572 |   24.86%\n"}
+,{"stream_name":"stdout","time":631.866199229,"data":"\n"}
+,{"stream_name":"stdout","time":631.866202479,"data":"factors:\n"}
+,{"stream_name":"stdout","time":631.866205859,"data":"  invsqrt   Q 36, Toffolis/shot 1433.2499\n"}
+,{"stream_name":"stdout","time":631.866208929,"data":"  dqi       Q 900, Toffolis/shot 316113.28, failures 2+0, R 1.20139\n"}
+,{"stream_name":"stdout","time":631.866212349,"data":"  chemistry Q 405, Toffolis 12872, lambda_eff 46.861665172\n"}
+,{"stream_name":"stdout","time":631.866215869,"data":"\n"}
+,{"stream_name":"stdout","time":631.866219169,"data":"what one unit is worth (geometric mean points):\n"}
+,{"stream_name":"stdout","time":631.866222509,"data":"  1% lower cost in any one task            +0.11251\n"}
+,{"stream_name":"stdout","time":631.866226059,"data":"  one fewer invsqrt qubit, same gates      +0.31633\n"}
+,{"stream_name":"stdout","time":631.866229399,"data":"  one fewer DQI qubit, same gates          +0.02486\n"}
+,{"stream_name":"stdout","time":631.866247159,"data":"  one fewer chemistry qubit, same gates    +0.02764\n"}
+,{"stream_name":"stdout","time":631.866253509,"data":"  one fewer chemistry Toffoli              +0.00087\n"}
+,{"stream_name":"stdout","time":631.866256359,"data":"  one failed DQI shot                      -0.05117\n"}
+,{"stream_name":"stdout","time":631.866259109,"data":"[anatomy 580 s]\n"}
+,{"stream_name":"stdout","time":632.294202629,"data":"best per day:\n"}
+,{"stream_name":"stdout","time":632.29426248,"data":"  2026-11-15  28.07108\n"}
+,{"stream_name":"stdout","time":632.29427077,"data":"  2026-11-16  28.09486  (+0.02378)\n"}
+,{"stream_name":"stdout","time":632.29427428,"data":"  2026-11-17  28.18070  (+0.08584)\n"}
+,{"stream_name":"stdout","time":632.29427698,"data":"  2026-11-18  28.18965  (+0.00895)\n"}
+,{"stream_name":"stdout","time":632.29427995,"data":"  2026-11-19  28.23498  (+0.04533)\n"}
+,{"stream_name":"stdout","time":632.294283079,"data":"  2026-11-20  31.69052  (+3.45554)\n"}
+,{"stream_name":"stdout","time":632.294285899,"data":"  2026-11-21  33.13514  (+1.44462)\n"}
+,{"stream_name":"stdout","time":632.29428891,"data":"  2026-11-22  33.17029  (+0.03515)\n"}
+,{"stream_name":"stdout","time":632.29429209,"data":"  2026-11-23  33.17067  (+0.00038)\n"}
+,{"stream_name":"stdout","time":632.29429501,"data":"  2026-11-25  33.25226  (+0.08159)\n"}
+,{"stream_name":"stdout","time":632.29429783,"data":"  2026-11-26  33.25734  (+0.00508)\n"}
+,{"stream_name":"stdout","time":632.294300499,"data":"  2026-11-27  33.28871  (+0.03137)\n"}
+,{"stream_name":"stdout","time":632.29430361,"data":"  2026-11-28  33.31053  (+0.02182)\n"}
+,{"stream_name":"stdout","time":632.29430643,"data":"  2026-11-29  33.31094  (+0.00041)\n"}
+,{"stream_name":"stdout","time":632.29430915,"data":"  2026-11-30  33.32786  (+0.01692)\n"}
+,{"stream_name":"stdout","time":632.29431215,"data":"  2026-12-01  33.40289  (+0.07503)\n"}
+,{"stream_name":"stdout","time":632.29431495,"data":"  2026-12-02  33.40547  (+0.00258)\n"}
+,{"stream_name":"stdout","time":632.294318059,"data":"  2026-12-03  33.62340  (+0.21793)\n"}
+,{"stream_name":"stdout","time":632.29432115,"data":"[leaderboard_drift 0 s]\n"}
+,{"stream_name":"stdout","time":633.545766014,"data":"file           | qubits | static ops  | static Toffoli-like | CX          | measurements\n"}
+,{"stream_name":"stdout","time":633.545799714,"data":"invsqrt.kmb    |     36 |      35,426 |               1,762 |      19,812 |        1,606\n"}
+,{"stream_name":"stdout","time":633.545820185,"data":"dqi.kmb        |    900 | 132,046,043 |             318,962 |  38,856,026 |       80,632\n"}
+,{"stream_name":"stdout","time":633.545823505,"data":"angle_k_0.kmb  |    128 |      42,855 |                 245 |      34,746 |          147\n"}
+,{"stream_name":"stdout","time":633.545826454,"data":"angle_k_1.kmb  |    128 |      42,702 |                 240 |      34,788 |          144\n"}
+,{"stream_name":"stdout","time":633.545829254,"data":"angle_k_2.kmb  |    128 |      37,525 |                 205 |      36,743 |           82\n"}
+,{"stream_name":"stdout","time":633.545832094,"data":"angle_k_3.kmb  |    128 |      36,634 |                 200 |      36,126 |           82\n"}
+,{"stream_name":"stdout","time":633.545839194,"data":"angle_k_4.kmb  |    128 |      37,090 |                 205 |      36,328 |           82\n"}
+,{"stream_name":"stdout","time":633.545841994,"data":"angle_k_5.kmb  |    128 |      43,654 |                 240 |      35,041 |          144\n"}
+,{"stream_name":"stdout","time":633.545844814,"data":"angle_k_6.kmb  |    128 |      37,907 |                 205 |      37,116 |           82\n"}
+,{"stream_name":"stdout","time":633.545848694,"data":"angle_k_7.kmb  |    128 |      43,853 |                 240 |      34,351 |          144\n"}
+,{"stream_name":"stdout","time":633.545852494,"data":"angle_k_8.kmb  |    128 |      37,653 |                 205 |      36,842 |           82\n"}
+,{"stream_name":"stdout","time":633.545855454,"data":"angle_k_9.kmb  |    128 |      36,627 |                 199 |      36,104 |           82\n"}
+,{"stream_name":"stdout","time":633.545858494,"data":"angle_k_10.kmb |    128 |      36,354 |                 199 |      35,559 |           82\n"}
+,{"stream_name":"stdout","time":633.545861814,"data":"angle_k_11.kmb |    128 |      44,505 |                 239 |      35,165 |          144\n"}
+,{"stream_name":"stdout","time":633.545863785,"data":"angle_k_12.kmb |    128 |      37,939 |                 205 |      37,173 |           82\n"}
+,{"stream_name":"stdout","time":633.545865685,"data":"angle_k_13.kmb |    128 |      36,166 |                 199 |      35,674 |           82\n"}
+,{"stream_name":"stdout","time":633.545867605,"data":"angle_k_14.kmb |    128 |      36,142 |                 199 |      35,666 |           82\n"}
+,{"stream_name":"stdout","time":633.545869525,"data":"[eda_circuits 1 s]\n"}
+,{"stream_name":"stdout","time":633.642562143,"data":"angle_words (1219, 75), brot 7, tree_edges (75, 2), npz keys ['U', 'W', 'H2_I', 'H1_I', 'Hsym_lower', 'tree_edges', 'angle_words']\n"}
+,{"stream_name":"stdout","time":633.642592843,"data":"density of 1s by bit position (bit 0 = lowest): [0.488, 0.484, 0.476, 0.474, 0.473, 0.488, 0.494]\n"}
+,{"stream_name":"stdout","time":633.642596913,"data":"distinct word values 128; most common {0: 3685, 127: 2247, 1: 2209, 96: 1849, 126: 1697}\n"}
+,{"stream_name":"stdout","time":633.642599943,"data":"\n"}
+,{"stream_name":"stdout","time":633.642602803,"data":"loader k | words | rows dead for all 5 words | rows dead for any word | dead word entries\n"}
+,{"stream_name":"stdout","time":633.642606173,"data":"       0 | 0-4   |                         0 |                      1 |                 1\n"}
+,{"stream_name":"stdout","time":633.642609543,"data":"       1 | 5-9   |                         0 |                     31 |                40\n"}
+,{"stream_name":"stdout","time":633.642612733,"data":"       2 | 10-14  |                         8 |                    105 |               203\n"}
+,{"stream_name":"stdout","time":633.642615863,"data":"       3 | 15-19  |                         1 |                    137 |               211\n"}
+,{"stream_name":"stdout","time":633.642631713,"data":"       4 | 20-24  |                         0 |                     68 |               102\n"}
+,{"stream_name":"stdout","time":633.642635753,"data":"       5 | 25-29  |                         0 |                     35 |                40\n"}
+,{"stream_name":"stdout","time":633.642638823,"data":"       6 | 30-34  |                         0 |                     94 |               108\n"}
+,{"stream_name":"stdout","time":633.642641663,"data":"       7 | 35-39  |                         0 |                    110 |               120\n"}
+,{"stream_name":"stdout","time":633.642644593,"data":"       8 | 40-44  |                         0 |                    285 |               341\n"}
+,{"stream_name":"stdout","time":633.642647433,"data":"       9 | 45-49  |                         0 |                    165 |               190\n"}
+,{"stream_name":"stdout","time":633.642650303,"data":"      10 | 50-54  |                         0 |                     87 |               101\n"}
+,{"stream_name":"stdout","time":633.642653093,"data":"      11 | 55-59  |                         0 |                    152 |               188\n"}
+,{"stream_name":"stdout","time":633.642656443,"data":"      12 | 60-64  |                         0 |                    172 |               228\n"}
+,{"stream_name":"stdout","time":633.642659563,"data":"      13 | 65-69  |                         1 |                    164 |               215\n"}
+,{"stream_name":"stdout","time":633.642662783,"data":"      14 | 70-74  |                         0 |                    185 |               241\n"}
+,{"stream_name":"stdout","time":633.642666133,"data":"total dead entries 2,329 of 91,425 (2.55%): bits a loader may set freely\n"}
+,{"stream_name":"stdout","time":633.642669413,"data":"[eda_words 0 s]\n"}
+,{"stream_name":"stdout","time":641.388149456,"data":"Toffolis per shot 1433.251, T 4.50, rotations finer than T 33.00, qubits 36\n"}
+,{"stream_name":"stdout","time":641.388189245,"data":"worst |error|/tol 0.998823 at x=484; mean signed ratio -0.0047\n"}
+,{"stream_name":"stdout","time":641.388194096,"data":"  inputs with |error|/tol \u003e 0.5:   105,212 (3.3577%)\n"}
+,{"stream_name":"stdout","time":641.388198345,"data":"  inputs with |error|/tol \u003e 0.9:       112 (0.0036%)\n"}
+,{"stream_name":"stdout","time":641.388201896,"data":"  inputs with |error|/tol \u003e 0.99:         3 (0.0001%)\n"}
+,{"stream_name":"stdout","time":641.388205476,"data":"  inputs with |error|/tol \u003e 0.999:         0 (0.0000%)\n"}
+,{"stream_name":"stdout","time":641.388208965,"data":"\n"}
+,{"stream_name":"stdout","time":641.388212476,"data":"bit length | inputs     | mean signed | p99 |ratio| | max |ratio|\n"}
+,{"stream_name":"stdout","time":641.388215545,"data":"         1 |          1 |     -0.5020 |       0.5020 |      0.5020\n"}
+,{"stream_name":"stdout","time":641.388218976,"data":"         2 |          2 |     -0.0429 |       0.0828 |      0.0836\n"}
+,{"stream_name":"stdout","time":641.388222476,"data":"         3 |          4 |     -0.2433 |       0.5715 |      0.5737\n"}
+,{"stream_name":"stdout","time":641.388225396,"data":"         4 |          8 |     -0.2405 |       0.6755 |      0.6793\n"}
+,{"stream_name":"stdout","time":641.388228196,"data":"         5 |         16 |     -0.0569 |       0.7813 |      0.7983\n"}
+,{"stream_name":"stdout","time":641.388231165,"data":"         6 |         32 |     -0.0467 |       0.5907 |      0.6235\n"}
+,{"stream_name":"stdout","time":641.388253176,"data":"         7 |         64 |     +0.0491 |       0.6962 |      0.7594\n"}
+,{"stream_name":"stdout","time":641.388256656,"data":"         8 |        128 |     +0.0954 |       0.7146 |      0.7653\n"}
+,{"stream_name":"stdout","time":641.388274006,"data":"         9 |        256 |     -0.1566 |       0.8081 |      0.9988\n"}
+,{"stream_name":"stdout","time":641.388277576,"data":"        10 |        512 |     -0.1602 |       0.7212 |      0.9248\n"}
+,{"stream_name":"stdout","time":641.388280486,"data":"        11 |      1,024 |     -0.1518 |       0.7593 |      0.9980\n"}
+,{"stream_name":"stdout","time":641.388283306,"data":"        12 |      2,048 |     -0.1434 |       0.7057 |      0.9969\n"}
+,{"stream_name":"stdout","time":641.388286146,"data":"        13 |      4,096 |     -0.1199 |       0.6753 |      0.9476\n"}
+,{"stream_name":"stdout","time":641.388289075,"data":"        14 |      8,192 |     -0.1592 |       0.7068 |      0.9782\n"}
+,{"stream_name":"stdout","time":641.388291906,"data":"        15 |     16,384 |     +0.0311 |       0.6364 |      0.9445\n"}
+,{"stream_name":"stdout","time":641.388294715,"data":"        16 |     32,768 |     +0.0568 |       0.6265 |      0.9889\n"}
+,{"stream_name":"stdout","time":641.388297675,"data":"        17 |     65,536 |     +0.0156 |       0.6225 |      0.9525\n"}
+,{"stream_name":"stdout","time":641.388300686,"data":"        18 |    131,072 |     +0.0017 |       0.6016 |      0.9782\n"}
+,{"stream_name":"stdout","time":641.388304075,"data":"        19 |    262,144 |     +0.0373 |       0.6210 |      0.9648\n"}
+,{"stream_name":"stdout","time":641.388307055,"data":"        20 |    524,288 |     -0.0209 |       0.5920 |      0.9575\n"}
+,{"stream_name":"stdout","time":641.388310155,"data":"        21 |  1,048,576 |     +0.0081 |       0.6039 |      0.9406\n"}
+,{"stream_name":"stdout","time":641.388313095,"data":"        22 |  1,036,301 |     -0.0226 |       0.5825 |      0.9199\n"}
+,{"stream_name":"stdout","time":641.734681095,"data":"\n"}
+,{"stream_name":"stdout","time":641.734715725,"data":"inputs with the least margin (they set eps for every rotation):\n"}
+,{"stream_name":"stdout","time":641.734719645,"data":"  x=    1395  |error|/tol 0.998002  margin 5.8803e+07\n"}
+,{"stream_name":"stdout","time":641.734722645,"data":"  x= 1274250  |error|/tol 0.939629  margin 5.8803e+07\n"}
+,{"stream_name":"stdout","time":641.734725605,"data":"  x=    3401  |error|/tol 0.996881  margin 5.8803e+07\n"}
+,{"stream_name":"stdout","time":641.734728435,"data":"  x= 2308093  |error|/tol 0.918749  margin 5.8803e+07\n"}
+,{"stream_name":"stdout","time":641.734731225,"data":"  x= 2588896  |error|/tol 0.913948  margin 5.8803e+07\n"}
+,{"stream_name":"stdout","time":641.734733915,"data":"  x= 1734781  |error|/tol 0.929559  margin 5.8803e+07\n"}
+,{"stream_name":"stdout","time":641.734736585,"data":"  x= 1518773  |error|/tol 0.934090  margin 5.8803e+07\n"}
+,{"stream_name":"stdout","time":641.734739345,"data":"  x= 1232814  |error|/tol 0.940619  margin 5.8803e+07\n"}
+,{"stream_name":"stdout","time":641.734742065,"data":"cost as run 60,127.773. If the n tightest inputs had the next margin:\n"}
+,{"stream_name":"stdout","time":641.734744835,"data":"  n=    1: invsqrt cost 60,127.773 (-0.0000%)\n"}
+,{"stream_name":"stdout","time":641.734747395,"data":"  n=   10: invsqrt cost 60,127.773 (-0.0000%)\n"}
+,{"stream_name":"stdout","time":641.734750655,"data":"  n=  100: invsqrt cost 60,027.441 (-0.1669%)\n"}
+,{"stream_name":"stdout","time":641.734753405,"data":"  n= 1000: invsqrt cost 59,872.718 (-0.4242%)\n"}
+,{"stream_name":"stdout","time":642.441943323,"data":"[invsqrt_tolerance 9 s]\n"}
+,{"stream_name":"stdout","time":793.54677697,"data":"portfolio_33_62340 salt 'notebook-verification'  value 2 phase 0 T 316113.28 -\u003e GM 33.52860  failed k: [17, 31]  [147 s]\n"}
+,{"stream_name":"stdout","time":940.18632328,"data":"portfolio_33_62340 salt '(empty)'                value 1 phase 0 T 316111.13 -\u003e GM 33.57211  failed k: [28]  [147 s]\n"}
+,{"stream_name":"stdout","time":1086.918860108,"data":"portfolio_33_62340 salt 'xai-1'                  value 0 phase 0 T 316111.41 -\u003e GM 33.62341  failed k: []  [147 s]\n"}
+,{"stream_name":"stdout","time":1238.97403414,"data":"portfolio_33_62340 salt 'xai-2'                  value 3 phase 0 T 316111.83 -\u003e GM 33.48970  failed k: [27, 31, 31]  [152 s]\n"}
+,{"stream_name":"stdout","time":1386.597858056,"data":"portfolio_33_62340 salt 'xai-3'                  value 0 phase 0 T 316115.18 -\u003e GM 33.62328  failed k: []  [148 s]\n"}
+,{"stream_name":"stdout","time":1534.040022452,"data":"portfolio_33_62340 salt 'xai-4'                  value 2 phase 0 T 316112.93 -\u003e GM 33.52861  failed k: [31, 31]  [147 s]\n"}
+,{"stream_name":"stdout","time":1535.559764222,"data":"  portfolio_33_62340: failures per salt [2, 1, 0, 3, 0, 2]; GM min 33.48970 median 33.55036 max 33.62341\n"}
+,{"stream_name":"stdout","time":1535.559800603,"data":"\n"}
+,{"stream_name":"stdout","time":1635.93820829,"data":"predecessor_33_31072 salt 'notebook-verification'  value 0 phase 0 T 316122.89 -\u003e GM 33.62300  failed k: []  [96 s]\n"}
+,{"stream_name":"stdout","time":1732.147682937,"data":"predecessor_33_31072 salt '(empty)'                value 1 phase 0 T 316124.05 -\u003e GM 33.57165  failed k: [17]  [96 s]\n"}
+,{"stream_name":"stdout","time":1828.766360309,"data":"predecessor_33_31072 salt 'xai-1'                  value 0 phase 0 T 316119.93 -\u003e GM 33.62311  failed k: []  [97 s]\n"}
+,{"stream_name":"stdout","time":1926.136032286,"data":"predecessor_33_31072 salt 'xai-2'                  value 0 phase 0 T 316120.22 -\u003e GM 33.62310  failed k: []  [97 s]\n"}
+,{"stream_name":"stdout","time":2023.686125165,"data":"predecessor_33_31072 salt 'xai-3'                  value 2 phase 0 T 316122.28 -\u003e GM 33.52828  failed k: [31, 32]  [98 s]\n"}
+,{"stream_name":"stdout","time":2119.972245637,"data":"predecessor_33_31072 salt 'xai-4'                  value 0 phase 0 T 316121.07 -\u003e GM 33.62307  failed k: []  [96 s]\n"}
+,{"stream_name":"stdout","time":2120.139573884,"data":"  predecessor_33_31072: failures per salt [0, 1, 0, 0, 2, 0]; GM min 33.52828 median 33.62304 max 33.62311\n"}
+,{"stream_name":"stdout","time":2120.139616494,"data":"\n"}
+,{"stream_name":"stdout","time":2120.200578035,"data":"[dqi_salts 1478 s]\n"}
+,{"stream_name":"stdout","time":2132.35825455,"data":"verifier status PASS | lambda_eff 46.86166517187598\n"}
+,{"stream_name":"stdout","time":2132.35829462,"data":"  error_1  0.019999999961  limit 0.02  slack +3.901e-11  BINDING\n"}
+,{"stream_name":"stdout","time":2132.35829997,"data":"  error_2  0.019999999961  limit 0.02  slack +3.871e-11  BINDING\n"}
+,{"stream_name":"stdout","time":2132.35830421,"data":"  E_gap    3.914898000021  limit 3.914898  slack +2.091e-11  BINDING\n"}
+,{"stream_name":"stdout","time":2132.3583083,"data":"  Lambda   282.4265266961961 (must stay above 49)\n"}
+,{"stream_name":"stdout","time":2132.35831232,"data":"[chem_gates 12 s]\n"}
+,{"stream_name":"stdout","time":2132.568478081,"data":"full 33.62340 set on this salt: 33.52860\n"}
+,{"stream_name":"stdout","time":2132.568514901,"data":"\n"}
+,{"stream_name":"stdout","time":2525.159680237,"data":"  verified predecessor_33_31072/invsqrt: PASS cost 60,658.4006 [393 s]\n"}
+,{"stream_name":"stdout","time":2925.042516433,"data":"  verified predecessor_33_29009/invsqrt: PASS cost 60,769.3928 [400 s]\n"}
+,{"stream_name":"stdout","time":3316.352840624,"data":"  verified predecessor_33_28871/invsqrt: PASS cost 60,774.0550 [391 s]\n"}
+,{"stream_name":"stdout","time":3806.270711084,"data":"  verified predecessor_33_17067/invsqrt: PASS cost 60,927.6004 [490 s]\n"}
+,{"stream_name":"stdout","time":3822.075817059,"data":"  verified predecessor_33_31072/dfthcsos: PASS cost 249,036,788.0924 [16 s]\n"}
+,{"stream_name":"stdout","time":3837.236888617,"data":"  verified salt_robust_33_3105/dfthcsos: PASS cost 249,040,901.6660 [15 s]\n"}
+,{"stream_name":"stdout","time":3852.664949649,"data":"  verified predecessor_33_29009/dfthcsos: PASS cost 249,043,677.3658 [15 s]\n"}
+,{"stream_name":"stdout","time":3867.764346003,"data":"  verified predecessor_33_28871/dfthcsos: PASS cost 249,055,638.4895 [15 s]\n"}
+,{"stream_name":"stdout","time":3882.879165655,"data":"  verified predecessor_33_17067/dfthcsos: PASS cost 251,089,557.5084 [15 s]\n"}
+,{"stream_name":"stdout","time":3994.575393067,"data":"  verified predecessor_33_31072/dqi: PASS cost 305,033,608,032.3585 [109 s]\n"}
+,{"stream_name":"stdout","time":3994.769051228,"data":"swap back                              | geometric mean | change vs 33.62340 set  | detail\n"}
+,{"stream_name":"stdout","time":3994.769089088,"data":"invsqrt   from predecessor_33_31072     |       33.43054 |               -0.09806 | Toffolis/shot 1402.3746, Q 37\n"}
+,{"stream_name":"stdout","time":3994.769095018,"data":"invsqrt   from predecessor_33_29009     |       33.41018 |               -0.11842 | Toffolis/shot 1405.3744, Q 37\n"}
+,{"stream_name":"stdout","time":3994.769099528,"data":"invsqrt   from predecessor_33_28871     |       33.40932 |               -0.11927 | Toffolis/shot 1405.3754, Q 37\n"}
+,{"stream_name":"stdout","time":3994.769103828,"data":"invsqrt   from predecessor_33_17067     |       33.38123 |               -0.14736 | Toffolis/shot 1406.3130, Q 37\n"}
+,{"stream_name":"stdout","time":3994.769107958,"data":"dfthcsos  from predecessor_33_31072     |       33.31454 |               -0.21406 | lambda 46.910714801, Toffolis 13108\n"}
+,{"stream_name":"stdout","time":3994.769113058,"data":"dfthcsos  from salt_robust_33_3105      |       33.31436 |               -0.21424 | lambda 46.911489669, Toffolis 13108\n"}
+,{"stream_name":"stdout","time":3994.769117718,"data":"dfthcsos  from predecessor_33_29009     |       33.31423 |               -0.21437 | lambda 46.912012524, Toffolis 13108\n"}
+,{"stream_name":"stdout","time":3994.769122378,"data":"dfthcsos  from predecessor_33_28871     |       33.31370 |               -0.21490 | lambda 46.914265624, Toffolis 13108\n"}
+,{"stream_name":"stdout","time":3994.769126718,"data":"dfthcsos  from predecessor_33_17067     |       33.22350 |               -0.30509 | lambda 46.917982145, Toffolis 13214\n"}
+,{"stream_name":"stdout","time":3994.769129598,"data":"dqi       from predecessor_33_31072     |       33.62300 |               +0.09441 | Toffolis/shot 316122.89, failures 0+0\n"}
+,{"stream_name":"stdout","time":4104.784408754,"data":"  verified predecessor_33_29009/dqi: PASS cost 305,031,836,855.8293 [106 s]\n"}
+,{"stream_name":"stdout","time":4104.974379175,"data":"\n"}
+,{"stream_name":"stdout","time":4104.974414685,"data":"all three parts back to the 33.29009 set: 33.29011 (leaderboard 33.29009); sum of single swaps 33.29022, interaction -0.000113\n"}
+,{"stream_name":"stdout","time":4110.073583877,"data":"all three parts back to the 33.17067 set: 33.17068 (leaderboard 33.17067)\n"}
+,{"stream_name":"stdout","time":4110.073696747,"data":"share of the gain 33.17067 -\u003e 33.62340 by part (log scale):\n"}
+,{"stream_name":"stdout","time":4110.076564416,"data":"  invsqrt    41.04%\n"}
+,{"stream_name":"stdout","time":4110.076588796,"data":"  dfthcsos   85.17%\n"}
+,{"stream_name":"stdout","time":4110.076593866,"data":"  dqi       -26.22%\n"}
+,{"stream_name":"stdout","time":4110.076598636,"data":"  chemistry split: loaders (Toffolis) 95.62%, weights (lambda_eff) 4.38%\n"}
+,{"stream_name":"stdout","time":4110.076936276,"data":"[ablation 1978 s]\n"}
+,{"stream_name":"stdout","time":4500.437345347,"data":"  verified portfolio_33_32784/invsqrt: PASS cost 60,566.5176 [390 s]\n"}
+,{"stream_name":"stdout","time":4897.366470902,"data":"  verified portfolio_33_40289/invsqrt: PASS cost 60,159.2561 [397 s]\n"}
+,{"stream_name":"stdout","time":5292.726194849,"data":"  verified portfolio_33_40539/invsqrt: PASS cost 60,145.7858 [395 s]\n"}
+,{"stream_name":"stdout","time":5685.551890008,"data":"  verified portfolio_33_40547/invsqrt: PASS cost 60,145.7774 [393 s]\n"}
+,{"stream_name":"stdout","time":5701.785605915,"data":"  verified portfolio_33_32784/dfthcsos: PASS cost 249,036,492.0533 [16 s]\n"}
+,{"stream_name":"stdout","time":5717.109597972,"data":"  verified portfolio_33_40289/dfthcsos: PASS cost 249,036,082.3349 [15 s]\n"}
+,{"stream_name":"stdout","time":5732.178943367,"data":"  verified portfolio_33_40539/dfthcsos: PASS cost 249,036,082.2747 [15 s]\n"}
+,{"stream_name":"stdout","time":5747.708986521,"data":"  verified portfolio_33_40547/dfthcsos: PASS cost 249,034,435.5198 [16 s]\n"}
+,{"stream_name":"stdout","time":5763.20673752,"data":"  verified portfolio_33_62335/dfthcsos: PASS cost 244,298,424.4168 [16 s]\n"}
+,{"stream_name":"stdout","time":5904.581979353,"data":"  verified portfolio_33_32784/dqi: PASS cost 306,427,290,134.9157 [131 s]\n"}
+,{"stream_name":"stdout","time":5931.452517792,"data":"set       | invsqrt cost  | chemistry cost   | chemistry lambda_eff | chemistry Toffolis\n"}
+,{"stream_name":"stdout","time":5931.452568282,"data":"33.32784  |    60,566.518 |    249,036,492.1 |         46.910659036 |    13108\n"}
+,{"stream_name":"stdout","time":5931.452574212,"data":"33.40289  |    60,159.256 |    249,036,082.3 |         46.910581858 |    13108\n"}
+,{"stream_name":"stdout","time":5931.452578432,"data":"33.40539  |    60,145.786 |    249,036,082.3 |         46.910581847 |    13108\n"}
+,{"stream_name":"stdout","time":5931.452582452,"data":"33.40547  |    60,145.777 |    249,034,435.5 |         46.910271650 |    13108\n"}
+,{"stream_name":"stdout","time":5931.452586383,"data":"33.62335  |    60,127.765 |    244,298,424.4 |         46.861869656 |    12872\n"}
+,{"stream_name":"stdout","time":5931.452590342,"data":"33.62340  |    60,127.765 |    244,297,358.4 |         46.861665172 |    12872\n"}
+,{"stream_name":"stdout","time":5931.452594892,"data":"[part_drift 1821 s]\n"}
+,{"stream_name":"stdout","time":6060.739192164,"data":"column | loader | d error_1  | d error_2  | d lambda_eff | passes\n"}
+,{"stream_name":"stdout","time":6060.739303214,"data":"     0 |      0 | +1.765e+00 | +3.546e-01 | +2.197e+01 | False\n"}
+,{"stream_name":"stdout","time":6060.739313054,"data":"     3 |      0 | +1.134e+00 | +2.369e-01 | +1.234e+01 | False\n"}
+,{"stream_name":"stdout","time":6060.739317954,"data":"     1 |      0 | +9.592e-01 | +2.052e-01 | +9.254e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739322594,"data":"     5 |      1 | +9.750e-01 | +1.830e-01 | +6.194e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739327554,"data":"     4 |      0 | +8.418e-01 | +1.823e-01 | +7.034e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739332184,"data":"     2 |      0 | +6.832e-01 | +1.550e-01 | +3.720e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739336804,"data":"     8 |      1 | +7.357e-01 | +1.464e-01 | +6.376e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739341454,"data":"    15 |      3 | +9.610e-01 | +1.293e-01 | +5.539e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739346324,"data":"    29 |      5 | +5.622e-01 | +1.061e-01 | +2.968e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739351244,"data":"    24 |      4 | +6.693e-01 | +1.055e-01 | +3.404e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739356184,"data":"     6 |      1 | +4.825e-01 | +1.027e-01 | +3.050e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739377434,"data":"     9 |      1 | +8.935e-01 | +1.007e-01 | +4.144e+00 | False\n"}
+,{"stream_name":"stdout","time":6060.739382174,"data":"    56 |     11 | +3.783e-02 | +3.028e-03 | +2.981e-02 | False\n"}
+,{"stream_name":"stdout","time":6060.739385324,"data":"    51 |     10 | +1.861e-02 | +1.569e-03 | +4.254e-03 | False\n"}
+,{"stream_name":"stdout","time":6060.739388764,"data":"    64 |     12 | +2.479e-02 | +1.364e-03 | +2.461e-03 | False\n"}
+,{"stream_name":"stdout","time":6060.739392454,"data":"    17 |      3 | +2.366e-02 | +1.351e-03 | +4.277e-02 | False\n"}
+,{"stream_name":"stdout","time":6060.77227501,"data":"0 of 75 columns pass with one bit less. Top 10 columns hold 45.0% of the summed error_2 increase.\n"}
+,{"stream_name":"stdout","time":6060.7723129,"data":"[chem_columns 129 s]\n"}
+,{"stream_name":"stdout","time":6060.994721616,"data":"  k | Toffolis | qubits | 1 bits loaded | dead entries\n"}
+,{"stream_name":"stdout","time":6060.994758956,"data":"  0 |      245 |    128 |         21971 |            1\n"}
+,{"stream_name":"stdout","time":6060.994764146,"data":"  1 |      240 |    128 |         21086 |           40\n"}
+,{"stream_name":"stdout","time":6060.994767586,"data":"  2 |      205 |    128 |         21425 |          203\n"}
+,{"stream_name":"stdout","time":6060.994771126,"data":"  3 |      200 |    128 |         21496 |          211\n"}
+,{"stream_name":"stdout","time":6060.994774286,"data":"  4 |      205 |    128 |         21330 |          102\n"}
+,{"stream_name":"stdout","time":6060.994777476,"data":"  5 |      240 |    128 |         21431 |           40\n"}
+,{"stream_name":"stdout","time":6060.994780796,"data":"  6 |      205 |    128 |         21439 |          108\n"}
+,{"stream_name":"stdout","time":6060.994783936,"data":"  7 |      240 |    128 |         20932 |          120\n"}
+,{"stream_name":"stdout","time":6060.994787436,"data":"  8 |      205 |    128 |         21581 |          341\n"}
+,{"stream_name":"stdout","time":6060.994790886,"data":"  9 |      199 |    128 |         21480 |          190\n"}
+,{"stream_name":"stdout","time":6060.994794386,"data":" 10 |      199 |    128 |         21305 |          101\n"}
+,{"stream_name":"stdout","time":6060.994797726,"data":" 11 |      239 |    128 |         21001 |          188\n"}
+,{"stream_name":"stdout","time":6060.994801106,"data":" 12 |      205 |    128 |         21400 |          228\n"}
+,{"stream_name":"stdout","time":6060.994804766,"data":" 13 |      199 |    128 |         21201 |          215\n"}
+,{"stream_name":"stdout","time":6060.994808456,"data":" 14 |      199 |    128 |         21267 |          241\n"}
+,{"stream_name":"stdout","time":6060.994812096,"data":"sum 3225 Toffolis per pass (2 passes)\n"}
+,{"stream_name":"stdout","time":6060.994815706,"data":"correlation of Toffolis with 1 bits -0.131, with dead entries -0.628\n"}
+,{"stream_name":"stdout","time":6061.101311334,"data":"[chem_loaders 0 s]\n"}
+,{"stream_name":"stdout","time":6075.564867696,"data":" k | P(k)      | Toffolis/shot | share of scored T | failures in 256\n"}
+,{"stream_name":"stdout","time":6075.564909316,"data":" 0 | 2.780e-26 |      315997.4 |           0.000% | 138\n"}
+,{"stream_name":"stdout","time":6075.564913885,"data":" 1 | 3.219e-24 |      316126.3 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564917585,"data":" 2 | 1.832e-22 |      316063.7 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564921165,"data":" 3 | 6.827e-21 |      316102.5 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564924645,"data":" 4 | 1.874e-19 |      316095.1 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564943745,"data":" 5 | 4.040e-18 |      316086.2 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564947636,"data":" 6 | 7.119e-17 |      316059.6 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564952245,"data":" 7 | 1.054e-15 |      316126.6 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564955945,"data":" 8 | 1.338e-14 |      316071.8 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564959276,"data":" 9 | 1.479e-13 |      316087.4 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564962936,"data":"10 | 1.439e-12 |      316048.8 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564966376,"data":"11 | 1.245e-11 |      316087.5 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564969826,"data":"12 | 9.646e-11 |      316092.8 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564994956,"data":"13 | 6.732e-10 |      316110.6 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.564998936,"data":"14 | 4.254e-09 |      316114.0 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.565002156,"data":"15 | 2.444e-08 |      316140.2 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.565005456,"data":"16 | 1.281e-07 |      316086.8 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.565008766,"data":"17 | 6.137e-07 |      316064.1 |           0.000% | 256\n"}
+,{"stream_name":"stdout","time":6075.565012346,"data":"18 | 2.695e-06 |      316094.8 |           0.000% | 0\n"}
+,{"stream_name":"stdout","time":6075.565015696,"data":"19 | 1.086e-05 |      316097.2 |           0.001% | 0\n"}
+,{"stream_name":"stdout","time":6075.565019376,"data":"20 | 4.020e-05 |      316139.7 |           0.004% | 0\n"}
+,{"stream_name":"stdout","time":6075.565022775,"data":"21 | 1.367e-04 |      316222.1 |           0.014% | 0\n"}
+,{"stream_name":"stdout","time":6075.565026055,"data":"22 | 4.274e-04 |      316177.8 |           0.043% | 0\n"}
+,{"stream_name":"stdout","time":6075.565029615,"data":"23 | 1.227e-03 |      316137.5 |           0.123% | 0\n"}
+,{"stream_name":"stdout","time":6075.565032866,"data":"24 | 3.229e-03 |      316057.4 |           0.323% | 0\n"}
+,{"stream_name":"stdout","time":6075.565035866,"data":"25 | 7.778e-03 |      316083.9 |           0.778% | 0\n"}
+,{"stream_name":"stdout","time":6075.565038935,"data":"26 | 1.709e-02 |      316039.8 |           1.709% | 0\n"}
+,{"stream_name":"stdout","time":6075.565043255,"data":"27 | 3.412e-02 |      316083.0 |           3.412% | 0\n"}
+,{"stream_name":"stdout","time":6075.565046675,"data":"28 | 6.151e-02 |      316105.4 |           6.151% | 0\n"}
+,{"stream_name":"stdout","time":6075.565049875,"data":"29 | 9.928e-02 |      316109.9 |           9.928% | 0\n"}
+,{"stream_name":"stdout","time":6075.565053106,"data":"30 | 1.418e-01 |      316114.6 |          14.176% | 0\n"}
+,{"stream_name":"stdout","time":6075.565056175,"data":"31 | 1.758e-01 |      316125.5 |          17.584% | 0\n"}
+,{"stream_name":"stdout","time":6075.565059375,"data":"32 | 1.839e-01 |      316091.2 |          18.393% | 0\n"}
+,{"stream_name":"stdout","time":6075.565062835,"data":"33 | 1.539e-01 |      316089.4 |          15.394% | 0\n"}
+,{"stream_name":"stdout","time":6075.565066095,"data":"34 | 9.199e-02 |      316142.9 |           9.200% | 0\n"}
+,{"stream_name":"stdout","time":6075.565070815,"data":"35 | 2.767e-02 |      316155.6 |           2.767% | 0\n"}
+,{"stream_name":"stdout","time":6075.565074406,"data":"sum_k P(k) T_k = 316108.3; P(k \u003e= 30) = 0.775\n"}
+,{"stream_name":"stdout","time":6075.824069367,"data":"[dqi_by_weight 15 s]\n"}
+,{"stream_name":"stdout","time":6075.948201674,"data":"bit length | Toffolis/shot | weight\n"}
+,{"stream_name":"stdout","time":6075.948263094,"data":"         1 |       1433.15 |  0.000%\n"}
+,{"stream_name":"stdout","time":6075.948273943,"data":"         2 |       1433.18 |  0.000%\n"}
+,{"stream_name":"stdout","time":6075.948277294,"data":"         3 |       1432.93 |  0.000%\n"}
+,{"stream_name":"stdout","time":6075.948280074,"data":"         4 |       1433.26 |  0.000%\n"}
+,{"stream_name":"stdout","time":6075.948282803,"data":"         5 |       1433.44 |  0.001%\n"}
+,{"stream_name":"stdout","time":6075.948285594,"data":"         6 |       1433.21 |  0.001%\n"}
+,{"stream_name":"stdout","time":6075.948288334,"data":"         7 |       1433.50 |  0.002%\n"}
+,{"stream_name":"stdout","time":6075.948291253,"data":"         8 |       1433.06 |  0.004%\n"}
+,{"stream_name":"stdout","time":6075.948294293,"data":"         9 |       1433.30 |  0.008%\n"}
+,{"stream_name":"stdout","time":6075.948297384,"data":"        10 |       1433.96 |  0.016%\n"}
+,{"stream_name":"stdout","time":6075.948300253,"data":"        11 |       1433.07 |  0.033%\n"}
+,{"stream_name":"stdout","time":6075.948303273,"data":"        12 |       1433.15 |  0.065%\n"}
+,{"stream_name":"stdout","time":6075.948305924,"data":"        13 |       1433.25 |  0.131%\n"}
+,{"stream_name":"stdout","time":6075.948308164,"data":"        14 |       1433.33 |  0.261%\n"}
+,{"stream_name":"stdout","time":6075.948310233,"data":"        15 |       1432.67 |  0.523%\n"}
+,{"stream_name":"stdout","time":6075.948312084,"data":"        16 |       1433.10 |  1.046%\n"}
+,{"stream_name":"stdout","time":6075.948313893,"data":"        17 |       1433.21 |  2.091%\n"}
+,{"stream_name":"stdout","time":6075.948322493,"data":"        18 |       1433.21 |  4.183%\n"}
+,{"stream_name":"stdout","time":6075.948324613,"data":"        19 |       1433.13 |  8.366%\n"}
+,{"stream_name":"stdout","time":6075.948326553,"data":"        20 |       1433.05 | 16.732%\n"}
+,{"stream_name":"stdout","time":6075.948329633,"data":"        21 |       1433.08 | 33.464%\n"}
+,{"stream_name":"stdout","time":6075.948332924,"data":"        22 |       1433.58 | 33.072%\n"}
+,{"stream_name":"stdout","time":6075.948336193,"data":"weighted mean 1433.25 against the full sweep 1433.25\n"}
+,{"stream_name":"stdout","time":6075.948339244,"data":"[invsqrt_by_size 0 s]\n"}
+,{"stream_name":"stdout","time":6075.949005714,"data":"total runtime 6066 s\n"}
+,{"stream_name":"stdout","time":6076.006099117,"data":"[findings 0 s]\n"}
+,{"stream_name":"stdout","time":6078.316923223,"data":"[knowledge_graph 2 s]\n"}
+,{"stream_name":"stdout","time":6080.283168258,"data":"vqcc-lb-33-62343-slack-step-kink-audit: mounted as vqcc-lb-33-40551-frontier-headroom-audit\n"}
+,{"stream_name":"stdout","time":6080.283204688,"data":"dfthcsos_30db9251        from vqcc-lb-33-62343-slack-step-kink-audit\n"}
+,{"stream_name":"stdout","time":6081.124585185,"data":"qcc-past-the-one-norm-kink-lb-33-62343: mounted as qcc-past-the-one-norm-kink-lb-33-62335\n"}
+,{"stream_name":"stdout","time":6081.124625275,"data":"dfthcsos_27ee56ef        from qcc-past-the-one-norm-kink-lb-33-62343\n"}
+,{"stream_name":"stdout","time":6093.10288096,"data":"portfolio_33_62340: 33 fine rotations, Toffolis/shot 1433.2569, min margin 5.880326e+07 -\u003e refit 5.880329e+07 (+0.0001%) [12 s]\n"}
+,{"stream_name":"stdout","time":6416.721800025,"data":"portfolio_33_62340: angles already minimax, no rotation droppable\n"}
+,{"stream_name":"stdout","time":6428.082155756,"data":"  verified dfthcsos_30db9251/dfthcsos: PASS cost 244,296,667.8441 [15 s]\n"}
+,{"stream_name":"stdout","time":6443.005704457,"data":"  verified dfthcsos_27ee56ef/dfthcsos: PASS cost 244,296,642.6406 [15 s]\n"}
+,{"stream_name":"stdout","time":6443.206377974,"data":"\n"}
+,{"stream_name":"stdout","time":6443.206413934,"data":"task      | file                     | status / failures per salt     | cost                  | vs current\n"}
+,{"stream_name":"stdout","time":6443.206417414,"data":"invsqrt   | portfolio_33_62340       | PASS                           |           60,127.7648 | +0.000000%  \u003c- picked\n"}
+,{"stream_name":"stdout","time":6443.206420274,"data":"dfthcsos  | portfolio_33_62340       | PASS                           |      244,297,358.4074 | +0.000000%\n"}
+,{"stream_name":"stdout","time":6443.206422454,"data":"dfthcsos  | dfthcsos_30db9251        | PASS                           |      244,296,667.8441 | -0.000283%\n"}
+,{"stream_name":"stdout","time":6443.206424534,"data":"dfthcsos  | dfthcsos_27ee56ef        | PASS                           |      244,296,642.6406 | -0.000293%  \u003c- picked\n"}
+,{"stream_name":"stdout","time":6443.206427234,"data":"dqi       | portfolio_33_62340       | failures [2, 1, 0, 3, 0, 2]    |  306,732,847,706.0417 | +0.000000%  \u003c- picked\n"}
+,{"stream_name":"stdout","time":6460.603607316,"data":"  verified upgrade/dfthcsos: PASS cost 244,296,642.6406 [15 s]\n"}
+,{"stream_name":"stdout","time":6460.604635576,"data":"\n"}
+,{"stream_name":"stdout","time":6460.604659706,"data":"assembled set {'invsqrt.kmb': '19ac00a3', 'dqi.kmb': '3fb3bafb', 'dfthcsos/submission.npz': '27ee56ef'}\n"}
+,{"stream_name":"stdout","time":6460.604666146,"data":"geometric mean with DQI at its six-salt mean cost: current 33.56080 -\u003e upgrade 33.56083 (+0.00003)\n"}
+,{"stream_name":"stdout","time":6460.604671926,"data":"submission will be written from: upgrade\n"}
+,{"stream_name":"stdout","time":6460.604677446,"data":"[upgrade 382 s]\n"}
+,{"stream_name":"stdout","time":6460.794122955,"data":"invsqrt   PASS cost 60,127.7648\n"}
+,{"stream_name":"stdout","time":6460.794168945,"data":"dqi       PASS cost 307,617,521,171.3693, failures 2+0\n"}
+,{"stream_name":"stdout","time":6460.794175615,"data":"dfthcsos  PASS cost 244,296,642.6406\n"}
+,{"stream_name":"stdout","time":6495.831400472,"data":"wrote /kaggle/working/submission.zip from upgrade {'invsqrt.kmb': '19ac00a3', 'dqi.kmb': '3fb3bafb', 'dfthcsos/submission.npz': '27ee56ef'} (151,341,059 bytes, 18 files); geometric mean on this salt 33.52863\n"}
+,{"stream_name":"stdout","time":6495.831438562,"data":"[write_submission 35 s]\n"}
+,{"stream_name":"stderr","time":6499.795028706,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":6499.795072506,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":6500.174138953,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":6500.174305483,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":6502.169398309,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":6502.418480741,"data":"[NbConvertApp] Writing 1087142 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":6505.821002038,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":6506.744465694,"data":"[NbConvertApp] Support files will be in __results___files/\n"}
+,{"stream_name":"stderr","time":6506.744553134,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.744743754,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.744942764,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.745309663,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.745653904,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.746143623,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.746365994,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.746590954,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.747167483,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.747982383,"data":"[NbConvertApp] Making directory __results___files\n"}
+,{"stream_name":"stderr","time":6506.748871083,"data":"[NbConvertApp] Writing 812159 bytes to __results__.html\n"}
+]
