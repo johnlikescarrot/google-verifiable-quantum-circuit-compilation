@@ -184,8 +184,8 @@ def main():
     print("Top 10 kernels:", json.dumps(refs, indent=2), flush=True)
     (OUT_DIR / "top10_refs.json").write_text(json.dumps(refs, indent=2))
 
-    all_datasets = set()
-    all_kernels = set()
+    all_datasets = {"sohier/verifiable-circuit-compilation-starter-kit"}
+    all_kernels = {"metric/google-quantum-ai-metric"}
 
     for idx, ref in enumerate(refs, 1):
         safe_name = f"{idx:02d}_" + ref.replace("/", "__")

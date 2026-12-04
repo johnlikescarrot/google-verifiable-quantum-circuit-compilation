@@ -7,11 +7,12 @@ on:
     paths:
       - '.github/workflows/kaggle_download.yml'
       - 'scripts/download_kaggle_top10.py'
+      - 'scripts/package_materials_for_pr.py'
       - 'actions_trigger.txt'
   workflow_dispatch:
     inputs:
       action:
-        description: 'Action to run (download_top10, download_comp, submit)'
+        description: 'Action to run (download_top10, submit)'
         required: false
         default: 'download_top10'
       submission_path:
@@ -71,6 +72,21 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           python3 scripts/download_kaggle_top10.py
+          python3 scripts/package_materials_for_pr.py
+
+      - name: Commit packaged materials to PR branch
+        if: ${{ inputs.action == 'download_top10' || inputs.action == '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin "${GITHUB_REF#refs/heads/}" || true
+          git add materials/
+          if git diff --cached --quiet; then
+            echo "No changes in materials/ to commit."
+          else
+            git commit -m "Sync Kaggle top 10 materials and inventory [skip ci]"
+            git push origin "HEAD:${GITHUB_REF#refs/heads/}"
+          fi
 
       - name: Upload downloaded materials as artifact
         if: ${{ always() && (inputs.action == 'download_top10' || inputs.action == '') }}
