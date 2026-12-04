@@ -11,6 +11,9 @@ artifacts/
 !vendor/**/*.zip
 !vendor/**/*.kmb
 !vendor/**/*.kmx
+# Never commit built circuit archives: 50-500 MB blobs, and competition rule B.4.b
+# restricts redistribution. They are reproduced by scripts/step.sh on every run.
+research/ci/archive/
 __pycache__/
 *.pyc
 .venv/
