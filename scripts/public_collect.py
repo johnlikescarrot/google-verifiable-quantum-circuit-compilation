@@ -279,4 +279,14 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except SystemExit:
+        raise
+    except Exception as e:
+        import traceback
+        from pathlib import Path
+        Path("reports").mkdir(parents=True, exist_ok=True)
+        Path("reports/public_collect_error.json").write_text(json.dumps({"error": repr(e), "traceback": traceback.format_exc()}, indent=2) + "\n")
+        print(traceback.format_exc(), file=sys.stderr)
+        raise SystemExit(1)
