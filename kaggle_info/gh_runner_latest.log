@@ -1,0 +1,475 @@
+[gh_kaggle] Executing action='download_all' (run_id='001')
+[gh_kaggle] Secret env presence (booleans only): {"KAGGLE_USERNAME": false, "KAGGLE_KEY": false, "KAGGLE_API_TOKEN": false, "KAGGLE_TOKEN": false, "KAGGLE_JSON": false, "KAGGLE_CONFIG": false, "KAGGLE_CREDENTIALS": false}
+[gh_kaggle] RUN: kaggle --version
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] Initial GET https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/code?competitionId=161954&sortBy=scoreDescending&excludeNonAccessedDatasources=true -> HTTP 200
+[gh_kaggle] Obtained XSRF-TOKEN cookie from www.kaggle.com
+[gh_kaggle] RUN: kaggle competitions files -c google-verifiable-quantum-circuit-compilation -v
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle competitions leaderboard -c google-verifiable-quantum-circuit-compilation --show -v
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle competitions leaderboard -c google-verifiable-quantum-circuit-compilation --download -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/kaggle_info/leaderboard_zip
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation -v
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST competitions.CompetitionsService/GetCompetition -> HTTP 404
+[gh_kaggle] Response preview (competitions.CompetitionsService/GetCompetition): 
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Kaggle: Your Home for Data Science</title>
+  <meta charset="utf-8" />
+    <meta name="robots" content="index, follow" />
+  <meta name="description" content="Discover what actually works in AI. Join millions of builders, researchers, and labs evaluating agents, models, and frontier technology through crowdsourced benchmarks, competitions, and hackathons." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maxi
+[gh_kaggle] POST competitions.CompetitionsService/GetCompetition -> HTTP 404
+[gh_kaggle] Response preview (competitions.CompetitionsService/GetCompetition): 
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Kaggle: Your Home for Data Science</title>
+  <meta charset="utf-8" />
+    <meta name="robots" content="index, follow" />
+  <meta name="description" content="Discover what actually works in AI. Join millions of builders, researchers, and labs evaluating agents, models, and frontier technology through crowdsourced benchmarks, competitions, and hackathons." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maxi
+[gh_kaggle] POST competitions.PagesService/ListPages -> HTTP 404
+[gh_kaggle] Response preview (competitions.PagesService/ListPages): 
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Kaggle: Your Home for Data Science</title>
+  <meta charset="utf-8" />
+    <meta name="robots" content="index, follow" />
+  <meta name="description" content="Discover what actually works in AI. Join millions of builders, researchers, and labs evaluating agents, models, and frontier technology through crowdsourced benchmarks, competitions, and hackathons." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maxi
+[gh_kaggle] POST competitions.CompetitionPageService/ListCompetitionPages -> HTTP 404
+[gh_kaggle] Response preview (competitions.CompetitionPageService/ListCompetitionPages): 
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Kaggle: Your Home for Data Science</title>
+  <meta charset="utf-8" />
+    <meta name="robots" content="index, follow" />
+  <meta name="description" content="Discover what actually works in AI. Join millions of builders, researchers, and labs evaluating agents, models, and frontier technology through crowdsourced benchmarks, competitions, and hackathons." />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maxi
+[gh_kaggle] POST competitions.LeaderboardService/GetLeaderboard -> HTTP 200
+[gh_kaggle] RUN: kaggle competitions download -c google-verifiable-quantum-circuit-compilation -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work_tmp/comp_dl
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/ListKernels -> HTTP 200
+[gh_kaggle] Web API ListKernels returned 50 kernels!
+[gh_kaggle] POST kernels.KernelsService/ListKernels -> HTTP 200
+[gh_kaggle] RUN: kaggle kernels list --competition google-verifiable-quantum-circuit-compilation --sort-by scoreDescending --page-size 50 -v
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] Attempting Playwright network capture on exact CODE_URL as fallback...
+[gh_kaggle] RUN: /opt/hostedtoolcache/Python/3.11.18/x64/bin/python -m pip install -q playwright
+[gh_kaggle] RUN: /opt/hostedtoolcache/Python/3.11.18/x64/bin/python -m playwright install chromium
+Downloading Chrome for Testing 159.0.8154.6 (playwright chromium v1255) from https://cdn.playwright.dev/builds/cft/159.0.8154.6/linux64/chrome-linux64.zip
+|                                                                                |   0% of 199.3 MiB
+|■■■■■■■■                                                                        |  10% of 199.3 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 199.3 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 199.3 MiB
+Chrome for Testing 159.0.8154.6 (playwright chromium v1255) downloaded to /home/runner/.cache/ms-playwright/chromium-1255
+Downloading FFmpeg (playwright ffmpeg v1013) from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1013/ffmpeg-linux.zip
+|                                                                                |   0% of 2.2 MiB
+|■■■■■■■■                                                                        |  10% of 2.2 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.2 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.2 MiB
+FFmpeg (playwright ffmpeg v1013) downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1013
+Downloading Chrome Headless Shell 159.0.8154.6 (playwright chromium-headless-shell v1255) from https://cdn.playwright.dev/builds/cft/159.0.8154.6/linux64/chrome-headless-shell-linux64.zip
+|                                                                                |   0% of 125.7 MiB
+|■■■■■■■■                                                                        |  10% of 125.7 MiB
+|■■■■■■■■■■■■■■■■                                                                |  20% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 125.7 MiB
+|■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 
+[gh_kaggle] RUN: /opt/hostedtoolcache/Python/3.11.18/x64/bin/python /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/kaggle_info/_pw_capture.py
+[gh_kaggle] Total ranked kernels discovered: 50
+[gh_kaggle] === Downloading Rank #1: kozykappa/vqcc-33-62344-where-the-frontier-is-tight (score=33.62344) ===
+[gh_kaggle] RUN: kaggle kernels pull kozykappa/vqcc-33-62344-where-the-frontier-is-tight -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/01_kozykappa__vqcc-33-62344-where-the-frontier-is-tight/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output kozykappa/vqcc-33-62344-where-the-frontier-is-tight -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/01_kozykappa__vqcc-33-62344-where-the-frontier-is-tight/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] === Downloading Rank #2: dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction (score=33.62344) ===
+[gh_kaggle] RUN: kaggle kernels pull dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] === Downloading Rank #3: areebbb/qai-trim-the-loader-tune-the-circuit-33-62344 (score=33.62344) ===
+[gh_kaggle] RUN: kaggle kernels pull areebbb/qai-trim-the-loader-tune-the-circuit-33-62344 -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output areebbb/qai-trim-the-loader-tune-the-circuit-33-62344 -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62344/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] === Downloading Rank #4: alexchilton/33-62-lb-which-circuits-survive-private-salt (score=33.62344) ===
+[gh_kaggle] RUN: kaggle kernels pull alexchilton/33-62-lb-which-circuits-survive-private-salt -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/04_alexchilton__33-62-lb-which-circuits-survive-private-salt/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output alexchilton/33-62-lb-which-circuits-survive-private-salt -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/04_alexchilton__33-62-lb-which-circuits-survive-private-salt/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] === Downloading Rank #5: ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex (score=33.62344) ===
+[gh_kaggle] RUN: kaggle kernels pull ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/05_ozertuu__google-quantum-ai-vqcc-33-62344-sota-apex/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/05_ozertuu__google-quantum-ai-vqcc-33-62344-sota-apex/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] === Downloading Rank #6: mizeroluckygall/quantum-circuits-33-62344-one-norm-kink-refit (score=33.62344) ===
+[gh_kaggle] RUN: kaggle kernels pull mizeroluckygall/quantum-circuits-33-62344-one-norm-kink-refit -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/06_mizeroluckygall__quantum-circuits-33-62344-one-norm-kink-refit/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output mizeroluckygall/quantum-circuits-33-62344-one-norm-kink-refit -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/06_mizeroluckygall__quantum-circuits-33-62344-one-norm-kink-refit/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] === Downloading Rank #7: jinusun/vqcc-lb-33-62344-slack-step-kink-audit (score=33.62344) ===
+[gh_kaggle] RUN: kaggle kernels pull jinusun/vqcc-lb-33-62344-slack-step-kink-audit -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/07_jinusun__vqcc-lb-33-62344-slack-step-kink-audit/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output jinusun/vqcc-lb-33-62344-slack-step-kink-audit -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/07_jinusun__vqcc-lb-33-62344-slack-step-kink-audit/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] === Downloading Rank #8: goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344 (score=33.62344) ===
+[gh_kaggle] RUN: kaggle kernels pull goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344 -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344 -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-62344/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] === Downloading Rank #9: prvsiyan/verifier-guided-quantum-circuit-optimization (score=33.62343) ===
+[gh_kaggle] RUN: kaggle kernels pull prvsiyan/verifier-guided-quantum-circuit-optimization -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/09_prvsiyan__verifier-guided-quantum-circuit-optimization/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output prvsiyan/verifier-guided-quantum-circuit-optimization -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/09_prvsiyan__verifier-guided-quantum-circuit-optimization/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] === Downloading Rank #10: ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc (score=33.62343) ===
+[gh_kaggle] RUN: kaggle kernels pull ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/10_ghazarosbarseghyan91__vqcc-eda-errors-ablation-explainability-etc/code -m
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] RUN: kaggle kernels output ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/top10_submissions/10_ghazarosbarseghyan91__vqcc-eda-errors-ablation-explainability-etc/output
+Traceback (most recent call last):
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle", line 3, in <module>
+    from kaggle.cli import main
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py", line 3, in <module>
+    from kaggle.api.kaggle_api_extended import KaggleApi
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py", line 266, in <module>
+    from ..models.upload_file import UploadFile
+  File "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py", line 22, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
+
+[gh_kaggle] POST kernels.KernelsService/GetKernel -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/GetKernel): {"error":{"code":403,"message":"Permission \u0027kernels.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] POST kernels.KernelsService/ListKernelSessionOutput -> HTTP 403
+[gh_kaggle] Response preview (kernels.KernelsService/ListKernelSessionOutput): {"error":{"code":403,"message":"Permission \u0027kernelSessions.get\u0027 was denied","status":"PERMISSION_DENIED"}}
+[gh_kaggle] Completed downloading 10 top submissions!
+[gh_kaggle] Total size across managed_dirs before global check: 12.35 MB
