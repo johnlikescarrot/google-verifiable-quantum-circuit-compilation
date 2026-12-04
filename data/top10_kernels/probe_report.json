@@ -1,0 +1,86 @@
+{
+  "credentials": {
+    "has_kaggle_username": false,
+    "has_kaggle_key": false,
+    "has_kaggle_api_token": false,
+    "has_kaggle_json": false
+  },
+  "kaggle_cli_version": {
+    "cmd": [
+      "kaggle",
+      "--version"
+    ],
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/bin/kaggle\", line 3, in <module>\n    from kaggle.cli import main\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/kaggle/__init__.py\", line 3, in <module>\n    from kaggle.api.kaggle_api_extended import KaggleApi\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/kaggle/api/kaggle_api_extended.py\", line 266, in <module>\n    from ..models.upload_file import UploadFile\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/kaggle/models/upload_file.py\", line 22, in <module>\n    import six\nModuleNotFoundError: No module named 'six'\n"
+  },
+  "kaggle_cli_kernels_list": {
+    "cmd": [
+      "kaggle",
+      "kernels",
+      "list",
+      "--competition",
+      "google-verifiable-quantum-circuit-compilation",
+      "--sort-by",
+      "scoreDescending",
+      "--page-size",
+      "20",
+      "-v"
+    ],
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/bin/kaggle\", line 3, in <module>\n    from kaggle.cli import main\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/kaggle/__init__.py\", line 3, in <module>\n    from kaggle.api.kaggle_api_extended import KaggleApi\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/kaggle/api/kaggle_api_extended.py\", line 266, in <module>\n    from ..models.upload_file import UploadFile\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/kaggle/models/upload_file.py\", line 22, in <module>\n    import six\nModuleNotFoundError: No module named 'six'\n"
+  },
+  "kaggle_cli_comp_files": {
+    "cmd": [
+      "kaggle",
+      "competitions",
+      "files",
+      "-c",
+      "google-verifiable-quantum-circuit-compilation"
+    ],
+    "returncode": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/bin/kaggle\", line 3, in <module>\n    from kaggle.cli import main\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/kaggle/__init__.py\", line 3, in <module>\n    from kaggle.api.kaggle_api_extended import KaggleApi\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/kaggle/api/kaggle_api_extended.py\", line 266, in <module>\n    from ..models.upload_file import UploadFile\n  File \"/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/kaggle/models/upload_file.py\", line 22, in <module>\n    import six\nModuleNotFoundError: No module named 'six'\n"
+  },
+  "v1_unauth_list?competition=google-verifi": {
+    "status": 401,
+    "text": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+  },
+  "v1_unauth_google-verifiable-quantum-circ": {
+    "status": 401,
+    "text": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+  },
+  "web_api_probe": {
+    "xsrf_present": true,
+    "list_kernels_attempts": [
+      {
+        "attempt": 0,
+        "status_code": 200,
+        "text_preview": "<!doctype html><html lang=\"en-US\" dir=\"ltr\"><head><base href=\"https://www.google.com/recaptcha/challengepage/\"><link rel=\"preconnect\" href=\"//www.gstatic.com\"><meta name=\"referrer\" content=\"origin\"><script nonce=\"CREWbrxQwyNfhWP7Hxa70A\">window['ppConfig'] = {productName: 'RecaptchaChallengePageUi', deleteIsEnforced:  true , sealIsEnforced:  true , heartbeatRate:  0.5 , periodicReportingRateMillis:  60000.0 , disableAllReporting:  false };(function(){'use strict';function k(a){var b=0;return function(){return b<a.length?{done:!1,value:a[b++]}:{done:!0}}}function l(a){var b=typeof Symbol!=\"undefined\"&&Symbol.iterator&&a[Symbol.iterator];if(b)return b.call(a);if(typeof a.length==\"number\")return{next:k(a)};throw Error(String(a)+\" is not an iterable or ArrayLike\");}function m(a,b){var c;b&&!b.done&&(c=a[\"return\"])&&c.call(a)}\nvar n=typeof Object.defineProperties==\"function\"?Object.defineProperty:function(a,b,c){if(a==Array.prototype||a==Object.prototype)return a;a[b]=c.value;return a};function p(a){a=[\"object\"==typeof globalThis&&globalThis,a,\"object\"==typeof window&&window,\"object\"==typeof self&&self,\"object\"==typeof global&&global];for(var b=0;b<a.length;++b){var c=a[b];if(c&&c.Math==Math)return c}throw Error(\"Cannot find global object\");}var q=p(this);\nfunction r(a,b){if(b)a:{var c=q;a=a.split(\".\");for(var d=0;d<a.length-1;d++){var e=a[d];if(!(e in c))break a;c=c[e]}a=a[a.length-1];d=c[a];b=b(d);b!=d&&b!=null&&n(c,a,{configurable:!0,writable:!0,value:b})}}r(\"Object.is\",function(a){return a?a:function(b,c){return b===c?b!==0||1/b===1/c:b!==b&&c!==c}});\nr(\"Array.prototype.includes\",function(a){return a?a:function(b,c){var d=this;d instanceof String&&(d=String(d));var e=d.length;c=c||0;for(c<0&&(c=Math.max(c+e,0));c<e;c++){var f=d[c];if(f===b||Object.is(f,b))return!0}return!1}});\nr(\"String.prototype.includes\",function(a){return a?a:function(b,c){if(this==null)throw new TypeError(\"The 'this' value for String.prototype.includes must not be null or undefined\");if(b instanceof RegExp)throw new TypeError(\"First argument to String.prototype.includes must not be a regular expression\");return this.indexOf(b,c||0)!==-1}});function t(a,b,c){a(\"https://csp.withgoogle.com/csp/proto/\"+encodeURIComponent(b),JSON.stringify(c))}function u(){var a;if((a=window.ppConfig)==null?0:a.disableAllReporting)return function(){};var b,c,d,e;return(e=(b=window)==null?void 0:(c=b.navigator)==null?void 0:(d=c.sendBeacon)==null?void 0:d.bind(navigator))!=null?e:v}function v(a,b){var c=new XMLHttpRequest;c.open(\"POST\",a);c.send(b)}\nfunction w(){var a=(x=Object.prototype)==null?void 0:x.__lookupGetter__(\"__proto__\"),b=y,c=z;return function(){var d=a.call(this),e,f,g,h;t(c,b,{type:\"ACCESS_GET\",origin:(f=window.location.origin)!=null?f:\"unknown\",report:{className:(g=d==null?void 0:(e=d.constructor)==null?void 0:e.name)!=null?g:\"unknown\",stackTrace:(h=Error().stack)!=null?h:\"unknown\"}});return d}}\nfunction A(){var a=(B=Object.prototype)==null?void 0:B.__lookupSetter__(\"__proto__\"),b=y,c"
+      },
+      {
+        "attempt": 1,
+        "status_code": 200,
+        "text_preview": "<!doctype html><html lang=\"en-US\" dir=\"ltr\"><head><base href=\"https://www.google.com/recaptcha/challengepage/\"><link rel=\"preconnect\" href=\"//www.gstatic.com\"><meta name=\"referrer\" content=\"origin\"><script nonce=\"3zgfUBw3qdnICUIxYyMviw\">window['ppConfig'] = {productName: 'RecaptchaChallengePageUi', deleteIsEnforced:  true , sealIsEnforced:  true , heartbeatRate:  0.5 , periodicReportingRateMillis:  60000.0 , disableAllReporting:  false };(function(){'use strict';function k(a){var b=0;return function(){return b<a.length?{done:!1,value:a[b++]}:{done:!0}}}function l(a){var b=typeof Symbol!=\"undefined\"&&Symbol.iterator&&a[Symbol.iterator];if(b)return b.call(a);if(typeof a.length==\"number\")return{next:k(a)};throw Error(String(a)+\" is not an iterable or ArrayLike\");}function m(a,b){var c;b&&!b.done&&(c=a[\"return\"])&&c.call(a)}\nvar n=typeof Object.defineProperties==\"function\"?Object.defineProperty:function(a,b,c){if(a==Array.prototype||a==Object.prototype)return a;a[b]=c.value;return a};function p(a){a=[\"object\"==typeof globalThis&&globalThis,a,\"object\"==typeof window&&window,\"object\"==typeof self&&self,\"object\"==typeof global&&global];for(var b=0;b<a.length;++b){var c=a[b];if(c&&c.Math==Math)return c}throw Error(\"Cannot find global object\");}var q=p(this);\nfunction r(a,b){if(b)a:{var c=q;a=a.split(\".\");for(var d=0;d<a.length-1;d++){var e=a[d];if(!(e in c))break a;c=c[e]}a=a[a.length-1];d=c[a];b=b(d);b!=d&&b!=null&&n(c,a,{configurable:!0,writable:!0,value:b})}}r(\"Object.is\",function(a){return a?a:function(b,c){return b===c?b!==0||1/b===1/c:b!==b&&c!==c}});\nr(\"Array.prototype.includes\",function(a){return a?a:function(b,c){var d=this;d instanceof String&&(d=String(d));var e=d.length;c=c||0;for(c<0&&(c=Math.max(c+e,0));c<e;c++){var f=d[c];if(f===b||Object.is(f,b))return!0}return!1}});\nr(\"String.prototype.includes\",function(a){return a?a:function(b,c){if(this==null)throw new TypeError(\"The 'this' value for String.prototype.includes must not be null or undefined\");if(b instanceof RegExp)throw new TypeError(\"First argument to String.prototype.includes must not be a regular expression\");return this.indexOf(b,c||0)!==-1}});function t(a,b,c){a(\"https://csp.withgoogle.com/csp/proto/\"+encodeURIComponent(b),JSON.stringify(c))}function u(){var a;if((a=window.ppConfig)==null?0:a.disableAllReporting)return function(){};var b,c,d,e;return(e=(b=window)==null?void 0:(c=b.navigator)==null?void 0:(d=c.sendBeacon)==null?void 0:d.bind(navigator))!=null?e:v}function v(a,b){var c=new XMLHttpRequest;c.open(\"POST\",a);c.send(b)}\nfunction w(){var a=(x=Object.prototype)==null?void 0:x.__lookupGetter__(\"__proto__\"),b=y,c=z;return function(){var d=a.call(this),e,f,g,h;t(c,b,{type:\"ACCESS_GET\",origin:(f=window.location.origin)!=null?f:\"unknown\",report:{className:(g=d==null?void 0:(e=d.constructor)==null?void 0:e.name)!=null?g:\"unknown\",stackTrace:(h=Error().stack)!=null?h:\"unknown\"}});return d}}\nfunction A(){var a=(B=Object.prototype)==null?void 0:B.__lookupSetter__(\"__proto__\"),b=y,c"
+      }
+    ]
+  },
+  "playwright_probe": {
+    "title": "Google Quantum AI - Verifiable Quantum Circuit Compilation | Kaggle",
+    "html_len": 20936,
+    "captured_count": 0,
+    "code_links": [],
+    "cookie_names": [
+      "_GRECAPTCHA",
+      "ka_sessionid",
+      "CSRF-TOKEN",
+      "XSRF-TOKEN",
+      "CLIENT-TOKEN",
+      "GCLB",
+      "_ga",
+      "_ga_T7QHS60L4Q",
+      "build-hash"
+    ]
+  }
+}
