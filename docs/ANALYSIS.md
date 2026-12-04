@@ -56,6 +56,18 @@ All Apache-2.0, deterministic generators, CPython 3.13 + competition kickmix.so 
 Then refine (dqi extractor cutoff, invsqrt phase folds, chemistry one-norm L-BFGS refit).
 Rebuild syed3000 v12 + tonylica on GitHub Actions, score each, combine best, verify, submit.
 
+## Private-split robustness (alexchilton, 85-chunk analysis)
+The private board re-runs the official verifiers with a SECRET salt. A circuit that passes at the default
+salt can FAIL at another salt; one failed task scores the ENTIRE submission 0. So the deciding question is
+"which cheap circuit still passes on another salt", not just "which is cheapest". alexchilton checks each
+pick at 8 salts. => My submission must be verified at MULTIPLE salts before submitting (the syed3000/tonylica
+generators advertise multi-salt PASS, e.g. dqi "5-salt PASS").
+
+Detailed invsqrt 19ac00a3 lineage (36Q, cost 60,127.7864 default salt): Aaron Flouro "Pushing the limits bundle"
+→ Elias T.-H. Shieh deferred phase repair on maoxin123's 36-qubit c52e0b94 → goodpjw2008 edits (bit b1408 written
+once, 279 ops/35 Toffolis under it never run; 9 Z_POW under if b2124 repay phase). 1,433.25 Toffolis + 4.5 T/shot,
+33 rotations. This is the cheapest public invsqrt; syed3000 v12 Q46 is worse.
+
 ## Access constraints
 - Kaggle captcha-blocks ALL anonymous GitHub Actions / sandbox HTTP access (scriptcontent, api, pages → reCAPTCHA).
 - Only the Arena `fetch_page` tool renders Kaggle; notebook SOURCES captured via it.

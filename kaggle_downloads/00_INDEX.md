@@ -10,7 +10,7 @@ Binary .ipynb + output zips require Kaggle API credentials (captcha blocks anony
 | 1 | kozykappa/vqcc-33-62344-where-the-frontier-is-tight | 33.62344 | 140548211 | Fork + frontier-tightness audit (unique analysis) |
 | 2 | dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction | 33.62344 | 141177641 | Repack + SHA-256 verify + chem replay |
 | 3 | areebbb/qai-trim-the-loader-tune-the-circuit-33-62344 | 33.62344 | 144563339 | Repack + chemistry one-norm L-BFGS refit analysis |
-| 4 | alexchilton/33-62-lb-which-circuits-survive-private-salt | 33.62344 | (pending) | Private-split salt robustness analysis |
+| 4 | alexchilton/33-62-lb-which-circuits-survive-private-salt | 33.62344 | 145133746 | Private-split salt robustness (8 salts); 85-chunk deep analysis |
 | 5 | ozertuu/google-quantum-ai-vqcc-33-62344-sota-apex | 33.62344 | 145200081 | **Canonical source** portfolio + verifier costs |
 | 6 | mizeroluckygall/quantum-circuits-33-62344-one-norm-kink-refit | 33.62344 | (pending) | Repack + one-norm kink refit |
 | 7 | jinusun/vqcc-lb-33-62344-slack-step-kink-audit | 33.62344 | (pending) | Repack + slack-step kink audit |
