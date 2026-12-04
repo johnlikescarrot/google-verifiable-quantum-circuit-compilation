@@ -1,0 +1,66 @@
+name: Kaggle Competition Pipeline
+
+on:
+  push:
+    branches:
+      - 'arena/78a07abe-google-verifiable-quantum-circ'
+    paths:
+      - 'actions_cmd.json'
+
+permissions:
+  contents: write
+
+jobs:
+  kaggle-ops:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/78a07abe-google-verifiable-quantum-circ
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Kaggle CLI & dependencies
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet || true
+          df -h /
+          python -m pip install --upgrade pip
+          python -m pip install -U six kaggle kagglehub requests kickmix numpy scipy
+
+      - name: Run Kaggle pipeline action
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
+          KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+          KAGGLE_CONFIG: ${{ secrets.KAGGLE_CONFIG }}
+          KAGGLE_CREDENTIALS: ${{ secrets.KAGGLE_CREDENTIALS }}
+          KAGGLE_ACCESS_TOKEN: ${{ secrets.KAGGLE_ACCESS_TOKEN }}
+          KAGGLE_SECRET: ${{ secrets.KAGGLE_SECRET }}
+          KAGGLE_COOKIE: ${{ secrets.KAGGLE_COOKIE }}
+        run: |
+          set -eo pipefail
+          mkdir -p kaggle_info
+          python scripts/gh_kaggle_runner.py 2>&1 | tee kaggle_info/gh_runner_latest.log
+
+      - name: Sync downloaded materials & results back to branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf work_tmp
+          git add -A kaggle_info top10_submissions archives 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(kaggle-sync): sync all top-10 notebooks, datasets, outputs, logs & metric [skip ci]"
+            git pull --rebase origin arena/78a07abe-google-verifiable-quantum-circ
+            git push origin HEAD:arena/78a07abe-google-verifiable-quantum-circ
+          else
+            echo "No new changes to commit."
+          fi

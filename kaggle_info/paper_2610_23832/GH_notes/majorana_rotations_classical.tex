@@ -1,0 +1,92 @@
+
+
+\setlength{\fboxsep}{6pt}
+\begin{equation}\label{eq:tree_majorana_coefficients}
+\fbox{%
+\begin{minipage}{0.88\linewidth}
+\small
+\textbf{Black-box routine:}
+\(\mathbf u\leftarrow\operatorname{TreeMajoranaCoefficients}(\mathcal T,\vec\theta)\).\par\smallskip
+\textbf{Input:} A rooted, child-ordered tree \(\mathcal T\) on \(N\) vertices and an edge-angle vector
+\(\vec\theta\in\mathbb R^{N-1}\), listed in the parent-before-child order encoded by \(\mathcal T\).\par\smallskip
+\textbf{Output:} The coefficient vector \(\mathbf u(\vec\theta)\in\mathbb R^N\), independent of \(x\in\{0,1\}\), defining
+\(\gamma_{\mathbf u(\vec\theta),x}:=\sum_vu_v(\vec\theta)\gamma_{v,x}\) and satisfying
+\(U_{\mathcal T}(\vec\theta)^\dagger\gamma_{0,x}U_{\mathcal T}(\vec\theta)=\gamma_{\mathbf u(\vec\theta),x}\).\par\smallskip
+\textbf{Classical algorithm runtime:} \(O(N)\) floating-point operations and \(O(N)\) output storage; see the algorithm below.
+\end{minipage}%
+}
+\end{equation}
+
+Let \(\mathcal T=(V,E)\) be a tree on \(V=\{0,\ldots,N-1\}\), rooted at vertex \(0\).  For each orbital \(v\), let \(\gamma_{v,x}\), \(x\in\{0,1\}\), denote its two Majorana operators, with
+\[
+    \{\gamma_{v,x},\gamma_{w,y}\}=2\delta_{vw}\delta_{xy}I.
+\]
+Orient every edge away from the root, fix an order on the children of each vertex, and enumerate the edges in any parent-before-child order
+\[
+    e_k=(p_k\to q_k),\qquad k=1,\ldots,N-1,
+\]
+meaning that the edge entering a nonroot vertex precedes every edge leaving that vertex.  Associate angle \(\theta_k\) with \(e_k\).  The sibling order is part of the specification because rotations on incident edges need not commute.
+
+For an oriented edge \((v\to w)\), define the fermionic Givens rotation
+\[
+    G_{vw}(\theta):=
+    \exp\!\left[\frac{\theta}{2}
+    \bigl(\gamma_{v,0}\gamma_{w,0}+\gamma_{v,1}\gamma_{w,1}\bigr)\right],
+\]
+with convention
+\[
+    G_{vw}(\theta)^\dagger
+    \begin{pmatrix}\gamma_{v,x}\\ \gamma_{w,x}\end{pmatrix}
+    G_{vw}(\theta)
+    =
+    \begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}
+    \begin{pmatrix}\gamma_{v,x}\\ \gamma_{w,x}\end{pmatrix},
+    \qquad x\in\{0,1\}.
+\]
+Set
+\[
+    U_{\mathcal T}(\vec\theta)
+    :=\prod_{k=1}^{N-1}G_{p_kq_k}(\theta_k),
+    \qquad\text{with factors ordered from left to right in increasing }k.
+\]
+Then there is a real unit vector \(\mathbf u(\vec\theta)\in\mathbb R^N\) such that, simultaneously for \(x=0,1\),
+\begin{equation}\label{eq:tree_unit_vec}
+    U_{\mathcal T}(\vec\theta)^\dagger\gamma_{0,x}U_{\mathcal T}(\vec\theta)
+    =\sum_{v=0}^{N-1}u_v(\vec\theta)\gamma_{v,x}
+    =:\gamma_{\mathbf u(\vec\theta),x},
+    \qquad \sum_{v=0}^{N-1}u_v^2=1.
+\end{equation}
+Thus a coherent implementation uses \(N-1\) angle registers, one for each edge, and applies the corresponding controlled Givens rotations in the specified order.
+
+\paragraph{Classical coefficient algorithm.}
+The coefficients in Eq.~\eqref{eq:tree_unit_vec} are computed by applying the same planar rotations to \(\mathbf e_0\):
+\begin{equation}\label{eq:tree_planar_alg}
+\begin{array}{ll}
+\textbf{Input:} & (p_k,q_k,\theta_k)_{k=1}^{N-1}.\\
+\textbf{Initialize:} & \mathbf u\leftarrow(1,0,\ldots,0).\\
+\textbf{For }k=1,\ldots,N-1: &
+\begin{aligned}[t]
+    c&\leftarrow\cos\theta_k,\qquad s\leftarrow\sin\theta_k,\\
+    a&\leftarrow u_{p_k},\qquad b\leftarrow u_{q_k},\\
+    u_{p_k}&\leftarrow ca-sb,\qquad
+    u_{q_k}\leftarrow sa+cb.
+\end{aligned}\\
+\textbf{Return:} & \mathbf u.
+\end{array}
+\end{equation}
+The ordering condition implies that \(q_k\) has not been touched before its parent edge is processed, so \(u_{q_k}=0\) at step \(k\).  Hence the update simplifies to
+\begin{equation}\label{eq:tree_simplified_update}
+    u_{q_k}\leftarrow u_{p_k}\sin\theta_k,
+    \qquad
+    u_{p_k}\leftarrow u_{p_k}\cos\theta_k.
+\end{equation}
+Each of the \(N-1\) edges is processed once.  The algorithm therefore uses \(O(N)\) floating-point operations and \(O(N)\) output storage; after evaluating the trigonometric functions, Eq.~\eqref{eq:tree_simplified_update} uses exactly \(2(N-1)\) multiplications.  Each update is orthogonal, so it preserves \(\|\mathbf u\|_2=1\).
+
+Equivalently, if the ordered children of \(v\) are \(w_1,\ldots,w_{d_v}\) and \(A_v\) is the coefficient arriving at \(v\), then
+\begin{equation}\label{eq:tree_child_product}
+    A_0=1,\qquad
+    A_{w_j}=A_v\!\left(\prod_{\ell<j}\cos\theta_{vw_\ell}\right)\sin\theta_{vw_j},
+    \qquad
+    u_v=A_v\prod_{\ell=1}^{d_v}\cos\theta_{vw_\ell}.
+\end{equation}
+For the path \(0\to1\to\cdots\to N-1\), this reduces to the usual sequential line construction.

@@ -1,0 +1,258 @@
+
+Throughout, $[M]\coloneqq\idx{M}$.  For a batch size $1\le J\le N-1$, define $K\coloneqq\lceil(N-1)/J\rceil$.  For optimization, the DFTHC block-encoding circuit is specified by a fixed tree $\mathcal T$, the black-box unitaries \OUTER{} and \INNER, and a family of Boolean angle oracles $\{\ANGLE_k\}_{k=0}^{K-1}$.  The first two are supplied as black boxes and enter the objective only through heuristic Toffoli costs.  Only the angle-oracle circuits are synthesized and optimized explicitly.  All generator labels, register maps, spin controls, Majorana signs, and reflection details are hidden from the user-facing interface and deferred to~\cref{app:dfthc_circuits}.
+
+Let $\mathcal T=(V,E)$ be a rooted, child-ordered tree on $V=[N]$.  Its oriented edges are listed as $e_t=(p_t\to q_t)$, $t\in[N-1]$, in parent-before-child order.  For every opaque unit-vector address $a$, let $\vec\theta_a=(\theta_{a,0},\ldots,\theta_{a,N-2})$ be the edge angles represented by the family $\{\ANGLE_k\}_{k=0}^{K-1}$ and define
+\[
+  \mathbf u_a
+  \coloneqq \TreeCoeff(\mathcal T,\vec\theta_a)\in\mathbb R^N,
+  \qquad
+  U_{\mathcal T,\sigma}(\vec\theta_a)^\dagger
+  \gamma_{0\sigma x}
+  U_{\mathcal T,\sigma}(\vec\theta_a)
+  =\sum_{p\in[N]}u_{a,p}\gamma_{p\sigma x}.
+\]
+The same real unit vector is obtained for both $x\in\{0,1\}$ and either spin $\sigma$.  The classical map uses $O(N)$ floating-point operations and $O(N)$ working storage.  Its explicit recursion is given in~\cref{eq:tree-coefficient-recursion}.
+
+Let $\ell\in[L]$, where $L=RC$, be an opaque label for a two-electron square.  The $L$ squares are internally grouped into $R$ sets of $C$ copies, with the same $B$ vectors shared inside each group; this bookkeeping is hidden from the user-facing problem.  For $b\in[B]$, write $w_{\ell b}\in\mathbb R$, and let $u_{\ell b}$ denote the addressed vector returned by $\TreeCoeff$.  Every one-body eigenvector used below is represented in the same way.  Let $W_\ell$ be the identity offset and define $w_{\ell B}=W_\ell+\sum_{b\in[B]}w_{\ell b}$.  The implemented tensors are specified classically by
+\begin{equation}
+\begin{aligned}
+  X^{(\ell)}_{pq}
+  &\coloneqq \sum_{b\in[B]}w_{\ell b}
+       u_{\ell b,p}u_{\ell b,q},
+  &
+  \widetilde h^{(2)}_{pqrs}
+  &\coloneqq \sum_{\ell\in[L]}X^{(\ell)}_{pq}X^{(\ell)}_{rs},
+  \\
+  h^{(1)\prime}_{pq}
+  &\coloneqq h^{(1)}_{pq}-\frac{\eta}{2}S_{pq} + \beta_{1}\delta_{pq} - \sum_{\ell\in[L]}W_\ell X^{(\ell)}_{pq}.
+\end{aligned}
+\label{eq:classical-data}
+\end{equation}
+Thus the one-electron tensor is absorbed exactly (though still verified); only
+$\widetilde h^{(2)}$ approximates the input tensor $h^{(2)}$.
+
+\begin{tcolorbox}[
+  title={\textbf{Black-box input and block-encoding output}},
+  breakable,
+  colback=black!2,colframe=black!65,
+  boxrule=0.7pt,arc=1.5pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt]
+\textbf{Inputs.}  Integers $N,R,B,C$; target tensors $h^{(1)}$ and $h^{(2)}$; weights $\{w_{\ell b},W_\ell\}$; the rooted, child-ordered tree $\mathcal T$; an angle precision $b_{\mathrm{rot}}$; a batch size $1\le J\le N-1$; and the following unitaries.
+
+\begin{equation}
+  \OUTER\ket{0}
+  =\sum_{x\in\mathcal X}\alpha_x\ket{x},
+  \qquad
+  \Tcost(\OUTER)\coloneqq C_{\mathrm{out}}.
+\label{eq:outer}
+\end{equation}
+Here $x$ is an opaque outer address.  Its amplitudes encode the relative
+normalizations of the one- and two-electron square-root generators.
+
+\begin{equation}
+  \INNER:\quad
+  \ket{x}\ket{0}
+  \longmapsto
+  \ket{x}\sum_{y\in\mathcal Y_x}\beta_{x,y}\ket{y},
+  \qquad
+  \Tcost(\INNER)\coloneqq C_{\mathrm{in}}.
+\label{eq:inner}
+\end{equation}
+Here $y$ is an opaque inner address.  It selects the identity or rotated
+Majorana contribution and includes any required sign, phase, success, and
+garbage registers.
+
+For $k\in[K]$, let
+\[
+\begin{aligned}
+  \bm\vartheta_a^{[k]}
+  &\coloneqq
+  \bigl(\vartheta_{a,kJ},\ldots,\vartheta_{a,kJ+J-1}\bigr),
+  \\
+  \Delta\bm\vartheta_a^{[k]}
+  &\coloneqq
+  \begin{cases}
+    \bm\vartheta_a^{[0]}, & k=0,\\
+    \bm\vartheta_a^{[k]}\oplus\bm\vartheta_a^{[k-1]}, & k>0,
+  \end{cases}
+\end{aligned}
+\]
+where $\vartheta_{a,t}\in\{0,1\}^{b_{\mathrm{rot}}}$ encodes $\theta_{a,t}/\pi$ and is zero for $t\ge N-1$.  The batch label is hard-wired into the oracle: there is no coherent $k$ register, and the only input/control is the vector address $a$,
+\begin{equation}
+  \ANGLE_k:\quad
+  \ket a\ket{\bm z}
+  \longmapsto
+  \ket a\ket{\bm z\oplus\Delta\bm\vartheta_a^{[k]}},
+  \qquad
+  \Tcost(\ANGLE_k)\coloneqq C_{\mathrm{ang},k}(J),
+  \quad k\in[K].
+\label{eq:angle}
+\end{equation}
+XOR is componentwise over the $J$ angle words.  Thus, for $k>0$, a register holding $\bm\vartheta_a^{[k-1]}$ is changed directly into $\bm\vartheta_a^{[k]}$, eliminating a separate inter-batch uncomputation.  One forward traversal costs
+$C_{\mathrm{ang}}^{\mathrm{pass}}(J)\coloneqq\sum_{k\in[K]}C_{\mathrm{ang},k}(J)$.
+
+\textbf{Output.}  A unitary $U_{\mathrm{BE}}$ and signal projector $\Pi$
+satisfying
+\begin{equation}
+  \Pi U_{\mathrm{BE}}\Pi
+  =
+  \left(
+    \frac{H_{\mathrm{DFTHC}}-E_{\mathrm{SOS}}I}{\Lambda}-I
+  \right)\Pi.
+\label{eq:output}
+\end{equation}
+The tree and these three oracle interfaces completely specify the implemented one- and two-electron block encoding.  Each angle oracle is self-inverse, and each black-box inverse has the same assigned Toffoli cost.
+\end{tcolorbox}
+
+\begin{tcolorbox}[
+  colback=blue!2,colframe=blue!45!black,
+  boxrule=0.65pt,arc=1.5pt,
+  left=7pt,right=7pt,top=4pt,bottom=4pt]
+\textbf{Optimization scope.}
+$\OUTER$ and $\INNER$ are never opened or re-synthesized: their contributions are represented only by heuristic values $C_{\mathrm{out}}$ and $C_{\mathrm{in}}$.  The tree $\mathcal T$ is fixed classical structure, and $\TreeCoeff$ is a deterministic classical evaluation map.  The reversible implementations and scheduling of $\{\ANGLE_k\}_{k=0}^{K-1}$ are the only circuit-level optimization variables; their explicit costs are $C_{\mathrm{ang},k}(J)$, or $C_{\mathrm{ang}}^{\mathrm{pass}}(J)$ for one complete traversal.
+\end{tcolorbox}
+
+\Needspace{5\baselineskip}
+\paragraph{Streamed, batched, or parallel angles.}
+Starting from $\bm z=0$, $\ANGLE_0$ loads batch $0$; after batch $k-1$ is consumed, $\ANGLE_k$ overwrites it in place with batch $k$.  The reverse traversal walks through the batches backward and ends with $\ANGLE_0$, which clears $\bm z$.  Hence $J=1$ streams one angle, intermediate $J$ reuses $J$ angle-word registers, and $J=N-1$ loads all angles at once.  The choice of $J$ changes ancillas, latency, and cost, but not the represented Hamiltonian.
+
+\subsubsection{Verification and scoring}
+
+For FeMo-co ($N=76$, $\eta=113$), the verifier fixes
+$S=S_0$ and $\beta_1=\beta_{1,0}$ to the supplied baseline.
+Participants may optimize the factorization ranks and factors,
+angle precision, and angle-loading circuits.
+
+The verifier simulates every valid vector address, with 64
+measurement samples per address, checking consistent angle words,
+unchanged addresses, clean workspace, and corrected phases during
+forward and reverse traversal. Each angle circuit is limited to
+128 qubits. The recovered words determine the vectors used in
+all subsequent calculations.
+
+Using these vectors, the verifier constructs $X^{(\rho c)}$ and
+$h^{(1)\prime}$ as defined above. It matches the decoded one-body
+vectors to the eigenvectors of $h^{(1)\prime}$ and reconstructs
+$\widetilde h^{(1)\prime}$ using the corresponding eigenvalues.
+Acceptance requires
+\begin{align}
+\epsilon_1
+&=\|\widetilde h^{(1)\prime}-h^{(1)\prime}\|_{\mathrm F}
+\le 0.020\,\mathrm{Ha},\\
+\epsilon_2
+&=\left\|\sum_{\rho,c}X^{(\rho c)}\otimes X^{(\rho c)}
+-h^{(2)}-\mathcal T(S_0)\right\|_{\mathrm F}
+\le 0.020\,\mathrm{Ha},
+\end{align}
+where $\mathcal T(S_0)=(S_0\otimes I+I\otimes S_0)/2$.
+
+The verifier recomputes $\Lambda$ and $E_{\mathrm{SOS}}$ and uses
+\begin{align}
+E_{\mathrm{gap}}&=E_{\mathrm{upper}}-E_{\mathrm{SOS}},\\
+\lambda_{\mathrm{eff}}
+&=\sqrt{E_{\mathrm{gap}}(2\Lambda-E_{\mathrm{gap}})},
+\end{align}
+with the fixed, core-inclusive reference
+$E_{\mathrm{upper}}=-22140.27335\,\mathrm{Ha}$.
+All metrics must be finite, with
+$0<E_{\mathrm{gap}}<2\Lambda$,
+$E_{\mathrm{gap}} > 3.914898\,\mathrm{Ha}$, and
+$\Lambda > 49.0\,\mathrm{Ha}$.
+
+Accepted submissions receive the score
+\begin{equation}
+\mathcal S=\lambda_{\mathrm{eff}}T_{\mathrm{tot}}Q_{\mathrm{tot}},
+\end{equation}
+using simulated angle-circuit costs and the prescribed
+state-preparation and Givens-rotation cost model.
+$Q_{\mathrm{tot}}$ includes the full modeled workspace and is
+not capped at 128. Failed checks give infinite score; values
+are not clamped to the floors.
+
+The original baseline passes with unchanged score.
+These checks constrain coefficient errors and resource costs;
+they do not certify a 20 mHa many-electron energy error.
+\subsection*{Classical quantities exposed to the user}
+
+Before evaluating either quantity below, the user decodes the angle words and applies $\TreeCoeff(\mathcal T,\vec\theta_a)$ to each addressed vector.  For the $N+RB$ distinct vectors used by the standard DFTHC organization, this preprocessing costs $O((N+RB)N)$ floating-point operations and can be streamed with $O(N)$ working storage.  It is lower order than the tensor contractions below.
+
+\paragraph{Two-electron Frobenius error.}
+The implemented error is
+\begin{equation}
+  \epsilon_{\mathrm{fro}}
+  \coloneqq
+  \left\|h^{(2)}-\widetilde h^{(2)}\right\|_{\mathrm F}
+  =
+  \left[
+    \sum_{p,q,r,s}
+    \left(
+      h^{(2)}_{pqrs}
+      -\sum_{\ell}X^{(\ell)}_{pq}X^{(\ell)}_{rs}
+    \right)^2
+  \right]^{1/2}.
+\label{eq:fro-direct}
+\end{equation}
+It need not be evaluated by explicitly storing $\widetilde h^{(2)}$.  Let
+$\mathsf H_2\in\mathbb R^{N^2\times N^2}$ be the pair-index flattening
+$(\mathsf H_2)_{(pq),(rs)}=h^{(2)}_{pqrs}$ and let
+$x_\ell=\operatorname{vec}(X^{(\ell)})$.  Then
+\begin{equation}
+  \epsilon_{\mathrm{fro}}^2
+  =\left\|h^{(2)}\right\|_{\mathrm F}^2
+   -2\sum_{\ell}x_\ell^{\mathsf T}\mathsf H_2x_\ell
+   +\sum_{\ell,m}\left(x_\ell^{\mathsf T}x_m\right)^2.
+\label{eq:fro-contraction}
+\end{equation}
+With ordinary dense floating-point contractions this costs
+\begin{equation}
+  O\!\left(
+    N^4+LBN^2+LN^4+L^2N^2
+  \right)
+\label{eq:fro-cost}
+\end{equation}
+operations, with dominant contraction cost $O(LN^4)=O(RCN^4)$.  Under the
+circuit-design scaling $B,C=\Theta(N)$ and $R=\widetilde O(1)$, the exponent
+is \textbf{$5$}: $\epsilon_{\mathrm{fro}}$ is computable in
+$\widetilde O(N^5)$ dense floating-point operations (or $O(N^5)$ when $R$ is
+constant).
+\paragraph{1-electron Frobenius norm error}
+ We also check the loss with respect to the correct $1$-electron coefficients. This is computed as a function of the tensors supplied by the user $S$, $W^{\rho, c}$, $X_{pq}^{\rho c}$. This is to ensure that the QROM output provided for the 1-electron component of the Hamiltonian is sufficiently low error to simulate the true $H_{\text{DFTHC}}$ Hamiltonian.  Recall the first $N$ vectors output from the collection of AngleK QROMs correspond to the eigenvectors of
+ \begin{align}
+h^{(1)\prime}_{pq} = h^{(1)}_{pq}-\frac{\eta}{2}S_{pq} + \beta_{1}\delta_{pq} - \sum_{\ell\in[L]}W_\ell X^{(\ell)}_{pq}
+ \end{align}
+ where $X^{(\ell)}_{pq}$ is computed from the output of the last $RB$ vectors of the AngleK QROMs.  Ultimately we want to check if 
+ \begin{align}
+\epsilon_{1,fro} = ||h^{(1)}_{pq} - \tilde{h}^{(1)}_{pq}||
+ \end{align}
+ is small and below the given threshold of 20 mHa. To do this we first construct $h^{(1)\prime}$ and diagonalize to get eigenvalues.  Next we take the eigenvectors exported from QROM and align them with the eigenvectors used for diagonalization in the previous step. We then reconstruct 
+ \begin{align}
+\tilde{h}^{(1)\prime} = \sum_{j}\lambda_{j}\tilde{v}_{j}\tilde{v}_{j}^{\dagger}
+ \end{align}
+ where $\lambda_{j}$ are the ideal eigenvalues and $\tilde{v}_{j}$ are the vectors read from QROM where elements are represented in $\beta$ bits of precision. Finally we recover $\tilde{h}^{(1)}$ by
+ \begin{align}
+\tilde{h}^{(1)}_{pq} = \tilde{h}^{(1)\prime}_{pq} + \frac{\eta}{2}S_{pq} - \beta_{1} \delta_{pq} + \sum_{\rho,c}W^{\rho,c}\tilde{X}_{pq}^{\rho c}
+ \end{align}
+ which enables the $\epsilon_{1,fro}$ computation. 
+\paragraph{Block-encoding normalization.}
+Diagonalize the exactly corrected one-body matrix as
+\begin{equation}
+  h^{(1)\prime}
+  =\sum_j w_{+,j}u_{+,j}u_{+,j}^{\mathsf T}
+   -\sum_j w_{-,j}u_{-,j}u_{-,j}^{\mathsf T},
+  \qquad w_{\pm,j}\geq 0.
+\end{equation}
+The normalization is the sum of its one- and two-electron contributions:
+\begin{equation}
+\boxed{
+  \Lambda
+  =\underbrace{\sum_j\bigl(w_{+,j}+w_{-,j}\bigr)}_{\displaystyle
+      \Lambda_1=\|h^{(1)\prime}\|_*}
+   +\underbrace{\frac14\sum_{\ell\in[L]}
+      \left(
+        |w_{\ell B}|+\sum_{b\in[B]}|w_{\ell b}|
+      \right)^2}_{\displaystyle\Lambda_2}.
+}
+\label{eq:lambda-main}
+\end{equation}
+Equations~\eqref{eq:fro-direct} and \eqref{eq:lambda-main} are the only
+Hamiltonian-quality quantities required by the user-facing optimizer.
