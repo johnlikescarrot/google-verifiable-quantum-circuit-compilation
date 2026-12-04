@@ -1,0 +1,105 @@
+name: Kaggle Download & Sync
+
+on:
+  push:
+    paths:
+      - 'scripts/download_kaggle_top10.py'
+      - '.github/workflows/kaggle_sync.yml'
+      - 'triggers/download.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  download-top10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies & Playwright Chromium
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle requests playwright
+          python -m playwright install chromium
+
+      - name: Run top 10 Kaggle downloader
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python scripts/download_kaggle_top10.py
+
+      - name: Inspect downloaded sizes and prepare git-safe sync
+        run: |
+          echo "=== Disk usage of data/ ==="
+          du -sh data/ data/kaggle_top10/* data/competition/* 2>/dev/null || true
+          find data/ -maxdepth 4 -type f -printf "%s\t%p\n" | sort -rn | head -n 40 || true
+
+      - name: Upload full downloaded data as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-top10-full
+          path: data/
+          retention-days: 7
+
+      - name: Commit git-safe files (<10MB each, <80MB total) back to current branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Stage metadata, reports, logs, code, and files <= 5MB; skip giant binaries > 5MB from git
+          python3 - <<'PY'
+          import os, subprocess
+          from pathlib import Path
+
+          MAX_FILE = 5 * 1024 * 1024
+          MAX_TOTAL = 80 * 1024 * 1024
+          total = 0
+          skipped = []
+          staged = []
+
+          for p in sorted(Path("data").rglob("*")):
+              if not p.is_file():
+                  continue
+              sz = p.stat().st_size
+              # Skip raw competition zip if extracted
+              if p.name.endswith(".zip") and "competition" in p.parts:
+                  skipped.append((sz, str(p), "competition zip"))
+                  continue
+              if sz > MAX_FILE:
+                  skipped.append((sz, str(p), ">5MB"))
+                  continue
+              if total + sz > MAX_TOTAL:
+                  skipped.append((sz, str(p), ">80MB budget"))
+                  continue
+              subprocess.run(["git", "add", "-f", str(p)], check=True)
+              total += sz
+              staged.append((sz, str(p)))
+
+          Path("data/kaggle_top10/git_sync_manifest.txt").write_text(
+              f"Staged {len(staged)} files ({total/1024/1024:.2f} MB)\n"
+              + f"Skipped {len(skipped)} files:\n"
+              + "\n".join(f"  {sz}\t{path}\t({reason})" for sz, path, reason in skipped)
+              + "\n"
+          )
+          subprocess.run(["git", "add", "-f", "data/kaggle_top10/git_sync_manifest.txt"], check=True)
+          print(f"Staged {len(staged)} files ({total/1024/1024:.2f} MB), skipped {len(skipped)} files")
+          PY
+
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ci): sync Kaggle top 10 submissions & metadata [skip ci]"
+            git push origin HEAD
+          else
+            echo "Nothing new to commit."
+          fi
