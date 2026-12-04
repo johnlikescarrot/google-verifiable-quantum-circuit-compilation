@@ -29,7 +29,7 @@ jobs:
       - name: Install Kaggle CLI and HTTP dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install kaggle six requests beautifulsoup4
+          pip install kaggle six requests beautifulsoup4 playwright
 
       - name: Probe Kaggle credentials and endpoints
         env:
@@ -40,6 +40,7 @@ jobs:
         run: |
           mkdir -p kaggle_downloads
           python -u scripts/kaggle_probe_and_download.py 2>&1 | tee kaggle_downloads/probe_report.txt
+          python -u scripts/playwright_kaggle_probe.py 2>&1 | tee -a kaggle_downloads/probe_report.txt
 
       - name: Sync probe results back to branch
         run: |
