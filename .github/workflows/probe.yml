@@ -1,0 +1,89 @@
+name: probe
+
+on:
+  push:
+    branches: ["arena/**"]
+    paths: [".github/workflows/probe.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: probe
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install "kaggle==1.6.17" || pip install kaggle
+
+      - name: Probe environment & credentials
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          mkdir -p reports
+          OUT=reports/probe.md
+          {
+            echo "# Environment probe"
+            echo
+            echo "Runner: $(uname -a)"
+            echo
+            echo "## Presence of secrets (values never printed)"
+            echo
+            echo "- \`KAGGLE_USERNAME\` set: $([ -n "$KAGGLE_USERNAME" ] && echo YES || echo NO)"
+            echo "- \`KAGGLE_KEY\` set: $([ -n "$KAGGLE_KEY" ] && echo YES || echo NO)"
+            echo
+            echo "## kaggle cli"
+            echo '```'
+            kaggle --version 2>&1 || true
+            echo '```'
+            echo
+            echo "## egress checks (http status codes)"
+            echo
+            echo '```'
+            for u in https://www.kaggle.com https://api.kaggle.com https://storage.googleapis.com \
+                     https://pypi.org/simple/kaggle/ https://github.com/quantumlib/Qualtran; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$u" 2>&1 || echo ERR)
+              echo "$u -> $code"
+            done
+            echo '```'
+            echo
+            echo "## kaggle API auth test"
+            echo
+            echo '```'
+            kaggle competitions list -s quantum 2>&1 | head -20 || true
+            echo '---'
+            kaggle config view 2>&1 | head -20 || true
+            echo '```'
+            echo
+            echo "## competition files (requires accepted rules)"
+            echo
+            echo '```'
+            kaggle competitions files -c google-verifiable-quantum-circuit-compilation 2>&1 | head -40 || true
+            echo '```'
+          } > "$OUT" 2>&1
+          cat "$OUT"
+
+      - name: Commit probe report back to branch
+        if: always()
+        run: |
+          git config user.name "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git add -A reports || true
+          git commit -m "probe: environment + kaggle credential report" || echo "nothing to commit"
+          git push origin HEAD:${{ github.ref_name }} || echo "push failed"
