@@ -112,7 +112,10 @@ def main() -> int:
         cmd = cmd_for(task, path, args.quick, args.salt, 0)
         print(f"\n=== {task}: {path.name} ===", flush=True)
         t0 = time.time()
+        print("  $", " ".join(cmd), flush=True)
         proc = subprocess.run(cmd, capture_output=True, text=True, env=env)
+        if proc.stderr.strip():
+            print("  stderr:", proc.stderr[-1500:], flush=True)
         dt = time.time() - t0
         blob = parse_json(proc.stdout) or {}
         blob["_elapsed_s"] = round(dt, 1)
