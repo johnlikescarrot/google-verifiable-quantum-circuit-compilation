@@ -1,0 +1,17 @@
+{
+  "name": "tonylica_32853",
+  "description": "Rebuild the complete 32.85306 public portfolio from tonylica's Apache-2.0 generators (invsqrt 39q, dqi 900q, chemistry 405q). Best fully source-buildable open set as of 2026-12-04.",
+  "expected_local_score": 32.85306,
+  "build": [
+    {"generator": "tonylica", "tasks": ["invsqrt", "dqi", "chemistry"]}
+  ],
+  "credits": [
+    "Syed Asad Ali (original generator lines, Apache-2.0, named first per NOTICE)",
+    "Team ThemBones / Danish Ali (family-C invsqrt, DQI decoder kit, chemistry table)",
+    "Tony Li / tonylica (900-qubit DQI builder, chemistry assembly)",
+    "Rithvik Redrouthu, varianceofx, evgendvorkin, maoxin123 (invsqrt 37/36-qubit lineage)",
+    "Almond Labs (six recompiled chemistry loaders + fitted weights)",
+    "Atakan Aldemir, somejoint, James Day, Lera/marculera, ozertuu, goodpjw2008, boristown (upstream parts)",
+    "Google Quantum AI (kickmix, verifiers, tasks)"
+  ]
+}

@@ -1,0 +1,222 @@
+name: VQCC pipeline
+
+on:
+  push:
+    branches: ["arena/**"]
+    paths:
+      - "scripts/**"
+      - "profiles/**"
+      - ".github/workflows/vqcc.yml"
+      - "docs/**"
+  workflow_dispatch:
+    inputs:
+      invsqrt_shots_per_x:
+        description: "invsqrt shots per x (1 = every input once)"
+        default: "1"
+      dqi_shots:
+        description: "dqi shots (multiple of 256; 102400 = the competition draw)"
+        default: "102400"
+      chem_shots:
+        description: "dfthcsos shots per address"
+        default: "64"
+      batch_size:
+        description: "verifier batch size (0 = verifier default)"
+        default: "0"
+      submit:
+        description: "submit the verified archive to Kaggle (needs KAGGLE_USERNAME/KAGGLE_KEY secrets)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vqcc-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  # Keep Kaggle secrets in the environment only where needed; never echo them.
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+
+jobs:
+  build:
+    name: rebuild + verify + pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy>=2.0" scipy
+
+      - name: System info
+        run: |
+          nproc; free -g | head -2; df -h / | tail -1
+          python -VV
+          python -c "import numpy; print('numpy', numpy.__version__)"
+
+      - name: Vendor upstream (pinned) + engine
+        run: python scripts/vqcc_pipeline.py vendor --work work
+
+      - name: Select profile
+        id: profile
+        run: |
+          python - <<'EOF'
+          import json, os
+          name = os.environ.get("VQCC_PROFILE", "tonylica_32853")
+          p = json.load(open(f"profiles/{name}.json"))
+          print("profile:", p["name"], "-", p.get("description", ""))
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"name={name}\n")
+          EOF
+
+      - name: Build circuits from source
+        env:
+          VQCC_PROFILE: tonylica_32853
+        run: |
+          python scripts/vqcc_pipeline.py build --work work --profile profiles/${VQCC_PROFILE}.json
+
+      - name: Verify with the official verifiers
+        env:
+          INV: ${{ github.event.inputs.invsqrt_shots_per_x || '1' }}
+          DQI: ${{ github.event.inputs.dqi_shots || '102400' }}
+          CHEM: ${{ github.event.inputs.chem_shots || '64' }}
+          BS: ${{ github.event.inputs.batch_size || '0' }}
+        run: |
+          export PYTHONPATH="$PWD/work/engine:${PYTHONPATH}"
+          export LD_LIBRARY_PATH="$PWD/work/engine:${LD_LIBRARY_PATH}"
+          python -c "import kickmix; print('kickmix:', kickmix.__file__); import numpy; print('numpy', numpy.__version__)"
+          python scripts/vqcc_pipeline.py vendor --work work --profile profiles/tonylica_32853.json >/dev/null 2>&1 || true
+          python scripts/vqcc_pipeline.py verify --work work \
+            --invsqrt-shots-per-x "$INV" --dqi-shots "$DQI" --chem-shots "$CHEM" --batch-size "$BS"
+
+      - name: Pack submission.zip
+        run: python scripts/vqcc_pipeline.py pack --work work
+
+      - name: Fail the job if any task did not PASS
+        run: |
+          python - <<'EOF'
+          import json, sys
+          r = json.load(open("work/verify/verify_report.json"))
+          for task, v in r.get("verifications", {}).items():
+              print(f"{task:10s} {v['payload'].get('status'):5s} score={v['payload'].get('score')} ratio={v.get('ratio')}")
+          print("geometric mean:", r.get("geometric_mean"))
+          sys.exit(0 if r.get("all_pass") else 1)
+          EOF
+
+      - name: Summarise
+        run: |
+          python - <<'EOF'
+          import json, pathlib
+          def show(p):
+              path = pathlib.Path(p)
+              if path.exists():
+                  print(f"===== {p} =====")
+                  print(path.read_text()[:6000])
+          show("work/build_report.json")
+          show("work/verify/verify_report.json")
+          show("work/out/submission_manifest.json")
+          EOF
+
+      - name: Upload submission + reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-submission-${{ github.run_id }}
+          path: |
+            work/out/submission.zip
+            work/out/submission_manifest.json
+            work/verify/verify_report.json
+            work/build_report.json
+            work/vendor_manifest.json
+          retention-days: 5
+          if-no-files-found: error
+
+      - name: Commit reports back to the branch
+        if: always()
+        run: |
+          mkdir -p reports
+          python - <<'EOF'
+          import json, pathlib, shutil, time
+          dest = pathlib.Path("reports")
+          dest.mkdir(exist_ok=True)
+          for src in ["work/build_report.json", "work/verify/verify_report.json",
+                      "work/out/submission_manifest.json", "work/vendor_manifest.json"]:
+              p = pathlib.Path(src)
+              if p.exists():
+                  shutil.copy2(p, dest / p.name)
+          stamp = {"generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                   "run_id": "${{ github.run_id }}", "commit": "${{ github.sha }}"}
+          (dest / "run.json").write_text(json.dumps(stamp, indent=2) + "\n")
+          EOF
+          git config user.name "arena-agent"
+          git config user.email "arena-agent@users.noreply.github.com"
+          git add -A reports
+          git commit -m "vqcc: pipeline reports (run ${{ github.run_id }})" || echo "nothing to commit"
+          git push origin HEAD:${{ github.ref_name }} || echo "push skipped"
+
+  kaggle-io:
+    name: kaggle probe / harvest / submit
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    needs: [build]
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install kaggle CLI
+        run: python -m pip install --upgrade pip && python -m pip install "kaggle>=1.6.17"
+
+      - name: Download the validated archive from the build job
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: vqcc-submission-${{ github.run_id }}
+          path: work/out
+
+      - name: Probe Kaggle access (no-op without secrets)
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python scripts/kaggle_io.py probe --work work
+
+      - name: Harvest the top-10 score-sorted notebooks (no-op without secrets)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          python scripts/kaggle_io.py harvest --work work --top-n 10
+          python scripts/kaggle_io.py analyze --work work
+
+      - name: Submit the validated archive (no-op without secrets)
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.submit == 'true'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python scripts/kaggle_io.py submit --work work --zip work/out/submission.zip --message "vqcc pipeline ${{ github.sha }}"
+
+      - name: Upload harvest evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-kaggle-${{ github.run_id }}
+          path: |
+            work/kaggle/**
+            work/kaggle_io*.json
+          retention-days: 5
+          if-no-files-found: ignore
