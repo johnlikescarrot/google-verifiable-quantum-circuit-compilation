@@ -1,0 +1,12 @@
+=== J_MIN=17 ===
+{"status": "BUILT_UNVERIFIED_TEAM_V7_CANDIDATE", "j_min": 17, "circuit": "/tmp/vqcc/dqi_sweep_work/dqi_team_j17.sGbY2G/out/dqi.kmb", "sha256": "cc0d7d25db72e90130c7c739f874a7ac611751791ee6e6c765d4d881c01b7a52", "bytes": 455581884, "Q": 889, "static_T": 383771, "static_T_j15_ledger": 384003, "static_T_delta_vs_j15_ledger": -232, "instructions": 52929923, "classical_bits": 53909, "elapsed_seconds": 104.413352854, "limitations": ["A build is not a correctness PASS: gate with tools/gate.py (multi-salt) and the official verifier."]}
+BUILT dqi.kmb cc0d7d25db72e90130c7c739f874a7ac611751791ee6e6c765d4d881c01b7a52 (j_min 17, 106 s)
+
+Traceback (most recent call last):
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/dqi_sweep.py", line 87, in <module>
+    main()
+    ~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/dqi_sweep.py", line 61, in main
+    entry = {"sha256": sl.sha256(kmb), "salts": {}}
+                       ^^^^^^^^^
+AttributeError: module 'score_local' has no attribute 'sha256'
