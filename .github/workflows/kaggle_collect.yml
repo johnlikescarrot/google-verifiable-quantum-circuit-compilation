@@ -29,7 +29,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install --quiet requests kaggle beautifulsoup4 lxml
+        run: pip install --quiet requests kaggle beautifulsoup4 lxml playwright
 
       - name: Preflight (egress + credentials)
         env:
@@ -57,6 +57,20 @@ jobs:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: python scripts/collect_kaggle.py
+
+      - name: Install Playwright chromium
+        run: python -m playwright install --with-deps chromium
+
+      - name: Collect rendered kernel pages with Playwright
+        continue-on-error: true
+        run: python scripts/collect_kaggle_playwright.py
+
+      - name: Compress Playwright captures for committing
+        if: always()
+        run: |
+          find kaggle_raw/pw -name '*.json' -exec gzip -f {} \; 2>/dev/null || true
+          find kaggle_raw/pw -name '*.html' -exec gzip -f {} \; 2>/dev/null || true
+          ls -la kaggle_raw/pw 2>/dev/null | head
 
       - name: Show manifest summary
         if: always()
@@ -103,6 +117,10 @@ jobs:
             kaggle_raw/kernels/*/*/*/*.html.gz
             kaggle_raw/datasets/*/*.html.gz
             kaggle_raw/datasets/*/*.zip.gz
+            kaggle_raw/pw/summary.json
+            kaggle_raw/pw/*/*.json.gz
+            kaggle_raw/pw/*/network/*.json.gz
+            kaggle_raw/pw/*/page_rendered.html.gz
           )
           if [ ${#files[@]} -eq 0 ]; then
             echo "nothing to commit"
