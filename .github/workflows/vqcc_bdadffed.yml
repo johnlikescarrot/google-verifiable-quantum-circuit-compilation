@@ -1,4 +1,4 @@
-name: Kaggle Quantum Compilation Pipeline (bdadffed)
+name: VQCC Pipeline bdadffed
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: kaggle-pipeline-bdadffed
+  group: vqcc-pipeline-bdadffed
   cancel-in-progress: false
 
 jobs:
@@ -58,8 +58,12 @@ jobs:
       - name: Run pipeline script
         if: steps.cfg.outputs.mode != 'noop'
         env:
-          ALL_SECRETS_JSON: ${{ toJSON(secrets) }}
-          ALL_VARS_JSON: ${{ toJSON(vars) }}
+          KAGGLE_API_TOKEN_RAW: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_TOKEN_RAW: ${{ secrets.KAGGLE_TOKEN }}
+          KAGGLE_ACCESS_TOKEN_RAW: ${{ secrets.KAGGLE_ACCESS_TOKEN }}
+          KAGGLE_USERNAME_RAW: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY_RAW: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_JSON_RAW: ${{ secrets.KAGGLE_JSON }}
         run: |
           set -o pipefail
           mkdir -p logs
