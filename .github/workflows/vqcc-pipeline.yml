@@ -1,0 +1,180 @@
+name: VQCC Kaggle pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "probe | collect | analyze | verify | submit"
+        required: true
+        default: "probe"
+        type: choice
+        options: [probe, collect, analyze, verify, submit]
+      confirm_submission:
+        description: "Type SUBMIT to allow a real Kaggle submission in stage=submit"
+        required: false
+        default: ""
+      candidate_run_id:
+        description: "Actions run id containing verified submission artifact (for submit)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - 'arena/c88cc7b4-google-verifiable-quantum-circ'
+    paths:
+      - '.github/workflows/vqcc-pipeline.yml'
+      - 'scripts/collect_kaggle.py'
+      - 'scripts/analyze_materials.py'
+      - 'scripts/build_submission.py'
+      - 'scripts/verify_submission.py'
+      - 'scripts/submit_kaggle.py'
+      - 'requirements-kaggle.txt'
+      - 'actions_trigger.txt'
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: vqcc-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  COMPETITION: google-verifiable-quantum-circuit-compilation
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Checkout current branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned tools
+        run: |
+          mkdir -p reports work
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-kaggle.txt
+          python -m pip freeze > reports/python-freeze.txt
+
+      - name: Resolve stage
+        id: stage
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "stage=${{ inputs.stage }}" >> "$GITHUB_OUTPUT"
+          elif [ -f actions_trigger.txt ]; then
+            echo "stage=$(head -n1 actions_trigger.txt | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+          else
+            echo "stage=probe" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Probe Kaggle credentials and API access
+        id: probe
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          mkdir -p reports work
+          python scripts/collect_kaggle.py --probe-only --out work/collection --reports reports
+        continue-on-error: true
+
+      - name: Collect top-10 Kaggle materials
+        if: steps.stage.outputs.stage == 'collect' || steps.stage.outputs.stage == 'analyze' || steps.stage.outputs.stage == 'verify' || steps.stage.outputs.stage == 'submit'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python scripts/collect_kaggle.py --out work/collection --reports reports
+
+      - name: Analyze collected materials
+        if: steps.stage.outputs.stage == 'analyze' || steps.stage.outputs.stage == 'verify' || steps.stage.outputs.stage == 'submit'
+        run: |
+          python scripts/analyze_materials.py --collection work/collection --reports reports
+
+      - name: Build candidate submission
+        if: steps.stage.outputs.stage == 'verify' || steps.stage.outputs.stage == 'submit'
+        run: |
+          python scripts/build_submission.py --collection work/collection --reports reports --out work/candidate
+
+      - name: Verify candidate submission
+        if: steps.stage.outputs.stage == 'verify' || steps.stage.outputs.stage == 'submit'
+        run: |
+          python scripts/verify_submission.py --candidate work/candidate --collection work/collection --reports reports
+
+      - name: Download verified candidate artifact for submission
+        if: steps.stage.outputs.stage == 'submit' && inputs.candidate_run_id != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: verified-submission
+          path: work/verified
+          run-id: ${{ inputs.candidate_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Submit to Kaggle
+        if: steps.stage.outputs.stage == 'submit'
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          CONFIRM_SUBMISSION: ${{ inputs.confirm_submission }}
+        run: |
+          python scripts/submit_kaggle.py --reports reports --candidate work/verified --candidate-fallback work/candidate
+
+      - name: Upload small reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-reports
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Upload collected Kaggle materials
+        if: always() && steps.stage.outputs.stage != 'probe'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-top10-materials
+          path: work/collection/
+          if-no-files-found: warn
+          retention-days: 30
+          compression-level: 6
+
+      - name: Upload verified submission
+        if: always() && (steps.stage.outputs.stage == 'verify' || steps.stage.outputs.stage == 'submit')
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-submission
+          path: |
+            work/candidate/submission.zip
+            work/candidate/manifest.json
+            reports/verification/
+          if-no-files-found: warn
+          retention-days: 90
+
+      - name: Synchronize progress back to the PR branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(actions): sync VQCC progress reports [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          PR_NUMBER=$(gh pr list --head "${GITHUB_REF_NAME}" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr comment "$PR_NUMBER" --body "Actions run ${GITHUB_RUN_ID} (stage=${{ steps.stage.outputs.stage }}) finished. Reports artifact: vqcc-reports; materials artifact: kaggle-top10-materials. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          fi
