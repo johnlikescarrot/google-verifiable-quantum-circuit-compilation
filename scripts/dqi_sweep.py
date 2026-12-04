@@ -5,6 +5,7 @@ Higher J_MIN lowers static Toffoli count but can raise failure variance. Build e
 team layer, verify at several salts with FULL shots, record cost + PASS, pick the best robust cutoff.
 """
 import argparse
+import hashlib
 import json
 import math
 import pathlib
@@ -58,7 +59,7 @@ def main():
                 print(r.stderr[-1500:], flush=True)
                 results[j] = {"build_error": r.stderr[-500:]}
                 continue
-        entry = {"sha256": sl.sha256(kmb), "salts": {}}
+        entry = {"sha256": hashlib.sha256(kmb.read_bytes()).hexdigest(), "salts": {}}
         ok = True
         for salt in SALTS:
             try:
