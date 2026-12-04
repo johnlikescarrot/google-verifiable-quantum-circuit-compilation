@@ -1,0 +1,73 @@
+name: Syed Generators Rebuild
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/**'
+    paths:
+      - '.github/workflows/syed_rebuild.yml'
+      - 'scripts/rebuild_syed.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: syed-rebuild
+  cancel-in-progress: false
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Clone mirror (sparse: generators + third_party + verifiers + kickmix)
+        run: |
+          set -x
+          rm -rf /tmp/gqai
+          git clone --depth 1 --filter=blob:none --sparse \
+            https://github.com/maxoubvd/google-quantum-ai.git /tmp/gqai 2>&1 | tail -2
+          cd /tmp/gqai
+          git sparse-checkout set generators third_party/tonylica-32-85306-task-generators \
+            third_party/syed3000-vqcc-own-circuit-portfolio-v12 \
+            third_party/thembones-milestone-generators-v2 \
+            verifiers kickmix sample_submission 2>&1 | tail -2
+          du -sh /tmp/gqai/generators /tmp/gqai/third_party/* 2>/dev/null || true
+          sha256sum /tmp/gqai/kickmix/kickmix.so 2>/dev/null || true
+      - name: Build Syed generator set + verify
+        continue-on-error: true
+        run: |
+          set -x
+          mkdir -p build
+          python scripts/rebuild_syed.py \
+            --generators /tmp/gqai/generators \
+            --kickmix /tmp/gqai/kickmix \
+            --verifiers /tmp/gqai/verifiers \
+            --out build/syed \
+            --dqi-shots 1024 --invsqrt-max-x 4096 --invsqrt-shots 1 \
+            2>&1 | tee build/syed_run.log | tail -50
+      - name: Sync evidence to branch
+        if: always()
+        run: |
+          set -x
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p kaggle_data/extracted
+          for f in build/syed_receipt.json build/syed_run.log build/syed/invsqrt/invsqrt.kmb.sha256 build/syed/dqi/dqi.kmb.sha256; do
+            [ -f "$f" ] && cp "$f" "kaggle_data/extracted/syed__$(basename $f)"
+          done
+          [ -f build/syed/invsqrt/invsqrt.kmb ] && sha256sum build/syed/invsqrt/invsqrt.kmb > kaggle_data/extracted/syed__invsqrt.sha256
+          [ -f build/syed/dqi/dqi.kmb ] && sha256sum build/syed/dqi/dqi.kmb > kaggle_data/extracted/syed__dqi.sha256
+          find build/syed -name '*.npz' -size -10M -exec cp {} kaggle_data/extracted/ \; 2>/dev/null || true
+          ls -la kaggle_data/extracted/ | head -12
+          git add -A kaggle_data || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: syed generators rebuild run ${GITHUB_RUN_ID}"
+            git push origin HEAD:${GITHUB_REF_NAME} || echo "PUSH_FAILED"
+          else
+            echo "NO_CHANGES_TO_COMMIT"
+          fi
