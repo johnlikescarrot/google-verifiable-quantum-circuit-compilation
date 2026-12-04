@@ -1,0 +1,257 @@
+Let $[N]\coloneqq\{0,\ldots,N-1\}$ and consider the real spin-free
+electronic-structure Hamiltonian
+\begin{equation}\label{eq:chem_ham}
+    H
+    =
+    \sum_{p,q\in[N]} h^{(1)}_{pq}E_{pq}
+    +
+    \frac{1}{2}
+    \sum_{p,q,r,s\in[N]}
+    h^{(2)}_{pqrs}E_{pq}E_{rs},
+    \qquad
+    E_{pq}\coloneqq
+    \sum_{\sigma\in\{0,1\}}a^\dagger_{p\sigma}a_{q\sigma}.
+\end{equation}
+For our work we will search for representations of the Hamiltonian factorized into a form amenable to efficient circuit implementation. As such we can consider a related class of Hamiltonians that is spectrally equivalent in an $\eta$-particle manifold of Hilbert space
+\begin{align}
+    H
+    =
+    \sum_{p,q\in[N]} \left(h^{(1)}_{pq} - \frac{\eta}{2}S_{pq} + \beta_{1}\delta_{pq}\right)E_{pq}
+    +
+    \frac{1}{2}
+    \sum_{p,q,r,s\in[N]}
+    \left(h^{(2)}_{pqrs} + \frac{1}{2}\left(S \otimes \mathbb{I}_{N} + \mathbb{I}_{N} \otimes S\right)_{pqrs} \right)E_{pq}E_{rs} + \left(-\eta\beta_{1}\right)\mathbb{I}_{4^{N}},
+\end{align}
+for a symmetric matrix $S$ and scalar $\beta_{1}$.
+In the competition, the symmetry shift $(S, \beta_{1})$ is not an optimization variable: the verifier scores every submission with the shift of the provided baseline factorization, and any submitted shift is ignored.
+The inputs to the factorization problem are
+\begin{equation}
+    \left(
+        h^{(1)},h^{(2)},R,B,C,\mathcal H_{\mathrm{sym}},
+        \epsilon_{\mathrm{DFTHC}}
+    \right),
+    \qquad
+    \epsilon_{\mathrm{DFTHC}}
+    \coloneqq
+    20\,\mathrm{mHa}
+    =
+    2.0\times 10^{-2}\,\mathrm{Ha},
+\end{equation}
+where $\mathcal H_{\mathrm{sym}}$ is the particle-number ($\eta$)
+in which the ground-state energy is to be estimated.  The integers
+$R$, $B$, and $C$ respectively specify the number of rank components,
+the number of single-particle vectors per component, and the number of
+coefficient copies per component of the following tensor network description of the two-electron integrals $h_{pqrs}^{(2)}$.
+
+For every $\rho\in[R]$ and $b\in[B]$, introduce a real unit vector
+\begin{equation}
+    u^{(\rho)}_b\in\mathbb R^N,
+    \qquad
+    \bigl\|u^{(\rho)}_b\bigr\|_2=1,
+\end{equation}
+and, for every $(\rho,c)\in[R]\times[C]$, introduce real coefficients
+$w_b^{(\rho c)}$ and an identity offset $W^{(\rho c)}$.  Define
+\begin{equation}
+    X^{(\rho c)}_{pq}
+    \coloneqq
+    \sum_{b\in[B]}
+    w_b^{(\rho c)}
+    u^{(\rho)}_{b,p}u^{(\rho)}_{b,q},
+    \qquad
+    \widetilde h^{(2)}_{pqrs}
+    \coloneqq
+    \sum_{\rho\in[R]}\sum_{c\in[C]}
+    X^{(\rho c)}_{pq}X^{(\rho c)}_{rs}.
+\end{equation}
+The corresponding DFTHC Hamiltonian is
+\begin{align}
+    H_{\mathrm{DFTHC}}(\Theta)
+    &\coloneqq
+    \sum_{p,q}h^{(1)\prime}_{pq}E_{pq}
+    +
+    \frac{1}{2}
+    \sum_{\rho,c}
+    \left(
+        W^{(\rho c)}\mathbb{I}_{4^{N}}
+        +
+        \sum_{p,q}X^{(\rho c)}_{pq}E_{pq}
+    \right)^2
+    -\left(\eta \beta_{1} + 
+    \frac{1}{2}\sum_{\rho,c}\bigl|W^{(\rho c)}\bigr|^2 \right)\mathbb{I}_{4^{N}},
+    \label{eq:dfthc-hamiltonian}
+    \\
+    \Theta
+    &\coloneqq
+    \left\{
+        u_b^{(\rho)},w_b^{(\rho c)},W^{(\rho c)}, h_{\text{sym}}^{(1)}, \beta_{1}
+    \right\}_{\rho,b,c}
+\end{align}
+where $h_{\text{sym}}^{(1)}$ is a real symmetric matrix and $\beta_{1}$ is a real-valued scalar.
+The free one-body tensor is chosen as
+\begin{equation}
+    h^{(1)\prime}_{pq}
+    \coloneqq
+    h^{(1)}_{pq}
+    -
+    \frac{\eta}{2}S_{pq} + \beta_{1}\delta_{pq} -
+    \sum_{\rho,c}
+    W^{(\rho c)}X^{(\rho c)}_{pq}.
+    \label{eq:exact-one-body-absorption}
+\end{equation}
+Consequently, expanding Eq.~\eqref{eq:dfthc-hamiltonian} gives
+\begin{equation}
+    H_{\mathrm{DFTHC}}(\Theta)
+    =
+    -\eta\beta_{1} \mathbb{I}_{4^{N}} + 
+    \sum_{p,q}\left(h^{(1)}_{pq} - \frac{\eta}{2}S_{pq} + \beta_{1}\delta_{pq}\right)E_{pq}
+    +
+    \frac{1}{2}
+    \sum_{p,q,r,s}
+    \widetilde h^{(2)}_{pqrs}E_{pq}E_{rs}.
+\end{equation}
+Thus the one-body interaction is represented exactly for every
+$\Theta$; only the two-body tensor is approximated.  Its error is
+measured by
+\begin{equation}
+    \epsilon_{\mathrm{fro}}(\Theta)
+    \coloneqq
+    \left\|
+        h^{(2)}-\widetilde h^{(2)}(\Theta)
+    \right\|_{\mathrm F}
+    =
+    \left(
+        \sum_{p,q,r,s}
+        \left|
+            h^{(2)}_{pqrs} 
+            -
+            \widetilde h^{(2)}_{pqrs}(\Theta) + \frac{1}{2}\left(S \otimes \mathbb{I}_{N} + \mathbb{I}_{N} \otimes S\right)_{pqrs}
+        \right|^2
+    \right)^{1/2}.
+\end{equation}
+We will also check if the residual of the $1$-electron component of the Hamiltonian is supplied correctly.  
+
+To define the quantum-cost objective, let
+\begin{equation}
+    w_B^{(\rho c)}
+    \coloneqq
+    W^{(\rho c)}
+    +
+    \sum_{b\in[B]}w_b^{(\rho c)}.
+\end{equation}
+The LCU one-norm, equivalently the normalization of the DFTHC
+Hamiltonian block encoding, is
+\begin{equation}
+    \Lambda(\Theta)
+    \coloneqq
+    \bigl\|h^{(1)\prime}\bigr\|_*
+    +
+    \frac{1}{4}
+    \sum_{\rho,c}
+    \left(
+        \bigl|w_B^{(\rho c)}\bigr|
+        +
+        \sum_{b\in[B]}\bigl|w_b^{(\rho c)}\bigr|
+    \right)^2,
+    \label{eq:dfthc-normalization}
+\end{equation}
+where $\|\cdot\|_*$ denotes the Schatten one-norm.  The associated
+sum-of-squares energy shift is
+\begin{equation}
+    E_{\mathrm{SOS}}(\Theta)
+    \coloneqq 
+    -\eta \beta_{1}
+    -
+    \left(
+        \bigl\|h^{(1)\prime}\bigr\|_*
+        -
+        \operatorname{Tr}h^{(1)\prime}
+    \right)
+    -
+    \frac{1}{2}
+    \sum_{\rho,c}\bigl|W^{(\rho c)}\bigr|^2,
+\end{equation}
+so that
+$H_{\mathrm{DFTHC}}(\Theta)-E_{\mathrm{SOS}}(\Theta)I\succeq0$.
+Define
+\begin{align}
+    E_{\mathrm{gs}}(\Theta)
+    &\coloneqq
+    \lambda_{\min}
+    \left(
+        H_{\mathrm{DFTHC}}(\Theta)
+        \big|_{\mathcal H_{\mathrm{sym}}}
+    \right),
+    \\
+    E_{\mathrm{gap}}(\Theta)
+    &\coloneqq
+    E_{\mathrm{gs}}(\Theta)-E_{\mathrm{SOS}}(\Theta),
+    \qquad
+    0\leq E_{\mathrm{gap}}(\Theta)\leq 2\Lambda(\Theta).
+\end{align}
+Writing
+\begin{equation}
+    \delta_{\mathrm{gap}}(\Theta)
+    \coloneqq
+    \frac{E_{\mathrm{gap}}(\Theta)}{\Lambda(\Theta)},
+    \qquad
+    g_{\mathrm{amp}}(\Theta)
+    \coloneqq
+    \sqrt{
+        \delta_{\mathrm{gap}}(\Theta)
+        \bigl(2-\delta_{\mathrm{gap}}(\Theta)\bigr)
+    },
+\end{equation}
+the spectrum-amplified block-encoding one-norm is the product
+\begin{equation}
+    \lambda_{\mathrm{eff}}(\Theta)
+    \coloneqq
+    \Lambda(\Theta)g_{\mathrm{amp}}(\Theta)
+    =
+    \sqrt{
+        E_{\mathrm{gap}}(\Theta)
+        \left(
+            2\Lambda(\Theta)-E_{\mathrm{gap}}(\Theta)
+        \right)
+    }.
+    \label{eq:effective-normalization}
+\end{equation}
+
+For fixed $(R,B,C)$, a good DFTHC factorization is therefore any
+solution of the constrained optimization problem
+\begin{equation}
+    \boxed{
+    \begin{aligned}
+        \Theta^\star
+        \in\;
+        &\underset{\Theta}{\operatorname{argmin}}
+        &&
+        \lambda_{\mathrm{eff}}(\Theta)
+        \\[1mm]
+        &\text{subject to}
+        &&
+        \epsilon_{\mathrm{fro}}(\Theta)
+        <
+        \epsilon_{\mathrm{DFTHC}}
+        =
+        20\,\mathrm{mHa},
+        \\
+        &&
+        &\bigl\|u_b^{(\rho)}\bigr\|_2=1
+        \quad
+        \text{for all }\rho\in[R],\ b\in[B].
+    \end{aligned}}
+    \label{eq:dfthc-optimization}
+\end{equation}
+The output consists of $\Theta^\star$, the exactly absorbed
+one-body tensor $h^{(1)\prime}(\Theta^\star)$, and the diagnostics
+$\epsilon_{\mathrm{fro}}$, $\Lambda$, $E_{\mathrm{SOS}}$,
+$E_{\mathrm{gap}}$, and $\lambda_{\mathrm{eff}}$.  If different
+choices of $(R,B,C)$ or different block-encoding circuit
+implementations are compared, the implementation-aware outer
+objective is
+\begin{equation}
+    \mathcal C_{\mathrm{BE}}(R,B,C)\,
+    \lambda_{\mathrm{eff}}(\Theta^\star),
+\end{equation}
+where $\mathcal C_{\mathrm{BE}}$ is the cost of one query to the
+selected DFTHC block-encoding circuit.
