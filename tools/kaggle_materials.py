@@ -21,7 +21,7 @@ import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
-from urllib.parse import quote, unquote, urljoin, urlparse
+from urllib.parse import quote, unquote, urlencode, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -248,6 +248,157 @@ def looks_like_archive(path: Path) -> bool:
         return False
 
 
+def public_file_download(
+    url: str,
+    destination: Path,
+    manifest: dict[str, Any],
+    *,
+    kind: str,
+    timeout: int = 600,
+) -> dict[str, Any] | None:
+    """Stream a public or signed URL to disk and record its integrity."""
+    record: dict[str, Any] = {
+        "kind": kind,
+        "url": url,
+        "status": None,
+        "attempted_at_utc": utc_now(),
+    }
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_suffix(destination.suffix + ".part")
+    last_error: Exception | None = None
+    for attempt in range(4):
+        try:
+            with HTTP.get(url, timeout=timeout, stream=True, allow_redirects=True) as response:
+                record.update(
+                    {
+                        "final_url": response.url,
+                        "status": response.status_code,
+                        "content_type": response.headers.get("content-type", ""),
+                    }
+                )
+                if response.status_code != 200:
+                    record["error"] = f"HTTP {response.status_code}"
+                    manifest["attempts"].append(record)
+                    return None
+                digest = hashlib.sha256()
+                size = 0
+                with temporary.open("wb") as handle:
+                    for chunk in response.iter_content(chunk_size=8 * 1024 * 1024):
+                        if not chunk:
+                            continue
+                        handle.write(chunk)
+                        digest.update(chunk)
+                        size += len(chunk)
+            if size == 0:
+                raise ValueError("empty download")
+            temporary.replace(destination)
+            record.update(
+                {
+                    "path": str(destination),
+                    "bytes": size,
+                    "sha256": digest.hexdigest(),
+                }
+            )
+            manifest["files"].append(record)
+            manifest["attempts"].append(record)
+            return record
+        except Exception as exc:
+            last_error = exc
+            temporary.unlink(missing_ok=True)
+            time.sleep(2**attempt)
+    record["error"] = repr(last_error)
+    manifest["attempts"].append(record)
+    return None
+
+
+def public_output_api(
+    item: dict[str, Any], folder: Path, manifest: dict[str, Any]
+) -> tuple[dict[str, str], str | None]:
+    """List version-pinned public output files and logs through Kaggle's SDK API."""
+    endpoint = "https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput"
+    payload: dict[str, Any] = {
+        "userName": item["author"],
+        "kernelSlug": item["slug"],
+        "pageSize": 100,
+    }
+    if item.get("version"):
+        payload["versionLabel"] = f"v{item['version']}"
+    files: dict[str, str] = {}
+    combined_logs: list[str] = []
+    page_token = ""
+    for page in range(20):
+        request_payload = dict(payload)
+        if page_token:
+            request_payload["pageToken"] = page_token
+        record: dict[str, Any] = {
+            "kind": "output:public-sdk-api",
+            "url": endpoint,
+            "request": request_payload,
+            "page": page + 1,
+            "attempted_at_utc": utc_now(),
+        }
+        try:
+            response = HTTP.post(endpoint, json=request_payload, timeout=180)
+            record.update(
+                {
+                    "status": response.status_code,
+                    "content_type": response.headers.get("content-type", ""),
+                }
+            )
+            if response.status_code != 200:
+                record["error"] = f"HTTP {response.status_code}: {response.text[:500]}"
+                manifest["attempts"].append(record)
+                break
+            data = response.json()
+            page_path = folder / "output" / f"api-page-{page + 1}.json"
+            page_path.parent.mkdir(parents=True, exist_ok=True)
+            page_path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
+            record.update(
+                {
+                    "path": str(page_path),
+                    "bytes": page_path.stat().st_size,
+                    "sha256": sha256_file(page_path),
+                }
+            )
+            manifest["files"].append(record)
+            manifest["attempts"].append(record)
+            for entry in data.get("files") or data.get("filesNullable") or []:
+                name = entry.get("fileName") or entry.get("file_name")
+                url = entry.get("url")
+                if name and url:
+                    files[name] = url
+            log = data.get("log") or data.get("logNullable")
+            if log:
+                combined_logs.append(str(log))
+            page_token = data.get("nextPageToken") or data.get("next_page_token") or ""
+            if not page_token:
+                break
+        except Exception as exc:
+            record["error"] = repr(exc)
+            manifest["attempts"].append(record)
+            break
+    if combined_logs:
+        log_path = folder / "logs" / "kaggle-session-log.txt"
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        log_path.write_text("\n".join(combined_logs) + "\n")
+        inventory_file(log_path, manifest, kind="log:public-sdk-api")
+    return files, "\n".join(combined_logs) if combined_logs else None
+
+
+def extract_signed_output_urls(html: str) -> dict[str, str]:
+    """Extract deduplicated signed GCS URLs from a Kaggle output page."""
+    urls: dict[str, str] = {}
+    pattern = re.compile(
+        r"https://storage\.googleapis\.com/kaggle-script-versions/\d+/output/[^\"'<>\\\s]+"
+    )
+    for match in pattern.finditer(html):
+        url = match.group(0).replace("&amp;", "&")
+        filename = Path(unquote(urlparse(url).path)).name
+        if filename and filename not in urls:
+            urls[filename] = url
+    return urls
+
+
 def public_archive_download(
     url: str,
     destination: Path,
@@ -367,6 +518,8 @@ def parse_input_references(html: str) -> dict[str, set[str]]:
 def inventory_file(path: Path, manifest: dict[str, Any], *, kind: str) -> None:
     if not path.is_file():
         return
+    if any(record.get("path") == str(path) for record in manifest["files"]):
+        return
     manifest["files"].append(
         {
             "kind": kind,
@@ -376,6 +529,99 @@ def inventory_file(path: Path, manifest: dict[str, Any], *, kind: str) -> None:
             "inventoried_at_utc": utc_now(),
         }
     )
+
+
+def public_web_log(
+    item: dict[str, Any], folder: Path, manifest: dict[str, Any]
+) -> str | None:
+    """Fetch the public web log endpoint used by the Kaggle notebook UI."""
+    params: dict[str, Any] = {
+        "userName": item["author"],
+        "kernelSlug": item["slug"],
+        "pageSize": 100,
+    }
+    if item.get("version"):
+        params["versionLabel"] = f"v{item['version']}"
+    url = "https://www.kaggle.com/api/v1/kernels/output?" + urlencode(params)
+    try:
+        response = request_url(url, timeout=180)
+        path = folder / "logs" / "kaggle-web-log-response.json"
+        record = save_response(
+            response,
+            path,
+            manifest,
+            kind="log:public-web-api",
+            source_url=url,
+        )
+        if not record:
+            return None
+        data = response.json()
+        log = data.get("logNullable") or data.get("log")
+        if not log:
+            return None
+        if isinstance(log, str):
+            try:
+                parsed = json.loads(log)
+                if isinstance(parsed, list):
+                    log = "\n".join(
+                        str(entry.get("data", "")) for entry in parsed if isinstance(entry, dict)
+                    )
+            except json.JSONDecodeError:
+                pass
+        log_path = folder / "logs" / "kaggle-web-log.txt"
+        log_path.write_text(str(log) + "\n")
+        inventory_file(log_path, manifest, kind="log:public-web-api")
+        return str(log)
+    except Exception as exc:
+        manifest["attempts"].append(
+            {
+                "kind": "log:public-web-api",
+                "url": url,
+                "error": repr(exc),
+                "attempted_at_utc": utc_now(),
+            }
+        )
+        return None
+
+
+def export_notebook_json(
+    path: Path, source_dir: Path, logs_dir: Path
+) -> dict[str, Any]:
+    """Expand a Kaggle notebook JSON into reviewable source and output logs."""
+    notebook = json.loads(path.read_text())
+    cells = notebook.get("cells")
+    if not isinstance(cells, list):
+        raise ValueError("notebook JSON has no cells list")
+    source_parts: list[str] = []
+    output_parts: list[str] = []
+    for index, cell in enumerate(cells):
+        cell_type = cell.get("cell_type", "unknown")
+        source = cell.get("source", "")
+        if isinstance(source, list):
+            source = "".join(source)
+        source_parts.append(f"# %% cell {index} [{cell_type}]\n{source}\n")
+        for output in cell.get("outputs", []):
+            output_parts.append(f"# %% cell {index} output\n")
+            text = output.get("text")
+            if text is None:
+                text = output.get("data", {}).get("text/plain")
+            if text is not None:
+                if isinstance(text, list):
+                    text = "".join(text)
+                output_parts.append(str(text) + "\n")
+            if output.get("ename"):
+                output_parts.append(
+                    f"{output.get('ename')}: {output.get('evalue', '')}\n"
+                )
+    source_dir.mkdir(parents=True, exist_ok=True)
+    logs_dir.mkdir(parents=True, exist_ok=True)
+    (source_dir / "notebook-source.py").write_text("\n".join(source_parts))
+    (logs_dir / "notebook-outputs.txt").write_text("\n".join(output_parts))
+    return {
+        "cells": len(cells),
+        "code_cells": sum(cell.get("cell_type") == "code" for cell in cells),
+        "output_records": sum(len(cell.get("outputs", [])) for cell in cells),
+    }
 
 
 def download_one(
@@ -399,6 +645,7 @@ def download_one(
         "input_references": {},
     }
     page_html: list[str] = []
+    signed_outputs: dict[str, str] = {}
     for label, suffix in (
         ("notebook", ""),
         ("notebook_tab", "/notebook"),
@@ -424,6 +671,8 @@ def download_one(
                     folder / "pages" / f"{label}.txt", manifest, kind=f"page-text:{label}"
                 )
                 page_html.append(response.text)
+                if label == "output":
+                    signed_outputs.update(extract_signed_output_urls(response.text))
             if label == "notebook":
                 code = extract_code_cells(response.text)
                 if code:
@@ -449,10 +698,47 @@ def download_one(
                 }
             )
 
+    api_files, api_log = public_output_api(item, folder, manifest)
+    signed_outputs.update(api_files)
+    if api_log:
+        result["logs"] = "public-sdk-api"
+    web_log = public_web_log(item, folder, manifest)
+    if web_log and result["logs"] == "missing":
+        result["logs"] = "public-web-api"
+
     source_dir = folder / "source"
     output_dir = folder / "output"
+    logs_dir = folder / "logs"
     source_archive = folder / "source.zip"
     output_archive = folder / "output.zip"
+    version_id = item.get("script_version_id") or item.get("version_id") or item.get("id")
+    script_json: Path | None = None
+    if version_id:
+        script_json = folder / f"scriptcontent-{version_id}.json"
+        json_record = public_file_download(
+            f"https://www.kaggle.com/kernels/scriptcontent/{version_id}/download",
+            script_json,
+            manifest,
+            kind="notebook:versioned-json",
+        )
+        if json_record:
+            try:
+                stats = export_notebook_json(script_json, source_dir, logs_dir)
+                inventory_file(source_dir / "notebook-source.py", manifest, kind="source:notebook-json")
+                inventory_file(logs_dir / "notebook-outputs.txt", manifest, kind="log:notebook-json")
+                result["source"] = "versioned-json"
+                result["logs"] = "notebook-json"
+                result["notebook_json"] = stats
+            except Exception as exc:
+                manifest["attempts"].append(
+                    {
+                        "kind": "notebook:json-export",
+                        "path": str(script_json),
+                        "error": repr(exc),
+                        "attempted_at_utc": utc_now(),
+                    }
+                )
+
     if authenticated and shutil.which("kaggle"):
         source_record = cli_archive_download(
             ["kaggle", "kernels", "pull", "-k", ref, "-p", str(source_dir), "-m"],
@@ -474,7 +760,44 @@ def download_one(
         )
         if output_record:
             result["output"] = "official-archive"
-    else:
+
+    if not signed_outputs:
+        for page in page_html:
+            signed_outputs.update(extract_signed_output_urls(page))
+    for filename, signed_url in sorted(signed_outputs.items()):
+        relative = Path(filename)
+        if relative.is_absolute() or ".." in relative.parts:
+            manifest["attempts"].append(
+                {
+                    "kind": "output:signed-public-file",
+                    "file_name": filename,
+                    "error": "unsafe output path",
+                    "attempted_at_utc": utc_now(),
+                }
+            )
+            continue
+        destination = output_dir / relative
+        record = public_file_download(
+            signed_url,
+            destination,
+            manifest,
+            kind="output:signed-public-file",
+        )
+        if record:
+            result["output"] = "signed-public-file"
+            if filename == "submission.zip":
+                extract_archive(destination, output_dir / "submission")
+                result["submission_archive"] = str(destination)
+    if not signed_outputs and not output_archive.exists() and not authenticated:
+        manifest["attempts"].append(
+            {
+                "kind": "output:signed-public-file",
+                "url": item["url"].rstrip("/") + "/output",
+                "error": "no signed output URLs found in public page",
+                "attempted_at_utc": utc_now(),
+            }
+        )
+    if not authenticated:
         quoted = quote(ref, safe="/")
         source_record = public_archive_download(
             f"https://www.kaggle.com/api/v1/kernels/pull/{quoted}",
@@ -680,14 +1003,30 @@ def download(args: argparse.Namespace) -> int:
         write_json(args.report, summary)
     print(json.dumps(summary, indent=2), flush=True)
     if args.require_complete:
-        valid_sources = {"scraped-html", "official-archive", "public-api-archive"}
-        valid_outputs = {"official-archive", "public-api-archive"}
+        valid_sources = {
+            "scraped-html",
+            "official-archive",
+            "public-api-archive",
+            "versioned-json",
+        }
+        valid_outputs = {
+            "official-archive",
+            "public-api-archive",
+            "signed-public-file",
+        }
         incomplete = [
             row["kernel"]
             for row in manifest["notebooks"]
             if row.get("source") not in valid_sources
             or row.get("output") not in valid_outputs
-            or row.get("logs") not in {"scraped-page", "output-file"}
+            or row.get("logs")
+            not in {
+                "scraped-page",
+                "output-file",
+                "notebook-json",
+                "public-sdk-api",
+                "public-web-api",
+            }
         ]
         if incomplete:
             print("Incomplete notebook downloads: " + ", ".join(incomplete), file=sys.stderr)
@@ -718,9 +1057,18 @@ def summarize(manifest: dict[str, Any]) -> dict[str, Any]:
         "complete_source_and_output": sum(
             1
             for row in manifest.get("notebooks", [])
-            if row.get("source") in {"scraped-html", "official-archive", "public-api-archive"}
-            and row.get("output") in {"official-archive", "public-api-archive"}
-            and row.get("logs") in {"scraped-page", "output-file"}
+            if row.get("source")
+            in {"scraped-html", "official-archive", "public-api-archive", "versioned-json"}
+            and row.get("output")
+            in {"official-archive", "public-api-archive", "signed-public-file"}
+            and row.get("logs")
+            in {
+                "scraped-page",
+                "output-file",
+                "notebook-json",
+                "public-sdk-api",
+                "public-web-api",
+            }
         ),
     }
 
