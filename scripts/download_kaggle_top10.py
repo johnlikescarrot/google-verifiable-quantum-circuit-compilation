@@ -116,28 +116,33 @@ def fetch_leaderboard_html() -> tuple[str, dict[str, float], list[str]]:
     text = BeautifulSoup(html, "html.parser").get_text("\n", strip=True)
 
     scores: dict[str, float] = {}
-    # Scores occur near each notebook card.  Associate each score with the
-    # closest preceding notebook URL, which is stable across page markup tweaks.
-    for match in re.finditer(r"Score:\s*([0-9]+(?:\.[0-9]+)?)", text):
-        window = text[max(0, match.start() - 2500) : match.start()]
-        refs = re.findall(
-            r"https://www\.kaggle\.com/code/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)",
-            window,
-        )
+    ordered_refs: list[str] = []
+    seen: set[str] = set()
+    # Kaggle renders card links in raw HTML and often stores them in embedded
+    # JSON as well.  Visible text usually contains only the score labels.
+    ref_pattern = re.compile(
+        r"(?:https://www\.kaggle\.com)?/code/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)"
+    )
+    for source in (html, text):
+        for owner, slug in ref_pattern.findall(source):
+            ref = f"{owner}/{slug}"
+            if ref not in seen:
+                seen.add(ref)
+                ordered_refs.append(ref)
+
+    # First associate each score with the closest preceding raw-HTML reference.
+    for match in re.finditer(r"Score:\s*([0-9]+(?:\.[0-9]+)?)", html):
+        window = html[max(0, match.start() - 4000) : match.start()]
+        refs = ref_pattern.findall(window)
         if refs:
             owner, slug = refs[-1]
             scores[f"{owner}/{slug}"] = float(match.group(1))
 
-    ordered_refs: list[str] = []
-    seen: set[str] = set()
-    for owner, slug in re.findall(
-        r"https://www\.kaggle\.com/code/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)",
-        text,
-    ):
-        ref = f"{owner}/{slug}"
-        if ref not in seen:
-            seen.add(ref)
-            ordered_refs.append(ref)
+    # If markup separates links and labels, the visible score sequence still
+    # follows the same card order as the de-duplicated references.
+    visible_scores = [float(value) for value in re.findall(r"Score:\s*([0-9]+(?:\.[0-9]+)?)", text)]
+    for ref, score in zip(ordered_refs, visible_scores, strict=False):
+        scores.setdefault(ref, score)
     return html, scores, ordered_refs
 
 
