@@ -1,0 +1,125 @@
+name: Kaggle VQCC Pipeline
+
+on:
+  push:
+    branches:
+      - arena/3223be32-google-verifiable-quantum-circ
+    paths:
+      - ci_action.json
+      - .github/workflows/kaggle_pipeline.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vqcc-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  execute:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      KAGGLE_API_TOKEN_SECRET: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME_SECRET: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY_SECRET: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_TOKEN_SECRET: ${{ secrets.KAGGLE_TOKEN }}
+      KAGGLE_ACCESS_TOKEN_SECRET: ${{ secrets.KAGGLE_ACCESS_TOKEN }}
+      KAGGLE_JSON_SECRET: ${{ secrets.KAGGLE_JSON }}
+      KAGGLE_CONFIG_BASE64_SECRET: ${{ secrets.KAGGLE_CONFIG_BASE64 }}
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/3223be32-google-verifiable-quantum-circ
+          fetch-depth: 0
+
+      - name: Read CI action config
+        id: cfg
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          cfg = json.loads(Path("ci_action.json").read_text(encoding="utf-8"))
+          action = cfg.get("action", "idle")
+          nonce = cfg.get("nonce", "")
+          submit_msg = cfg.get("submit_message", "VQCC verified compilation")
+          poll_mins = str(cfg.get("poll_minutes", 0))
+          custom_script = cfg.get("script", "")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"action={action}\n")
+              out.write(f"nonce={nonce}\n")
+              out.write(f"submit_msg={submit_msg}\n")
+              out.write(f"poll_mins={poll_mins}\n")
+              out.write(f"custom_script={custom_script}\n")
+          print(f"Configured action={action}, nonce={nonce}")
+          PY
+
+      - name: Set up Python 3.12
+        if: steps.cfg.outputs.action != 'idle'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        if: steps.cfg.outputs.action != 'idle'
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle kagglehub six requests pypdf numpy scipy kickmix
+
+      - name: Run Harvest Action
+        if: steps.cfg.outputs.action == 'harvest'
+        run: |
+          mkdir -p kaggle_archive
+          set -o pipefail
+          python -u scripts/harvest_kaggle.py 2>&1 | tee kaggle_archive/ci_harvest.log
+
+      - name: Run Custom Script Action
+        if: steps.cfg.outputs.action == 'run_script'
+        env:
+          CUSTOM_SCRIPT: ${{ steps.cfg.outputs.custom_script }}
+        run: |
+          mkdir -p kaggle_archive
+          set -o pipefail
+          python -u "$CUSTOM_SCRIPT" 2>&1 | tee kaggle_archive/ci_custom_script.log
+
+      - name: Run Submit Action
+        if: steps.cfg.outputs.action == 'submit'
+        env:
+          SUBMIT_MSG: ${{ steps.cfg.outputs.submit_msg }}
+          POLL_MINS: ${{ steps.cfg.outputs.poll_mins }}
+        run: |
+          mkdir -p kaggle_archive
+          set -o pipefail
+          python -u scripts/submit_kaggle.py --message "$SUBMIT_MSG" --poll-minutes "$POLL_MINS" 2>&1 | tee kaggle_archive/ci_submit.log
+
+      - name: Sync results back to branch
+        if: always() && steps.cfg.outputs.action != 'idle'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("ci_action.json")
+          cfg = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+          cfg["last_completed_action"] = cfg.get("action")
+          cfg["last_completed_nonce"] = cfg.get("nonce")
+          cfg["action"] = "idle"
+          p.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+          PY
+          git add ci_action.json
+          if [ -d kaggle_archive ]; then
+            git add kaggle_archive
+          fi
+          if [ -f submission.zip ]; then
+            git add submission.zip
+          fi
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "[skip ci] Sync ${{ steps.cfg.outputs.action }} results (${{ steps.cfg.outputs.nonce }})"
+            git pull --rebase origin arena/3223be32-google-verifiable-quantum-circ
+            git push origin HEAD:arena/3223be32-google-verifiable-quantum-circ
+          fi
