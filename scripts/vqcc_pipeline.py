@@ -289,8 +289,57 @@ def stage_build(args) -> None:
 
 
 # --------------------------------------------------------------------------------------
-# Stage: verify (official verifiers)
+# Stage: verify (official verifiers, called through their Python API)
 # --------------------------------------------------------------------------------------
+VERIFIER_SCRIPT = r"""
+import importlib.util, json, sys, traceback
+from pathlib import Path
+
+ver_dir = Path(sys.argv[1]).resolve()
+task = sys.argv[2]
+artifact = Path(sys.argv[3]).resolve()
+opts = json.loads(sys.argv[4])
+
+sys.path.insert(0, str(ver_dir))
+import kickmix as km  # noqa: E402  (engine must be importable first)
+
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+try:
+    if task == "invsqrt":
+        mod = load_module("verify_invsqrt", ver_dir / "invsqrt" / "verify_submission_invsqrt.py")
+        circuit = km.Circuit.from_file(str(artifact))
+        spec = mod.ProblemSpecInvSqrt(shots_per_x=int(opts.get("shots_per_x") or mod.DEFAULT_SHOTS_PER_X))
+        payload = mod.verify(circuit, spec, salt=opts.get("salt", ""), seed=opts.get("seed"),
+                             batch_size=int(opts.get("batch_size") or mod.DEFAULT_BATCH_SIZE))
+    elif task == "dqi":
+        mod = load_module("verify_dqi", ver_dir / "dqi" / "verify_submission_dqi.py")
+        circuit = km.Circuit.from_file(str(artifact))
+        spec = mod.ProblemSpecDQI(num_shots=int(opts.get("num_shots") or mod.DEFAULT_NUM_SHOTS))
+        payload = mod.verify(circuit, spec, salt=opts.get("salt", ""), seed=opts.get("seed"),
+                             batch_size=int(opts.get("batch_size") or mod.DEFAULT_BATCH_SIZE))
+    elif task == "dfthcsos":
+        mod = load_module("verify_dfthcsos", ver_dir / "dfthcsos" / "verify.py")
+        payload = mod.verify(str(artifact), salt=opts.get("salt", ""), seed=opts.get("seed"),
+                             shots_per_address=int(opts.get("shots_per_address") or 8))
+    else:
+        raise SystemExit(f"unknown task {task}")
+    print("RESULT_JSON " + json.dumps(payload))
+except Exception as exc:  # noqa: BLE001
+    print("RESULT_JSON " + json.dumps({
+        "status": "FAIL",
+        "error": f"{type(exc).__name__}: {exc}",
+        "traceback": traceback.format_exc()[-3000:],
+    }))
+    sys.exit(0)
+"""
+
+
 def stage_verify(args) -> None:
     work = Path(args.work)
     ver = work / "verifiers"
@@ -298,87 +347,59 @@ def stage_verify(args) -> None:
     env = dict(os.environ)
     env["PYTHONPATH"] = os.pathsep.join([str(work / "engine"), env.get("PYTHONPATH", "")])
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+
+    # dfthcsos always scores against the packaged FCIDUMP; the GitHub mirror stores it xz-compressed.
+    fcidump = ver / "dfthcsos" / "FeMoCo76o113e.fcidump"
+    if not fcidump.exists():
+        xz = fcidump.with_suffix(".fcidump.xz")
+        if xz.exists():
+            log(f"decompressing {xz.name} -> {fcidump.name}")
+            with lzma.open(xz, "rb") as src, open(fcidump, "wb") as out:
+                shutil.copyfileobj(src, out, 1 << 22)
+            log(f"  {fcidump.stat().st_size/1e6:.1f} MB  sha256={sha256_file(fcidump)[:16]}…")
+
     out = work / "verify"
     out.mkdir(parents=True, exist_ok=True)
+    script = work / "run_verifier.py"
+    script.write_text(VERIFIER_SCRIPT)
     report = {"verifications": {}}
-
-    def record(task, payload, cmd, elapsed):
-        report["verifications"][task] = {
-            "cmd": cmd,
-            "elapsed_s": round(elapsed, 1),
-            "payload": payload,
-        }
-        if payload.get("status") == "PASS" and payload.get("score"):
-            report["verifications"][task]["ratio"] = REFERENCE.get(task, 0) / payload["score"]
-
+    jobs = []
     if (built / "invsqrt.kmb").exists():
-        cmd = [
-            sys.executable, str(ver / "invsqrt" / "verify_submission_invsqrt.py"),
-            str(built / "invsqrt.kmb"), "--shots-per-x", str(args.invsqrt_shots_per_x),
-        ]
-        if args.invsqrt_shots_per_x == 1:
-            cmd += ["--batch-size", "12"]
-        if args.salt:
-            cmd += ["--salt", args.salt]
-        t0 = time.time()
-        proc = run(cmd, env=env, capture=True, check=False)
-        elapsed = time.time() - t0
-        try:
-            payload = json.loads(proc.stdout.strip().splitlines()[-1])
-        except Exception:  # noqa: BLE001
-            payload = {"status": "FAIL", "raw": (proc.stdout or "")[-4000:], "stderr": (proc.stderr or "")[-4000:]}
-        log(f"invsqrt -> {payload.get('status')} score={payload.get('score')} ({elapsed:.0f}s)")
-        record("invsqrt", payload, cmd, elapsed)
-
+        jobs.append(("invsqrt", built / "invsqrt.kmb", {"shots_per_x": args.invsqrt_shots_per_x, "batch_size": args.batch_size, "salt": args.salt}))
     if (built / "dqi.kmb").exists():
-        cmd = [
-            sys.executable, str(ver / "dqi" / "verify_submission_dqi.py"),
-            str(built / "dqi.kmb"), "--num-shots", str(args.dqi_shots),
-        ]
-        if args.salt:
-            cmd += ["--salt", args.salt]
-        t0 = time.time()
-        proc = run(cmd, env=env, capture=True, check=False)
-        elapsed = time.time() - t0
-        payload = {}
-        for line in reversed((proc.stdout or "").strip().splitlines()):
-            line = line.strip()
-            if line.startswith("{") and line.endswith("}"):
-                try:
-                    payload = json.loads(line)
-                    break
-                except Exception:  # noqa: BLE001
-                    continue
-        if not payload:
-            payload = {"status": "FAIL", "raw": (proc.stdout or "")[-4000:], "stderr": (proc.stderr or "")[-4000:]}
-        log(f"dqi -> {payload.get('status')} score={payload.get('score')} ({elapsed:.0f}s)")
-        record("dqi", payload, cmd, elapsed)
-
+        jobs.append(("dqi", built / "dqi.kmb", {"num_shots": args.dqi_shots, "batch_size": args.batch_size, "salt": args.salt}))
     if (built / "dfthcsos" / "submission.npz").exists():
-        cmd = [
-            sys.executable, str(ver / "dfthcsos" / "verify.py"),
-            str(built / "dfthcsos"), "--shots-per-address", str(args.chem_shots),
-        ]
-        if args.salt:
-            cmd += ["--salt", args.salt]
+        jobs.append(("dfthcsos", built / "dfthcsos", {"shots_per_address": args.chem_shots, "salt": args.salt}))
+
+    for task, artifact, opts in jobs:
+        cmd = [sys.executable, str(script), str(ver), task, str(artifact), json.dumps(opts)]
         t0 = time.time()
         proc = run(cmd, env=env, capture=True, check=False)
         elapsed = time.time() - t0
-        try:
-            payload = json.loads(proc.stdout.strip().splitlines()[-1])
-        except Exception:  # noqa: BLE001
-            payload = {"status": "FAIL", "raw": (proc.stdout or "")[-4000:], "stderr": (proc.stderr or "")[-4000:]}
-        log(f"dfthcsos -> {payload.get('status')} score={payload.get('score')} ({elapsed:.0f}s)")
-        record("dfthcsos", payload, cmd, elapsed)
+        payload = None
+        for line in (proc.stdout or "").splitlines():
+            if line.startswith("RESULT_JSON "):
+                payload = json.loads(line[len("RESULT_JSON "):])
+        if payload is None:
+            payload = {"status": "FAIL", "raw": (proc.stdout or "")[-3000:], "stderr": (proc.stderr or "")[-3000:]}
+        entry = {"cmd": cmd, "elapsed_s": round(elapsed, 1), "payload": payload}
+        if payload.get("status") == "PASS" and payload.get("score"):
+            entry["ratio"] = REFERENCE[task] / payload["score"]
+        log(f"{task}: {payload.get('status')} score={payload.get('score')} "
+            f"ratio={entry.get('ratio') and round(entry['ratio'], 3)} ({elapsed:.0f}s)")
+        if payload.get("status") != "PASS":
+            log(f"  detail: {json.dumps(payload)[:900]}")
+        report["verifications"][task] = entry
 
-    ratios = {k: v.get("ratio") for k, v in report["verifications"].items() if v.get("ratio")}
+    ratios = {k: v["ratio"] for k, v in report["verifications"].items() if v.get("ratio")}
     if len(ratios) == 3:
         gm = 1.0
         for r in ratios.values():
             gm *= r
         report["geometric_mean"] = gm ** (1 / 3)
         report["ratios"] = ratios
-        log(f"geometric mean = {report['geometric_mean']:.5f}  ratios={ {k: round(v,3) for k,v in ratios.items()} }")
+        log(f"GEOMETRIC MEAN = {report['geometric_mean']:.5f}")
+    report["all_pass"] = all(v["payload"].get("status") == "PASS" for v in report["verifications"].values()) and len(ratios) == 3
     write_json(out / "verify_report.json", report)
 
 
@@ -435,6 +456,7 @@ def main() -> None:
     ap.add_argument("--profile", help="JSON profile consumed by the build stage")
     ap.add_argument("--salt", default="", help="verifier salt label")
     ap.add_argument("--invsqrt-shots-per-x", type=int, default=1)
+    ap.add_argument("--batch-size", type=int, default=0, help="verifier batch size (0 = verifier default)")
     ap.add_argument("--dqi-shots", type=int, default=1024)
     ap.add_argument("--chem-shots", type=int, default=8)
     args = ap.parse_args()

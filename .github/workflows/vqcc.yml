@@ -14,11 +14,14 @@ on:
         description: "invsqrt shots per x (1 = every input once)"
         default: "1"
       dqi_shots:
-        description: "dqi shots (multiple of 256)"
-        default: "1024"
+        description: "dqi shots (multiple of 256; 102400 = the competition draw)"
+        default: "102400"
       chem_shots:
         description: "dfthcsos shots per address"
-        default: "8"
+        default: "64"
+      batch_size:
+        description: "verifier batch size (0 = verifier default)"
+        default: "0"
 
 permissions:
   contents: write
@@ -81,17 +84,30 @@ jobs:
       - name: Verify with the official verifiers
         env:
           INV: ${{ github.event.inputs.invsqrt_shots_per_x || '1' }}
-          DQI: ${{ github.event.inputs.dqi_shots || '1024' }}
-          CHEM: ${{ github.event.inputs.chem_shots || '8' }}
+          DQI: ${{ github.event.inputs.dqi_shots || '102400' }}
+          CHEM: ${{ github.event.inputs.chem_shots || '64' }}
+          BS: ${{ github.event.inputs.batch_size || '0' }}
         run: |
           export PYTHONPATH="$PWD/work/engine:${PYTHONPATH}"
           export LD_LIBRARY_PATH="$PWD/work/engine:${LD_LIBRARY_PATH}"
-          python -c "import kickmix; print('kickmix:', kickmix.__file__)"
+          python -c "import kickmix; print('kickmix:', kickmix.__file__); import numpy; print('numpy', numpy.__version__)"
+          python scripts/vqcc_pipeline.py vendor --work work --profile profiles/tonylica_32853.json >/dev/null 2>&1 || true
           python scripts/vqcc_pipeline.py verify --work work \
-            --invsqrt-shots-per-x "$INV" --dqi-shots "$DQI" --chem-shots "$CHEM"
+            --invsqrt-shots-per-x "$INV" --dqi-shots "$DQI" --chem-shots "$CHEM" --batch-size "$BS"
 
       - name: Pack submission.zip
         run: python scripts/vqcc_pipeline.py pack --work work
+
+      - name: Fail the job if any task did not PASS
+        run: |
+          python - <<'EOF'
+          import json, sys
+          r = json.load(open("work/verify/verify_report.json"))
+          for task, v in r.get("verifications", {}).items():
+              print(f"{task:10s} {v['payload'].get('status'):5s} score={v['payload'].get('score')} ratio={v.get('ratio')}")
+          print("geometric mean:", r.get("geometric_mean"))
+          sys.exit(0 if r.get("all_pass") else 1)
+          EOF
 
       - name: Summarise
         run: |
