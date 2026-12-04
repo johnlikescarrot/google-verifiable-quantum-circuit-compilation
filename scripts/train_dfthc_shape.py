@@ -202,16 +202,88 @@ def init_cholesky(Z: np.ndarray, R: int, B: int, C: int, prefit_iters: int = 120
     return U, W
 
 
-def init_warm(U0: np.ndarray, w0: np.ndarray, R: int, B: int, C: int, seed: int = 0):
-    assert R == U0.shape[0] and B <= U0.shape[1] and C <= w0.shape[2]
+def block_cd_refit_W(U: np.ndarray, W: np.ndarray, Z: np.ndarray, n_sweeps: int = 4, ridge: float = 1e-4):
+    """Exact per-leaf PSD rank-C coordinate descent on W with fixed U (ridge-stabilized)."""
+    R, B, _ = U.shape
+    C = W.shape[2]
+    Fs = [(U[r][:, IU] * U[r][:, JU] * SC[None, :]).T for r in range(R)]  # (M, B)
+    Qrs, Rrs = [], []
+    for r in range(R):
+        Qr, Rr = np.linalg.qr(Fs[r], mode="reduced")
+        Qrs.append(Qr)
+        Rrs.append(Rr)
+    QrZs = [Qr.T @ Z for Qr in Qrs]
+    Gqr = [[Qrs[r].T @ Qrs[s] for s in range(R)] for r in range(R)]
+    As = [Rrs[r] @ W[r] for r in range(R)]
+    for _ in range(n_sweeps):
+        for r in range(R):
+            Mr = QrZs[r] @ QrZs[r].T
+            for s in range(R):
+                if s == r:
+                    continue
+                X = Gqr[r][s] @ As[s]
+                Mr -= X @ X.T
+            ev, ec = np.linalg.eigh(Mr)
+            ev = np.maximum(ev, 0.0)
+            idx = np.argsort(ev)[::-1][:C]
+            if len(idx) < C:
+                pad_a = np.zeros((B, C), dtype=np.float64)
+                pad_a[:, :len(idx)] = ec[:, idx] * np.sqrt(ev[idx])
+                As[r] = pad_a
+            else:
+                As[r] = ec[:, idx] * np.sqrt(ev[idx])
+    W_new = np.empty_like(W)
+    eye_B = np.eye(B, dtype=np.float64)
+    for r in range(R):
+        G = Rrs[r].T @ Rrs[r] + ridge * eye_B
+        W_new[r] = np.linalg.solve(G, Rrs[r].T @ As[r])
+    return W_new
+
+
+def init_warm(U0: np.ndarray, w0: np.ndarray, R: int, B: int, C: int, Z: np.ndarray | None = None, seed: int = 0):
+    """Exact sequential greedy backward-elimination pruning from baseline (9, 127, 45).
+
+    At each step drops the basis vector i minimizing ||w_i||^2 / (G^{-1})_{ii},
+    updating the remaining weights by exact Gram projection (OBD/Schur complement).
+    Supports C <= C0 (exact weighted SVD truncation) and C > C0 (SVD + block-CD lift).
+    """
+    assert R == U0.shape[0] and B <= U0.shape[1]
+    C0 = w0.shape[2]
     U = np.zeros((R, B, N), dtype=np.float64)
     W = np.zeros((R, B, C), dtype=np.float64)
     for r in range(R):
-        keep_b = np.sort(np.argsort(np.linalg.norm(w0[r], axis=1))[-B:])
-        wb = w0[r, keep_b, :]
-        keep_c = np.sort(np.argsort(np.linalg.norm(wb, axis=0))[-C:])
-        U[r] = U0[r, keep_b, :]
-        W[r] = wb[:, keep_c]
+        Ur = U0[r].copy()
+        Wr = w0[r].copy()  # (B0, C0)
+        Phi = (Ur[:, IU] * Ur[:, JU]) * SC[None, :]  # (B0, M)
+        Yr = Phi.T @ Wr  # (M, C0)
+        keep = list(range(Ur.shape[0]))
+        G = Phi @ Phi.T
+        while len(keep) > B:
+            Gk = G[np.ix_(keep, keep)] + 1e-10 * np.eye(len(keep))
+            Ginv = np.linalg.inv(Gk)
+            Wk = Wr[keep]
+            # Exact squared Frobenius increase when removing index i and refitting remaining
+            cost = np.sum(Wk ** 2, axis=1) / np.maximum(np.diag(Ginv), 1e-12)
+            drop_pos = int(np.argmin(cost))
+            # Schur-complement exact LS weight update on surviving indices
+            alpha = Ginv[drop_pos, :] / Ginv[drop_pos, drop_pos]
+            Wk_new = Wk - np.outer(alpha, Wk[drop_pos])
+            keep.pop(drop_pos)
+            Wr[keep] = np.delete(Wk_new, drop_pos, axis=0)
+        U[r] = Ur[keep]
+        Phi_k = Phi[keep]
+        Wk = np.linalg.lstsq(Phi_k.T, Yr, rcond=1e-6)[0]  # (B, C0)
+        # Fit exact rank-C PSD factor of (Phi_k^T Wk)(Phi_k^T Wk)^T
+        Qr, Rr = np.linalg.qr(Phi_k.T, mode="reduced")
+        Ar = Rr @ Wk  # (B, C0)
+        if C <= C0:
+            u_s, s_s, _ = np.linalg.svd(Ar, full_matrices=False)
+            Ar_c = u_s[:, :C] * s_s[:C]
+            W[r] = np.linalg.solve(Rr.T @ Rr + 1e-6 * np.eye(B), Rr.T @ Ar_c)
+        else:
+            W[r, :, :C0] = Wk
+    if Z is not None and C > C0:
+        W = block_cd_refit_W(U, W, Z, n_sweeps=4, ridge=1e-2)
     return U, W
 
 
@@ -240,19 +312,32 @@ def normalize_UW(U: np.ndarray, W: np.ndarray):
     return Un, Wn
 
 
-def optimize_stage(U, W, Z, z_norm_sq, tail_sq, reg_l1: float, eps_l1: float, maxiter: int, label: str):
+def optimize_stage(
+    U, W, Z, z_norm_sq, tail_sq,
+    reg_l1: float, eps_l1: float, maxiter: int, label: str,
+    w_scale: float = 0.25, maxcor: int = 50, reg_norm: float = 0.0,
+    time_budget_s: float = 0.0, target_err2: float = 0.0,
+):
+    """Preconditioned L-BFGS-B minimizing ||VV^T - M2||_F^2 + reg_l1 * l1sq(U, W).
+
+    Preconditioning W = w_scale * w_var (w_scale ~ 0.25) with maxcor=50 and no
+    spurious unit-norm barrier gives ~10x faster convergence than raw L-BFGS-B.
+    If time_budget_s > 0, stops cleanly via exception carrying best iterate.
+    """
     R, B, _ = U.shape
     C = W.shape[2]
     nU = R * B * N
-    # Keep ||u_b|| ~ 1 for conditioning via mild unit-norm penalty
-    reg_norm = 1e-3 * max(1.0, reg_l1 * 1e4)
-    x0 = np.concatenate([U.ravel(), W.ravel()])
+    x0 = np.concatenate([U.ravel(), (W / w_scale).ravel()])
     t0 = time.time()
     n_eval = [0]
+    best = {"loss": float("inf"), "x": x0.copy(), "f_err": float("inf")}
+
+    class _StopEarly(Exception):
+        pass
 
     def fg(x):
         u = x[:nU].reshape(R, B, N)
-        w = x[nU:].reshape(R, B, C)
+        w = x[nU:].reshape(R, B, C) * w_scale
         V = np.empty((M, R * C), dtype=np.float64)
         phis = []
         for r in range(R):
@@ -291,16 +376,39 @@ def optimize_stage(U, W, Z, z_norm_sq, tail_sq, reg_l1: float, eps_l1: float, ma
             loss += reg_norm * 0.5 * float(np.sum(diff_n ** 2))
             gU += 2.0 * reg_norm * diff_n[:, :, None] * u
 
-        n_eval[0] += 1
-        if n_eval[0] % 200 == 0:
-            print(f"  [{label}] eval={n_eval[0]:4d} err2={np.sqrt(max(0.0, f_err))*1000:7.3f} mHa dt={time.time()-t0:.1f}s", flush=True)
-        return float(loss), np.concatenate([gU.ravel(), gW.ravel()])
+        if loss < best["loss"]:
+            best["loss"] = loss
+            best["f_err"] = f_err
+            best["x"] = x.copy()
 
-    res = minimize(fg, x0, jac=True, method="L-BFGS-B", options={"maxiter": maxiter, "maxcor": 20, "ftol": 1e-18, "gtol": 1e-11})
-    Un, Wn = normalize_UW(res.x[:nU].reshape(R, B, N), res.x[nU:].reshape(R, B, C))
+        n_eval[0] += 1
+        dt = time.time() - t0
+        if n_eval[0] % 250 == 0:
+            l1_now = 0.25 * float(np.sum(np.sum(rn2[:, :, None] * np.abs(w), axis=1) ** 2))
+            print(f"  [{label}] eval={n_eval[0]:5d} err2={np.sqrt(max(0.0, f_err))*1000:7.3f} mHa l1sq={l1_now:6.1f} dt={dt:.1f}s", flush=True)
+        if time_budget_s > 0.0 and dt >= time_budget_s:
+            raise _StopEarly(f"time_budget {time_budget_s:.0f}s reached")
+        if target_err2 > 0.0 and reg_l1 == 0.0 and f_err <= target_err2 ** 2:
+            raise _StopEarly(f"target_err2 {target_err2*1000:.2f} mHa reached")
+        return float(loss), np.concatenate([gU.ravel(), (gW * w_scale).ravel()])
+
+    msg = ""
+    nit = 0
+    try:
+        res = minimize(
+            fg, x0, jac=True, method="L-BFGS-B",
+            options={"maxiter": maxiter, "maxfun": int(maxiter * 1.4) + 50, "maxcor": maxcor, "ftol": 1e-18, "gtol": 1e-11},
+        )
+        nit = int(res.nit)
+        msg = str(res.message)
+        xf = res.x if res.fun <= best["loss"] else best["x"]
+    except _StopEarly as exc:
+        msg = str(exc)
+        xf = best["x"]
+    Un, Wn = normalize_UW(xf[:nU].reshape(R, B, N), xf[nU:].reshape(R, B, C) * w_scale)
     e2 = fast_err2(pack_V(Un, Wn), Z, z_norm_sq, tail_sq)
     l1sq = 0.25 * float(np.sum(np.sum(np.abs(Wn), axis=1) ** 2))
-    print(f"[{label}] DONE it={res.nit} eval={n_eval[0]} err2={e2*1000:.3f} mHa l1sq={l1sq:.2f} dt={time.time()-t0:.1f}s ({res.message})", flush=True)
+    print(f"[{label}] DONE it={nit} eval={n_eval[0]} err2={e2*1000:.3f} mHa l1sq={l1sq:.2f} dt={time.time()-t0:.1f}s ({msg})", flush=True)
     return Un, Wn, e2, l1sq
 
 
@@ -400,6 +508,22 @@ def encode_tree_greedy(vecs: np.ndarray, edges: np.ndarray, brot: int) -> np.nda
     return words
 
 
+def decode_tree(words: np.ndarray, edges: np.ndarray, brot: int) -> np.ndarray:
+    K = 1 << brot
+    step = np.pi / (K // 2)
+    root = int(edges[0, 0])
+    v = np.zeros((words.shape[0], N), dtype=np.float64)
+    v[:, root] = 1.0
+    for i in range(len(edges)):
+        p, c = int(edges[i, 0]), int(edges[i, 1])
+        th = words[:, i].astype(np.float64) * step
+        cs, sn = np.cos(th), np.sin(th)
+        vp, vc = v[:, p].copy(), v[:, c].copy()
+        v[:, p] = cs * vp - sn * vc
+        v[:, c] = sn * vp + cs * vc
+    return v
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--R", type=int, required=True)
@@ -407,10 +531,16 @@ def main() -> int:
     ap.add_argument("--C", type=int, required=True)
     ap.add_argument("--init", choices=("warm", "cholesky"), default="cholesky")
     ap.add_argument("--prefit-iters", type=int, default=120)
-    ap.add_argument("--stage1-iters", type=int, default=1500)
-    ap.add_argument("--stage2-iters", type=int, default=1000)
-    ap.add_argument("--reg-l1-s1", type=float, default=1e-7)
-    ap.add_argument("--reg-l1-s2", type=float, default=2e-6)
+    ap.add_argument("--stage1-iters", type=int, default=4000)
+    ap.add_argument("--stage2-iters", type=int, default=1500)
+    ap.add_argument("--reg-l1-s1", type=float, default=0.0)
+    ap.add_argument("--reg-l1-s2", type=float, default=1.5e-6)
+    ap.add_argument("--w-scale", type=float, default=0.25)
+    ap.add_argument("--maxcor", type=int, default=50)
+    ap.add_argument("--k-ref", type=int, default=600)
+    ap.add_argument("--s1-budget-s", type=float, default=0.0)
+    ap.add_argument("--s2-budget-s", type=float, default=0.0)
+    ap.add_argument("--resume", type=pathlib.Path, default=None)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--verifiers-root", type=pathlib.Path, required=True)
     ap.add_argument("--baseline-npz", type=pathlib.Path, default=pathlib.Path("assets/baseline/dfthcsos/submission.npz"))
@@ -420,32 +550,71 @@ def main() -> int:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     tag = f"r{args.R}_b{args.B}_c{args.C}"
     t_all = time.time()
-    print(f"=== Training DF-THC shape {tag} (RC={args.R*args.C}, A={N+args.R*args.B}, init={args.init}) ===", flush=True)
+    print(f"=== Training DF-THC shape {tag} (RB={args.R*args.B}, RC={args.R*args.C}, A={N+args.R*args.B}, init={args.init}, w_scale={args.w_scale}, maxcor={args.maxcor}) ===", flush=True)
 
     dv, dm, ref, S, beta_1, U0, w0, Wbig0, tree0, base_params = load_femoco(args.verifiers_root, args.baseline_npz)
-    Z, z_norm_sq, tail_sq, _ = build_M2_factor(ref["tei"], S, k_ref=600)
-    print(f"Loaded FeMoCo & M2 Z600 (tail={np.sqrt(tail_sq)*1000:.2f} mHa) in {time.time()-t_all:.1f}s", flush=True)
+    Z, z_norm_sq, tail_sq, _ = build_M2_factor(ref["tei"], S, k_ref=args.k_ref)
+    print(f"Loaded FeMoCo & M2 Z{args.k_ref} (tail={np.sqrt(tail_sq)*1000:.2f} mHa) in {time.time()-t_all:.1f}s", flush=True)
 
     t_init = time.time()
-    if args.init == "warm":
-        U, W = init_warm(U0, w0, args.R, args.B, args.C, seed=args.seed)
+    if args.resume is not None and args.resume.exists():
+        ck = np.load(args.resume, allow_pickle=False)
+        U, W = ck["U"].astype(np.float64), ck["W"].astype(np.float64)
+    elif args.init == "warm":
+        U, W = init_warm(U0, w0, args.R, args.B, args.C, Z=Z, seed=args.seed)
     else:
         U, W = init_cholesky(Z, args.R, args.B, args.C, prefit_iters=args.prefit_iters, seed=args.seed)
     e2_init = fast_err2(pack_V(U, W), Z, z_norm_sq, tail_sq)
-    print(f"Init done in {time.time()-t_init:.1f}s: err2_init={e2_init*1000:.2f} mHa", flush=True)
+    l1_init = 0.25 * float(np.sum(np.sum(np.abs(W), axis=1) ** 2))
+    # Guarded block-CD exact PSD W refit (keep low L1 norm for lambda_eff!)
+    if args.init != "warm":
+        W_cd = block_cd_refit_W(U, W, Z, n_sweeps=4, ridge=5e-3)
+        e2_cd = fast_err2(pack_V(U, W_cd), Z, z_norm_sq, tail_sq)
+        l1_cd = 0.25 * float(np.sum(np.sum(np.abs(W_cd), axis=1) ** 2))
+        if e2_cd < e2_init and l1_cd <= max(1.6 * l1_init, 600.0):
+            W, e2_init, l1_init = W_cd, e2_cd, l1_cd
+            print(f"Init+BlockCD done in {time.time()-t_init:.1f}s: err2_init={e2_init*1000:.2f} mHa l1sq={l1_init:.1f}", flush=True)
+        else:
+            print(f"Init done in {time.time()-t_init:.1f}s: err2_init={e2_init*1000:.2f} mHa l1sq={l1_init:.1f} (cd={e2_cd*1000:.2f}/l1={l1_cd:.1f} skipped)", flush=True)
+    else:
+        print(f"Init done in {time.time()-t_init:.1f}s: err2_init={e2_init*1000:.2f} mHa l1sq={l1_init:.1f}", flush=True)
 
-    # Stage 1: pure/near-pure accuracy (check feasibility well below 20 mHa!)
-    U1, W1, e2_s1, l1_s1 = optimize_stage(U, W, Z, z_norm_sq, tail_sq, args.reg_l1_s1, 1e-4, args.stage1_iters, f"{tag}-S1")
+    # Stage 1: pure accuracy with preconditioned L-BFGS-B (w_scale=0.25, maxcor=50)
+    U1, W1, e2_s1, l1_s1 = optimize_stage(
+        U, W, Z, z_norm_sq, tail_sq,
+        args.reg_l1_s1, 1e-4, args.stage1_iters, f"{tag}-S1",
+        w_scale=args.w_scale, maxcor=args.maxcor, time_budget_s=args.s1_budget_s,
+    )
+    # Periodic intermediate save right after S1
+    np.savez_compressed(args.out_dir / f"{tag}.npz", U=U1, W=W1, tree_edges=tree0)
 
-    # Stage 2: shrink lambda_h2 while preserving accuracy (keep S1 if S2 blows past 18 mHa)
-    U2, W2, e2_s2, l1_s2 = optimize_stage(U1, W1, Z, z_norm_sq, tail_sq, args.reg_l1_s2, 1e-4, args.stage2_iters, f"{tag}-S2")
-    if e2_s1 <= 0.018 and e2_s2 > 0.0185:
-        print("Stage 2 exceeded 18.5 mHa; trying milder reg_l1 = 0.25 * reg_l1_s2 from S1", flush=True)
-        U2, W2, e2_s2, l1_s2 = optimize_stage(U1, W1, Z, z_norm_sq, tail_sq, 0.25 * args.reg_l1_s2, 1e-4, args.stage2_iters // 2, f"{tag}-S2b")
+    # Stage 2: shrink lambda_h2 toward ~130-145 while staying <= 18.0 mHa (or keep S1 if S1 > 22 mHa)
+    if args.stage2_iters > 0 and e2_s1 <= 0.025:
+        reg2 = args.reg_l1_s2
+        # Adaptive mild scaling if l1_s1 is huge (e.g. cholesky init)
+        if l1_s1 > 400.0 and e2_s1 <= 0.017:
+            reg2 = max(reg2, 3e-6)
+        U2, W2, e2_s2, l1_s2 = optimize_stage(
+            U1, W1, Z, z_norm_sq, tail_sq,
+            reg2, 1e-4, args.stage2_iters, f"{tag}-S2",
+            w_scale=args.w_scale, maxcor=args.maxcor, time_budget_s=args.s2_budget_s,
+        )
+        if e2_s1 <= 0.0185 and e2_s2 > 0.0188:
+            print("Stage 2 exceeded 18.8 mHa; trying milder reg_l1 = 0.20 * reg2 from S1", flush=True)
+            U2, W2, e2_s2, l1_s2 = optimize_stage(
+                U1, W1, Z, z_norm_sq, tail_sq,
+                0.20 * reg2, 1e-4, max(400, args.stage2_iters // 2), f"{tag}-S2b",
+                w_scale=args.w_scale, maxcor=args.maxcor, time_budget_s=args.s2_budget_s * 0.5,
+            )
+    else:
+        U2, W2, e2_s2, l1_s2 = U1, W1, e2_s1, l1_s1
 
     # Evaluate exact continuous verifier metrics for both S1 and S2
     Wbig_s1, m_s1 = fit_optimal_Wbig(dm, dv, ref, S, beta_1, U1, W1)
-    Wbig_s2, m_s2 = fit_optimal_Wbig(dm, dv, ref, S, beta_1, U2, W2)
+    if U2 is U1:
+        Wbig_s2, m_s2 = Wbig_s1, m_s1
+    else:
+        Wbig_s2, m_s2 = fit_optimal_Wbig(dm, dv, ref, S, beta_1, U2, W2)
 
     # Pick best feasible (error_2 <= 0.020), else lowest error_2
     def rank_key(m):
@@ -457,10 +626,38 @@ def main() -> int:
     else:
         U_best, W_best, Wbig_best, m_best, picked = U1, W1, Wbig_s1, m_s1, "S1"
 
-    # Compute exact SpinFreeData_V1 helper costs & projected scores for brot=7, 6 (J=5)
+    # Greedy Givens quantization error check (before discrete CD)
+    quant_greedy = {}
+    for brot in (7, 6):
+        uw = encode_tree_greedy(U_best.reshape(-1, N), tree0, brot)
+        Uq = decode_tree(uw, tree0, brot).reshape(args.R, args.B, N)
+        e2_q = fast_err2(pack_V(Uq, W_best), Z, z_norm_sq, tail_sq)
+        quant_greedy[f"brot{brot}_e2_mHa"] = round(e2_q * 1000.0, 3)
+
+    # Compute exact SpinFreeData_V1 helper costs & projected scores for brot=7, 6 and J=5,7,10,15 (pi-gauge)
     A = N + args.R * args.B
     sel = int(np.ceil(np.log2(A)))
     base_cost = 244296642.57
+    lam = float(m_best["lambda_eff"])
+
+    def est_pi_pp(hc, brot, J, lb_bits, b_eff):
+        anc = 128 - sel - J * brot
+        if anc < 4:
+            return 0.0, 0, 0
+        hlp = hc["outer_state_prep_toffoli"] + hc["inner_state_prep_toffoli"] + hc["givens_rotations_toffoli"]
+        Q = hc["persistent_qubits"] + J * brot + max(hc["temporary_qubits"], anc)
+        K = (75 + J - 1) // J
+        H = (A + (1 << lb_bits) - 1) >> lb_bits
+        hb = max(1, (H - 1).bit_length())
+        hi = max(0, H - hb - 1)
+        L = (1 << lb_bits) - 1
+        lo0 = max(0, L - lb_bits)
+        lo1 = max(0, lo0 - J)
+        ang_pass = sum(hi + (lo0 if k == 0 else lo1) + (L * b_eff * min(J, 75 - k * J) + 1) // 2 for k in range(K))
+        cost = lam * (hlp + 2 * ang_pass) * Q
+        lb_v = 33.62344 * (base_cost / cost) ** (1.0 / 3.0) if cost > 0 else 0.0
+        return round(lb_v, 4), int(Q), int(2 * ang_pass)
+
     proj = {}
     for brot in (7, 6):
         hc = dv.heuristic_costs(N, args.R, args.B, args.C, brot)
@@ -468,13 +665,13 @@ def main() -> int:
         anc = 128 - sel - 5 * brot
         Q = hc["persistent_qubits"] + 5 * brot + max(hc["temporary_qubits"], anc)
         est_ang_scaled = 2.0 * 3225.0 * (A / 1219.0) * (brot / 7.0)
-        # Also exact zero-GPU paired-product lb=3 (L=7, H=ceil(A/8))
-        H3 = (A + 7) // 8
-        hb3 = int(np.ceil(np.log2(max(2, H3))))
-        est_ang_pp = 2.0 * 15 * (4 + max(0, H3 - 1 - hb3) + ((7 * 5 * brot + 1) // 2))
-        lam = float(m_best["lambda_eff"])
         cost_sc = lam * (hlp + est_ang_scaled) * Q
-        cost_pp = lam * (hlp + est_ang_pp) * Q
+        lb_j5, _, ang_j5 = est_pi_pp(hc, brot, 5, 3, brot - 1)
+        lb_j7, _, _ = est_pi_pp(hc, brot, 7, 3, brot - 1)
+        lb_j10, _, _ = est_pi_pp(hc, brot, 10, 3, brot - 1)
+        lb_j15, _, _ = est_pi_pp(hc, brot, 15, 2, brot - 1)
+        lb_j15_lsb, _, _ = est_pi_pp(hc, brot, 15, 2, max(1, brot - 2))
+        cost_pp = lam * (hlp + ang_j5) * Q
         proj[f"brot{brot}"] = {
             "helper_toffoli": int(hlp),
             "Q": int(Q),
@@ -482,9 +679,13 @@ def main() -> int:
             "est_ang_scaled": round(est_ang_scaled, 1),
             "est_cost_scaled": round(cost_sc, 1),
             "est_LB_scaled": round(33.62344 * (base_cost / cost_sc) ** (1 / 3), 4) if cost_sc > 0 else 0.0,
-            "est_ang_pp_nogpu": round(est_ang_pp, 1),
+            "est_ang_pp_nogpu": int(ang_j5),
             "est_cost_pp_nogpu": round(cost_pp, 1),
-            "est_LB_pp_nogpu": round(33.62344 * (base_cost / cost_pp) ** (1 / 3), 4) if cost_pp > 0 else 0.0,
+            "est_LB_pp_nogpu": lb_j5,
+            "est_LB_J7_pi": lb_j7,
+            "est_LB_J10_pi": lb_j10,
+            "est_LB_J15_pi": lb_j15,
+            "est_LB_J15_pi_lsb0": lb_j15_lsb,
         }
 
     # Save trained continuous checkpoint
@@ -504,11 +705,13 @@ def main() -> int:
         "R": args.R,
         "B": args.B,
         "C": args.C,
+        "RB": args.R * args.B,
         "RC": args.R * args.C,
         "A": A,
         "sel": sel,
         "init": args.init,
         "picked": picked,
+        "quant_greedy": quant_greedy,
         "elapsed_s": round(time.time() - t_all, 1),
         "err2_init_mHa": round(e2_init * 1000, 3),
         "s1": {k: (round(float(v), 6) if isinstance(v, (float, np.floating)) else v) for k, v in m_s1.items()},

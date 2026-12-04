@@ -4,11 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       stage1_iters:
-        description: "Stage 1 L-BFGS iterations (accuracy)"
-        default: "3500"
+        description: "Stage 1 L-BFGS max iterations (accuracy)"
+        default: "10000"
       stage2_iters:
-        description: "Stage 2 L-BFGS iterations (lambda_h2 reg)"
-        default: "1500"
+        description: "Stage 2 L-BFGS max iterations (lambda_h2 reg)"
+        default: "3500"
+      s1_budget_s:
+        description: "Stage 1 wall-clock budget (seconds)"
+        default: "3000"
+      s2_budget_s:
+        description: "Stage 2 wall-clock budget (seconds)"
+        default: "1400"
   push:
     branches:
       - arena/9fb2c980-google-verifiable-quantum-circ
@@ -22,23 +28,36 @@ permissions:
 jobs:
   sweep:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     fail-fast: false
     strategy:
+      max-parallel: 20
       matrix:
         cfg:
-          - { tag: "r9_b127_c41", R: 9,  B: 127, C: 41, init: "warm" }
-          - { tag: "r9_b127_c38", R: 9,  B: 127, C: 38, init: "warm" }
-          - { tag: "r9_b105_c45", R: 9,  B: 105, C: 45, init: "warm" }
-          - { tag: "r10_b94_c40", R: 10, B: 94,  C: 40, init: "cholesky" }
-          - { tag: "r12_b79_c34", R: 12, B: 79,  C: 34, init: "cholesky" }
-          - { tag: "r14_b63_c29", R: 14, B: 63,  C: 29, init: "cholesky" }
-          - { tag: "r15_b63_c27", R: 15, B: 63,  C: 27, init: "cholesky" }
-          - { tag: "r12_b63_c32", R: 12, B: 63,  C: 32, init: "cholesky" }
-          - { tag: "r18_b63_c23", R: 18, B: 63,  C: 23, init: "cholesky" }
-          - { tag: "r20_b47_c20", R: 20, B: 47,  C: 20, init: "cholesky" }
-          - { tag: "r24_b31_c17", R: 24, B: 31,  C: 17, init: "cholesky" }
-          - { tag: "r30_b31_c14", R: 30, B: 31,  C: 14, init: "cholesky" }
+          # Warm backward-elimination pruned R=9 shapes (fast, low lambda_eff)
+          - { tag: "r9_b127_c38",  R: 9,  B: 127, C: 38, init: "warm" }
+          - { tag: "r9_b105_c45",  R: 9,  B: 105, C: 45, init: "warm" }
+          - { tag: "r9_b105_c50",  R: 9,  B: 105, C: 50, init: "warm" }
+          - { tag: "r9_b95_c48",   R: 9,  B: 95,  C: 48, init: "warm" }
+          # Medium-B sel=10 shapes (Q5=404-407)
+          - { tag: "r10_b94_c42",  R: 10, B: 94,  C: 42, init: "cholesky" }
+          - { tag: "r12_b79_c34",  R: 12, B: 79,  C: 34, init: "cholesky" }
+          - { tag: "r12_b79_c38",  R: 12, B: 79,  C: 38, init: "cholesky" }
+          # B=63 SpinFreeData_V1 cliff (Q5=386-389, -19 Q, -1773 inner Tof!)
+          - { tag: "r15_b63_c27",  R: 15, B: 63,  C: 27, init: "cholesky" }
+          - { tag: "r15_b63_c31",  R: 15, B: 63,  C: 31, init: "cholesky" }
+          - { tag: "r15_b63_c35",  R: 15, B: 63,  C: 35, init: "cholesky" }
+          - { tag: "r16_b63_c27",  R: 16, B: 63,  C: 27, init: "cholesky" }
+          - { tag: "r18_b63_c23",  R: 18, B: 63,  C: 23, init: "cholesky" }
+          - { tag: "r18_b63_c27",  R: 18, B: 63,  C: 27, init: "cholesky" }
+          - { tag: "r20_b63_c22",  R: 20, B: 63,  C: 22, init: "cholesky" }
+          # B=47 & B=39 super-cliff (Q5=386-389, inner Tof=1957-2555, LB=35.2-38.6!)
+          - { tag: "r16_b47_c28",  R: 16, B: 47,  C: 28, init: "cholesky" }
+          - { tag: "r20_b47_c23",  R: 20, B: 47,  C: 23, init: "cholesky" }
+          - { tag: "r20_b47_c28",  R: 20, B: 47,  C: 28, init: "cholesky" }
+          - { tag: "r24_b47_c20",  R: 24, B: 47,  C: 20, init: "cholesky" }
+          - { tag: "r24_b47_c25",  R: 24, B: 47,  C: 25, init: "cholesky" }
+          - { tag: "r28_b39_c18",  R: 28, B: 39,  C: 18, init: "cholesky" }
     steps:
       - name: Checkout branch
         uses: actions/checkout@v4
@@ -68,20 +87,28 @@ jobs:
           OPENBLAS_NUM_THREADS: "4"
           MKL_NUM_THREADS: "4"
         run: |
-          S1="${{ inputs.stage1_iters || '3500' }}"
-          S2="${{ inputs.stage2_iters || '1500' }}"
+          S1="${{ inputs.stage1_iters || '10000' }}"
+          S2="${{ inputs.stage2_iters || '3500' }}"
+          B1="${{ inputs.s1_budget_s || '3000' }}"
+          B2="${{ inputs.s2_budget_s || '1400' }}"
           python scripts/train_dfthc_shape.py \
             --R ${{ matrix.cfg.R }} \
             --B ${{ matrix.cfg.B }} \
             --C ${{ matrix.cfg.C }} \
             --init ${{ matrix.cfg.init }} \
-            --prefit-iters 150 \
+            --prefit-iters 120 \
+            --w-scale 0.25 \
+            --maxcor 50 \
+            --k-ref 600 \
             --stage1-iters "$S1" \
             --stage2-iters "$S2" \
+            --s1-budget-s "$B1" \
+            --s2-budget-s "$B2" \
             --verifiers-root /tmp/vqcc_ref/google-verifiable-quantum-circuit-compilation/verifiers \
             --out-dir /tmp/dfthc_out
 
       - name: Upload trained checkpoint & summary
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dfthc-${{ matrix.cfg.tag }}-${{ github.run_number }}
@@ -112,12 +139,21 @@ jobs:
           rows = []
           for p in sorted(glob.glob("/tmp/all_dfthc/**/*_summary.json", recursive=True)):
               rows.append(json.loads(pathlib.Path(p).read_text()))
-          rows.sort(key=lambda r: (0 if r["best"]["error_2"] <= 0.020 else 1, r["projected"]["brot7"]["est_cost_scaled"] if r["best"]["error_2"] <= 0.020 else r["best"]["error_2"]))
+          rows.sort(key=lambda r: (
+              0 if r["best"]["error_2"] <= 0.020 else 1,
+              -r["projected"]["brot7"].get("est_LB_J15_pi", 0.0) if r["best"]["error_2"] <= 0.020 else r["best"]["error_2"],
+          ))
           out = pathlib.Path("data/dfthc_sweep_summary.json")
           out.write_text(json.dumps({"run_number": "${{ github.run_number }}", "results": rows}, indent=2), encoding="utf-8")
-          print(f"{'tag':14s} {'RC':>3} {'A':>4} {'e2_s1':>7} {'e2_s2':>7} {'lam':>7} {'b7_LBsc':>7} {'b7_LBpp':>7} {'b6_LBsc':>7} {'b6_LBpp':>7} {'s':>6}")
+          print(f"{'tag':13s} {'RB':>4} {'RC':>3} {'A':>4} {'e2_s1':>6} {'e2_s2':>6} {'q7':>6} {'lam':>7} {'J5pi':>6} {'J7pi':>6} {'J15pi':>6} {'b6J5':>6} {'s':>5}")
           for r in rows:
-              print(f"{r['tag']:14s} {r['RC']:3d} {r['A']:4d} {r['s1']['error_2']*1000:7.2f} {r['s2']['error_2']*1000:7.2f} {r['best']['lambda_eff']:7.3f} {r['projected']['brot7']['est_LB_scaled']:7.3f} {r['projected']['brot7']['est_LB_pp_nogpu']:7.3f} {r['projected']['brot6']['est_LB_scaled']:7.3f} {r['projected']['brot6']['est_LB_pp_nogpu']:7.3f} {r['elapsed_s']:6.0f}")
+              p7 = r["projected"]["brot7"]; p6 = r["projected"]["brot6"]
+              q7 = r.get("quant_greedy", {}).get("brot7_e2_mHa", 0.0)
+              print(f"{r['tag']:13s} {r.get('RB',r['R']*r['B']):4d} {r['RC']:3d} {r['A']:4d} "
+                    f"{r['s1']['error_2']*1000:6.2f} {r['s2']['error_2']*1000:6.2f} {q7:6.2f} "
+                    f"{r['best']['lambda_eff']:7.3f} {p7['est_LB_pp_nogpu']:6.3f} "
+                    f"{p7.get('est_LB_J7_pi',0):6.3f} {p7.get('est_LB_J15_pi',0):6.3f} "
+                    f"{p6['est_LB_pp_nogpu']:6.3f} {r['elapsed_s']:5.0f}")
           PY
 
       - name: Commit JSON summary
@@ -126,6 +162,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/dfthc_sweep_summary.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "results(dfthcsos): record 12-shape parallel DF-THC sweep summary [skip ci]"
+          git commit -m "results(dfthcsos): record 20-shape parallel DF-THC sweep summary [skip ci]"
           git pull --rebase origin arena/9fb2c980-google-verifiable-quantum-circ
           git push origin HEAD:arena/9fb2c980-google-verifiable-quantum-circ
