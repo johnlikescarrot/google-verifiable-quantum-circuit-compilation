@@ -1,0 +1,90 @@
+name: Kaggle Quantum Compilation Pipeline
+
+on:
+  push:
+    branches:
+      - 'arena/**'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: kaggle-pipeline-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Check pipeline mode
+        id: cfg
+        run: |
+          MODE=$(python3 -c "import json; print(json.load(open('pipeline_config.json')).get('mode', 'noop'))")
+          SCRIPT=$(python3 -c "import json; print(json.load(open('pipeline_config.json')).get('script', ''))")
+          DESC=$(python3 -c "import json; print(json.load(open('pipeline_config.json')).get('description', 'sync'))")
+          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+          echo "script=${SCRIPT}" >> "$GITHUB_OUTPUT"
+          echo "desc=${DESC}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python 3.12
+        if: steps.cfg.outputs.mode != 'noop'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore / save Kaggle data cache
+        if: steps.cfg.outputs.mode != 'noop'
+        uses: actions/cache@v4
+        with:
+          path: /tmp/kaggle_cache
+          key: kaggle-cache-v1-${{ github.run_number }}
+          restore-keys: |
+            kaggle-cache-v1-
+
+      - name: Install dependencies
+        if: steps.cfg.outputs.mode != 'noop'
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install kaggle six requests kickmix numpy scipy pandas
+
+      - name: Run pipeline script
+        if: steps.cfg.outputs.mode != 'noop'
+        env:
+          KAGGLE_API_TOKEN_RAW: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_TOKEN_RAW: ${{ secrets.KAGGLE_TOKEN }}
+          KAGGLE_ACCESS_TOKEN_RAW: ${{ secrets.KAGGLE_ACCESS_TOKEN }}
+          KAGGLE_USERNAME_RAW: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY_RAW: ${{ secrets.KAGGLE_KEY }}
+          KAGGLE_JSON_RAW: ${{ secrets.KAGGLE_JSON }}
+        run: |
+          set -o pipefail
+          mkdir -p logs
+          python3 -u "${{ steps.cfg.outputs.script }}" 2>&1 | tee /tmp/pipeline_run.log
+
+      - name: Synchronize logs and results back to PR branch
+        if: always() && steps.cfg.outputs.mode != 'noop'
+        run: |
+          mkdir -p logs
+          if [ -f /tmp/pipeline_run.log ]; then
+            tail -c 2000000 /tmp/pipeline_run.log > logs/latest_workflow_run.log
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(ci): sync results for ${{ steps.cfg.outputs.desc }} [skip ci]"
+            for i in 1 2 3; do
+              git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+              sleep 3
+            done
+          else
+            echo "No changes to commit."
+          fi
