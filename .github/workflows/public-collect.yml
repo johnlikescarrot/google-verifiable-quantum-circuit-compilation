@@ -1,0 +1,63 @@
+name: VQCC public top-10 collection attempt
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'arena/c88cc7b4-google-verifiable-quantum-circ'
+    paths:
+      - '.github/workflows/public-collect.yml'
+      - 'scripts/public_collect.py'
+      - 'actions_public_collect_trigger.txt'
+
+permissions:
+  contents: write
+  actions: read
+  pull-requests: write
+
+concurrency:
+  group: vqcc-public-collect-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  public-collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install requests
+        run: |
+          mkdir -p reports work
+          python -m pip install --upgrade pip requests
+      - name: Attempt public Kaggle collection
+        run: python scripts/public_collect.py --out work/public_collection --reports reports
+      - name: Upload public collection artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-top10-materials
+          path: work/public_collection/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Sync reports to PR
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/ || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(actions): sync public collection reports [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+          PR_NUMBER=$(gh pr list --head "${GITHUB_REF_NAME}" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr comment "$PR_NUMBER" --body "Public collection attempt run ${GITHUB_RUN_ID} finished. Artifact: public-top10-materials. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          fi
