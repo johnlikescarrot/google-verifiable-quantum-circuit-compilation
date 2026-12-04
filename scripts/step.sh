@@ -18,3 +18,4 @@ python3 scripts/score_submission.py work/cand/sc --tasks invsqrt dqi --salt '' \
 echo "=== analyse every reference-submission member we can (bronze sanity)"
 python3 scripts/analyze_circuit.py work/comp/sample_submission/invsqrt.kmb 2>&1 | head -3
 echo "=== done $(date -u +%FT%TZ)"
+# run token: 1796401715

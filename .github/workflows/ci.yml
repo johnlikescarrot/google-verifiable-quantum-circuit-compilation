@@ -6,7 +6,7 @@ name: ci
 on:
   push:
     branches: ["arena/57b6dae4-google-verifiable-quantum-circ"]
-    paths: ["scripts/step.sh", ".github/workflows/ci.yml"]
+    paths: ["scripts/step.sh", "scripts/build_circuits.sh", ".github/workflows/ci.yml"]
   workflow_dispatch:
 
 permissions:
