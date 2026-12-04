@@ -10,7 +10,7 @@
         "work/built/dfthcsos",
         "{\"shots_per_address\": 64, \"salt\": \"\"}"
       ],
-      "elapsed_s": 15.8,
+      "elapsed_s": 12.2,
       "payload": {
         "batch_size": 5,
         "brot": 7,
@@ -19,8 +19,8 @@
           "E_SOS": -22144.188248003,
           "E_gap": 3.914898003000417,
           "Lambda": 283.1469963127534,
-          "error_1": 0.019999998000000446,
-          "error_2": 0.01999999799999991,
+          "error_1": 0.0199999980000003,
+          "error_2": 0.01999999800000001,
           "gap_in_domain": true,
           "lambda_eff": 46.92181576267944
         },
@@ -73,12 +73,48 @@
         "work/built/dqi.kmb",
         "{\"num_shots\": 102400, \"batch_size\": 0, \"salt\": \"\"}"
       ],
-      "elapsed_s": 0.7,
+      "elapsed_s": 83.4,
       "payload": {
-        "error": "TypeError: ProblemSpecDQI.__init__() missing 4 required positional arguments: 'm', 'n', 'degree', and 'r'",
-        "status": "FAIL",
-        "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/run_verifier.py\", line 30, in <module>\n    spec = mod.ProblemSpecDQI(num_shots=int(opts.get(\"num_shots\") or mod.DEFAULT_NUM_SHOTS))\nTypeError: ProblemSpecDQI.__init__() missing 4 required positional arguments: 'm', 'n', 'degree', and 'r'\n"
-      }
+        "circuit_sha256": "4b5721411adc239f61fc11c773a2358b75dfe7cb15586efae4f0459c77d77e52",
+        "degree": 12,
+        "effective_error_rate": 0.0008660587301657926,
+        "empirical_error_rate": 0.0,
+        "log2_delta": -128.0,
+        "m": 4095,
+        "max_toffoli_count": 318972,
+        "mean_error_weight": 31.046737331746634,
+        "n": 70,
+        "num_bits": 691866,
+        "num_ops": 69782188,
+        "num_qubits": 900,
+        "phase_errors": 0,
+        "r": 2016,
+        "reaction_depth": 40915,
+        "repetition_factor": 1.1912604648115832,
+        "score": 305041647011.3978,
+        "shot_operation_counts": {
+          "BIT_INVERT": 925955024874,
+          "BIT_STORE0": 425367811988,
+          "BIT_STORE1": 914455356,
+          "CCX": 31695586949,
+          "CCZ": 676250139,
+          "CX": 3758174815003,
+          "CZ": 90881191740,
+          "HMR": 8194843743,
+          "NEG": 11904117,
+          "POP_CONDITION": 72796774400,
+          "PUSH_CONDITION": 72796774400,
+          "R": 4167436557,
+          "SWAP": 16601454905,
+          "X": 20401788159,
+          "Z": 13959689170
+        },
+        "status": "PASS",
+        "toffoli_count": 316131.2215625,
+        "value_errors": 0,
+        "verified_shots": 102400
+      },
+      "ratio": 80.11844881875989
     },
     "invsqrt": {
       "cmd": [
@@ -91,9 +127,9 @@
       ],
       "elapsed_s": 0.2,
       "payload": {
-        "error": "TypeError: ProblemSpecInvSqrt.__init__() missing 5 required positional arguments: 'width', 'max_x', 'beta', 'precision_bits', and 'system_qubits'",
+        "error": "ValueError: num_shots must be a multiple of batch_size=256, got 3133452.",
         "status": "FAIL",
-        "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/run_verifier.py\", line 24, in <module>\n    spec = mod.ProblemSpecInvSqrt(shots_per_x=int(opts.get(\"shots_per_x\") or mod.DEFAULT_SHOTS_PER_X))\nTypeError: ProblemSpecInvSqrt.__init__() missing 5 required positional arguments: 'width', 'max_x', 'beta', 'precision_bits', and 'system_qubits'\n"
+        "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/run_verifier.py\", line 26, in <module>\n    payload = mod.verify(circuit, spec, salt=opts.get(\"salt\", \"\"), seed=opts.get(\"seed\"),\n                         batch_size=int(opts.get(\"batch_size\") or mod.DEFAULT_BATCH_SIZE))\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/work/verifiers/invsqrt/verify_submission_invsqrt.py\", line 248, in verify\n    raise ValueError(f'num_shots must be a multiple of batch_size={batch_size}, got {num_shots}.')\nValueError: num_shots must be a multiple of batch_size=256, got 3133452.\n"
       }
     }
   }
