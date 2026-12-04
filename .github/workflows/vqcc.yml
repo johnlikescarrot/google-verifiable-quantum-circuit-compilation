@@ -1,0 +1,104 @@
+name: vqcc
+
+# Everything the agent does is driven through this workflow so that progress is
+# continuously committed back to the same branch (never merged).
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "which job to run"
+        required: true
+        default: "inventory"
+        type: choice
+        options: [inventory, verify, build, submit, all]
+      args:
+        description: "extra CLI args for the chosen job"
+        required: false
+        default: ""
+  push:
+    branches: ["arena/**"]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/vqcc.yml"
+      - "data/manifests/**"
+      - "TRIGGER"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vqcc-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # keeps Actions happy on repos with mixed tooling
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  inventory:
+    if: github.event_name == 'workflow_dispatch' && (inputs.job == 'inventory' || inputs.job == 'all')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install python deps
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q numpy scipy pandas kaggle
+      - name: Fetch public assets
+        run: python scripts/fetch_public_assets.py
+      - name: Fetch official bundle
+        run: python scripts/fetch_official_bundle.py
+      - name: Smoke-test kickmix + verifiers on the sample submission
+        run: |
+          PYTHONPATH=data/comp python - <<'PY'
+          import kickmix, sys
+          print("kickmix ok", kickmix.__file__ if hasattr(kickmix,'__file__') else '')
+          c = kickmix.Circuit.from_file("data/comp/sample_submission/invsqrt.kmb")
+          print("sample invsqrt:", c.num_qubits, "qubits,", c.operation_statistics())
+          PY
+      - name: Commit inventory
+        run: bash scripts/ci_commit.sh "inventory: fetched public assets ($(date -u +%FT%TZ))"
+
+  verify:
+    if: github.event_name == 'workflow_dispatch' && (inputs.job == 'verify' || inputs.job == 'all')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install python deps
+        run: python -m pip install -q numpy scipy pandas
+      - name: Fetch official bundle
+        run: python scripts/fetch_official_bundle.py
+      - name: Verify
+        run: |
+          set -o pipefail
+          python scripts/verify_submission.py ${{ inputs.args }} 2>&1 | tee -a reports/verify.log
+      - name: Commit report
+        if: always()
+        run: bash scripts/ci_commit.sh "verify: $(date -u +%FT%TZ)"
+
+  build:
+    if: github.event_name == 'workflow_dispatch' && (inputs.job == 'build' || inputs.job == 'all')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - name: Install python deps
+        run: python -m pip install -q numpy scipy
+      - name: Fetch official bundle
+        run: python scripts/fetch_official_bundle.py
+      - name: Build submission.zip
+        run: python scripts/build_submission.py ${{ inputs.args }}
+      - name: Commit manifest
+        if: always()
+        run: bash scripts/ci_commit.sh "build: $(date -u +%FT%TZ)"

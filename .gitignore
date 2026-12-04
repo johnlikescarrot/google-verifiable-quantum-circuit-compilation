@@ -1,0 +1,21 @@
+# ---- build / runtime caches (never commit big binaries) ----
+.cache/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+node_modules/
+
+# ---- competition data & heavy artifacts ----
+# The official competition bundle (kickmix + verifiers + sample submission) is
+# mirrored from public GitHub and downloaded at runtime; see docs/DATA.md.
+data/comp/
+# Downloaded / generated circuits and submission archives
+data/assets/
+data/work/
+out/
+submission.zip
+*.kmb
+*.kmx
+*.npz
+reports/*.log
