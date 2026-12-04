@@ -105,3 +105,12 @@ code rather than executing downloaded third-party notebooks with secrets.
    complete exact archive, keep logs securely, then submit if authorized and
    inspect Kaggle's returned result. A score above 35.26648 is a research target,
    not a guaranteed outcome.
+
+## GitHub Actions connectivity preflight
+
+A credential-free GET of the competition overview from GitHub-hosted Actions
+[succeeded](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/47363246056).
+This only establishes HTTPS connectivity to that page; it does not prove API
+authentication, competition access, download, upload or submission works. An
+initial HEAD preflight failed; its logs were inaccessible from this sandbox,
+so its reason is unknown. No competition data was stored by either test.
