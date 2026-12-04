@@ -29,7 +29,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install --quiet requests kaggle
+        run: pip install --quiet requests kaggle beautifulsoup4 lxml
 
       - name: Preflight (egress + credentials)
         env:
@@ -91,12 +91,27 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           shopt -s nullglob
-          files=(kaggle_data/extracted/*.ipynb kaggle_raw/manifest.json kaggle_raw/top_kernels.json)
+          files=(
+            kaggle_data/extracted/*
+            kaggle_raw/manifest.json
+            kaggle_raw/top_kernels.json
+            kaggle_raw/diagnostics/*.json
+            kaggle_raw/code_tab.html.gz
+            kaggle_raw/kernels/*/*.html.gz
+            kaggle_raw/kernels/*/page.html.gz
+            kaggle_raw/kernels/*/*/*.html.gz
+            kaggle_raw/kernels/*/*/*/*.html.gz
+            kaggle_raw/datasets/*/*.html.gz
+            kaggle_raw/datasets/*/*.zip.gz
+          )
           if [ ${#files[@]} -eq 0 ]; then
             echo "nothing to commit"
             exit 0
           fi
           git add "${files[@]}" || true
+          # Keep the committed tree small: drop uncompressed duplicates.
+          find kaggle_raw -name '*.html' -delete 2>/dev/null || true
+          find kaggle_raw -name 'download_response.bin' -delete 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no changes"
           else
