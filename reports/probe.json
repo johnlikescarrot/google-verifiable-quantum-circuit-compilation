@@ -1,0 +1,70 @@
+{
+  "credentials": {
+    "KAGGLE_USERNAME": false,
+    "KAGGLE_KEY": false,
+    "KAGGLE_API_TOKEN": false
+  },
+  "endpoints": [
+    {
+      "name": "overview",
+      "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/overview",
+      "status": 200,
+      "note": "html"
+    },
+    {
+      "name": "code_tab",
+      "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/code?competitionId=161954&sortBy=scoreDescending",
+      "status": 200,
+      "note": "html"
+    },
+    {
+      "name": "leaderboard",
+      "url": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/leaderboard",
+      "status": 200,
+      "note": "html"
+    },
+    {
+      "name": "api_v1_kernels_list",
+      "url": "https://www.kaggle.com/api/v1/kernels/list?competition=google-verifiable-quantum-circuit-compilation&sortBy=scoreDescending&pageSize=20",
+      "status": 200,
+      "note": "html"
+    },
+    {
+      "name": "api_v1_comp_files",
+      "url": "https://www.kaggle.com/api/v1/competitions/data/list/google-verifiable-quantum-circuit-compilation",
+      "status": 401,
+      "note": ""
+    },
+    {
+      "name": "api_v1_lb",
+      "url": "https://www.kaggle.com/api/v1/competitions/google-verifiable-quantum-circuit-compilation/leaderboard/view",
+      "status": 401,
+      "note": ""
+    },
+    {
+      "name": "api_i_kernels",
+      "url": "https://www.kaggle.com/api/i/kernels.KernelsService/GetKernelList",
+      "status": 200,
+      "note": "html"
+    }
+  ],
+  "cli": {
+    "version": {
+      "rc": 1,
+      "out": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle\", line 3, in <module>\n    from kaggle.cli import main\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py\", line 3, in <module>\n    from kaggle.api.kaggle_api_extended import KaggleApi\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py\", line 266, in <module>\n    from ..models.upload_file import UploadFile\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py\", line 22, in <module>\n    import six\nModuleNotFoundError: No module named 'six'\n"
+    },
+    "kernels_list": {
+      "rc": 1,
+      "out": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle\", line 3, in <module>\n    from kaggle.cli import main\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py\", line 3, in <module>\n    from kaggle.api.kaggle_api_extended import KaggleApi\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py\", line 266, in <module>\n    from ..models.upload_file import UploadFile\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py\", line 22, in <module>\n    import six\nModuleNotFoundError: No module named 'six'\n"
+    },
+    "comp_files": {
+      "rc": 1,
+      "out": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle\", line 3, in <module>\n    from kaggle.cli import main\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py\", line 3, in <module>\n    from kaggle.api.kaggle_api_extended import KaggleApi\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py\", line 266, in <module>\n    from ..models.upload_file import UploadFile\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py\", line 22, in <module>\n    import six\nModuleNotFoundError: No module named 'six'\n"
+    },
+    "submissions": {
+      "rc": 1,
+      "out": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/bin/kaggle\", line 3, in <module>\n    from kaggle.cli import main\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/__init__.py\", line 3, in <module>\n    from kaggle.api.kaggle_api_extended import KaggleApi\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/api/kaggle_api_extended.py\", line 266, in <module>\n    from ..models.upload_file import UploadFile\n  File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/kaggle/models/upload_file.py\", line 22, in <module>\n    import six\nModuleNotFoundError: No module named 'six'\n"
+    }
+  },
+  "authenticated": false
+}
