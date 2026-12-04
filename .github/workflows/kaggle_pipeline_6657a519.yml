@@ -1,0 +1,113 @@
+name: VQCC Pipeline 6657a519
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "collect | submit | check_submissions"
+        required: true
+        default: "collect"
+      release_tag:
+        description: "Release tag for bundle/submission exchange"
+        required: false
+        default: "vqcc-6657a519-cache"
+      submission_asset:
+        description: "Asset filename in release to submit (for submit action)"
+        required: false
+        default: "submission.zip"
+      submission_message:
+        description: "Kaggle submission message"
+        required: false
+        default: "VQCC optimized portfolio"
+  push:
+    branches:
+      - "arena/6657a519-google-verifiable-quantum-circ"
+    paths:
+      - "scripts/gha_trigger_collect.txt"
+
+permissions:
+  contents: write
+
+jobs:
+  run_pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/6657a519-google-verifiable-quantum-circ
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI & dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle kagglehub requests numpy scipy
+
+      - name: Execute action
+        run: |
+          ACTION="${{ github.event.inputs.action || 'collect' }}"
+          TAG="${{ github.event.inputs.release_tag || 'vqcc-6657a519-cache' }}"
+          echo "Running ACTION=$ACTION TAG=$TAG"
+
+          if [ "$ACTION" = "collect" ]; then
+            python3 scripts/gha_kaggle_collect.py
+
+            mkdir -p release_out
+            # Package lightweight code/notebooks/logs/verifiers/sample_submission archive first for immediate analysis
+            tar -czf release_out/top10_sources_and_logs.tar.gz \
+              kaggle_bundle/top10_manifest.json \
+              kaggle_bundle/inventory.json \
+              kaggle_bundle/web_kernels_raw.json \
+              kaggle_bundle/kaggle_cli_kernels_list.csv \
+              kaggle_bundle/top10_submissions \
+              2>/dev/null || tar -czf release_out/top10_sources_and_logs.tar.gz kaggle_bundle/top10_manifest.json kaggle_bundle/inventory.json kaggle_bundle/top10_submissions
+
+            if [ -d "kaggle_bundle/competition" ]; then
+              tar -czf release_out/competition_data.tar.gz kaggle_bundle/competition
+            fi
+
+            if [ -d "kaggle_bundle/referenced_inputs" ]; then
+              # Split if > 1.8GB so GitHub 2GB release asset limit is never hit
+              tar -czf - kaggle_bundle/referenced_inputs | split -b 1800M - release_out/referenced_inputs.tar.gz.part_
+            fi
+
+            cp kaggle_bundle/inventory.json release_out/inventory.json || true
+            cp kaggle_bundle/top10_manifest.json release_out/top10_manifest.json || true
+            ls -lh release_out/
+
+            gh release view "$TAG" >/dev/null 2>&1 || \
+              gh release create "$TAG" --target arena/6657a519-google-verifiable-quantum-circ --title "VQCC 6657a519 Cache" --notes "Automated Kaggle top-10 & competition data cache" --prerelease
+
+            gh release upload "$TAG" release_out/* --clobber
+
+          elif [ "$ACTION" = "submit" ]; then
+            python3 -c "import scripts.gha_kaggle_collect as m; m.setup_kaggle_auth()"
+            ASSET="${{ github.event.inputs.submission_asset || 'submission.zip' }}"
+            MSG="${{ github.event.inputs.submission_message || 'VQCC optimized submission' }}"
+            mkdir -p sub_dl
+            gh release download "$TAG" -p "$ASSET" -D sub_dl --clobber
+            ls -lh "sub_dl/$ASSET"
+            kaggle competitions submit -c google-verifiable-quantum-circuit-compilation -f "sub_dl/$ASSET" -m "$MSG"
+            sleep 5
+            kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation -v > sub_dl/submissions_status.csv || true
+            cat sub_dl/submissions_status.csv || true
+            gh release upload "$TAG" sub_dl/submissions_status.csv --clobber || true
+
+          elif [ "$ACTION" = "check_submissions" ]; then
+            python3 -c "import scripts.gha_kaggle_collect as m; m.setup_kaggle_auth()"
+            mkdir -p sub_dl
+            kaggle competitions submissions -c google-verifiable-quantum-circuit-compilation -v > sub_dl/submissions_status.csv
+            cat sub_dl/submissions_status.csv
+            gh release upload "$TAG" sub_dl/submissions_status.csv --clobber
+          fi
