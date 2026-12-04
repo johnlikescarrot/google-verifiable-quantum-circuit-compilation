@@ -1,0 +1,128 @@
+kickmix source: official bundle (cp313)
+
+=== invsqrt: invsqrt.kmb ===
+  $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/data/comp/verifiers/invsqrt/verify_submission_invsqrt.py /home/runner/work/_temp/sub/invsqrt.kmb --salt 
+{
+ "status": "PASS",
+ "score": 74405.67238374705,
+ "toffoli_equivalent": 1691.0380087215237,
+ "toffoli_count": 1451.4360825387225,
+ "max_toffoli_count": 1549,
+ "t_count": 3.999899935638076,
+ "rotation_count": 33.0,
+ "rotation_eps": 2.0054235445130315e-13,
+ "num_qubits": 44,
+ "reaction_depth": 1235,
+ "num_ops": 20526,
+ "verified_shots": 200540928,
+ "worst_error_over_tolerance": 0.9994556024653497,
+ "worst_x": 231,
+ "circuit_sha256": "d0227f3c548ae7f1a409159a143cf4a401de56a2414a5230a3efc4b38e0a8160"
+}
+[invsqrt] 230s rc=0
+
+=== dqi: dqi.kmb ===
+  $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/data/comp/verifiers/dqi/verify_submission_dqi.py /home/runner/work/_temp/sub/dqi.kmb --salt 
+{
+ "status": "PASS",
+ "score": 346406752843.57513,
+ "m": 4095,
+ "n": 70,
+ "degree": 12,
+ "r": 2016,
+ "verified_shots": 102400,
+ "value_errors": 0,
+ "phase_errors": 0,
+ "empirical_error_rate": 0.0,
+ "effective_error_rate": 0.0008660587301657926,
+ "log2_delta": -128.0,
+ "repetition_factor": 1.1912604648115832,
+ "mean_error_weight": 31.046737331746634,
+ "toffoli_count": 367112.86788085935,
+ "max_toffoli_count": 367986,
+ "reaction_depth": 40148,
+ "num_ops": 57520830,
+ "shot_operation_counts": {
+  "NEG": 102152,
+  "BIT_INVERT": 570224796144,
+  "BIT_STORE0": 286534507689,
+  "BIT_STORE1": 2997300721,
+  "X": 10998083056,
+  "Z": 2066862951,
+  "R": 4880039533,
+  "HMR": 7315709845,
+  "CX": 3059013288726,
+  "CZ": 26897002973,
+  "SWAP": 25843724626,
+  "CCX": 36982807039,
+  "CCZ": 609550632,
+  "POP_CONDITION": 261991731200,
+  "PUSH_CONDITION": 261991731200
+ },
+ "num_qubits": 890,
+ "num_bits": 66729,
+ "circuit_sha256": "bb9bf415cbdd1cd40a7a31f65cc23c8e0a1f916cc43778d6e4aac30801d4e0dd"
+}
+[dqi] 67s rc=0
+
+=== dfthcsos: dfthcsos ===
+  $ /opt/hostedtoolcache/Python/3.13.18/x64/bin/python /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/data/comp/verifiers/dfthcsos/verify.py /home/runner/work/_temp/sub/dfthcsos --salt 
+{
+ "status": "PASS",
+ "score": 294642170.565169,
+ "lambda_eff": 46.921562797126406,
+ "toffoli_count": 14706.0,
+ "num_qubits": 427,
+ "brot": 8,
+ "batch_size": 5,
+ "num_circuits": 15,
+ "reaction_depth": 177,
+ "num_ops": 224256,
+ "verified_shots": 78080,
+ "submission_sha256": "167c25d785abd53cf50955c5b6da5afe77f9f22b4320627f3e30b5dab7df1426",
+ "resources": {
+  "brot": 8,
+  "keep_bits": 10,
+  "angles_toffoli_per_pass": 4022.0,
+  "angles_toffoli": 8044.0,
+  "angles_qubits": 128,
+  "angles_selection_qubits": 11,
+  "angles_persistent_qubits": 40,
+  "angles_temporary_qubits": 77,
+  "outer_state_prep_toffoli": 317,
+  "inner_state_prep_toffoli": 4095,
+  "givens_rotations_toffoli": 2250,
+  "outer_state_prep_persistent_qubits": 40,
+  "outer_state_prep_temporary_qubits": 90,
+  "outer_state_prep_qubits": 130,
+  "inner_state_prep_persistent_qubits": 44,
+  "inner_state_prep_temporary_qubits": 303,
+  "inner_state_prep_qubits": 347,
+  "heuristic_persistent_qubits": 84,
+  "heuristic_temporary_qubits": 303,
+  "heuristic_toffoli": 6662,
+  "heuristic_qubits": 387,
+  "persistent_qubits": 124,
+  "temporary_qubits": 303,
+  "toffoli": 14706.0,
+  "qubits": 427,
+  "angles_within_cap": true
+ },
+ "metrics": {
+  "error_1": 0.019999999799999744,
+  "error_2": 0.0199999998,
+  "Lambda": 283.1439644065389,
+  "E_SOS": -22144.188248003116,
+  "E_gap": 3.914898003116832,
+  "lambda_eff": 46.921562797126406,
+  "gap_in_domain": true
+ }
+}
+[dfthcsos] 10s rc=0
+
+--- ratios ---
+  invsqrt   ref       2076774.2337 / ours         74405.6724 = 27.911504
+  dqi       ref 24439463583672.9297 / ours  346406752843.5751 = 70.551349
+  dfthcsos  ref    3355599588.3155 / ours     294642170.5652 = 11.388728
+  GEOMEAN SCORE = 28.20036  (PASS)
+report -> reports/verify_v16.json

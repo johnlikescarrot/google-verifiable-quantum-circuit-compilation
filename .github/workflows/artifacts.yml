@@ -1,0 +1,44 @@
+name: artifacts
+
+# Heavy output that cannot live in git: upload as a *workflow artifact* (90-day
+# retention, downloadable from the run page) and, when possible, as a release
+# asset.  Trigger: push TRIGGER_ARTIFACTS.
+on:
+  push:
+    branches: ["arena/**"]
+    paths: ["TRIGGER_ARTIFACTS", ".github/workflows/artifacts.yml", "scripts/zip_manifest.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install deps
+        run: python -m pip install -q --upgrade pip numpy scipy
+      - name: Build the verified portfolio from source
+        run: python scripts/build_from_kit.py --out /tmp/out --zip /tmp/submission.zip
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: submission-zip-v32.85306
+          path: /tmp/submission.zip
+          retention-days: 90
+      - name: Publish as release asset
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash scripts/publish_release.sh /tmp/submission.zip
+      - name: Commit manifest
+        if: always()
+        run: |
+          bash scripts/ci_commit.sh "artifacts: submission.zip packaged $(date -u +%FT%TZ)"

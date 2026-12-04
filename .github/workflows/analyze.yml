@@ -1,0 +1,41 @@
+name: analyze
+
+# Continuous sync of the *materials* report: what exists publicly, what it
+# scores, and which files are the strongest per task.  Trigger: push TRIGGER_ANALYZE.
+on:
+  push:
+    branches: ["arena/**"]
+    paths: ["TRIGGER_ANALYZE", "scripts/analyze_materials.py", ".github/workflows/analyze.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install deps
+        run: python -m pip install -q --upgrade pip numpy scipy
+      - name: Fetch all reachable assets
+        continue-on-error: true
+        run: |
+          python scripts/fetch_official_bundle.py || echo "bundle fetch failed"
+          python scripts/fetch_public_assets.py || echo "assets fetch failed"
+          du -sh data/assets/* 2>/dev/null | head
+      - name: Census + report
+        run: |
+          set -o pipefail
+          PYTHONPATH="$PWD/data/comp/kickmix" python scripts/analyze_materials.py \
+            --assets data/assets --comp data/comp --out reports/MATERIALS.md 2>&1 | tee reports/analyze.log
+      - name: Commit report
+        if: always()
+        run: |
+          bash scripts/ci_commit.sh "analyze: materials census $(date -u +%FT%TZ)"

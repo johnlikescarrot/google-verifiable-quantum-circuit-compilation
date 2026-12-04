@@ -1,0 +1,66 @@
+name: publish
+
+# Builds submission.zip from the verified portfolio spec and attaches it to a
+# GitHub release (so the human owner can upload it to Kaggle in one click).
+on:
+  push:
+    branches: ["arena/**"]
+    paths: ["TRIGGER_PUBLISH", ".github/workflows/publish.yml"]
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: "portfolio spec json"
+        required: false
+        default: "data/manifests/portfolio_v3285306.json"
+      tag:
+        description: "release tag"
+        required: false
+        default: "submission-v32.85306"
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install deps
+        run: python -m pip install -q --upgrade pip numpy scipy
+      - name: Build from source kit (byte-identical check inside)
+        run: |
+          git clone --filter=blob:none --sparse --depth 1 https://github.com/maxoubvd/google-quantum-ai /tmp/mirror
+          (cd /tmp/mirror && git sparse-checkout set third_party/tonylica-32-85306-task-generators)
+          cp -r /tmp/mirror/third_party/tonylica-32-85306-task-generators /tmp/gen
+          python /tmp/gen/generate.py all --output /tmp/out 2>&1 | tee reports/publish_build.log
+      - name: Package submission.zip (exact member names, real copies)
+        run: |
+          cd /tmp/out && rm -f /tmp/submission.zip && zip -q -X -r /tmp/submission.zip invsqrt.kmb dqi.kmb dfthcsos
+          python - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          z = zipfile.ZipFile('/tmp/submission.zip')
+          members = [{"name": i.filename, "bytes": i.file_size, "crc": i.CRC} for i in z.infolist()]
+          h = hashlib.sha256(pathlib.Path('/tmp/submission.zip').read_bytes()).hexdigest()
+          doc = {"zip_bytes": pathlib.Path('/tmp/submission.zip').stat().st_size, "zip_sha256": h, "members": members}
+          pathlib.Path('data/manifests/submission_v3285306.json').write_text(json.dumps(doc, indent=2) + "\n")
+          print(json.dumps(doc["members"], indent=1)); print("sha256", h)
+          PY
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.event.inputs.tag || 'submission-v32.85306' }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "submission.zip (verified geomean 32.85306)" \
+            --notes "Built from source by the tonylica 32.85306 generator kit (Apache-2.0). All 18 members byte-identical; official verifiers PASS: invsqrt 61,696.23 (33.66x), dqi 305,041,647,011.4 (80.12x), dfthcsos 255,214,794.21 (13.15x), geomean 32.85306. See reports/gen_verify.json."
+          gh release upload "$TAG" /tmp/submission.zip --clobber
+      - name: Commit manifest
+        if: always()
+        run: |
+          bash scripts/ci_commit.sh "publish: submission.zip for release $(date -u +%FT%TZ)"

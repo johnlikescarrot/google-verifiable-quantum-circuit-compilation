@@ -1,0 +1,59 @@
+name: verify
+
+# Runs the *official* verifiers on whatever portfolio candidates exist and
+# records the exact numbers.  Triggered by touching TRIGGER_VERIFY.
+on:
+  push:
+    branches: ["arena/**"]
+    paths: ["TRIGGER_VERIFY", "scripts/**", ".github/workflows/verify.yml"]
+  workflow_dispatch:
+    inputs:
+      portfolio:
+        description: "portfolio spec json (repo-relative path)"
+        required: false
+        default: "data/manifests/portfolio_v16.json"
+      tasks:
+        description: "comma separated tasks"
+        required: false
+        default: "invsqrt,dqi,dfthcsos"
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install python deps
+        run: |
+          python -m pip install -q --upgrade pip
+          python -m pip install -q numpy scipy kickmix
+      - name: Fetch assets + official bundle
+        run: |
+          python scripts/fetch_public_assets.py --only official_bundle,nasir_v15_v16,nasir_v1_v2
+          python scripts/fetch_official_bundle.py
+      - name: Build the portfolio under test
+        run: |
+          set -o pipefail
+          python scripts/build_submission.py --spec "${{ github.event.inputs.portfolio || 'data/manifests/portfolio_v16.json' }}" \
+            --out "${RUNNER_TEMP}/submission.zip" \
+            --manifest "data/manifests/last_build.json" 2>&1 | tee reports/build.log
+      - name: Official verification (all tasks)
+        run: |
+          set -o pipefail
+          TASKS="${{ github.event.inputs.tasks || 'invsqrt,dqi,dfthcsos' }}"
+          mkdir -p "${RUNNER_TEMP}/sub"
+          (cd "${RUNNER_TEMP}/sub" && unzip -q "${RUNNER_TEMP}/submission.zip")
+          python scripts/verify_submission.py "${RUNNER_TEMP}/sub" --tasks "$TASKS" \
+            --report reports/verify_v16.json 2>&1 | tee reports/verify.log
+      - name: Commit reports
+        if: always()
+        run: |
+          bash scripts/ci_commit.sh "verify: v16 official verification $(date -u +%FT%TZ)"

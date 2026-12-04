@@ -1,0 +1,56 @@
+name: chem-experiments
+
+# Chemistry cost experiments, fully inside CI (the loaders/weights are large):
+#   * static Toffoli census of every published loader family
+#   * hybrid loader set (cheapest k13/k14 swapped into the 32.85306 set)
+#   * official verification of the hybrid set
+# Trigger: push TRIGGER_CHEM.
+on:
+  push:
+    branches: ["arena/**"]
+    paths: ["TRIGGER_CHEM", "scripts/chem_variants.py", "scripts/chem_refit.py", ".github/workflows/chem_experiments.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  chem:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install deps
+        run: python -m pip install -q --upgrade pip numpy scipy
+      - name: Fetch kits + official bundle
+        run: |
+          python scripts/fetch_official_bundle.py
+          python scripts/fetch_public_assets.py --only official_bundle,tonylica_generators,thembones_generators,maxoubvd_frontier --no-inventory
+          ls data/assets/*/ | head -20
+      - name: Loader census (both kits)
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          PYTHONPATH="$PWD/data/comp/kickmix" python scripts/inspect_circuits.py \
+            data/assets/tonylica_generators/third_party/tonylica-32-85306-task-generators/chemistry/loaders_kmx/angle_k_*.kmx \
+            data/assets/thembones_generators/third_party/thembones-milestone-generators-v2/chem/loaders_kmx/angle_k_*.kmx \
+            2>&1 | tee reports/chem_loader_census.txt | tail -40
+      - name: Build the hybrid loader set
+        run: |
+          set -o pipefail
+          python scripts/chem_variants.py --check --build out/chem_hybrid 2>&1 | tee reports/chem_hybrid_build.log | tail -30
+      - name: Official verification of the hybrid set
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          python scripts/verify_submission.py out/chem_hybrid --tasks dfthcsos \
+            --report reports/chem_hybrid_verify.json 2>&1 | tee reports/chem_hybrid_verify.log | tail -40
+      - name: Commit reports
+        if: always()
+        run: |
+          bash scripts/ci_commit.sh "chem: loader census + hybrid verification $(date -u +%FT%TZ)"
