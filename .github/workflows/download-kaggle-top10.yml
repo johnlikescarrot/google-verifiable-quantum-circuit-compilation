@@ -62,5 +62,6 @@ jobs:
             echo "No research changes to commit"
           else
             git commit -m "chore: archive Kaggle top-10 VQCC source snapshot [skip ci]"
-            git push origin HEAD:${GITHUB_HEAD_REF}
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
