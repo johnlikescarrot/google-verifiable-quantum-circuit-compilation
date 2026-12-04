@@ -37,10 +37,26 @@ Top public notebooks (scoreDescending, all ~33.62344): see `docs/analysis/00_top
    (dfthcsos one-norm/lambda_eff refit, dqi decoder, invsqrt phasing) guided by local verification.
 6. **Submit via GitHub Actions**, poll score, iterate. Never merge the PR.
 
+## BLOCKER (action required from repo owner)
+Kaggle API credentials are **not** present in repository secrets. Confirmed by workflow run
+47363531813 ("No Kaggle credentials found") and prior-session probes. GitHub Actions runners
+have full internet and CAN push results back to this PR (verified), but every Kaggle operation
+(download top-10 kernel outputs, competition data/verifiers, and submit) needs authentication.
+
+**Add these repository secrets** (GitHub → Settings → Secrets and variables → Actions):
+- `KAGGLE_USERNAME` — your Kaggle username
+- `KAGGLE_KEY` — the API key from https://www.kaggle.com/settings/api ("Create New Token" downloads kaggle.json)
+(Alternatively a single secret `KAGGLE_JSON` containing the full kaggle.json contents.)
+You must also have accepted the competition rules on Kaggle (Join Competition).
+Once added, re-run the "Kaggle download bridge" workflow (or push a change to triggers/download.json).
+
 ## Progress log
-- [x] 2026-12-04: Repo scaffold, workflows, PR opened.
-- [ ] Download run #1 (top-10 kernels + competition data).
-- [ ] Local analysis + verification environment (kickmix).
-- [ ] Best-of mix submission.
-- [ ] Optimization beyond public frontier.
+- [x] 2026-12-04: Repo scaffold, workflows, PR #15 opened.
+- [x] Local verification environment ready: kickmix 1.0.0 + numpy + scipy in .venv.
+- [x] Cost model + verifier behavior documented (docs/analysis/01_cost_model.md).
+- [x] Community repo recon (docs/analysis/02_assets_recon.md); frontier composition understood.
+- [x] Download workflow run #1 attempted → blocked on missing Kaggle credentials (synced to PR).
+- [ ] Kaggle credentials added → download top-10 kernels + competition data.
+- [ ] Extract & locally verify best per-task circuits.
+- [ ] Best-of mix submission (~33.62) then optimize to > 35.26648.
 - [ ] Final submission > 35.26648.
