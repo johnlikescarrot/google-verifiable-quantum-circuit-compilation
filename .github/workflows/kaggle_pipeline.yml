@@ -10,10 +10,10 @@ permissions:
   contents: write
 
 jobs:
-  probe-and-fetch:
+  fetch-top10:
     if: github.actor != 'github-actions[bot]' && !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -31,14 +31,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install kaggle six kagglehub requests
 
-      - name: Run Kaggle probe & fetch
+      - name: Download top 10 Kaggle kernels & probe outputs
         env:
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
         run: |
-          python3 scripts/kaggle_fetch.py
+          python3 scripts/download_top10.py
 
       - name: Commit and push results to PR branch
         if: always()
@@ -50,7 +50,7 @@ jobs:
             find data/top10_kernels -type f -size -45M -exec git add -f {} +
           fi
           if ! git diff --cached --quiet; then
-            git commit -m "Sync Kaggle probe v2 output [skip ci]"
+            git commit -m "Sync top 10 Kaggle kernels & output probe [skip ci]"
             git pull --rebase origin arena/378fbafa-google-verifiable-quantum-circ
             git push origin arena/378fbafa-google-verifiable-quantum-circ
           else
