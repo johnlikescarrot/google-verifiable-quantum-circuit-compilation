@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Test authenticated/unauthenticated access to Kaggle CLI (with six), kagglehub,
+Fast non-interactive probe of Kaggle CLI (with six), kagglehub capabilities,
 and direct Kaggle kernel scriptcontent/output URLs from GitHub Actions.
 """
 
@@ -51,14 +51,28 @@ def setup_credentials() -> dict:
     return info
 
 
-def run_cmd(cmd: list[str], timeout: int = 120) -> dict:
+def run_cmd(cmd: list[str], timeout: int = 20) -> dict:
     try:
-        res = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        res = subprocess.run(
+            cmd,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
         return {
             "cmd": cmd,
             "returncode": res.returncode,
-            "stdout": res.stdout[:6000],
-            "stderr": res.stderr[:6000],
+            "stdout": res.stdout[:4000],
+            "stderr": res.stderr[:4000],
+        }
+    except subprocess.TimeoutExpired as e:
+        return {
+            "cmd": cmd,
+            "returncode": -2,
+            "timeout": timeout,
+            "stdout": (e.stdout or "")[:2000],
+            "stderr": (e.stderr or "")[:2000],
         }
     except Exception as e:
         return {"cmd": cmd, "returncode": -1, "error": str(e)}
@@ -68,7 +82,7 @@ def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     report = {"credentials": setup_credentials()}
 
-    # 1. Test kaggle CLI with six installed
+    # 1. Test kaggle CLI non-interactively
     report["kaggle_version"] = run_cmd(["kaggle", "--version"])
     report["kaggle_kernels_list"] = run_cmd(
         [
@@ -105,7 +119,7 @@ def main():
             r = requests.get(
                 url,
                 headers={"User-Agent": "Mozilla/5.0"},
-                timeout=30,
+                timeout=20,
                 allow_redirects=True,
             )
             report["direct_scriptcontent"] = {
@@ -118,21 +132,25 @@ def main():
         except Exception as e:
             report["direct_scriptcontent"] = {"url": url, "error": str(e)}
 
-    # 3. Test kagglehub public dataset / competition download without auth
+    # 3. Inspect kagglehub API and test small public dataset download
     try:
         import kagglehub
 
         report["kagglehub_version"] = getattr(kagglehub, "__version__", "unknown")
+        report["kagglehub_attrs"] = [a for a in dir(kagglehub) if not a.startswith("_")]
         try:
-            p = kagglehub.dataset_download("manwithacat/vqcc-apache-public-circuits")
-            report["kagglehub_public_dataset"] = {"ok": True, "path": p}
+            p = kagglehub.dataset_download(
+                "manwithacat/vqcc-apache-public-circuits",
+                path="README.md",
+            )
+            report["kagglehub_public_readme"] = {"ok": True, "path": str(p)}
         except Exception as e:
-            report["kagglehub_public_dataset"] = {"ok": False, "error": str(e)}
+            report["kagglehub_public_readme"] = {"ok": False, "error": str(e)}
     except Exception as e:
         report["kagglehub_import_error"] = str(e)
 
     (OUT_DIR / "probe_report_v2.json").write_text(json.dumps(report, indent=2))
-    print(json.dumps(report, indent=2)[:4000])
+    print("Done probe_v2")
 
 
 if __name__ == "__main__":
