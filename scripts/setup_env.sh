@@ -31,7 +31,7 @@ else
   python -c "import sys; sys.path.insert(0,'$COMP_DATA/kickmix'); import kickmix; print('built kickmix OK', kickmix.__version__)"
 fi
 
-# Decompress baseline dqi.
+# Decompress baseline dqi + the dfthcsos reference FCIDUMP.
 python - <<PY
 import lzma, pathlib
 s = pathlib.Path("$COMP_DATA/sample_submission")
@@ -39,5 +39,11 @@ xz = s/"dqi.kmb.xz"
 if xz.exists() and not (s/"dqi.kmb").exists():
     (s/"dqi.kmb").write_bytes(lzma.decompress(xz.read_bytes()))
     print("decompressed dqi.kmb")
+v = pathlib.Path("$COMP_DATA/verifiers/dfthcsos")
+fxz = v/"FeMoCo76o113e.fcidump.xz"
+fc = v/"FeMoCo76o113e.fcidump"
+if fxz.exists() and not fc.exists():
+    fc.write_bytes(lzma.decompress(fxz.read_bytes()))
+    print("decompressed FeMoCo76o113e.fcidump", fc.stat().st_size)
 PY
 echo "SETUP_DONE COMP_DATA=$COMP_DATA"

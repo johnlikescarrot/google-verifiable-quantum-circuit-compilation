@@ -8,6 +8,8 @@ on:
       - 'scripts/build_syed.sh'
       - 'scripts/build_tonylica.sh'
       - 'scripts/assemble.py'
+      - 'scripts/setup_env.sh'
+      - 'scripts/score_local.py'
       - 'build_trigger.txt'
 
 permissions:
@@ -16,7 +18,7 @@ permissions:
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
