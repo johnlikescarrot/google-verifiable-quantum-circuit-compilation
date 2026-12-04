@@ -55,3 +55,15 @@ jobs:
       - name: Run pipeline script
         run: |
           bash scripts/gha_run.sh "${{ github.event.inputs.action || 'collect' }}" "${{ github.event.inputs.submission_path || 'submission.zip' }}" "${{ github.event.inputs.submission_message || 'VQCC optimized submission' }}"
+
+      - name: Always sync logs and gha_sync back to branch
+        if: always()
+        run: |
+          mkdir -p gha_sync
+          cp -f logs/*.log gha_sync/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin arena/6657a519-google-verifiable-quantum-circ || true
+          git add -f gha_sync/
+          git commit -m "Sync pipeline logs and artifacts [skip ci]" || true
+          git push origin arena/6657a519-google-verifiable-quantum-circ || true

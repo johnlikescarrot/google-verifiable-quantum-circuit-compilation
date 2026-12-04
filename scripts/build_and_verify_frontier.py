@@ -30,7 +30,7 @@ if str(REPO_ROOT) not in sys.path:
 if str(VERIFIER_ROOT) not in sys.path:
     sys.path.insert(0, str(VERIFIER_ROOT))
 
-from tools.package import build_submission_zip, kaggle_score, validate_metrics
+from tools.package import build_submission_zip
 
 FRONTIER_SHAS = {
     "invsqrt.kmb": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",

@@ -138,6 +138,39 @@ def write_zip(members: dict[str, str], out_zip: str) -> None:
     os.replace(tmp, out_zip)
 
 
+def build_submission_zip(
+    out_zip: str | os.PathLike,
+    invsqrt_path: str | os.PathLike,
+    dqi_path: str | os.PathLike,
+    chem_dir: str | os.PathLike,
+) -> dict[str, object]:
+    """Assemble a clean 18-file directory, run `check()`, write `out_zip`, and return manifest."""
+    out_zip_str = str(out_zip)
+    with tempfile.TemporaryDirectory() as tmpdir:
+        cdir = os.path.join(tmpdir, "dfthcsos")
+        os.makedirs(cdir, exist_ok=True)
+        shutil.copy2(invsqrt_path, os.path.join(tmpdir, "invsqrt.kmb"))
+        shutil.copy2(dqi_path, os.path.join(tmpdir, "dqi.kmb"))
+        for k in range(15):
+            shutil.copy2(
+                os.path.join(chem_dir, f"angle_k_{k}.kmb"),
+                os.path.join(cdir, f"angle_k_{k}.kmb"),
+            )
+        shutil.copy2(
+            os.path.join(chem_dir, "submission.npz"),
+            os.path.join(cdir, "submission.npz"),
+        )
+        members = check(tmpdir, verbose=True)
+        write_zip(members, out_zip_str)
+        member_hashes = {m: sha256_file(p) for m, p in sorted(members.items())}
+        return {
+            "zip_path": out_zip_str,
+            "zip_sha256": sha256_file(out_zip_str),
+            "zip_size_bytes": os.path.getsize(out_zip_str),
+            "members": member_hashes,
+        }
+
+
 def self_test(src: str) -> None:
     members = collect_members(src)
     n_angle = sum(1 for m in members if "angle_k_" in m)

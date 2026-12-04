@@ -184,26 +184,28 @@ KNOWN_URL_TOP_KERNELS = [
 
 def download_competition_files():
     COMP_OUT.mkdir(parents=True, exist_ok=True)
-    run(["kaggle", "competitions", "files", "-c", COMP_SLUG, "-v"])
-    res = run(["kaggle", "competitions", "download", "-c", COMP_SLUG, "-p", str(COMP_OUT)], timeout=900)
-    for z in COMP_OUT.glob("*.zip"):
-        extract_dir = COMP_OUT / "extracted"
-        extract_dir.mkdir(parents=True, exist_ok=True)
-        run(["unzip", "-q", "-o", str(z), "-d", str(extract_dir)], timeout=600)
+    extract_dir = COMP_OUT / "extracted"
+    extract_dir.mkdir(parents=True, exist_ok=True)
+    # Download only FeMoCo76o113e.fcidump (17 MB) directly if possible, fallback to full competition zip
+    res = run([
+        "kaggle", "competitions", "download", "-c", COMP_SLUG,
+        "-f", "verifiers/dfthcsos/FeMoCo76o113e.fcidump",
+        "-p", str(extract_dir),
+    ], timeout=300)
+    for z in extract_dir.glob("*.zip"):
+        run(["unzip", "-q", "-o", str(z), "-d", str(extract_dir)], timeout=180)
         z.unlink(missing_ok=True)
-
-    # Also grab starter kit dataset
-    starter_dir = COMP_OUT / "starter_kit"
-    starter_dir.mkdir(parents=True, exist_ok=True)
-    run(["kaggle", "datasets", "download", "-d", "sohier/verifiable-circuit-compilation-starter-kit",
-         "-p", str(starter_dir), "--unzip"], timeout=600)
-
-    # Also grab current leaderboard
-    lb_dir = COMP_OUT / "leaderboard"
-    lb_dir.mkdir(parents=True, exist_ok=True)
-    run(["kaggle", "competitions", "leaderboard", "-c", COMP_SLUG, "-d", "-p", str(lb_dir)])
-    for z in lb_dir.glob("*.zip"):
-        run(["unzip", "-q", "-o", str(z), "-d", str(lb_dir)])
+    if not list(extract_dir.rglob("FeMoCo76o113e.fcidump")):
+        run(["kaggle", "competitions", "download", "-c", COMP_SLUG, "-p", str(COMP_OUT)], timeout=600)
+        for z in COMP_OUT.glob("*.zip"):
+            run(["unzip", "-q", "-o", str(z), "-d", str(extract_dir)], timeout=300)
+            z.unlink(missing_ok=True)
+    for fc in extract_dir.rglob("FeMoCo76o113e.fcidump"):
+        dst = Path("verifiers/dfthcsos/FeMoCo76o113e.fcidump")
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(fc, dst)
+        print(f"Installed {dst} ({dst.stat().st_size} bytes)", flush=True)
+        break
 
 
 def download_kernel_all(idx: int, ref: str, info: dict):
@@ -264,30 +266,21 @@ def main():
     (OUT_ROOT / "top10_manifest.json").write_text(json.dumps(selected[:10], indent=2))
     print("Selected Top 10:", [x["ref"] for x in selected[:10]], flush=True)
 
-    print("=== Step 2: Downloading Competition Data & Verifiers ===", flush=True)
+    print("=== Step 2: Downloading Competition FCIDUMP ===", flush=True)
     download_competition_files()
 
-    print("=== Step 3: Downloading ALL 10 Top Submissions (Source, Metadata, Output, Logs) ===", flush=True)
-    all_datasets = set()
-    all_kernels = set()
-    for idx, item in enumerate(selected[:10], start=1):
-        ds, kr = download_kernel_all(idx, item["ref"], item)
-        all_datasets.update(ds)
-        all_kernels.update(kr)
-
-    print("=== Step 4: Downloading Curated Frontier Input Datasets & Kernels (Disk-Safe) ===", flush=True)
+    print("=== Step 3: Downloading Frontier Submissions & Datasets (Fast & Disk-Safe) ===", flush=True)
     curated_datasets = [
         "aaronflouro/vqcc-33-62172-bundle",
         "prvsiyan/vqcc-frontier-components",
-        "syed3000/vqcc-own-circuit-portfolio",
     ]
     curated_kernels = [
         "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62344",
-        "konradbhopenottaken/qcc-light-mu-selector-dqi",
-        "manwithacat/the-real-150k-was-the-friends-we-made",
         "areebbb/qai-trim-the-loader-tune-the-circuit-33-62344",
-        "atakanaldemir/qcc-cost-surface-and-phase-checks",
         "alexchilton/33-62-lb-which-circuits-survive-private-salt",
+        "konradbhopenottaken/qcc-light-mu-selector-dqi",
+        "atakanaldemir/qcc-cost-surface-and-phase-checks",
+        "kozykappa/vqcc-33-62344-where-the-frontier-is-tight",
     ]
 
     ds_root = INPUTS_OUT / "datasets"
@@ -299,11 +292,10 @@ def main():
         free_gb = shutil.disk_usage(".").free / (1024**3)
         print(f"Free disk space before dataset {ds}: {free_gb:.2f} GB", flush=True)
         if free_gb < 6.0:
-            print(f"Skipping dataset {ds} due to low disk space ({free_gb:.2f} GB)", flush=True)
             continue
         target = ds_root / ds.replace("/", "__")
         target.mkdir(parents=True, exist_ok=True)
-        run(["kaggle", "datasets", "download", "-d", ds, "-p", str(target), "--unzip"], timeout=300)
+        run(["kaggle", "datasets", "download", "-d", ds, "-p", str(target), "--unzip"], timeout=180)
 
     for kr in curated_kernels:
         free_gb = shutil.disk_usage(".").free / (1024**3)
@@ -312,8 +304,8 @@ def main():
         target = kr_root / kr.replace("/", "__")
         (target / "source").mkdir(parents=True, exist_ok=True)
         (target / "output").mkdir(parents=True, exist_ok=True)
-        run(["kaggle", "kernels", "pull", kr, "-p", str(target / "source"), "-m"], timeout=180)
-        run(["kaggle", "kernels", "output", kr, "-p", str(target / "output")], timeout=300)
+        run(["kaggle", "kernels", "pull", kr, "-p", str(target / "source"), "-m"], timeout=120)
+        run(["kaggle", "kernels", "output", kr, "-p", str(target / "output")], timeout=180)
 
     # Write full file inventory summary
     inventory = []
