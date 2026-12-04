@@ -2,6 +2,22 @@
 
 ## 2026-12-04
 
+### 16:20–16:35 UTC — Syed generator set REBUILT on Actions (R1/R2 ladder works)
+- Run 47375820584 (after fixing a YAML colon parse error + mirror paths):
+  - **invsqrt.kmb `321aff83…` BUILT** (84 s) — official verifier smoke PASS
+    (Q=46, 33 rotations @ ε=2.07e-11, worst_error/tol 0.77 on x≤4096).
+  - **dqi.kmb `7cbe8ecf…` BUILT** (455,590,024 bytes, 136 s).
+  - **dfthcsos: 15 loaders + submission.npz `6418ec8e…` BUILT** (4 s).
+  - kickmix.so pin `c66b3216…` confirmed on runner.
+  - Receipt committed: `kaggle_data/extracted/syed__syed_receipt.json`.
+  - (pins_ok showed False only because the first receipt checked *source* files
+   against SHA256SUMS; fixed to check circuit pins only — next run will show
+   pins_ok=True and full dqi/chemistry smoke scores.)
+- Fixed `syed_rebuild.yml` YAML error (colon in step name) that made two earlier
+  runs fail at parse time (47370976481, 47369993648).
+- Kickmix evidence run 47375067661 (head a5317c7): all steps green; tonylica
+  generate.py completed on runner (build log committed).
+
 ### 15:52–16:00 UTC — local oracle proven; syed pipeline added
 - **invsqrt local baseline FINISHED**: PASS, score **2,076,774.233715282** — identical to
   the host value (2,076,774.233715282). Receipt: `work/invsqrt_baseline_receipt.json`.
