@@ -1,0 +1,15 @@
+# Local Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Downloaded competition materials are published as GitHub Actions artifacts.
+# Keep only compact manifests and reports in Git.
+artifacts/
+downloads/
+
+# OS/editor cruft
+.DS_Store
