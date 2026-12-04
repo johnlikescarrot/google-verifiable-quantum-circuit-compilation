@@ -56,8 +56,8 @@ def score_submission(comp_data, sub_dir, km, shot_divisor=1, salt="local-eval-sa
     df_dir = find_one(root, 'dfthcsos', is_dir=True)
 
     inv_c = read_circuit(km, inv_path, 1)
-    batches = max(1, dq.DEFAULT_NUM_SHOTS // dq.DEFAULT_BATCH_SIZE // shot_divisor)
-    dqi_spec = dq.ProblemSpecDQI.benchmark_instance(num_shots=batches * dq.DEFAULT_BATCH_SIZE)
+    # dqi R(eps+) depends on the Clopper-Pearson bound ~ 1/num_shots; use FULL shots for a true cost.
+    dqi_spec = dq.ProblemSpecDQI.benchmark_instance(num_shots=dq.DEFAULT_NUM_SHOTS)
     dqi_c = read_circuit(km, dqi_path, dqi_spec.n + dqi_spec.m)
 
     out = {}

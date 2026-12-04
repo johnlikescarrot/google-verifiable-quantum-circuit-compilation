@@ -5,7 +5,8 @@ WORK="${WORK:-/tmp/vqcc}"
 TP="$WORK/cdata/third_party/tonylica-32-85306-task-generators"
 OUT="$WORK/built/tonylica"
 LOGS="$WORK/tonylica_logs"
-mkdir -p "$OUT" "$LOGS"
+mkdir -p "$LOGS"
+rm -rf "$OUT"   # generate.py refuses an existing output dir
 echo "=== tonylica dir ==="; ls "$TP"
 echo "=== runtime ==="; ls "$TP/runtime" 2>/dev/null | head
 cd "$TP"
