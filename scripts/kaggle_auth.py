@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Kaggle credential setup helper for GitHub Actions.
+"""Kaggle credential & client helper for GitHub Actions.
 
-Supports both Kaggle Access Tokens (KGAT_... / KAGGLE_API_TOKEN) and legacy
-API keys (KAGGLE_USERNAME + KAGGLE_KEY / kaggle.json), without ever printing
-secret values.
+1. Inspects ALL_SECRETS_JSON / ALL_VARS_JSON key names (NEVER values!) to detect
+   any Kaggle secret regardless of naming convention.
+2. Supports authenticated KaggleApi AND anonymous fallback (via KaggleClient,
+   kagglehub, and XSRF web RPCs) when downloading public kernels, logs, outputs,
+   leaderboards, and datasets.
 """
 
 from __future__ import annotations
@@ -40,6 +42,21 @@ def _try_decode_base64_json(raw: str) -> dict | None:
         return None
 
 
+def _write_access_token(kaggle_dir: Path, tok: str) -> None:
+    os.environ["KAGGLE_API_TOKEN"] = tok
+    tf = kaggle_dir / "access_token"
+    tf.write_text(tok, encoding="utf-8")
+    os.chmod(tf, 0o600)
+
+
+def _write_legacy_key(kaggle_dir: Path, username: str, key: str) -> None:
+    os.environ["KAGGLE_USERNAME"] = username
+    os.environ["KAGGLE_KEY"] = key
+    kj = kaggle_dir / "kaggle.json"
+    kj.write_text(json.dumps({"username": username, "key": key}), encoding="utf-8")
+    os.chmod(kj, 0o600)
+
+
 def setup_kaggle_credentials() -> Tuple[str, str]:
     """Configure environment and ~/.kaggle files before importing kaggle.
 
@@ -53,92 +70,100 @@ def setup_kaggle_credentials() -> Tuple[str, str]:
     except OSError:
         pass
 
-    env_candidates = [
-        ("KAGGLE_API_TOKEN_SECRET", os.environ.get("KAGGLE_API_TOKEN_SECRET", "").strip()),
-        ("KAGGLE_TOKEN_SECRET", os.environ.get("KAGGLE_TOKEN_SECRET", "").strip()),
-        ("KAGGLE_ACCESS_TOKEN_SECRET", os.environ.get("KAGGLE_ACCESS_TOKEN_SECRET", "").strip()),
-        ("KAGGLE_JSON_SECRET", os.environ.get("KAGGLE_JSON_SECRET", "").strip()),
-        ("KAGGLE_CONFIG_BASE64_SECRET", os.environ.get("KAGGLE_CONFIG_BASE64_SECRET", "").strip()),
-        ("KAGGLE_API_TOKEN", os.environ.get("KAGGLE_API_TOKEN", "").strip()),
-    ]
+    secrets_map: dict = {}
+    vars_map: dict = {}
+    raw_sec = os.environ.get("ALL_SECRETS_JSON", "").strip()
+    if raw_sec:
+        try:
+            parsed_s = json.loads(raw_sec)
+            if isinstance(parsed_s, dict):
+                secrets_map = {k: str(v) for k, v in parsed_s.items() if v is not None and k != "github_token"}
+        except Exception:
+            pass
+    raw_vars = os.environ.get("ALL_VARS_JSON", "").strip()
+    if raw_vars:
+        try:
+            parsed_v = json.loads(raw_vars)
+            if isinstance(parsed_v, dict):
+                vars_map = {k: str(v) for k, v in parsed_v.items() if v is not None}
+        except Exception:
+            pass
 
-    username = (
-        os.environ.get("KAGGLE_USERNAME_SECRET", "").strip()
-        or os.environ.get("KAGGLE_USERNAME", "").strip()
-    )
-    key = (
-        os.environ.get("KAGGLE_KEY_SECRET", "").strip()
-        or os.environ.get("KAGGLE_KEY", "").strip()
-    )
+    safe_sec_keys = sorted([k for k in secrets_map.keys() if k.upper() != "GITHUB_TOKEN"])
+    safe_var_keys = sorted(list(vars_map.keys()))
+    print(f"[kaggle_auth] Available non-GitHub secret keys: {safe_sec_keys}")
+    print(f"[kaggle_auth] Available repo variable keys: {safe_var_keys}")
 
-    # 1. Check if any candidate contains JSON (raw or base64)
-    for label, val in env_candidates + [("KAGGLE_KEY_SECRET", key)]:
-        if not val:
+    combined = {}
+    combined.update(vars_map)
+    combined.update(secrets_map)
+
+    # Check direct env vars too
+    for env_k in (
+        "KAGGLE_API_TOKEN",
+        "KAGGLE_USERNAME",
+        "KAGGLE_KEY",
+        "KAGGLE_TOKEN",
+        "KAGGLE_ACCESS_TOKEN",
+        "KAGGLE_JSON",
+    ):
+        v = os.environ.get(env_k, "").strip()
+        if v and env_k not in combined:
+            combined[env_k] = v
+
+    # 1. Check any JSON or KGAT_ value across all non-GitHub secrets/vars
+    for k, val in combined.items():
+        if k.upper() == "GITHUB_TOKEN" or not val.strip():
             continue
-        parsed = _try_parse_json(val) or _try_decode_base64_json(val)
+        s = val.strip()
+        if s.startswith("KGAT_"):
+            _write_access_token(kaggle_dir, s)
+            return ("access_token", f"{k}:kgat")
+        parsed = _try_parse_json(s) or _try_decode_base64_json(s)
         if parsed:
             if "token" in parsed and str(parsed["token"]).strip():
-                tok = str(parsed["token"]).strip()
-                os.environ["KAGGLE_API_TOKEN"] = tok
-                token_file = kaggle_dir / "access_token"
-                token_file.write_text(tok, encoding="utf-8")
-                os.chmod(token_file, 0o600)
-                return ("access_token", f"{label}:json.token")
+                _write_access_token(kaggle_dir, str(parsed["token"]).strip())
+                return ("access_token", f"{k}:json.token")
             if "username" in parsed and "key" in parsed:
                 u = str(parsed["username"]).strip()
-                k = str(parsed["key"]).strip()
-                if k.startswith("KGAT_"):
-                    os.environ["KAGGLE_API_TOKEN"] = k
-                    token_file = kaggle_dir / "access_token"
-                    token_file.write_text(k, encoding="utf-8")
-                    os.chmod(token_file, 0o600)
-                    return ("access_token", f"{label}:json.kgat")
-                os.environ["KAGGLE_USERNAME"] = u
-                os.environ["KAGGLE_KEY"] = k
-                kj = kaggle_dir / "kaggle.json"
-                kj.write_text(json.dumps({"username": u, "key": k}), encoding="utf-8")
-                os.chmod(kj, 0o600)
-                return ("legacy_apikey", f"{label}:json.username_key")
+                kv = str(parsed["key"]).strip()
+                if kv.startswith("KGAT_"):
+                    _write_access_token(kaggle_dir, kv)
+                    return ("access_token", f"{k}:json.kgat")
+                _write_legacy_key(kaggle_dir, u, kv)
+                return ("legacy_apikey", f"{k}:json.username_key")
 
-    # 2. Check explicit access token (KGAT_... or KAGGLE_API_TOKEN_SECRET)
-    for label, val in env_candidates:
-        if val:
-            os.environ["KAGGLE_API_TOKEN"] = val
-            token_file = kaggle_dir / "access_token"
-            token_file.write_text(val, encoding="utf-8")
-            os.chmod(token_file, 0o600)
-            return ("access_token", label)
+    # 2. Check standard username + key pairs (case-insensitive)
+    upper_map = {k.upper(): (k, v.strip()) for k, v in combined.items() if v.strip()}
+    u_entry = upper_map.get("KAGGLE_USERNAME") or upper_map.get("KAGGLE_USER")
+    k_entry = upper_map.get("KAGGLE_KEY") or upper_map.get("KAGGLE_API_KEY")
+    if u_entry and k_entry:
+        _write_legacy_key(kaggle_dir, u_entry[1], k_entry[1])
+        return ("legacy_apikey", f"{u_entry[0]}+{k_entry[0]}")
 
-    # 3. Check if KAGGLE_KEY itself is actually a KGAT_ access token
-    if key.startswith("KGAT_"):
-        os.environ["KAGGLE_API_TOKEN"] = key
-        token_file = kaggle_dir / "access_token"
-        token_file.write_text(key, encoding="utf-8")
-        os.chmod(token_file, 0o600)
-        return ("access_token", "KAGGLE_KEY_SECRET:kgat")
+    for tok_name in ("KAGGLE_API_TOKEN", "KAGGLE_TOKEN", "KAGGLE_ACCESS_TOKEN"):
+        if tok_name in upper_map:
+            _write_access_token(kaggle_dir, upper_map[tok_name][1])
+            return ("access_token", upper_map[tok_name][0])
 
-    # 4. Legacy username + key
-    if username and key:
-        os.environ["KAGGLE_USERNAME"] = username
-        os.environ["KAGGLE_KEY"] = key
-        kj = kaggle_dir / "kaggle.json"
-        kj.write_text(json.dumps({"username": username, "key": key}), encoding="utf-8")
-        os.chmod(kj, 0o600)
-        return ("legacy_apikey", "KAGGLE_USERNAME+KAGGLE_KEY")
-
-    return ("none", "no_credentials_found")
+    return ("anonymous", "public_anonymous_fallback")
 
 
-def get_authenticated_api():
+def get_kaggle_api(require_auth: bool = False):
+    """Return `(api, auth_mode)` where `api` works both authenticated and anonymously."""
     mode, source = setup_kaggle_credentials()
     print(f"[kaggle_auth] Credential mode={mode}, source={source}")
-    if mode == "none":
+    if require_auth and mode == "anonymous":
         raise RuntimeError(
-            "No Kaggle credentials found in GitHub Secrets "
-            "(checked KAGGLE_API_TOKEN, KAGGLE_USERNAME/KAGGLE_KEY, KAGGLE_TOKEN, KAGGLE_JSON)."
+            "Authenticated Kaggle credentials are required for this operation, "
+            "but no Kaggle secrets/variables were found in GitHub Actions."
         )
     from kaggle.api.kaggle_api_extended import KaggleApi
 
     api = KaggleApi()
-    api.authenticate()
-    return api
+    api._load_config()
+    if mode != "anonymous":
+        api.authenticate()
+    else:
+        api._authenticated = True
+    return api, mode

@@ -16,7 +16,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 
-from kaggle_auth import get_authenticated_api  # noqa: E402
+from kaggle_auth import get_kaggle_api  # noqa: E402
 
 COMPETITION_SLUG = "google-verifiable-quantum-circuit-compilation"
 ARCHIVE_DIR = REPO_ROOT / "kaggle_archive"
@@ -78,7 +78,7 @@ def main() -> None:
     struct_info = validate_submission_zip_structure(zip_path)
     print("[submit_kaggle] Validated submission.zip structure:", json.dumps(struct_info, indent=2))
 
-    api = get_authenticated_api()
+    api, _ = get_kaggle_api(require_auth=True)
     resp = api.competition_submit(
         file_name=str(zip_path),
         message=args.message,
