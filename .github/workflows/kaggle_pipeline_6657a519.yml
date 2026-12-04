@@ -1,0 +1,57 @@
+name: VQCC Pipeline 6657a519
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "collect | submit | check_submissions"
+        required: true
+        default: "collect"
+      submission_path:
+        description: "Path in repo to submission.zip"
+        required: false
+        default: "submission.zip"
+      submission_message:
+        description: "Kaggle submission message"
+        required: false
+        default: "VQCC optimized portfolio"
+  push:
+    branches:
+      - "arena/6657a519-google-verifiable-quantum-circ"
+    paths:
+      - "scripts/gha_trigger_collect.txt"
+
+permissions:
+  contents: write
+
+jobs:
+  run_pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/6657a519-google-verifiable-quantum-circ
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI & dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install six kaggle kagglehub requests numpy scipy sympy kickmix
+          kaggle --version
+
+      - name: Run pipeline script
+        run: |
+          bash scripts/gha_run.sh "${{ github.event.inputs.action || 'collect' }}" "${{ github.event.inputs.submission_path || 'submission.zip' }}" "${{ github.event.inputs.submission_message || 'VQCC optimized submission' }}"
