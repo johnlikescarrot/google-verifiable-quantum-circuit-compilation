@@ -1,0 +1,116 @@
+name: Kaggle VQCC Pipeline (880898ca)
+
+on:
+  push:
+    branches:
+      - 'arena/880898ca-google-verifiable-quantum-circ'
+
+permissions:
+  contents: read
+
+jobs:
+  run-pipeline:
+    if: "!contains(github.event.head_commit.message, '[no-actions]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      SEC_KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      SEC_KAGGLE_ACCESS_TOKEN: ${{ secrets.KAGGLE_ACCESS_TOKEN }}
+      SEC_KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
+      SEC_KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      SEC_KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      SEC_KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install kaggle==2.2.5 six kagglehub requests numpy scipy kickmix
+
+      - name: Read pipeline_config.json
+        id: cfg
+        run: |
+          MODE=$(python -c "import json; print(json.load(open('pipeline_config.json'))['mode'])")
+          TOP_K=$(python -c "import json; print(json.load(open('pipeline_config.json')).get('top_k', 10))")
+          MSG=$(python -c "import json; print(json.load(open('pipeline_config.json')).get('submit_message', 'VQCC submission'))")
+          SCRIPT=$(python -c "import json; print(json.load(open('pipeline_config.json')).get('script', ''))")
+          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+          echo "top_k=${TOP_K}" >> "$GITHUB_OUTPUT"
+          echo "msg=${MSG}" >> "$GITHUB_OUTPUT"
+          echo "script=${SCRIPT}" >> "$GITHUB_OUTPUT"
+
+      - name: Check Kaggle auth status (redacted)
+        run: |
+          python scripts/kaggle_auth.py
+
+      - name: Harvest top Kaggle submissions & competition data
+        if: steps.cfg.outputs.mode == 'harvest'
+        run: |
+          python scripts/harvest_kaggle.py --out-dir /tmp/harvest_out --top-k "${{ steps.cfg.outputs.top_k }}"
+
+      - name: Upload harvested manifests and notebooks
+        if: steps.cfg.outputs.mode == 'harvest' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-880898ca-manifests-and-notebooks
+          path: |
+            /tmp/harvest_out/manifests
+            /tmp/harvest_out/notebooks
+          include-hidden-files: true
+          if-no-files-found: warn
+
+      - name: Upload competition data
+        if: steps.cfg.outputs.mode == 'harvest' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-880898ca-competition-data
+          path: /tmp/harvest_out/competition
+          include-hidden-files: true
+          if-no-files-found: warn
+
+      - name: Upload referenced input datasets & upstream kernels
+        if: steps.cfg.outputs.mode == 'harvest' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-880898ca-inputs
+          path: /tmp/harvest_out/inputs
+          include-hidden-files: true
+          if-no-files-found: warn
+
+      - name: Run custom compute/verification script
+        if: steps.cfg.outputs.mode == 'custom_script'
+        run: |
+          mkdir -p /tmp/custom_out
+          python "${{ steps.cfg.outputs.script }}"
+
+      - name: Upload custom output
+        if: steps.cfg.outputs.mode == 'custom_script' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-880898ca-custom-output
+          path: /tmp/custom_out
+          include-hidden-files: true
+          if-no-files-found: warn
+
+      - name: Submit submission.zip to Kaggle
+        if: steps.cfg.outputs.mode == 'submit'
+        run: |
+          python scripts/submit_kaggle.py \
+            --file submission.zip \
+            --message "${{ steps.cfg.outputs.msg }}" \
+            --report-out /tmp/submission_report.json
+
+      - name: Upload submission report
+        if: steps.cfg.outputs.mode == 'submit' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-880898ca-submission-report
+          path: /tmp/submission_report.json
+          if-no-files-found: warn
