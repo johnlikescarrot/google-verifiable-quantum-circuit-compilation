@@ -1,0 +1,92 @@
+name: Evaluate submission
+
+on:
+  workflow_dispatch:
+    inputs:
+      submission_run_id:
+        description: 'Actions run id to download submission artifact from (blank = baseline only)'
+        required: false
+        default: ''
+      submission_artifact:
+        description: 'Artifact name containing submission.zip'
+        required: false
+        default: 'kaggle-large-files'
+      submission_path:
+        description: 'Path to submission.zip within artifact/repo'
+        required: false
+        default: ''
+      shot_divisor:
+        description: 'Verification shot divisor (1 = full, >1 = faster estimate)'
+        required: false
+        default: '8'
+      baseline_only:
+        description: 'Only score the baseline (true/false)'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: evaluate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up competition data + build kickmix
+        run: bash scripts/setup_env.sh
+      - name: Download submission artifact
+        if: ${{ inputs.submission_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.submission_artifact }}
+          run-id: ${{ inputs.submission_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: incoming/
+      - name: Locate submission.zip
+        id: loc
+        run: |
+          if [ "${{ inputs.baseline_only }}" = "true" ]; then
+            echo "flag=--baseline-only" >> $GITHUB_OUTPUT
+            echo "sub=" >> $GITHUB_OUTPUT
+          else
+            P="${{ inputs.submission_path }}"
+            if [ -z "$P" ]; then P=$(find incoming -name 'submission.zip' | head -1); fi
+            echo "sub=$P" >> $GITHUB_OUTPUT
+            echo "flag=" >> $GITHUB_OUTPUT
+            echo "Using submission: $P"
+          fi
+      - name: Score
+        run: |
+          COMP_DATA=/tmp/vqcc/cdata/google-verifiable-quantum-circuit-compilation
+          python scripts/score_local.py --comp-data "$COMP_DATA" \
+            --submission "${{ steps.loc.outputs.sub }}" \
+            --shot-divisor ${{ inputs.shot_divisor }} \
+            ${{ steps.loc.outputs.flag }} \
+            --out score_result.json
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: score-result
+          path: score_result.json
+          if-no-files-found: warn
+      - name: Commit result
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p reports
+          cp score_result.json reports/score_result.json 2>/dev/null || true
+          git add reports scripts .github 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "eval: score result [skip ci]" && git push origin HEAD:${{ github.ref_name }})
