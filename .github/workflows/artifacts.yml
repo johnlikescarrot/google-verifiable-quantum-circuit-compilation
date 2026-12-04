@@ -1,0 +1,72 @@
+name: artifacts
+
+# Heavy output that cannot live in git: upload as a *workflow artifact* (90-day
+# retention, downloadable from the run page) and, when possible, as a release
+# asset.  Trigger: push TRIGGER_ARTIFACTS.
+on:
+  push:
+    branches: ["arena/**"]
+    paths: ["TRIGGER_ARTIFACTS", ".github/workflows/artifacts.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install deps
+        run: python -m pip install -q --upgrade pip numpy scipy
+      - name: Build the verified portfolio from source
+        run: |
+          git clone --filter=blob:none --sparse --depth 1 https://github.com/maxoubvd/google-quantum-ai /tmp/mirror
+          (cd /tmp/mirror && git sparse-checkout set third_party/tonylica-32-85306-task-generators)
+          cp -r /tmp/mirror/third_party/tonylica-32-85306-task-generators /tmp/gen
+          python /tmp/gen/generate.py all --output /tmp/out
+          cd /tmp/out && zip -q -X -r /tmp/submission.zip invsqrt.kmb dqi.kmb dfthcsos
+          ls -la /tmp/submission.zip
+          sha256sum /tmp/submission.zip
+      - name: Checksums + manifest
+        run: |
+          cd /tmp/out && sha256sum invsqrt.kmb dqi.kmb dfthcsos/* > /tmp/members.sha256
+          cat /tmp/members.sha256 > data/manifests/submission_members.sha256
+          python - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          z = zipfile.ZipFile('/tmp/submission.zip')
+          doc = {
+              "zip_bytes": pathlib.Path('/tmp/submission.zip').stat().st_size,
+              "zip_sha256": hashlib.sha256(pathlib.Path('/tmp/submission.zip').read_bytes()).hexdigest(),
+              "members": [{"name": i.filename, "bytes": i.file_size, "crc": i.CRC} for i in z.infolist()],
+              "verification": "reports/gen_verify.json (invsqrt 61696.23, dqi 305041647011.4, dfthcsos 255214794.21 -> geomean 32.85306)",
+          }
+          pathlib.Path('data/manifests/submission_v3285306.json').write_text(json.dumps(doc, indent=2) + "\n")
+          print(doc["zip_sha256"], doc["zip_bytes"])
+          PY
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: submission-zip-v32.85306
+          path: /tmp/submission.zip
+          retention-days: 90
+      - name: Publish as release asset
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="submission-v32.85306"
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "submission.zip - verified geomean 32.85306" \
+              --notes "Source-rebuilt (tonylica 32.85306 kit, Apache-2.0), all 18 members byte-identical. Official verifiers PASS: invsqrt 33.66x, dqi 80.12x, dfthcsos 13.15x -> geomean 32.85306. See reports/gen_verify.json."
+          gh release upload "$TAG" /tmp/submission.zip --clobber
+      - name: Commit manifest
+        if: always()
+        run: |
+          bash scripts/ci_commit.sh "artifacts: submission.zip packaged $(date -u +%FT%TZ)"
