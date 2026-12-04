@@ -129,3 +129,47 @@ analysis (alexchilton v85 = 86 chunks read selectively).
 - Repo secrets `KAGGLE_USERNAME` + `KAGGLE_KEY` (account must have joined the competition):
   needed for frontier compiled circuits (Kaggle datasets) and the final submission.
   Add under Settings → Secrets and variables → Actions. Never paste them in chat.
+## Addendum (2026-12-04, post-analysis): what beating 35.26648 actually takes
+
+**The 35.26648 set (kozykappa audit, "VQCC 33.62344 | Where the Frontier Is Tight" v16):**
+zip `9654da5bdfbd885c…`, 151,341,059 bytes, 18 members, all sha256-pinned:
+- invsqrt `19ac00a3` (36 Q, 60,127.7864, 1,433.25 T/shot, 4.5 T, 33 rotations)
+- DQI `3fb3bafb` (900 Q, 316,111 T/shot, six-anchor selector, goodpjw2008 commuting-CX draw)
+- chemistry: Aaron Flouro's 15 loaders (`f5edd890…`, 3,225 T/pass, Q 405, T 12,872) + weights `27ee56ef` (λ_eff 46.86152, ~10⁻⁴ % below 33.62341's table)
+- kozykappa's audit: 0 of 3,225 chemistry Toffolis removable (no constant/equal controls, no
+  dead gates; re-synthesis needed); C=44/43 breaks the 20 mHa limit; invsqrt has 48 never-run
+  Toffolis (cost-free) and 0.00014 rotation minimax left; a commuting-CX swap re-draw
+  (`648b715b`, 4 bytes) scored 60,127.7628 — pure draw noise, not a better circuit.
+- So the public frontier is a *fixed point*: the remaining board gaps (33.6234 → 35.26648, +4.9%)
+  come from private-set advantages — different bytes in the DQI/chemistry draws and/or
+  circuits we have not seen. Any 35.27+ submission we make must therefore be *our own
+  improvement*, not the frontier set.
+
+**Lever prices (priyanshuanubis Cayley notebook, official cost formulas):**
+- chemistry: one T off per loader pass = +0.00174 score; C 45→44 = +0.0707 (infeasible at 20 mHa);
+  λ_eff −0.001 = +0.00024
+- invsqrt: one T-equivalent/shot = +0.0067; **one qubit (36→35) = +0.3167**
+- dqi: one T/shot = +0.00004; **one qubit (900→899) = +0.0249**
+→ 4.9% needs a structural win, not refits.
+
+**Licensing map (critical for what we may ship):**
+- Syed Asad Ali (syed3000/vqcc-own-circuit-portfolio): Apache-2.0 with a mandatory
+  lineage NOTICE naming him FIRST; all three generator lines descend from his work.
+- jday96314's DQI decoder: consented (discussion 753660); his full Apache-2.0 repo returns
+  if he ranks gold or contenders depend on it.
+- Aaron Flouro bundle, Konrad's selector, manwithacat HW-32, goodpjw2008 loaders: Apache-2.0
+  with credits (bundle NOTICE.txt; carried in work/public_floor_20261201_evidence/).
+- Host rule (D-CLAUDE-20261130-01 via clduab11): finished third-party circuits earn rank/medals
+  but NOT prize money; "finished circuit files, not generators".
+- Our standing decision S1.3: no submitted compiled third-party files — value must be
+  re-implemented in our own source. Kaggle dataset mirrors are used only as *verification
+  oracles* (cost/draw checks), which is also what the frontier notebooks themselves do.
+
+**DQI draw sensitivity (public-floor salt sweep, official verifier):** same circuit
+`3fb3bafb`: salt0 → 0 failures (cost 305,022,852,895); salt2 → 2 failures
+(cost 307,613,275,612, +0.85%). One failed shot ≈ +0.45% DQI ratio cost. Private-salt
+robustness is a hard gate on any DQI candidate.
+
+**Full verification budgets (clduab11, on their machine):** invsqrt 2,100–2,700 s;
+dqi 2,700–2,800 s (900q, full 102,400 shots); chemistry ~28 s. Peak mem 2.92 GB.
+GitHub runners (4 cores/16 GB) can run all three; the 2-core/3 GB sandbox can only smoke-test.
