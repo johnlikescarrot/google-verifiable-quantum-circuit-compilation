@@ -1,0 +1,10 @@
+[kaggle_auth] Credential mode=none, source=no_credentials_found
+Traceback (most recent call last):
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/harvest_kaggle.py", line 735, in <module>
+    main()
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/harvest_kaggle.py", line 418, in main
+    api = get_authenticated_api()
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/scripts/kaggle_auth.py", line 136, in get_authenticated_api
+    raise RuntimeError(
+RuntimeError: No Kaggle credentials found in GitHub Secrets (checked KAGGLE_API_TOKEN, KAGGLE_USERNAME/KAGGLE_KEY, KAGGLE_TOKEN, KAGGLE_JSON).
