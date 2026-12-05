@@ -1,0 +1,56 @@
+name: Probe Kaggle download paths
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/2d67f962-google-verifiable-quantum-circ"]
+    paths:
+      - ".github/workflows/probe-downloads.yml"
+      - "scripts/probe_downloads.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: probe-downloads
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Probe download endpoints + capture notebook sources
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python scripts/probe_downloads.py 2>&1 | tee probe_run.log
+
+      - name: Commit probe results
+        run: |
+          git config user.name "arena-agent"
+          git config user.email "agent@arena.ai"
+          git add materials probe_run.log || true
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "probe: Kaggle download endpoints + rendered notebook sources [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME" && break
+            sleep 10
+          done
+
+      - name: Upload probe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: download-probes
+          path: materials/probes/
+          retention-days: 7
+          if-no-files-found: warn

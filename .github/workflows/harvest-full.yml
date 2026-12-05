@@ -1,0 +1,65 @@
+name: Harvest full materials
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/2d67f962-google-verifiable-quantum-circ"]
+    paths:
+      - ".github/workflows/harvest-full.yml"
+      - "scripts/harvest_full.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: harvest-full
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install helpers
+        run: pip install -q requests remotezip kickmix numpy kaggle scipy
+
+      - name: Harvest (sources + datasets + screen + outputs)
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: python scripts/harvest_full.py 2>&1 | tee harvest2_run.log
+
+      - name: Commit text materials
+        run: |
+          git config user.name "arena-agent"
+          git config user.email "agent@arena.ai"
+          # keep raw binaries out of git (re-derivable); commit sources + reports
+          git add materials/sources materials/harvest2 materials/probes \
+                  materials/extracted materials/pages harvest2_run.log || true
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "harvest2: notebook sources, dataset manifests, circuit screen, pages [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME" && break
+            sleep 10
+          done
+
+      - name: Upload big artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: harvest2-raw
+          path: |
+            materials/raw/datasets/**
+            materials/raw/signed_urls.json
+            materials/raw/lb/**
+            materials/kernel_outputs/**
+          retention-days: 7
+          if-no-files-found: warn

@@ -1,0 +1,1041 @@
+{
+ "tool": "dfthc_refit 1.2.0-dev",
+ "mode": "replan",
+ "family_dir": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/in/dfthcsos",
+ "out_dir": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out",
+ "rule": "a slot changes only if its re-planned loader has strictly fewer Toffolis, passes the native check, uses <= 128 qubits and keeps the shipped register layout; words and weights never change",
+ "planner": {
+  "path": "qrom-plan",
+  "sha256": "8224ed2bfb3f44b0cebc538435b2d1ec3dae9dd3a476636e6a23835fab1d3bdb",
+  "cache_constant": 89,
+  "trials": 12,
+  "samples": 24,
+  "repair_s": 60.0,
+  "procs": 6,
+  "jobs": 579,
+  "errors": []
+ },
+ "emitter": {
+  "module": "tensorqrom.build_circuit (Lera, unmodified)",
+  "path": "outputs/chem-qrom-loop-2026-11-02/lera_src/tensorqrom.py",
+  "sha256": "e6bbcaf1ad7ad025f2105f0233aa9e232a211d1d76bac867da9282b21d4ed017",
+  "brot": 8,
+  "lowbits": 4,
+  "scratch": true
+ },
+ "recipes": {
+  "generic": [
+   {
+    "name": "block_8+3_d0",
+    "mode": "block",
+    "groups": [
+     [
+      3,
+      5,
+      6,
+      7,
+      11,
+      13,
+      14,
+      15
+     ],
+     [
+      9,
+      10,
+      12
+     ]
+    ],
+    "design": [
+     [
+      3,
+      5,
+      6
+     ],
+     [
+      0,
+      1,
+      2
+     ],
+     [
+      4,
+      10,
+      12
+     ],
+     [
+      7,
+      13,
+      14
+     ],
+     [
+      8,
+      9,
+      11
+     ]
+    ],
+    "values": [
+     13,
+     14,
+     15,
+     16,
+     17
+    ],
+    "seeds": [
+     0,
+     63
+    ]
+   }
+  ],
+  "coded": [
+   {
+    "name": "structured_8+3",
+    "mode": "structured",
+    "groups": [
+     [
+      3,
+      5,
+      6,
+      7,
+      11,
+      13,
+      14,
+      15
+     ],
+     [
+      9,
+      10,
+      12
+     ]
+    ],
+    "values": [
+     109,
+     110,
+     111,
+     112,
+     113,
+     114,
+     115,
+     116,
+     117,
+     118,
+     119,
+     120,
+     121
+    ],
+    "seeds": [
+     0,
+     95
+    ]
+   },
+   {
+    "name": "structured_one_group",
+    "mode": "structured",
+    "groups": [
+     [
+      3,
+      5,
+      6,
+      7,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+     ]
+    ],
+    "values": [
+     111,
+     113,
+     115,
+     117,
+     119
+    ],
+    "seeds": [
+     0,
+     63
+    ]
+   }
+  ]
+ },
+ "slots_replanned": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14
+ ],
+ "words": {
+  "source": "loaders (official evaluate_circuits)",
+  "shape": [
+   1220,
+   75
+  ],
+  "npy_sha256": "55c49aa84f5cbab91d353c80677685e892803bb11425ce926892142d18914630"
+ },
+ "slots": [
+  {
+   "k": 0,
+   "shipped": {
+    "file": "angle_k_0.kmb",
+    "sha256": "c28fdb135638296e1ccbad85ad707baa139321ceef5abecdc6bda86dbfdb47d0",
+    "toffolis": 307,
+    "qubits": 128
+   },
+   "kept": "replanned",
+   "coded_words": [],
+   "replanned": {
+    "recipe": "block_8+3_d0",
+    "mode": "block",
+    "value": 16,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 5,
+    "relations": 80,
+    "products": 223,
+    "planner_toffolis": 312,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 303,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k0/block_8+3_d0_per16_s0_best.txt",
+    "plan_sha256": "e921f9c56f1c8d0e767ba6b1355f54111b5e80fa6e5feec0ab3e3d6731b5bf52",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 303,
+    "qubits": 123,
+    "kmb_sha256": "e7fb4c499bf22e369cd16b6faf506427a893eaf8855cfa8822d17aa0df59240a",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      303.0,
+      303.0
+     ]
+    }
+   },
+   "reason": "strictly fewer Toffolis"
+  },
+  {
+   "k": 1,
+   "shipped": {
+    "file": "angle_k_1.kmb",
+    "sha256": "2196682be8711775e8817009ad9ba5225caaa72ae91947b0e35e99942cb1163c",
+    "toffolis": 307,
+    "qubits": 128
+   },
+   "kept": "replanned",
+   "coded_words": [],
+   "replanned": {
+    "recipe": "block_8+3_d0",
+    "mode": "block",
+    "value": 16,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 0,
+    "relations": 80,
+    "products": 223,
+    "planner_toffolis": 312,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 303,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k1/block_8+3_d0_per16_s0_best.txt",
+    "plan_sha256": "9db02df3d6978d10432c20a08f4f8f2e168e9612904607a912f23439797f5cc6",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 303,
+    "qubits": 123,
+    "kmb_sha256": "a19a4ed3b1f22eec988a6cafe488e8ded300550b3b896c60b78a5df08c79cf32",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      303.0,
+      303.0
+     ]
+    }
+   },
+   "reason": "strictly fewer Toffolis"
+  },
+  {
+   "k": 2,
+   "shipped": {
+    "file": "angle_k_2.kmb",
+    "sha256": "37be1597c4f7c99ee1de85fb2f87a82d7b97caab2bff666b7b7937cf583c94bd",
+    "toffolis": 307,
+    "qubits": 128
+   },
+   "kept": "replanned",
+   "coded_words": [],
+   "replanned": {
+    "recipe": "block_8+3_d0",
+    "mode": "block",
+    "value": 16,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 1,
+    "relations": 80,
+    "products": 223,
+    "planner_toffolis": 312,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 303,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k2/block_8+3_d0_per16_s0_best.txt",
+    "plan_sha256": "450044c315b8a0ffca2fad93f708d818fb912c803337e43c7a9587e1b22f4c85",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 303,
+    "qubits": 123,
+    "kmb_sha256": "f40846ba337d24e6ef7a2ae8ea70195cc24b8b8a4cd0df9ecb8eb82c05f6234b",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      303.0,
+      303.0
+     ]
+    }
+   },
+   "reason": "strictly fewer Toffolis"
+  },
+  {
+   "k": 3,
+   "shipped": {
+    "file": "angle_k_3.kmb",
+    "sha256": "28af1e9c3afef751c42f734b332d6fa199a6471bf526941786d9592ea32a6151",
+    "toffolis": 307,
+    "qubits": 128
+   },
+   "kept": "replanned",
+   "coded_words": [],
+   "replanned": {
+    "recipe": "block_8+3_d0",
+    "mode": "block",
+    "value": 16,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 7,
+    "relations": 80,
+    "products": 223,
+    "planner_toffolis": 312,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 303,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k3/block_8+3_d0_per16_s0_best.txt",
+    "plan_sha256": "04d3c8d713270f7ac4b328b2d595567cb0c289d8bfdf564e6ea350e7acc0018d",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 303,
+    "qubits": 123,
+    "kmb_sha256": "98e0e221dca466486b2bc3130585027f39e5bc10c505d9b335fb0c6596b074bd",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      303.0,
+      303.0
+     ]
+    }
+   },
+   "reason": "strictly fewer Toffolis"
+  },
+  {
+   "k": 4,
+   "shipped": {
+    "file": "angle_k_4.kmb",
+    "sha256": "471cd8153570113eb3c36ce32be9bfaca85f15a4213af628a5b151ee9b4d0f6e",
+    "toffolis": 285,
+    "qubits": 128
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_8+3",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 8,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k4/structured_8+3_count111_s0_best.txt",
+    "plan_sha256": "6dc1923071b0981f61ed9185fa6e254465f1dcad6821274e3846e94eebebebab",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 123,
+    "kmb_sha256": "60e61886f6f2814a5a644b507a5d1eeafd156e4bdcca43007e3c18a26734d2e7",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 5,
+   "shipped": {
+    "file": "angle_k_5.kmb",
+    "sha256": "a6b94471064c865605d30ff40adb05c7b920dd32e9401db2b0cdc7e1526acccd",
+    "toffolis": 285,
+    "qubits": 128
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_8+3",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 7,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k5/structured_8+3_count111_s0_best.txt",
+    "plan_sha256": "b105520161184e0a50715ead5fe11f327a761ea6897283a2fd19701d0d87aafe",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 123,
+    "kmb_sha256": "e160f3741fe9d21c5865e8758a3adb13d65f7449e8d6dc0379c33d5a2da4b848",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 6,
+   "shipped": {
+    "file": "angle_k_6.kmb",
+    "sha256": "1058048b0247dd1bc81a662ab97badf51ade79585f5b07eb412c57e63f203856",
+    "toffolis": 285,
+    "qubits": 128
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_8+3",
+    "mode": "structured",
+    "value": 112,
+    "seeds": [
+     32,
+     63
+    ],
+    "seed": 44,
+    "relations": 112,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k6/structured_8+3_count112_s32_best.txt",
+    "plan_sha256": "961d5bc094008856213148062ae686973f109ab3a8fa8386e464e0d9da417f46",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 123,
+    "kmb_sha256": "19b31c64245bc86ed71b865f4d4923520f2ed3135f4e77687065812020bf92c4",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 7,
+   "shipped": {
+    "file": "angle_k_7.kmb",
+    "sha256": "9e0b2182beeed5fb278207ab246f8b04184aaaec7aef4e0f6862f386a6f389ae",
+    "toffolis": 282,
+    "qubits": 126
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_one_group",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 13,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k7/structured_one_group_count111_s0_best.txt",
+    "plan_sha256": "e311077b5bb7a10394977d810288a6bb0dffee006bed49ab7b11d5eaf00c890c",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 126,
+    "kmb_sha256": "277cef6deeb1ca130ad67667eec133541181708682223e9101efb1863a2509d0",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 8,
+   "shipped": {
+    "file": "angle_k_8.kmb",
+    "sha256": "7f761462e0def965b8a83f14a823139a0cae95e924fbaef610b8183766fd8aa6",
+    "toffolis": 285,
+    "qubits": 128
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_one_group",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 25,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k8/structured_one_group_count111_s0_best.txt",
+    "plan_sha256": "623eb1269d58464fa53c18447002107fb9f28398f3c70c4a7929432a985cab48",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 126,
+    "kmb_sha256": "75295e7ac72bba957be5ea663e9fb8ba1be2aa9e10148aeb58bc8adc8d41b68e",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 9,
+   "shipped": {
+    "file": "angle_k_9.kmb",
+    "sha256": "5298314defe51446f3735febc99302886bb2107cbf4dad7f9446aa8f49e51c50",
+    "toffolis": 285,
+    "qubits": 128
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_8+3",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 7,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k9/structured_8+3_count111_s0_best.txt",
+    "plan_sha256": "f80a81ffc03a4dfc169e65f3c2a9d79eaf77467dc0e844a68b9b6ccb42c0e0e6",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 123,
+    "kmb_sha256": "b4b95acb5a8f614df3766736a2db8f6243d09888ac7603f38d993e635e455813",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 10,
+   "shipped": {
+    "file": "angle_k_10.kmb",
+    "sha256": "151a0aa07cc2ecbbb7da7c5a38ac34d72a3470c2e410c903a9eaac9d66126d2a",
+    "toffolis": 284,
+    "qubits": 126
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_one_group",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 24,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k10/structured_one_group_count111_s0_best.txt",
+    "plan_sha256": "04ba65e82177325c8dc86cb9e793a43c87f33581ae1eef0eaf4d6a01119220b1",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 126,
+    "kmb_sha256": "4bb9da60e8bf79fbaba309e93577c16cd733c1f5f2ef95cd14211a15f6c6ed0a",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 11,
+   "shipped": {
+    "file": "angle_k_11.kmb",
+    "sha256": "71f078bc607d3aebf324e699fe3fe42d6744df541d34247b36a2096da455fe29",
+    "toffolis": 285,
+    "qubits": 128
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_one_group",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 10,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k11/structured_one_group_count111_s0_best.txt",
+    "plan_sha256": "6bf7f0fcb3b7119ab439bfcfee932f92f2c035a67537adc919e780dc6cea2bee",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 126,
+    "kmb_sha256": "086609023c4ce83edb3ff7e08c55c1a28e2b7f15eb9a60bd016726b26d03f867",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 12,
+   "shipped": {
+    "file": "angle_k_12.kmb",
+    "sha256": "a5a74fa106eb4fac32e13f4e37248af2c08d865f1e0a7dcf60572013f4986e8a",
+    "toffolis": 285,
+    "qubits": 128
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_8+3",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     32,
+     63
+    ],
+    "seed": 46,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k12/structured_8+3_count111_s32_best.txt",
+    "plan_sha256": "3c1187f85f2f7a903d5566eb53b45c020ff8c5b72dc0cfda15c268aa82512a1f",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 123,
+    "kmb_sha256": "ac2451e8e8ef5a9d9503661a231960470404959ff5c62f99ec9f30e55397ecad",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 13,
+   "shipped": {
+    "file": "angle_k_13.kmb",
+    "sha256": "605f81430a30417a40ec7eb2271cf175fa61930ef1ab74425acd8eca2160e622",
+    "toffolis": 284,
+    "qubits": 126
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_one_group",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     0,
+     31
+    ],
+    "seed": 7,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k13/structured_one_group_count111_s0_best.txt",
+    "plan_sha256": "d97733a0f5524bf1dd1889363c3c334deb5fe3e7f1161a3dfa5b31237841fd4f",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 126,
+    "kmb_sha256": "5eea2ce49129e6332422abe77c6663722129cbbacf1be11236d70ea58ce137cd",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  },
+  {
+   "k": 14,
+   "shipped": {
+    "file": "angle_k_14.kmb",
+    "sha256": "4e7c0a3730cb5a15887f3e56ca71acde4d7248e690a78df832063dc5c5666c49",
+    "toffolis": 285,
+    "qubits": 128
+   },
+   "kept": "shipped",
+   "coded_words": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "replanned": {
+    "recipe": "structured_8+3",
+    "mode": "structured",
+    "value": 111,
+    "seeds": [
+     32,
+     63
+    ],
+    "seed": 60,
+    "relations": 111,
+    "products": 207,
+    "planner_toffolis": 296,
+    "planner_cache_toffolis": 89,
+    "cache_toffolis": 80,
+    "predicted_toffolis": 287,
+    "plan_txt": "outputs/chem-c45-loader-search-2026-11-04/candidate_c3/out/work/plans/k14/structured_8+3_count111_s32_best.txt",
+    "plan_sha256": "8c1b20b14994c5bdc624c3b7037fd6bb9f989035da8fef25eb1fcb9cb5872208",
+    "planner_cache_offset": 9,
+    "emitted_toffolis": 287,
+    "qubits": 123,
+    "kmb_sha256": "0b38ff9b8e2439adeed41264dfe36910aecabe6f89c843321d8691a7d3038aea",
+    "layout_equal_shipped": true,
+    "native_check": {
+     "status": "PASS",
+     "shots": 3660,
+     "toffolis_per_application": [
+      287.0,
+      287.0
+     ]
+    }
+   },
+   "reason": "not strictly fewer Toffolis than shipped"
+  }
+ ],
+ "toffolis_per_pass": {
+  "shipped": 4358,
+  "replanned": 4369,
+  "kept": 4342,
+  "saving": 16
+ },
+ "changed_slots": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "family_checks": {
+  "layout_mismatch": false,
+  "max_loader_qubits": 128,
+  "chain_break": false,
+  "metrics_unchanged": true,
+  "rejection_reason": null,
+  "cost_not_worse": true,
+  "family_ok": true
+ },
+ "cost": {
+  "before_official_evaluation": 311425300.11847323,
+  "lambda_eff": 47.18465779561207,
+  "toffoli_before": 15457.0,
+  "qubits_before": 427,
+  "toffoli_after_projected": 15425.0,
+  "after_projected": 310780568.954354,
+  "after_official_evaluation": 310780568.954354,
+  "toffoli_after_official_evaluation": 15425.0,
+  "qubits_after_official_evaluation": 427,
+  "tier_note": "before / after_official_evaluation: the official evaluate_circuits (default seed), a static model / projection until the local official verifier passes (--verify); after_projected: lambda_eff x (Toffolis - 2 x per-pass saving: forward and reverse pass) x qubits, arithmetic"
+ },
+ "inputs_sha256": {
+  "angle_k_0.kmb": "c28fdb135638296e1ccbad85ad707baa139321ceef5abecdc6bda86dbfdb47d0",
+  "angle_k_1.kmb": "2196682be8711775e8817009ad9ba5225caaa72ae91947b0e35e99942cb1163c",
+  "angle_k_2.kmb": "37be1597c4f7c99ee1de85fb2f87a82d7b97caab2bff666b7b7937cf583c94bd",
+  "angle_k_3.kmb": "28af1e9c3afef751c42f734b332d6fa199a6471bf526941786d9592ea32a6151",
+  "angle_k_4.kmb": "471cd8153570113eb3c36ce32be9bfaca85f15a4213af628a5b151ee9b4d0f6e",
+  "angle_k_5.kmb": "a6b94471064c865605d30ff40adb05c7b920dd32e9401db2b0cdc7e1526acccd",
+  "angle_k_6.kmb": "1058048b0247dd1bc81a662ab97badf51ade79585f5b07eb412c57e63f203856",
+  "angle_k_7.kmb": "9e0b2182beeed5fb278207ab246f8b04184aaaec7aef4e0f6862f386a6f389ae",
+  "angle_k_8.kmb": "7f761462e0def965b8a83f14a823139a0cae95e924fbaef610b8183766fd8aa6",
+  "angle_k_9.kmb": "5298314defe51446f3735febc99302886bb2107cbf4dad7f9446aa8f49e51c50",
+  "angle_k_10.kmb": "151a0aa07cc2ecbbb7da7c5a38ac34d72a3470c2e410c903a9eaac9d66126d2a",
+  "angle_k_11.kmb": "71f078bc607d3aebf324e699fe3fe42d6744df541d34247b36a2096da455fe29",
+  "angle_k_12.kmb": "a5a74fa106eb4fac32e13f4e37248af2c08d865f1e0a7dcf60572013f4986e8a",
+  "angle_k_13.kmb": "605f81430a30417a40ec7eb2271cf175fa61930ef1ab74425acd8eca2160e622",
+  "angle_k_14.kmb": "4e7c0a3730cb5a15887f3e56ca71acde4d7248e690a78df832063dc5c5666c49",
+  "submission.npz": "17f5a4c26e359601167a9db6dc3f1319f363aed00484f7ce0bd66cedbf4700b4"
+ },
+ "outputs_sha256": {
+  "angle_k_0.kmb": "e7fb4c499bf22e369cd16b6faf506427a893eaf8855cfa8822d17aa0df59240a",
+  "angle_k_1.kmb": "a19a4ed3b1f22eec988a6cafe488e8ded300550b3b896c60b78a5df08c79cf32",
+  "angle_k_10.kmb": "151a0aa07cc2ecbbb7da7c5a38ac34d72a3470c2e410c903a9eaac9d66126d2a",
+  "angle_k_11.kmb": "71f078bc607d3aebf324e699fe3fe42d6744df541d34247b36a2096da455fe29",
+  "angle_k_12.kmb": "a5a74fa106eb4fac32e13f4e37248af2c08d865f1e0a7dcf60572013f4986e8a",
+  "angle_k_13.kmb": "605f81430a30417a40ec7eb2271cf175fa61930ef1ab74425acd8eca2160e622",
+  "angle_k_14.kmb": "4e7c0a3730cb5a15887f3e56ca71acde4d7248e690a78df832063dc5c5666c49",
+  "angle_k_2.kmb": "f40846ba337d24e6ef7a2ae8ea70195cc24b8b8a4cd0df9ecb8eb82c05f6234b",
+  "angle_k_3.kmb": "98e0e221dca466486b2bc3130585027f39e5bc10c505d9b335fb0c6596b074bd",
+  "angle_k_4.kmb": "471cd8153570113eb3c36ce32be9bfaca85f15a4213af628a5b151ee9b4d0f6e",
+  "angle_k_5.kmb": "a6b94471064c865605d30ff40adb05c7b920dd32e9401db2b0cdc7e1526acccd",
+  "angle_k_6.kmb": "1058048b0247dd1bc81a662ab97badf51ade79585f5b07eb412c57e63f203856",
+  "angle_k_7.kmb": "9e0b2182beeed5fb278207ab246f8b04184aaaec7aef4e0f6862f386a6f389ae",
+  "angle_k_8.kmb": "7f761462e0def965b8a83f14a823139a0cae95e924fbaef610b8183766fd8aa6",
+  "angle_k_9.kmb": "5298314defe51446f3735febc99302886bb2107cbf4dad7f9446aa8f49e51c50",
+  "submission.npz": "17f5a4c26e359601167a9db6dc3f1319f363aed00484f7ce0bd66cedbf4700b4"
+ },
+ "input_family_sha256": "35694008ca5efd99ba61cba0069b987717b2df7f10cb22003a2f1ad0473ac767",
+ "output_family_sha256": "8760de16eb95ed4684141c817edaa9dfd6bbf212b6a8f946f6270557c6310e5e",
+ "verify_after": {
+  "status": "PASS",
+  "score": 310780568.954354,
+  "lambda_eff": 47.18465779561207,
+  "toffoli_count": 15425.0,
+  "num_qubits": 427,
+  "brot": 8,
+  "batch_size": 5,
+  "num_circuits": 15,
+  "reaction_depth": 195,
+  "num_ops": 604908,
+  "verified_shots": 78080,
+  "submission_sha256": "7962fefb0754a9fa2e28c6342d7c22b1ab99251f62052a9402eb4acaa4d40933",
+  "resources": {
+   "brot": 8,
+   "keep_bits": 10,
+   "angles_toffoli_per_pass": 4342.0,
+   "angles_toffoli": 8684.0,
+   "angles_qubits": 128,
+   "angles_selection_qubits": 11,
+   "angles_persistent_qubits": 40,
+   "angles_temporary_qubits": 77,
+   "outer_state_prep_toffoli": 320,
+   "inner_state_prep_toffoli": 4171,
+   "givens_rotations_toffoli": 2250,
+   "outer_state_prep_persistent_qubits": 40,
+   "outer_state_prep_temporary_qubits": 90,
+   "outer_state_prep_qubits": 130,
+   "inner_state_prep_persistent_qubits": 44,
+   "inner_state_prep_temporary_qubits": 303,
+   "inner_state_prep_qubits": 347,
+   "heuristic_persistent_qubits": 84,
+   "heuristic_temporary_qubits": 303,
+   "heuristic_toffoli": 6741,
+   "heuristic_qubits": 387,
+   "persistent_qubits": 124,
+   "temporary_qubits": 303,
+   "toffoli": 15425.0,
+   "qubits": 427,
+   "angles_within_cap": true
+  },
+  "metrics": {
+   "error_1": 0.010498355616317978,
+   "error_2": 0.01999999778625032,
+   "Lambda": 286.30602786196147,
+   "E_SOS": -22144.188249001996,
+   "E_gap": 3.914899001996673,
+   "lambda_eff": 47.18465779561207,
+   "gap_in_domain": true
+  }
+ },
+ "wall_s": {
+  "plan": 175.5,
+  "verify": 8.9,
+  "total": 203.6
+ },
+ "versions": {
+  "dfthc_refit": "1.2.0-dev",
+  "python": "3.13.16",
+  "platform": "macOS-26.7.2-arm64-arm-64bit-Mach-O",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "kickmix": "kickmix.cpython-313-darwin.so",
+  "torch": null,
+  "verifier_sha256": {
+   "verify.py": "0775be7a528922367caebe9e4d051d6199811f1aefeaa4b793eaaa4621b8ec9d",
+   "scoreinfra/dfthc_math.py": "ae82898d47a7a86b96378fb906e0f8a9f46003065cf19c7c09952a123b5b5af8",
+   "scoreinfra/reference.py": "a2d5a63191d655729e29f0fde1e85fe4630bf896a91a63bb894d8d7daf71ed39",
+   "scoreinfra/circuits.py": "fc027b52fdcebe14404f403a089122485d097ed65d03e6d989623d620b1ab68c"
+  }
+ }
+}

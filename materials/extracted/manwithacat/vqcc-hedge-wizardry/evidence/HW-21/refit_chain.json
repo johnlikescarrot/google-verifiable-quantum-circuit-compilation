@@ -1,0 +1,59 @@
+{
+ "note": "three chained runs of dfthc_refit refit (arm B: constrained refit alternated with the per-rank column gauge), each starting from the previous output, with error_1 and error_2 held at the input values (--e1t 19.9998606 --e2t 19.9999997); angle words and loaders fixed",
+ "runs": [
+  {
+   "run": "refit_B_hold",
+   "tool": "dfthc_refit 1.4.0-dev",
+   "settings": {
+    "arm": "B",
+    "rounds": 10,
+    "max_evals": 1000,
+    "e1t": 19.9998606,
+    "e2t": 19.9999997,
+    "gap_margin": 1e-05,
+    "seed": 0
+   },
+   "lambda_eff_before": 46.87647032988534,
+   "lambda_eff_after": 46.875980093882,
+   "error_1_mHa_after": 19.999860826377844,
+   "error_2_mHa_after": 19.999999707779867,
+   "stop": "GAIN_BELOW_REL_TIE"
+  },
+  {
+   "run": "refit_B_hold2",
+   "tool": "dfthc_refit 1.4.0-dev",
+   "settings": {
+    "arm": "B",
+    "rounds": 3,
+    "max_evals": 3000,
+    "e1t": 19.9998606,
+    "e2t": 19.9999997,
+    "gap_margin": 1e-05,
+    "seed": 0
+   },
+   "lambda_eff_before": 46.875980093882,
+   "lambda_eff_after": 46.87466872343846,
+   "error_1_mHa_after": 19.999860599716886,
+   "error_2_mHa_after": 19.99999970002028,
+   "stop": "ROUNDS"
+  },
+  {
+   "run": "refit_B_hold3",
+   "tool": "dfthc_refit 1.4.0-dev",
+   "settings": {
+    "arm": "B",
+    "rounds": 4,
+    "max_evals": 3000,
+    "e1t": 19.9998606,
+    "e2t": 19.9999997,
+    "gap_margin": 1e-05,
+    "seed": 0
+   },
+   "lambda_eff_before": 46.87466872343846,
+   "lambda_eff_after": 46.87465099512682,
+   "error_1_mHa_after": 19.999860599982792,
+   "error_2_mHa_after": 19.99999970000001,
+   "stop": "GAIN_BELOW_REL_TIE"
+  }
+ ]
+}

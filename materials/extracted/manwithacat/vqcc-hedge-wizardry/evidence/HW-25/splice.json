@@ -1,0 +1,29 @@
+{
+ "candidate_sha256": "6c6a734dbcb693bb18950a4e4ab84e630854df90dbe6558ed3cef3ecc89b0666",
+ "sources": {
+  "gengsr_v1": {
+   "sha256": "26ebf39df3b13e5fd2d923d1b9988043b107b64f6e21efc5cc9bc76f5d56adec",
+   "author": "Gengsr",
+   "licence": "Apache-2.0",
+   "notebook": "https://www.kaggle.com/code/gengsr/lb-25-2268-shifter-46-own-chemistry-loaders",
+   "notebook_version": 1,
+   "operations": 36686
+  },
+  "maoxin123_v5": {
+   "sha256": "a15b0d73f720ec75cc7f5bfe1aac96902df241a3035302db74a8d4cf22ed3668",
+   "author": "maoxin123",
+   "licence": "Apache-2.0",
+   "notebook": "https://www.kaggle.com/code/maoxin123/lb-25-283-combined-invsqrt-refit-chem",
+   "notebook_version": 5,
+   "operations": 36777
+  }
+ },
+ "operations": 36923,
+ "composition": "the common 23-line register header; Gengsr operations 0 to 472 (473 operations); two added gates Z_POW q41 1.0 and Z_POW q47 1.5; maoxin123 operations 329 to 36776 (36,448 operations). Checked line by line against the text forms of both sources.",
+ "why_it_joins": "at Gengsr operation 473 and maoxin123 operation 329 all 62 wires hold the same values and the same classical records, on every legal input x in each of three fixed measurement-outcome models; the only difference is a phase that depends on x (a quarter turn at x = 1, a half turn at x = 2 and 3, none elsewhere), which the two added gates (Clifford, free in the cost) supply exactly.",
+ "gates": [
+  "Z_POW q41 1.0",
+  "Z_POW q47 1.5"
+ ],
+ "equivalence": "all 3,133,452 legal x in each of three measurement-outcome models: identical final 62-wire state and phase to maoxin123's circuit; mean Toffolis lower by 1.0000 / 1.0043 / 1.0032 in those models"
+}

@@ -1,0 +1,45 @@
+{
+ "tier": "local official verifier (unchanged DQI verifier, local kickmix build, default salt); the 48-draw block is our local engine over fixed anchored salts sweep-0..47 (a local prescreen, parity-proven)",
+ "base": {
+  "sha256": "f56b04c7138951cdbb2133dd6ea0dfb896528a1adc930597f02593a0506197a8",
+  "source": "https://www.kaggle.com/code/goodpjw2008/qcc-semantic-swap-collapse-dqi-lb-28-2384",
+  "licence": "Apache-2.0",
+  "cost_default_salt": 345213138163.01086,
+  "qubits": 890
+ },
+ "leaf": {
+  "old": "GF(2^6) clean inverse, 20 Toffolis, 22 qubits, 3 record slots (Syed Asad Ali's decoder line)",
+  "new": "19 Toffolis, 22 qubits, same 3 record slots (history-cache construction, R/manwithacat)",
+  "new_module_sha256": "74c0a18feb58ec802a3a7a94a93ae6e5bce612d6b2f0dbd0289cad3ae5b79528",
+  "sites_in_file": 110,
+  "sites_replaced": 100,
+  "sites_not_replaced": "10: an output or helper wire is not provably zero at entry"
+ },
+ "candidate": {
+  "sha256": "f6b555a64f5924254bb8478c7f95179f49aa1383434c2e8e9b692cde1c44c76b",
+  "cost_default_salt": 345118737157.6359,
+  "toffolis_mean_default_salt": 365747.86235351564,
+  "qubits": 890,
+  "value_errors": 0,
+  "phase_errors": 0
+ },
+ "draws_48": {
+  "base_mean_cost": 345963129404.3885,
+  "candidate_mean_cost": 345868630973.6197,
+  "mean_dcost_pct": -0.027314595902605543,
+  "mean_toffolis_saved": 99.92998677571934,
+  "toffolis_saved_range": [
+   99.55614257813431,
+   100.625244140625
+  ],
+  "failing_draws": 21,
+  "failed_shots_each": 23,
+  "same_failing_draws_and_shot_counts": true
+ },
+ "gm_static_model": {
+  "expected_gm_base": 28.217937625093494,
+  "expected_gm_candidate": 28.220507298249704,
+  "gain_pct": 0.009106523624624607,
+  "other_tasks": "invsqrt acc7b9c86b4f (74,361.67), chemistry 37948c2d7bdf (294,643,137.73)"
+ }
+}

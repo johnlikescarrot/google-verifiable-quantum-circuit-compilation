@@ -1,0 +1,31 @@
+{
+ "tier": "local official verifier (unchanged dfthcsos verify.py, local kickmix build, default salt)",
+ "base": {
+  "family_sha256": "aba448aeadb59badaffc241e9abbf3acd845b7788008e12181b7f200a89dcfd1",
+  "cost": 303866734.2253015,
+  "toffolis": 15181.0,
+  "qubits": 427,
+  "metrics": {
+   "e1_mHa": 19.999860672807277,
+   "e2_mHa": 19.99999978015663,
+   "E_gap_Ha": 3.9148987010012206,
+   "Lambda": 282.6037238028438,
+   "lambda_eff": 46.87647032988534
+  }
+ },
+ "candidate": {
+  "family_sha256": "9706e2c7ecff31cd8d21888451d5d7596da7d3c9ef04a46a3cdcf85eae6d86ce",
+  "submission_npz_sha256": "2d53f95797d5fbdb65f4fb3a1b0f2c7e91f52ead07be1d777d9fd8fda24fef6b",
+  "cost": 303854940.7752477,
+  "toffolis": 15181.0,
+  "qubits": 427,
+  "metrics": {
+   "e1_mHa": 19.999860599983254,
+   "e2_mHa": 19.9999997,
+   "E_gap_Ha": 3.9148987012122234,
+   "Lambda": 282.58193974094297,
+   "lambda_eff": 46.87465099512682
+  }
+ },
+ "loaders": "angle_k_0.kmb .. angle_k_14.kmb byte-identical to the base; only submission.npz (weights) changes"
+}

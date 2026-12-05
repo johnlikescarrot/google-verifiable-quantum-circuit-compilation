@@ -1,0 +1,33 @@
+{
+ "candidate_sha256": "8ef5b6791625a776af69d38c449fe5414a94c27976bc1b9d24771219c6d082f7",
+ "base_sha256": "4b350932b03931af6040c871209da62aa0ebc74cfac3e77efcb6384e027285cc",
+ "tool": "qhdl measure-first --apply (vqcc-tools f4b57e0)",
+ "sites": 8,
+ "edit_lines": [
+  "insert 18946452 => HMR q864 b50630",
+  "replace 18946452 => CZ q880 q868 if b50630",
+  "delete 19196890",
+  "insert 19220759 => HMR q864 b50811",
+  "replace 19220759 => CZ q866 q882 if b50811",
+  "delete 19495990",
+  "insert 19519859 => HMR q864 b50992",
+  "replace 19519859 => CZ q880 q868 if b50992",
+  "delete 19818699",
+  "insert 19842568 => HMR q864 b51173",
+  "replace 19842568 => CZ q866 q882 if b51173",
+  "delete 20165547",
+  "insert 20189416 => HMR q864 b51354",
+  "replace 20189416 => CZ q880 q868 if b51354",
+  "delete 20536918",
+  "insert 20560787 => HMR q864 b51535",
+  "replace 20560787 => CZ q866 q882 if b51535",
+  "delete 20932390",
+  "insert 20956259 => HMR q864 b51716",
+  "replace 20956259 => CZ q880 q868 if b51716",
+  "delete 21352107",
+  "insert 21375976 => HMR q864 b51897",
+  "replace 21375976 => CZ q866 q882 if b51897",
+  "delete 21580794"
+ ],
+ "what": "wire q864 is written by one CCX and then measured (HMR) without being read, eight times per shot; the HMR is moved before the write and the CCX becomes a CZ on its controls conditioned on the outcome bit. Eight Toffolis fewer per shot; nothing else changes."
+}

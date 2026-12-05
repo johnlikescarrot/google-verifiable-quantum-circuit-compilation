@@ -1,0 +1,185 @@
+{
+  "schema": "kickmix-engine-release-manifest/1",
+  "package": "kickmix-engine",
+  "engine_version": "0.6.0",
+  "git_commit": "b455a8a6120b515219b49cd469f83a230cf4989f",
+  "git_ref": "refs/tags/v0.6.0",
+  "ci_run_id": "41622699227",
+  "ci_run_url": "https://github.com/manwithacat/kickmix-engine/actions/runs/41622699227",
+  "created_utc": "2026-11-03T10:52:54+00:00",
+  "test_status": "passed",
+  "parity_evidence": "README.md#recorded-outcomes",
+  "how_to_choose": "Pick the wheel whose platform_tag fits your OS/arch (pip does this). x86_64 wheels contain all three kernels and select at start-up; run `kickmix-engine doctor --json --manifest <this file>` to see the kernel your CPU gets and the matching wheel with its sha256.",
+  "wheels": [
+    {
+      "filename": "kickmix_engine-0.6.0-cp312-abi3-macosx_11_0_arm64.whl",
+      "python_tag": "cp312",
+      "abi_tag": "abi3",
+      "platform_tag": "macosx_11_0_arm64",
+      "os": "macos",
+      "arch": "arm64",
+      "requires_python": ">=3.12",
+      "sha256": "abeac5330f0a8f9cdfec218d714f28250a01403167b48b3af9e2da7eb9795d2d",
+      "size": 555799,
+      "kernels": [
+        {
+          "name": "neon",
+          "requires": [
+            "neon"
+          ],
+          "note": "aarch64 baseline"
+        }
+      ],
+      "kernel_selection": "single kernel",
+      "test_status": {
+        "per_kernel": {
+          "neon": "passed"
+        },
+        "runs": [
+          {
+            "python": "3.12.10",
+            "runner": "GitHub Actions 1000169090",
+            "cpu": "arm",
+            "kernels": {
+              "neon": {
+                "outcome": "passed"
+              }
+            },
+            "available": [
+              "neon"
+            ]
+          },
+          {
+            "python": "3.13.15",
+            "runner": "GitHub Actions 1000169087",
+            "cpu": "arm",
+            "kernels": {
+              "neon": {
+                "outcome": "passed"
+              }
+            },
+            "available": [
+              "neon"
+            ]
+          }
+        ]
+      },
+      "url": "https://github.com/manwithacat/kickmix-engine/releases/download/v0.6.0/kickmix_engine-0.6.0-cp312-abi3-macosx_11_0_arm64.whl"
+    },
+    {
+      "filename": "kickmix_engine-0.6.0-cp312-abi3-manylinux_2_28_x86_64.whl",
+      "python_tag": "cp312",
+      "abi_tag": "abi3",
+      "platform_tag": "manylinux_2_28_x86_64",
+      "os": "linux",
+      "arch": "x86_64",
+      "requires_python": ">=3.12",
+      "sha256": "76f02ccec00ab9782d6aaca0b9d179d2174dfea80db1fa625aa8369e0e11d178",
+      "size": 643437,
+      "kernels": [
+        {
+          "name": "baseline",
+          "requires": [],
+          "note": "x86-64 baseline (SSE2); runs on any x86_64 CPU"
+        },
+        {
+          "name": "avx2",
+          "requires": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "fma",
+            "lzcnt",
+            "movbe"
+          ],
+          "note": "x86-64-v3 feature set"
+        },
+        {
+          "name": "avx512",
+          "requires": [
+            "avx2",
+            "bmi1",
+            "bmi2",
+            "fma",
+            "lzcnt",
+            "movbe",
+            "avx512f",
+            "avx512bw",
+            "avx512vl",
+            "avx512dq"
+          ],
+          "note": "x86-64-v4 subset (v3 + AVX-512 F/BW/VL/DQ)"
+        }
+      ],
+      "kernel_selection": "best available at start-up; override with KICKMIX_ENGINE_KERNEL=baseline|avx2|avx512",
+      "test_status": {
+        "per_kernel": {
+          "baseline": "passed",
+          "avx2": "passed",
+          "avx512": "skipped: ValueError: KICKMIX_ENGINE_KERNEL=avx512 requested, but this CPU lacks the features it needs (needs: avx2,bmi1,bmi2,fma,lzcnt,movbe,avx512f,avx512bw,avx512vl,avx512dq; this machine can run: baseline, avx2)"
+        },
+        "runs": [
+          {
+            "python": "3.12.15",
+            "runner": "GitHub Actions 1000169088",
+            "cpu": "AMD EPYC 7763 64-Core Processor",
+            "kernels": {
+              "baseline": {
+                "outcome": "passed",
+                "pytest_returncode": 0,
+                "engine_reported": "baseline"
+              },
+              "avx2": {
+                "outcome": "passed",
+                "pytest_returncode": 0,
+                "engine_reported": "avx2"
+              },
+              "avx512": {
+                "outcome": "skipped",
+                "reason": "ValueError: KICKMIX_ENGINE_KERNEL=avx512 requested, but this CPU lacks the features it needs (needs: avx2,bmi1,bmi2,fma,lzcnt,movbe,avx512f,avx512bw,avx512vl,avx512dq; this machine can run: baseline, avx2)"
+              }
+            },
+            "available": [
+              "baseline",
+              "avx2"
+            ]
+          },
+          {
+            "python": "3.13.17",
+            "runner": "GitHub Actions 1000169089",
+            "cpu": "AMD EPYC 7763 64-Core Processor",
+            "kernels": {
+              "baseline": {
+                "outcome": "passed",
+                "pytest_returncode": 0,
+                "engine_reported": "baseline"
+              },
+              "avx2": {
+                "outcome": "passed",
+                "pytest_returncode": 0,
+                "engine_reported": "avx2"
+              },
+              "avx512": {
+                "outcome": "skipped",
+                "reason": "ValueError: KICKMIX_ENGINE_KERNEL=avx512 requested, but this CPU lacks the features it needs (needs: avx2,bmi1,bmi2,fma,lzcnt,movbe,avx512f,avx512bw,avx512vl,avx512dq; this machine can run: baseline, avx2)"
+              }
+            },
+            "available": [
+              "baseline",
+              "avx2"
+            ]
+          }
+        ]
+      },
+      "url": "https://github.com/manwithacat/kickmix-engine/releases/download/v0.6.0/kickmix_engine-0.6.0-cp312-abi3-manylinux_2_28_x86_64.whl"
+    }
+  ],
+  "sdist": [
+    {
+      "filename": "kickmix_engine-0.6.0.tar.gz",
+      "sha256": "e3c8e8df49ded82b6c2e1994b887d0e405a528674551555983b2a4bc3d36e255",
+      "size": 314984,
+      "url": "https://github.com/manwithacat/kickmix-engine/releases/download/v0.6.0/kickmix_engine-0.6.0.tar.gz"
+    }
+  ]
+}

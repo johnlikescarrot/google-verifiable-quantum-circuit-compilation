@@ -1,0 +1,32 @@
+{
+  "dqi_sha256": "b1b8fb73672cf9a9f6ec0c2a8a4e3b77ab54c72b7e4ef3073bcd67dba271a1be",
+  "params_semantic_sha256": "7aa7a40b9ac2be2e0eb054c6ceda74a4c3e6e44dc6079561dceb0d68093e04cb",
+  "fusion_config": [
+    8,
+    19,
+    27,
+    1
+  ],
+  "fusion_drop": [
+    5
+  ],
+  "fusion_LB": 21,
+  "fusion_S": 20,
+  "sources": {
+    "starting_notebook": "User supplied quantum-circuits-signed-digit-memory.ipynb; reported LB 5.51910",
+    "arithmetic": {
+      "author": "Sumit Chongder",
+      "url": "https://www.kaggle.com/code/sumitchongder/notebook2f196e646b?scriptVersionId=361357149",
+      "license": "Apache-2.0 as published"
+    },
+    "memory_schedule": "From the supplied Signed-Digit Memory notebook; folded carry, early high-word phase and normalized-input borrowing retained.",
+    "compiled_decoder_and_factors": {
+      "url": "https://www.kaggle.com/code/anazemcev/quantum-circuits-open-qrom-measured-gains?scriptVersionId=361406534",
+      "version": 4,
+      "author": "Artem1410",
+      "chemistry": "Kozykappa C=30 compression and rotations; Artem1410 effective-norm optimization.",
+      "decoder": "k256.dev compiled decoder; Artem1410 bounded Boolean-polynomial simplification. No private decoder generator included or claimed."
+    },
+    "this_version": "Exact-domain precision calibration (8,19,27,1), 231 additional implication rewrites, J=5 banked ANGLE QROM."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "status": "REPRODUCED_ALLOWED_DECODER_FAILURE",
+  "source": "Our fixed-salt development verification, not a hidden leaderboard test",
+  "salt": "v5-independent-final",
+  "cases": [
+    {
+      "shot": 78229,
+      "batch": 305,
+      "offset": 149,
+      "error_weight": 30,
+      "value_error": true,
+      "simulator_seed_hex": "0x8e2c4b35e09384bb0d96b514afbfca3cbe08bb0002cbfbd2e7214270f531544f",
+      "sampling_seed_hex": "0x86f3c6aa8611a5d939c0c922752de36e2accd5a4a0be9a273fbef96fdd4a7f54",
+      "phase_mismatch_before_value_mask": true,
+      "counted_phase_error": false,
+      "original_bad_offsets": [
+        149
+      ],
+      "optimized_bad_offsets": [
+        149
+      ]
+    }
+  ],
+  "batch_reproduced_on_both_circuits": true,
+  "batch_file": "dqi/hard_batch.npz"
+}

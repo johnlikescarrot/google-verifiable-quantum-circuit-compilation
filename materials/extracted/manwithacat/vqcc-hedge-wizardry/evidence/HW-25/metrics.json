@@ -1,0 +1,54 @@
+{
+ "tier": "local official verifier (unchanged invsqrt verifier, local kickmix build, default salt); the 8-salt block is our local engine (parity-proven against the official verifier), a local prescreen",
+ "base": {
+  "sha256": "a15b0d73f720ec75cc7f5bfe1aac96902df241a3035302db74a8d4cf22ed3668",
+  "author": "maoxin123",
+  "notebook": "https://www.kaggle.com/code/maoxin123/lb-25-283-combined-invsqrt-refit-chem",
+  "notebook_version": 5,
+  "licence": "Apache-2.0",
+  "cost": 93925.34907144618,
+  "toffolis_mean": 1219.8341611344295,
+  "max_toffolis": 1381,
+  "qubits": 62,
+  "ops": 36777,
+  "rotations": 41.0,
+  "worst_error_over_tolerance": 0.9993237694056958
+ },
+ "candidate": {
+  "sha256": "6c6a734dbcb693bb18950a4e4ab84e630854df90dbe6558ed3cef3ecc89b0666",
+  "cost": 93863.3572624325,
+  "toffolis_mean": 1218.834293247112,
+  "max_toffolis": 1380,
+  "qubits": 62,
+  "ops": 36923,
+  "rotations": 41.0,
+  "worst_error_over_tolerance": 0.9993237694056958,
+  "worst_x": 161,
+  "verified_shots": 200540928
+ },
+ "delta_cost_pct_vs_base": -0.06600114838702931,
+ "engine_8_salts": {
+  "salts": 8,
+  "all_pass": true,
+  "cost_min": 93863.29228578096,
+  "cost_max": 93863.3572624325,
+  "per_salt": {
+   "default": 93863.3572624325,
+   "sweep-1": 93863.30894631022,
+   "sweep-2": 93863.34041825993,
+   "sweep-3": 93863.33229714463,
+   "sweep-4": 93863.29228578096,
+   "sweep-5": 93863.3239240608,
+   "sweep-6": 93863.325968252,
+   "sweep-7": 93863.32700518746
+  }
+ },
+ "gm_static_model": {
+  "expected_gm_base": 25.28799548517706,
+  "expected_gm_candidate": 25.293561390205635,
+  "gain_pct": 0.022010068104605374,
+  "default_salt_gm_base": 25.295227857102027,
+  "default_salt_gm_candidate": 25.30079535398059,
+  "other_tasks": "DQI e9f54be304cb (expected cost 375,008,446,608.47), chemistry b0cc7e3c3f88 (299,008,823.77)"
+ }
+}

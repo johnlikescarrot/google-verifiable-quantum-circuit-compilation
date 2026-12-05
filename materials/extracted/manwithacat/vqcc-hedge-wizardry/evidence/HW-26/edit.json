@@ -1,0 +1,52 @@
+{
+ "candidate_sha256": "1ba197b027713aac164056d12505c87f286c3fcd94f403c522073325763bf2f9",
+ "base_sha256": "dcde70780434501912c5cc032c6dfad25ac694d50da4e8e45cdb65115baa81b2",
+ "edit_removed": [
+  "CX q37 q21",
+  "CX q38 q21",
+  "CX q38 q21",
+  "CX q16 q21",
+  "CX q17 q21",
+  "CX q18 q21",
+  "CCX q16 q20 q21",
+  "CCX q10 q11 q13",
+  "CCX q10 q11 q13",
+  "HMR q21 b61"
+ ],
+ "edit_added": [
+  "HMR q21 b61",
+  "PUSH_CONDITION if b61",
+  "Z q37",
+  "POP_CONDITION",
+  "PUSH_CONDITION if b61",
+  "Z q38",
+  "POP_CONDITION",
+  "PUSH_CONDITION if b61",
+  "Z q38",
+  "POP_CONDITION",
+  "PUSH_CONDITION if b61",
+  "Z q16",
+  "POP_CONDITION",
+  "PUSH_CONDITION if b61",
+  "Z q17",
+  "POP_CONDITION",
+  "PUSH_CONDITION if b61",
+  "Z q18",
+  "POP_CONDITION",
+  "PUSH_CONDITION if b61",
+  "CZ q16 q20",
+  "POP_CONDITION",
+  "CCX q10 q11 q21",
+  "CX q21 q13",
+  "CX q21 q13",
+  "HMR q21 b387",
+  "CZ q10 q11 if b387"
+ ],
+ "ops": {
+  "base": 23877,
+  "candidate": 23894
+ },
+ "site_1_measure_first": "wire q21 is written only by six CX and one CCX (q16, q20 -> q21) before it is measured (HMR into b61) and never read in between. Measuring it first turns each CX into a Z and the CCX into a CZ, all conditioned on b61: one Toffoli fewer.",
+ "site_2_measure_out": "a product q10*q11 is added into the mixed wire q13 by a CCX and later removed by a second CCX. Computing it once into the now-free q21, copying it in with CX, and removing it from q21 by HMR plus a CZ conditioned on the outcome removes the second CCX: one Toffoli fewer. Same 46 qubits.",
+ "equivalence": "whole-circuit check over all 3,133,452 legal x: identical phase per x, x restored, scratch clean, in the zero-outcome branch and a random-outcome branch; executed Toffolis per x 1,410 -> 1,408 (zero branch). Plus a sampled check of every conditioned change inside its activating subspace."
+}

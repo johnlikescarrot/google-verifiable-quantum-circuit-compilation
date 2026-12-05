@@ -1,0 +1,18 @@
+# Large raw artifacts kept out of git (uploaded as Actions artifacts instead)
+*.zip
+!submission/submission.zip
+__pycache__/
+*.pyc
+.venv/
+venv/
+tmp/
+.cache/
+*.log
+
+# local reference clones (analysis only)
+refs/
+
+# large harvested binaries (re-derivable via scripts)
+materials/raw/
+materials/harvest/
+materials/kernel_outputs/

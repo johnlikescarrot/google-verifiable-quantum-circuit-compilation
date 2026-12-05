@@ -1,0 +1,11 @@
+stage,lambda_eff,note
+start,47.08091798700272,"public base e9a9289ab06e (Lera C42, e1 13.909 mHa)"
+refit 1 (e1 target 16.5),46.98710410508965,"3,000 evaluations, budget; e1-held control at 13.9087: 46.989003"
+refit 1b (e1 target 18.0),46.98320820852391,"3,000 evaluations, budget"
+gauge 1,46.98128055809281,
+refit 2 (e1 target 19.0),46.978338079263686,"3,000 evaluations, budget"
+gauge 2,46.978074636974924,
+refit 3 (e1 target 19.9999),46.976917702839906,"3,000 evaluations, budget"
+gauge 3,46.97685691450085,
+refit 4 (e1 19.9999),46.97668788356239,"stalled after 1,626 evaluations"
+gauge 4 (final),46.976678715763285,"HW-04 candidate; refit 5 stalled after 75 evaluations, gain < 1e-4 -> stop"

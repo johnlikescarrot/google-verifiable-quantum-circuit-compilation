@@ -1,0 +1,41 @@
+{
+ "tier": "local official verifier (unchanged invsqrt verifier, local kickmix build, default salt); the 32-salt block is our local engine (parity-proven against the official verifier), a local prescreen",
+ "base": {
+  "sha256": "dcde70780434501912c5cc032c6dfad25ac694d50da4e8e45cdb65115baa81b2",
+  "author": "Atakan Aldemir",
+  "notebook": "https://www.kaggle.com/code/atakanaldemir/qcc-gap-3-residue-repair-and-c43-native-compiler",
+  "notebook_version": 12,
+  "licence": "Apache-2.0",
+  "cost": 78765.51312151134,
+  "toffolis_mean": 1480.7496921576028,
+  "max_toffolis": 1552,
+  "qubits": 46,
+  "ops": 23877,
+  "worst_error_over_tolerance": 0.9986660009092673
+ },
+ "candidate": {
+  "sha256": "1ba197b027713aac164056d12505c87f286c3fcd94f403c522073325763bf2f9",
+  "cost": 78673.56921101942,
+  "toffolis_mean": 1478.750911494735,
+  "max_toffolis": 1550,
+  "qubits": 46,
+  "ops": 23894,
+  "worst_error_over_tolerance": 0.9986660009092673,
+  "worst_x": 159,
+  "verified_shots": 200540928
+ },
+ "delta_cost_pct_vs_base": -0.11673117694297463,
+ "engine_32_salts": {
+  "salts": 32,
+  "all_pass": true,
+  "cost_min": 78673.47934972188,
+  "cost_max": 78673.599014771
+ },
+ "gm_static_model": {
+  "expected_gm_base": 27.27839645304333,
+  "expected_gm_candidate": 27.28901885162698,
+  "gain_pct_vs_base": 0.03894070020551421,
+  "gain_pct_vs_current_pick_4560ac0c017b": 0.03899306894785681,
+  "other_tasks": "DQI 821bf8d157c0 (48-draw expected cost 3.6095e11), chemistry 0b2e60550a38 (295,130,763.04)"
+ }
+}

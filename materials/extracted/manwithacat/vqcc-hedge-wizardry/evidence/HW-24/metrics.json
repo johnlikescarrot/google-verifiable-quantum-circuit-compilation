@@ -1,0 +1,41 @@
+{
+ "tier": "local official verifier (unchanged dfthcsos verify.py, local kickmix build, default salt)",
+ "base": {
+  "family_sha256": "eff6a4863f08b7e7d67c1958888a0d7f0dd40b8696cada43d2b6991d9f65f20a",
+  "author": "Syed Asad Ali",
+  "notebook": "https://www.kaggle.com/code/syed3000/vqcc-own-circuit-portfolio-notebook",
+  "notebook_version": 4,
+  "licence": "Apache-2.0",
+  "cost": 302756736.8589894,
+  "toffolis": 15120.0,
+  "qubits": 427,
+  "angles_toffoli_per_pass": 4229.0,
+  "metrics": {
+   "e1_mHa": 19.999989995044633,
+   "e2_mHa": 19.999989995228397,
+   "E_gap_Ha": 3.9148981000507774,
+   "Lambda": 282.8096560490828,
+   "lambda_eff": 46.893662078700515
+  }
+ },
+ "candidate": {
+  "family_sha256": "ec58b2f5fdccef3d073eeb362322f95847868dbd65c684a44c36260fb1629528",
+  "submission_npz_sha256": "9a262951506cfb583bef61e827a99b89e17559a1499c255138e110e59a4f4ee6",
+  "cost": 301875698.7358548,
+  "toffolis": 15076.0,
+  "qubits": 427,
+  "metrics": {
+   "e1_mHa": 19.999989995044633,
+   "e2_mHa": 19.999989995228397,
+   "E_gap_Ha": 3.9148981000507774,
+   "Lambda": 282.8096560490828,
+   "lambda_eff": 46.893662078700515
+  },
+  "angles_toffoli_per_pass": 4207.0,
+  "angles_qubits": 128
+ },
+ "delta_cost_pct_vs_base": -0.29100529100528627,
+ "HW-23_cost": 303694816.9674483,
+ "delta_cost_pct_vs_HW-23": -0.598995481634601,
+ "composition": "submission.npz and angle_k_0..3.kmb byte-identical to eff6a4863f08 (Syed Asad Ali); angle_k_4..14.kmb re-planned (three chained dfthc_refit replan runs)"
+}

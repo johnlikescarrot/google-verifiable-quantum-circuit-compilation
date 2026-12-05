@@ -1,0 +1,44 @@
+{
+ "tier": "local official verifier (unchanged DQI verifier, local kickmix build, default salt); the 48-draw block is our local engine over fixed anchored salts sweep-0..47 (a local prescreen, parity-proven)",
+ "base": {
+  "sha256": "5f901c556cafd02dc11641eee7766171a454e3a0b6687d890ff9f99944e1934c",
+  "source": "https://www.kaggle.com/datasets/junmiaotiao/qcc-frontier-20261118u",
+  "licence": "CC0-1.0",
+  "cost_default_salt": 346404203610.1118,
+  "qubits": 890
+ },
+ "donor": {
+  "sha256": "2683225b3de42136a5d9d697f5e1a04f7e1ec7d89a81cbe94097bd4bd161b64a",
+  "author": "VUMANIAcom",
+  "notebook": "https://www.kaggle.com/code/vumaniacom/qcc-verified-portfolio-and-where-the-gap-to-32-is",
+  "notebook_version": 1,
+  "licence": "Apache-2.0"
+ },
+ "candidate": {
+  "sha256": "35fa5ef9a2bf21e423b47cab71579d451d7827225b6ecc8c655fa2c2ce0c2ba4",
+  "cost_default_salt": 346305114280.16675,
+  "toffolis_mean_default_salt": 367005.1539746094,
+  "qubits": 890,
+  "value_errors": 0,
+  "phase_errors": 0
+ },
+ "draws_48": {
+  "base_mean_cost": 347156494456.8614,
+  "candidate_mean_cost": 347057267438.5127,
+  "mean_dcost_pct": -0.028582791891573756,
+  "mean_toffolis_saved": 104.93021850585986,
+  "toffolis_saved_range": [
+   104.53571289061802,
+   105.47345703124302
+  ],
+  "failing_draws": 21,
+  "failed_shots_each": 23,
+  "same_failing_draws": true
+ },
+ "gm_static_model": {
+  "expected_gm_base": 28.16928330000936,
+  "expected_gm_candidate": 28.171967667411373,
+  "gain_pct": 0.00952941320311318,
+  "other_tasks": "invsqrt 864f81cd2048 (74,490.95), chemistry parts assembly (294,642,170.57)"
+ }
+}

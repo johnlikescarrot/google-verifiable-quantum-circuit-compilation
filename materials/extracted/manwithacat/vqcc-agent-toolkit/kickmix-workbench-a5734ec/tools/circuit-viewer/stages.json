@@ -1,0 +1,1333 @@
+{
+ "circuit": "321aff836362 (Syed Asad Ali, working with a team of AI agents; 46 qubits)",
+ "stages": [
+  {
+   "id": "norm",
+   "start": 0,
+   "end": 609,
+   "title": "Normalise the input",
+   "desc": "Normalise x: even shift so the leading bits are in place (builder cut 'normalized'). Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"normalized\"): n (normalised x) on q0–q21; flags (exponent e) on q22–q25.",
+   "tof": 51,
+   "tof_mean": 51,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 4,
+   "n_hmr": 19,
+   "registers": {
+    "n": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ]
+   }
+  },
+  {
+   "id": "root",
+   "start": 609,
+   "end": 1638,
+   "title": "Consuming square root",
+   "desc": "Consuming square root of the normalised input (builder cut 'consumed_root=body_entry'). Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"body_entry\"): v (square-root bits) on q10–q21; h (residual) on q0–q9; flags (exponent e) on q22–q25.",
+   "tof": 96,
+   "tof_mean": 96,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 84,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ],
+    "h": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ]
+   }
+  },
+  {
+   "id": "load1",
+   "start": 1638,
+   "end": 5248,
+   "title": "First table load",
+   "desc": "First table load: coefficient lookup, certificate searched under a 20-wire work cap. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"first_table\"): v (square-root bits) on q10–q21; h (residual) on q0–q9; flags (exponent e) on q22–q25; D (table coefficient) on q26–q38; H (table metadata) on q39–q41.",
+   "tof": 56,
+   "tof_mean": 56,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 37,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21
+    ],
+    "h": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "D": [
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38
+    ],
+    "H": [
+     39,
+     40,
+     41
+    ]
+   }
+  },
+  {
+   "id": "coef1",
+   "start": 5248,
+   "end": 5563,
+   "title": "First coefficient arithmetic",
+   "desc": "First coefficient arithmetic. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"first_coefficient\"): v (square-root bits) on q10–q20; h (residual) on q0–q9; flags (exponent e) on q22–q25; D (table coefficient) on q26–q38; H (table metadata) on q21, q39–q41, q45; snapshot bit on q44.",
+   "tof": 44,
+   "tof_mean": 44,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 36,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "h": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "D": [
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38
+    ],
+    "H": [
+     21,
+     39,
+     40,
+     41,
+     45
+    ],
+    "snapshot": [
+     44
+    ]
+   }
+  },
+  {
+   "id": "meta1",
+   "start": 5563,
+   "end": 5592,
+   "title": "First metadata retired",
+   "desc": "First metadata retired (measured away, rebuilt later). Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder).",
+   "tof": 1,
+   "tof_mean": 1,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 6
+  },
+  {
+   "id": "seed",
+   "start": 5592,
+   "end": 5704,
+   "title": "Seed ready",
+   "desc": "Seed ready. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"seed_ready\"): v (square-root bits) on q10–q20; h (residual) on q0–q9; flags (exponent e) on q22–q25; D (table coefficient) on q26–q38; seed on q21, q39–q41, q44–q45.",
+   "tof": 10,
+   "tof_mean": 10,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 7,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "h": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     9
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "D": [
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38
+    ],
+    "seed": [
+     21,
+     39,
+     40,
+     41,
+     44,
+     45
+    ]
+   }
+  },
+  {
+   "id": "prod",
+   "start": 5704,
+   "end": 6707,
+   "title": "Signed 15-bit product",
+   "desc": "Signed 15-bit product. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"signed_product15\"): v (square-root bits) on q10–q20, q43; P (signed product) on q0–q8, q21, q39–q41, q44–q45; flags (exponent e) on q22–q25; D (table coefficient) on q26–q38.",
+   "tof": 103,
+   "tof_mean": 103,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 94,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     43
+    ],
+    "P": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     21,
+     39,
+     40,
+     41,
+     44,
+     45
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "D": [
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38
+    ]
+   }
+  },
+  {
+   "id": "cret",
+   "start": 6707,
+   "end": 6720,
+   "title": "Coefficient retired",
+   "desc": "Coefficient retired before the divider. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"coefficient_retired_for_divider\"): v (square-root bits) on q10–q20, q43; P (signed product) on q0–q8, q21, q39–q41, q44–q45; flags (exponent e) on q22–q25.",
+   "tof": 0,
+   "tof_mean": 0,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 13,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     43
+    ],
+    "P": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     21,
+     39,
+     40,
+     41,
+     44,
+     45
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ]
+   }
+  },
+  {
+   "id": "div_fwd",
+   "start": 6720,
+   "end": 9877,
+   "title": "Divider, forward rows (approx.)",
+   "desc": "Divider, forward rows (boundary +/-30 ops). The boundaries of this divider sub-stage are approximate (placed from the op stream, not read from the generator): treat the start and end as good to tens to a few hundred ops.",
+   "tof": 270,
+   "tof_mean": 270,
+   "ev": [
+    "inferred"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 239
+  },
+  {
+   "id": "phase",
+   "start": 9877,
+   "end": 10668,
+   "title": "Phase endpoint (approx.)",
+   "desc": "Phase endpoint: one rotation per quotient bit (boundary +/-30 ops). The boundaries of this divider sub-stage are approximate (placed from the op stream, not read from the generator): treat the start and end as good to tens to a few hundred ops.",
+   "tof": 105,
+   "tof_mean": 105,
+   "ev": [
+    "inferred"
+   ],
+   "n_zpow": 34,
+   "n_hmr": 40
+  },
+  {
+   "id": "div_exit",
+   "start": 10668,
+   "end": 10808,
+   "title": "Divider exit (approx.)",
+   "desc": "Divider exit (end boundary uncertain by about +/-250 ops). The boundaries of this divider sub-stage are approximate (placed from the op stream, not read from the generator): treat the start and end as good to tens to a few hundred ops.",
+   "tof": 5,
+   "tof_mean": 5,
+   "ev": [
+    "inferred"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 4
+  },
+  {
+   "id": "div_clean",
+   "start": 10808,
+   "end": 17306,
+   "title": "Divider clean-up (approx.)",
+   "desc": "Divider clean-up (start boundary uncertain by about +/-250 ops). The boundaries of this divider sub-stage are approximate (placed from the op stream, not read from the generator): treat the start and end as good to tens to a few hundred ops. Registers at the end of this stage (the builder's own owner map at its cut \"divider_return\"): v (square-root bits) on q10–q20, q43; P (signed product) on q0–q6, q21, q30, q36, q39–q41, q44–q45; flags (exponent e) on q22–q25.",
+   "tof": 364,
+   "tof_mean": 323.527,
+   "ev": [
+    "inferred"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 334,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     43
+    ],
+    "P": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     21,
+     30,
+     36,
+     39,
+     40,
+     41,
+     44,
+     45
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ]
+   }
+  },
+  {
+   "id": "load2",
+   "start": 17306,
+   "end": 21361,
+   "title": "Second table load",
+   "desc": "Second table load, certificate under a 19-wire work cap. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"second_table\"): v (square-root bits) on q10–q14, q18, q20, q43; P (signed product) on q0–q6, q21, q30, q36, q39–q41, q44–q45; flags (exponent e) on q22–q25; D (table coefficient) on q15–q17, q19, q26–q29, q31, q33, q35, q37–q38; H (table metadata) on q7, q9, q32.",
+   "tof": 71,
+   "tof_mean": 71,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 48,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     18,
+     20,
+     43
+    ],
+    "P": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     21,
+     30,
+     36,
+     39,
+     40,
+     41,
+     44,
+     45
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "D": [
+     15,
+     16,
+     17,
+     19,
+     26,
+     27,
+     28,
+     29,
+     31,
+     33,
+     35,
+     37,
+     38
+    ],
+    "H": [
+     7,
+     9,
+     32
+    ]
+   }
+  },
+  {
+   "id": "h3",
+   "start": 21361,
+   "end": 21378,
+   "title": "Second H3 ready",
+   "desc": "Second H3 ready and a6 retired. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"second_a6_retired\"): v (square-root bits) on q10–q14, q18, q20; P (signed product) on q0–q6, q21, q30, q36, q39–q41, q44–q45; flags (exponent e) on q22–q25; D (table coefficient) on q15–q17, q19, q26–q29, q31, q33, q35, q37–q38; H (table metadata) on q7, q9, q32, q42.",
+   "tof": 1,
+   "tof_mean": 1,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 1,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     18,
+     20
+    ],
+    "P": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     21,
+     30,
+     36,
+     39,
+     40,
+     41,
+     44,
+     45
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "D": [
+     15,
+     16,
+     17,
+     19,
+     26,
+     27,
+     28,
+     29,
+     31,
+     33,
+     35,
+     37,
+     38
+    ],
+    "H": [
+     7,
+     9,
+     32,
+     42
+    ]
+   }
+  },
+  {
+   "id": "coef2",
+   "start": 21378,
+   "end": 21681,
+   "title": "Second coefficient arithmetic",
+   "desc": "Second coefficient arithmetic. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"second_coefficient\"): v (square-root bits) on q10–q14, q18, q20; P (signed product) on q0–q6, q21, q30, q36, q39–q41, q44–q45; flags (exponent e) on q22–q25; D (table coefficient) on q15–q17, q19, q26–q27, q29, q31, q33, q35, q37–q38, q43; H (table metadata) on q7, q9, q32, q42–q43; snapshot bit on q28.",
+   "tof": 43,
+   "tof_mean": 43,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 36,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     18,
+     20
+    ],
+    "P": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     21,
+     30,
+     36,
+     39,
+     40,
+     41,
+     44,
+     45
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "D": [
+     15,
+     16,
+     17,
+     19,
+     26,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     38,
+     43
+    ],
+    "H": [
+     7,
+     9,
+     32,
+     42,
+     43
+    ],
+    "snapshot": [
+     28
+    ]
+   }
+  },
+  {
+   "id": "meta2",
+   "start": 21681,
+   "end": 21766,
+   "title": "Second metadata retired",
+   "desc": "Second metadata retired, inverse product data. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"inverse_product_data\"): v (square-root bits) on q10–q14, q18, q20; product word on q0–q6, q21, q30, q36, q39–q42, q44–q45; flags (exponent e) on q22–q25; D (table coefficient) on q15–q17, q19, q26–q27, q29, q31, q33, q35, q37–q38, q43; H (table metadata) on q7, q9, q32; snapshot bit on q28.",
+   "tof": 0,
+   "tof_mean": 0,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 1,
+   "registers": {
+    "v": [
+     10,
+     11,
+     12,
+     13,
+     14,
+     18,
+     20
+    ],
+    "word": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     21,
+     30,
+     36,
+     39,
+     40,
+     41,
+     42,
+     44,
+     45
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "D": [
+     15,
+     16,
+     17,
+     19,
+     26,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     38,
+     43
+    ],
+    "H": [
+     7,
+     9,
+     32
+    ],
+    "snapshot": [
+     28
+    ]
+   }
+  },
+  {
+   "id": "seed_clr",
+   "start": 21766,
+   "end": 24203,
+   "title": "Seed cleared",
+   "desc": "Seed cleared. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"seed_cleared\"): v (square-root bits) on q12, q14, q18, q20–q21, q39, q45; h (residual) on q0–q6, q30, q36, q42; flags (exponent e) on q22–q25; D (table coefficient) on q15–q17, q19, q26–q27, q29, q31, q33, q35, q37–q38, q43; H (table metadata) on q9, q32, q40; snapshot bit on q28.",
+   "tof": 147,
+   "tof_mean": 130.263,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 139,
+   "registers": {
+    "v": [
+     12,
+     14,
+     18,
+     20,
+     21,
+     39,
+     45
+    ],
+    "h": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     30,
+     36,
+     42
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "D": [
+     15,
+     16,
+     17,
+     19,
+     26,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     38,
+     43
+    ],
+    "H": [
+     9,
+     32,
+     40
+    ],
+    "snapshot": [
+     28
+    ]
+   }
+  },
+  {
+   "id": "csrc",
+   "start": 24203,
+   "end": 24232,
+   "title": "Coefficient sources restored",
+   "desc": "Coefficient sources restored. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder).",
+   "tof": 3,
+   "tof_mean": 3,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 0
+  },
+  {
+   "id": "a_rest",
+   "start": 24232,
+   "end": 24734,
+   "title": "A restored",
+   "desc": "A restored. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"A_restored\"): v (square-root bits) on q12, q14, q18, q20–q21, q39, q41, q45; h (residual) on q0–q6, q30, q36, q42; flags (exponent e) on q22–q25; A (restored coefficient) on q15–q17, q19, q26–q27, q29, q31, q33, q35, q37–q38, q43; H (table metadata) on q9, q32, q34, q40, q44.",
+   "tof": 36,
+   "tof_mean": 36,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 36,
+   "registers": {
+    "v": [
+     12,
+     14,
+     18,
+     20,
+     21,
+     39,
+     41,
+     45
+    ],
+    "h": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     30,
+     36,
+     42
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "A": [
+     15,
+     16,
+     17,
+     19,
+     26,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     38,
+     43
+    ],
+    "H": [
+     9,
+     32,
+     34,
+     40,
+     44
+    ]
+   }
+  },
+  {
+   "id": "r_paid",
+   "start": 24734,
+   "end": 26132,
+   "title": "Raw root restored, R repaid",
+   "desc": "Raw root restored, with R repaid. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"raw_root_restored_with_paid_R\"): v (square-root bits) on q7–q8, q11–q14, q18, q20–q21, q39, q41, q45; h (residual) on q0–q6, q30, q36, q42; flags (exponent e) on q22–q25; A (restored coefficient) on q15–q17, q19, q26–q27, q29, q31, q33, q35, q37–q38, q43; H (table metadata) on q9, q32, q34, q40, q44; phase snapshot on q28.",
+   "tof": 18,
+   "tof_mean": 18,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 3,
+   "registers": {
+    "v": [
+     7,
+     8,
+     11,
+     12,
+     13,
+     14,
+     18,
+     20,
+     21,
+     39,
+     41,
+     45
+    ],
+    "h": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     30,
+     36,
+     42
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ],
+    "A": [
+     15,
+     16,
+     17,
+     19,
+     26,
+     27,
+     29,
+     31,
+     33,
+     35,
+     37,
+     38,
+     43
+    ],
+    "H": [
+     9,
+     32,
+     34,
+     40,
+     44
+    ],
+    "phase_snapshot": [
+     28
+    ]
+   }
+  },
+  {
+   "id": "body_ret",
+   "start": 26132,
+   "end": 33310,
+   "title": "Body return",
+   "desc": "Body return (mostly measurement-conditioned clean-up). Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"body_restored\"): v (square-root bits) on q7–q8, q11–q14, q18, q20–q21, q39, q41, q45; h (residual) on q0–q6, q30, q36, q42; flags (exponent e) on q22–q25.",
+   "tof": 30,
+   "tof_mean": 6.363,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 26,
+   "registers": {
+    "v": [
+     7,
+     8,
+     11,
+     12,
+     13,
+     14,
+     18,
+     20,
+     21,
+     39,
+     41,
+     45
+    ],
+    "h": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     30,
+     36,
+     42
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ]
+   }
+  },
+  {
+   "id": "root_inv",
+   "start": 33310,
+   "end": 34523,
+   "title": "Square root undone",
+   "desc": "Square root undone. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"root_restored\"): n (normalised x) on q0–q8, q11–q14, q18, q20–q21, q30, q36, q39, q41–q42, q45; flags (exponent e) on q22–q25.",
+   "tof": 96,
+   "tof_mean": 96,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 84,
+   "registers": {
+    "n": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     12,
+     13,
+     14,
+     18,
+     20,
+     21,
+     30,
+     36,
+     39,
+     41,
+     42,
+     45
+    ],
+    "flags": [
+     22,
+     23,
+     24,
+     25
+    ]
+   }
+  },
+  {
+   "id": "norm_inv",
+   "start": 34523,
+   "end": 34778,
+   "title": "Normalisation undone",
+   "desc": "Logical input restored (normalisation undone). Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder). Registers at the end of this stage (the builder's own owner map at its cut \"logical_input_restored\"): x on q0–q8, q11–q14, q18, q20–q21, q30, q36, q39, q41–q42, q45.",
+   "tof": 49,
+   "tof_mean": 43.493,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 10,
+   "registers": {
+    "x": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     7,
+     8,
+     11,
+     12,
+     13,
+     14,
+     18,
+     20,
+     21,
+     30,
+     36,
+     39,
+     41,
+     42,
+     45
+    ]
+   }
+  },
+  {
+   "id": "layout",
+   "start": 34778,
+   "end": 34789,
+   "title": "Final layout swaps",
+   "desc": "Final layout swaps. Boundary read from the circuit generator's own cut list (Syed Asad Ali's builder).",
+   "tof": 0,
+   "tof_mean": 0,
+   "ev": [
+    "documented"
+   ],
+   "n_zpow": 0,
+   "n_hmr": 0
+  }
+ ],
+ "groups": [
+  {
+   "name": "x_reg",
+   "qubits": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "role": "input register \"x\" (little endian): holds x at the start, is rewritten in place by the normalisation and the square root, and is restored at the end",
+   "evidence": "verifier contract + register declaration in the file"
+  },
+  {
+   "name": "flags",
+   "qubits": [
+    22,
+    23,
+    24,
+    25
+   ],
+   "role": "exponent flags: the even shift e (0..10) chosen by the normalisation, held for the whole body and used by the phase endpoint to rotate the quotient word; idle across most peak runs but information-bearing",
+   "evidence": "builder owner map at every cut (Syed Asad Ali's generator)"
+  },
+  {
+   "name": "root_v",
+   "qubits": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "role": "first half: the 12 square-root bits v, written in place over the top of x by the consuming square root (later some move to other wires; see each stage)",
+   "evidence": "builder owner map, cuts consumed_root..first_table"
+  },
+  {
+   "name": "residual_h",
+   "qubits": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "role": "first half: the 10-bit residual h of the square root, in place over the bottom of x",
+   "evidence": "builder owner map, cuts consumed_root..first_table"
+  },
+  {
+   "name": "coef_D1",
+   "qubits": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38
+   ],
+   "role": "first table load: the 13-bit coefficient D; measured away (HMR) before the divider at op 6,707 and reloaded on other wires by the second table",
+   "evidence": "builder owner map, cuts first_table..signed_product15"
+  },
+  {
+   "name": "meta_H1",
+   "qubits": [
+    39,
+    40,
+    41
+   ],
+   "role": "first table load: metadata bits H, retired after the first coefficient; the same wires later hold seed and product bits",
+   "evidence": "builder owner map, cut first_table"
+  },
+  {
+   "name": "scratch",
+   "qubits": [
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45
+   ],
+   "role": "all 24 non-input wires; registers move between them stage by stage (each stage note lists the owner map at its end)",
+   "evidence": "verifier contract"
+  }
+ ],
+ "totals": {
+  "toffoli_static": 1599,
+  "toffoli_mean_executed_300x": 1512.647,
+  "n_ops": 34789
+ }
+}

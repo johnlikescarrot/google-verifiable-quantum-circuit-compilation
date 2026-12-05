@@ -1,0 +1,57 @@
+name: Harvest top-10 Kaggle submissions
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["arena/2d67f962-google-verifiable-quantum-circ"]
+    paths:
+      - ".github/workflows/harvest.yml"
+      - "scripts/harvest_kaggle.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: harvest-top10
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Harvest notebooks from Kaggle
+        env:
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          python scripts/harvest_kaggle.py 2>&1 | tee harvest_run.log
+
+      - name: Commit materials back to PR branch
+        run: |
+          git config user.name "arena-agent"
+          git config user.email "agent@arena.ai"
+          git add materials harvest_run.log || true
+          git diff --cached --quiet && echo "no changes" && exit 0
+          git commit -m "harvest: top-10 Kaggle notebook sources/logs/outputs [skip ci]"
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:refs/heads/$GITHUB_REF_NAME" && break
+            sleep 10
+          done
+
+      - name: Upload raw harvest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-harvest
+          path: materials/harvest/
+          retention-days: 14
+          if-no-files-found: warn
