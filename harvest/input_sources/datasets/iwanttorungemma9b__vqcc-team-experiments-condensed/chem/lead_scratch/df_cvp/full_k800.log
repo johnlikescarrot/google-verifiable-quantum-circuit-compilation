@@ -1,0 +1,17 @@
+/root/venv_gpu/lib/python3.13/site-packages/torch/autograd/graph.py:823: UserWarning: Attempting to run cuBLAS, but there was no current CUDA context! Attempting to set the primary context... (Triggered internally at /pytorch/aten/src/ATen/cuda/CublasHandlePool.cpp:180.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+probe 0 k=800 86s lam min 2.205e-07 max 3.649e+00
+  floor 1e-09: AM 7.3966e-03 GM 6.0747e-06 gain_opt 41.63x e_opt brot8 0.00429 brot7 0.00858
+  floor 1e-07: AM 7.3966e-03 GM 6.0747e-06 gain_opt 41.63x e_opt brot8 0.00429 brot7 0.00858
+  floor 1e-06: AM 7.3966e-03 GM 1.2395e-05 gain_opt 29.14x e_opt brot8 0.00612 brot7 0.01225
+  quantiles lam 0.01:2.21e-07 0.1:2.21e-07 0.5:4.05e-06 0.9:1.99e-03 0.99:1.63e-01
+probe 1 k=800 172s lam min 2.159e-07 max 3.649e+00
+  floor 1e-09: AM 7.3447e-03 GM 6.0733e-06 gain_opt 41.49x e_opt brot8 0.00429 brot7 0.00857
+  floor 1e-07: AM 7.3447e-03 GM 6.0733e-06 gain_opt 41.49x e_opt brot8 0.00429 brot7 0.00857
+  floor 1e-06: AM 7.3447e-03 GM 1.2443e-05 gain_opt 28.98x e_opt brot8 0.00614 brot7 0.01227
+  quantiles lam 0.01:2.16e-07 0.1:2.16e-07 0.5:4.01e-06 0.9:1.99e-03 0.99:1.66e-01
+probe 2 k=800 259s lam min 2.151e-07 max 3.649e+00
+  floor 1e-09: AM 7.3492e-03 GM 6.0478e-06 gain_opt 41.59x e_opt brot8 0.00428 brot7 0.00856
+  floor 1e-07: AM 7.3492e-03 GM 6.0478e-06 gain_opt 41.59x e_opt brot8 0.00428 brot7 0.00856
+  floor 1e-06: AM 7.3492e-03 GM 1.2422e-05 gain_opt 29.02x e_opt brot8 0.00613 brot7 0.01226
+  quantiles lam 0.01:2.15e-07 0.1:2.15e-07 0.5:4.01e-06 0.9:1.99e-03 0.99:1.67e-01

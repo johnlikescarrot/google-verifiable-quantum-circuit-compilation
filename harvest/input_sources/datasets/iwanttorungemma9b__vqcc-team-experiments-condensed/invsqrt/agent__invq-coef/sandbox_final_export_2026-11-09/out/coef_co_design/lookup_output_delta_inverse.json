@@ -1,0 +1,261 @@
+{
+  "evidence": "partial-check: actual target KMX suffix sensitivities on each changed row; every proposed output toggle set was replayed exactly in the zero-HMR branch",
+  "source_kmx_sha256": "b43482a503429b58ebca30faa502fe319de3806940f0e31d20bed36da663809d",
+  "scope": "256-row representatives; one d=0 input per row; HMR outcomes fixed to zero; outputs checked at curvature, derivative-seed, derivative-base, V, and intercept-high boundaries",
+  "lookup_output_wires_allowed": [
+    22,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61
+  ],
+  "changed_rows": [
+    7,
+    14,
+    25,
+    51,
+    54,
+    57,
+    59,
+    71,
+    85,
+    238
+  ],
+  "exact_inverse_count": 0,
+  "row_results": [
+    {
+      "row": 7,
+      "base_state": {
+        "curvature": 118,
+        "initial_derivative_low10": 103,
+        "derivative_base": 85331,
+        "V": 662583,
+        "intercept_high": 175
+      },
+      "target_state": {
+        "curvature": 118,
+        "initial_derivative_low10": 103,
+        "derivative_base": 85330,
+        "V": 662581,
+        "intercept_high": 175
+      },
+      "target_delta_hex": "0x1000040000",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    },
+    {
+      "row": 14,
+      "base_state": {
+        "curvature": 103,
+        "initial_derivative_low10": 54,
+        "derivative_base": 79108,
+        "V": 453162,
+        "intercept_high": 171
+      },
+      "target_state": {
+        "curvature": 103,
+        "initial_derivative_low10": 54,
+        "derivative_base": 79108,
+        "V": 453163,
+        "intercept_high": 171
+      },
+      "target_delta_hex": "0x800000000",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    },
+    {
+      "row": 25,
+      "base_state": {
+        "curvature": 86,
+        "initial_derivative_low10": 942,
+        "derivative_base": 70746,
+        "V": 299360,
+        "intercept_high": 165
+      },
+      "target_state": {
+        "curvature": 86,
+        "initial_derivative_low10": 942,
+        "derivative_base": 70746,
+        "V": 299361,
+        "intercept_high": 165
+      },
+      "target_delta_hex": "0x800000000",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    },
+    {
+      "row": 51,
+      "base_state": {
+        "curvature": 58,
+        "initial_derivative_low10": 514,
+        "derivative_base": 55926,
+        "V": 563456,
+        "intercept_high": 152
+      },
+      "target_state": {
+        "curvature": 58,
+        "initial_derivative_low10": 514,
+        "derivative_base": 55926,
+        "V": 563455,
+        "intercept_high": 152
+      },
+      "target_delta_hex": "0xff800000000",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    },
+    {
+      "row": 54,
+      "base_state": {
+        "curvature": 55,
+        "initial_derivative_low10": 168,
+        "derivative_base": 54550,
+        "V": 423550,
+        "intercept_high": 151
+      },
+      "target_state": {
+        "curvature": 55,
+        "initial_derivative_low10": 168,
+        "derivative_base": 54550,
+        "V": 423551,
+        "intercept_high": 151
+      },
+      "target_delta_hex": "0x800000000",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    },
+    {
+      "row": 57,
+      "base_state": {
+        "curvature": 54,
+        "initial_derivative_low10": 901,
+        "derivative_base": 53233,
+        "V": 299871,
+        "intercept_high": 150
+      },
+      "target_state": {
+        "curvature": 54,
+        "initial_derivative_low10": 901,
+        "derivative_base": 53232,
+        "V": 299869,
+        "intercept_high": 150
+      },
+      "target_delta_hex": "0x1000040000",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    },
+    {
+      "row": 59,
+      "base_state": {
+        "curvature": 52,
+        "initial_derivative_low10": 53,
+        "derivative_base": 52381,
+        "V": 400867,
+        "intercept_high": 149
+      },
+      "target_state": {
+        "curvature": 52,
+        "initial_derivative_low10": 53,
+        "derivative_base": 52381,
+        "V": 400868,
+        "intercept_high": 149
+      },
+      "target_delta_hex": "0x3800000000",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    },
+    {
+      "row": 71,
+      "base_state": {
+        "curvature": 44,
+        "initial_derivative_low10": 528,
+        "derivative_base": 47720,
+        "V": 618068,
+        "intercept_high": 144
+      },
+      "target_state": {
+        "curvature": 44,
+        "initial_derivative_low10": 528,
+        "derivative_base": 47719,
+        "V": 618066,
+        "intercept_high": 144
+      },
+      "target_delta_hex": "0x30003c0000",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    },
+    {
+      "row": 85,
+      "base_state": {
+        "curvature": 39,
+        "initial_derivative_low10": 16,
+        "derivative_base": 43102,
+        "V": 695548,
+        "intercept_high": 139
+      },
+      "target_state": {
+        "curvature": 38,
+        "initial_derivative_low10": 16,
+        "derivative_base": 43101,
+        "V": 695547,
+        "intercept_high": 139
+      },
+      "target_delta_hex": "0x38000c0001",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    },
+    {
+      "row": 238,
+      "base_state": {
+        "curvature": 39,
+        "initial_derivative_low10": 334,
+        "derivative_base": 51612,
+        "V": 387893,
+        "intercept_high": 187
+      },
+      "target_state": {
+        "curvature": 39,
+        "initial_derivative_low10": 334,
+        "derivative_base": 51612,
+        "V": 387894,
+        "intercept_high": 187
+      },
+      "target_delta_hex": "0x1800000000",
+      "single_toggle_map_rank": 35,
+      "linear_solution_exists": false
+    }
+  ]
+}

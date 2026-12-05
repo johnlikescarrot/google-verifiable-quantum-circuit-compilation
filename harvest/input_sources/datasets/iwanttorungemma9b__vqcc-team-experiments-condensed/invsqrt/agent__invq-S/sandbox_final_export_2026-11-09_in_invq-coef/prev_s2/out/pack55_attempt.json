@@ -1,0 +1,19 @@
+{
+  "attempt": "Sol-B exact all-outcome basis-support wire packing (pack_reachable_wires.py) adapted to /home/user/work; adapted script out/tools_local/pack55.py",
+  "source": "bundle/relay_1810/solb_width/candidates/syed_outer61_bridge_v1/invsqrt.kmx",
+  "profile": "bundle/relay_1810/solb_width/candidates/syed_outer61_bridge_v1/syed_outer_width_stage3_liveness_full.json",
+  "basis": "bundle/relay_1810/solb_width/candidates/syed_outer61_bridge_v1/syed_outer_width_stage3_basis_full.json",
+  "compact_after_source_line": 23667,
+  "requested_span_peak_limit": 55,
+  "result": "FAILED at source line 23679 while allocating qubit 28: all 55 requested physical slots already occupied, so at least 56 simultaneously live reachable basis-support wires occur in the unmodified suffix.",
+  "minimum_successful_suffix_limit_with_this_algorithm": 61,
+  "higher_limits_failed": {
+    "56": "failed at source line 23683 allocating q41",
+    "57": "failed at source line 23687 allocating q50",
+    "58": "failed at source line 23691 allocating q51",
+    "59": "failed at source line 23752 allocating q61",
+    "60": "failed at source line 25565 allocating q51"
+  },
+  "successful": "limit 61 produced PACKED 62 48587 (full circuit still 62 physical qubits; 61-wire suffix), equivalent to the existing verified 61-wire bridge.",
+  "conclusion": "No automatic or obvious schedule-only rewrite can reach a 55-wire span peak on the Sol-B 61-wire exact bridge; reaching 55 would require evicting at least one of the 55 entry basis functions or otherwise changing the arithmetic, i.e. an actually synthesized column-stream netlist, which was not built."
+}

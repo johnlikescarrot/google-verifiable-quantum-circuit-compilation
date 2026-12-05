@@ -1,0 +1,14 @@
+{
+  "mission": "dfthcsos C 44->43/42 feasibility (df_c43)",
+  "status": "NEGATIVE - no candidate built",
+  "evidence_level": "exact-check of the error_2 model (official error_2 reproduced to 1e-13); no official verifier run because no feasible table exists",
+  "cost_model_exact": {"C44": {"T_total": 14966, "score_at_fixed_lambda": 299672192.42}, "C43": {"T_total": 14888, "score_at_fixed_lambda": 298110356.86}, "C42": {"T_total": 14809, "score_at_fixed_lambda": 296528497.78}, "Q": 427, "one_forward_loader_toffoli_score_units": 40047},
+  "min_error2_fixed_public_vectors": {"C44": 0.0197424, "C43": 0.0212837, "C42": 0.0233672, "solver": "BCD with closed-form rank-C block updates (3 inits at C43 agree to 1e-6)"},
+  "needed_at_C43": {"error2_target": 0.0199, "gap_uHa": 1384, "delta_e2sq": -5.70e-05},
+  "single_word_moves_C43": {"candidates": 167506, "improving": 12167, "best_delta_e2sq": -2.40e-08, "best_uHa": 0.56, "sum_best_per_row_1129_rows_uHa": 60, "free_yblock_bit0_moves_improving": 0},
+  "iterated_1opt_descent_C43": {"changed_words": 905, "batches_touched": 15, "error2": 0.0212144, "gain_uHa": 69, "remaining_gap_uHa": 1314, "rate_end_uHa_per_word": "~0.05-0.1"},
+  "single_row_replacement_optimistic": {"uHa_per_group": [6.8, 6.2, 9.5, 7.2, 8.3, 5.5, 9.6, 12.6], "patch_cost_per_row_toffolis": 14, "patch_cost_uHa_equivalent": 300},
+  "residual_spectrum_C43": {"top8_lambda2": 5.77e-05, "note": "Eckart-Young bound is weak (allows 2 rows) but a row can only add rank-one terms alpha_c u'u'^T per copy; the realised gain is 6-13 uHa per row"},
+  "patch_mechanism": "verified: loaders 1-14 accept extra rank-2 products inserted before the first HMR (exact all-address both-pass check PASS on synthetic edits); loader 0 has no such window",
+  "conclusion": "C=43 needs dense re-quantisation of essentially all rows/batches (continuous fits cross the gate only with ~17k changed words), i.e. full re-synthesis of all 15 loaders at public quality, which is not available (public planner not released; our wave-1 planners are about +68 Toffolis worse in total, > the 39-Toffoli break-even)."
+}

@@ -1,0 +1,24 @@
+QCC Shared Products Phase Cleanup — component attribution
+
+This portfolio combines public circuit and chemistry work with an independent
+measurement-cleanup change and a small chemistry refit. It is not an entirely
+original portfolio. Verification is sampled; universal DQI correctness is not
+claimed. See the associated notebook for the measured comparison and scope.
+
+DQI: Ertugrul Ozer V46, with credited Goodpjw2008 and evgendvorkin changes,
+building on Tony Li, Syed Asad Ali, ThemBones and upstream contributors:
+https://www.kaggle.com/code/ozertuu/google-quantum-ai-vqcc-33-17067-sota-apex
+The eight conditional cleanup edits in this package are our subsequent change.
+
+Chemistry: prvsiyan factor refit with Maoxin123, ThemBones, Almond Labs and
+marculera loader/factorization lineage; our additional bounded weight/offset
+scaling is described in the notebook.
+https://www.kaggle.com/code/prvsiyan/verifier-guided-quantum-circuit-optimization
+
+Inverse: varianceofx phase fold on the Rithvik Redrouthu, ThemBones and Syed
+Asad Ali circuit lineage. Competition and reference verifiers: Google Quantum AI.
+
+Component licenses and notices remain those of their respective original
+sources. The associated notebook release is Apache-2.0; this notice does not
+assert that every inherited datum is relicensed or that Google reference data
+is public domain.

@@ -1,0 +1,163 @@
+name: Kaggle VQCC Pipeline (880898ca)
+
+on:
+  push:
+    branches:
+      - 'arena/880898ca-google-verifiable-quantum-circ'
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    if: "!contains(github.event.head_commit.message, '[no-actions]')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    env:
+      SEC_KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      SEC_KAGGLE_ACCESS_TOKEN: ${{ secrets.KAGGLE_ACCESS_TOKEN }}
+      SEC_KAGGLE_TOKEN: ${{ secrets.KAGGLE_TOKEN }}
+      SEC_KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      SEC_KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+      SEC_KAGGLE_JSON: ${{ secrets.KAGGLE_JSON }}
+    steps:
+      - name: Free runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h
+
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/880898ca-google-verifiable-quantum-circ
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies & kickmix-engine
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            kaggle==2.2.5 six kagglehub requests numpy scipy kickmix \
+            https://github.com/manwithacat/kickmix-engine/releases/download/v0.6.0/kickmix_engine-0.6.0-cp312-abi3-manylinux_2_28_x86_64.whl
+
+      - name: Read pipeline_config.json
+        id: cfg
+        run: |
+          MODE=$(python -c "import json; print(json.load(open('pipeline_config.json'))['mode'])")
+          TOP_K=$(python -c "import json; print(json.load(open('pipeline_config.json')).get('top_k', 10))")
+          MSG=$(python -c "import json; print(json.load(open('pipeline_config.json')).get('submit_message', 'VQCC submission'))")
+          SCRIPT=$(python -c "import json; print(json.load(open('pipeline_config.json')).get('script', ''))")
+          echo "mode=${MODE}" >> "$GITHUB_OUTPUT"
+          echo "top_k=${TOP_K}" >> "$GITHUB_OUTPUT"
+          echo "msg=${MSG}" >> "$GITHUB_OUTPUT"
+          echo "script=${SCRIPT}" >> "$GITHUB_OUTPUT"
+
+      - name: Check Kaggle auth status (redacted)
+        run: |
+          python scripts/kaggle_auth.py
+
+      - name: Harvest top Kaggle submissions & competition data
+        if: steps.cfg.outputs.mode == 'harvest'
+        run: |
+          python scripts/harvest_kaggle.py --out-dir /tmp/harvest_out --top-k "${{ steps.cfg.outputs.top_k }}"
+
+      - name: Sync compact sources & score all unique candidates
+        if: steps.cfg.outputs.mode == 'harvest'
+        run: |
+          python scripts/sync_and_score_harvest.py \
+            --harvest-out /tmp/harvest_out \
+            --repo-harvest-dir harvest \
+            --best-members-dir /tmp/best_members
+
+      - name: Commit & push harvested sources, logs, and scores to PR branch
+        if: steps.cfg.outputs.mode == 'harvest'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin arena/880898ca-google-verifiable-quantum-circ
+          git add harvest/
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync harvested Top-10 Kaggle sources, logs, manifests & baseline scores [no-actions]"
+            git push origin arena/880898ca-google-verifiable-quantum-circ
+          fi
+
+      - name: Upload best binary circuit members
+        if: steps.cfg.outputs.mode == 'harvest' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-880898ca-best-members
+          path: /tmp/best_members
+          include-hidden-files: true
+          if-no-files-found: warn
+
+      - name: Upload competition verifiers
+        if: steps.cfg.outputs.mode == 'harvest' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-880898ca-verifiers
+          path: /tmp/harvest_out/competition/verifiers
+          include-hidden-files: true
+          if-no-files-found: warn
+
+      - name: Run custom compute/optimization script
+        if: steps.cfg.outputs.mode == 'custom_script'
+        run: |
+          mkdir -p /tmp/custom_out
+          python "${{ steps.cfg.outputs.script }}"
+
+      - name: Sync custom script results to PR branch
+        if: steps.cfg.outputs.mode == 'custom_script'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin arena/880898ca-google-verifiable-quantum-circ
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync custom compute results [no-actions]"
+            git push origin arena/880898ca-google-verifiable-quantum-circ
+          fi
+
+      - name: Upload custom output
+        if: steps.cfg.outputs.mode == 'custom_script' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-880898ca-custom-output
+          path: /tmp/custom_out
+          include-hidden-files: true
+          if-no-files-found: warn
+
+      - name: Submit submission.zip to Kaggle
+        if: steps.cfg.outputs.mode == 'submit'
+        run: |
+          mkdir -p docs
+          python scripts/submit_kaggle.py \
+            --file submission.zip \
+            --message "${{ steps.cfg.outputs.msg }}" \
+            --poll-seconds 2100 \
+            --report-out docs/kaggle_submission_report.json
+
+      - name: Commit & push Kaggle submission report to PR branch
+        if: steps.cfg.outputs.mode == 'submit' && always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin arena/880898ca-google-verifiable-quantum-circ
+          if [ -f docs/kaggle_submission_report.json ]; then
+            git add docs/kaggle_submission_report.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Record official Kaggle submission report [no-actions]"
+              git push origin arena/880898ca-google-verifiable-quantum-circ
+            fi
+          fi
+
+      - name: Upload submission report
+        if: steps.cfg.outputs.mode == 'submit' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vqcc-880898ca-submission-report
+          path: docs/kaggle_submission_report.json
+          if-no-files-found: warn

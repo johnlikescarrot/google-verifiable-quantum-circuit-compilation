@@ -1,0 +1,60 @@
+{
+ "task": "invsqrt",
+ "sha12": "e46d90c36d1b",
+ "sha256": "e46d90c36d1beb3ce7731a3e0b5c3659b3cda7f5f290b73c6c34513d96c005b6",
+ "path": "kmx/invsqrt/e46d90c36d1b.kmx",
+ "what": "Dead-write fix on dcde7078: a CCX whose target is only X-measured afterwards becomes an HMR plus a classically controlled CZ.",
+ "base": {
+  "sha12": "dcde70780434",
+  "sha256": "dcde70780434501912c5cc032c6dfad25ac694d50da4e8e45cdb65115baa81b2",
+  "path": "kmx/invsqrt/dcde70780434.kmx",
+  "score": 78765.51312151134,
+  "toffoli_count": 1480.7496921576028,
+  "num_qubits": 46,
+  "rotation_count": 33.0,
+  "worst_error_over_tolerance": 0.9986660009092673,
+  "source": "official verifier record in the public output of atakanaldemir/quantum-circuits-iso-gap-dqi-h5 (inverse_fresh_full64.json)"
+ },
+ "recipe": {
+  "op_index_base": 0,
+  "ops_counted": "every kmx line except APPEND_TO_REGISTER, REGISTER, INFO_TAG, DEBUG_PRINT",
+  "edit": [
+   "op 3292: `CCX q16 q20 q21` -> `HMR q21 b61` followed by `CZ q16 q20 if b61`",
+   "op 3403: the original `HMR q21 b61` is removed (b61 is not used before it)"
+  ],
+  "then": "kmx -> kmb with kickmix (Circuit.from_file(kmx, format='kmx').to_file(kmb, format='kmb')) gives sha256 e46d90c3...",
+  "base_kmx_sha256": "3b39b2173669cbdf6a3e2f11ad658a8a0b264c19908e2f6965927bc5c705a02e",
+  "kmx_sha256": "69872bf5557a94e4a7425c9470b7a0451958e18276f2be178b5b0ee27dddb1b1",
+  "kmx_line_of_op_3292": 3316,
+  "kmx_line_of_op_3403": 3427
+ },
+ "official": {
+  "score": 78719.52914734723,
+  "toffoli_count": 1479.7500405453395,
+  "num_qubits": 46,
+  "rotation_count": 33.0,
+  "worst_error_over_tolerance": 0.9986660009092673
+ },
+ "kmsim_all_inputs": {
+  "worst_ratio": "0.9986660009092673",
+  "toff_mean": "1479.75516650646",
+  "restored": "True",
+  "dirty": "0",
+  "bad_reset": "0"
+ },
+ "cost_change_percent": -0.05838084758384987,
+ "first_public": {
+  "notebook": "asteriospanoras/qcc-27-30-public-frontier-free-cz-fix-in-invsq",
+  "url": "https://www.kaggle.com/code/asteriospanoras/qcc-27-30-public-frontier-free-cz-fix-in-invsq",
+  "version": 5,
+  "date_utc": "2026-11-14",
+  "note": "also in version 4 of that notebook (pushed, not submitted; no receipt kept)"
+ },
+ "receipts": [
+  "out33",
+  "out35",
+  "out37",
+  "out39",
+  "out40"
+ ]
+}

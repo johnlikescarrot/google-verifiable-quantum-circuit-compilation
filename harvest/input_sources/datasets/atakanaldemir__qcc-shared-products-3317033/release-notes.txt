@@ -1,0 +1,22 @@
+# QCC: Shared Products and Controlled Refits
+
+## The fixed-word 3,357-AND portfolio
+
+The current release combines three credited public circuit lines. We checked all 91,425 seven-bit angle words against the previous 3,375-AND control. The public loader replacement saves 18 ANDs per pass with the same 128 loader wires and 405 total chemistry qubits. A controlled comparison uses the same new loaders with both factor files.
+
+| Factor on the same loaders | Chemistry cost | Local geometric mean |
+| --- | ---: | ---: |
+| Previously pinned factors | 251,089,996.101769 | 33.17031 |
+| Selected public refit | 251,089,557.508397 | 33.17033 |
+
+Both factors passed two independent 78,016-shot word, phase and workspace checks with the official chemistry functions and exact packed-pair physical errors. The 37-qubit inverse passed 200,540,928 local shots with chunked reference allocation and a bit-exact bulk phase reader. The 102,400-shot DQI result is prior evidence reused by exact circuit hash. This run checks and packages all 18 payloads. The geometric mean is a local estimate. DQI validation is scoped to the recorded shots.
+
+Our recent experiments include reachable-state product resynthesis, alternative word group sizes and inverse phase refits. The current costs come from the public components credited below. Earlier Shared Products experiments are available in the prior notebook versions.
+
+## Sources and credit
+
+- Maoxin123, ThemBones and Almond Labs developed the chemistry loader family. The selected binaries are distributed through [Ertuğrul Özer V45](https://www.kaggle.com/code/ozertuu/google-quantum-ai-vqcc-33-170350?scriptVersionId=372794852).
+- The selected coefficients are goodpjw2008's refit of prvsiyan's 70ace3ef table, initialized from Leo Tang.
+- The inverse uses varianceofx's three-T phase fold on the Rithvik Redrouthu, ThemBones and Syed Asad Ali circuit lineage.
+- The decoder comes from the Tony Li, Syed Asad Ali, ThemBones, Atakan Aldemir, SomeJoint and James Day lineage. We pinned the same decoder as the [goodpjw2008 3,375-AND comparison](https://www.kaggle.com/code/goodpjw2008/qcc-3-375-t-loaders-tight-table-lb-33-13521?scriptVersionId=372246392).
+- The competition, reference data and verifiers are provided by Google Quantum AI. The credited upstream notebook code is distributed under Apache-2.0.

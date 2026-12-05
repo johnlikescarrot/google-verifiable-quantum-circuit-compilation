@@ -1,0 +1,60 @@
+{
+  "origin_notebook": "https://www.kaggle.com/code/atakanaldemir/qcc-terminal-readout-and-phase-folds?scriptVersionId=370427472",
+  "origin_own_version": 40,
+  "origin_own_run": 370427472,
+  "canonical_visible_audit_sha256": "74987473a28ac7416a109c2c31f2bb6875343c9708adfbbff3157949ed1c474f",
+  "official_inputs": {
+    "kickmix/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "kickmix/kickmix.so": "c66b3216c4029e0cdfd09054306aa0feadf53ab2f50c1164e37f752874e5005e",
+    "verifiers/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "verifiers/dfthcsos/FeMoCo76o113e.fcidump": "e5a48af746fd075026dec9e8f5df2d363802a121e8c53af9a0b984bde695e1bd",
+    "verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz": "7b7facf63fe35a9d9d3d00787ffdb700c863fa845fe4724d7f7c54778151cd87",
+    "verifiers/dfthcsos/SCORING_README.md": "c2228569f96e58e118419bc32be2be9e33d6abffb8117cb0b91e1fc25b2a0230",
+    "verifiers/dfthcsos/__init__.py": "81915e324cc0cade67f52a54b7a51991fd96abaea94d1f8a4d423dae20e57348",
+    "verifiers/dfthcsos/scoreinfra/__init__.py": "be90e0d503d5c20dcac0102af638b9a4ccad0341daa5baa5d49216a259e4516f",
+    "verifiers/dfthcsos/scoreinfra/circuits.py": "fc027b52fdcebe14404f403a089122485d097ed65d03e6d989623d620b1ab68c",
+    "verifiers/dfthcsos/scoreinfra/costs_prepare.py": "7f1e190c42fc5325f3e6689fbbef51f95b0cb12f1c828cda92b6c088e72206da",
+    "verifiers/dfthcsos/scoreinfra/dfthc_math.py": "ae82898d47a7a86b96378fb906e0f8a9f46003065cf19c7c09952a123b5b5af8",
+    "verifiers/dfthcsos/scoreinfra/reference.py": "a2d5a63191d655729e29f0fde1e85fe4630bf896a91a63bb894d8d7daf71ed39",
+    "verifiers/dfthcsos/verify.py": "0775be7a528922367caebe9e4d051d6199811f1aefeaa4b793eaaa4621b8ec9d",
+    "verifiers/dqi/__init__.py": "01c870aa9763f4e4357fc6654bff1d3296cec995bd0943f87b4a48946ada5b40",
+    "verifiers/dqi/dqi_reference_circuit.py": "2b8e1b80a806157c333a7e308eaf2499ee09de499efbc05875202c327959959e",
+    "verifiers/dqi/verify_submission_dqi.py": "f14274bc0943fb9769ddb01131be6063191a15009fe1caf1d4bdd9fd25194e65",
+    "verifiers/invsqrt/__init__.py": "e9a6ecf253c343528578be5fa92eb820ccade63333aebb784552fb4ae75dbc0b",
+    "verifiers/invsqrt/nr_reference_circuit.py": "bb90330dcf774f7b502de471293facba67f27952cc8808fe4a9970a9b1322e23",
+    "verifiers/invsqrt/verify_submission_invsqrt.py": "ddef520dec6b68d1cf0a6f328ddd36d79eb84570b9192cf3f7acaf073f06733a"
+  },
+  "invsqrt_sha256": "0af21cb823328f6d91fbd62d6c09e48900cc5e36e343ed31681b5e87a8856b1b",
+  "full_inverse_runs": [
+    {
+      "result": {
+        "circuit_sha256": "0af21cb823328f6d91fbd62d6c09e48900cc5e36e343ed31681b5e87a8856b1b",
+        "max_toffoli_count": 1560,
+        "num_ops": 20833,
+        "num_qubits": 44,
+        "reaction_depth": 1233,
+        "rotation_count": 33,
+        "rotation_eps": 1.6406054738480745e-13,
+        "score": 74797.36535717871,
+        "status": "PASS",
+        "t_count": 2.499900279707492,
+        "toffoli_count": 1459.3748802688297,
+        "toffoli_equivalent": 1699.9401217540617,
+        "verified_shots": 200540928,
+        "worst_error_over_tolerance": 0.9995605646154176,
+        "worst_x": 231
+      },
+      "runtime": "/tmp/qcc_nullspace_o9x_m7lx/runtime/lib/python3.13/site-packages/kickmix.so",
+      "salt": "",
+      "seconds": 616.1708831440001,
+      "task": "invsqrt"
+    }
+  ],
+  "reused_evidence_origin": {
+    "canonical_visible_audit_sha256": "69dac4e989ee29c8bf8539a2e56bbb44057c68c9d4cd5c0e1a055a03edb9f026",
+    "fresh_full_in_origin": true,
+    "original_download_bytes_claim": false,
+    "own_run": 370353455
+  },
+  "fresh_inverse_this_release": false
+}

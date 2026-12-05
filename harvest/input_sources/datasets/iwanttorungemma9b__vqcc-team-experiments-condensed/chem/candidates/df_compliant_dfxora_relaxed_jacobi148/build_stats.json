@@ -1,0 +1,431 @@
+[
+  {
+    "t": 217,
+    "infra": 80,
+    "n_ccx": 297,
+    "qubits": 128,
+    "n_phases": 9,
+    "z_cache_computes": 11,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "k": 0,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/candidates/public_clean_target_cap8s_relaxed_affine_k0k2k8k10_v1/angle_k_0.kmb",
+    "decomposition": "decompositions/affine_decomp0.npz",
+    "emitter": "cap8s_affine_relaxed",
+    "affine_rows": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "affine_offset": 0,
+    "pre_rows": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "pre_offset": 0,
+    "cnot_count_each_direction": 0,
+    "verified_physical_delta": true,
+    "plan_path": "plans/plan_k0.json"
+  },
+  {
+    "t": 216,
+    "infra": 83,
+    "n_ccx": 299,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      3,
+      1,
+      2
+    ],
+    "k": 1,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_1.kmb",
+    "decomposition": "decompositions/source_public_decomp1.npz",
+    "emitter": "cap8"
+  },
+  {
+    "t": 216,
+    "infra": 82,
+    "n_ccx": 298,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 2,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/candidates/public_clean_target_cap8s_relaxed_affine_k0k2k8k10_v1/angle_k_2.kmb",
+    "decomposition": "decompositions/affine_decomp2.npz",
+    "emitter": "cap8s_affine",
+    "affine_rows": [
+      1,
+      2,
+      4,
+      9
+    ],
+    "affine_offset": 8,
+    "pre_rows": [
+      1,
+      2,
+      4,
+      9
+    ],
+    "pre_offset": 8,
+    "cnot_count_each_direction": 1,
+    "verified_physical_delta": true,
+    "plan_path": "plans/affine_plan_k2.json"
+  },
+  {
+    "t": 216,
+    "infra": 82,
+    "n_ccx": 298,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 3,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_3.kmb",
+    "decomposition": "decompositions/source_public_decomp3.npz",
+    "emitter": "cap8s"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      2,
+      1,
+      3
+    ],
+    "k": 4,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_4.kmb",
+    "decomposition": "decompositions/source_public_decomp4.npz",
+    "emitter": "cap8"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 3,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      1,
+      2
+    ],
+    "k": 5,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_5.kmb",
+    "decomposition": "decompositions/source_public_decomp5.npz",
+    "emitter": "cap8s"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      2,
+      1,
+      3
+    ],
+    "k": 6,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_6.kmb",
+    "decomposition": "decompositions/source_public_decomp6.npz",
+    "emitter": "cap8"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 3,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      1,
+      2
+    ],
+    "k": 7,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_7.kmb",
+    "decomposition": "decompositions/source_public_decomp7.npz",
+    "emitter": "cap8s"
+  },
+  {
+    "t": 195,
+    "infra": 82,
+    "n_ccx": 277,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 8,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/candidates/public_clean_target_cap8s_relaxed_affine_k0k2k8k10_v1/angle_k_8.kmb",
+    "decomposition": "decompositions/affine_decomp8.npz",
+    "emitter": "cap8s_affine",
+    "affine_rows": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "affine_offset": 1,
+    "pre_rows": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "pre_offset": 1,
+    "cnot_count_each_direction": 0,
+    "verified_physical_delta": true,
+    "plan_path": "plans/affine_plan_k8.json"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 3,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      1,
+      2
+    ],
+    "k": 9,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_9.kmb",
+    "decomposition": "decompositions/source_public_decomp9.npz",
+    "emitter": "cap8s"
+  },
+  {
+    "t": 195,
+    "infra": 82,
+    "n_ccx": 277,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 10,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "/home/user/work/out/candidates/public_clean_target_cap8s_relaxed_affine_k0k2k8k10_v1/angle_k_10.kmb",
+    "decomposition": "decompositions/affine_decomp10.npz",
+    "emitter": "cap8s_affine",
+    "affine_rows": [
+      3,
+      1,
+      4,
+      8
+    ],
+    "affine_offset": 1,
+    "pre_rows": [
+      2,
+      3,
+      4,
+      8
+    ],
+    "pre_offset": 2,
+    "cnot_count_each_direction": 4,
+    "verified_physical_delta": true,
+    "plan_path": "plans/affine_plan_k10.json"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      2,
+      1,
+      3
+    ],
+    "k": 11,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_11.kmb",
+    "decomposition": "decompositions/source_public_lower11.npz",
+    "emitter": "cap8"
+  },
+  {
+    "t": 195,
+    "infra": 82,
+    "n_ccx": 277,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 12,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_12.kmb",
+    "decomposition": "decompositions/source_public_lower12.npz",
+    "emitter": "cap8s"
+  },
+  {
+    "t": 195,
+    "infra": 82,
+    "n_ccx": 277,
+    "qubits": 128,
+    "n_phases": 4,
+    "z_cache_computes": 13,
+    "phase_order": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "k": 13,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_13.kmb",
+    "decomposition": "decompositions/source_public_lower13.npz",
+    "emitter": "cap8s"
+  },
+  {
+    "t": 195,
+    "infra": 83,
+    "n_ccx": 278,
+    "qubits": 128,
+    "n_phases": 3,
+    "z_cache_computes": 14,
+    "phase_order": [
+      0,
+      1,
+      2
+    ],
+    "k": 14,
+    "cleanup": {
+      "dropped_zero": 0,
+      "folded_const": 0,
+      "merged_dup": 0,
+      "dropped_nofan": 0
+    },
+    "out": "angle_k_14.kmb",
+    "decomposition": "decompositions/source_public_lower14.npz",
+    "emitter": "cap8s"
+  }
+]

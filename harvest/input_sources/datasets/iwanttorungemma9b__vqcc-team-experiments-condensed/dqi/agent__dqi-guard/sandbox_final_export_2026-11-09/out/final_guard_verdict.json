@@ -1,0 +1,3744 @@
+{
+  "target_sha256": "cd71c4822aa090ad859a826acd0d289e699f631d4c55f6337036cccce90fa671",
+  "guard_count": 167,
+  "positive_net_removal_count": 0,
+  "best_net_removal_T": -447.9251350014249,
+  "best_net_record": {
+    "family": "zero-test",
+    "section": "synthesis",
+    "guard_id": 23,
+    "kmx_lines": [
+      8598588,
+      8598632
+    ],
+    "predicate": "all listed input bits are 0",
+    "gross_saved_T": 35,
+    "event_p_used_per_shot": 2.6948947265704517e-06,
+    "event_rate_source": "fixture-supported weight map",
+    "error_price_upper_T": 482.9251350014249,
+    "net_saved_T_upper": -447.9251350014249,
+    "verdict": "KEEP; net removal negative",
+    "existing_failure_overlap": null,
+    "already_fails_without_guard": "no\u2014passing activation observed"
+  },
+  "pricing_note": "T saved is a gross static ceiling; error prices use conservative p_used_for_conservative_price and 1,750 mean T per expected error/run. Finite-sample or uniform-field proxies are identified in event_rate_source.",
+  "guards": [
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 24,
+      "kmx_lines": [
+        13314434,
+        13314454
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00043849866087702493,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 78578.96002916286,
+      "net_saved_T_upper": -78567.96002916286,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 25,
+      "kmx_lines": [
+        13576292,
+        13576312
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 26,
+      "kmx_lines": [
+        13815197,
+        13815217
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00042566006673885973,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 76278.28395960366,
+      "net_saved_T_upper": -76267.28395960366,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 27,
+      "kmx_lines": [
+        14025613,
+        14025633
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 28,
+      "kmx_lines": [
+        14209186,
+        14209206
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 29,
+      "kmx_lines": [
+        14367947,
+        14367967
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0004326613014755544,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 77532.90522441934,
+      "net_saved_T_upper": -77521.90522441934,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 30,
+      "kmx_lines": [
+        14505655,
+        14505675
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 31,
+      "kmx_lines": [
+        14622302,
+        14622322
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0006572674624644657,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 117782.32927363226,
+      "net_saved_T_upper": -117771.32927363226,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 32,
+      "kmx_lines": [
+        14720095,
+        14720115
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 33,
+      "kmx_lines": [
+        14801259,
+        14801279
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00042258822063700693,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 75727.80913815164,
+      "net_saved_T_upper": -75716.80913815164,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 34,
+      "kmx_lines": [
+        14870094,
+        14870114
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0004044004137284377,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 72468.55414013604,
+      "net_saved_T_upper": -72457.55414013604,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 35,
+      "kmx_lines": [
+        14926730,
+        14926750
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0018447629558285931,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 330581.5216844839,
+      "net_saved_T_upper": -330570.5216844839,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 36,
+      "kmx_lines": [
+        14971111,
+        14971131
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.012852480019775967,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 2303164.4195438535,
+      "net_saved_T_upper": -2303153.4195438535,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 37,
+      "kmx_lines": [
+        15005772,
+        15005792
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.06428291983225556,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 11519499.233940197,
+      "net_saved_T_upper": -11519488.233940197,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 38,
+      "kmx_lines": [
+        15037504,
+        15037524
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.22486061662931017,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 40295022.49997238,
+      "net_saved_T_upper": -40295011.49997238,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 39,
+      "kmx_lines": [
+        15060117,
+        15060137
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.5424523282009704,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 97207457.2136139,
+      "net_saved_T_upper": -97207446.2136139,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 40,
+      "kmx_lines": [
+        15225087,
+        15225107
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0004044004137284377,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 72468.55414013604,
+      "net_saved_T_upper": -72457.55414013604,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 41,
+      "kmx_lines": [
+        15288657,
+        15288677
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00042258822063700693,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 75727.80913815164,
+      "net_saved_T_upper": -75716.80913815164,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 42,
+      "kmx_lines": [
+        15367639,
+        15367659
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 43,
+      "kmx_lines": [
+        15466412,
+        15466432
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0006572674624644657,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 117782.32927363226,
+      "net_saved_T_upper": -117771.32927363226,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 44,
+      "kmx_lines": [
+        15584130,
+        15584150
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 45,
+      "kmx_lines": [
+        15726557,
+        15726577
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0004326613014755544,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 77532.90522441934,
+      "net_saved_T_upper": -77521.90522441934,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 46,
+      "kmx_lines": [
+        15899858,
+        15899878
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 47,
+      "kmx_lines": [
+        16106288,
+        16106308
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 48,
+      "kmx_lines": [
+        16345125,
+        16345145
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00042566006673885973,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 76278.28395960366,
+      "net_saved_T_upper": -76267.28395960366,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 49,
+      "kmx_lines": [
+        16623018,
+        16623038
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 50,
+      "kmx_lines": [
+        16946269,
+        16946289
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00043849866087702493,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 78578.96002916286,
+      "net_saved_T_upper": -78567.96002916286,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "convert",
+      "guard_id": 51,
+      "kmx_lines": [
+        17312304,
+        17312324
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "zero-test",
+      "section": "extract",
+      "guard_id": 0,
+      "kmx_lines": [
+        4819387,
+        4819431
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 47,
+      "event_p_used_per_shot": 1.0859706166376939e-05,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 1946.0593450147476,
+      "net_saved_T_upper": -1899.0593450147476,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "extract",
+      "guard_id": 1,
+      "kmx_lines": [
+        5209740,
+        5209784
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 47,
+      "event_p_used_per_shot": 0.00014760256198608892,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 26450.379107907134,
+      "net_saved_T_upper": -26403.379107907134,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "extract",
+      "guard_id": 2,
+      "kmx_lines": [
+        5622600,
+        5622644
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 47,
+      "event_p_used_per_shot": 0.0013744422777616982,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 246300.05617489634,
+      "net_saved_T_upper": -246253.05617489634,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "extract",
+      "guard_id": 3,
+      "kmx_lines": [
+        6070294,
+        6070338
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 47,
+      "event_p_used_per_shot": 0.009152900354075991,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 1640199.7434504176,
+      "net_saved_T_upper": -1640152.7434504176,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "extract",
+      "guard_id": 4,
+      "kmx_lines": [
+        6577589,
+        6577633
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 47,
+      "event_p_used_per_shot": 0.04327591722665304,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 7755044.367016225,
+      "net_saved_T_upper": -7754997.367016225,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "extract",
+      "guard_id": 5,
+      "kmx_lines": [
+        7119802,
+        7119846
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 47,
+      "event_p_used_per_shot": 0.14255773488155926,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 25546346.09077542,
+      "net_saved_T_upper": -25546299.09077542,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "extract",
+      "guard_id": 6,
+      "kmx_lines": [
+        7694554,
+        7694598
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 47,
+      "event_p_used_per_shot": 0.3183872630245579,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 57054997.53400078,
+      "net_saved_T_upper": -57054950.53400078,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "extract",
+      "guard_id": 7,
+      "kmx_lines": [
+        7841587,
+        7841607
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.4723335342688184,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 84642169.34097226,
+      "net_saved_T_upper": -84642158.34097226,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 8,
+      "kmx_lines": [
+        7949124,
+        7949144
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.972333304590904,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 174242128.18269,
+      "net_saved_T_upper": -174242117.18269,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 9,
+      "kmx_lines": [
+        7961223,
+        7961267
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.40800765389805865,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 73114971.57853211,
+      "net_saved_T_upper": -73114936.57853211,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 10,
+      "kmx_lines": [
+        7969637,
+        7969681
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.3183872630245579,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 57054997.53400078,
+      "net_saved_T_upper": -57054962.53400078,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 11,
+      "kmx_lines": [
+        7981011,
+        7981055
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.22406506517641256,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 40152459.67961313,
+      "net_saved_T_upper": -40152424.67961313,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 12,
+      "kmx_lines": [
+        7996181,
+        7996225
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.14255773488155926,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 25546346.09077542,
+      "net_saved_T_upper": -25546311.09077542,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 13,
+      "kmx_lines": [
+        8016745,
+        8016789
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.08230288174775094,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 14748676.409196967,
+      "net_saved_T_upper": -14748641.409196967,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 14,
+      "kmx_lines": [
+        8040844,
+        8040888
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.04327591722665304,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 7755044.367016225,
+      "net_saved_T_upper": -7755009.367016225,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 15,
+      "kmx_lines": [
+        8071554,
+        8071598
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.020793067451128047,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 3726117.687242146,
+      "net_saved_T_upper": -3726082.687242146,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 16,
+      "kmx_lines": [
+        8107567,
+        8107611
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.009152900354075991,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 1640199.7434504176,
+      "net_saved_T_upper": -1640164.7434504176,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 17,
+      "kmx_lines": [
+        8152733,
+        8152777
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.003699579665699976,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 662964.6760934357,
+      "net_saved_T_upper": -662929.6760934357,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 18,
+      "kmx_lines": [
+        8202535,
+        8202579
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.0013744422777616982,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 246300.05617489634,
+      "net_saved_T_upper": -246265.05617489634,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 19,
+      "kmx_lines": [
+        8263933,
+        8263977
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.00047032067806689504,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 84281.4655095876,
+      "net_saved_T_upper": -84246.4655095876,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 20,
+      "kmx_lines": [
+        8330769,
+        8330813
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 0.00014760256198608892,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 26450.379107907134,
+      "net_saved_T_upper": -26415.379107907134,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 21,
+      "kmx_lines": [
+        8412878,
+        8412922
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 4.289331628857914e-05,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 7686.482278913382,
+      "net_saved_T_upper": -7651.482278913382,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 22,
+      "kmx_lines": [
+        8498184,
+        8498228
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 1.0859706166376939e-05,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 1946.0593450147476,
+      "net_saved_T_upper": -1911.0593450147476,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "synthesis",
+      "guard_id": 23,
+      "kmx_lines": [
+        8598588,
+        8598632
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 35,
+      "event_p_used_per_shot": 2.6948947265704517e-06,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 482.9251350014249,
+      "net_saved_T_upper": -447.9251350014249,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 52,
+      "kmx_lines": [
+        44318395,
+        44318415
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 53,
+      "kmx_lines": [
+        44596380,
+        44596400
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 54,
+      "kmx_lines": [
+        44835499,
+        44835519
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0004326613014755544,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 77532.90522441934,
+      "net_saved_T_upper": -77521.90522441934,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 55,
+      "kmx_lines": [
+        45042365,
+        45042385
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 56,
+      "kmx_lines": [
+        45216264,
+        45216284
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0006572674624644657,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 117782.32927363226,
+      "net_saved_T_upper": -117771.32927363226,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 57,
+      "kmx_lines": [
+        45359931,
+        45359951
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 58,
+      "kmx_lines": [
+        45479371,
+        45479391
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00042258822063700693,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 75727.80913815164,
+      "net_saved_T_upper": -75716.80913815164,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 59,
+      "kmx_lines": [
+        45580296,
+        45580316
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0004044004137284377,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 72468.55414013604,
+      "net_saved_T_upper": -72457.55414013604,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 60,
+      "kmx_lines": [
+        45661562,
+        45661582
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0018447629558285931,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 330581.5216844839,
+      "net_saved_T_upper": -330570.5216844839,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 61,
+      "kmx_lines": [
+        45727858,
+        45727878
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.012852480019775967,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 2303164.4195438535,
+      "net_saved_T_upper": -2303153.4195438535,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 62,
+      "kmx_lines": [
+        45779508,
+        45779528
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.06428291983225556,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 11519499.233940197,
+      "net_saved_T_upper": -11519488.233940197,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 63,
+      "kmx_lines": [
+        45820997,
+        45821017
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.22486061662931017,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 40295022.49997238,
+      "net_saved_T_upper": -40295011.49997238,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 64,
+      "kmx_lines": [
+        45853372,
+        45853392
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.5424523282009704,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 97207457.2136139,
+      "net_saved_T_upper": -97207446.2136139,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 65,
+      "kmx_lines": [
+        45901079,
+        45901099
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.5424523282009704,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 97207457.2136139,
+      "net_saved_T_upper": -97207446.2136139,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 0,
+      "kmx_lines": [
+        45918144,
+        45918162
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.27529215459257794,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 49332354.102989964,
+      "net_saved_T_upper": -49332344.102989964,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 135,
+        "official4096_hits": 1121,
+        "lowweight_hits": 6,
+        "pole_hits": 16,
+        "pole_nodes": {
+          "10": 1,
+          "25": 1,
+          "6": 3,
+          "8": 4,
+          "27": 1,
+          "17": 2,
+          "16": 1,
+          "9": 1,
+          "21": 1,
+          "14": 1
+        },
+        "ordinary_control_hits": 18
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 66,
+      "kmx_lines": [
+        45918258,
+        45918278
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.22486061662931017,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 40295022.49997238,
+      "net_saved_T_upper": -40295011.49997238,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 1,
+      "kmx_lines": [
+        45940568,
+        45940586
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.11260907863748583,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 20179546.89183746,
+      "net_saved_T_upper": -20179536.89183746,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 63,
+        "official4096_hits": 455,
+        "lowweight_hits": 11,
+        "pole_hits": 4,
+        "pole_nodes": {
+          "6": 1,
+          "8": 2,
+          "2": 1
+        },
+        "ordinary_control_hits": 8
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 67,
+      "kmx_lines": [
+        45940706,
+        45940726
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.06406898467778109,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 11481162.05425837,
+      "net_saved_T_upper": -11481151.05425837,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 2,
+      "kmx_lines": [
+        45968656,
+        45968674
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.032988684003068376,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 5911572.173349854,
+      "net_saved_T_upper": -5911562.173349854,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 19,
+        "official4096_hits": 139,
+        "lowweight_hits": 7,
+        "pole_hits": 1,
+        "pole_nodes": {
+          "2": 1
+        },
+        "ordinary_control_hits": 9
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 3,
+      "kmx_lines": [
+        45968772,
+        45968794
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.012852480019775967,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 2303164.4195438535,
+      "net_saved_T_upper": -2303152.4195438535,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 5,
+        "official4096_hits": 48,
+        "lowweight_hits": 18,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 16
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 4,
+      "kmx_lines": [
+        46005126,
+        46005144
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0052151731517311156,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 934559.028790216,
+      "net_saved_T_upper": -934549.028790216,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 1,
+        "official4096_hits": 21,
+        "lowweight_hits": 10,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 6
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 5,
+      "kmx_lines": [
+        46005254,
+        46005276
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0018447629558285931,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 330581.5216844839,
+      "net_saved_T_upper": -330569.5216844839,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 1,
+        "official4096_hits": 11,
+        "lowweight_hits": 18,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 12
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 6,
+      "kmx_lines": [
+        46051750,
+        46051768
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009163931783246612,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 164217.6575557793,
+      "net_saved_T_upper": -164207.6575557793,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 7,
+        "lowweight_hits": 9,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 3
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 68,
+      "kmx_lines": [
+        46051816,
+        46051836
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0004044004137284377,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 72468.55414013604,
+      "net_saved_T_upper": -72457.55414013604,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 7,
+      "kmx_lines": [
+        46051960,
+        46051982
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.00019049587827466805,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 34136.861386820514,
+      "net_saved_T_upper": -34124.861386820514,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 18,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 8
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 8,
+      "kmx_lines": [
+        46111140,
+        46111158
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 8,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 69,
+      "kmx_lines": [
+        46111206,
+        46111226
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00042258822063700693,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 75727.80913815164,
+      "net_saved_T_upper": -75716.80913815164,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 9,
+      "kmx_lines": [
+        46111362,
+        46111384
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0001220703125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 21875.0,
+      "net_saved_T_upper": -21863.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 18,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 4
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 10,
+      "kmx_lines": [
+        46182861,
+        46182879
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0006336277451673149,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 113546.09193398283,
+      "net_saved_T_upper": -113536.09193398283,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 3,
+        "lowweight_hits": 10,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 70,
+      "kmx_lines": [
+        46182927,
+        46182947
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 11,
+      "kmx_lines": [
+        46183095,
+        46183117
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0001220703125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 21875.0,
+      "net_saved_T_upper": -21863.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 12,
+      "kmx_lines": [
+        46267341,
+        46267359
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 71,
+      "kmx_lines": [
+        46267407,
+        46267427
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0006572674624644657,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 117782.32927363226,
+      "net_saved_T_upper": -117771.32927363226,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 13,
+      "kmx_lines": [
+        46267587,
+        46267609
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0001220703125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 21875.0,
+      "net_saved_T_upper": -21863.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 14,
+      "kmx_lines": [
+        46368932,
+        46368950
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 1,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 72,
+      "kmx_lines": [
+        46368998,
+        46369018
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 15,
+      "kmx_lines": [
+        46369190,
+        46369212
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0001220703125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 21875.0,
+      "net_saved_T_upper": -21863.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 16,
+      "kmx_lines": [
+        46490019,
+        46490037
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 73,
+      "kmx_lines": [
+        46490085,
+        46490105
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.0004326613014755544,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 77532.90522441934,
+      "net_saved_T_upper": -77521.90522441934,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 17,
+      "kmx_lines": [
+        46490289,
+        46490311
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0001220703125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 21875.0,
+      "net_saved_T_upper": -21863.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 18,
+      "kmx_lines": [
+        46632329,
+        46632347
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 1,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 74,
+      "kmx_lines": [
+        46632395,
+        46632415
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 19,
+      "kmx_lines": [
+        46632611,
+        46632633
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0001220703125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 21875.0,
+      "net_saved_T_upper": -21863.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 20,
+      "kmx_lines": [
+        46795846,
+        46795864
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 1,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 75,
+      "kmx_lines": [
+        46795912,
+        46795932
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 21,
+      "kmx_lines": [
+        46796140,
+        46796162
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0001220703125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 21875.0,
+      "net_saved_T_upper": -21863.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 22,
+      "kmx_lines": [
+        46984365,
+        46984383
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 1,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 76,
+      "kmx_lines": [
+        46984431,
+        46984451
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00042566006673885973,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 76278.28395960366,
+      "net_saved_T_upper": -76267.28395960366,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 23,
+      "kmx_lines": [
+        46984671,
+        46984693
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0001220703125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 21875.0,
+      "net_saved_T_upper": -21863.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 24,
+      "kmx_lines": [
+        47200499,
+        47200517
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 77,
+      "kmx_lines": [
+        47200565,
+        47200585
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 25,
+      "kmx_lines": [
+        47200817,
+        47200839
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 12,
+      "event_p_used_per_shot": 0.0001220703125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 21875.0,
+      "net_saved_T_upper": -21863.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 26,
+      "kmx_lines": [
+        47444844,
+        47444862
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 1,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 78,
+      "kmx_lines": [
+        47444910,
+        47444930
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.00043849866087702493,
+      "event_rate_source": "partial empirical rate; uncertainty high",
+      "error_price_upper_T": 78578.96002916286,
+      "net_saved_T_upper": -78567.96002916286,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unconvert",
+      "guard_id": 79,
+      "kmx_lines": [
+        47445223,
+        47445243
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43739.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unconvert",
+      "guard_id": 27,
+      "kmx_lines": [
+        47708668,
+        47708686
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.00048828125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 87500.0,
+      "net_saved_T_upper": -87490.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 1,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 1
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 31,
+      "kmx_lines": [
+        53454966,
+        53455012
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 49,
+      "event_p_used_per_shot": 0.3183872630245579,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 57054997.53400077,
+      "net_saved_T_upper": -57054948.53400077,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 152,
+        "official4096_hits": 1326,
+        "lowweight_hits": 9,
+        "pole_hits": 10,
+        "pole_nodes": {
+          "10": 2,
+          "27": 1,
+          "12": 1,
+          "8": 2,
+          "17": 1,
+          "6": 1,
+          "13": 2
+        },
+        "ordinary_control_hits": 14
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 28,
+      "kmx_lines": [
+        53566909,
+        53566927
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.2257288262808963,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 40450605.66953661,
+      "net_saved_T_upper": -40450595.66953661,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 114,
+        "official4096_hits": 937,
+        "lowweight_hits": 4,
+        "pole_hits": 15,
+        "pole_nodes": {
+          "19": 1,
+          "10": 2,
+          "1": 1,
+          "27": 1,
+          "12": 1,
+          "8": 2,
+          "17": 2,
+          "6": 1,
+          "21": 1,
+          "5": 1,
+          "7": 1,
+          "23": 1
+        },
+        "ordinary_control_hits": 9
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 29,
+      "kmx_lines": [
+        54148724,
+        54148729
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 66,
+      "event_p_used_per_shot": 0.0078125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 1400000.0,
+      "net_saved_T_upper": -1399934.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 30,
+      "kmx_lines": [
+        54198878,
+        54198894
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 35,
+      "kmx_lines": [
+        54198976,
+        54199022
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 49,
+      "event_p_used_per_shot": 0.14255773488155926,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 25546346.09077542,
+      "net_saved_T_upper": -25546297.09077542,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 71,
+        "official4096_hits": 587,
+        "lowweight_hits": 9,
+        "pole_hits": 1,
+        "pole_nodes": {
+          "8": 1
+        },
+        "ordinary_control_hits": 12
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 32,
+      "kmx_lines": [
+        54199121,
+        54199163
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 22,
+      "event_p_used_per_shot": 0.15786865102408004,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 28290062.263515145,
+      "net_saved_T_upper": -28290040.263515145,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 71,
+        "official4096_hits": 660,
+        "lowweight_hits": 6,
+        "pole_hits": 7,
+        "pole_nodes": {
+          "10": 2,
+          "8": 1,
+          "17": 1,
+          "6": 1,
+          "13": 2
+        },
+        "ordinary_control_hits": 10
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 33,
+      "kmx_lines": [
+        54910320,
+        54910325
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 66,
+      "event_p_used_per_shot": 0.0078125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 1400000.0,
+      "net_saved_T_upper": -1399934.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 34,
+      "kmx_lines": [
+        54960535,
+        54960551
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 39,
+      "kmx_lines": [
+        54960633,
+        54960679
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 49,
+      "event_p_used_per_shot": 0.04327591722665304,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 7755044.367016225,
+      "net_saved_T_upper": -7754995.367016225,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 22,
+        "official4096_hits": 180,
+        "lowweight_hits": 9,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 10
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 36,
+      "kmx_lines": [
+        54960778,
+        54960820
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 22,
+      "event_p_used_per_shot": 0.07710338677981045,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 13816926.910942033,
+      "net_saved_T_upper": -13816904.910942033,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 40,
+        "official4096_hits": 316,
+        "lowweight_hits": 5,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 9
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 37,
+      "kmx_lines": [
+        55625384,
+        55625389
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 66,
+      "event_p_used_per_shot": 0.0078125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 1400000.0,
+      "net_saved_T_upper": -1399934.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 38,
+      "kmx_lines": [
+        55675581,
+        55675597
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 3,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 43,
+      "kmx_lines": [
+        55675679,
+        55675725
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 49,
+      "event_p_used_per_shot": 0.009152900354075991,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 1640199.7434504176,
+      "net_saved_T_upper": -1640150.7434504176,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 4,
+        "official4096_hits": 36,
+        "lowweight_hits": 9,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 8
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 40,
+      "kmx_lines": [
+        55675824,
+        55675866
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 22,
+      "event_p_used_per_shot": 0.02055369219175377,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 3683221.6407622756,
+      "net_saved_T_upper": -3683199.6407622756,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 6,
+        "official4096_hits": 88,
+        "lowweight_hits": 3,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 6
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 41,
+      "kmx_lines": [
+        56266814,
+        56266819
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 66,
+      "event_p_used_per_shot": 0.0078125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 1400000.0,
+      "net_saved_T_upper": -1399934.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 42,
+      "kmx_lines": [
+        56317013,
+        56317029
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 47,
+      "kmx_lines": [
+        56317111,
+        56317157
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 49,
+      "event_p_used_per_shot": 0.0013744422777616982,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 246300.05617489634,
+      "net_saved_T_upper": -246251.05617489634,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 8,
+        "lowweight_hits": 9,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 6
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 44,
+      "kmx_lines": [
+        56317256,
+        56317298
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 22,
+      "event_p_used_per_shot": 0.0036613374621774905,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 656111.6732222063,
+      "net_saved_T_upper": -656089.6732222063,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 16,
+        "lowweight_hits": 2,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 4
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 45,
+      "kmx_lines": [
+        56859942,
+        56859947
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 66,
+      "event_p_used_per_shot": 0.0078125,
+      "event_rate_source": "uniform-field proxy; no passing hit in sample",
+      "error_price_upper_T": 1400000.0,
+      "net_saved_T_upper": -1399934.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "unknown\u2014no passing activation sampled; existing-failure overlap is not a proof"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 46,
+      "kmx_lines": [
+        56910119,
+        56910135
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 1,
+        "official4096_hits": 2,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 51,
+      "kmx_lines": [
+        56910217,
+        56910263
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 49,
+      "event_p_used_per_shot": 0.00014760256198608892,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 26450.379107907134,
+      "net_saved_T_upper": -26401.379107907134,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 9,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 4
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 48,
+      "kmx_lines": [
+        56910362,
+        56910404
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 22,
+      "event_p_used_per_shot": 0.0004488826378468028,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 80439.76870214706,
+      "net_saved_T_upper": -80417.76870214706,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 3,
+        "lowweight_hits": 6,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 4
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 49,
+      "kmx_lines": [
+        57416808,
+        57416813
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 66,
+      "event_p_used_per_shot": 0.0078125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 1400000.0,
+      "net_saved_T_upper": -1399934.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 1,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 50,
+      "kmx_lines": [
+        57467005,
+        57467021
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 4,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 55,
+      "kmx_lines": [
+        57467103,
+        57467149
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 48,
+      "event_p_used_per_shot": 1.0859706166376939e-05,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 1946.0593450147474,
+      "net_saved_T_upper": -1898.0593450147474,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 9,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 2
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 52,
+      "kmx_lines": [
+        57467248,
+        57467290
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 22,
+      "event_p_used_per_shot": 0.00010798699494797245,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 19351.269494676664,
+      "net_saved_T_upper": -19329.269494676664,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 6,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 2
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 53,
+      "kmx_lines": [
+        57925582,
+        57925587
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 66,
+      "event_p_used_per_shot": 0.0078125,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 1400000.0,
+      "net_saved_T_upper": -1399934.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 1,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 54,
+      "kmx_lines": [
+        57975757,
+        57975773
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 56,
+      "kmx_lines": [
+        57975857,
+        57975899
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 22,
+      "event_p_used_per_shot": 5.4298530831884695e-06,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 973.0296725073737,
+      "net_saved_T_upper": -951.0296725073737,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 0,
+        "lowweight_hits": 7,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 1
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 57,
+      "kmx_lines": [
+        58387010,
+        58387014
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 7,
+      "event_p_used_per_shot": 0.3318738014006751,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 59471785.21100098,
+      "net_saved_T_upper": -59471778.21100098,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 167,
+        "official4096_hits": 1360,
+        "lowweight_hits": 9,
+        "pole_hits": 39,
+        "pole_nodes": {
+          "28": 1,
+          "10": 2,
+          "8": 6,
+          "4": 2,
+          "16": 2,
+          "18": 1,
+          "9": 1,
+          "3": 2,
+          "25": 1,
+          "26": 1,
+          "29": 1,
+          "27": 1,
+          "15": 1,
+          "30": 1,
+          "1": 2,
+          "12": 1,
+          "22": 3,
+          "20": 2,
+          "6": 2,
+          "7": 1,
+          "17": 1,
+          "13": 1,
+          "14": 2,
+          "23": 1
+        },
+        "ordinary_control_hits": 11
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 58,
+      "kmx_lines": [
+        58437164,
+        58437180
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 1,
+        "lowweight_hits": 0,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 59,
+      "kmx_lines": [
+        58799978,
+        58799982
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 7,
+      "event_p_used_per_shot": 0.340199754277593,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 60963795.966544665,
+      "net_saved_T_upper": -60963788.966544665,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 163,
+        "official4096_hits": 1408,
+        "lowweight_hits": 7,
+        "pole_hits": 54,
+        "pole_nodes": {
+          "17": 3,
+          "19": 3,
+          "28": 1,
+          "20": 2,
+          "14": 3,
+          "25": 2,
+          "16": 2,
+          "22": 1,
+          "10": 5,
+          "1": 2,
+          "9": 1,
+          "21": 4,
+          "15": 3,
+          "3": 4,
+          "26": 2,
+          "6": 4,
+          "29": 2,
+          "18": 1,
+          "7": 2,
+          "5": 1,
+          "13": 1,
+          "8": 2,
+          "30": 2,
+          "2": 1
+        },
+        "ordinary_control_hits": 12
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 60,
+      "kmx_lines": [
+        58850106,
+        58850122
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 1,
+        "official4096_hits": 3,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 61,
+      "kmx_lines": [
+        59152050,
+        59152054
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 7,
+      "event_p_used_per_shot": 0.33244733741226673,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 59574562.8642782,
+      "net_saved_T_upper": -59574555.8642782,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 177,
+        "official4096_hits": 1361,
+        "lowweight_hits": 8,
+        "pole_hits": 43,
+        "pole_nodes": {
+          "17": 4,
+          "10": 2,
+          "26": 1,
+          "8": 5,
+          "4": 1,
+          "22": 2,
+          "11": 2,
+          "1": 3,
+          "21": 3,
+          "25": 1,
+          "29": 1,
+          "27": 2,
+          "5": 1,
+          "30": 2,
+          "15": 1,
+          "13": 1,
+          "12": 1,
+          "16": 2,
+          "31": 1,
+          "6": 1,
+          "3": 1,
+          "9": 1,
+          "7": 1,
+          "23": 1,
+          "2": 2
+        },
+        "ordinary_control_hits": 8
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 62,
+      "kmx_lines": [
+        59202222,
+        59202238
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 63,
+      "kmx_lines": [
+        59456622,
+        59456626
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 7,
+      "event_p_used_per_shot": 0.33180162888516773,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 59458851.896222055,
+      "net_saved_T_upper": -59458844.896222055,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 180,
+        "official4096_hits": 1351,
+        "lowweight_hits": 9,
+        "pole_hits": 46,
+        "pole_nodes": {
+          "17": 3,
+          "28": 1,
+          "20": 1,
+          "14": 3,
+          "8": 2,
+          "25": 1,
+          "16": 2,
+          "10": 3,
+          "11": 1,
+          "18": 2,
+          "4": 2,
+          "26": 1,
+          "21": 3,
+          "29": 1,
+          "27": 2,
+          "15": 2,
+          "13": 3,
+          "22": 2,
+          "3": 2,
+          "6": 3,
+          "1": 2,
+          "31": 1,
+          "5": 1,
+          "30": 1,
+          "23": 1
+        },
+        "ordinary_control_hits": 10
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 64,
+      "kmx_lines": [
+        59506772,
+        59506788
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 3,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 65,
+      "kmx_lines": [
+        59700493,
+        59700497
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 7,
+      "event_p_used_per_shot": 0.3372863444089558,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 60441712.918084875,
+      "net_saved_T_upper": -60441705.918084875,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 177,
+        "official4096_hits": 1379,
+        "lowweight_hits": 6,
+        "pole_hits": 41,
+        "pole_nodes": {
+          "28": 1,
+          "20": 4,
+          "10": 2,
+          "26": 1,
+          "4": 3,
+          "11": 2,
+          "18": 1,
+          "25": 1,
+          "6": 3,
+          "29": 2,
+          "15": 2,
+          "9": 2,
+          "13": 1,
+          "12": 1,
+          "1": 2,
+          "8": 3,
+          "3": 1,
+          "21": 2,
+          "17": 1,
+          "14": 1,
+          "5": 1,
+          "23": 1,
+          "7": 1,
+          "30": 1,
+          "2": 1
+        },
+        "ordinary_control_hits": 8
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 66,
+      "kmx_lines": [
+        59750641,
+        59750657
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 67,
+      "kmx_lines": [
+        59896341,
+        59896345
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 7,
+      "event_p_used_per_shot": 0.3327249293678225,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 59624307.34271379,
+      "net_saved_T_upper": -59624300.34271379,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 161,
+        "official4096_hits": 1366,
+        "lowweight_hits": 6,
+        "pole_hits": 32,
+        "pole_nodes": {
+          "18": 1,
+          "26": 1,
+          "7": 2,
+          "10": 2,
+          "1": 4,
+          "25": 1,
+          "17": 2,
+          "8": 2,
+          "27": 1,
+          "15": 2,
+          "2": 2,
+          "13": 2,
+          "12": 1,
+          "22": 1,
+          "3": 1,
+          "16": 1,
+          "20": 1,
+          "6": 1,
+          "21": 2,
+          "14": 1,
+          "19": 1
+        },
+        "ordinary_control_hits": 15
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 68,
+      "kmx_lines": [
+        59946463,
+        59946479
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 2,
+        "lowweight_hits": 2,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 69,
+      "kmx_lines": [
+        60044360,
+        60044364
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 7,
+      "event_p_used_per_shot": 0.3332338250014835,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 59715501.44026584,
+      "net_saved_T_upper": -59715494.44026584,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 153,
+        "official4096_hits": 1381,
+        "lowweight_hits": 5,
+        "pole_hits": 27,
+        "pole_nodes": {
+          "20": 2,
+          "7": 2,
+          "17": 1,
+          "26": 3,
+          "6": 3,
+          "21": 3,
+          "1": 2,
+          "16": 1,
+          "8": 2,
+          "3": 1,
+          "9": 1,
+          "18": 1,
+          "14": 1,
+          "22": 1,
+          "30": 1,
+          "5": 1,
+          "2": 1
+        },
+        "ordinary_control_hits": 9
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "AND",
+      "section": "unextract",
+      "guard_id": 70,
+      "kmx_lines": [
+        60094502,
+        60094518
+      ],
+      "predicate": "all listed input bits are 1",
+      "gross_saved_T": 10,
+      "event_p_used_per_shot": 0.0009765625,
+      "event_rate_source": "fixture-supported weighted rate",
+      "error_price_upper_T": 175000.0,
+      "net_saved_T_upper": -174990.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": {
+        "official512_hits": 0,
+        "official4096_hits": 3,
+        "lowweight_hits": 1,
+        "pole_hits": 0,
+        "pole_nodes": {},
+        "ordinary_control_hits": 0
+      },
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 80,
+      "kmx_lines": [
+        52427869,
+        52427889
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43727.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 81,
+      "kmx_lines": [
+        52534001,
+        52534021
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43727.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 82,
+      "kmx_lines": [
+        52653888,
+        52653908
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43727.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 83,
+      "kmx_lines": [
+        52741460,
+        52741480
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.000244140625,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 43750.0,
+      "net_saved_T_upper": -43727.0,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 84,
+      "kmx_lines": [
+        52838621,
+        52838641
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.00047032067806689504,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 84281.4655095876,
+      "net_saved_T_upper": -84258.4655095876,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 85,
+      "kmx_lines": [
+        52908289,
+        52908309
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.0013744422777616982,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 246300.05617489634,
+      "net_saved_T_upper": -246277.05617489634,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 86,
+      "kmx_lines": [
+        52985863,
+        52985883
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.003699579665699976,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 662964.6760934357,
+      "net_saved_T_upper": -662941.6760934357,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 87,
+      "kmx_lines": [
+        53041350,
+        53041370
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.009152900354075991,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 1640199.7434504176,
+      "net_saved_T_upper": -1640176.7434504176,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 88,
+      "kmx_lines": [
+        53102337,
+        53102357
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.020793067451128047,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 3726117.687242146,
+      "net_saved_T_upper": -3726094.687242146,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 89,
+      "kmx_lines": [
+        53145947,
+        53145967
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.04327591722665304,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 7755044.367016225,
+      "net_saved_T_upper": -7755021.367016225,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 90,
+      "kmx_lines": [
+        53192687,
+        53192707
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.08230288174775094,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 14748676.409196967,
+      "net_saved_T_upper": -14748653.409196967,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 91,
+      "kmx_lines": [
+        53227512,
+        53227532
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.14255773488155926,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 25546346.09077542,
+      "net_saved_T_upper": -25546323.09077542,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 92,
+      "kmx_lines": [
+        53263033,
+        53263053
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.22406506517641256,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 40152459.67961313,
+      "net_saved_T_upper": -40152436.67961313,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 93,
+      "kmx_lines": [
+        53290249,
+        53290269
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.3183872630245579,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 57054997.53400078,
+      "net_saved_T_upper": -57054974.53400078,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 94,
+      "kmx_lines": [
+        53317489,
+        53317509
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 23,
+      "event_p_used_per_shot": 0.40800765389805865,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 73114971.57853211,
+      "net_saved_T_upper": -73114948.57853211,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    },
+    {
+      "family": "zero-test",
+      "section": "unsynthesis",
+      "guard_id": 95,
+      "kmx_lines": [
+        53342934,
+        53342954
+      ],
+      "predicate": "all listed input bits are 0",
+      "gross_saved_T": 11,
+      "event_p_used_per_shot": 0.972333304590904,
+      "event_rate_source": "fixture-supported weight map",
+      "error_price_upper_T": 174242128.18269,
+      "net_saved_T_upper": -174242117.18269,
+      "verdict": "KEEP; net removal negative",
+      "existing_failure_overlap": null,
+      "already_fails_without_guard": "no\u2014passing activation observed"
+    }
+  ]
+}

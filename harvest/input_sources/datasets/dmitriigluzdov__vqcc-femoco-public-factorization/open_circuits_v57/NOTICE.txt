@@ -1,0 +1,41 @@
+open_circuits_v57 — circuits and data used by the public notebook "Quantum Circuit Compilation from Source".
+All files are distributed under the Apache License 2.0 (see LICENSE).
+
+dqi.kmb.xz (xz-compressed dqi.kmb, SHA-256 of the decompressed file
+039ee66076c8b3ae5dbdb3a8dad6e84a4aec7ab268aee4b441b18fa2d5aae7fa)
+  The SomeJoint team's (Agniv Banerjee) Apache-2.0 892-qubit DQI decoder (somejoint/qcc-dqi-892-q26, dqi.kmb, SHA-256
+  b7ca9bce749dcd049f94326446e90cad474b51e6e0abf81561fc37f261abf69b), modified here (modified file): the 24 flag-clearing
+  blocks of the reverse extraction (12 three-input, 12 six-input) are replaced by X-basis measurement with a
+  classically controlled phase repair, and repeated AND products (matched by exact algebraic normal form) are cached
+  on idle wires, selected by guard-weighted cache intervals and packed within the original width, moved past diagonal phases
+  whose controls are orthogonal to them (deferred fan-in after Syed Asad Ali (syed3000)), and reused
+  with Clifford gates (ideas after Akmal Xodarev (busyaprime) and James Barlow (manwithacat); proofs, integer-program placement and
+  transform made here); 892 qubits, 399,921 mean Toffolis per shot.
+  Credits as carried with the decoder: SomeJoint / Agniv Banerjee; Ali Haydar Ozdag (carried pole flags); yoyobar;
+  GPT-6 Astra Pro; Alex Chilton; jday96314; mrmeows; manwithacat (James Barlow).
+  Earlier links of the SomeJoint line as stated by SomeJoint: Ahmed Berat Ozer, Dmitrii Gluzdov, ViberTeam,
+  Phuc Thai (DePie), A. Gu et al.
+
+invsqrt.kmb (SHA-256 bce2948ff24e20fe59666d131f7fc4316a905103937272c52fdd39d494b6fe47)
+  Ehan Mallick's 62-qubit circuit with two 3-to-2 AND merges, used unchanged, on yoyobar's 62-qubit circuit with four
+  nonlinear-cone rewrites (with GPT-6 Astra); includes Ahmed Berat Ozer's cached swap condition (via manwithacat),
+  on Akmal Xodarev (busyaprime), mrmeows / team selenium.
+
+dfthcsos__angle_k_*.kmb (15 loaders)
+  Generated here from source with marculera's (Lera) Apache-2.0 tensor lookup compiler (dfthc_refit from her public
+  dataset marculera/dfthc-compact-pipeline, after the cached-monomial emitter design of mrmeows and the coded low bit of
+  the SomeJoint team) for the angle words of marculera's (8, 143, 45) compact-group factorization (rounded_845 / refit_845).
+  Modified here: full address-product caches made to fit by borrowing the five sign-duplicate top-bit wires as scratch
+  (idea after Syed Asad Ali (syed3000)); per table the cheaper of that circuit and one from a kernel-relation search with
+  a finite-field pairing-rank admission test, matroid-parity pair selection, low-address basis changes and measured-
+  erasure cache schedules (ideas after matousakura and James Barlow (manwithacat)), and completion of the last address
+  block on its twelve unused addresses (don't-care absorption after Syed Asad Ali (syed3000)), by Dmitrii Gluzdov.
+  4,301 Toffolis per pass, 126 qubits.
+
+dfthcsos__submission.npz (SHA-256 5f3b402eb96d3a6b177e6aa8095a058f15346fb746e8b3409f92a0547f472b10)
+  marculera's (8, 143, 45) factorization (marculera/dfthc-compact-pipeline, Apache-2.0) with her 8-bit angle words
+  unchanged; W, H2_I and the canonical offset refitted here (lambda_eff 47.2372, from her 47.2668) by a fixed-word
+  constrained refit with exact gauge rotations (constrained-refit idea after James Barlow (manwithacat), exact
+  coefficient gauge after kirilltym). marculera's pipeline credits Ahmed Berat Ozer, kozykappa, Kozykorpesh, Sumit
+  Chongder, Artem1410 (anazemcev), Phuc Thai, haideptry, the SomeJoint team, mrmeows, lightningv08, Michael Rustad,
+  k256net and Dmitrii Gluzdov.

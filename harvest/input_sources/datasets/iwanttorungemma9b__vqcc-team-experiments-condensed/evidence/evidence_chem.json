@@ -1,0 +1,2085 @@
+{
+ "task": "chem",
+ "families": [
+  {
+   "section": "1",
+   "family": "Provable lambda_eff floor",
+   "verdict": "exact-proof: lambda_eff >= 46.786 for any accepted factorization; best npz is 46.8908 (0.22 % above the floor)",
+   "approaches": [
+    {
+     "name": "Day-1 lambda_eff floor (triangle inequality + E_gap identity), independently audited",
+     "outcome": "lambda_eff >= 46.786 (audit: C0 = 559.13247, floor 46.78618); best verified 46.8908 -> at most ~0.22 % of the DF score can come from lambda_eff",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/agents/audit-prior/metrics_audit.py",
+       "bytes": 2031,
+       "why": "audit-prior red-team recomputation of C0 and the floor with the real dfthc_math + reference data"
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/scripts/refit.py",
+       "bytes": 6138,
+       "why": "day-1 exact fp64 metric replica (GAP_FLOOR, Lambda, E_gap) used for the derivation"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Lambda > 281.524 + sum_pos(lam) and **lambda_eff >= 46.786 for every accepted submission**.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/agents/audit-prior/REPORT.md",
+       "bytes": 12808,
+       "quote": "**lambda_eff floor 46.786 VERIFIED** (recomputed C0 = 559.13247, floor = 46.78618",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npz5b967eaa/verify_lead-dfhel-1.json",
+       "bytes": 1506,
+       "quote": "\"lambda_eff\": 46.8907908586437,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "2026-11-08 re-derivation (LEAD THEOREM) that corrected the 01:15 Lambda pivot target (lambda_eff <= 45.4 for luna-dflam)",
+     "outcome": "theorem re-stated at 01:25 UTC: lambda_eff >= 46.786 for any factorization (ours 46.892, <= -0.23 % left); the 45.4 gate set for luna-dflam was below the floor",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_lambda/lamopt.py",
+       "bytes": 3578,
+       "why": "GPU Lambda optimizer opened by the pivot (exact verifier formulas, FLOOR = 3.914898 + 0.002)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "official-metric-valid npz; gate lambda_eff <= 45.4",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "**lambda_eff >= 46.786 for any factorization** (ours 46.892: <= -0.23 % left). The 01:15 Lambda pivot was WRONG in target; corrected within ~35 min.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Timing: the log entries are stamped 01:11 (strategy alert) / 01:14-01:15 (pivot, luna-dflam 45.4 gate) and 01:25 (theorem), i.e. ~10-14 min apart; the \"~35 min\" figure is the log's own wording; the draft repeats it. Also the draft \"ours 46.891\": the theorem entry used 46.892 (isabe npz); 46.891 is the later fd4d4d00/5b967eaa value."
+    }
+   ]
+  },
+  {
+   "section": "2",
+   "family": "Shape (R, B, C, brot, J)",
+   "verdict": "pinned by the cost formula; every cheaper shape is accuracy-infeasible with known fits; brot 7 best constructive e2 0.04575 vs gate 0.020 (not a proof)",
+   "approaches": [
+    {
+     "name": "C copies down (C=43/42) at the public words",
+     "outcome": "min error_2 at public words: C44 0.0197424, C43 0.0212837, C42 0.0233672 (gate 0.020); 905-word descent only reaches 0.0212144; all 44 single-column drops infeasible (best e2 0.300)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_c43/step1_e2min.py",
+       "bytes": 1350,
+       "why": "exact min error_2 over w at fixed words for C=44/43 (BCD/L-BFGS)"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_c43/descent.py",
+       "bytes": 3670,
+       "why": "iterated single-word (+-1) descent at C=43"
+      },
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dflam/split_c_column.py",
+       "bytes": 2183,
+       "why": "luna-dflam exact C-column split/drop tooling scored with official evaluate_words"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_c43/results.json",
+       "bytes": 2108,
+       "quote": "\"min_error2_fixed_public_vectors\": {\"C44\": 0.0197424, \"C43\": 0.0212837, \"C42\": 0.0233672",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_c43/results.json",
+       "bytes": 2108,
+       "quote": "\"iterated_1opt_descent_C43\": {\"changed_words\": 905, \"batches_touched\": 15, \"error2\": 0.0212144",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dflam/results/c43_drop_screen.json",
+       "bytes": 12940,
+       "quote": "\"all_drops_feasible\": 0,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Refinement: the separate sandbox agent df-c43 also found continuous C=43 fits that cross the gate (0.0177469) but only with dense word changes (agent__df-c43/sandbox_final_export_2026-11-09_in_invq-H/prev_df-c43/out/REPORT.md: \"Continuous C=43 fits cross the gate, but their dense word changes make the known loader-cost budget unattainable.\"). Day 1 (C=45 words) the figures were C44 0.02106 / C43 0.02269."
+    },
+    {
+     "name": "C copies up (C=46/47/48, day 1)",
+     "outcome": "C=46 min e2 0.019647 but best feasible lambda_eff 47.1804 -> 47.1804 x 15,537 x 427 = 313.0 M > 311.47 M baseline: rejected",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/scripts/e2_min_up.py",
+       "bytes": 783,
+       "why": "min error_2 for C > C0 starting from current w plus extra copies"
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/modal/multistart_c46.py",
+       "bytes": 861,
+       "why": "Modal GPU multi-start AL+L-BFGS refit at C=46"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/logs/e2min_up_C46.log",
+       "bytes": 98,
+       "quote": "46 2 min E2 0.019646941272229573",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/logs/multistart_c46.log",
+       "bytes": 1464,
+       "quote": "(46, 100, 0.0199999985, 0.0) lam_eff 47.18038838894961",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "47.1804 x 15,537 x 427 = 313.0M > 311.47M. Copies-up rejected.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Eckart-Young floors for K = R*C factors (lead2/df_lambda/df_tail.py)",
+     "outcome": "min error_2: K=352 0.0074, 308 (R7) 0.0145, 290 0.0199, 288 (C36) 0.0205 infeasible; shape cuts worth at most a few % and only with a far more accurate THC fit",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_lambda/df_tail.py",
+       "bytes": 842,
+       "why": "eigen-tail of T = tei + shift; prints Eckart-Young min error_2 per factor count"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "min error_2 for K = R*C factors: 352 -> 0.0074 (now), 308 (R7) 0.0145, 304 (C38) 0.0155, 296 (C37) ~0.018, 290 0.0199, 288 (C36) 0.0205 (INFEASIBLE), 264 (R6) 0.0299 (INFEASIBLE).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "No saved stdout for df_tail.py; the numbers exist only in the lead log (the eigenvalues are saved as lead_tools/lead2/df_lambda/tei_shift_eigs.npy)."
+    },
+    {
+     "name": "Cheap-shape region needs brot 7 (exact heuristic_costs pricing)",
+     "outcome": "R 17-20 / B 51-60 / C 17-20 at Q 387 (est. DF x0.64) and (8,143,44,7) all REQUIRE brot 7; with brot 8 the current (8,143,44) is formula-optimal",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/shape_frontier.py",
+       "bytes": 5961,
+       "why": "df-shape: official heuristic_costs over 6,840 (R,B,C,brot,J) combinations"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/agents/audit-prior/sweep_costs.py",
+       "bytes": 3661,
+       "why": "day-1 independent re-derivation of the cost model over shapes"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "exact heuristic_costs show the cheap region (R 17-20, B 51-60, C 17-20: heurT ~4,330, Q 387, est. DF x0.64) and even (8,143,44,7) (~-7..-10 % DF) REQUIRE brot 7",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/REPORT.md",
+       "bytes": 76952,
+       "quote": "The newer 02:32 UTC handoff closes brot7 and smaller-B work: all cheaper shapes require brot7, and lead QAT remained far outside the gate.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "brot 7: naive 8->7-bit rounding",
+     "outcome": "min error_2 over w after rounding: 0.280 (day 1, C=45 words) and 0.2901 (public C=44 words) vs gate 0.020",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/scripts/requant_probe.py",
+       "bytes": 1350,
+       "why": "requantize current words to brot-1 bits, refit weights for min E2"
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/scripts/e2_min_b7.py",
+       "bytes": 1206,
+       "why": "min E2 over w for the brot-7 rounded words"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Naive 8->7 bit requantization of the current words: min error_2 = 0.280 (vs 0.0199).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "public 8-bit words rounded to 7 bits → min error_2 over w at C=44 = 0.2901 (gate 0.020)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "brot 7: STE quantization-aware training (qat7.py)",
+     "outcome": "STE-QAT stays far above the gate: 0.36-0.39 (short runs), 20k-step low-lr run best 0.28982; STE-QAT also fails at 8 bits (drifts to 0.06), so a method failure, not a proof",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_shape/qat7.py",
+       "bytes": 2921,
+       "why": "STE QAT on the submission tree (latent Givens angles, exact decoded vectors, loss = error_2^2)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_shape/q7_long.log",
+       "bytes": 746,
+       "quote": "FINAL brot 7 best e2 0.28982",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "error_2 stays 0.36-0.39 (naive 0.29 on day 1)",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "STE-QAT is ineffective even at 8 bits (lead qat7.py 8: e2 drifts to 0.06, best = start 0.0198)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Refinement: the draft gives only the 0.36-0.39 figure; the 02:23 UTC 20k-step low-lr confirmation run (q7_long.log) plateaued at 0.28982, i.e. no better than naive rounding (0.29)."
+    },
+    {
+     "name": "brot 7: exact Gauss-Newton Hessian + Babai nearest-plane + coordinate polish (2026-11-08 16:12-16:57)",
+     "outcome": "Babai + exact-Hessian polish plateaus at e2 0.04575 (39 outers; 7.6x gain over naive 0.347, needs ~25x); Gaussian-heuristic lattice floor 0.0086 (7-bit) is below the gate, so infeasibility is not proven",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_shape/babai.py",
+       "bytes": 13392,
+       "why": "closed-form Gauss-Newton Hessian over all 85,800 two-body words, Cholesky, Babai nearest-plane, then coordinate polish"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_shape/cvp_diag.py",
+       "bytes": 4223,
+       "why": "stochastic Lanczos quadrature of the Hessian spectrum -> naive and Gaussian-heuristic lattice floors"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_scratch/df_cvp/b7q.log",
+       "bytes": 39586,
+       "quote": "OUTER 39: e2 fixed-w 0.04575; after w refit 0.04575; 20s",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_scratch/df_cvp/full_k800.log",
+       "bytes": 1614,
+       "quote": "floor 1e-09: AM 7.3966e-03 GM 6.0747e-06 gain_opt 41.63x e_opt brot8 0.00429 brot7 0.00858",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "DF 7-bit CLOSED: Babai + exact-Hessian coordinate polish (39 outers, 20 s each) plateaus at e2 0.04575 (limit 0.020; 7.6x gain over naive 0.347, needs about 25x).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "B < 16 (k2 = 3) regime",
+     "outcome": "infeasible: identity-like full-rank leaves from the S shift; rank-40 truncation leaves error ~5.8",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/agents/audit-prior/sweep_costs.py",
+       "bytes": 3661,
+       "why": "cost-model sweep used by the audit of the shape claims"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "7. **B<16 regime (k2=3, Q~240) is infeasible.** The S shift puts identity-like, full-rank leaves into T';",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "rank-40 leaf truncation leaves error ~5.8, so groups need B >~ 76.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/agents/audit-prior/REPORT.md",
+       "bytes": 12808,
+       "quote": "| 6 | B < 16 infeasible; shape pinned (B in [129,256] k2 = 4; L <= 1232; it = 303 min) | VERIFIED (direction) / qualifications |",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "No dedicated day-1 script for the B<16 leaf-truncation test was found in the stage; evidence is the lead log plus the audit table."
+    },
+    {
+     "name": "J = 4 batches (and other J)",
+     "outcome": "J=4: Q -1.9 % but 19 loaders -> net loss (model); measured older compliant tensor builds J4/J5/J6 = 9,150/8,835/9,074 Tof/pass, all dominated by J5 cap8s_v3 (4,250)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/check_j_sweep_contract.py",
+       "bytes": 1434,
+       "why": "df-shape: XOR-contract checks of the J=4/5/6 compliant tensor builds"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "J=4 batch: Q −1.9 % but 19 loaders → net loss (model).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/REPORT.md",
+       "bytes": 76952,
+       "quote": "| 4 (older unsigned tensor) | 9,150 | 24,962 | 419 | 490.463M | 20.000000 | XOR PASS ×2; verifier screen, 1,220 shots |",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    }
+   ]
+  },
+  {
+   "section": "3",
+   "family": "Loader compliance (XOR contract)",
+   "verdict": "exact-proof per loader: every public low-Toffoli loader family fails (14/15 loaders); our first two Kaggle submissions were non-compliant; from stage K on all submitted loaders pass",
+   "approaches": [
+    {
+     "name": "Lead xor_contract.py (paper Eq. 72: |a>|z> -> |a>|z XOR delta[k,a]> for arbitrary z; 8 trials/address incl. zero and verifier payloads)",
+     "outcome": "the verifier chains the loaders and tests each at only two payloads per address; xor_contract.py checks word, phase, selection and workspace at zero, verifier and 6 random payloads",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/xor_contract/xor_contract.py",
+       "bytes": 2907,
+       "why": "the contract checker (identical to lead2/xor_contract_lead.py; verified with diff)"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/xor_contract_lead.py",
+       "bytes": 2907,
+       "why": "WS copy used for every lead check (byte-identical to the xor_contract/ copy)"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-perm/sandbox_final_export_2026-11-09_in_invq-L/prev_df-perm/out/verifier_dfthc/dfthcsos/scoreinfra/circuits.py",
+       "bytes": 24418,
+       "why": "read-only copy of the official scoreinfra/circuits.py: recover_words_from_circuits runs ANGLE_k forward from the previous batch and then in reverse"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "agent__df-perm/sandbox_final_export_2026-11-09_in_invq-L/prev_df-perm/out/verifier_dfthc/dfthcsos/scoreinfra/circuits.py",
+       "bytes": 24418,
+       "quote": "at zero on every shot. After circuit ``k`` they must hold batch ``k`` of",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "INTEGRITY: lead xor_contract.py (xor_contract/) checks the paper's Eq. 72 XOR-oracle contract for arbitrary payloads. FAIL:",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "advice: check dfthcsos loaders' XOR contract for arbitrary payloads (yoyobar v30 ANGLE_1 reportedly fails 761/1220 addresses from zero payload).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The draft says xor_contract_lead.py is an identical copy: confirmed byte-identical to lead_workspace/xor_contract/xor_contract.py; df-xor-a's tools/xor_contract.py differs only in the sys.path line (log 21:31 entry)."
+    },
+    {
+     "name": "Public low-Toffoli loaders (Syed lineage: maoxin/kirill, Syed V11, Hosen42, clarelaurent, ozertuu, isabe, yoyobar/kozykappa)",
+     "outcome": "fail on 14 of 15 loaders (loader 0 passes; ANGLE_1 761 zero-payload failures; phase errors on 11-14); public chem ~299.67 M is only reachable with them",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/xor_contract_lead.py",
+       "bytes": 2907,
+       "why": "contract checker run on each harvested public DF part"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/xor_kirill.log",
+       "bytes": 5289,
+       "quote": "1 {'shots': 4880, 'bad': 3124, 'bad_word': 3124, 'bad_phase': 0, 'bad_sel': 0, 'bad_work': 0, 'bad_addresses': 1219, 'zero_payload_bad': 761, 'verifier_payload_bad': 0}",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/xor_kirill.log",
+       "bytes": 5289,
+       "quote": "\"seed\": 4242, \"toffoli\": 8304.0, \"all_ok\": false",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "xor_contract FAILS on all of them (14/15 loaders bad, 8,304 Tof vs our compliant 8,496). EXCLUDED.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "No separate xor log for heliosli 54ec4c82 or yoyobar is in the stage; their failure is recorded only in the lead log (12:40 entry) and harvest entries (e.g. \"DF 5bd35757 = 299,662,440 but xor_contract FAILS 14/15 loaders\", \"The new DF 988c81b6 FAILS xor_contract (14/15)\"). The kirill log shows the same failure pattern the draft attributes to heliosli."
+    },
+    {
+     "name": "Our first two Kaggle submissions (v2c 58004462, stage D 58090621) used non-compliant loaders",
+     "outcome": "lead_merge_v2c fails on all 15 loaders; stage D used heliosli 54ec4c82 (fails 1-14); also public_hw16 fails 0,1,2,3,7,13 and the original Quantum1 build fails 7,13",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/xor_contract/xor_contract.py",
+       "bytes": 2907,
+       "why": "contract checker (seed 778, 4 trials) run on our earlier merges"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/xor_contract/res_lead_merge_v2c.log",
+       "bytes": 5309,
+       "quote": "\"dir\": \"/workspaces/dfthc_work/candidates/lead_merge_v2c\", \"trials\": 4, \"seed\": 778, \"toffoli\": 8434.0, \"all_ok\": false",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/xor_contract/res_public_hw16.log",
+       "bytes": 5090,
+       "quote": "\"dir\": \"/workspaces/dfthc_work/candidates/public_hw16\", \"trials\": 4, \"seed\": 778, \"toffoli\": 8686.0, \"all_ok\": false",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Heliosli 54ec4c82 (= our submitted dfthcsos; loaders 1-14, ANGLE_1 761/1220 addresses from zero payload, 11-14 phase errors),",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Cost of compliance",
+     "outcome": "first compliant baseline +7.25 % loader Toffolis (4,453 vs 4,152 per pass; 311,726,359); compilers cut it to +94/pass (4,246, +2.26 %); total +188 T (8,492 vs 8,304), ~1.2 % of the chem score; stage K onward submits only compliant loaders",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/emit_compliant.py",
+       "bytes": 25634,
+       "why": "df-xor-a first clean-workspace compliant emitter"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/REPORT.md",
+       "bytes": 96153,
+       "quote": "| Delta vs public ANGLE count | — | +301 (+7.25%) | +222 (+5.34%) | +118 (+2.84%) | +114 (+2.74%) | +98 (+2.36%) | +95 (+2.29%) | **+94 (+2.26%)** |",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/REPORT.md",
+       "bytes": 96153,
+       "quote": "It remains 1.25% above the invalid non-compliant public score 299,672,192.42.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/submission_build/stage_K_compliant/STAGE.md",
+       "bytes": 885,
+       "quote": "- dfthcsos = our relaxed compliant loaders + isabe11am00re refit npz 29418b6c: lead-dfi-1 PASS 303,426,713.777 + xor_contract seed 7373 x8 all_ok.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    }
+   ]
+  },
+  {
+   "section": "4",
+   "family": "Compliant loader compilers (df-xor-a, df-mc, df-shape, df-arch, df-sparse2, df-pipe)",
+   "verdict": "15,154 T (8,492 angle); every search for cheaper loaders at fixed words failed; not an optimality proof (2-level counting bound leaves ~7 % vs 4,246/pass)",
+   "approaches": [
+    {
+     "name": "public_clean (df-xor-a): first compliant baseline",
+     "outcome": "8,906 angle T (4,453/pass); official 311,726,359.19; lead xor seed 4242 x8 PASS",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/build_public_clean.py",
+       "bytes": 557,
+       "why": "builds the clean-workspace family from the public product decompositions"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/emit_compliant.py",
+       "bytes": 25634,
+       "why": "compliant emitter: products XOR straight into payload bits, 69 y-basis + <=8 z caches, del_and erasure"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/package_clean_candidate.py",
+       "bytes": 4278,
+       "why": "packages + runs contract/official checks"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_public_clean/public_clean_verify_lead-pc-1.json",
+       "bytes": 1501,
+       "quote": "\"score\": 311726359.1872035,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_public_clean/public_clean_verify_lead-pc-1.json",
+       "bytes": 1501,
+       "quote": "\"angles_toffoli\": 8906.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_public_clean/public_clean_xor_lead4242.log",
+       "bytes": 4956,
+       "quote": "\"seed\": 4242, \"toffoli\": 8906.0, \"all_ok\": true",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "public_clean_target_shared_alt (df-xor-a): clean product targets + shared z-cache lifetimes, alternative phase covers",
+     "outcome": "8,568 angle T (4,284/pass); official 304,958,405.09; lead xor seed 9191 x8 PASS",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/build_clean_target_shared_alt.py",
+       "bytes": 1383,
+       "why": "builder for the alt phase-cover family"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/emit_clean_target_shared.py",
+       "bytes": 30232,
+       "why": "clean-target emitter with shared cache lifetimes"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/package_clean_target_shared_alt.py",
+       "bytes": 5768,
+       "why": "packaging + checks"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_clean_target_shared_alt/lead_verify_alt-1.json",
+       "bytes": 1502,
+       "quote": "\"score\": 304958405.08871466,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_clean_target_shared_alt/lead_verify_alt-1.json",
+       "bytes": 1502,
+       "quote": "\"angles_toffoli\": 8568.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_clean_target_shared_alt/lead_xor_seed9191.log",
+       "bytes": 4935,
+       "quote": "\"seed\": 9191, \"toffoli\": 8568.0, \"all_ok\": true",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "shared_phaseopt (df-shape): alternate optimal phase covers on loaders 2,5,7,9,12,14",
+     "outcome": "8,510 angle T (4,255/pass); official 303,797,040.18; lead xor seed 1357 x8 PASS",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/screen_shared_phase_cover_alternatives.py",
+       "bytes": 6990,
+       "why": "screens alternate optimal shared phase covers per loader"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/build_shared_phase_cover_alternative.py",
+       "bytes": 1895,
+       "why": "builds the family with the selected covers"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/package_shared_phaseopt_candidate.py",
+       "bytes": 4781,
+       "why": "packaging + checks"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_shared_phaseopt/lead_verify_po-1.json",
+       "bytes": 1501,
+       "quote": "\"score\": 303797040.1842402,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_shared_phaseopt/lead_verify_po-1.json",
+       "bytes": 1501,
+       "quote": "\"angles_toffoli\": 8510.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_shared_phaseopt/lead_xor_seed1357.log",
+       "bytes": 4934,
+       "quote": "\"seed\": 1357, \"toffoli\": 8510.0, \"all_ok\": true",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "cap8s_v3 (df-mc): Toffoli on first payload bit + CX fan-out conjugation (frees the 8th z slot) + sequence-aware z-cache MILP",
+     "outcome": "8,500 angle T (4,250/pass); official 303,596,804.86; lead xor seed 8642 x8 PASS; z-cache counts proven optimal for this architecture",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/tools/emit_cap8s.py",
+       "bytes": 32609,
+       "why": "target-free product emitter with sequence-aware cache plan"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/tools/seq_zplan.py",
+       "bytes": 7537,
+       "why": "exact sequence-aware z-cache MILP (HiGHS)"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/tools/emit_cap8.py",
+       "bytes": 30162,
+       "why": "cap8 target-free emitter (CX fan-out conjugation)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfmc_cap8s_v3/lead_verify_c3-1.json",
+       "bytes": 1501,
+       "quote": "\"score\": 303596804.8558826,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfmc_cap8s_v3/lead_verify_c3-1.json",
+       "bytes": 1501,
+       "quote": "\"angles_toffoli\": 8500.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfmc_cap8s_v3/lead_xor_seed8642.log",
+       "bytes": 4934,
+       "quote": "\"seed\": 8642, \"toffoli\": 8500.0, \"all_ok\": true",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Multi-output products are Toffoli-on-first-payload-bit with CX fan-out conjugation: an exact XOR oracle for arbitrary payload (algebraic check: p^f, q^f), so compliant.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "cap8s_affine_k2k8 (df-pipe): cap8s + affine low-address z maps on loaders 2 and 8",
+     "outcome": "8,496 angle T (4,248/pass); official 303,516,638.01 (Lambda-trimmed npz c8a18f28, lambda_eff 46.89351); lead xor seed 4747 x8 PASS",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-pipe/reports_repo/tools/build_cap8s_affine_candidate.py",
+       "bytes": 3338,
+       "why": "re-emits all 15 loaders with cap8s, keeping the affine z maps"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-pipe/reports_repo/tools/emit_affine_cap8s.py",
+       "bytes": 38296,
+       "why": "affine-conjugated cap8s emitter"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-pipe/reports_repo/tools/evaluate_z_affine_plans.py",
+       "bytes": 6339,
+       "why": "exact planner cost for identity vs GL(4,2) maps"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfpipe_affine_k2k8/lead_verify_dfp-1.json",
+       "bytes": 1508,
+       "quote": "\"score\": 303516638.0058087,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfpipe_affine_k2k8/lead_verify_dfp-1.json",
+       "bytes": 1508,
+       "quote": "\"angles_toffoli\": 8496.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfpipe_affine_k2k8/lead_xor_seed4747.log",
+       "bytes": 4935,
+       "quote": "\"seed\": 4747, \"toffoli\": 8496.0, \"all_ok\": true",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "zcoord_k2_k8_k10 (df-shape): exhaustive AGL(4,2) affine z-coordinate conjugates on loaders 2, 8, 10",
+     "outcome": "8,494 angle T (4,247/pass); official 303,476,663.66; lead xor seed 7171 x8 PASS",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/zcoord_gl4_screen.py",
+       "bytes": 4967,
+       "why": "exhaustive low-address affine-map screen"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/build_zcoord_k2.py",
+       "bytes": 6096,
+       "why": "affine-conjugated loader build"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/package_zcoord_triple.py",
+       "bytes": 5225,
+       "why": "packages the k2/k8/k10 family + checks"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfshape_zcoord_k2k8k10/verify_lead-dfs-1.json",
+       "bytes": 1502,
+       "quote": "\"score\": 303476663.65886796,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfshape_zcoord_k2k8k10/verify_lead-dfs-1.json",
+       "bytes": 1502,
+       "quote": "\"angles_toffoli\": 8494.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfshape_zcoord_k2k8k10/xor_seed7171.log",
+       "bytes": 4941,
+       "quote": "\"seed\": 7171, \"toffoli\": 8494.0, \"all_ok\": true",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "relaxed_affine_k0k2k8k10 (df-xor-a): relaxed cache-transition planner on loader 0 (12 -> 11 caches) + affine k2/k8/k10",
+     "outcome": "8,492 angle T (4,246/pass); official 303,436,616.59; lead xor seed 8282 x8 PASS. Current loader family (unchanged in every later row)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/build_relaxed_affine_candidate.py",
+       "bytes": 7386,
+       "why": "builds the best compliant family with relaxed cache transitions"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/relaxed_seq_zplan.py",
+       "bytes": 4411,
+       "why": "sequence cache planner requiring closure only at compute/erase events"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/emit_affine_loader.py",
+       "bytes": 7950,
+       "why": "affine low-address conjugated emitter"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_affine_k0k2k8k10/verify_lead-dfx-1.json",
+       "bytes": 1503,
+       "quote": "\"score\": 303436616.59319645,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_affine_k0k2k8k10/verify_lead-dfx-1.json",
+       "bytes": 1503,
+       "quote": "\"angles_toffoli\": 8492.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_affine_k0k2k8k10/xor_seed8282.log",
+       "bytes": 4925,
+       "quote": "\"seed\": 8282, \"toffoli\": 8492.0, \"all_ok\": true",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Minor: the lead provenance credits the affine k2/k8/k10 maps to df-shape's method; df-xor-a independently re-screened all 322,560 maps and added the relaxed loader-0 plan."
+    },
+    {
+     "name": "same loaders + jacobi148 npz (df-qat gauge extended by df-shape to 148 Jacobi sweeps)",
+     "outcome": "8,492; official 303,436,323.83 (-292.8); lead xor seed 9393 x8 PASS",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-qat/reports_repo/qat/gauge_jacobi.py",
+       "bytes": 3408,
+       "why": "df-qat pairwise orthogonal Jacobi gauge on W/H2_I columns (angle words unchanged)"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/rebuild_jacobi148_archive.py",
+       "bytes": 2649,
+       "why": "df-xor-a reproduction of df-shape's 148-sweep Jacobi archive"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_jacobi148/verify_lead-dfj-1.json",
+       "bytes": 1509,
+       "quote": "\"score\": 303436323.83338577,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_jacobi148/verify_lead-dfj-1.json",
+       "bytes": 1509,
+       "quote": "\"angles_toffoli\": 8492.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_jacobi148/xor_seed9393.log",
+       "bytes": 4926,
+       "quote": "\"seed\": 9393, \"toffoli\": 8492.0, \"all_ok\": true",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "same loaders + isabe npz 29418b6c (public W/H2_I/offset_W refit)",
+     "outcome": "8,492; official 303,426,713.78 (-9,610); lead xor seed 7373 x8 PASS; Kaggle stage K and M used this set",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/xor_contract_lead.py",
+       "bytes": 2907,
+       "why": "lead contract check on the merged 16 files"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/rebuild_jacobi148_isabe.py",
+       "bytes": 2694,
+       "why": "df-xor-a replay of the Jacobi148 gauge search on the isabe npz (agent-side variant)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_isabe29418b6c/verify_lead-dfi-1.json",
+       "bytes": 1508,
+       "quote": "\"score\": 303426713.7768467,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_isabe29418b6c/verify_lead-dfi-1.json",
+       "bytes": 1508,
+       "quote": "\"angles_toffoli\": 8492.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_isabe29418b6c/xor_seed7373.log",
+       "bytes": 4926,
+       "quote": "\"seed\": 7373, \"toffoli\": 8492.0, \"all_ok\": true",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "same loaders + ozertuu npz 58bb4580",
+     "outcome": "8,492; official 303,422,095.84 (-4,617.9); loaders byte-identical (xor log carried over)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/xor_contract_lead.py",
+       "bytes": 2907,
+       "why": "contract checker; result carried over because loaders are byte-identical"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npz58bb4580/verify_lead-npz58-1.json",
+       "bytes": 1506,
+       "quote": "\"score\": 303422095.84351707,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npz58bb4580/verify_lead-npz58-1.json",
+       "bytes": 1506,
+       "quote": "\"angles_toffoli\": 8492.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npz58bb4580/LEAD_PROVENANCE.md",
+       "bytes": 1040,
+       "quote": "Gain vs the isabe npz candidate: -4,617.9 (-0.0015 % DF).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "same loaders + maoxin123 npz fd4d4d00 (Kaggle stage N)",
+     "outcome": "8,492; official 303,421,133.31 (-962.5); loaders byte-identical; submitted as stage N (Kaggle GM 25.06315)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/xor_contract_lead.py",
+       "bytes": 2907,
+       "why": "contract checker; result carried over because loaders are byte-identical"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npzfd4d4d00/verify_lead-npzfd4d-1.json",
+       "bytes": 1507,
+       "quote": "\"score\": 303421133.3067444,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npzfd4d4d00/verify_lead-npzfd4d-1.json",
+       "bytes": 1507,
+       "quote": "\"angles_toffoli\": 8492.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npzfd4d4d00/LEAD_PROVENANCE.md",
+       "bytes": 1011,
+       "quote": "Gain vs the 58bb4580 candidate: -962.5 (-0.0003 % DF).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "same loaders + heliosli npz 5b967eaa (refit ad1a4d28 of maoxin123's table)",
+     "outcome": "8,492; official 303,418,960.075 (-2,173.2), lambda_eff 46.89079, T 15,154, Q 427: best local DF; held, never submitted",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/xor_contract_lead.py",
+       "bytes": 2907,
+       "why": "contract checker; result carried over because loaders are byte-identical"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npz5b967eaa/verify_lead-dfhel-1.json",
+       "bytes": 1506,
+       "quote": "\"score\": 303418960.07489556,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npz5b967eaa/verify_lead-dfhel-1.json",
+       "bytes": 1506,
+       "quote": "\"angles_toffoli\": 8492.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npz5b967eaa/LEAD_PROVENANCE.md",
+       "bytes": 967,
+       "quote": "Gain vs fd4d4d00: -2,173.2 (-0.0007 %).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "No stage built and no submission; that needs user approval.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Closed: amplitude don't-care masks + generic rank-compressed compiler (df-xor-a)",
+     "outcome": "generic exact compiler on perturbed tables 6,919-7,260/pass, AREF 0.02 all-column masks 7,577/7,582 (0.01/0.05: 7,282/8,065), focused loader-0/10 masks 4,834-4,900, loader-0/13 4,934 -- all far above the tuned 4,246; never near the >=8 % gate",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/compile_xor_loaders.py",
+       "bytes": 17762,
+       "why": "one-command exact generic compiler (mixed-ANF / rank factorization fallback)"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/make_amplitude_dontcares.py",
+       "bytes": 9187,
+       "why": "amplitude rule floor(log2(AREF/|parent|)) low-bit masks"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/search_amplitude_dontcares.py",
+       "bytes": 7140,
+       "why": "mask assignment search with exact compile"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/REPORT.md",
+       "bytes": 96153,
+       "quote": "the rank-compressed/cross-mask-merged compiler emits 7,131, 6,919, and 7,260 Toffolis/pass at 128 qubits.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/REPORT.md",
+       "bytes": 96153,
+       "quote": "zero and path-DP assignments compile to 7,577 and 7,582 Toffolis/pass. At AREF=0.01 and 0.05 the all-zero assignment costs 7,282 and 8,065/pass.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/REPORT.md",
+       "bytes": 96153,
+       "quote": "Zero assignment costs 4,900/pass; a path-DP choice minimizing inter-batch delta Hamming costs 4,894/pass.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft range \"7,131-7,582\" mixes two experiments: perturbed-table compiler benchmarks were 6,919-7,260 and AREF 0.02 masks 7,577-7,582 (8,065 at AREF 0.05). Focused masks: 4,834 (best, after a 27-flip greedy sweep) to 4,934 (loader 0/13), not only 4,894-4,900."
+    },
+    {
+     "name": "Closed: df-arch architectures, toggles and anneals",
+     "outcome": "global AREF 0.02 mask completion (33,242 free bits): exhaustive single toggles, 300,000 pair toggles, 8x20k anneals -> rank price stays 4,519, best completion changed 0 bits; hybrid unary/ANF, QROM/QROAM, shears all >= 278 per loader; k=4 stays 195 products + 69 y-basis + 14 z-cache",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-arch/reports_repo/research/dfarch_masked_word_anneal.py",
+       "bytes": 7623,
+       "why": "global bitwise completion under amplitude masks, exact per-output mixed-rank objective"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-arch/reports_repo/research/dfarch_masked_word_pair_screen.py",
+       "bytes": 3602,
+       "why": "two-toggle sampled screen"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "agent__df-arch/reports_repo/research/dfarch_masked_gauge_co_design/search_aref_0.02.json",
+       "bytes": 1430,
+       "quote": "\"changed_bit_count\": 0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-arch/reports_repo/REPORT.md",
+       "bytes": 121227,
+       "quote": "No improvement from 4,519; best completion changed zero bits, no compiler or score claim",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-arch/reports_repo/REPORT.md",
+       "bytes": 121227,
+       "quote": "| Compliant rank-2 products (cap8s_v3) | **278** | 195 product + 69 y-basis + 14 z-cache; 128 angle qubits |",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The 4,519 figure is df-arch's rank-price proxy (sum ceil(rank/2)), not an emitted loader count."
+    },
+    {
+     "name": "Closed: df-sparse2 masked / co-designed loaders",
+     "outcome": "paired AREF .01 completion on loaders 9/10 costs +150 T per pass (349+356 vs 278+277); QAT-sparse tables 5,338/pass (350-357 M)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-sparse2/reports_repo/tools/emit_pair_dontcare_diagnostic.py",
+       "bytes": 3610,
+       "why": "emits exact compliant loaders 9/10 for the paired don't-care completion"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-sparse2/reports_repo/tools/refit_pair9_numpy.py",
+       "bytes": 1867,
+       "why": "fixed-angle weight refit of the masked table"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "agent__df-sparse2/reports_repo/amplitude_pair9_compliant_diagnostic/price.json",
+       "bytes": 772,
+       "quote": "\"delta_toffoli_per_pass\": 150,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-sparse2/reports_repo/REPORT.md",
+       "bytes": 151151,
+       "quote": "| Paired AREF .01 completion lowers compliant loader cost | Exact compliant emission + XOR contract | False: loaders 9/10 add 150 Toffolis/pass (349+356 vs 278+277); pre-refit word errors are 20.0476/20.0034 mHa |",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Closed: df-mc multiplicative-complexity minimisation + counting bound",
+     "outcome": "z-caches (12-14) and y-basis (69) proven optimal; mockturtle MC rewriting 0 savings; 2-level counting bound ~3,938-3,953/pass",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/exp/bounds.py",
+       "bytes": 1419,
+       "why": "dimension-count bounds for 2-level and deep-XAG architectures"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/exp/mc/mc_opt.cpp",
+       "bytes": 4568,
+       "why": "mockturtle cut rewriting / MC resubstitution driver on loader-4 XAGs"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/exp/k0_opt.py",
+       "bytes": 520,
+       "why": "exact MILP for loader-0 cache count"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/logs/bounds.txt",
+       "bytes": 452,
+       "quote": "2-level bound family total (z-cache 14): 3953 per pass; vs 4289: -7.8 %; vs 4254: -7.1 %",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/REPORT.md",
+       "bytes": 13231,
+       "quote": "- mockturtle MC cut rewriting (cut 4/5/6) and MC-aware resubstitution with don't cares: 0 savings on all three loader-4 XAGs.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/logs/mc_tensor_k4.log",
+       "bytes": 28785,
+       "quote": "resub_minmc it1: gates 18279 MC 557 ok 1",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The \"about -8 %\" is relative to the old 4,289 incumbent. Relative to the current 4,246/pass the 2-level bound (3,938-3,953) leaves about 6.9-7.3 %."
+    },
+    {
+     "name": "Day-1 structural analysis of the original public (non-compliant) loaders",
+     "outcome": "each ANGLE_k = 80 infrastructure ANDs (69 y-basis + 11 z-monomials) + 205-227 output products, all GF(2)-independent; counting bound ~188 products",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/scripts/redundancy.py",
+       "bytes": 2153,
+       "why": "bitset rank of products vs free span per loader"
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/scripts/anf_analyze.py",
+       "bytes": 2108,
+       "why": "symbolic GF(2) polynomial tracking of an ANGLE_k circuit"
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/scripts/decomp_extract.py",
+       "bytes": 3081,
+       "why": "extracts (A,a,B,b) per product and the output map"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "9. **Loaders are tight.** Every ANGLE_k = 80 infrastructure ANDs (69 y-basis + 11 z-monomials) + 205..227 output",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "products. Products are GF(2)-linearly independent (zero redundancy); each is rank-2 modulo free",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    }
+   ]
+  },
+  {
+   "section": "5",
+   "family": "Weight refits (W, H2_I, Jacobi gauge)",
+   "verdict": "at most ~0.003 % per step; compliant DF saturated near 303.42 M",
+   "approaches": [
+    {
+     "name": "SLSQP over W at fixed w (day 1)",
+     "outcome": "lambda_eff 47.184697 -> 47.184281 (-0.0009 %)",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/scripts/w_only.py",
+       "bytes": 1424,
+       "why": "fix w; SLSQP over W (R,C): min Lambda s.t. gap >= floor, e1 <= e1max"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "47.184697 -> 47.184281 (-0.0009%).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "cx-refit converged weight-only refit (day 2, old non-compliant loaders)",
+     "outcome": "total -7,409.6 (-0.0024 %): 305,864,750.38 -> 305,857,340.77",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/agents/codex/archive/cx-refit/fetch_2106/refit_engine.py",
+       "bytes": 51837,
+       "why": "projected L-BFGS weight refit on the error_2/gap manifold (based on manwithacat dfthc_refit)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/agents/codex/archive/cx-refit/out/REPORT_cx-refit_final.md",
+       "bytes": 6584,
+       "quote": "gain 7409.608804 (0.0024225%)",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/cx_refit_final/verify_default.json",
+       "bytes": 1508,
+       "quote": "\"score\": 305857340.77139604,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Refit lever total −7,409.61 (−0.0024 %) vs 305,864,750.38; agent reports it converged.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "df-qat exact pairwise Jacobi gauge on W/H2_I (gauge_public_c44_jacobi8, on cap8s_v3 loaders)",
+     "outcome": "303,596,804.86 -> 303,596,514.19 (-290.7)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-qat/reports_repo/qat/gauge_jacobi.py",
+       "bytes": 3408,
+       "why": "pairwise orthogonal column rotations applied identically to W[r] and H2_I[r]"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "agent__df-qat/reports_repo/candidates/gauge_public_c44_jacobi8/official_dfqat-a.json",
+       "bytes": 1508,
+       "quote": "\"score\": 303596514.1891507,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-qat/reports_repo/candidates/gauge_public_c44_jacobi8/PROVENANCE.md",
+       "bytes": 1411,
+       "quote": "Improvement against the team bar 303596804.8559: 290.6667493 score units.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "df-qat gauge_public_c44_jacobi8 (exact W/H2_I gauge refit on cap8s_v3): 303,596,514 (XOR PASS, 3 salts) = -290 vs cap8s_v3",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "jacobi148 (df-shape extension to 148 sweeps), merged on the relaxed loaders",
+     "outcome": "303,436,616.59 -> 303,436,323.83 (-292.8)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-xor-a/sandbox_final_export_2026-11-09_in_solc-norm/prev_df-xor-a/out/tools/gauge_jacobi.py",
+       "bytes": 3482,
+       "why": "pairwise exact-gauge coordinate search for the Lambda2 l1 objective (df-xor-a copy)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Official salt lead-dfj-1 PASS 303,436,323.833 (lambda_eff 46.89347428, T 15,154, Q 427) + xor_contract seed 9393 x8 all_ok.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/candidates/gauge_affine_screen_best_jacobi148/PROVENANCE.md",
+       "bytes": 2886,
+       "quote": "Seed 7 converged pairwise by sweep 42; sweeps 42 through 100 accepted no rotations.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Public npz refits adopted after re-verification with our loaders (isabe 29418b6c, ozertuu 58bb4580, maoxin fd4d4d00, heliosli ad1a4d28 -> our 5b967eaa)",
+     "outcome": "steps -9,610 / -4,617.9 / -962.5 / -2,173.2 (largest 0.0032 %); only W, H2_I (and offset_W) differ; angle words byte-equal",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/xor_contract_lead.py",
+       "bytes": 2907,
+       "why": "contract check of each merged package (loaders unchanged)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_isabe29418b6c/LEAD_PROVENANCE.md",
+       "bytes": 1068,
+       "quote": "only W, H2_I, offset_W differ (a refit by",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npzfd4d4d00/LEAD_PROVENANCE.md",
+       "bytes": 1011,
+       "quote": "That npz differs from 58bb4580 only in W and H2_I (another public weight refit) and has no 'brot' key (verifier reports brot 8).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "candidates/df_compliant_dfxora_relaxed_npz5b967eaa/LEAD_PROVENANCE.md",
+       "bytes": 967,
+       "quote": "Their extra keys brot and offset_W are dropped; the official verifier (competition data 2026-10-22) reads neither.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "offset_W is ignored by the scorer (df-cl report: \"`offset_W` key in the npz is **ignored** by the scorer\"), so effectively only W and H2_I matter."
+    },
+    {
+     "name": "luna-dflam exact factor-rotation search across the C columns",
+     "outcome": "current Lambda_2 269.227063 is pairwise stationary: no improving rotation",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dflam/optimize_factor_rotation.py",
+       "bytes": 5232,
+       "why": "exact orthogonal symmetry across the C columns of each rho"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "agents_local/local_agent_luna/out/REPORT.md",
+       "bytes": 266874,
+       "quote": "A full identity-start pairwise sweep found no improving rotation (current Lambda_2 `269.227063` is pairwise stationary).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    }
+   ]
+  },
+  {
+   "section": "6",
+   "family": "Ports from the other tasks (HMR hoist, mockturtle, permutations, J/QROM)",
+   "verdict": "0 CCX / 0 bits changed; no port lowered a loader",
+   "approaches": [
+    {
+     "name": "HMR tail hoist (pi, from Sol-B's invsqrt rewrite)",
+     "outcome": "73-78 HMRs moved per loader, 0 CCX converted in all 15 loaders; Toffoli counts unchanged (270-297)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/pi_dfhoist/hoist.py",
+       "bytes": 3168,
+       "why": "generalized measurement-retiming rewrite (CCX on measured target -> CZ)"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/pi_dfhoist/rewrite_ref.py",
+       "bytes": 4236,
+       "why": "reference invsqrt rewrite it was ported from"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/pi_dfhoist/results.json",
+       "bytes": 1672,
+       "quote": "\"hmr_moved\": 78,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/pi_dfhoist/REPORT.md",
+       "bytes": 553,
+       "quote": "HMRs were moved in every circuit (73-78 per circuit), but zero `CCX` instructions",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/pi_dfhoist/pi_run.log",
+       "bytes": 294,
+       "quote": "converted zero CCX to CZ in every circuit",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft says 73-76 movable HMRs; the results give 73-78 (loader 13: 78, loader 14: 77). The test ran on the PUBLIC non-compliant daifan loaders (base 299,672,192.42; counts 270-297), not on our compliant family."
+    },
+    {
+     "name": "mockturtle MC rewriting (EPFL) on loader XAGs",
+     "outcome": "0 savings on 275/557/2,036-AND loader-4 XAGs",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/exp/mc/mc_opt.cpp",
+       "bytes": 4568,
+       "why": "cut rewriting with the 6-input MC-optimal database + MC resubstitution with DC"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/exp/mc/export_xag.py",
+       "bytes": 3469,
+       "why": "exports loader-4 XAGs from the incumbent structure"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/REPORT.md",
+       "bytes": 13231,
+       "quote": "| mockturtle MC cut rewriting / MC resub: 0 savings on loader-4 XAGs (275, 557, 2,036 ANDs) | measured (tool sanity: majority 5 → 1) | exp/mc/ |",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Row permutations and commuting disjoint tree edges (df-perm; idea from pm-chem; also df-arch/df-xor-a)",
+     "outcome": "metrics bitwise identical under all 16,384 boundary-swap subsets but rank proxy stays 3,870 and no plan beats the public 195 products/loader (best sum 2,145 = baseline); df-arch commutation anneal emitted 5,152/pass (339.7 M)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-perm/sandbox_final_export_2026-11-09_in_invq-L/prev_df-perm/out/colswap_semantic_check.py",
+       "bytes": 2285,
+       "why": "checks decoded vectors and official metrics under the 14 disjoint-edge swaps"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-perm/sandbox_final_export_2026-11-09_in_invq-L/prev_df-perm/out/permutation_search.py",
+       "bytes": 3326,
+       "why": "row-order permutation search with the rank proxy"
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-arch/reports_repo/research/dfarch_tree_commutation_anneal.py",
+       "bytes": 6021,
+       "why": "legal tree-edge commutation anneal with exact emission"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "agent__df-perm/sandbox_final_export_2026-11-09_in_invq-L/prev_df-perm/out/colswap_semantic_check.json",
+       "bytes": 3306,
+       "quote": "\"decoded_vectors_bitwise_equal\": true",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-perm/sandbox_final_export_2026-11-09_in_invq-L/prev_df-perm/out/REPORT.md",
+       "bytes": 37266,
+       "quote": "All 16,384 subsets were scored with the corrected optimized-padding proxy; every one scored 3,870.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-arch/reports_repo/research/dfarch_tree_commutation_anneal/candidate_probe/acceptance_summary.json",
+       "bytes": 15402,
+       "quote": "\"score\": 339708171.16366255",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "tree edges across the 14 J=5 batch boundaries (metrics bitwise identical, loader tables change) → assigned to df-perm (its row-perm",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "df-perm worked on the public (non-compliant) 195-product decompositions; its \"No lower-cost loader candidate has been produced\" covers both row order and edge schedules."
+    },
+    {
+     "name": "J/QROM retune (pm-chem; J=3)",
+     "outcome": "J=3 gives Q 411 only if <= +291 forward loader Toffolis; measured compliant J=3 build costs 5,960/pass (T 18,582) -> 358.1 M",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/check_j_sweep_contract.py",
+       "bytes": 1434,
+       "why": "XOR-contract check of the J-sweep builds (the pm-chem box became df-shape)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "pm-chem #1 J/QROM retune (J=3 → Q 411 if ≤ +291 fwd loader Toffolis; prototypes lose so far)",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/candidates/compliant_j3_public_shape/verify_default.json",
+       "bytes": 1503,
+       "quote": "\"score\": 358135281.0781663,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-shape/reports_repo/candidates/compliant_j3_public_shape/verify_default.json",
+       "bytes": 1503,
+       "quote": "\"angles_toffoli_per_pass\": 5960.0,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "pm-chem's own archive (agent__pm-chem/lead_sandbox_archive) is the df-shape sandbox after the 11-07 12:35 retask (its out/REPORT.md is the 76,952-byte df-shape report inside reports.tgz); the J=3 build is cited from df-shape's reports_repo copy."
+    }
+   ]
+  },
+  {
+   "section": "7",
+   "family": "Lambda refactorization (luna-dflam, Sol-A df-lambda, df-qat, pm-chem)",
+   "verdict": "local basins only (Lambda -0.2 %, lambda_eff never below the incumbent); any gain capped by the 0.23 % floor of §1; goal needs ~15 % cheaper loaders vs a ~7 % counting bound",
+   "approaches": [
+    {
+     "name": "Plain double factorization of T = tei + shift",
+     "outcome": "rank 290 at e2 <= 0.02, lambda_h2 564 (THC-SOS rotation + W offsets already give 269)",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_lambda/df_bound.py",
+       "bytes": 1397,
+       "why": "plain DF one-norm of the shifted tensor truncated to Frobenius error eps"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "plain double factorization of T = tei + shift at e2 <= 0.02: rank 290, lambda_h2 564 (the THC-SOS form's factor rotation + W offsets already halve it to 269)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Lead Adam on (u, w, W) from the current npz (lamopt.py)",
+     "outcome": "Lambda 282.79 -> 282.29 in 10k steps (-0.18 %) but lambda_eff 46.89 -> 46.96 (E_gap drifted to 3.933): local basin",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_lambda/lamopt.py",
+       "bytes": 3578,
+       "why": "continuous minimization with verifier formulas, error_2 and E_gap penalties"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_lambda/runA.log",
+       "bytes": 1401,
+       "quote": "10000 159s {'e2': 0.02001, 'lam1': 14.84021, 'lam2': 267.44537, 'Lam': 282.28558, 'Egap': 3.93272, 'leff': 46.95568} ok",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_lambda/runA.log",
+       "bytes": 1401,
+       "quote": "init {'e2': 0.02, 'lam1': 13.562544, 'lam2': 269.227063, 'Lam': 282.789607, 'Egap': 3.914878, 'leff': 46.891871}",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Refinement: the 0.2 % is a Lambda drop only; lambda_eff at the 10k checkpoint (46.95568) is worse than the start (46.891871) because E_gap rose above the floor."
+    },
+    {
+     "name": "luna-dflam continuous frontier (Colab L4; jitter, direct lambda_eff, block-alternating, fixed-U L-BFGS)",
+     "outcome": "no feasible point beats lambda_eff 46.891989; best near-feasible runs end at e2 0.0200021 / 46.9059 or 0.019999 / 46.8978",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dflam/frontier_block_alt.py",
+       "bytes": 4816,
+       "why": "alternating (U,w) / W blocks with direct lambda_eff and a gap corridor"
+      },
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dflam/frontier_lbfgs_fixed_u.py",
+       "bytes": 4522,
+       "why": "fixed-U L-BFGS with strong-Wolfe line search"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "agents_local/local_agent_luna/out/REPORT.md",
+       "bytes": 266874,
+       "quote": "2. Continuous frontier at error_2 `0.017–0.019`: **NOT PASSED**.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "agents_local/local_agent_luna/out/REPORT.md",
+       "bytes": 266874,
+       "quote": "The current start converged after its first outer step to error_2 `0.019998884`, Lambda `282.790103`, E_gap `3.915865`, lambda_eff `46.897782`",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "luna-dflam masked QAT (free-bit masks for loader co-design)",
+     "outcome": "2.876 % combined free bits pass error_1/error_2 (0.0143/0.01999) but lambda_eff 48.576 because E_gap 4.16 (floor 3.9149): needs a W re-gauge, still capped by §1",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dfmask/mask_qat.py",
+       "bytes": 5173,
+       "why": "forced-zero / all-ones / random low-bit masked two-body QAT"
+      },
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dfmask/finish_mask_candidate.py",
+       "bytes": 7517,
+       "why": "W-offset restoration + exact one-body search + official evaluate_words"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dfmask/candidates/a0155_zero_qat/metrics.json",
+       "bytes": 869,
+       "quote": "\"free_fraction_combined\": 0.028760928961748634,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dfmask/candidates/a0155_zero_qat/metrics.json",
+       "bytes": 869,
+       "quote": "\"lambda_eff\": 48.575744729126626,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agents_local/local_agent_luna/out/dfmask/candidates/a0155_zero_qat/metrics.json",
+       "bytes": 869,
+       "quote": "\"E_gap\": 4.1605689321804675,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft \"E_gap 4.16 Ha, about 0.25 above the 3.9149 floor\": 4.1606 - 3.9149 = 0.2457, consistent."
+    },
+    {
+     "name": "Sol-A df-lambda mission",
+     "outcome": "opened 01:21 UTC while Sol-A was at its usage limit (retry ~02:18), closed at 02:12 UTC; no output files exist",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_lambda/lamopt.py",
+       "bytes": 3578,
+       "why": "lead torch scaffold that was bundled for Sol-A (Sol-A itself produced no code)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Sol-A (apl) had hit its usage limit (retry ~02:18) with no width result since 00:23 -> CLOSED dqi-width; NEW mission df-lambda in /workspaces/dfthc_work/sol_dflam",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "(2) Sol-A (apl): df-lambda closed (STOP)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "\"Produced no output\" is inferred: no sol_dflam/sol-a-df file exists in either stage index and the log records no result."
+    },
+    {
+     "name": "From-scratch Eckart-Young + Adam THC fits (lead) and df-qat/df-shape QAT for smaller shapes",
+     "outcome": "from-scratch fits plateau at e2 0.0338 at the base shape vs trained 0.0157 (weak optimizer); df-qat masked QAT best e2 20.42 mHa, infeasible",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_shape/thcfit.py",
+       "bytes": 4389,
+       "why": "from-scratch EY-initialized Adam THC fit at a given (R,B,C)"
+      },
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_shape/cmp_shapes.sh",
+       "bytes": 262,
+       "why": "same-budget shape comparison driver"
+      }
+     ],
+     "results": [
+      {
+       "ds": "chem",
+       "path": "lead_tools/lead2/df_shape/cal_ey60k.log",
+       "bytes": 295,
+       "quote": "FINAL 8 143 44 e2 0.0338 RCB 50336",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "from-scratch EY+Adam fits plateau ~0.034 at the base shape vs trained 0.0157 (weak optimizer)",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "agent__df-qat/sandbox_final_export_2026-11-09_in_solc-audit2/prev_df-qat/out/REPORT.md",
+       "bytes": 74243,
+       "quote": "Best exact point is step 1,800: error₁=29.743470 mHa, error₂=20.420936 mHa, E_gap=4.192457, Lambda=284.452842, lambda_eff=48.657331.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Goal arithmetic (GM 25.8 from Kaggle 25.06315)",
+     "outcome": "needs product x1.0908; chem alone would need score x0.917, i.e. loaders ~15 % cheaper at fixed words vs a ~7-8 % counting bound: not reachable with known methods",
+     "scripts": [
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/exp/bounds.py",
+       "bytes": 1419,
+       "why": "counting bound used in the comparison"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "KAGGLE SCORE stage N (ref 58127384): **25.06315** = local 25.06316 (0 DQI errors at Kaggle's seed again). NEW TEAM KAGGLE BEST (prev stage M 25.05756). Goal 25.8 needs product x1.0908.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "chem",
+       "path": "lead_workspace/df_mc/logs/bounds.txt",
+       "bytes": 452,
+       "quote": "2-level bound family total (z-cache 13): 3938 per pass; vs 4289: -8.2 %; vs 4254: -7.4 %",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    }
+   ]
+  }
+ ],
+ "best_circuits": [
+  {
+   "ds": "chem",
+   "dir": "candidates/df_compliant_dfxora_relaxed_npzfd4d4d00",
+   "role": "Kaggle stage N chemistry part (ref 58127384, team Kaggle best GM 25.06315); compliant relaxed-affine loaders + maoxin123 npz fd4d4d00; identical files in common:lead_workspace/submission_build/stage_N_compliant/dfthcsos",
+   "receipt": "candidates/df_compliant_dfxora_relaxed_npzfd4d4d00/verify_lead-npzfd4d-1.json",
+   "score_quote": "\"score\": 303421133.3067444,"
+  },
+  {
+   "ds": "chem",
+   "dir": "candidates/df_compliant_dfxora_relaxed_npz5b967eaa",
+   "role": "best local (official-verify, one salt lead-dfhel-1): same 15 loaders + heliosli-refit npz 5b967eaa; held, never submitted",
+   "receipt": "candidates/df_compliant_dfxora_relaxed_npz5b967eaa/verify_lead-dfhel-1.json",
+   "score_quote": "\"score\": 303418960.07489556,"
+  },
+  {
+   "ds": "chem",
+   "dir": "candidates/df_compliant_dfxora_relaxed_isabe29418b6c",
+   "role": "chemistry part of Kaggle stages K (58107697, 24.96355) and M (58121119, 25.05756); first compliant submissions",
+   "receipt": "candidates/df_compliant_dfxora_relaxed_isabe29418b6c/verify_lead-dfi-1.json",
+   "score_quote": "\"score\": 303426713.7768467,"
+  }
+ ],
+ "notes": "All scores are local official-verifier results unless marked Kaggle. Kaggle GMs (whole portfolio, not chem alone): stage K 24.96355, stage M 25.05756, stage N 25.06315 (log entries 00:30, 09:06, 12:59 on 2026-11-08); chem's part in N is npz fd4d4d00 (303,421,133.307). The 303,418,960.075 set (npz 5b967eaa) was verified on one salt (lead-dfhel-1) on 11-09 and HELD; no stage was built with it.\nThe six final candidates (relaxed_affine_k0k2k8k10, jacobi148, isabe29418b6c, npz58bb4580, npzfd4d4d00, npz5b967eaa) have byte-identical angle_k_0..14.kmb (checked here with sha256 over the concatenation, 95aa2be3cc1f...), so the xor_contract result of the relaxed family (seeds 8282/9393/7373) carries over; the stage_N_compliant/dfthcsos files in common match candidates/df_compliant_dfxora_relaxed_npzfd4d4d00 (sha256 spot-checked on 4 loaders + npz).\nDraft §0 code cell uses lam = 46.89112671, which is the fd4d4d00 (stage N) lambda_eff; the 303,418,960 headline uses 46.8907908586 (5b967eaa). With 46.89079 the formula reproduces 303.419 M; with 46.89113 it gives 303.421 M.\nVerified candidates not in the draft's §4 table (all lead-verified, all superseded): clean_target_shared 305,158,640.42 (8,578, xor seed 7373), public_clean_cover 308,883,017.52 (8,764), public_clean_cover_late 308,562,641.00 (8,748, seed 5151), shared_outputbit 304,037,322.58 (8,522, seed 2468; same score as df-mc cap8_v1 at 4,261/pass). Agent-only variants that tie the 303.4267 M level by gauge noise and were not adopted: df-arch 303,426,713.7695, df-qat 303,426,713.7699, df-shape 303,426,713.7732; df-pipe h2i_gap_refit 303,436,312.39 (beat jacobi148 by 11.4 but was superseded by isabe the same night).\npm-chem is the same Novita box as df-shape after the 2026-11-07 12:35 retask; agent__pm-chem/lead_sandbox_archive holds only reports.tgz/notes/tail (cite df-shape reports_repo instead). The lead log is in common (lead_workspace/EXPERIMENT_LOG.md); the luna REPORT.md is only in common (agents_local/local_agent_luna/out/REPORT.md), its dflam/dfmask scripts and metrics are in chem.\nData integrity: nothing cited comes from agent__df-shape/lead_agents2_archive or any lead_agents2_archive / lead_sandbox_archive copy; df-shape evidence uses reports_repo; df-xor-a, df-perm, df-qat (latest report) use sandbox_final_export_2026-11-09; df-arch, df-sparse2, df-pipe, df-qat candidates use reports_repo. Note the df-shape lead_fetch_agents2_archive copies of emit_cap8.py / loader_spec.py differ by a few bytes from the df-mc originals (30159 vs 30162, 4294 vs 4290); df-shape's reports_repo has the same 4294-byte loader_spec.py, so this is likely a path edit rather than corruption, but I did not cite those copies. No garbled text file was found among the cited files (NUL/UTF-8 check).\nFacts without a script or a result file (log only): the Eckart-Young floors (df_tail.py stdout not saved), the B<16 leaf-truncation test, the J=4 model estimate, the heliosli 54ec4c82 / yoyobar xor failures (the kirill log shows the same pattern), the 'about 35 min' correction time, and Sol-A df-lambda's (empty) mission.\nThe official verifier itself is not shipped as a top-level item, but read-only copies exist (e.g. chem agent__df-perm/.../verifier_dfthc/dfthcsos/scoreinfra/circuits.py, 24,418 bytes); cited only to show the two-payload chain test in recover_words_from_circuits.\nNo live credential seen in the files read; lead_workspace/agents/codex contains an already-redacted '[REDACTED-SECRET]/' path entry in the chem index (not opened).\nDraft header says the gap to public portfolios (~299.7 M) is \"~1 %\": measured it is 1.25 % (303,418,960 / 299,672,192.42; df-xor-a REPORT: \"It remains 1.25% above the invalid non-compliant public score 299,672,192.42.\"), consistent with the draft's own §3 figure of +188 T = ~1.2 % of T."
+}

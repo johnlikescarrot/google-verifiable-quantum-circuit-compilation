@@ -1,0 +1,2907 @@
+{
+ "task": "dqi",
+ "families": [
+  {
+   "section": "1",
+   "family": "Section profile: where the 394k T go",
+   "verdict": "measured, the basis of every decision",
+   "approaches": [
+    {
+     "name": "INFO_TAG section profile of the public base b4bbf86d (old section streams)",
+     "outcome": "extract 59,169 / synthesis 31,635 / convert 60,687 / scan 44,275 / unconvert 62,558 / unsynthesis 40,448 / unextract 96,903 T; reverse excess 48,418 T (unextract +37,734 = n_only_99 23,562 + other 12,828 + scalar42 1,344; unsynthesis +8,813; unconvert +1,871)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/profile_info_tags.py",
+       "bytes": 2568,
+       "why": "dqi-rev: counts CCX/CCZ/CSWAP inside the INFO_TAG @enter/@exit scopes of each section stream"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "extract 59.2k / synthesis 31.6k / convert 60.7k / scan 44.3k / unconvert 62.6k / unsynthesis 40.4k / unextract 96.9k Toffolis; peak work 52.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "| **Total** | **151,491** | **199,909** | **48,418** |",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "The public decomposition reconciles unextract exactly: 23,562 T from `n_only_99`, 12,828 T from `other`, and 1,344 T from `main_scalar42` = 37,734 T.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/info_tag_profile.json",
+       "bytes": 7874,
+       "quote": "\"total_toffoli_like\": 96903,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Section numbers match the draft. Note that 59,169+31,635+60,687+44,275+62,558+40,448+96,903 = 395,675 = the static T of b4bbf86d (lead_workspace/dqi_work/mbu_runs/v8-full-p3/report.json \"static_T\": 395675), confirming the base. The scan figure (44,275) comes from the lead log / Sol-A, not from dqi-rev, whose six streams exclude the scan."
+    },
+    {
+     "name": "Exact rebase of the profile on cd71c482 (48,295 T reverse excess)",
+     "outcome": "cd71 sections: extract 58,742 / synthesis 31,635 / convert 60,687 / scan 44,275 / unconvert 62,558 / unsynthesis 40,429 / unextract 96,372 static T; reverse excess 48,295 T (123 below the old streams); native replay mean 394,415.18 T",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/profile_info_tags_cd71.py",
+       "bytes": 2578,
+       "why": "same INFO_TAG counter on the cd71 section streams"
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/research/reproduce_sections.py",
+       "bytes": 2391,
+       "why": "sol-dqi: incremental per-section replay of native cd71 (static and executed mean T, Q per section)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/cd71_reverse_rebase_validation.json",
+       "bytes": 1639,
+       "quote": "\"t_like_excess_cd71\": 48295,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/REPORT.md",
+       "bytes": 13408,
+       "quote": "extract 58,742 / 58,742; synthesis 31,635 / 31,635; convert 60,687 / 60,687; scan 44,275 / 44,264.69; unconvert 62,558 / 62,477.65; unsynthesis 40,429 / 40,429; unextract 96,372 / 96,179.84. Total executed mean 394,415.18, Q892.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_cd71/dqi_sections_cd71/section_lines.txt",
+       "bytes": 163,
+       "quote": "unextract 53454940 60858577",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "cd71 per-section split (unextract 96,372, i.e. excess 37,630; unsynthesis 40,429, excess 8,794) is not in the draft, which only gives the b4bbf86d table plus the 48,295 total. Sol-C REPORT gives the same 37,630 / 8,794 / 1,871 split."
+    },
+    {
+     "name": "Work-width peak of 52 work qubits in every non-scan section",
+     "outcome": "all six non-scan sections peak at 52 work wires (Q892); scan peaks lower (Q891 in sol-dqi replay)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/research/width_profile.py",
+       "bytes": 17000,
+       "why": "Sol-A exact conservative zero/liveness profiler"
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/research/reproduce_sections.py",
+       "bytes": 2391,
+       "why": "per-section Q of native cd71"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/REPORT_width_1108.md",
+       "bytes": 11144,
+       "quote": "| Exact conservative zero/liveness pass reaches width52 in all six non-scan sections | partial-check |",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "cd71 sits at Q892 in convert, extract, synthesis, unconvert, unextract and unsynthesis (scan 891)",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/profiles/exact128/report.json",
+       "bytes": 423,
+       "quote": "\"peak_live\": 52,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Sol-A's width profile was run on e8b71738 (cd71's parent), not on cd71; the cd71 statement rests on the lead log 11-08 21:25 and the sol-dqi replay (scan Q891)."
+    }
+   ]
+  },
+  {
+   "section": "2",
+   "family": "Sol-C exact joint zero-chart / chart-specific GF16 rewrites",
+   "verdict": "adopted: -854 T (cd71c482)",
+   "approaches": [
+    {
+     "name": "joint_zero178_v1 (0c2676f0): 182 zero-chart sites 182 -> 178 T",
+     "outcome": "static T 394,824 (-728 vs e8b71738); lead WS official lead-jz-b PASS 373,964,187,012 (0/0), lead-jz-a 375,681,649,509 (1 inherited value error)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointzero178_0c2676f0/agent/tools/joint_zero178.py",
+       "bytes": 5895,
+       "why": "construction/check of the 178-T joint (HD, H_hi D^2) tensor"
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointzero178_0c2676f0/agent/tools/emit_joint178.py",
+       "bytes": 5291,
+       "why": "emits the replacement kernels"
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointzero178_0c2676f0/agent/tools/rebuild.py",
+       "bytes": 5046,
+       "why": "byte-exact standalone rebuild of the candidate"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointzero178_0c2676f0/verify_lead-jz-b.json",
+       "bytes": 1089,
+       "quote": "\"score\": 373964187012.28577,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointzero178_0c2676f0/verify_lead-jz-a.json",
+       "bytes": 1098,
+       "quote": "\"value_errors\": 1,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointzero178_0c2676f0/agent/README.md",
+       "bytes": 1035,
+       "quote": "- Static T: 394824, down 728 from 395552.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "joint_all_v2 (cd71c482): + 42 nonzero-chart sites 189 -> 186 T via chart-specific GF16 generators (Artin-Schreier lifts)",
+     "outcome": "static T 394,698 = -854 vs e8b71738 and -126 vs 0c2676f0; lead official lead-ja-b PASS 373,844,569,412 (0/0), lead-ja-a 375,561,447,956 (1 inherited value error); Sol-C salt b had 2 inherited value errors",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/agent/tools/joint_place_search.cpp",
+       "bytes": 4379,
+       "why": "search for chart-specific joint placements"
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/agent/tools/target_joint_places.py",
+       "bytes": 6333,
+       "why": "target/match the 189-T nonzero-chart sites"
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/agent/tools/rebuild.py",
+       "bytes": 6701,
+       "why": "byte-exact rebuild with all 4,608 basis-pair checks"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/verify_lead-ja-b.json",
+       "bytes": 1090,
+       "quote": "\"score\": 373844569411.67865,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/agent/PROVENANCE.md",
+       "bytes": 3611,
+       "quote": "nonzero-chart regions (189→186 T), entirely in extract/unextract.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/agent/results.json",
+       "bytes": 1463,
+       "quote": "\"static_T_saved\": 854,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "G15 reverse-normalizer references (Sol-C) with independent audits (solc-audit, solc-audit2, solc-norm)",
+     "outcome": "post-prefix references 996 -> 947 T (triangular v3) and 970 T (direct) vs native 940 T: no saving, never spliced; audits PASS (with documented gaps U=0 / 24 pole CSWAPs / boundary, later closed by AUDIT 1544)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-c/reports_repo/research/build_postprefix_reference.py",
+       "bytes": 16701,
+       "why": "Sol-C builder of the 947-T post-prefix reference"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__sol-c/reports_repo/research/build_direct_normalizer.py",
+       "bytes": 8930,
+       "why": "Sol-C builder of the 970-T direct normalizer"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-c/reports_repo/REPORT.md",
+       "bytes": 131273,
+       "quote": "Both complete reference architectures are now proof-ready:947T triangular and970T direct, Q892, versus940T native.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__solc-audit/sandbox_final_export_2026-11-09_in_solc-audit2/prev_solc-audit/out/REPORT.md",
+       "bytes": 9843,
+       "quote": "it does not derive the extraction boundary, prove the separate final 24 pole-controlled swaps, or cover `U=0`.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__solc-audit2/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 140791,
+       "quote": "measured cost is 947 T vs native 940 T",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "solc-norm 620-T paper screen of the post-prefix normalizer (and its 759/197-T clipped inverses)",
+     "outcome": "arithmetic-only 620 T vs native 935/940, but the out-of-place inverse needs 26 register slots at a 14-clean boundary: DOES NOT FIT; only the 99 -> 84 T shared phase contraction (-15 T) was realized",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__solc-norm/sandbox_final_export_2026-11-09/out/primitives/gf12_inv1/emit_low759.py",
+       "bytes": 3273,
+       "why": "solc-norm emitter of its 759-T clipped GF(2^12) inverse primitive"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__solc-norm/sandbox_final_export_2026-11-09/out/research/relay1208_independent/check_1208.py",
+       "bytes": 8596,
+       "why": "independent packed-bit check of Sol-C's 157/197-T inverses used in the 620-T screen"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__solc-norm/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 143365,
+       "quote": "SCHEDULE 1413: DOES NOT FIT",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__solc-norm/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 143365,
+       "quote": "The 197T out-of-place inverse cannot fit the 14-clean boundary (26 distinct slots)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Not in the draft (the draft only mentions the 996/947/970-T references). The lead's 13:55 estimate of ~4.4k T saving from this screen was withdrawn at 14:26 (EXPERIMENT_LOG)."
+    }
+   ]
+  },
+  {
+   "section": "3",
+   "family": "Sol-C conditional-phase reverse forms",
+   "verdict": "-224 mean T (b4dc000c), but R risk at an unknown salt",
+   "approaches": [
+    {
+     "name": "conditional_phase_v3 build (b4dc000c): 56 phase-component occurrences in the 14 reverse groups, 63 mutually exclusive classical-mask branches",
+     "outcome": "static T 404,889 (+10,191) but mean T 394,192.5 = -223.6 vs cd71 (-177.6 vs prefix_fused_v2); Q892; all 14 groups locally proved",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/agent/tools/build_conditional_phase_group.py",
+       "bytes": 10488,
+       "why": "builds each conditional-phase group"
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/agent/tools/splice_conditional_phase_candidate.py",
+       "bytes": 3242,
+       "why": "base-authenticated splice into cd71"
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/agent/tools/check_phase_literals.py",
+       "bytes": 5744,
+       "why": "stdlib ANF audit of every changed literal"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/LEAD_PROVENANCE.md",
+       "bytes": 820,
+       "quote": "static T 404,889 (63 mutually exclusive classical-mask branches), mean T 394,192.5.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/LEAD_PROVENANCE.md",
+       "bytes": 820,
+       "quote": "Lead official verifier (sol_inv/verifiers, md5 3913b3e3 = verifiers_official), WS:",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__sol-c/reports_repo/REPORT.md",
+       "bytes": 131273,
+       "quote": "Measured totalmean saving223.392T vs cd71; expected177.625T additional overv2.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/agent/proofs/ALL14_CHECKS.json",
+       "bytes": 1978,
+       "quote": "\"status\": \"ALL14_EMITTED_EXACT_COMPONENT_BOUND_NONZERO_AND_ZERO_CHECKS_PASS\",",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Salt lead-solc-condphase-a",
+     "outcome": "PASS 375,348,628,940 with 1 value error (shot 62,164, weight 17, low-weight class, inherited)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/predict.py",
+       "bytes": 2223,
+       "why": "predictor used to classify the failing shot"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/verify_lead-solc-condphase-a.json",
+       "bytes": 1099,
+       "quote": "\"score\": 375348628940.4924,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/LEAD_PROVENANCE.md",
+       "bytes": 820,
+       "quote": "lead-solc-condphase-a PASS 375,348,628,940 (1 value error; predictor: shot 62,164 w17 low-weight = inherited class)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Salt lead-solc-condphase-b",
+     "outcome": "PASS 375,348,582,958 with 1 value error (shot 66,196, weight 17); predicted pole at node 23 (shot 90,175) was phase-only and did not fail",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/predict.py",
+       "bytes": 2223,
+       "why": "predictor used to classify the failing shot"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/verify_lead-solc-condphase-b.json",
+       "bytes": 1098,
+       "quote": "\"score\": 375348582957.97217,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/LEAD_PROVENANCE.md",
+       "bytes": 820,
+       "quote": "lead-solc-condphase-b PASS 375,348,582,958 (1 value error; predictor: w17 shot 66,196 + pole node 23 shot 90,175 phase-only class)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Salt lead-solc-condphase-d",
+     "outcome": "PASS 373,632,715,592 (0/0) = -0.0567 % vs cd71 at lead-ja-b",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/predict.py",
+       "bytes": 2223,
+       "why": "predictor: no events at this salt"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/verify_lead-solc-condphase-d.json",
+       "bytes": 1091,
+       "quote": "\"score\": 373632715591.68024,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_condphase_v3_b4dc000c/LEAD_PROVENANCE.md",
+       "bytes": 820,
+       "quote": "lead-solc-condphase-d PASS 373,632,715,592 (0/0; predictor: no events) = -0.0567 % vs cd71 373,844,569,412 (0/0, ja-b)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "prefix_fused_v2 (0386132d): 14 fused prefix normalizers (reference core for b4dc)",
+     "outcome": "static T 394,557 (-141), mean saving only ~46 T; lead-pf2-b PASS 373,801,062,378 (0/0) = -0.0117 % vs cd71; lead-pf2-a 1 inherited value error",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-c/reports_repo/research/build_prefix_fused_normalizer.py",
+       "bytes": 7906,
+       "why": "Sol-C builder of the fused prefix normalizer"
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_prefix_fused_v2_0386132d/agent/tools/rebuild.py",
+       "bytes": 3777,
+       "why": "byte-identical standalone 14-core rebuild"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_prefix_fused_v2_0386132d/verify_lead-pf2-b.json",
+       "bytes": 1089,
+       "quote": "\"score\": 373801062378.2241,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_prefix_fused_v2_0386132d/verify_lead-pf2-a.json",
+       "bytes": 1097,
+       "quote": "\"value_errors\": 1,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__sol-c/reports_repo/REPORT.md",
+       "bytes": 131273,
+       "quote": "With uniform HMR guards this reduces expectedmean gain to46T, **not141meanT**.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Submission decision: hold b4dc000c / 0386132d because a new hash re-rolls the inherited failures",
+     "outcome": "gain -0.057 % < expected R penalty of a new hash (~0.24 errors/run -> ~0.11 %); the official sampler seed is derived from (circuit sha256, salt)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/predict.py",
+       "bytes": 2223,
+       "why": "replicates the verifier sampling from V._initial_seed(sha_hex, salt), i.e. the draw depends on the circuit hash"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "NOT staged: +0.057 % DQI < expected R penalty of any new DQI hash at Kaggle's unknown salt (~0.24 errors/run -> ~0.11 %); it rides with the next larger gain.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "cd71c482 stays the submission pick: gain is 0.0117% (about +0.001 GM) while the scoring seed is derived from the circuit hash, so a new hash re-rolls the inherited failure; 2 of 5 salts show 1 error (+0.46% each).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/predict.py",
+       "bytes": 2223,
+       "quote": "base_seed = V._initial_seed(sha_hex, salt)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    }
+   ]
+  },
+  {
+   "section": "4",
+   "family": "Rare-failure classes (poles, low weight) and their price on Kaggle",
+   "verdict": "real: ~0.24 errors/run; cost stage K 0.28 %",
+   "approaches": [
+    {
+     "name": "Pole class (confluent continued-fraction pole D_i(gamma_i)=0, 2^-24 per node)",
+     "outcome": "lead: all 3 distinct high-weight failing words in dqi-fix's archive have a final-geometry pole (nodes 17, 17, 29); 0 of 2,041 passing words do; Euclid/BM degeneracy check negative",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/cfmodel.py",
+       "bytes": 4480,
+       "why": "lead re-implementation of the public confluent-CF decoder model with explicit degeneracy events"
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/classify.py",
+       "bytes": 1462,
+       "why": "classifies the archived failing/passing words by CF event (writes classify_batches.json)"
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/events.py",
+       "bytes": 1693,
+       "why": "standard BM / Euclid degeneracy events (the negative control)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "All 3 distinct high-weight failing words in dqi-fix's archive have a pole (nodes 17, 17, 29); 0 of 2,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/classify_batches.json",
+       "bytes": 179152,
+       "quote": "[\"e8b71738-dqifix-e8-3-batch1089.npz\", 136, true, false, 32, {\"term\": 32}, {\"pole\": [17]",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/classify_batches.json",
+       "bytes": 179152,
+       "quote": "[\"public-errscan1-phase-batch660.npz\", 244, false, true, 33, {\"term\": 33}, {\"pole\": [29]",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/classify_batches.json",
+       "bytes": 179152,
+       "quote": "[\"current-best-errscan2-batch441.npz\", 175, false, true, 32, {\"term\": 32}, {\"term\": 32}]",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "My count of classify_batches.json (python one-liner): 2,048 words, 2,041 passing with 0 final-geometry poles (matches), 7 failing entries = 5 distinct words (2 duplicates): 1 low-weight (w17) and FOUR high-weight, of which 3 have a pole (17, 17, 29) and one - the w32 phase-only failure current-best-errscan2-batch441 (= current-best-phase-failure.npz, from 34695cf9) - has no pole in either geometry. So \"all 3 distinct high-weight failing words have a pole\" omits this 4th word (plausibly the later-found future-pole class). The draft also adds \"so the fault is in the circuit's pole handling\", which is an inference; the log only says \"Standard Euclid/BM shows no degeneracy (negative)\"."
+    },
+    {
+     "name": "Low-weight class (valid words of weight <= 17)",
+     "outcome": "P(weight <= 17) = 7.7e-7/shot (0.08 per 102,400-shot run); dqi-fix: 89/89 sampled weight 0-17 words fail, 103/103 weight 18-35 pass",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-fix/reports_repo/dqi-fix/analyze_cd71_lowweight_support.py",
+       "bytes": 2130,
+       "why": "dqi-fix low-weight support analysis on cd71"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-fix/reports_repo/dqi-fix/cd71-lowweight-mask-code/shot_harness.py",
+       "bytes": 2933,
+       "why": "per-shot replay used for the low-weight mask grid"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "the verifier's weight distribution gives P(weight<=17) = 7.7e-7/shot only (0.08 per 102,400-shot run), so the low-weight class is NOT the main error source.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-fix/reports_repo/REPORT.md",
+       "bytes": 184372,
+       "quote": "256-case cross-mask probe: 89/89 sampled valid words with weights 0–17 failed value checks, and 103/103 sampled words with weights 18–35 passed.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Per-shot replay of generated pole words (shot_harness.py, same kickmix simulation as the verifier)",
+     "outcome": "e8b71738: 101/120 pole words fail (90 value, 11 phase-only); 144-word set: 120/144 fail (108 value + 12 phase, 83 %); 0c2676f0 and cd71 give identical per-shot flags",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/shot_harness.py",
+       "bytes": 2929,
+       "why": "per-shot replay harness (custom words, per-shot value/phase flags)"
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/merge_poles.py",
+       "bytes": 347,
+       "why": "merges the 12 generator outputs into the 144-word set"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "replayed on e8b71738: **101/120 fail** (90 value, 11 phase).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Pole set complete: 144 words (12 gens), e8b71738 108 value + 12 phase failures (83 %); Sol-C 0c2676f0 gives IDENTICAL per-shot flags on all 144",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/poles/all_poles_jall2.json",
+       "bytes": 68242,
+       "quote": "\"kmb\": \"/tmp/solc_jall2/dqi.kmb\"",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Counts re-derived by me (python one-liner over the JSON value_bad/phase_bad flags): all_poles_e8.json 120 words, 90 value + 11 phase-only = 101; all_poles_e8b7.json, all_poles_jz178.json and all_poles_jall2.json (= cd71) each 144 words, 108 value + 12 phase-only = 120, with flags identical across e8b7/jz178/jall2. The draft cites 0c2676f0 only; cd71 (jall2) is identical too."
+    },
+    {
+     "name": "Predictor predict.py (replicates the verifier's shot sampling per (sha, salt)) and the third class (future / cross-node poles)",
+     "outcome": "matched every observed failure except shot 66,869 (weight 25, no own-node pole) -> future pole D_1(gamma_4)=D_1(gamma_5)=0; total rate unchanged",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/predict.py",
+       "bytes": 2223,
+       "why": "flags low-weight and pole words for a (circuit sha, salt)"
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/crossjet.py",
+       "bytes": 2333,
+       "why": "cross-node (future) pole detector"
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/agent/tools/capture_sample_failures.py",
+       "bytes": 3493,
+       "why": "Sol-C capture of the exact failing inputs at its salt b"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/agent/official/predict_b.json",
+       "bytes": 143,
+       "quote": "\"predicted\": [{\"shot\": 66332, \"weight\": 30, \"cls\": \"pole\", \"node\": 5}]",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/agent/official/jointall_b_candidate_replay.log",
+       "bytes": 97,
+       "quote": "DONE 2 failed shots",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Lead CF analysis: w25 word has a FUTURE POLE D_1(gamma_4)=D_1(gamma_5)=0 (=> N_2(gamma_4)=0), a cross-node 2^-24 event",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Predicted error rate",
+     "outcome": "poles 1.85e-6/shot (~0.16 errors/run after ~85 % fail) + low weight 7.7e-7/shot (0.079/run) = ~0.24 errors/run; local census of 26 official runs ~0.27/run",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_tools/lead2/dqi_fail/tools/polegen.py",
+       "bytes": 5068,
+       "why": "rejection sampler (~3.5e5-8e5 verifier-law words per pole) behind the 1.85e-6/shot pole rate"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "= ~0.24 errors/run, matching all local scans (~0.27/run).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Local DQI error census over 26 saved official runs: ~7 errors -> lambda ~0.27/run (model 0.24 + future poles)",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Kaggle's 3 errors in 2 runs is a ~2 % tail at this rate (bad luck, not a hidden class).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Leaderboard price of the rare failures (stages D, K, M, N)",
+     "outcome": "stage D Kaggle 24.99304 vs local 25.0312 (1 DQI error); stage K 24.96355 vs 25.03408 (2 errors; 3 errors in 2 runs is a ~2 % tail at lambda 0.24); stages M 25.05756 and N 25.06315 matched local (0 errors)",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/submission_build/stage_N_compliant/STAGE.md",
+       "bytes": 1345,
+       "why": "stage N build record (DQI cd71c482)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "stage D (ref 58090621) scored Kaggle 24.99304 vs local 25.0312 = -0.153 %, exactly one DQI error at Kaggle's seed",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "KAGGLE SCORE stage K (ref 58107697): **24.96355** (local 25.03408, -0.282 %).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "KAGGLE SCORE stage N (ref 58127384): **25.06315** = local 25.06316 (0 DQI errors at Kaggle's seed again).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "KAGGLE SCORE stage M (ref 58121119): **25.05756** = local 25.05757 (0 DQI errors at Kaggle's seed this time).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Minor: stages M/N match local to 4 decimals (25.05756 vs 25.05757; 25.06315 vs 25.06316), not 5 as the draft says. Kaggle shows only the GM; the DQI error counts at Kaggle are inferred from the GM gap with invsqrt/DF ratios held fixed."
+    },
+    {
+     "name": "Value of an exact repair; expected-cost de-protection; dropping pole handling on nodes 4-8 (not built)",
+     "outcome": "exact repair worth ~420 mean T (poles ~280, low weight ~140); marginal price ~1,750 mean T per unit lambda; earlier 2,500 T budget withdrawn; nodes 4-8 pole drop ~585 T at ~3e-8/shot not built (approximate)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/convert_gapcost/bundle/verifiers/dqi/verify_submission_dqi.py",
+       "bytes": 20959,
+       "why": "copy of the official DQI verifier: repetition_overhead R(eps) and the Clopper-Pearson bound used for all error pricing"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Value of an exact repair = expected R penalty at lambda 0.24 = ~0.106 % of DQI = **~420 mean T** for poles+low-weight together (poles ~280 T, low-weight ~140 T).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "marginal price at lambda 0.24 = 0.443 % DQI per unit lambda = ~1,750 mean T",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "dropping pole handling on nodes 4–8 (≈585 T, failure prob ≈3e-8/shot).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/verify_lead-ja-b.json",
+       "bytes": 1090,
+       "quote": "\"repetition_factor\": 1.1912604648115832,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_solc_jointall_v2_cd71c482/verify_lead-ja-a.json",
+       "bytes": 1098,
+       "quote": "\"repetition_factor\": 1.1967314991687559,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The nodes 4-8 estimate comes from the 11-06 local Claude unextract subagent, whose own files (scratchpad/dqi_agent) were not archived; only the lead-log line survives. The two cd71 receipts show the R step for one error: 1.19126 -> 1.19673 (+0.459 %), as in the draft header."
+    }
+   ]
+  },
+  {
+   "section": "5",
+   "family": "Reverse excess (48,295 T on cd71): unextract, unsynthesis, unconvert",
+   "verdict": "n_only_99 part (23.6k T) structural within Thiele-chain extraction; 12.7k T \"other\" never classified",
+   "approaches": [
+    {
+     "name": "unextract n_only_99: 238 extra GF(2^24) products (99 T each, 23,562 T)",
+     "outcome": "all 294 reverse 99-T blocks (238 above the forward count) feed a CCX control before measurement, so they are not phase-only; a 24-bit cache costs 21,288 T vs max 2,970 T per word saved",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/audit_all_n_only_liveness.py",
+       "bytes": 5663,
+       "why": "liveness / first-use audit of every n_only_99 block"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/audit_actual_product_output_use_cd71.py",
+       "bytes": 2839,
+       "why": "traces each product output to its first consumer on cd71"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "all 294 reverse 99T blocks (238 above the forward count) flow into a CCX control before measurement",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/cd71_reverse_rebase_validation.json",
+       "bytes": 1639,
+       "quote": "\"CCX_control\": 294",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "Max per-word excess is 30 products = 2,970 T; a 24-bit cache would need ≥216 products saved.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Zero-Toffoli phase form for an isolated measured GF(2^24) product",
+     "outcome": "verified on small instances, but not applicable end-to-end (outputs feed CCX controls)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/exact_unextract_phase_anf.py",
+       "bytes": 5382,
+       "why": "exact phase ANF of the unextract measured products"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "A zero-Toffoli phase form for an isolated measured GF(2^24) product is small-instance verified.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "Isolated product phase costs 0 T, verified; end-to-end saving is not established.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Lead paper analysis of the Thiele-chain reverse (variants (a)-(g))",
+     "outcome": "reverse garbage s_g = Q_2g(y_g)/det needs the prefix continuant chain (g-1 products up and down); all 7 variants net-negative or circular -> n_only_99 excess is structural",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_workspace/dqi_work/src/rel/datasets/qcc-dqi-nonempty-projective-lean-source-v3/parent/parent/parent/parent/packet/blocks/dqi/carry-q26-892/source/playbook/kit/decoder/final_decoder/decode.py",
+       "bytes": 18905,
+       "why": "public lean_v3 extraction code (final_decoder/decode.py) that the 10:15 analysis read"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Conclusion: within the Thiele-chain extraction, the n_only_99 excess is structural. Removing it needs a different extraction algorithm,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "(b) Erase s by measurement: (-1)^{Tr(m s)} expands into bilinear terms in every intermediate continuant, so the chain is still needed.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "(e) Keep s_g: 21.3k T of width per word against at most 2,970 T saved per word.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The draft lists 3 variants (compute D_f first / erase by measurement / reverse at true gauge); the log has 7 ((a)-(g)), and \"compute D_f first\" and \"run the reverse at the true gauge\" are the same variant (a). Missing in the draft: (c) cross-group sharing, (d) multipoint continuants (>=600 qubits), (e) keep s_g, (f) head scaling, (g) gauge D_f=1."
+    },
+    {
+     "name": "Reverse normalization blocks (14 groups)",
+     "outcome": "local subagent (11-06): ~1,522-1,604 T/group reverse vs 484-531 forward, forced by 2-4 free work qubits; out-of-place rewrite needs ~24 qubits (~21k T-equiv). Archived measurements: g15 reverse 1,368 T vs forward 531 (b4bbf86d); cd71 14-group table 18,818 T",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-norm/lead_fetch_agents2_out/out/analysis/build_cache2_v2.py",
+       "bytes": 2513,
+       "why": "dqi-norm builder for the reverse norm-kernel edits (the only shipped change in this block family)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "~12.8–14.8k reverse normalization (≈1,522–1,604 T/group reverse vs 484–531 forward) forced by only 2–4 free work qubits (48",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-norm-b/sandbox_final_export_2026-11-09_in_invq-d/prev_dqi-norm-b/out/REPORT.md",
+       "bytes": 87985,
+       "quote": "The g15 forward “other” schedule is 531 Toffolis; its reverse block is 1,368.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "sum 18,818 T (g1 1,361; g2-6 1,360; g7 1,382; g8-14 1,325)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The 1,522-1,604 T/group figure is from the local unextract subagent on the public Syed-v7 lineage; its files were not archived. Archived per-group numbers are lower: g15 reverse block 1,368 T (dqi-norm-b, dqi-rev), and on cd71 the 14 cores sum to 18,818 T (lead) / 18,628 T cores + 168 T pole tails (Sol-C), i.e. ~1,325-1,382 T per group."
+    },
+    {
+     "name": "unsynthesis +8,813 T: one fold division per fold",
+     "outcome": "33 folds x 312 T (99 conj-mul + 42 norm + 58 inverse12 + 84 scale + 29 phase fix) = 10,296 T vs a 99-T forward multiply; no batching possible; a 129-T 12-bit ratio form was never matched/verified",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_workspace/dqi_work/unsynth_agent/tools/cancel_scan.py",
+       "bytes": 3355,
+       "why": "local unsynthesis subagent scan (0 cancellable pairs)"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/profile_division_partial_norm.py",
+       "bytes": 8142,
+       "why": "dqi-rev pricing of partial-norm / ratio division variants"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "lead_workspace/dqi_work/unsynth_agent/negative_result.json",
+       "bytes": 1903,
+       "quote": "\"per_fold_division_T\": {\"mul_by_conj_99\": 99, \"norm_42\": 42, \"inverse12_58\": 58, \"scale_halves_84\": 84, \"inverse_phase_fix_29\": 29, \"total\": 312, \"folds\": 33, \"sum\": 10296},",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "a 129T GF(2^12) ratio passed small value/phase/workspace checks, but cannot be matched to the public fold without its source/interface",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "unconvert +1,871 T deferred-phase fixes",
+     "outcome": "reverse must pay explicit inverse-phase fix-ups (+106-128 T per level x 13); at most ~1.5k removable even if all vanished; no exact cheaper form found",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/audit_head_phase.py",
+       "bytes": 5131,
+       "why": "dqi-rev audit of the unconvert head_phase scopes"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "lead_workspace/dqi_work/unsynth_agent/negative_result.json",
+       "bytes": 1903,
+       "quote": "\"post_type_2_inverses\": \"unconvert +106..+128 T per level, 13 levels, ~+1.5k total\",",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "| Unconvert deferred-phase work | 1,871 T total excess; briefing bounds phase-specific part by ≤1,500 T |",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "scalar42 (32 extra GF(2^12) products into S68, 1,344 T): exhaustive local-replacement scans",
+     "outcome": "k=11, 12, 13 exhaustive with 0 replacements; K14 cancelled at 5.58B/52.86B subsets; K15 never launched (42 = 3*mu_4(6) is optimal)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/aggregate_scalar42_k14_cd71_progress.py",
+       "bytes": 6568,
+       "why": "K14 progress aggregation"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/aggregate_scalar42_k13_distributed.py",
+       "bytes": 3020,
+       "why": "k=13 distributed ledger aggregation"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "K14 was cancelled at 5.58B/52.86B examined with zero replacements and a valid partial ledger; K15 was not launched.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "Final prior-ledger rechecks: k=11 PASS (4,280,561,376/4,280,561,376), k=12 PASS (11,058,116,888/11,058,116,888), k=13 distributed ledger PASS (25,518,731,280/25,518,731,280), and K14 partial ledger PASS.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft says \"exhaustive k=14/15 scans were stopped\": k=11-13 were completed exhaustively (0 replacements); K14 was cancelled partway; K15 was only preflighted."
+    },
+    {
+     "name": "unextract \"other\" residual (12,724 T on cd71)",
+     "outcome": "helper_solc1 located the 14 reverse 1/Df HMR words and 6,384 + 336 zero-T phase contacts, but the 12,724 T residual stayed unclassified (PARTIAL)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/helper_solc1/build_transcript_attribution.py",
+       "bytes": 16932,
+       "why": "per-node stream/mask join of the HMR transcript"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/helper_solc1/validate_transcript_attribution.py",
+       "bytes": 4465,
+       "why": "independent replay/validation"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/helper_solc1/transcript_attribution_validation.json",
+       "bytes": 338,
+       "quote": "PASS",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "The helper remains PARTIAL because the old-stream 12,828T and current CD71 12,724T net `other` residuals are aggregate differe",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "One-way erasure / mirror-symmetric (keep-D-alive) extraction",
+     "outcome": "on cd71 no 24-wire slot at the 14 cores: +24 wires = Q916, +2.306 % at 11,781 T saved vs 20,412 T break-even; withdrawn",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-c/reports_repo/research/screen_single_replay_width.py",
+       "bytes": 5042,
+       "why": "Sol-C screen of the lead's saved-ratio / one-way replay proposal against authenticated cd71"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-c/reports_repo/REPORT.md",
+       "bytes": 131273,
+       "quote": "Adding24 wires for an assumed half-replay saving11781T makes fixed-R Q²T **2.306% worse** (break-even20411.91T).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "One-way erasure WITHDRAWN (Sol-C 19:42, 19:44)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft places this under §12 (\"What would be needed\"); listed here because it is a reverse-excess route."
+    },
+    {
+     "name": "Outside reverse-excess rounds (freebuff on Colab; public material only)",
+     "outcome": "no candidate: best raw design D1 257,391.7 T roundtrip; Q889 rewrite 260,341.7 T (0.65 % better Q^2T only on the extract+synthesis pair); descending gauge pass cannot be dropped",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/freebuff_agent/tpu_2222/x/out/REPORT.round2.md",
+       "bytes": 13853,
+       "why": "round-2 report (harness reverse_harness.py on public code)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/freebuff_agent/tpu_2222/x/out/REPORT.round2.md",
+       "bytes": 13853,
+       "quote": "NO CANDIDATE YET: round 1's D1 remains the best raw-T design (roundtrip 257,391.7 T, work 57)",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Outside round 2 (reverse excess): NO CANDIDATE.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Not in the draft."
+    }
+   ]
+  },
+  {
+   "section": "6",
+   "family": "Convert/scan/unconvert kernel (167,600 T) redesigns",
+   "verdict": "every rebuilt route is more expensive",
+   "approaches": [
+    {
+     "name": "Kernel package bundle/dqi_kernel (lead)",
+     "outcome": "public stock kernel 58,737 T each way (117,474), Q866 / 26 work, with Euclid degree-gap failures; target budget = production convert+unconvert 123,245 T at <= 52 work",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/convert_gapcost/bundle/tools/convert_harness.py",
+       "bytes": 7013,
+       "why": "conversion harness shipped with the kernel package"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/bundle/dqi_kernel/prompt.md",
+       "bytes": 14809,
+       "quote": "The conversion budget is **forward + reverse = 123,245**, using at most **52 work qubits**.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/bundle/dqi_kernel/prompt.md",
+       "bytes": 14809,
+       "quote": "- 58,737 Toffoli-like gates in each direction (117,474 in total), Q = 866, 26 work qubits.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Package bundle/dqi_kernel; stock harness 16/16 PASS on each box, forward+reverse 117,474 T.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Section total on cd71 is 60,687 + 44,275 + 62,558 = 167,520 T (Sol-A native profile), not 167,600 as in the draft title (167,600 is the lead's rounded figure from the Sol-C mission brief)."
+    },
+    {
+     "name": "invq-H: in-place fast reverse",
+     "outcome": "best: APN EEA + fused q-to-Jacobi 63,536 T forward / 127,068 T paired at 52 work on regular inputs, 3,823 T above the whole 123,245 budget before the Hankel map",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/tools/compose_apn_eea_jacobi_probe.py",
+       "bytes": 4244,
+       "why": "composes APN EEA with the (optimized) q-to-Jacobi transform"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/analysis/apn_eea_jacobi_fused_regular.json",
+       "bytes": 804,
+       "quote": "\"mean_toffoli_like\": 127068.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-H/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 123661,
+       "quote": "This is 3,823 T above the entire 123,245-T conversion budget before the Hankel map.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "invq-J: no exceptional branches",
+     "outcome": "no candidate: eval/interpolation EEA roundtrip 71.75 kT, full verifier-law estimate 131.81 kT before overhead; exceptional branch peaks at 61 work qubits",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-J/sandbox_final_export_2026-11-09/out/dqi_eea_compact_path_evalmul.py",
+       "bytes": 7865,
+       "why": "fixed-profile eval/interpolation EEA path"
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-J/sandbox_final_export_2026-11-09/out/dqi_eea_packed_step_kickmix.py",
+       "bytes": 17228,
+       "why": "packed EEA step in kickmix"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-J/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 144992,
+       "quote": "NO CANDIDATE YET: One-scratch evaluation/interpolation cuts the EEA roundtrip to71.75kT, but verifier-law EEA+scan+payload still estimates131.81kT before bank/control overhead and the exceptional branch peaks at61 work qubits.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Draft only says \"no candidate\"; the report gives the 131.81 kT estimate (> 123,245 budget) and 61 work qubits (> 52)."
+    },
+    {
+     "name": "invq-d: asymmetric p=1 normalized Jacobi reverse",
+     "outcome": "128/128 correct Hankel action at 50,787 T with 43 work qubits, but the known reverse subtotal is 81,483 T vs 62,558 baseline",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-d/sandbox_final_export_2026-11-09/out/asymmetry_toeplitz_jacobi_hankel_circuit.py",
+       "bytes": 6907,
+       "why": "kickmix p=1 normalized Jacobi Hankel action"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-d/sandbox_final_export_2026-11-09/out/asymmetry_toeplitz_jacobi_hankel_circuit_128_seed2026111087.json",
+       "bytes": 726,
+       "quote": "\"Toffoli_like_per_shot\": 50787.0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-d/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 84092,
+       "quote": "NO CANDIDATE YET: the best complete new component is a p=1 Jacobi Hankel action at 50,787 T (43 work qubits), but its known partial reverse subtotal is 81,483 T before quotient-tape generation and gap handling.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "invq-L: B-splits / scan form",
+     "outcome": "exact Toeplitz decomposition prices K at 225 products / 9,450 T out of place; split-root route closed; B-view and 4-word in-place schedule unsolved",
+     "scripts": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/tools/check_split_R_toeplitz_decomposition.py",
+       "bytes": 4641,
+       "why": "checks R = T + L+ U+ decomposition on 512 split-root moduli"
+      }
+     ],
+     "results": [
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/analysis_split_R_toeplitz_decomposition.json",
+       "bytes": 1056,
+       "quote": "\"K_total_before_B_encode_and_storage\": 225,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "invsqrt",
+       "path": "agent__invq-L/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 103620,
+       "quote": "NO CANDIDATE YET: the exact Toeplitz decomposition prices K at 225 products /9,450 T out of place, but the B-view and four-word in-place schedule remain unsolved.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "dqi-alg: fuse conversion with the neighbouring synthesis inverse",
+     "outcome": "no candidate: direct C-for-A substitution invalid (quotient term Q(c)B(c) needed); removable amount only bounded above by 62,558 T",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/out/q_to_a_reciprocal_inplace_probe.py",
+       "bytes": 10144,
+       "why": "in-place reciprocal probe for the q->A map"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/out/fusion_source_audit.md",
+       "bytes": 4856,
+       "why": "source trace of the scan / reverse-conversion / synthesis-undo contract"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 152055,
+       "quote": "Direct C-for-A substitution is invalid. A redesigned consumer could still fuse the map.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 152055,
+       "quote": "The potential removable amount is bounded above by the reverse-conversion subtotal (62,558 T in the task budget).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/out/fusion_consumer_ledger.json",
+       "bytes": 7236,
+       "quote": "\"inverse_fold_count\": 33,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Sol-A dqi-scan mission (handed over after a quota stop)",
+     "outcome": "native cd71 profile convert 60,687 / scan 44,275 / unconvert 62,558 (167,520 T); no candidate before the weekly codex limit",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/research/scan_profile.py",
+       "bytes": 1446,
+       "why": "Sol-A scan profiler"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/research/native_word_map.py",
+       "bytes": 1483,
+       "why": "native word map of the conversion registers"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/REPORT.md",
+       "bytes": 6192,
+       "quote": "Convert is KMX13265358–18957084 (60687T); scan18957085–42511024 (44275T); unconvert42511025–47756103 (62558T). Combined167520T.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Sol-A account (apl) hit its WEEKLY codex limit (default model too; retry Nov 12 00:07) after ~30 min of dqi-scan work",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "dqi-conv: convert/unconvert deferred-phase repayment",
+     "outcome": "no replacement block: 0 positive paths over 26,291 CCX in 13 intervals (bounded negative)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-conv/sandbox_final_export_2026-11-09_in_invq-H/prev_dqi-conv/out/scan_hmr_ccx_nonlinear_delta.py",
+       "bytes": 21437,
+       "why": "sparse-ANF differential scan of omitted CCX deltas"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-conv/sandbox_final_export_2026-11-09_in_invq-H/prev_dqi-conv/out/scan_hmr_cx_control_phase_debt.py",
+       "bytes": 20608,
+       "why": "copied-control phase-debt scan"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-conv/sandbox_final_export_2026-11-09_in_invq-H/prev_dqi-conv/out/REPORT.md",
+       "bytes": 54518,
+       "quote": "No replacement block or verified gain found.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-conv/sandbox_final_export_2026-11-09_in_invq-H/prev_dqi-conv/out/REPORT.md",
+       "bytes": 54518,
+       "quote": "The continuous scan across all 13 touching intervals completed: 26,291 CCX operations, zero positive paths among retained hypotheses",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Scan per-position gadget (11-Toffoli AND chain + masked CZ + MBU uncompute)",
+     "outcome": "optimal: a phase on the AND of 13 qubits needs 11 Toffolis; 4,025 points x 11 = 44,275 T",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/research/scan_profile.py",
+       "bytes": 1446,
+       "why": "Sol-A per-point scan cost (11 T per unprojected point)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "dqi scan per-position gadget checked: 11-Toffoli AND chain for the",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/REPORT.md",
+       "bytes": 6192,
+       "quote": "| Scan costs 11 T per unprojected point, with a classical nonzero-mask guard | partial-check, source | 4025 points, static T44275 |",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "CSWAP / gap-handling ceiling in the conversion",
+     "outcome": "cd71 conversion CSWAPs total 10,284 T (8.3 % of conversion); ceiling ~2.6 % DQI even if every CSWAP vanished",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/convert_gapcost/measure.py",
+       "bytes": 4031,
+       "why": "lead measurement of public convert_safe gap moves"
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/convert_gapcost/cswap_groups.py",
+       "bytes": 1263,
+       "why": "groups CSWAPs of the cd71 conversion sections"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "So production has already removed canonical_permute; the remaining CSWAP total is 10,284 T (8.3% of conversion).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "ceiling about 2.6% DQI if all CSWAP vanished.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Outside conversion-kernel round (external agent, public package)",
+     "outcome": "no candidate: stock 117,474 T fails 0.45 %/0.37 % of shots on degree gaps; one-gap repair 171,876 T; production look-ahead source 138,227 T",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/external_dqi_review/repo/out/tools/measure_production.py",
+       "bytes": 3076,
+       "why": "measures the public production conversion source"
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/external_dqi_review/for_fleet/lead_check_r2.py",
+       "bytes": 2807,
+       "why": "lead independent check of the R2 identity (40/40)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/external_dqi_review/repo/out/REPORT.md",
+       "bytes": 8359,
+       "quote": "NO CANDIDATE YET: no correct self-contained kernel reaches the 121,000 bar",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Outside DQI round (repo github-account-B/dqi_external_agent, commit 6911b6f, read-only clone at /mnt/storage/vqcc_scratch/external_dqi_review/repo): NO CANDIDATE.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Not in the draft."
+    }
+   ]
+  },
+  {
+   "section": "7",
+   "family": "Width: 892 -> fewer qubits",
+   "verdict": "every route costs more T than the qubits save",
+   "approaches": [
+    {
+     "name": "lean_v3 source ceiling 889 (dqi-b experiment, lead build)",
+     "outcome": "built Q891 (not 889), static T 465,474 vs 460,973 at Q892: +4,501 T for one qubit, +0.75 % cost",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-b/sandbox_final_export_2026-11-09_in_dqi-alg/prev_dqi-b/out/experiments/prepare_889.py",
+       "bytes": 1418,
+       "why": "prepares the source889 replay (891 -> 889 source arguments)"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-b/sandbox_final_export_2026-11-09_in_dqi-alg/prev_dqi-b/out/experiments/check_flag_889.py",
+       "bytes": 3729,
+       "why": "checks the borrowed-wire flag primitive at ceiling 889"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "dqi-b ceiling-889 lean-v3 source build: Q 891 (not 889), static T 465,474 vs unmodified 00-source Q 892 / 460,973",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-b/sandbox_final_export_2026-11-09_in_dqi-alg/prev_dqi-b/out/REPORT.md",
+       "bytes": 398931,
+       "quote": "it yielded Q=891 but static Toffoli 465,474 (+4,501 versus Q=892, T=460,973 for the same lean-v3 lineage), so this route is a negative trade and is dropped.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Lean-v3 ceiling 889 cost +4,501 T/qubit",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The draft's two rows \"lean_v3 source ceiling 889 (dqi-b)\" and \"lean_v3 ceiling 889 (lead)\" are the SAME build (dqi-b prepared it, the lead ran it: Q891, +4,501 T, +0.75 %). The lead log prices one qubit at 887 T (at T ~395.5k), the draft at 884 T."
+    },
+    {
+     "name": "source ceiling 880 (sol-dqi)",
+     "outcome": "Q891 at 411,574.45 mean T (2,048-shot official smoke, 0/0); matched-R cost estimate 389.23e9 = +4.18 %; projective operands still hold 48 work bits",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/research/source_width_probe.py",
+       "bytes": 4008,
+       "why": "observes the real builder allocation at a forced ceiling"
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/width_ceiling880_emit_v2/generator_source.py",
+       "bytes": 16177,
+       "why": "generator source used for the emitted ceiling-880 build"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/width_ceiling880_emit_v2/official2048.json",
+       "bytes": 1057,
+       "quote": "\"toffoli_count\": 411574.4521484375,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/width_ceiling880_emit_v2/official2048.json",
+       "bytes": 1057,
+       "quote": "\"num_qubits\": 891,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/REPORT.md",
+       "bytes": 13408,
+       "quote": "NO CANDIDATE YET: Best emitted whole-circuit redesign is width_ceiling880 at Q891 and mean T411,574.45 (2,048-shot official smoke), with matched-R cost estimate389,233,397,064 (+4.18%).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Only a 2,048-shot official smoke (score field 2.45e12 because R is large at 2,048 shots); the +4.2 % is a matched-R estimate, not a full 102,400-shot verify."
+    },
+    {
+     "name": "Public 877-qubit narrow decoder (Ahmed Ozer v9 on SomeJoint fused Hermite)",
+     "outcome": "889 -> 877 qubits at +1.74 % mean T (474,308 -> 482,543): Q^2T -1.0 % on its own weaker base; no port without narrowing all six sections",
+     "scripts": [
+      {
+       "ds": "common",
+       "path": "agents_local/local_agent_luna/bundle/dqi_width/public_877q_narrow/ahmed_v9_sources/README.md",
+       "bytes": 3925,
+       "why": "public package notes (sources under src/dqi_narrow)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "agents_local/local_agent_luna/bundle/dqi_width/public_877q_narrow/ahmed_v9_sources/DQI_NOTICE.md",
+       "bytes": 3225,
+       "quote": "- Mean Toffolis go from 474,308 to 482,543 (+1.74 %).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "agents_local/local_agent_luna/bundle/dqi_width/public_877q_narrow/ahmed_v9_sources/DQI_NOTICE.md",
+       "bytes": 3225,
+       "quote": "- Q²·T falls by 1.0 %.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "public narrowing already known since 11-08 00:16 (889->877)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Explicit prefix-matrix caches (sol-dqi)",
+     "outcome": "4-head cache: 798 T constructor, +193 peak qubits; optimistic ratio 1.0139 even if all of unextract were free",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/research/prefix_matrix_screen.py",
+       "bytes": 5893,
+       "why": "prefix-matrix constructor sweep (2..8 heads)"
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/research/prefix_application_check.py",
+       "bytes": 2178,
+       "why": "generic cached application check"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/prefix_matrix/results.json",
+       "bytes": 3245,
+       "quote": "\"cache_qubits\": 193,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/prefix_matrix/results.json",
+       "bytes": 3245,
+       "quote": "\"optimistic_score_ratio_if_entire_unextract_free\": 1.0139049323722795",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Sol-A width study (exact conservative liveness on e8b71738)",
+     "outcome": "all 1,060 width-52 peak runs contain a dormant live work wire, but HMR/R hoisting alone keeps 52 in every non-scan section",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/research/width_profile.py",
+       "bytes": 17000,
+       "why": "exact conservative zero/liveness profiler"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/research/next_touch.py",
+       "bytes": 2421,
+       "why": "backward next-touch audit of the peak runs"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/REPORT_width_1108.md",
+       "bytes": 11144,
+       "quote": "Completed backward next-touch audit for all1,060 peak52 runs. Every run has a nonzero work wire untouched through the whole run",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__sol-a-dqi/reports_repo/REPORT_width_1108.md",
+       "bytes": 11144,
+       "quote": "Hoisting can remove48,513 peak-52 operations, but5,839,028 remain; every non-scan section still peaks52.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Sol-C masked-pair rewrite (luna-dqiwidth port to cd71)",
+     "outcome": "478 exact sites (310 convert, 168 unconvert), +478 mean T, up to 12 fewer local live wires, but the global peak stays Q892",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/local_agent_luna/out/dqiwidth/audit_current_mask_portability.py",
+       "bytes": 4744,
+       "why": "ports/validates Sol-C's 478 masked pairs on the current cd71 base"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/local_agent_luna/out/dqiwidth/current_mask_portability.json",
+       "bytes": 1142,
+       "quote": "\"convert\": 310,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/local_agent_luna/out/dqiwidth/current_mask_portability.json",
+       "bytes": 1142,
+       "quote": "\"global_width_effect\": \"not established; Sol-C liveness remains Q=892\",",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__sol-c/reports_repo/REPORT.md",
+       "bytes": 131273,
+       "quote": "| Masked-pair rewrite lowers global Q | not established | Exact component: +478T, up to12 fewer local live wires; global peaks remain892 |",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "luna-dqiwidth all-section 12-wire schedule",
+     "outcome": "not found; an 880 peak at +478 T would have been worth -2.555 % DQI",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/local_agent_luna/out/dqiwidth/audit_peak_boundary_reconstruction.py",
+       "bytes": 13467,
+       "why": "exact affine work-wire spill search at the peak boundaries"
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/local_agent_luna/out/dqiwidth/audit_current_syntactic_union_liveness.py",
+       "bytes": 14376,
+       "why": "union-liveness profile of the current base after the mask rewrite"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "agents_local/local_agent_luna/out/REPORT.md",
+       "bytes": 266874,
+       "quote": "is `(394416+478)/394416 * (880/892)^2 = 0.974455`, a 2.555% DQI reduction.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "agents_local/local_agent_luna/out/REPORT.md",
+       "bytes": 266874,
+       "quote": "No candidate is ready. The Sol-C masked-pair rewrite is an exact local convert/unconvert component (+478 mean T) with smoke coverage, but it leaves the whole-circuit peak at Q=892.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "dqi-frontier upward frontier (lean_v3 ceilings 893..896)",
+     "outcome": "Q893 build: static 459,025, full salts A/B PASS at 384.47 G, worse than the Q892 stock final (458,203)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-frontier/reports_repo/run_frontier_point.py",
+       "bytes": 9165,
+       "why": "builds one lean_v3 ceiling point"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-frontier/reports_repo/candidates/lean_v3_cap893/verifications/full_salt_a.json",
+       "bytes": 1092,
+       "quote": "\"score\": 384468673092.4766,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-frontier/reports_repo/REPORT.md",
+       "bytes": 42029,
+       "quote": "The ceiling-893 source-native frontier point remains worse than stock on verifier score and final-stock Q²T.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Not in the draft's width table."
+    }
+   ]
+  },
+  {
+   "section": "8",
+   "family": "GF(2^12)/GF(2^24) multiplier ranks",
+   "verdict": "42 is optimal among GF(4)-bilinear schemes (mu4(6) = 14, Lean-proven); no known 24-bit rank < 99",
+   "approaches": [
+    {
+     "name": "GF(2^12) product = 42 ANDs = 3*mu_4(6)",
+     "outcome": "mu_4(6) = 14 is Lean-proven (Kaggle forum thread 756476), so 42 is optimal for GF(4)-bilinear schemes; lead's dqi-rev scans were closed on that basis",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/flipgraph/flip.cpp",
+       "bytes": 4821,
+       "why": "lead flip-graph search used as the empirical check"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "mu_4(6) = 14 is Lean-proven (thread 756476), so 42 ANDs per GF(2^12) product is optimal for GF(4)-bilinear schemes.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "the lead supplies a formal Lean result μ₄(6)=14, and each GF(4) multiply uses three binary ANDs, so 3×14=42 ANDs matches this construction.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "GF(2^24) rank (gf24 agent retired; dqi-rev Hermite/jet tensor bounds)",
+     "outcome": "no published bilinear rank below 99 (mu_4(12) <= 33); dqi-rev: P1(F8) Hermite route closed (rank >= 14 forced)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/build_dual_field_tensor.py",
+       "bytes": 3762,
+       "why": "dqi-rev GF8[eps]/eps^2 tensor baseline"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/research/bound_dual_field_rank_from_output_code.py",
+       "bytes": 4206,
+       "why": "output-code rank bound"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "gf24 RETIRED (literature: no known GF(2^24) rank < 99; mu_4(12) <= 33 gives 99).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-rev/sandbox_final_export_2026-11-09/out/REPORT.md",
+       "bytes": 114788,
+       "quote": "The P1(F8) Hermite route is closed for improving the 99T block.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "gfinv: inverse/norm kernels",
+     "outcome": "no replacement; inverse12 norm needs >= 15 product terms, matching the 15-term implementation",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__gfinv/sandbox_final_export_2026-11-09_in_dqi-rev/prev_gfinv/out/research/analyze_inv12_norm.py",
+       "bytes": 2616,
+       "why": "rank analysis of the inverse12 norm map"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__gfinv/sandbox_final_export_2026-11-09_in_dqi-rev/prev_gfinv/out/research/analyze_inv24_products.py",
+       "bytes": 4074,
+       "why": "inverse24 product analysis"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__gfinv/sandbox_final_export_2026-11-09_in_dqi-rev/prev_gfinv/out/REPORT.md",
+       "bytes": 131909,
+       "quote": "No replacement kernel or official-verifier gain established yet.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__gfinv/sandbox_final_export_2026-11-09_in_dqi-rev/prev_gfinv/out/REPORT.md",
+       "bytes": 131909,
+       "quote": "Bound is 15; current implementation uses 15",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "gf12 agent (rank < 42 search)",
+     "outcome": "no gf12 report survives: its sandbox was re-tasked to df-arch and the archived reports.tgz holds only the df-arch out/REPORT.md",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__gf12/lead_sandbox_archive/lead_notes.md",
+       "bytes": 80861,
+       "why": "lead notes delivered to that sandbox (DF-era instructions)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Re-tasks: gf12 -> df-arch",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__gf12/lead_sandbox_archive/agent_tail.log",
+       "bytes": 30000,
+       "quote": "HiGHS proved the 14-cache incumbent optimal (dual objective 14.0022) in 244 seconds",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Confirmed by listing agent__gf12/lead_sandbox_archive/reports.tgz: out/REPORT.md (121,227 B, 11-08 06:58) is df-arch content; no GF(2^12) rank material. The agent_tail.log likewise shows only DF loader work."
+    },
+    {
+     "name": "Lead flip-graph search on the 42-term GF(2^12) tensor (WS + Colab)",
+     "outcome": "n=12 stays at 42 (12 h WS run from the 42 seed); validation: n=6 stalls at 17 vs known 15",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/flipgraph/flip.cpp",
+       "bytes": 4821,
+       "why": "flip graph + plus transitions with exact verification"
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/flipgraph/dump.py",
+       "bytes": 887,
+       "why": "dumps/inspects rank files"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/flipgraph/runs/ws42/best_n12_r42.txt",
+       "bytes": 597,
+       "quote": "12 4179 42",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "n=6 stalls at 17 (known 15) in 90 s.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "WS flip n=12 search (1 h, 12 thr) stayed 42.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Shared-operand products (q*v_1 ... q*v_k)",
+     "outcome": "never below k x rank: flip n=3..6 and n=12 k=2 (84); exact SAT n=3 k=2 R=12 SAT (R=11 undecided)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/modrank/flipmod.cpp",
+       "bytes": 5095,
+       "why": "flip search for the shared-operand tensor"
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/modrank/satrank.py",
+       "bytes": 2430,
+       "why": "exact SAT rank model (run on Modal)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "common",
+       "path": "agent__lead/modal_jobs_modal-profile-1/modrank1/code/out/sat12.log",
+       "bytes": 219,
+       "quote": "RESULT 3 2 12 SAT in 25.3s",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "agent__lead/modal_jobs_modal-profile-1/modrank1/code/out/flip_12_2.log",
+       "bytes": 102,
+       "quote": "done n=12 k=2 best rank=84 (seed 84) elapsed 1500.0s",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "cd71 products rarely share an operand anyway (convert: 244 of 282 product runs have length 1).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The local SAT logs lead_scratch/modrank/sat_3_2_11.log and sat_3_2_12.log are failed runs (ModuleNotFoundError: pysat); the SAT result is from the Modal job copy under common/agent__lead/modal_jobs_modal-profile-1/modrank1. The R=11 case (sat11.log) printed only its CNF size, i.e. undecided."
+    },
+    {
+     "name": "dqi-alg exhaustive rank-41 local-replacement census (13-term supports of the 42-term tensor)",
+     "outcome": "all 25,518,731,280 weight-13 supports covered; 0 exact-compatible supports (no rank-41 by local replacement)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/out/prototypes/aggregate_gf12_rank41_k13_q11_exact_census.py",
+       "bytes": 3255,
+       "why": "aggregates the exact census over 40,920 partitions"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/out/prototypes/gf12-rank41-k13-q11-exact-aggregate-final.json",
+       "bytes": 870,
+       "quote": "\"exact_compatible_supports\": 0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-alg/sandbox_final_export_2026-11-09/out/prototypes/gf12-rank41-k13-q11-exact-aggregate-final.json",
+       "bytes": 870,
+       "quote": "\"support_identities_covered\": 25518731280,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Not in the draft's §8."
+    }
+   ]
+  },
+  {
+   "section": "9",
+   "family": "Gate-level MBU / guard / post-pass searches",
+   "verdict": "0 rewrites on the public best",
+   "approaches": [
+    {
+     "name": "dqi-a exact MBU post-pass (v1 OCF, v8 local, v9 Modal, v10 lazy cross-HMR)",
+     "outcome": "-774 T (6.45 %) on the small m7/n2/deg3 decoder (later v5: -1,289 T); 0 rewrites, byte-identical output on full b4bbf86d in every version (v1 804 s, v8 6,046 s, v9 315 s)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-a/lead_fetch_agents2_out/out/exact_mbu.py",
+       "bytes": 5462,
+       "why": "exact MBU rewrite driver"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-a/lead_fetch_agents2_out/out/mbu-v7/exact_mbu_scan.py",
+       "bytes": 20259,
+       "why": "scanner (latest archived version)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "lead_workspace/dqi_work/mbu_runs/v8-full-p3/report.json",
+       "bytes": 830,
+       "quote": "\"rewrites\": 0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "dqi-a exact_mbu.py on full public best b4bbf86d: 0 rewrites (804 s, OCF) — NEGATIVE.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "dqi-a v10 lazy cross-HMR: 0 rewrites on pristine and on all14 (Modal).",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-a/lead_fetch_agents2_out/out/REPORT.md",
+       "bytes": 39372,
+       "quote": "- v2 small decoder: saved 774 static Toffolis (6.45%).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "v9 Modal run (lead_workspace/dqi_work/mbu_runs/v9-full-workpool/report.json): 0 rewrites in 314.6 s. Refinement: -6.45 % is v2; later versions saved 1,289 of 11,992 T (10.7 %) on the same m7 instance (two-salt official reduced checks). Only dqi-a's lead_fetch copy exists (no sandbox_final_export)."
+    },
+    {
+     "name": "pm-dqi cross-HMR affine-relation scan",
+     "outcome": "zero hits in 13 major reverse blocks (2,691 CCX / 1,595 HMR) and 108 other blocks (6,973 CCX / 1,056 HMR)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__pm-dqi/sandbox_final_export_2026-11-09_in_dqi-guard/prev_pm-dqi/out/cross_hmr_scan/affine_span_scan.py",
+       "bytes": 18157,
+       "why": "exact affine-span / product-reuse scanner"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__pm-dqi/sandbox_final_export_2026-11-09_in_dqi-guard/prev_pm-dqi/out/REPORT.md",
+       "bytes": 190819,
+       "quote": "The checker found zero hits across 13 major blocks (2,691 CCX / 1,595 HMR, all-qubit sources) and 108 other blocks (6,973 CCX / 1,056 HMR, q840–q891 plus held-bit sources)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "pm-dqi dqi_hmr_tail_hoist (HMR retiming, Sol-B tool) on terminal6",
+     "outcome": "static 395,625 -> 395,611; lead Modal PASS x2 374,710,160,101 / 374,710,263,947 (0/0); used in stage D",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__pm-dqi/sandbox_final_export_2026-11-09_in_dqi-guard/prev_pm-dqi/out/cross_hmr_scan/hmr_tail_hoist.py",
+       "bytes": 12949,
+       "why": "general terminal-measurement retiming"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_pmdqi_hoist/verify_lead-1107h-a.json",
+       "bytes": 1090,
+       "quote": "\"score\": 374710160100.82355,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "stage_D_1107 (zip 8b0d6d62) = syed+hoist invsqrt + this dqi + heliosli dfthcsos: local GM 25.0312.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "dqi-guard expected-cost de-protection (167 non-scan guards)",
+     "outcome": "0 of 167 guards has positive net removal value; best -447.9 T (synthesis guard 23: 35 T gross vs ~483 T error price)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-guard/sandbox_final_export_2026-11-09/out/cd71_guard_scan/build_price_full.py",
+       "bytes": 11634,
+       "why": "builds the full guard price table"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-guard/sandbox_final_export_2026-11-09/out/future_poles/code/probe_future_guards.py",
+       "bytes": 7517,
+       "why": "guard activation probe on future-pole words"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-guard/sandbox_final_export_2026-11-09/out/final_guard_verdict.json",
+       "bytes": 118959,
+       "quote": "\"positive_net_removal_count\": 0,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-guard/sandbox_final_export_2026-11-09/out/final_guard_verdict.json",
+       "bytes": 118959,
+       "quote": "\"best_net_removal_T\": -447.9251350014249,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_scratch/lead_guard_replay/replay.log",
+       "bytes": 32,
+       "quote": "n 3840 value_bad 64 phase_bad 7",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "(1) 2,320-mask E+C/D-failure replay value_bad 336 / phase_bad 52 (9 s); (2) 400-word all-167-guard probe (53 s, paths remapped)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "dqi-guard candidate75 (dead-store q849=q840 rewrite, exact UNSAT proof)",
+     "outcome": "-1 static T; salt A 373,843,913,549 (0/0) = -0.00018 % vs cd71; salt B 1 value + 1 phase (inherited); not staged",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-guard/sandbox_final_export_2026-11-09/out/candidates/dqi_dirty_q_candidate75/proof_solver_candidate75.py",
+       "bytes": 11645,
+       "why": "exact SAT/UNSAT proof of q849 = q840 at first read"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-guard/sandbox_final_export_2026-11-09/out/candidates/dqi_dirty_q_candidate75/verify_dqi-guard-dirtyq-a.json",
+       "bytes": 1089,
+       "quote": "\"score\": 373843913548.7068,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-guard/sandbox_final_export_2026-11-09/out/candidates/dqi_dirty_q_candidate75/verify_dqi-guard-dirtyq-b.json",
+       "bytes": 1097,
+       "quote": "\"phase_errors\": 1,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Salt A 373,843,913,548.71 (0 errors) is 655,863 below cd71, which is 0.00018%.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "dqi-frontier team_best_routed_18T (movement-aware exact CCX cache)",
+     "outcome": "-18 static T (395,611 -> 395,593) on the hoist base; 2 full salts 0/0, 374.693 G; < 0.005 %, not merged",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-frontier/reports_repo/emit_guarded_route.py",
+       "bytes": 9178,
+       "why": "emits the routed cache rewrite"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-frontier/reports_repo/allocate_mip_extra_cache.py",
+       "bytes": 4709,
+       "why": "MIP allocation of idle-zero cache wires"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-frontier/reports_repo/candidates/team_best_routed_18T/verifications/full_salt_a.json",
+       "bytes": 1088,
+       "quote": "\"score\": 374692880681.0585,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "team_best_routed_18T (-18 static T at Q892 on a T=395,611 base, not our merged best 395,569). Negligible (<0.005%), not merged.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "dqi-norm cache2_g15 / cache2_v2_all14 (reverse-normalization norm-kernel caches)",
+     "outcome": "g15: 374,766,110,648 (-2 T); all14 (14 groups x -3 T, static 395,633): 374,728,208,458 = short-lived team best (11-06)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-norm/lead_fetch_agents2_out/out/analysis/build_cache2_v2.py",
+       "bytes": 2513,
+       "why": "builds the cache2_v2 norm-kernel edits"
+      },
+      {
+       "ds": "dqi",
+       "path": "lead_workspace/dqi_work/splice/splice.py",
+       "bytes": 1026,
+       "why": "lead splice tool (orig-segment sha check)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_cache2_v2_all14/verify_default.json",
+       "bytes": 1087,
+       "quote": "\"score\": 374728208458.2763,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_cache2_g15/verify_default.json",
+       "bytes": 1089,
+       "quote": "\"score\": 374766110647.6105,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_cache2_v2_all14/LEAD_PROVENANCE.md",
+       "bytes": 414,
+       "quote": "Q 892, static 395,633 (-42).",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "dqi-norm-b: normalization-schedule reuse (forward vs reverse)",
+     "outcome": "no splice-ready replacement",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-norm-b/sandbox_final_export_2026-11-09_in_invq-d/prev_dqi-norm-b/out/audit_fullblock_pair_reuse.py",
+       "bytes": 2913,
+       "why": "forward/reverse block pair-reuse audit"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-norm-b/sandbox_final_export_2026-11-09_in_invq-d/prev_dqi-norm-b/out/analyze_paired_g15_field_basis.py",
+       "bytes": 6620,
+       "why": "g15 paired field-basis analysis"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-norm-b/sandbox_final_export_2026-11-09_in_invq-d/prev_dqi-norm-b/out/REPORT.md",
+       "bytes": 87985,
+       "quote": "LEAD REQUEST: None. No splice-ready replacement or official-verifier candidate exists.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Parked micro-gain: 48 measured-CSWAP sites",
+     "outcome": "24 convert + 24 unconvert sites, 48 T = 0.012 % DQI; parked (not worth a new hash)",
+     "scripts": [],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "CSWAP sites with both targets next HMR'd = 24 convert + 24 unconvert = 48",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Gain 48 T of 394,370 = 0.012 % DQI (about 0.004 % GM): parked as a free add-on for the next stage build",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The lead's scan script (scratchpad hmrscan/scan.py) was not archived; only the lead-log lines survive."
+    },
+    {
+     "name": "Lineage merges and micro-caches before Sol-C (dqi-a 2chain, pm-dqi terminal6 / Syed / yoyo / Ozer-Kirill merges)",
+     "outcome": "e8b71738 (Ozer+Kirill disjoint merge on Syed lineage): lead-ok-a PASS 374,654,117,047 (0/0), static 395,552 = input base of cd71",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_pmdqi_ozer_kirill_merge_e8b71738/agent_map_and_build.py",
+       "bytes": 16572,
+       "why": "pm-dqi disjoint-hunk merge builder"
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_a_2chain_all14/dqi_chain_cache_onecache.py",
+       "bytes": 17653,
+       "why": "dqi-a constant-idle syndrome-cache chain"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_pmdqi_ozer_kirill_merge_e8b71738/verify_ok_lead-ok-a.json",
+       "bytes": 1088,
+       "quote": "\"score\": 374654117046.77484,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "candidates/dqi_a_2chain_all14/verify_robust-a.json",
+       "bytes": 1030,
+       "quote": "\"score\": 374726108754.4771,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Not a separate row in the draft; listed so the lineage cd71 builds on is covered."
+    }
+   ]
+  },
+  {
+   "section": "10",
+   "family": "Source-level rebuilds and ceilings",
+   "verdict": "+0.75 % to +4.2 %",
+   "approaches": [
+    {
+     "name": "Rebuild of the public lean_v3 decoder from source (rebuild_native.py) -> 7bd10fca",
+     "outcome": "byte-exact rebuild, static 458,203, mean T 403,504.08 (2,048-shot official smoke) = +2.3 % vs cd71 (394,416)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "lead_workspace/dqi_work/src/rel/datasets/qcc-dqi-nonempty-projective-lean-source-v3/rebuild_native.py",
+       "bytes": 5070,
+       "why": "public lean_v3 builder"
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-frontier/reports_repo/rebuild_public_best.py",
+       "bytes": 1797,
+       "why": "dqi-frontier byte-exact stock rebuild"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/baseline/public_source_official2048.json",
+       "bytes": 1057,
+       "quote": "\"toffoli_count\": 403504.0791015625,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-frontier/reports_repo/REPORT.md",
+       "bytes": 42029,
+       "quote": "| Final rebuild is byte-exact at Q=892/T=458,203 | partial-check |",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/REPORT.md",
+       "bytes": 13408,
+       "quote": "This source pin is about2.3% above cd71",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The 403,504 mean T is from a 2,048-shot official smoke, not a full verify. rebuild_native.py is the builder shipped in the PUBLIC source dataset qcc-dqi-nonempty-projective-lean-source-v3 (its README: \"Run `python -I -B rebuild_native.py --out <new-folder>`\"), which the lead and agents ran - the draft's \"our rebuild_native.py\" should read \"the public rebuild_native.py\"."
+    },
+    {
+     "name": "Why source-level changes lose: cd71 lineage is gate-level post-processed",
+     "outcome": "the public source replays pinned post-pass plans (00-retention, 01-clifford, 02-chain) that assert input hashes; any source change loses them; source-level variants came out +0.75 % (ceiling 889) to +4.2 % (ceiling 880)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-b/sandbox_final_export_2026-11-09_in_dqi-alg/prev_dqi-b/out/experiments/prepare_889.py",
+       "bytes": 1418,
+       "why": "shows the pinned-hash assertions that had to be removed"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__dqi-b/sandbox_final_export_2026-11-09_in_dqi-alg/prev_dqi-b/out/REPORT.md",
+       "bytes": 398931,
+       "quote": "`00-retention` proposals contain exact instruction positions and gate identities and assert those on emission",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Most top public DQI entries descend from jday96314's continued-fraction decoder (build_raw_cf_destructive.py)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    }
+   ]
+  },
+  {
+   "section": "11",
+   "family": "Literature (Gu et al. uncompute, intact-syndrome BM)",
+   "verdict": "a different architecture; >= +8.6 %",
+   "approaches": [
+    {
+     "name": "Gu et al. (arXiv:2610.22367) / andigu/uncompute dqi-reed-solomon (pm-dqi)",
+     "outcome": "rescaled-BM architecture at T 442,397, Q 1,837: our TQ^2 is 4.74x better at common R; lead foundation audit ~4.7x",
+     "scripts": [],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agent__pm-dqi/sandbox_final_export_2026-11-09_in_dqi-guard/prev_pm-dqi/out/REPORT.md",
+       "bytes": 190819,
+       "quote": "Our TQ² score is 4.74× better at common R, though this does not isolate individual tricks.",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agent__pm-dqi/sandbox_final_export_2026-11-09_in_dqi-guard/prev_pm-dqi/out/REPORT.md",
+       "bytes": 190819,
+       "quote": "| Gu et al. RS headline is not a direct improvement over supplied best | Supported | Official uncompute `results.jsonl`: (442{,}397×1{,}837); supplied baseline: (395{,}633×892) |",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Gu et al arXiv:2610.22367 DQI by Berlekamp-Massey T 4.4e5, Q 1,837 (Q^2 T about 4.7x ours)",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "No script: pm-dqi only read the paper and the andigu/uncompute repo (\"Source read; no local reproduction yet\"); the ranked list is in agent__pm-dqi/sandbox_final_export_2026-11-09_in_dqi-guard/prev_pm-dqi/out/IDEAS.md (48,571 B)."
+    },
+    {
+     "name": "Intact-syndrome Berlekamp-Massey (sol-dqi)",
+     "outcome": "two 420-bit locators need Q >= 1,680 (emitted 1,692); 70 discrepancy kernels 76,440 T; optimistic ratio 1.0862 (+8.6 %) pricing only the discrepancy pass and scan",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/research/bm_storage_screen.py",
+       "bytes": 3832,
+       "why": "emits and prices the BM discrepancy kernels"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/bm_storage/results.json",
+       "bytes": 10981,
+       "quote": "\"persistent_Q_floor\": 1680,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/bm_storage/results.json",
+       "bytes": 10981,
+       "quote": "\"optimistic_score_ratio\": 1.0861857048818206,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "35 simple GF(2^24) points (sol-dqi)",
+     "outcome": "complete simple-point extraction roundtrip 255,677 T at Q928 vs 154,922 native",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/research/simple_point_extraction.py",
+       "bytes": 5767,
+       "why": "complete 35-simple-point extraction stage"
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/research/stress_simple_points.py",
+       "bytes": 1259,
+       "why": "edge stress (17,408 roundtrips)"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/simple_points/results.json",
+       "bytes": 1102,
+       "quote": "\"mean_T\": 255676.9375,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/simple_points/results.json",
+       "bytes": 1102,
+       "quote": "\"native_extract_plus_unextract_mean_T\": 154921.83984375,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": ""
+    },
+    {
+     "name": "Raw Hermite jets r3 / r4 (sol-dqi)",
+     "outcome": "r3 +6.46 %, r4 +12.90 % (conditional ratios with all normalization free)",
+     "scripts": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/research/jet_multiplicity_screen.py",
+       "bytes": 6144,
+       "why": "jet multiplicity schedule screen"
+      }
+     ],
+     "results": [
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/jet_multiplicity/results.json",
+       "bytes": 4589,
+       "quote": "\"conditional_score_ratio\": 1.0646407282229409,",
+       "big": false,
+       "checked": true
+      },
+      {
+       "ds": "dqi",
+       "path": "agents_local/sol_dqi_local/out/work/jet_multiplicity/results.json",
+       "bytes": 4589,
+       "quote": "\"conditional_score_ratio\": 1.1289870876809935,",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "The same screen gives r2 a conditional ratio 0.9898 (< 1), but with all jet inversions/normalization/gauge closure omitted; the native source already uses a compressed r2 (Wronskian) representation, so this is not a lever. Not mentioned in the draft."
+    },
+    {
+     "name": "Literature recheck (Rosmanis 2601.15171, Jo 2607.16541)",
+     "outcome": "asymptotic / no concrete counts; no decoder better than cd71 at d=35",
+     "scripts": [],
+     "results": [
+      {
+       "ds": "common",
+       "path": "lead_workspace/EXPERIMENT_LOG.md",
+       "bytes": 218355,
+       "quote": "Neither gives a concrete decoder better than cd71 at d=35.",
+       "big": false,
+       "checked": true
+      }
+     ],
+     "discrepancy": "Not in the draft. No script (literature reading only)."
+    }
+   ]
+  }
+ ],
+ "best_circuits": [
+  {
+   "ds": "dqi",
+   "dir": "candidates/dqi_solc_jointall_v2_cd71c482",
+   "role": "Kaggle stage N DQI (ref 58127384, Kaggle GM 25.06315 = local 25.06316); sha cd71c482..., Q892, mean T 394,416.10, static 394,698",
+   "receipt": "candidates/dqi_solc_jointall_v2_cd71c482/verify_lead-ja-b.json",
+   "score_quote": "\"score\": 373844569411.67865,"
+  },
+  {
+   "ds": "dqi",
+   "dir": "candidates/dqi_solc_jointall_v2_cd71c482",
+   "role": "same circuit, second lead salt (lead-ja-a): 1 inherited low-weight value error (shot 86,561, w17)",
+   "receipt": "candidates/dqi_solc_jointall_v2_cd71c482/verify_lead-ja-a.json",
+   "score_quote": "\"score\": 375561447955.7225,"
+  },
+  {
+   "ds": "dqi",
+   "dir": "candidates/dqi_solc_condphase_v3_b4dc000c",
+   "role": "best local DQI (not submitted); sha b4dc000c..., Q892, mean T 394,192.6, static 404,889; -0.0567 % vs cd71",
+   "receipt": "candidates/dqi_solc_condphase_v3_b4dc000c/verify_lead-solc-condphase-d.json",
+   "score_quote": "\"score\": 373632715591.68024,"
+  },
+  {
+   "ds": "common",
+   "dir": "lead_workspace/submission_build/stage_N_compliant",
+   "role": "stage N submission build record (dqi.kmb = cd71c482, duplicate-of stage_M dqi.kmb)",
+   "receipt": "lead_workspace/submission_build/stage_N_compliant/STAGE.md",
+   "score_quote": "SUBMITTED 2026-11-08 12:21 UTC as Kaggle ref 58127384 (user \"Go submit\"). Kaggle 25.06315."
+  }
+ ],
+ "notes": "How this was built: every quote was checked by script as an exact UTF-8 substring of the staged file (copy, xz or duplicate-of resolved via INDEX.tsv); bytes come from INDEX.tsv. 183 distinct files cited, 4,057,043 bytes in total, nothing over 2 MB (no \"big\" entries). Paths were found through INDEX.tsv only; the dqi tree was never walked.\n\nData integrity: no garbled text or JSON among the cited files (control-character check). No lead_agents2_archive copy and nothing from agent__df-shape is cited. Where no sandbox_final_export exists I used the next-best copy: dqi-a, dqi-norm and dqi-b's short report come only from lead_fetch_agents2_out; dqi-fix, dqi-frontier, Sol-C (its codespace was billing-blocked, so there is no final export) and Sol-A dqi come from reports_repo. gfinv, dqi-b (prev_dqi-b), dqi-conv, dqi-norm-b and pm-dqi live inside other agents' final exports (paths *_in_<host>/prev_<agent>/). invq-H/J/d/L are only in the invsqrt dataset (ds = \"invsqrt\"). The luna-dqiwidth REPORT is in the common dataset (agents_local/local_agent_luna/out/REPORT.md); its dqiwidth tools and JSON are in dqi.\n\nEvidence that survives only as lead-log lines (the producing scratchpads were wiped): the 11-06 local Claude subagents (unextract 1,522-1,604 T/group, the nodes 4-8 pole-drop estimate; scratchpad/dqi_agent), the 48 measured-CSWAP scan (scratchpad hmrscan/scan.py), dqi-a v1 (804 s, OCF) and v10 (lazy cross-HMR), and the Kaggle stage scores. Only the unsynthesis subagent's negative_result.json and cancel_scan.py were archived (lead_workspace/dqi_work/unsynth_agent).\n\nLocal vs Kaggle: Kaggle shows only the GM. Per-task DQI error counts at Kaggle (D = 1, K = 2, M = N = 0) are the lead's inferences from GM gaps. The 7bd10fca (403,504 mean T) and ceiling-880 (411,574 mean T) numbers come from 2,048-shot official smokes, not full 102,400-shot verifies. The +4.2 % for ceiling 880 is a matched-R estimate.\n\nBig binaries to keep out of the condensed set: candidates/*/dqi.kmb.xz (10-17 MB each); lead_scratch/convert_gapcost/dqi_cd71.kmb (551,894,659 B, an uncompressed cd71 copy); common lead_workspace/submission_build/stage_N_compliant/dqi.kmb (duplicate-of stage_M, 551,894,659 B); proofs such as cd71 agent/proofs/site_proofs.json (4.45 MB) and b4dc proofs/groups/*/core.kmx (~1.3 MB each x14) plus reference_fused_v2_sources.tgz (8.46 MB); lead_tools/lead2/dqi_fail/*.npz (2.4-2.8 MB each); agent__dqi-guard .../guard_price_full_cd71c482.json (5.5 MB).\n\nSol-C REPORT.md and some other Sol-C files have spaces stripped between words and numbers (for example \"Measured totalmean saving223.392T\"). The quotes reproduce the file exactly; this is not a copy error.\n\nMain discrepancies and refinements (details are in each approach's \"discrepancy\"):\n(1) §4: lead_tools/lead2/dqi_fail/classify_batches.json has FOUR distinct high-weight failing words, not three. Three have a final-geometry pole (17, 17, 29). The fourth is the w32 phase-only failure current-best-errscan2-batch441 (from 34695cf9), which has no pole flagged. \"0 of 2,041 passing words have a pole\" is confirmed.\n(2) §7: the \"dqi-b ceiling 889\" and \"lead ceiling 889\" rows describe one single build (Q891, +4,501 T, +0.75 %).\n(3) §10: rebuild_native.py is the public source dataset's builder, not ours.\n(4) §5: dqi-rev's scalar42 scans ran k = 11-13 exhaustively with 0 replacements. K14 was cancelled at 5.58B/52.86B subsets and K15 was never launched. The draft says the k=14/15 scans were \"stopped\".\n(5) §5: the paper analysis has 7 variants (a)-(g). The draft's \"compute D_f first\" and \"reverse at the true gauge\" are the same variant (a).\n(6) §5: archived per-group reverse-normalization costs (g15 1,368 T; cd71 cores 1,325-1,382 T, totalling 18,818 T) are lower than the unarchived 1,522-1,604 T/group figure.\n(7) §6: the kernel total on cd71 is 167,520 T (Sol-A), not 167,600. invq-J's report does have numbers (131.81 kT estimate, 61 work qubits).\n(8) §9: the -6.45 % is dqi-a v2. v5/v7 reached -1,289 T (10.7 %) on the same m7 decoder, and full size stayed at 0.\n(9) §4: Kaggle stages M/N match local to 4 decimals, not 5.\n(10) §4: cd71 (all_poles_jall2.json) also gives per-shot flags identical to e8b71738 on all 144 pole words, not only 0c2676f0.\n\nNot in the draft but added as approaches: solc-norm's 620-T screen (does not fit), outside reverse-excess (freebuff) and conversion-kernel rounds, dqi-frontier's upward frontier (Q893), dqi-alg's exhaustive rank-41 census (0 compatible supports in 25.5 G), the jet r2 screen (ratio 0.990, but with all inversions omitted), the pre-Sol-C lineage merges (e8b71738 and others), and the literature recheck.\n\nDraft notebook code to check:\n- The §7 cell regex agent__(sol-dqi|sol_dqi|luna-dqiwidth|...) only matches agent__sol-a-dqi. The local Sol agent is at dqi:agents_local/sol_dqi_local/out/REPORT.md and luna at common:agents_local/local_agent_luna/out/REPORT.md.\n- The §8 regex finds no gf12 or gf24 REPORT, which is correct (gf12 has only lead_sandbox_archive; its reports.tgz holds df-arch's REPORT; gf24 has no folder in any dataset).\n- The §6 loop correctly falls back to invsqrt for the invq-* agents.\n\nCredentials: I opened no credential locations. The lead log names token file paths (for example .secrets/hf_token_public, agents/.secrets/gh_github-account-D.txt) but shows no token values, and I copied none.\n\nExchange rates: the draft uses 884 T per qubit at T = 394,416. The lead log uses 887 T at T ≈ 395.5k. Both are consistent."
+}

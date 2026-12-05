@@ -1,0 +1,327 @@
+{
+  "counted_gate_classes": [
+    "CCX",
+    "CCZ",
+    "CSWAP"
+  ],
+  "sections": {
+    "extract": {
+      "total_by_gate_class": {
+        "CCX": 58977,
+        "CSWAP": 192
+      },
+      "total_toffoli_like": 59169,
+      "scope_occurrences": {
+        "extract": 1,
+        "inverse24 norm": 23,
+        "inverse24 scalar": 23,
+        "inverse12 norm": 25,
+        "inverse12 scalar": 25,
+        "inverse12 products": 25,
+        "inverse24 products": 23,
+        "multiply v": 6
+      },
+      "inclusive_toffoli_like_by_scope": {
+        "extract": 59169,
+        "inverse24 norm": 966,
+        "inverse24 scalar": 1334,
+        "inverse12 norm": 375,
+        "inverse12 scalar": 450,
+        "inverse12 products": 625,
+        "inverse24 products": 1610,
+        "multiply v": 594
+      },
+      "exclusive_toffoli_like_by_scope": {
+        "inverse24 norm": 966,
+        "inverse12 norm": 375,
+        "inverse12 scalar": 450,
+        "inverse12 products": 625,
+        "inverse24 products": 1610,
+        "multiply v": 594,
+        "extract": 54549
+      },
+      "gate_classes_by_scope_inclusive": {
+        "extract": {
+          "CCX": 58977,
+          "CSWAP": 192
+        },
+        "inverse24 norm": {
+          "CCX": 966
+        },
+        "inverse24 scalar": {
+          "CCX": 1334
+        },
+        "inverse12 norm": {
+          "CCX": 375
+        },
+        "inverse12 scalar": {
+          "CCX": 450
+        },
+        "inverse12 products": {
+          "CCX": 625
+        },
+        "inverse24 products": {
+          "CCX": 1610
+        },
+        "multiply v": {
+          "CCX": 594
+        }
+      },
+      "bad_nesting": [],
+      "unclosed_scopes": []
+    },
+    "unextract": {
+      "total_by_gate_class": {
+        "CCX": 94324,
+        "CSWAP": 1536,
+        "CCZ": 1043
+      },
+      "total_toffoli_like": 96903,
+      "scope_occurrences": {
+        "unextract": 1,
+        "inverse12 norm": 2,
+        "inverse12 scalar": 2,
+        "inverse12 products": 2,
+        "gf_iadd": 140
+      },
+      "inclusive_toffoli_like_by_scope": {
+        "unextract": 96903,
+        "inverse12 norm": 30,
+        "inverse12 scalar": 36,
+        "inverse12 products": 50
+      },
+      "exclusive_toffoli_like_by_scope": {
+        "unextract": 96787,
+        "inverse12 norm": 30,
+        "inverse12 scalar": 36,
+        "inverse12 products": 50
+      },
+      "gate_classes_by_scope_inclusive": {
+        "unextract": {
+          "CCX": 94324,
+          "CSWAP": 1536,
+          "CCZ": 1043
+        },
+        "inverse12 norm": {
+          "CCX": 30
+        },
+        "inverse12 scalar": {
+          "CCX": 36
+        },
+        "inverse12 products": {
+          "CCX": 50
+        }
+      },
+      "bad_nesting": [],
+      "unclosed_scopes": []
+    },
+    "synthesis": {
+      "total_by_gate_class": {
+        "CCX": 31611,
+        "CSWAP": 24
+      },
+      "total_toffoli_like": 31635,
+      "scope_occurrences": {
+        "synthesis": 1,
+        "inverse12 norm": 2,
+        "inverse12 scalar": 2,
+        "inverse12 products": 2
+      },
+      "inclusive_toffoli_like_by_scope": {
+        "synthesis": 31635,
+        "inverse12 norm": 30,
+        "inverse12 scalar": 36,
+        "inverse12 products": 50
+      },
+      "exclusive_toffoli_like_by_scope": {
+        "synthesis": 31519,
+        "inverse12 norm": 30,
+        "inverse12 scalar": 36,
+        "inverse12 products": 50
+      },
+      "gate_classes_by_scope_inclusive": {
+        "synthesis": {
+          "CCX": 31611,
+          "CSWAP": 24
+        },
+        "inverse12 norm": {
+          "CCX": 30
+        },
+        "inverse12 scalar": {
+          "CCX": 36
+        },
+        "inverse12 products": {
+          "CCX": 50
+        }
+      },
+      "bad_nesting": [],
+      "unclosed_scopes": []
+    },
+    "unsynthesis": {
+      "total_by_gate_class": {
+        "CCX": 40162,
+        "CCZ": 262,
+        "CSWAP": 24
+      },
+      "total_toffoli_like": 40448,
+      "scope_occurrences": {
+        "unsynthesis": 1,
+        "inverse12 norm": 36,
+        "inverse12 scalar": 36,
+        "inverse12 products": 36
+      },
+      "inclusive_toffoli_like_by_scope": {
+        "unsynthesis": 40448,
+        "inverse12 norm": 540,
+        "inverse12 scalar": 648,
+        "inverse12 products": 900
+      },
+      "exclusive_toffoli_like_by_scope": {
+        "unsynthesis": 38360,
+        "inverse12 norm": 540,
+        "inverse12 scalar": 648,
+        "inverse12 products": 900
+      },
+      "gate_classes_by_scope_inclusive": {
+        "unsynthesis": {
+          "CCX": 40162,
+          "CCZ": 262,
+          "CSWAP": 24
+        },
+        "inverse12 norm": {
+          "CCX": 540
+        },
+        "inverse12 scalar": {
+          "CCX": 648
+        },
+        "inverse12 products": {
+          "CCX": 900
+        }
+      },
+      "bad_nesting": [],
+      "unclosed_scopes": []
+    },
+    "convert": {
+      "total_by_gate_class": {
+        "CCX": 56095,
+        "CSWAP": 4592
+      },
+      "total_toffoli_like": 60687,
+      "scope_occurrences": {
+        "convert": 1,
+        "inverse12 norm": 49,
+        "inverse12 scalar": 49,
+        "inverse12 products": 49,
+        "aligned_route": 26,
+        "full_head_product": 3
+      },
+      "inclusive_toffoli_like_by_scope": {
+        "convert": 60687,
+        "inverse12 norm": 735,
+        "inverse12 scalar": 882,
+        "inverse12 products": 1225,
+        "aligned_route": 3120,
+        "full_head_product": 504
+      },
+      "exclusive_toffoli_like_by_scope": {
+        "convert": 54221,
+        "inverse12 norm": 735,
+        "inverse12 scalar": 882,
+        "inverse12 products": 1225,
+        "aligned_route": 3120,
+        "full_head_product": 504
+      },
+      "gate_classes_by_scope_inclusive": {
+        "convert": {
+          "CCX": 56095,
+          "CSWAP": 4592
+        },
+        "inverse12 norm": {
+          "CCX": 735
+        },
+        "inverse12 scalar": {
+          "CCX": 882
+        },
+        "inverse12 products": {
+          "CCX": 1225
+        },
+        "aligned_route": {
+          "CSWAP": 3120
+        },
+        "full_head_product": {
+          "CCX": 504
+        }
+      },
+      "bad_nesting": [],
+      "unclosed_scopes": []
+    },
+    "unconvert": {
+      "total_by_gate_class": {
+        "CCX": 56794,
+        "CSWAP": 5692,
+        "CCZ": 72
+      },
+      "total_toffoli_like": 62558,
+      "scope_occurrences": {
+        "unconvert": 1,
+        "inverse12 norm": 49,
+        "inverse12 scalar": 49,
+        "inverse12 products": 49,
+        "aligned_route": 26,
+        "full_head_product": 3,
+        "head_phase": 3,
+        "head_pivot": 24
+      },
+      "inclusive_toffoli_like_by_scope": {
+        "unconvert": 62558,
+        "inverse12 norm": 735,
+        "inverse12 scalar": 882,
+        "inverse12 products": 1225,
+        "aligned_route": 3120,
+        "full_head_product": 504,
+        "head_phase": 126,
+        "head_pivot": 288
+      },
+      "exclusive_toffoli_like_by_scope": {
+        "unconvert": 55678,
+        "inverse12 norm": 735,
+        "inverse12 scalar": 882,
+        "inverse12 products": 1225,
+        "aligned_route": 3120,
+        "full_head_product": 504,
+        "head_phase": 126,
+        "head_pivot": 288
+      },
+      "gate_classes_by_scope_inclusive": {
+        "unconvert": {
+          "CCX": 56794,
+          "CSWAP": 5692,
+          "CCZ": 72
+        },
+        "inverse12 norm": {
+          "CCX": 735
+        },
+        "inverse12 scalar": {
+          "CCX": 882
+        },
+        "inverse12 products": {
+          "CCX": 1225
+        },
+        "aligned_route": {
+          "CSWAP": 3120
+        },
+        "full_head_product": {
+          "CCX": 504
+        },
+        "head_phase": {
+          "CCX": 126
+        },
+        "head_pivot": {
+          "CSWAP": 288
+        }
+      },
+      "bad_nesting": [],
+      "unclosed_scopes": []
+    }
+  }
+}

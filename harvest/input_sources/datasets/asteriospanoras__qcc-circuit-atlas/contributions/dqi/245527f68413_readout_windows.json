@@ -1,0 +1,46 @@
+{
+ "task": "dqi",
+ "sha12": "245527f68413",
+ "sha256": "245527f68413ab80119c7808704465b20dc662644901dd72d2c261d72ae0a040",
+ "path": "",
+ "what": "Two decoder regions of bb4287e7 replaced by their 9fcda0c1 versions: four controlled-swap readout windows (12 CSWAP each, both outputs X-measured right after) become CX + HMR + CZ + HMR + BIT_INVERT: 48 fewer Toffolis per shot.",
+ "base": {
+  "sha12": "bb4287e7",
+  "first_source": "atakanaldemir/qcc-shared-products-and-controlled-refits",
+  "official_default_salt": {
+   "score": 373606711683.7646,
+   "toffoli_count": 394165.15760742186,
+   "num_qubits": 892,
+   "value_errors": 0
+  }
+ },
+ "donor": {
+  "sha12": "9fcda0c1",
+  "note": "Heliosli's file of the e9f54be3 line (Atakan Aldemir, QCC: Terminal Readout and Phase Folds)"
+ },
+ "recipe": [
+  "export bb4287e7, cd71c482 and 9fcda0c1 to kmx with kickmix",
+  "number the decoder regions by INFO_TAG order; map cd71c482 region i to bb4287e7 by difflib.SequenceMatcher over the INFO_TAG lines",
+  "for regions i = 673 and 16783 of cd71c482: assert the bb4287e7 region equals the cd71c482 region and that the 9fcda0c1 region introduces no new classical bits",
+  "write bb4287e7 with those two regions replaced by the 9fcda0c1 regions; kmx -> kmb with kickmix"
+ ],
+ "official": {
+  "score": 375276585155.13354,
+  "toffoli_count": 394116.88091796875,
+  "num_qubits": 892,
+  "value_errors": 1,
+  "phase_errors": 0,
+  "repetition_factor": 1.1967314991687559,
+  "note": "default salt; 1 value error inherited from the decoder line (about 6e-6 per shot), so the board price depends on the draw"
+ },
+ "first_public": {
+  "notebook": "asteriospanoras/lb-25-367-verified-portfolio-dqi-readout-fix",
+  "url": "https://www.kaggle.com/code/asteriospanoras/lb-25-367-verified-portfolio-dqi-readout-fix",
+  "version": 1,
+  "date_utc": "2026-11-11"
+ },
+ "receipts": [
+  "out8"
+ ],
+ "binary": "metadata only (DQI files are too large); build it with the recipe, or take it from the notebook output"
+}

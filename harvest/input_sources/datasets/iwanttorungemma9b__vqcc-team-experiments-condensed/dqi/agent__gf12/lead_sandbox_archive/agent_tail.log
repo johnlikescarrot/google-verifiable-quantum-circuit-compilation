@@ -1,0 +1,319 @@
+eds 314159 and 271828 and all three official salts; the newer k=0 relaxed candidate supersedes it.
+
+Separately, I expanded all 48 affine k=0 maps with strict clique lower bound 11. Quotienting their relaxed-planner inputs by z-bit permutations yields two exact equivalence classes of 24 maps each. Both class representatives solve optimally at 11 cache computes for P=4 and P=5, so no affine k=0 map in this lower-bound class beats the identity relaxed plan. Other k=0 maps have a strictly higher clique lower bound. Results and log: `research/dfarch_relaxed_affine_k0_classes.json` and `.log`.
+
+The unmodified k=4 loader's harder five-phase relaxation was allowed a 600-second solve budget. HiGHS proved the 14-cache incumbent optimal (dual objective 14.0022) in 244 seconds, so this relaxed schedule does not save a cache compute for the mission's k=4 target. Evidence: `research/dfarch_relaxed_k4_p5_long.json` and `.log`.
+
+
+### Additional SAT-engine comparison (2026-11-08 04:01 UTC)
+
+I ran the same K=5, bits-22/23 CNF parity model through Glucose 4 and MapleChrono. Glucose did not return a model for the initial 64-row sample within 100 seconds. MapleChrono fit that sample, found 611 full-table mismatches, and timed out on the 80-row refinement at 100 seconds. PySAT Kissat 4.0.4 cannot be used with this incremental encoder: its wrapper aborts when CEGIS adds a row because incremental solving is unsupported. None produced a full-table circuit. Evidence: `research/sat_xag_cegis_glucose5_k5_b22_23.json/.log`, `research/sat_xag_cegis_kissat_k5_b22_23.json/.log`, and `research/sat_xag_cegis_maplechrono_k5_b22_23.json/.log`.
+
+The alternate solver tests leave deep-XAG synthesis unresolved and still promising in theory, but the available bounded encodings do not produce a usable loader. The accepted compliant candidate remains unchanged.
+
+
+### Continued architecture search: Givens commutation and amplitude-mask co-design (2026-11-08 04:42 UTC)
+
+#### Exhaustive independent boundary swaps
+
+All 14 swaps at the boundaries between 5-edge angle batches have disjoint Givens endpoints. I exhaustively priced all 16,384 subsets. For unchanged tables the screen uses the accepted exact KMB costs; for changed tables it uses 80 infrastructure Toffolis plus the greedy output-basis rank-product price. The unchanged schedule is best at 4,246; the next schedule is 4,361, and every other nonidentity schedule is higher. This is a mixed exact/proxy screen, not a proof that no refactored decomposition could improve a swapped table. Artifact: `research/dfarch_tree_boundary_swaps.py` and `research/dfarch_tree_boundary_swaps/screen.json`.
+
+#### Longer adjacent disjoint-edge commutations
+
+I then allowed adjacent swaps anywhere in the 75-edge sequence, checking the two current tree edges for disjoint endpoints at every move. A 16-restart, 50,000-proposal-per-restart anneal reduced the exact identity-output rank surrogate from 4,519 to 4,488. Its saved 75-edge schedule has an adjacent-swap certificate and decodes every row to the original vectors with zero measured fp64 difference. The stronger greedy output-basis rank price worsens from 5,130 to 5,152. I emitted all 15 loaders anyway: each exact all-address emitter check passes and the maximum width is 128, but the forward count is 5,152. The research package passes the arbitrary-payload XOR checker at seeds 12345 and 98765 (8 trials, 146,400 loader shots per seed), and the official verifier at default / robust-a / robust-b, each with 78,080 shots. All salts score 339,708,171.1637 (T=16,966, Q=427), far above the accepted score. This closes the tested annealing schedule as a negative, not the full space of legal commutation orders. Artifacts: `research/dfarch_tree_commutation_anneal/`.
+
+#### Global amplitude-mask bit completion
+
+The AREF=0.02 mask exposes 33,242 angle bits, 4.5413% of all table bits. Using the exact per-output mixed-matrix product price `sum ceil(rank/2)`, an exhaustive one-toggle pass found 29,977 neutral changes and 3,265 changes costing +1; none lowers the 4,519 baseline. Eight seeded 20,000-step anneals accepted no improvement. A separate seeded sample of 300,000 distinct two-toggle combinations found only deltas 0, +1, or +2 (241,580 / 54,675 / 3,745); no two-bit completion reduces the price. This is a global angle-word mask screen, while prior `dfarch_dontcare_*` results checked selected loader-local completions and current-product deletion. Neither prices a new global tensor factorization or a joint QAT weight refit. Artifacts: `research/dfarch_masked_word_anneal.py`, `search_aref_0.02.json`, and `pair_screen_aref_0.02.json`.
+
+### New exact representation freedom: rowwise Givens sign gauge
+
+For each tree edge, toggling both endpoint signs in the intermediate diagonal gauge maps its Givens angle from `theta` to `(-1)^(g_p XOR g_c) theta + pi*t` while keeping the sequence a pure Givens product. The tree incidence matrix has a unique edge-toggle solution for final gauge `-I`; here it toggles 54 of 75 angles. That alternate sequence maps every decoded row to its global negative, so its rank-one projector is identical. Each address row can choose the original or alternate sequence independently, yielding 2^1220 exact projector-preserving angle tables without consuming the approximation budget.
+
+The constructed alternative decodes to plus/minus the original row with maximum component error 7.77e-16. The identity and all-alternate tables both price at 4,519 under the independent-output rank objective. On loader k=4, all 743,590 pairs of row-gauge toggles leave that objective exactly unchanged; a shuffled single-row pass also finds no decreasing move. Twelve seeded random mixtures and eleven address-bit mask patterns, priced by greedy output-basis ranks across all loaders, all lose to the base table (best nonidentity price 5,243 versus 5,130). Thus the representation freedom is exact and reusable, but these tested completions did not lower the compiler price. No mixed gauge table was emitted as a candidate. Artifacts: `research/dfarch_rowwise_givens_sign_gauge.py`, `analysis.json`, `pair_screen_k4.json`, and `random_mixture_screen.json`.
+
+I expanded this from the k=4 pair scan to the exact per-output rank price across all 15 loaders. Two shuffled coordinate passes over all 1,220 row choices accepted no flip. A 5,000-proposal simulated anneal visited mixed gauges, but every proposed row flip had exactly zero rank-price delta; its best table remained the original at 4,519. This shows the independent-output rank objective is invariant along the sampled walk, although it does not prove invariance for every gauge assignment or for the compiler's greedy output-basis objective. Evidence: `research/dfarch_rowwise_givens_sign_gauge/full_rank_descent.log`, `analysis.json`, and `research/dfarch_rowwise_gauge_anneal.py` / `anneal_rank_price.json`.
+
+I then co-designed the same gauge freedom with the AREF=0.02 amplitude mask using a seeded random half-row gauge. All 33,242 allowed angle-bit toggles (4.5413% of all angle bits) have one-toggle price deltas 0 or +1 (29,977 / 3,265), matching the base-table screen. Four 20,000-proposal masked completions bottom at 4,519, with zero changed bits in the best state. The sampled gauge/mask combination therefore offers no rank-price reduction; it does not test a joint weight refit. Its exact gauge table, mask search script, logs, and result are under `research/dfarch_masked_gauge_co_design/`.
+
+### Deep-XAG threaded follow-up and current-candidate recheck
+
+I reran the exact full-valid-address k=4 output-bit-0 K=3 XAG model with CryptoMiniSat using two threads. The unchanged formula has 22,053 variables, 43,920 clauses, and 8,540 native XOR rows; it timed out after 151.1 seconds of reported solve time without a model or proof. This remains inconclusive and does not establish a lower bound. Evidence: `research/sat_xag_crypto_threaded.py` and `research/sat_xag_crypto_threads2_k3_b0.json`.
+
+Finally, the accepted candidate directory's full SHA-256 manifest passed. Fresh XOR-contract runs at seeds 314159 and 271828 passed all 15 loaders (8 trials each, zero bad word / phase / selection / workspace shots). Fresh official runs at default, robust-a, and robust-b all passed at score 303,426,713.76954746, T=15,154, Q=427, with 78,080 shots each. Logs and JSONs: `research/dfarch_final_best_recheck/`. The candidate and submission NPZ were not changed.
+
+#### Continuation resource log
+
+The exact boundary-swap price screen used about 5 seconds; the longer legal-commutation anneal used about 19 seconds, and exact generic emission plus acceptance checks used about 62 seconds. AREF=0.02 masked-word annealing used about 70 seconds and the 300,000-pair screen about 190 seconds. The exhaustive k=4 row-gauge pair scan used about 110 seconds; random-mixture pricing used about 11 seconds. The full-address gauge coordinate descent used 77 seconds; its 5,000-step anneal used 160 seconds. The gauge/mask co-design screen used 40 seconds. The two-thread XAG attempt used about 151 solver seconds. The accepted candidate recheck used about 53 seconds. The only added runtime dependency is SciPy 1.18.1 installed in `/home/user/work/venv` for the compliant phase planner; the system Python and candidate files were not modified. The weight-7 DP used about 96 seconds; the C++ weight-8 enumeration and MST screen used about 4 and 5.9 seconds; the normalized K=3 XAG proof used 179.2 solver seconds; the 64-pair shear screen used 5.7 seconds; the final acceptance recheck used 53 seconds. No candidate files were modified.
+
+#### Next steps
+
+The current candidate remains the best verified package. The weight-7/8 chain families and the tested two-shear compositions are closed; the normalized SAT result only raises the isolated bit-0 lower bound to four ANDs. The remaining theoretical opportunity is a constructive multi-output deep-XAG/tensor factorization that changes the nonlinear product family. Existing bounded SAT/CEGIS work has not produced a joint loader witness, and the lead's 05:27 UTC note marks DF closed and paused while DQI is the critical path. No score-improving DF task remains from the current assignment; keep this candidate and the reusable scripts/results available for a future precise helper retask.
+updated 2026-11-08T05:42:00Z experiments 101 in_progress []
+All currently actionable DF architecture neighborhoods are closed with no improvement. The only theoretical route left is a constructive multi-output deep-XAG/tensor factorization; normalized exact SAT proves the isolated k=4 output bit 0 needs at least 4 ANDs but gives no loader-wide bound or witness. Lead notes at 05:27 UTC mark DF paused while DQI is critical path; resume DF only on a precise helper retask.
+rowwise Givens gauge plus AREF=0.02 mask co-design bounded exact rank-price negative
+exact weight-7 global fanout chain sweep exhaustive scoped negative
+exact minimal weight-8 global fanout chain sweep exhaustive scoped negative
+normalized exact deep-XAG K=3 proof for k=4 bit 0 UNSAT proof; isolated output bound
+all pairs of best domain-preserving y-controlled shears exact scoped negative
+fresh final candidate acceptance recheck PASS
+
+codex
+The two-shear family is closed at a strict loss. I’m extending the normalized SAT probe to K=4 for the same output bit: if it finds a witness, I’ll use it to assess whether per-output XAG factoring could replace the 195 shared products; if it times out or proves UNSAT, I’ll record that boundary.
+exec
+/bin/bash -lc '/home/user/work/venv/bin/python -u /home/user/work/out/research/sat_xag_crypto_normalized.py 4 0 180 > /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0.log 2>&1' in /home/user/work
+exec
+/bin/bash -lc 'tail -n 8 /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0.log' in /home/user/work
+ succeeded in 0ms:
+encoded gates 1/4: vars=14868 CNF=4100 XOR=2440
+encoded gates 2/4: vars=17308 CNF=15080 XOR=4880
+encoded gates 3/4: vars=22188 CNF=33380 XOR=7320
+encoded gates 4/4: vars=29508 CNF=59000 XOR=9760
+encoded output 1/1: vars=34388 CNF=73640 XOR=10980
+formula ready vars=34388 clauses=73640 xors=10980 build_s=0.077
+
+exec
+/bin/bash -lc 'tail -n 18 /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0.log; test -f /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0.json && cat /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0.json' in /home/user/work
+ exited 1 in 0ms:
+encoded gates 1/4: vars=14868 CNF=4100 XOR=2440
+encoded gates 2/4: vars=17308 CNF=15080 XOR=4880
+encoded gates 3/4: vars=22188 CNF=33380 XOR=7320
+encoded gates 4/4: vars=29508 CNF=59000 XOR=9760
+encoded output 1/1: vars=34388 CNF=73640 XOR=10980
+formula ready vars=34388 clauses=73640 xors=10980 build_s=0.077
+
+ succeeded in 180278ms:
+exec
+/bin/bash -lc 'cat /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0.json && tail -n 20 /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0.log' in /home/user/work
+ succeeded in 0ms:
+{
+  "solver": "CryptoMiniSat; affine constants normalized; useful gates; A<=B",
+  "status": "TIMEOUT",
+  "K": 4,
+  "valid_addresses": 1220,
+  "target_output_bits": [
+    0
+  ],
+  "variables": 34388,
+  "clauses": 73640,
+  "native_xors": 10980,
+  "build_seconds": 0.07689285278320312,
+  "solve_seconds": 180.257164478302,
+  "max_live_ancillas_if_all_gates_retained": 4,
+  "input_sha256": "1025cce6767c82dc5804b77e95e5066abfbf783832aa5879ca47b40e7bdfd244"
+}
+encoded gates 3/4: vars=22188 CNF=33380 XOR=7320
+encoded gates 4/4: vars=29508 CNF=59000 XOR=9760
+encoded output 1/1: vars=34388 CNF=73640 XOR=10980
+formula ready vars=34388 clauses=73640 xors=10980 build_s=0.077
+{
+  "solver": "CryptoMiniSat; affine constants normalized; useful gates; A<=B",
+  "status": "TIMEOUT",
+  "K": 4,
+  "valid_addresses": 1220,
+  "target_output_bits": [
+    0
+  ],
+  "variables": 34388,
+  "clauses": 73640,
+  "native_xors": 10980,
+  "build_seconds": 0.07689285278320312,
+  "solve_seconds": 180.257164478302,
+  "max_live_ancillas_if_all_gates_retained": 4,
+  "input_sha256": "1025cce6767c82dc5804b77e95e5066abfbf783832aa5879ca47b40e7bdfd244"
+}
+
+codex
+K=4 timed out at 180 seconds without a witness or proof. I’m extending that same exact target once to the prior 600-second budget; a K=4 witness would give a concrete starting point for multi-output sharing, while a timeout will leave this line unresolved and bounded.
+exec
+/bin/bash -lc '/home/user/work/venv/bin/python -u /home/user/work/out/research/sat_xag_crypto_normalized.py 4 0 600 > /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.log 2>&1' in /home/user/work
+exec
+/bin/bash -lc 'tail -n 6 /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.log' in /home/user/work
+ succeeded in 0ms:
+encoded gates 1/4: vars=14868 CNF=4100 XOR=2440
+encoded gates 2/4: vars=17308 CNF=15080 XOR=4880
+encoded gates 3/4: vars=22188 CNF=33380 XOR=7320
+encoded gates 4/4: vars=29508 CNF=59000 XOR=9760
+encoded output 1/1: vars=34388 CNF=73640 XOR=10980
+formula ready vars=34388 clauses=73640 xors=10980 build_s=0.074
+
+codex
+The 600-second K=4 solve is still running after formula construction (34,388 variables and 10,980 XOR constraints). No model or contradiction has appeared yet.
+codex
+At three minutes, the K=4 solve remains inconclusive. The run is continuing under its six-minute cap because a small witness would materially change whether output-level XAG factoring is worth pursuing.
+codex
+Four minutes have elapsed with no witness or proof. I’ll let the configured cap finish, then close this probe as inconclusive if it still has no result.
+exec
+/bin/bash -lc 'tail -n 20 /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.log; test -f /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.json && cat /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.json' in /home/user/work
+ exited 1 in 0ms:
+encoded gates 1/4: vars=14868 CNF=4100 XOR=2440
+encoded gates 2/4: vars=17308 CNF=15080 XOR=4880
+encoded gates 3/4: vars=22188 CNF=33380 XOR=7320
+encoded gates 4/4: vars=29508 CNF=59000 XOR=9760
+encoded output 1/1: vars=34388 CNF=73640 XOR=10980
+formula ready vars=34388 clauses=73640 xors=10980 build_s=0.074
+
+exec
+/bin/bash -lc "ps -eo pid,etime,time,pcpu,pmem,cmd | rg 'sat_xag_crypto_normalized.py 4 0 600' | head" in /home/user/work
+ succeeded in 0ms:
+  45926       07:11 00:00:00  0.0  0.1 /bin/bash -c /home/user/work/venv/bin/python -u /home/user/work/out/research/sat_xag_crypto_normalized.py 4 0 600 > /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.log 2>&1
+  45927       07:11 00:07:11 99.9  9.5 /home/user/work/venv/bin/python -u /home/user/work/out/research/sat_xag_crypto_normalized.py 4 0 600
+  46168       00:00 00:00:00  0.0  0.1 /bin/bash -c ps -eo pid,etime,time,pcpu,pmem,cmd | rg 'sat_xag_crypto_normalized.py 4 0 600' | head
+  46170       00:00 00:00:00  0.0  0.0 /bin/bash -c ps -eo pid,etime,time,pcpu,pmem,cmd | rg 'sat_xag_crypto_normalized.py 4 0 600' | head
+  46171       00:00 00:00:00  0.0  0.0 /bin/bash -c ps -eo pid,etime,time,pcpu,pmem,cmd | rg 'sat_xag_crypto_normalized.py 4 0 600' | head
+
+codex
+The solver is still consuming a core after seven wall-clock minutes, so the library’s time limit is not a strict wall-clock cap. I’m checking against the configured limit and will stop the process once it reaches it; the current evidence remains inconclusive.
+exec
+/bin/bash -lc "ps -eo pid,etime,time,pcpu,pmem,cmd | rg 'sat_xag_crypto_normalized.py 4 0 600' | head -n 2" in /home/user/work
+ succeeded in 0ms:
+  45926       07:50 00:00:00  0.0  0.1 /bin/bash -c /home/user/work/venv/bin/python -u /home/user/work/out/research/sat_xag_crypto_normalized.py 4 0 600 > /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.log 2>&1
+  45927       07:50 00:07:50 99.9  9.7 /home/user/work/venv/bin/python -u /home/user/work/out/research/sat_xag_crypto_normalized.py 4 0 600
+
+exec
+/bin/bash -lc "ps -eo pid,etime,time,pcpu,pmem,cmd | rg 'sat_xag_crypto_normalized.py 4 0 600' | head -n 2" in /home/user/work
+ succeeded in 0ms:
+  45926       08:57 00:00:00  0.0  0.1 /bin/bash -c /home/user/work/venv/bin/python -u /home/user/work/out/research/sat_xag_crypto_normalized.py 4 0 600 > /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.log 2>&1
+  45927       08:57 00:08:57 99.9  9.9 /home/user/work/venv/bin/python -u /home/user/work/out/research/sat_xag_crypto_normalized.py 4 0 600
+
+ succeeded in 601016ms:
+exec
+/bin/bash -lc 'cat /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.json; tail -n 18 /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.log' in /home/user/work
+ succeeded in 0ms:
+cat: /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.json: No such file or directory
+encoded output 1/1: vars=34388 CNF=73640 XOR=10980
+formula ready vars=34388 clauses=73640 xors=10980 build_s=0.074
+{
+  "solver": "CryptoMiniSat; affine constants normalized; useful gates; A<=B",
+  "status": "TIMEOUT",
+  "K": 4,
+  "valid_addresses": 1220,
+  "target_output_bits": [
+    0
+  ],
+  "variables": 34388,
+  "clauses": 73640,
+  "native_xors": 10980,
+  "build_seconds": 0.0739903450012207,
+  "solve_seconds": 600.9918577671051,
+  "max_live_ancillas_if_all_gates_retained": 4,
+  "input_sha256": "1025cce6767c82dc5804b77e95e5066abfbf783832aa5879ca47b40e7bdfd244"
+}
+
+exec
+/bin/bash -lc "cp /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0.json /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.json
+python3 - <<'PY'
+from pathlib import Path
+p=Path('/home/user/work/out/REPORT.md'); s=p.read_text()
+s=s.replace('Latest resumed continuation (2026-11-08 05:42 UTC): exact weight-7 and weight-8 global fanout chain sweeps found no completion below the 195-product baseline. A normalized XOR-native SAT encoding proves k=4 output bit 0 has no 3-AND XAG (179.2 solver seconds), but gives only a single-output lower bound. All 64 ordered pairs among the eight best domain-preserving y-controlled shear maps retain 195 products and a 14-cache lower bound; charging four wrapper Toffolis gives 213. The accepted candidate was freshly checked again: all 41 manifest entries pass, arbitrary-payload XOR contract passes at seeds 314159/271828 with 8 trials each, and official verification passes at default / robust-a / robust-b with score 303,426,713.76954746. Candidate files are unchanged.', 'Latest resumed continuation (2026-11-08 05:58 UTC): exact weight-7/8 fanout-chain sweeps and the 64 best-map two-shear compositions found no cheaper loader. Normalized exact XAG SAT proves output bit 0 needs at least 4 ANDs, but K=4 timed out after 601 solver seconds without a witness or proof. The accepted candidate was freshly checked: all 41 manifest entries pass, arbitrary-payload XOR contract passes at seeds 314159/271828 with 8 trials each, and official verification passes at default / robust-a / robust-b with score 303,426,713.76954746. Candidate files remain unchanged.')
+s=s.replace('### Final resumed continuation (2026-11-08 05:42 UTC)', '### Final resumed continuation (2026-11-08 05:58 UTC)')
+needle='Together with the prior K=2 UNSAT result, this establishes a four-AND minimum for that output bit under the exact XAG model. It is not a lower bound for the joint 40-output loader and does not change its price. Evidence: "'`research/sat_xag_crypto_normalized.py`, `.json`, and `.log`.'"\\n'
+add=needle+'\\nI extended the same normalized bit-0 encoding to K=4. The 34,388-variable, 73,640-clause, 10,980-XOR model timed out after 600.99 solver seconds with no witness or proof. The result does not establish a five-AND minimum; it shows the normalized exact search still does not produce even a per-output circuit at K=4. Evidence: "'`research/sat_xag_crypto_normalized.py`, `research/sat_xag_crypto_normalized_k4_b0_600.json`, and `research/sat_xag_crypto_normalized_k4_b0_600.log`.'"\\n'
+assert needle in s
+s=s.replace(needle,add,1)
+s=s.replace('the normalized K=3 XAG proof used 179.2 solver seconds;', 'the normalized K=3 XAG proof used 179.2 solver seconds and normalized K=4 attempt used 601.0 solver seconds;')
+p.write_text(s)
+
+import json
+rp=Path('/home/user/work/out/results.json'); d=json.loads(rp.read_text())
+d['updated_utc']='2026-11-08T05:58:18Z'
+d['remaining_promising_line']='All currently actionable DF architecture neighborhoods are closed with no improvement. The remaining theoretical route is a constructive multi-output deep-XAG/tensor factorization; normalized exact SAT proves isolated k=4 output bit 0 needs at least 4 ANDs, while K=4 times out after 601 solver seconds without a witness. No loader-wide bound or witness resulted. Lead notes at 05:27 UTC mark DF paused while DQI is critical path; resume DF only on a precise helper retask.'
+item={'name':'normalized exact deep-XAG K=4 probe for k=4 bit 0','status':'bounded timeout; inconclusive','evidence':['out/research/sat_xag_crypto_normalized.py','out/research/sat_xag_crypto_normalized_k4_b0_600.json','out/research/sat_xag_crypto_normalized_k4_b0_600.log'],'result':'The normalized full 1,220-address K=4 model (34,388 variables, 73,640 clauses, 10,980 native XOR rows) timed out after 600.99 solver seconds without witness or proof. This does not establish a five-AND lower bound; no per-output circuit was found.'}
+if not any(x.get('name')==item['name'] for x in d['new_experiments']): d['new_experiments'].append(item)
+rp.write_text(json.dumps(d,indent=2)+'\\n')
+PY
+" in /home/user/work
+ succeeded in 0ms:
+codex
+The extended K=4 search also timed out at 601 solver seconds, with no witness or proof. I’ve recorded that as inconclusive rather than a lower bound. I’m doing a final consistency pass on the report, JSON index, and candidate manifest now.
+exec
+/bin/bash -lc "ls -l /home/user/work/out/candidates/affine4_relaxed_cache_k0_isabe_jacobi/SHA256SUMS /home/user/work/out/candidates/affine4_relaxed_cache_k0_isabe_jacobi/submission.npz /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.json /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.log && (cd /home/user/work/out/candidates/affine4_relaxed_cache_k0_isabe_jacobi && sha256sum -c SHA256SUMS) && python3 -m json.tool /home/user/work/out/results.json >/dev/null && python3 -m json.tool /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.json >/dev/null && rg -n \"05:58|K=4 timed|601 solver|Next steps|CANDIDATE READY\" /home/user/work/out/REPORT.md && python3 - <<'PY'
+import json
+p='/home/user/work/out/results.json'; d=json.load(open(p))
+print('JSON valid; updated_utc=',d['updated_utc'],'new_experiments=',len(d['new_experiments']),'in_progress=',d['in_progress'])
+print('latest:',d['new_experiments'][-1]['name'],d['new_experiments'][-1]['status'])
+p='/home/user/work/out/research/dfarch_continuation_recheck/acceptance_summary.json'; d=json.load(open(p))
+print('acceptance recheck:',d['manifest_all_ok'],d['all_xor_contract_pass'],d['all_official_pass'],'elapsed_s=',d['elapsed_s'])
+p='/home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.json'; d=json.load(open(p))
+print('K4 normalized SAT:',d['status'],'solve_seconds=',d['solve_seconds'])
+PY" in /home/user/work
+ succeeded in 0ms:
+-rw-r--r-- 1 user user    3537 Nov  8 00:52 /home/user/work/out/candidates/affine4_relaxed_cache_k0_isabe_jacobi/SHA256SUMS
+-rw-r--r-- 1 user user 1851004 Nov  8 00:34 /home/user/work/out/candidates/affine4_relaxed_cache_k0_isabe_jacobi/submission.npz
+-rw-r--r-- 1 user user     455 Nov  8 05:58 /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.json
+-rw-r--r-- 1 user user     765 Nov  8 05:58 /home/user/work/out/research/sat_xag_crypto_normalized_k4_b0_600.log
+PROVENANCE.md: OK
+affine_build_stats.json: OK
+angle_k_0.kmb: OK
+angle_k_1.kmb: OK
+angle_k_10.kmb: OK
+angle_k_11.kmb: OK
+angle_k_12.kmb: OK
+angle_k_13.kmb: OK
+angle_k_14.kmb: OK
+angle_k_2.kmb: OK
+angle_k_3.kmb: OK
+angle_k_4.kmb: OK
+angle_k_5.kmb: OK
+angle_k_6.kmb: OK
+angle_k_7.kmb: OK
+angle_k_8.kmb: OK
+angle_k_9.kmb: OK
+build_stats.json: OK
+official_default.json: OK
+official_isabe_default.json: OK
+official_isabe_robust-a.json: OK
+official_isabe_robust-b.json: OK
+official_results.json: OK
+official_robust-a.json: OK
+official_robust-b.json: OK
+per_loader_costs.json: OK
+plan_k0.json: OK
+plan_k10.json: OK
+plan_k2.json: OK
+plan_k8.json: OK
+relaxed_build_stats.json: OK
+submission.npz: OK
+xor_contract.json: OK
+xor_contract_isabe_seed271828.json: OK
+xor_contract_isabe_seed271828.log: OK
+xor_contract_isabe_seed314159.json: OK
+xor_contract_isabe_seed314159.log: OK
+xor_contract_seed271828.json: OK
+xor_contract_seed271828.log: OK
+xor_contract_seed314159.json: OK
+xor_contract_seed314159.log: OK
+1:CANDIDATE READY: /home/user/work/out/candidates/affine4_relaxed_cache_k0_isabe_jacobi cost 303426713.7695 (xor_contract PASS)
+26:Latest resumed continuation (2026-11-08 05:58 UTC): exact weight-7/8 fanout-chain sweeps and the 64 best-map two-shear compositions found no cheaper loader. Normalized exact XAG SAT proves output bit 0 needs at least 4 ANDs, but K=4 timed out after 601 solver seconds without a witness or proof. The accepted candidate was freshly checked: all 41 manifest entries pass, arbitrary-payload XOR contract passes at seeds 314159/271828 with 8 trials each, and official verification passes at default / robust-a / robust-b with score 303,426,713.76954746. Candidate files remain unchanged.
+161:## Next steps
+423:### Final resumed continuation (2026-11-08 05:58 UTC)
+614:#### Next steps
+JSON valid; updated_utc= 2026-11-08T05:58:18Z new_experiments= 102 in_progress= []
+latest: normalized exact deep-XAG K=4 probe for k=4 bit 0 bounded timeout; inconclusive
+acceptance recheck: True True True elapsed_s= 52.964881434993
+K4 normalized SAT: TIMEOUT solve_seconds= 600.9918577671051
+
+exec
+/bin/bash -lc "python3 - <<'PY'
+import json
+p='/home/user/work/out/results.json'; d=json.load(open(p))
+d['candidate_sha256_manifest']='PASS on 2026-11-08 05:58 UTC; all 41 packaged files still match SHA256SUMS. Latest XOR-contract and official acceptance recheck evidence is under out/research/dfarch_continuation_recheck/.'
+open(p,'w').write(json.dumps(d,indent=2)+'\\n')
+PY
+" in /home/user/work
+ succeeded in 0ms:
+codex
+Completed the resumed experiments and updated [REPORT.md](/home/user/work/out/REPORT.md) and [results.json](/home/user/work/out/results.json).
+
+- Weight 7/8 fanout searches and all 64 selected two-shear compositions found no cheaper loader. A normalized XAG search proved output bit 0 needs at least 4 ANDs; the K=4 search timed out without a witness.
+- The accepted candidate still passes its 41-file SHA manifest, both XOR-contract seeds, and all three official salts at **303,426,713.76954746**. Candidate files are unchanged. Recheck evidence: [acceptance summary](/home/user/work/out/research/dfarch_continuation_recheck/acceptance_summary.json).
+- The only remaining theoretical route is a new multi-output deep-XAG formulation. The report records that boundary and the lead’s instruction to pause DF while DQI is the critical path.
+tokens used
+515,958
+Completed the resumed experiments and updated [REPORT.md](/home/user/work/out/REPORT.md) and [results.json](/home/user/work/out/results.json).
+
+- Weight 7/8 fanout searches and all 64 selected two-shear compositions found no cheaper loader. A normalized XAG search proved output bit 0 needs at least 4 ANDs; the K=4 search timed out without a witness.
+- The accepted candidate still passes its 41-file SHA manifest, both XOR-contract seeds, and all three official salts at **303,426,713.76954746**. Candidate files are unchanged. Recheck evidence: [acceptance summary](/home/user/work/out/research/dfarch_continuation_recheck/acceptance_summary.json).
+- The only remaining theoretical route is a new multi-output deep-XAG formulation. The report records that boundary and the lead’s instruction to pause DF while DQI is the critical path.
+=== session 9 end 06:00
+=== loop finished 06:00

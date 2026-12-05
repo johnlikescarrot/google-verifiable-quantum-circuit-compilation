@@ -1,0 +1,46 @@
+{
+  "claim": "harness/measured complete extraction stage; not a full decoder",
+  "rows": [
+    {
+      "forced_poles": 0,
+      "forward": {
+        "shots": 256,
+        "value_failures": 0,
+        "mean_T": 69682.71875,
+        "Q": 922
+      },
+      "roundtrip": {
+        "shots": 256,
+        "value_failures": 0,
+        "mean_T": 255676.9375,
+        "Q": 928,
+        "dirty_failures": 0,
+        "phase_failures": 0
+      },
+      "reverse_mean_T": 185994.21875
+    },
+    {
+      "forced_poles": 256,
+      "forward": {
+        "shots": 256,
+        "value_failures": 0,
+        "mean_T": 69682.71875,
+        "Q": 922
+      },
+      "roundtrip": {
+        "shots": 256,
+        "value_failures": 0,
+        "mean_T": 255676.9375,
+        "Q": 928,
+        "dirty_failures": 0,
+        "phase_failures": 0
+      },
+      "reverse_mean_T": 185994.21875
+    }
+  ],
+  "seconds": 37.79,
+  "static_T": 288490,
+  "Q": 928,
+  "native_extract_plus_unextract_mean_T": 154921.83984375,
+  "conclusion": "Simple-point35-node replacement grows both executed T and Q. Other sections were not rebuilt."
+}

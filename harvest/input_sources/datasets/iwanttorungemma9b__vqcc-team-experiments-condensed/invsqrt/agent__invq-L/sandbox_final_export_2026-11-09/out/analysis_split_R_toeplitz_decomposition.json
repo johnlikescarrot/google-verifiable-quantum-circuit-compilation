@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "d": 35,
+  "w": 12,
+  "matrix_dimension": 17,
+  "fresh_valid_split_samples": 512,
+  "explicit_V0_zero_edge": true,
+  "seed": 20261109,
+  "matrix_decomposition_entry_errors": 0,
+  "matvec_errors": 0,
+  "R_minus_T_rank_histogram": {
+    "16": 513
+  },
+  "Toeplitz_T_rank_histogram": {
+    "17": 513
+  },
+  "singular_Toeplitz_T_count": 0,
+  "first_singular_or_bad": null,
+  "identity": "R = T + Lplus(V[1..16]) Uplus(s[0..15]), T lower diagonals from Ubar and upper diagonals t_j=V_0*s_(j-1); s is the last row of R",
+  "Toom_product_ledger_per_R": {
+    "Toeplitz_17x17_matvec": 33,
+    "upper_triangular_Toeplitz_matvec_16x16": 31,
+    "lower_triangular_Toeplitz_matvec_16x16": 31,
+    "total": 95
+  },
+  "two_R_product_ledger": 190,
+  "K_boundary_ledger": 35,
+  "K_total_before_B_encode_and_storage": 225,
+  "scope": "exact algebra check on sampled valid split-root moduli; Toom counts are conditional paper estimates; no Toom output alias, reversible streaming, B-state schedule, or full kernel is built",
+  "wall_seconds": 8.16
+}

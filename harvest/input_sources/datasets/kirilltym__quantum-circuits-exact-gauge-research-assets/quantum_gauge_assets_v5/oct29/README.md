@@ -1,0 +1,1 @@
+Independent Oct29 portfolio controls. New arithmetic is busyaprime V9 (on mrmeows); new angle circuits are Heliosli V14 (on SomeJoint). Local MPS all-input phase comparison and encoded-domain loader audit supplement unmodified official checks. All original notices retained. New integration study code Apache-2.0. No secret salt search. Metrics are not official scores until graded.

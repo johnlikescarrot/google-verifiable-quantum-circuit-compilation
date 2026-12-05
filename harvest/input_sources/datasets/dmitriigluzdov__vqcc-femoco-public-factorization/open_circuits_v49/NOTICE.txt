@@ -1,0 +1,28 @@
+open_circuits_v49 — circuits and data used by the public notebook "Quantum Circuit Compilation from Source".
+All files are distributed under the Apache License 2.0 (see LICENSE).
+
+dqi.kmb.xz (xz-compressed dqi.kmb, SHA-256 of the decompressed file
+bdee18489fac2b38b86c2aab225b6469477c67a61ab8b2754f72c1f4a8f6ebe9)
+  The SomeJoint team's (Agniv Banerjee) Apache-2.0 892-qubit DQI decoder, used unchanged (no modifications made here).
+  Credits as carried with the decoder: SomeJoint / Agniv Banerjee; Ali Haydar Ozdag (carried pole flags); yoyobar;
+  GPT-6 Astra Pro; Alex Chilton; jday96314; mrmeows; manwithacat (James Barlow).
+  Earlier links of the SomeJoint line as stated by SomeJoint: Ahmed Berat Ozer, Dmitrii Gluzdov, ViberTeam,
+  Phuc Thai (DePie), A. Gu et al.
+
+invsqrt.kmb (SHA-256 bce2948ff24e20fe59666d131f7fc4316a905103937272c52fdd39d494b6fe47)
+  Ehan Mallick's 62-qubit circuit with two 3-to-2 AND merges, used unchanged, on yoyobar's 62-qubit circuit with four
+  nonlinear-cone rewrites (with GPT-6 Astra); includes Ahmed Berat Ozer's cached swap condition (via manwithacat),
+  on Akmal Xodarev (busyaprime), mrmeows / team selenium.
+
+dfthcsos__angle_k_*.kmb (15 loaders)
+  Generated here from source with marculera's (Lera) Apache-2.0 tensor lookup compiler (dfthc_refit, after the
+  cached-monomial emitter design of mrmeows and the coded low bit of the SomeJoint team) for the angle words of
+  marculera's (9, 143, 40) factorization (open_refit_40 from her public dataset); per-table output-grouping and
+  relation-basis plan search by Dmitrii Gluzdov. 4,746 Toffolis per pass, 128 qubits.
+
+dfthcsos__submission.npz (SHA-256 329ee480b05fdf0b0ec6b4f5b52c36eede3f5531deee860ec93e3fb55cd2a5e9)
+  marculera's (9, 143, 40) factorization with her 8-bit angle words unchanged; W, H2_I and the canonical offset
+  refitted here (lambda_eff 47.1009) by a constrained error-budget refit, exact pair gauge rotations and multi-column
+  Cayley gauge rotations of the augmented columns [W; H2_I] (exact coefficient gauge after kirilltym).
+  marculera's pipeline credits Ahmed Berat Ozer, kozykappa, Kozykorpesh, Sumit Chongder, Artem1410 (anazemcev),
+  Phuc Thai, haideptry, the SomeJoint team, mrmeows, lightningv08, Michael Rustad, k256net and Dmitrii Gluzdov.

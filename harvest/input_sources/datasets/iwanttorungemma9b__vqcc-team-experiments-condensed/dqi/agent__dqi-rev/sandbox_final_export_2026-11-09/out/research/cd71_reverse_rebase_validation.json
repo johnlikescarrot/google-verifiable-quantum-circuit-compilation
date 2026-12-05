@@ -1,0 +1,55 @@
+{
+  "result": "PASS",
+  "candidate": "cd71c4822aa090ad859a826acd0d289e699f631d4c55f6337036cccce90fa671",
+  "changed_sections": [
+    "extract",
+    "unsynthesis",
+    "unextract"
+  ],
+  "byte_identical_sections": [
+    "synthesis",
+    "convert",
+    "unconvert"
+  ],
+  "t_like_forward_old": 151491,
+  "t_like_reverse_old": 199909,
+  "t_like_excess_old": 48418,
+  "t_like_forward_cd71": 151064,
+  "t_like_reverse_cd71": 199359,
+  "t_like_excess_cd71": 48295,
+  "cd71_excess_delta_vs_old": -123,
+  "scalar42_cd71_blocks": 32,
+  "scalar42_canonical_hash_count": 1,
+  "scalar42_block_matches_old_stream": true,
+  "scalar42_first_use": {
+    "CCX_control": 31,
+    "section_end_no_target_contact": 1
+  },
+  "scalar99_blocks": 294,
+  "scalar99_first_use": {
+    "CCX_control": 294
+  },
+  "last_scalar_cd71_phase_contacts": 363,
+  "last_scalar_cd71_postblock_linear_gates": 5119,
+  "last_scalar_cd71_exit_support_rank": 12,
+  "t99_block_hash_multisets_equal_old": true,
+  "h1_projected_tensors_equal_old": true,
+  "cd71_t167_cluster_count": 14,
+  "cd71_t167_canonical_class_sizes": [
+    7,
+    4,
+    3
+  ],
+  "cd71_t167_phase_or_measurement_deletions_screened": 60,
+  "cd71_t167_sampled_counterexamples": 60,
+  "cd71_t148_cluster_count": 14,
+  "cd71_t148_canonical_class_sizes": [
+    7,
+    4,
+    3
+  ],
+  "cd71_t148_canonical_q_count": 62,
+  "cd71_t148_old_boundary_proof_reused": false,
+  "cd71_t148_sampled_counterexamples": 42,
+  "scope": "Section-stream rebase of the static operation counts and selected reverse-output audits. This does not rebuild the omitted scan section, rerun the official verifier, or establish a cost saving."
+}

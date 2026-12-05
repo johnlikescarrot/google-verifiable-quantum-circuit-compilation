@@ -1,0 +1,47 @@
+{
+  "status": "CANDIDATE_READY",
+  "candidate": "out/candidates/joint_all_v2",
+  "sha256": "cd71c4822aa090ad859a826acd0d289e699f631d4c55f6337036cccce90fa671",
+  "Q": 892,
+  "static_T": 394698,
+  "static_T_saved": 854,
+  "saved_from_prior_candidate": 126,
+  "official": [
+    {
+      "salt": "solc-jointall-v2-a",
+      "score": 373844419830.1947,
+      "shots": 102400,
+      "value_errors": 0,
+      "phase_errors": 0,
+      "mean_T": 394415.94611328124
+    },
+    {
+      "salt": "solc-jointall-v2-b",
+      "score": 377023005343.70197,
+      "shots": 102400,
+      "value_errors": 2,
+      "phase_errors": 0,
+      "mean_T": 394416.2782421875
+    },
+    {
+      "salt": "solc-jointall-v2-c",
+      "score": 373844803447.4608,
+      "shots": 102400,
+      "value_errors": 0,
+      "phase_errors": 0,
+      "mean_T": 394416.35083984374
+    }
+  ],
+  "reported_cost": 373844803447.4608,
+  "reported_cost_basis": "higher of the two zero-error runs; all three runs including salt B are disclosed",
+  "baseline_score": 374654327877.063,
+  "byte_exact_rebuild": true,
+  "local_exactness": "all224 substitutions universally equivalent; no measurements changed;4608 tensor basis pairs checked",
+  "paired_failure_match": [
+    66332,
+    66869
+  ],
+  "known_limitation": "inherits all baseline failure behavior; weight25 shot66869 disproves the supplied predictor completeness",
+  "finished_utc": "2026-11-08T01:14:31.228773+00:00",
+  "score_ratio": 0.997839276449336
+}

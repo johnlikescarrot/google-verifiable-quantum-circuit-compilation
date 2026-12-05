@@ -1,0 +1,42 @@
+combo Y (junmiaotiao) - provenance of the shipped portfolio members
+====================================================================================================
+
+This dataset ships the three portfolio members of public frontier combo Y (predicted
+geometric mean 28.23441; scoring submission #Y, junmiaotiao):
+
+1. invsqrt.kmb (sha256 ecf908fec987b61a9aee39ceba0d9082abf7236547997aebfde9018243773be5,
+   44 qubits)
+   - maoxin123's invsqrt build, byte-identical to the invsqrt.kmb in the public output of
+     his kernel maoxin123/qcc-28-20-4-022-toffoli-chemistry-loaders (whose in-kernel official
+     verifier receipt reports PASS 74,383.69875786705, worst error/tolerance 0.99946).
+     Independently re-verified by junmiaotiao with the official verifier logic at
+     200,540,928 shots (bit-exact same score). Lineage: Syed Asad Ali's generator line
+     (see SYED_NOTICE.txt), with maoxin123's build work (licenses/MAOXIN123_CREDITS.txt).
+
+2. dqi.kmb, shipped xz-compressed as dqi_15a4b740.kmb.xz (decompresses to sha256
+   15a4b7403356092e0ef6cc61c9f18644864964daae9630575d77c29314f75c8b, 890 qubits)
+   - the public merged dqi published by Ertuğrul Özer (ozertuu) and hosted in his public
+     dataset ozertuu/quantum-sim-linalg-cache (file dqi_15a4b740.kmb). The merge combines
+     Balram Srinivasan's CSWAP-converter line (his public file 40294f00, which credits
+     Grant Prater's GF(2^24) closings), boristown's PW4 patch line (see
+     BORISTOWN_NOTICE.txt), and the manwithacat/vumaniacom HW-30 retention. Base lineage:
+     Syed Asad Ali first (Apache-2.0 4(d), SYED_NOTICE.txt carried verbatim), then
+     Hayato Hikawa, boristown, Balram Srinivasan, leotang09, Grant Prater
+     (GRANTPRATER_DQI_NOTICE.txt).
+   - Official-verifier receipts for this exact file: asteriospanoras public kernel receipt
+     PASS 345,256,821,433.9815, mean Toffoli/shot 365,894.20, 0 value / 0 phase errors at
+     102,400 shots, default salt; junmiaotiao re-verification 0 errors at the default salt
+     and across a 14-salt local study.
+
+3. dfthcsos/ (16 members)
+   - byte-identical to the dfthcsos/* members of leotang09's published output
+     (leotang09/vqcc-t7421-submission): submission.npz 4d63be3d (his fixed-words refit) +
+     maoxin123's 15 public 4,022-Toffoli loaders (see LEOTANG_CHEM_CREDITS.txt,
+     MARCULERA_NOTICE.txt, MAOXIN123_CREDITS.txt). Official cost 294,642,170.565169.
+
+The (Y) portfolio assembly itself is junmiaotiao's, following the public per-task-best
+portfolio pattern. Combination candidates are always re-verified with the competition's
+unmodified official verifiers before submission.
+
+Licensed under the Apache License, Version 2.0 (per-member licenses as noted above and in
+this directory).

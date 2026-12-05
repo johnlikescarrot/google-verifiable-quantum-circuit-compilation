@@ -1,0 +1,103 @@
+{
+  "status": "EXACT_LITERAL_COMPONENT_SUBSTITUTIONS_RELATIVE_TO_PROVED_FUSED_V2",
+  "reference_core_sha256": "7bb45dd93f01b375ec6bcd0ceb7c9d8175d640e76e880f3a2c755398ae6400e9",
+  "core_sha256": "b6d0e4a98e64bc9351a0439b663c4afc6249efbbe0511b31692d1dcef6458e68",
+  "component_proof_sha256": "bf69ab0c4b28f7a41f77e45a8d47df8bdda0df5ba043acb4a80a4a3105ccdf99",
+  "bindings": [
+    {
+      "name": "zero6_phase",
+      "old_start": 7155,
+      "old_end": 7177,
+      "new_start": 7155,
+      "new_end": 7179,
+      "physical_source": [
+        "q888",
+        "q886",
+        "q852",
+        "q884",
+        "q866",
+        "q870"
+      ],
+      "physical_mask": [
+        "b101434"
+      ],
+      "changed_literal_sha256": "e204d40cc60d75cedc151fbb95a9aa3046524809341aac353d836af270afcaba"
+    },
+    {
+      "name": "inverse6_phase",
+      "old_start": 37459,
+      "old_end": 37627,
+      "new_start": 37461,
+      "new_end": 49519,
+      "physical_source": [
+        "q867",
+        "q875",
+        "q863",
+        "q854",
+        "q856",
+        "q865"
+      ],
+      "physical_mask": [
+        "b101686",
+        "b101687",
+        "b101688",
+        "b101689",
+        "b101690",
+        "b101691"
+      ],
+      "changed_literal_sha256": "f523f43f26e0fdaff8a7241ec6c801bfba07e0e96b3f400e3e15046b3dba0d2a"
+    },
+    {
+      "name": "inverse6_phase",
+      "old_start": 51850,
+      "old_end": 52018,
+      "new_start": 63742,
+      "new_end": 75800,
+      "physical_source": [
+        "q887",
+        "q882",
+        "q885",
+        "q844",
+        "q847",
+        "q840"
+      ],
+      "physical_mask": [
+        "b101823",
+        "b101824",
+        "b101825",
+        "b101826",
+        "b101827",
+        "b101828"
+      ],
+      "changed_literal_sha256": "84fb2012f1c80518d2c5ee23182adced4e0da1089c0ff1ef1efdf19b1f226b2e"
+    },
+    {
+      "name": "zero12_phase",
+      "old_start": 52194,
+      "old_end": 52249,
+      "new_start": 75976,
+      "new_end": 76033,
+      "physical_source": [
+        "q872",
+        "q880",
+        "q890",
+        "q853",
+        "q845",
+        "q874",
+        "q888",
+        "q886",
+        "q852",
+        "q884",
+        "q866",
+        "q870"
+      ],
+      "physical_mask": [
+        "b101847"
+      ],
+      "changed_literal_sha256": "ba4d8e605818959f118c15d9c7f7619d1462b80fb796d2cc949e27a683200002"
+    }
+  ],
+  "reference_composition_sha256": "5bb1a530a37c532d69f5adcc9ffb660371d4ace0123d7ac3fdf160d6fcecc3f9",
+  "outside_components_byte_identical": true,
+  "argument": "Each literal replacement normalizes byte-identically to its all-input/all-private-outcome component proof. Source/mask interfaces match; physical scratch is clean and restored. All other core bytes are exactly the previously proved v2 reference. The full group prefix/suffix are authenticated unchanged native bytes."
+}

@@ -1,0 +1,100 @@
+{
+  "path": "../dqi_export/dqi_iter014.kmb",
+  "sha256": "7a378f4755605e0c5fa6117f808891bf8dcf0797d047155e6d4c9e75e3c99421",
+  "T_static": 434512,
+  "Q": 889,
+  "num_ops": 60050827,
+  "num_bits": 101853,
+  "stages": [
+    {
+      "name": "mask_projection",
+      "T": 0,
+      "cumulative_T": 0,
+      "Q": 840,
+      "num_ops": 2388214,
+      "seconds": 3.327085018157959
+    },
+    {
+      "name": "initial",
+      "T": 0,
+      "cumulative_T": 0,
+      "Q": 840,
+      "num_ops": 2719156,
+      "seconds": 4.06672739982605
+    },
+    {
+      "name": "extract",
+      "T": 63991,
+      "cumulative_T": 63991,
+      "Q": 889,
+      "num_ops": 6561192,
+      "seconds": 7.563779354095459
+    },
+    {
+      "name": "synthesis",
+      "T": 32709,
+      "cumulative_T": 96700,
+      "Q": 889,
+      "num_ops": 11686774,
+      "seconds": 14.841716289520264
+    },
+    {
+      "name": "convert_lookahead",
+      "T": 63446,
+      "cumulative_T": 160146,
+      "Q": 889,
+      "num_ops": 16712624,
+      "seconds": 22.04597496986389
+    },
+    {
+      "name": "scan",
+      "T": 44275,
+      "cumulative_T": 204421,
+      "Q": 889,
+      "num_ops": 40206348,
+      "seconds": 51.61194944381714
+    },
+    {
+      "name": "unconvert_lookahead",
+      "T": 65883,
+      "cumulative_T": 270304,
+      "Q": 889,
+      "num_ops": 45336513,
+      "seconds": 59.195592641830444
+    },
+    {
+      "name": "unsynthesis",
+      "T": 41282,
+      "cumulative_T": 311586,
+      "Q": 889,
+      "num_ops": 50851322,
+      "seconds": 67.83684420585632
+    },
+    {
+      "name": "unextract",
+      "T": 122926,
+      "cumulative_T": 434512,
+      "Q": 889,
+      "num_ops": 59625639,
+      "seconds": 75.29729676246643
+    },
+    {
+      "name": "uninitial",
+      "T": 0,
+      "cumulative_T": 434512,
+      "Q": 889,
+      "num_ops": 59956640,
+      "seconds": 76.4050612449646
+    },
+    {
+      "name": "restore_masks",
+      "T": 0,
+      "cumulative_T": 434512,
+      "Q": 889,
+      "num_ops": 60050827,
+      "seconds": 77.18849349021912
+    }
+  ],
+  "seconds": 79.36247181892395,
+  "scope": "STATIC compiled counts include mutually exclusive classical branches; confluent Hermite extraction, zero-power retained-norm synthesis, short-Hankel monic-root guarded h2 conversion, classical mask projection; no verifier cost claimed"
+}

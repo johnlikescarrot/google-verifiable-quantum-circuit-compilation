@@ -1,0 +1,33 @@
+{
+  "evidence": "regular APN packed EEA composed with the tested q-to-Jacobi transform",
+  "seed": 20261547,
+  "regular_input_draws": 4109,
+  "circuits": {
+    "forward": {
+      "status": "PASS",
+      "shots": 4096,
+      "failures": {
+        "value_or_history": 0,
+        "dirty": 0,
+        "phase": 0
+      },
+      "mean_toffoli_like": 63536.0,
+      "work_qubits": 52,
+      "sim_seconds": 0.257
+    },
+    "roundtrip": {
+      "status": "PASS",
+      "shots": 4096,
+      "failures": {
+        "value_or_history": 0,
+        "dirty": 0,
+        "phase": 0
+      },
+      "mean_toffoli_like": 127068.0,
+      "work_qubits": 52,
+      "sim_seconds": 0.524
+    }
+  },
+  "status": "PASS",
+  "scope": "Regular linear-quotient profiles only. No gap selector, Hankel RHS apply, or full conversion."
+}

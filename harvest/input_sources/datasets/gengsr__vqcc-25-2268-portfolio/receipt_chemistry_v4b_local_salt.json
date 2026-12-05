@@ -1,0 +1,139 @@
+{
+    "task":  "dfthcsos",
+    "verifier":  "official dfthcsos/verify.py, unmodified",
+    "salt":  "quantum-local-full-verification-20261025-v1",
+    "python":  "3.13.5",
+    "result":  {
+                   "status":  "PASS",
+                   "score":  299497671.217324,
+                   "lambda_eff":  46.89127546471636,
+                   "toffoli_count":  14958.0,
+                   "num_qubits":  427,
+                   "brot":  8,
+                   "batch_size":  5,
+                   "num_circuits":  15,
+                   "reaction_depth":  205,
+                   "num_ops":  588004,
+                   "verified_shots":  78080,
+                   "submission_sha256":  "634b84e5c5204c292105504ad39e5697533e2a5c578306ff632800aa6335c371",
+                   "resources":  {
+                                     "brot":  8,
+                                     "keep_bits":  10,
+                                     "angles_toffoli_per_pass":  4148.0,
+                                     "angles_toffoli":  8296.0,
+                                     "angles_qubits":  128,
+                                     "angles_selection_qubits":  11,
+                                     "angles_persistent_qubits":  40,
+                                     "angles_temporary_qubits":  77,
+                                     "outer_state_prep_toffoli":  317,
+                                     "inner_state_prep_toffoli":  4095,
+                                     "givens_rotations_toffoli":  2250,
+                                     "outer_state_prep_persistent_qubits":  40,
+                                     "outer_state_prep_temporary_qubits":  90,
+                                     "outer_state_prep_qubits":  130,
+                                     "inner_state_prep_persistent_qubits":  44,
+                                     "inner_state_prep_temporary_qubits":  303,
+                                     "inner_state_prep_qubits":  347,
+                                     "heuristic_persistent_qubits":  84,
+                                     "heuristic_temporary_qubits":  303,
+                                     "heuristic_toffoli":  6662,
+                                     "heuristic_qubits":  387,
+                                     "persistent_qubits":  124,
+                                     "temporary_qubits":  303,
+                                     "toffoli":  14958.0,
+                                     "qubits":  427,
+                                     "angles_within_cap":  true
+                                 },
+                   "metrics":  {
+                                   "error_1":  0.01999999976387187,
+                                   "error_2":  0.019999999776141992,
+                                   "Lambda":  282.7810764067046,
+                                   "E_SOS":  -22144.18824800024,
+                                   "E_gap":  3.914898000239191,
+                                   "lambda_eff":  46.89127546471636,
+                                   "gap_in_domain":  true
+                               }
+               },
+    "files":  [
+                  {
+                      "path":  "dfthcsos/angle_k_0.kmb",
+                      "sha256":  "69170545949760e8f97a498b66a5f99b0db05a2f22decf872cbe530cfeea361e",
+                      "bytes":  400247
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_1.kmb",
+                      "sha256":  "4a5bb72691b15692897aabb60e5d282bd66676e30574d06d20ca3712053bc0e6",
+                      "bytes":  384539
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_2.kmb",
+                      "sha256":  "1a2002e74d3926b8da88255737fa522b815b59f8ab07ecc73fe9d658d9096eb3",
+                      "bytes":  384954
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_3.kmb",
+                      "sha256":  "3aa518529a86d90016980391c369859b3300b520cedf6c3b11fbb7d7383f10ed",
+                      "bytes":  386675
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_4.kmb",
+                      "sha256":  "3197a6d8a014f1b0fbb3df7f6be78236f31afc1d4fe664fd6e57ad37ca2c6c5f",
+                      "bytes":  343245
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_5.kmb",
+                      "sha256":  "75789e61cc108534f1d04e759f4ace9b6ed326dc8bf02c15631f624eca74d356",
+                      "bytes":  340849
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_6.kmb",
+                      "sha256":  "1c7a7a662216fa8b7def6f1c29df9ccc6b1807d76d0821b6a48d66c8e2c013d9",
+                      "bytes":  345713
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_7.kmb",
+                      "sha256":  "769c28401b6934613bbb192a43d1ff35b05d033525d670a542aa94398d0d90bd",
+                      "bytes":  340289
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_8.kmb",
+                      "sha256":  "b785dc8eb4a7f989d8d9db4f0462ab167f5ca4fc5bac7cb6cccf39ed7002bb91",
+                      "bytes":  342621
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_9.kmb",
+                      "sha256":  "3362ef085f8f4874889117a5e70138bfa70c38b18c90ff1713cfd492aa8607cc",
+                      "bytes":  342678
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_10.kmb",
+                      "sha256":  "7e89ac38e86f9b957fc6d3417efef7e865f9b5c22c2bf334cfdd78ac801f033c",
+                      "bytes":  341442
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_11.kmb",
+                      "sha256":  "e1f317e8b479ebca3eceae43f0ce723fb98ec21b55a4746a864a445f7c8b8cc9",
+                      "bytes":  343705
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_12.kmb",
+                      "sha256":  "283159ca33baecf70b906641de8eded4f6efa68d66dc4a72828737cc444bd09d",
+                      "bytes":  343121
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_13.kmb",
+                      "sha256":  "51bb1d9dc8a8fc93045f3d1bfeea7e26ff8b290515d4be9f41fe1629ec51ff7c",
+                      "bytes":  339771
+                  },
+                  {
+                      "path":  "dfthcsos/angle_k_14.kmb",
+                      "sha256":  "52e8e80fb14f8d835b37ddca3d334b0d682eb5a1dd45041acf3ea0cd3df9cc07",
+                      "bytes":  337896
+                  },
+                  {
+                      "path":  "dfthcsos/submission.npz",
+                      "sha256":  "9c358a8e9a4bba180f7455df777f3a456e68a39b6f7d4de3c485f2bb4554dc13",
+                      "bytes":  1847692
+                  }
+              ]
+}

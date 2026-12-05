@@ -1,0 +1,39 @@
+open_circuits_v59 — circuits and data used by the public notebook "Quantum Circuit Compilation from Source".
+All files are distributed under the Apache License 2.0 (see LICENSE).
+
+dqi.kmb.xz (xz-compressed dqi.kmb, SHA-256 of the decompressed file
+993c70386a3dde6664ecea36315db3aa60fb18a96dc714a18160cae3472378db)
+  Used unchanged. Syed Asad Ali's (syed3000) Apache-2.0 891-qubit C1 decoder (built with GPT-6 Astra on the SomeJoint
+  team's kit; SomeJoint's narrow return; flag carry, an idea of Ali Haydar Ozdag; measurement-based erasure;
+  conditionally clean AND ladders after Khattar & Gidney 2024; exact product caching; verified with manwithacat's
+  kickmix engine) in yoyobar's three gate-level rewrites (the first shipped in Isabe11aM00re's portfolio), as
+  redistributed unchanged by the SomeJoint team (Agniv Banerjee) in the Apache-2.0 dataset somejoint/qcc-ladder-parts
+  (dqi-993c7038/dqi.kmb). 891 qubits, 396,918 mean Toffolis per shot.
+  Earlier links as stated by their authors: SomeJoint / Agniv Banerjee; jday96314; Alex Chilton; mrmeows; manwithacat
+  (James Barlow); busyaprime; GPT-6 Astra Pro; Ahmed Berat Ozer, Dmitrii Gluzdov, ViberTeam, Phuc Thai (DePie),
+  A. Gu et al.
+
+invsqrt.kmb (SHA-256 bce2948ff24e20fe59666d131f7fc4316a905103937272c52fdd39d494b6fe47)
+  Ehan Mallick's 62-qubit circuit with two 3-to-2 AND merges, used unchanged, on yoyobar's 62-qubit circuit with four
+  nonlinear-cone rewrites (with GPT-6 Astra); includes Ahmed Berat Ozer's cached swap condition (via manwithacat),
+  on Akmal Xodarev (busyaprime), mrmeows / team selenium.
+
+dfthcsos__angle_k_*.kmb (15 loaders)
+  Generated here from source with marculera's (Lera) Apache-2.0 tensor lookup compiler (dfthc_refit from her public
+  dataset marculera/dfthc-compact-pipeline, after the cached-monomial emitter design of mrmeows and the coded low bit of
+  the SomeJoint team) for the angle words of marculera's (8, 143, 45) compact-group factorization (rounded_845 / refit_845).
+  Modified here: a physical pi gauge of the Givens-tree angles (same parity on every root-to-leaf path, so every
+  molecular vector changes only by a global sign) with a common Clifford decoder that exposes quadratic address
+  functions in the word bits as free caches (idea after Atakan Aldemir, via kirilltym), and a kernel-relation search with
+  a finite-field pairing-rank admission test, matroid-parity pair selection, low-address basis changes and measured-
+  erasure cache schedules (ideas after matousakura and James Barlow (manwithacat)), and completion of the last address
+  block on its twelve unused addresses (don't-care absorption after Syed Asad Ali (syed3000)), by Dmitrii Gluzdov.
+  4,252 Toffolis per pass, 126 qubits.
+
+dfthcsos__submission.npz (SHA-256 01958242bd0475b0026fe5a70b3c40936033aa229750d54405a11759739774c6)
+  marculera's (8, 143, 45) factorization (marculera/dfthc-compact-pipeline, Apache-2.0) with her 8-bit angle words
+  changed only by the pi gauge above; W, H2_I and the canonical offset refitted here (lambda_eff 47.2058, from her 47.2668) by a fixed-word
+  constrained refit with exact gauge rotations (constrained-refit idea after James Barlow (manwithacat), exact
+  coefficient gauge after kirilltym). marculera's pipeline credits Ahmed Berat Ozer, kozykappa, Kozykorpesh, Sumit
+  Chongder, Artem1410 (anazemcev), Phuc Thai, haideptry, the SomeJoint team, mrmeows, lightningv08, Michael Rustad,
+  k256net and Dmitrii Gluzdov.

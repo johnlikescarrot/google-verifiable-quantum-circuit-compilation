@@ -1,0 +1,118 @@
+{
+  "candidate_name": "ozer_kirill_disjoint_merge",
+  "status": "full_official_pass",
+  "candidate_sha256": "e8b717389cb9b7c0bf61751ae0791aee436f5759e7aaf32cce6fa354c43a1290",
+  "candidate_modal_path": "modal:vqcc-full/work/pm-dqi/ozer_kirill_disjoint_fixed/code/out/ozer_kirill_on_team_best.kmb",
+  "Q": 892,
+  "static_T": 395552,
+  "paired_mean_T_saving_vs_36da": 16.952460937551223,
+  "paired_score_saving_vs_36da": 16068272.559326172,
+  "default_score": 374654206092.188,
+  "full_checks": {
+    "paired_base_seed_20261107": {
+      "status": "PASS",
+      "shots": 102400,
+      "mean_T": 395287.12265625,
+      "score": 374670158476.1223,
+      "value_errors": 0,
+      "phase_errors": 0
+    },
+    "paired_candidate_seed_20261107": {
+      "status": "PASS",
+      "shots": 102400,
+      "mean_T": 395270.1701953125,
+      "score": 374654090203.563,
+      "value_errors": 0,
+      "phase_errors": 0
+    },
+    "candidate_default": {
+      "status": "PASS",
+      "shots": 102400,
+      "mean_T": 395270.2924609375,
+      "score": 374654206092.188,
+      "value_errors": 0,
+      "phase_errors": 0
+    },
+    "candidate_salt_a": {
+      "status": "PASS",
+      "shots": 102400,
+      "mean_T": 395270.33913085936,
+      "score": 376374903649.4962,
+      "value_errors": 1,
+      "phase_errors": 0
+    },
+    "candidate_salt_b": {
+      "status": "PASS",
+      "shots": 102400,
+      "mean_T": 395270.1453125,
+      "score": 376374719096.3965,
+      "value_errors": 1,
+      "phase_errors": 0
+    }
+  },
+  "public_inputs": {
+    "ozer_kmb_sha256": "77bace9de69cc6023fb58eda1c58dc70cb0966e5d420c09c2afb12e2fb536b92",
+    "kirill_kmb_sha256": "337cb0497b4d115fde006f770682a6013c819cbd2f583c070d9e4185cf4eb06e",
+    "team_base_kmb_sha256": "36da4d7c101ad8ad984645b9fe8b46186d0678e697548c007a9ca95695047bf5"
+  },
+  "paired_custom_salts": {
+    "salt_a": {
+      "status": "paired_full_pass_inherited_sample_error",
+      "salt_label": "pm-dqi-ozer-kirill-a",
+      "shots": 102400,
+      "paired_seed": "24118253045772895221173821366296085619168994788716595241533747964055974547781",
+      "base": {
+        "status": "PASS",
+        "circuit_sha256": "36da4d7c101ad8ad984645b9fe8b46186d0678e697548c007a9ca95695047bf5",
+        "num_qubits": 892,
+        "max_toffoli_count": 395569,
+        "toffoli_count": 395287.43962890626,
+        "score": 376391186678.2682,
+        "value_errors": 1,
+        "phase_errors": 0
+      },
+      "candidate": {
+        "status": "PASS",
+        "circuit_sha256": "e8b717389cb9b7c0bf61751ae0791aee436f5759e7aaf32cce6fa354c43a1290",
+        "num_qubits": 892,
+        "max_toffoli_count": 395552,
+        "toffoli_count": 395270.33913085936,
+        "score": 376374903649.4962,
+        "value_errors": 1,
+        "phase_errors": 0
+      },
+      "errors_match": true,
+      "mean_T_saving": 17.10049804690061,
+      "score_saving": 16283028.771972656
+    },
+    "salt_b": {
+      "status": "paired_full_pass_inherited_sample_error",
+      "salt_label": "pm-dqi-ozer-kirill-b",
+      "shots": 102400,
+      "paired_seed": "98541557738580298536876023004857474118866210707143866994438501632126347861216",
+      "base": {
+        "status": "PASS",
+        "circuit_sha256": "36da4d7c101ad8ad984645b9fe8b46186d0678e697548c007a9ca95695047bf5",
+        "num_qubits": 892,
+        "max_toffoli_count": 395569,
+        "toffoli_count": 395287.08586914063,
+        "score": 376390849829.57367,
+        "value_errors": 1,
+        "phase_errors": 0
+      },
+      "candidate": {
+        "status": "PASS",
+        "circuit_sha256": "e8b717389cb9b7c0bf61751ae0791aee436f5759e7aaf32cce6fa354c43a1290",
+        "num_qubits": 892,
+        "max_toffoli_count": 395552,
+        "toffoli_count": 395270.1453125,
+        "score": 376374719096.3965,
+        "value_errors": 1,
+        "phase_errors": 0
+      },
+      "errors_match": true,
+      "mean_T_saving": 16.940556640620343,
+      "score_saving": 16130733.177185059
+    }
+  }
+}
