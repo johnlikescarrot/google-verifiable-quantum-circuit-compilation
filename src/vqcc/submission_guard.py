@@ -10,8 +10,9 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import time
-from typing import Any, Callable, Protocol, Sequence
+from typing import Any, Callable, Protocol, Sequence, TypeVar
 
 try:
     import vqcc as _vqcc
@@ -49,6 +50,79 @@ class SubmissionMissingFromHistoryError(SubmissionGuardError):
 
 class SubmissionTimeoutError(SubmissionGuardError):
     """Raised when polling for submission completion exceeds timeout."""
+
+
+_RETRYABLE_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
+_T = TypeVar("_T")
+
+
+class _RetryableTransportError(SubmissionGuardError):
+    """Internal marker for transient HTTP 429/5xx transport failures."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        status_code: int | None = None,
+        retry_after: float | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+        self.retry_after = retry_after
+
+
+def _extract_retry_after_from_headers(headers: Any) -> float | None:
+    if not headers or not hasattr(headers, "get"):
+        return None
+    raw = headers.get("Retry-After") or headers.get("retry-after")
+    if raw is None:
+        return None
+    try:
+        val = float(str(raw).strip())
+        return val if val > 0 else None
+    except ValueError:
+        return None
+
+
+def _extract_exc_status_and_retry_after(
+    exc: Exception,
+) -> tuple[int | None, float | None]:
+    if isinstance(exc, _RetryableTransportError):
+        return exc.status_code, exc.retry_after
+    resp = getattr(exc, "response", None)
+    for obj in (resp, exc):
+        if obj is None:
+            continue
+        code = getattr(obj, "status_code", None)
+        if code is None:
+            code = getattr(obj, "status", None)
+        if isinstance(code, int):
+            retry_after = _extract_retry_after_from_headers(
+                getattr(obj, "headers", None)
+            )
+            return code, retry_after
+    return None, None
+
+
+def _is_retryable_submission_error(exc: Exception, secret: str | None) -> bool:
+    if isinstance(exc, _RetryableTransportError):
+        return True
+    if exc.__class__.__name__ in {
+        "ConnectionError",
+        "Timeout",
+        "ConnectTimeout",
+        "ReadTimeout",
+    } or isinstance(exc, TimeoutError):
+        return True
+    status_code, _ = _extract_exc_status_and_retry_after(exc)
+    if status_code in _RETRYABLE_HTTP_STATUSES:
+        return True
+    msg = _redact_secret(str(exc), secret).lower()
+    if "too many requests" in msg or "rate limit" in msg:
+        return True
+    if re.search(r"\b(?:429|500|502|503|504)\b", msg):
+        return True
+    return False
 
 
 def _redact_secret(text: str, secret: str | None) -> str:
@@ -236,6 +310,10 @@ class KaggleSubmissionClient:
         token: str | None = None,
         base_url: str = KAGGLE_API_BASE_URL,
         timeout_s: float = 120.0,
+        sleep_fn: Callable[[float], None] = time.sleep,
+        max_retries: int = 6,
+        retry_base_delay_s: float = 5.0,
+        retry_max_delay_s: float = 90.0,
     ) -> None:
         resolved = token if token is not None else os.environ.get("KAGGLE_API_TOKEN", "")
         resolved = resolved.strip()
@@ -246,6 +324,33 @@ class KaggleSubmissionClient:
         self._token = resolved
         self._base_url = base_url.rstrip("/")
         self._timeout_s = timeout_s
+        self._sleep_fn = sleep_fn
+        self._max_retries = max(1, int(max_retries))
+        self._retry_base_delay_s = float(retry_base_delay_s)
+        self._retry_max_delay_s = float(retry_max_delay_s)
+
+    def _retry_transport(self, fn: Callable[[], _T]) -> _T:
+        for attempt in range(1, self._max_retries + 1):
+            try:
+                return fn()
+            except Exception as exc:
+                if attempt >= self._max_retries or not _is_retryable_submission_error(
+                    exc, self._token
+                ):
+                    if isinstance(exc, _RetryableTransportError):
+                        raise SubmissionGuardError(
+                            _redact_secret(str(exc), self._token)
+                        ) from exc
+                    raise
+                delay = min(
+                    self._retry_max_delay_s,
+                    self._retry_base_delay_s * (2 ** (attempt - 1)),
+                )
+                _, retry_after = _extract_exc_status_and_retry_after(exc)
+                if retry_after is not None:
+                    delay = min(self._retry_max_delay_s, max(delay, retry_after))
+                self._sleep_fn(delay)
+        raise AssertionError("unreachable")  # pragma: no cover
 
     @property
     def _auth_headers(self) -> dict[str, str]:
@@ -287,7 +392,9 @@ class KaggleSubmissionClient:
     def list_submissions(self, competition: str) -> list[KaggleSubmissionRecord]:
         try:
             api = self._build_kaggle_api()
-            raw_items = api.competition_submissions(competition)
+            raw_items = self._retry_transport(
+                lambda: api.competition_submissions(competition)
+            )
             return [KaggleSubmissionRecord.from_raw(item) for item in (raw_items or [])]
         except Exception as exc:
             if not self._should_fallback(exc):
@@ -305,7 +412,7 @@ class KaggleSubmissionClient:
 
                 req = ApiListSubmissionsRequest()
                 req.competition_name = competition
-                resp = comp_api.list_submissions(req)
+                resp = self._retry_transport(lambda: comp_api.list_submissions(req))
                 items = getattr(resp, "submissions", resp) or []
                 return [KaggleSubmissionRecord.from_raw(item) for item in items]
         except Exception:
@@ -315,11 +422,35 @@ class KaggleSubmissionClient:
         import requests
 
         url = f"{self._base_url}/competitions/submissions/list/{competition}"
-        resp = requests.get(url, headers=self._auth_headers, timeout=self._timeout_s)
-        if resp.status_code >= 400:
-            raise SubmissionGuardError(
-                f"Kaggle REST list_submissions failed with HTTP {resp.status_code}"
-            )
+
+        def _do_get() -> Any:
+            try:
+                resp = requests.get(
+                    url, headers=self._auth_headers, timeout=self._timeout_s
+                )
+            except Exception as exc:
+                if _is_retryable_submission_error(exc, self._token):
+                    raise _RetryableTransportError(
+                        f"Kaggle REST list_submissions transport error: {_redact_secret(str(exc), self._token)}"
+                    ) from exc
+                raise SubmissionGuardError(
+                    f"Kaggle REST list_submissions failed: {_redact_secret(str(exc), self._token)}"
+                ) from exc
+            if resp.status_code in _RETRYABLE_HTTP_STATUSES:
+                raise _RetryableTransportError(
+                    f"Kaggle REST list_submissions failed with HTTP {resp.status_code}",
+                    status_code=resp.status_code,
+                    retry_after=_extract_retry_after_from_headers(
+                        getattr(resp, "headers", None)
+                    ),
+                )
+            if resp.status_code >= 400:
+                raise SubmissionGuardError(
+                    f"Kaggle REST list_submissions failed with HTTP {resp.status_code}"
+                )
+            return resp
+
+        resp = self._retry_transport(_do_get)
         payload = resp.json()
         items = payload if isinstance(payload, list) else payload.get("submissions", [])
         return [KaggleSubmissionRecord.from_raw(item) for item in items]
@@ -333,10 +464,12 @@ class KaggleSubmissionClient:
         kaggle_api_failure: Exception | None = None
         try:
             api = self._build_kaggle_api()
-            result = api.competition_submit(
-                file_name=str(file_path),
-                message=message,
-                competition=competition,
+            result = self._retry_transport(
+                lambda: api.competition_submit(
+                    file_name=str(file_path),
+                    message=message,
+                    competition=competition,
+                )
             )
             ref = _extract_ref_from_response(result)
             raw_msg = _extract_message_from_response(result)
@@ -388,7 +521,9 @@ class KaggleSubmissionClient:
             start_req.content_length = file_size
             start_req.last_modified_epoch_seconds = last_mod
             start_req.file_name = file_path.name
-            start_resp = comp_api.start_submission_upload(start_req)
+            start_resp = self._retry_transport(
+                lambda: comp_api.start_submission_upload(start_req)
+            )
 
             upload_url = getattr(start_resp, "create_url", None) or getattr(
                 start_resp, "createUrl", None
@@ -399,23 +534,37 @@ class KaggleSubmissionClient:
                     "kagglesdk start_submission_upload returned incomplete upload metadata."
                 )
 
-            with file_path.open("rb") as handle:
-                put_resp = requests.put(
-                    upload_url,
-                    data=handle,
-                    headers={"Content-Type": "application/octet-stream"},
-                    timeout=max(self._timeout_s, 600.0),
-                )
-            if put_resp.status_code >= 400:
-                raise SubmissionGuardError(
-                    f"Resumable upload PUT failed with HTTP {put_resp.status_code}"
-                )
+            def _do_put() -> Any:
+                with file_path.open("rb") as handle:
+                    put_resp = requests.put(
+                        upload_url,
+                        data=handle,
+                        headers={"Content-Type": "application/octet-stream"},
+                        timeout=max(self._timeout_s, 600.0),
+                    )
+                if put_resp.status_code in _RETRYABLE_HTTP_STATUSES:
+                    raise _RetryableTransportError(
+                        f"Resumable upload PUT failed with HTTP {put_resp.status_code}",
+                        status_code=put_resp.status_code,
+                        retry_after=_extract_retry_after_from_headers(
+                            getattr(put_resp, "headers", None)
+                        ),
+                    )
+                if put_resp.status_code >= 400:
+                    raise SubmissionGuardError(
+                        f"Resumable upload PUT failed with HTTP {put_resp.status_code}"
+                    )
+                return put_resp
+
+            self._retry_transport(_do_put)
 
             submit_req = ApiCreateSubmissionRequest()
             submit_req.competition_name = competition
             submit_req.blob_file_tokens = token
             submit_req.submission_description = message
-            submit_resp = comp_api.create_submission(submit_req)
+            submit_resp = self._retry_transport(
+                lambda: comp_api.create_submission(submit_req)
+            )
             ref = _extract_ref_from_response(submit_resp)
             return SubmitReceipt(ref=ref, transport="kagglesdk_resumable")
 
@@ -429,16 +578,38 @@ class KaggleSubmissionClient:
         start_url = (
             f"{self._base_url}/competitions/submissions/url/{file_size}/{last_mod}"
         )
-        start_resp = requests.post(
-            start_url,
-            headers=self._auth_headers,
-            json={"fileName": file_path.name},
-            timeout=self._timeout_s,
-        )
-        if start_resp.status_code >= 400:
-            raise SubmissionGuardError(
-                f"Kaggle REST start submission upload failed with HTTP {start_resp.status_code}"
-            )
+
+        def _do_start() -> Any:
+            try:
+                resp = requests.post(
+                    start_url,
+                    headers=self._auth_headers,
+                    json={"fileName": file_path.name},
+                    timeout=self._timeout_s,
+                )
+            except Exception as exc:
+                if _is_retryable_submission_error(exc, self._token):
+                    raise _RetryableTransportError(
+                        f"Kaggle REST start submission upload error: {_redact_secret(str(exc), self._token)}"
+                    ) from exc
+                raise SubmissionGuardError(
+                    f"Kaggle REST start submission upload failed: {_redact_secret(str(exc), self._token)}"
+                ) from exc
+            if resp.status_code in _RETRYABLE_HTTP_STATUSES:
+                raise _RetryableTransportError(
+                    f"Kaggle REST start submission upload failed with HTTP {resp.status_code}",
+                    status_code=resp.status_code,
+                    retry_after=_extract_retry_after_from_headers(
+                        getattr(resp, "headers", None)
+                    ),
+                )
+            if resp.status_code >= 400:
+                raise SubmissionGuardError(
+                    f"Kaggle REST start submission upload failed with HTTP {resp.status_code}"
+                )
+            return resp
+
+        start_resp = self._retry_transport(_do_start)
         start_data = start_resp.json()
         upload_url = start_data.get("createUrl") or start_data.get("create_url")
         blob_token = start_data.get("token")
@@ -447,32 +618,75 @@ class KaggleSubmissionClient:
                 "Kaggle REST submission upload URL response missing createUrl or token."
             )
 
-        with file_path.open("rb") as handle:
-            put_resp = requests.put(
-                upload_url,
-                data=handle,
-                headers={"Content-Type": "application/octet-stream"},
-                timeout=max(self._timeout_s, 600.0),
-            )
-        if put_resp.status_code >= 400:
-            raise SubmissionGuardError(
-                f"Kaggle REST upload PUT failed with HTTP {put_resp.status_code}"
-            )
+        def _do_put() -> Any:
+            try:
+                with file_path.open("rb") as handle:
+                    resp = requests.put(
+                        upload_url,
+                        data=handle,
+                        headers={"Content-Type": "application/octet-stream"},
+                        timeout=max(self._timeout_s, 600.0),
+                    )
+            except Exception as exc:
+                if _is_retryable_submission_error(exc, self._token):
+                    raise _RetryableTransportError(
+                        f"Kaggle REST upload PUT error: {_redact_secret(str(exc), self._token)}"
+                    ) from exc
+                raise SubmissionGuardError(
+                    f"Kaggle REST upload PUT failed: {_redact_secret(str(exc), self._token)}"
+                ) from exc
+            if resp.status_code in _RETRYABLE_HTTP_STATUSES:
+                raise _RetryableTransportError(
+                    f"Kaggle REST upload PUT failed with HTTP {resp.status_code}",
+                    status_code=resp.status_code,
+                    retry_after=_extract_retry_after_from_headers(
+                        getattr(resp, "headers", None)
+                    ),
+                )
+            if resp.status_code >= 400:
+                raise SubmissionGuardError(
+                    f"Kaggle REST upload PUT failed with HTTP {resp.status_code}"
+                )
+            return resp
+
+        self._retry_transport(_do_put)
 
         submit_url = f"{self._base_url}/competitions/submissions/submit/{competition}"
-        submit_resp = requests.post(
-            submit_url,
-            headers=self._auth_headers,
-            json={
-                "blobFileTokens": blob_token,
-                "submissionDescription": message,
-            },
-            timeout=self._timeout_s,
-        )
-        if submit_resp.status_code >= 400:
-            raise SubmissionGuardError(
-                f"Kaggle REST create submission failed with HTTP {submit_resp.status_code}"
-            )
+
+        def _do_submit() -> Any:
+            try:
+                resp = requests.post(
+                    submit_url,
+                    headers=self._auth_headers,
+                    json={
+                        "blobFileTokens": blob_token,
+                        "submissionDescription": message,
+                    },
+                    timeout=self._timeout_s,
+                )
+            except Exception as exc:
+                if _is_retryable_submission_error(exc, self._token):
+                    raise _RetryableTransportError(
+                        f"Kaggle REST create submission error: {_redact_secret(str(exc), self._token)}"
+                    ) from exc
+                raise SubmissionGuardError(
+                    f"Kaggle REST create submission failed: {_redact_secret(str(exc), self._token)}"
+                ) from exc
+            if resp.status_code in _RETRYABLE_HTTP_STATUSES:
+                raise _RetryableTransportError(
+                    f"Kaggle REST create submission failed with HTTP {resp.status_code}",
+                    status_code=resp.status_code,
+                    retry_after=_extract_retry_after_from_headers(
+                        getattr(resp, "headers", None)
+                    ),
+                )
+            if resp.status_code >= 400:
+                raise SubmissionGuardError(
+                    f"Kaggle REST create submission failed with HTTP {resp.status_code}"
+                )
+            return resp
+
+        submit_resp = self._retry_transport(_do_submit)
         payload = submit_resp.json() if submit_resp.content else {}
         return SubmitReceipt(
             ref=_extract_ref_from_response(payload),

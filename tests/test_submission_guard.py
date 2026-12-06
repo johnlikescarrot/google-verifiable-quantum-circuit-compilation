@@ -612,3 +612,93 @@ def test_client_submit_file_falls_back_on_empty_ref_or_failure_message(
         client.submit_file(
             zip_path, "msg", "google-verifiable-quantum-circuit-compilation"
         )
+
+
+def test_client_retries_on_http_429_and_succeeds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    zip_path = tmp_path / "submission.zip"
+    _write_dummy_zip(zip_path)
+    sleeps: list[float] = []
+    secret = "KGAT_secret_token_must_not_leak_999"
+    client = KaggleSubmissionClient(
+        token=secret,
+        sleep_fn=sleeps.append,
+        max_retries=4,
+        retry_base_delay_s=5.0,
+        retry_max_delay_s=30.0,
+    )
+
+    # Force REST fallback for list_submissions and test HTTP 429 -> 200 retry with Retry-After
+    monkeypatch.setattr(
+        client,
+        "_build_kaggle_api",
+        MagicMock(side_effect=ValueError("Missing KAGGLE_USERNAME")),
+    )
+    monkeypatch.setattr(
+        client,
+        "_build_kagglesdk_client",
+        MagicMock(side_effect=ImportError("kagglesdk missing")),
+    )
+
+    mock_requests = MagicMock()
+    resp_429 = MagicMock(status_code=429, headers={"Retry-After": "9"})
+    resp_ok_list = MagicMock(status_code=200)
+    resp_ok_list.json.return_value = [
+        {
+            "ref": 58441000,
+            "status": "complete",
+            "publicScore": "35.40000",
+            "date": "2026-12-06T12:00:00Z",
+            "description": "retried",
+        }
+    ]
+    mock_requests.get.side_effect = [resp_429, resp_ok_list]
+
+    start_429 = MagicMock(status_code=429, headers={})
+    start_ok = MagicMock(status_code=200)
+    start_ok.json.return_value = {"createUrl": "https://upload.example/r", "token": "tok"}
+    put_503 = MagicMock(status_code=503, headers={})
+    put_ok = MagicMock(status_code=200)
+    submit_ok = MagicMock(status_code=200, content=b'{"ref": 58441001}')
+    submit_ok.json.return_value = {"ref": 58441001, "message": "ok"}
+
+    mock_requests.post.side_effect = [start_429, start_ok, submit_ok]
+    mock_requests.put.side_effect = [put_503, put_ok]
+    monkeypatch.setitem(sys.modules, "requests", mock_requests)
+
+    records = client.list_submissions("google-verifiable-quantum-circuit-compilation")
+    assert len(records) == 1
+    assert records[0].ref == 58441000
+    assert sleeps == [9.0]
+
+    receipt = client.submit_file(
+        zip_path, "retry submit", "google-verifiable-quantum-circuit-compilation"
+    )
+    assert receipt.ref == 58441001
+    assert receipt.transport == "rest_bearer_resumable"
+    assert sleeps == [9.0, 5.0, 5.0]
+
+    # Also test KaggleApi transient 429 retry succeeds without falling back
+    fake_api = MagicMock()
+    err_429 = RuntimeError(f"429 Too Many Requests token={secret}")
+    fake_api.competition_submit.side_effect = [
+        err_429,
+        SimpleNamespace(ref=58441002, message="Successfully submitted"),
+    ]
+    monkeypatch.setattr(client, "_build_kaggle_api", lambda: fake_api)
+    api_receipt = client.submit_file(
+        zip_path, "api retry", "google-verifiable-quantum-circuit-compilation"
+    )
+    assert api_receipt.transport == "kaggle_api"
+    assert api_receipt.ref == 58441002
+    assert sleeps == [9.0, 5.0, 5.0, 5.0]
+
+    # Verify exhausted retries redact token in raised SubmissionGuardError
+    fake_api.competition_submit.side_effect = RuntimeError(f"HTTP 429 token={secret}")
+    with pytest.raises(SubmissionGuardError) as exc_info:
+        client.submit_file(
+            zip_path, "fail", "google-verifiable-quantum-circuit-compilation"
+        )
+    assert secret not in str(exc_info.value)
+    assert "[REDACTED]" in str(exc_info.value)

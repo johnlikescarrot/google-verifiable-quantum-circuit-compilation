@@ -10,9 +10,16 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import requests
 
 from vqcc import COMPETITION_SLUG
-from vqcc.kaggle_client import BudgetTracker, KaggleClient, prepare_bundle_dir
+from vqcc.kaggle_client import (
+    BudgetTracker,
+    KaggleClient,
+    _is_retryable_kaggle_error,
+    _retry_kaggle_call,
+    prepare_bundle_dir,
+)
 
 
 def _make_zip_bytes(files: dict[str, bytes]) -> bytes:
@@ -336,4 +343,122 @@ def test_duplicate_submission_zip_skips_unpack_and_tracks_budget(tmp_path: Path)
     # Budget tracked both compressed zip and extracted bytes for k1
     expected_unpacked = len(b"INVSQRT_KMB_BYTES") + len(b"ANGLE0") + len(b"NPZ_PAYLOAD")
     assert client.budget.downloaded_bytes >= len(sub_zip) + expected_unpacked
+
+
+def test_http_429_retry_backoff_and_retry_after(tmp_path: Path) -> None:
+    sleeps: list[float] = []
+    attempts = 0
+
+    def _flaky_call() -> str:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            resp = SimpleNamespace(status_code=429, headers={"Retry-After": "12"})
+            raise requests.exceptions.HTTPError("429 Client Error: Too Many Requests", response=resp)
+        if attempts == 2:
+            raise requests.exceptions.Timeout("timed out")
+        return "ok"
+
+    assert _is_retryable_kaggle_error(requests.exceptions.ConnectionError("reset")) is True
+    assert _is_retryable_kaggle_error(ValueError("bad input")) is False
+
+    result = _retry_kaggle_call(_flaky_call, sleep_fn=sleeps.append, max_attempts=4, base_delay=5.0, max_delay=90.0)
+    assert result == "ok"
+    assert attempts == 3
+    assert sleeps == [12.0, 10.0]
+
+    # Verify KaggleClient wraps API calls and _stream_download with retry
+    class _FlakyStreamSession(FakeHTTPSession):
+        def __init__(self, url_map: dict[str, bytes]) -> None:
+            super().__init__(url_map)
+            self.calls = 0
+
+        def get(self, url: str, stream: bool = True, timeout: int = 300) -> FakeHTTPResponse:
+            self.methods_called.append(("GET", url))
+            self.calls += 1
+            if self.calls == 1:
+                return FakeHTTPResponse(b"rate-limited", status_code=429, headers={"Retry-After": "3"})
+            return FakeHTTPResponse(self.url_map[url])
+
+    class _FlakyApi(FakeKaggleApi):
+        def __init__(self, *args, **kwargs) -> None:
+            super().__init__(*args, **kwargs)
+            self.list_attempts = 0
+
+        def competition_list_files(self, competition: str, page_token=None, page_size: int = 100):
+            self.list_attempts += 1
+            if self.list_attempts == 1:
+                resp = SimpleNamespace(status_code=429, headers={})
+                raise requests.exceptions.HTTPError("429 Client Error: Too Many Requests", response=resp)
+            return super().competition_list_files(competition, page_token=page_token, page_size=page_size)
+
+    kernels = [SimpleNamespace(ref="u1/k1", title="K1", author="u1", last_run_time=None, total_votes=5)]
+    meta = {"u1/k1": {"title": "K1", "code_file": "k1.ipynb", "competition_sources": [COMPETITION_SLUG]}}
+    pages = {
+        "u1/k1": [SimpleNamespace(files=[SimpleNamespace(file_name="invsqrt.kmb", url="https://gcs.example/inv.kmb")], log="ok", next_page_token="")]
+    }
+    comp_files = [SimpleNamespace(name="kickmix/kickmix.so", total_bytes=16)]
+    api = _FlakyApi(kernels, meta, pages, comp_files=comp_files)
+    session = _FlakyStreamSession({"https://gcs.example/inv.kmb": b"INV_DATA"})
+    client_sleeps: list[float] = []
+    client = KaggleClient(
+        work_dir=tmp_path,
+        api=api,
+        http_session=session,
+        min_free_disk_bytes=1024,
+        sleep_fn=client_sleeps.append,
+    )
+
+    manifest = client.run_download(
+        output_dir="downloads",
+        manifest_path="analysis/top10_manifest.json",
+        limit=1,
+        download_aux_sources=False,
+    )
+    assert len(manifest["competition_files"]) == 1
+    assert len(manifest["entries"]) == 1
+    assert len(client_sleeps) == 2
+
+
+def test_download_competition_files_skips_existing_and_bundles_comp_dirs(tmp_path: Path) -> None:
+    comp_dir = tmp_path / "downloads" / "competition"
+    existing_so = comp_dir / "kickmix" / "kickmix.so"
+    existing_so.parent.mkdir(parents=True, exist_ok=True)
+    existing_so.write_bytes(b"cached-kickmix-so")
+
+    empty_file = comp_dir / "verifiers" / "invsqrt" / "empty.py"
+    empty_file.parent.mkdir(parents=True, exist_ok=True)
+    empty_file.write_bytes(b"")
+
+    comp_files = [
+        SimpleNamespace(name="kickmix/kickmix.so", total_bytes=128),
+        SimpleNamespace(name="verifiers/invsqrt/empty.py", total_bytes=32),
+        SimpleNamespace(name="verifiers/dfthcsos/FeMoCo76o113e.fcidump", total_bytes=64),
+    ]
+    api = FakeKaggleApi([], {}, {}, comp_files=comp_files)
+    client = KaggleClient(work_dir=tmp_path, api=api, min_free_disk_bytes=1024, sleep_fn=lambda _: None)
+
+    downloaded = client.download_competition_files(output_dir="downloads")
+    assert [d["name"] for d in downloaded] == [
+        "kickmix/kickmix.so",
+        "verifiers/invsqrt/empty.py",
+        "verifiers/dfthcsos/FeMoCo76o113e.fcidump",
+    ]
+    assert downloaded[0]["size_bytes"] == len(b"cached-kickmix-so")
+    assert existing_so.read_bytes() == b"cached-kickmix-so"
+    # Existing non-empty file skipped; empty & missing files downloaded
+    assert api.downloaded_comp_files == [
+        "verifiers/invsqrt/empty.py",
+        "verifiers/dfthcsos/FeMoCo76o113e.fcidump",
+    ]
+
+    # Bundle prep includes downloads/competition/kickmix and downloads/competition/verifiers
+    manifest_path = tmp_path / "analysis" / "top10_manifest.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps({"entries": []}), encoding="utf-8")
+    bundle_dir = tmp_path / "artifacts" / "top10_bundle"
+    stats = prepare_bundle_dir(tmp_path, manifest_path, bundle_dir, max_bytes=10 * 1024 * 1024)
+    assert stats["copied_files"] == 3
+    assert (bundle_dir / "downloads" / "competition" / "kickmix" / "kickmix.so").read_bytes() == b"cached-kickmix-so"
+    assert (bundle_dir / "downloads" / "competition" / "verifiers" / "dfthcsos" / "FeMoCo76o113e.fcidump").is_file()
 

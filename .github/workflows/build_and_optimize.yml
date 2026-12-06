@@ -106,11 +106,30 @@ jobs:
           import json
           from pathlib import Path
           from vqcc.build_submission import discover_candidate_pool
-          from vqcc.kaggle_client import KaggleClient
+          from vqcc.kaggle_client import KaggleClient, _safe_unpack_zip
 
           client = KaggleClient(work_dir=".")
-          comp_files = client.download_competition_files(output_dir="downloads")
-          print(f"Downloaded {len(comp_files)} competition files.")
+          kickmix_so = Path("downloads/competition/kickmix/kickmix.so")
+          femoco_fcidump = Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump")
+          if not kickmix_so.is_file() or not femoco_fcidump.is_file():
+              comp_files = client.download_competition_files(output_dir="downloads")
+              print(f"Downloaded {len(comp_files)} competition files.")
+          else:
+              print("Competition binaries and verifiers already present; skipping Kaggle competition download.")
+
+          for sub_zip in sorted(Path("downloads/top10").glob("*/output/submission.zip")):
+              target_dir = sub_zip.parent / "_unpacked" / sub_zip.stem
+              if not target_dir.exists():
+                  try:
+                      extracted = _safe_unpack_zip(
+                          sub_zip,
+                          target_dir,
+                          budget=client.budget,
+                          sha256_blobs=client._sha256_blobs,
+                      )
+                      print(f"Unpacked {len(extracted)} files from {sub_zip} -> {target_dir}")
+                  except Exception as exc:
+                      print(f"Warning: failed to unpack {sub_zip}: {exc}")
 
           pool = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json", include_sample_submission=False)
           print(

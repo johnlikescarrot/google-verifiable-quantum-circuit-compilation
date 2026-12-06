@@ -12,11 +12,12 @@ import os
 import posixpath
 import re
 import shutil
+import time
 import zipfile
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, TypeVar
 
 import requests
 
@@ -27,6 +28,81 @@ DEFAULT_MIN_FREE_DISK_BYTES = 3 * 1024 * 1024 * 1024  # 3 GB min free disk guard
 DEFAULT_MAX_SOURCE_BYTES = int(1.5 * 1024 * 1024 * 1024)  # 1.5 GB per-source cap
 DEFAULT_BUNDLE_MAX_BYTES = 440 * 1024 * 1024  # < 450 MB Actions artifact cap
 CHUNK_SIZE = 1024 * 1024  # 1 MiB streaming chunks
+_RETRYABLE_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
+_T = TypeVar("_T")
+
+
+def _extract_http_status(exc: Exception) -> int | None:
+    resp = getattr(exc, "response", None)
+    for obj in (resp, exc):
+        if obj is None:
+            continue
+        code = getattr(obj, "status_code", None)
+        if code is None:
+            code = getattr(obj, "status", None)
+        if isinstance(code, int):
+            return code
+    return None
+
+
+def _extract_retry_after_seconds(exc: Exception) -> float | None:
+    resp = getattr(exc, "response", None)
+    for obj in (resp, exc):
+        if obj is None:
+            continue
+        headers = getattr(obj, "headers", None)
+        if headers and hasattr(headers, "get"):
+            raw = headers.get("Retry-After") or headers.get("retry-after")
+            if raw is not None:
+                try:
+                    val = float(str(raw).strip())
+                    if val > 0:
+                        return val
+                except ValueError:
+                    pass
+    return None
+
+
+def _is_retryable_kaggle_error(exc: Exception) -> bool:
+    """Return True if exc represents a transient HTTP 429/5xx or network error."""
+    if isinstance(exc, (requests.exceptions.ConnectionError, requests.exceptions.Timeout)):
+        return True
+    if isinstance(exc, requests.exceptions.HTTPError):
+        status = _extract_http_status(exc)
+        if status in _RETRYABLE_HTTP_STATUSES:
+            return True
+    status = _extract_http_status(exc)
+    if status in _RETRYABLE_HTTP_STATUSES:
+        return True
+    msg = str(exc).lower()
+    if "too many requests" in msg or "rate limit" in msg:
+        return True
+    if re.search(r"\b(?:429|500|502|503|504)\b", msg):
+        return True
+    return False
+
+
+def _retry_kaggle_call(
+    fn: Callable[[], _T],
+    sleep_fn: Callable[[float], None] = time.sleep,
+    max_attempts: int = 6,
+    base_delay: float = 5.0,
+    max_delay: float = 90.0,
+) -> _T:
+    """Execute fn with bounded exponential backoff on transient Kaggle API / HTTP errors."""
+    attempts = max(1, int(max_attempts))
+    for attempt in range(1, attempts + 1):
+        try:
+            return fn()
+        except Exception as exc:
+            if attempt >= attempts or not _is_retryable_kaggle_error(exc):
+                raise
+            delay = min(max_delay, base_delay * (2 ** (attempt - 1)))
+            retry_after = _extract_retry_after_seconds(exc)
+            if retry_after is not None:
+                delay = min(max_delay, max(delay, retry_after))
+            sleep_fn(delay)
+    raise AssertionError("unreachable")  # pragma: no cover
 
 SCORE_PATTERNS = [
     re.compile(r"(?:gm[_\s-]*score|leaderboard|lb|public[_\s-]*score|score)\s*[:=\s|-]*([1-9]\d\.\d{2,6})", re.I),
@@ -272,11 +348,13 @@ class KaggleClient:
         min_free_disk_bytes: int = DEFAULT_MIN_FREE_DISK_BYTES,
         max_source_bytes: int = DEFAULT_MAX_SOURCE_BYTES,
         max_output_file_bytes: int | None = None,
+        sleep_fn: Callable[[float], None] = time.sleep,
     ) -> None:
         self.work_dir = Path(work_dir).resolve()
         self.api = api
         self.http_session = http_session or requests.Session()
         self.max_output_file_bytes = max_output_file_bytes
+        self._sleep_fn = sleep_fn
         self.budget = BudgetTracker(
             max_total_bytes=max_total_bytes,
             min_free_disk_bytes=min_free_disk_bytes,
@@ -308,8 +386,17 @@ class KaggleClient:
     def _stream_download(self, url: str, dest_path: Path) -> dict[str, Any]:
         """Download via streaming GET (never HEAD), checking Content-Length and deduplicating SHA-256."""
         dest_path.parent.mkdir(parents=True, exist_ok=True)
-        resp = self.http_session.get(url, stream=True, timeout=300)
-        resp.raise_for_status()
+
+        def _open_stream() -> Any:
+            r = self.http_session.get(url, stream=True, timeout=300)
+            try:
+                r.raise_for_status()
+            except Exception:
+                r.close()
+                raise
+            return r
+
+        resp = _retry_kaggle_call(_open_stream, sleep_fn=self._sleep_fn)
 
         content_length_raw = resp.headers.get("Content-Length") or resp.headers.get("content-length")
         expected_bytes = 0
@@ -389,24 +476,42 @@ class KaggleClient:
         downloaded: list[dict[str, Any]] = []
         page_token: str | None = None
         while True:
-            resp = api.competition_list_files(COMPETITION_SLUG, page_token=page_token, page_size=100)
+            resp = _retry_kaggle_call(
+                lambda tok=page_token: api.competition_list_files(
+                    COMPETITION_SLUG, page_token=tok, page_size=100
+                ),
+                sleep_fn=self._sleep_fn,
+            )
             files = getattr(resp, "files", None) or []
             for item in files:
                 file_name = getattr(item, "name", None) or getattr(item, "ref", "")
                 total_bytes = int(getattr(item, "total_bytes", 0) or 0)
                 if not file_name:
                     continue
+                target = comp_dir / file_name
+                if target.exists() and target.stat().st_size > 0:
+                    actual_size = target.stat().st_size
+                    downloaded.append(
+                        {
+                            "name": file_name,
+                            "size_bytes": actual_size,
+                            "local_path": _rel_path(target, self.work_dir),
+                        }
+                    )
+                    continue
                 ok, reason = self.budget.check_available(comp_dir, total_bytes)
                 if not ok:
                     raise RuntimeError(f"Competition download stopped for {file_name}: {reason}")
-                api.competition_download_file(
-                    COMPETITION_SLUG,
-                    file_name=file_name,
-                    path=str(comp_dir),
-                    quiet=True,
-                    unzip=True,
+                _retry_kaggle_call(
+                    lambda fn=file_name: api.competition_download_file(
+                        COMPETITION_SLUG,
+                        file_name=fn,
+                        path=str(comp_dir),
+                        quiet=True,
+                        unzip=True,
+                    ),
+                    sleep_fn=self._sleep_fn,
                 )
-                target = comp_dir / file_name
                 actual_size = target.stat().st_size if target.exists() else total_bytes
                 self.budget.record(actual_size)
                 downloaded.append(
@@ -430,18 +535,26 @@ class KaggleClient:
 
         while True:
             if hasattr(api, "list_kernel_session_output_page"):
-                resp = api.list_kernel_session_output_page(owner, slug, page_token=page_token, page_size=50)
+                resp = _retry_kaggle_call(
+                    lambda tok=page_token: api.list_kernel_session_output_page(
+                        owner, slug, page_token=tok, page_size=50
+                    ),
+                    sleep_fn=self._sleep_fn,
+                )
             else:
                 from kagglesdk.kernels.types.kernels_api_service import ApiListKernelSessionOutputRequest
 
-                with api.build_kaggle_client() as kc:
-                    req = ApiListKernelSessionOutputRequest()
-                    req.user_name = owner
-                    req.kernel_slug = slug
-                    req.page_size = 50
-                    if page_token:
-                        req.page_token = page_token
-                    resp = kc.kernels.kernels_api_client.list_kernel_session_output(req)
+                def _sdk_list_output(tok: str | None = page_token) -> Any:
+                    with api.build_kaggle_client() as kc:
+                        req = ApiListKernelSessionOutputRequest()
+                        req.user_name = owner
+                        req.kernel_slug = slug
+                        req.page_size = 50
+                        if tok:
+                            req.page_token = tok
+                        return kc.kernels.kernels_api_client.list_kernel_session_output(req)
+
+                resp = _retry_kaggle_call(_sdk_list_output, sleep_fn=self._sleep_fn)
 
             for item in getattr(resp, "files", None) or []:
                 fname = getattr(item, "file_name", "") or ""
@@ -475,10 +588,13 @@ class KaggleClient:
         staging_dir.mkdir(parents=True, exist_ok=True)
 
         # Never pass excludeNonAccessedDatasources=true directly (causes HTTP 400 on /api/v1/kernels/list).
-        raw_kernels = api.kernels_list(
-            competition=COMPETITION_SLUG,
-            sort_by="scoreDescending",
-            page_size=page_size,
+        raw_kernels = _retry_kaggle_call(
+            lambda: api.kernels_list(
+                competition=COMPETITION_SLUG,
+                sort_by="scoreDescending",
+                page_size=page_size,
+            ),
+            sleep_fn=self._sleep_fn,
         ) or []
 
         entries: list[dict[str, Any]] = []
@@ -495,7 +611,10 @@ class KaggleClient:
                     shutil.rmtree(probe_dir)
                 probe_dir.mkdir(parents=True, exist_ok=True)
 
-                api.kernels_pull(ref, path=str(probe_dir), metadata=True, quiet=True)
+                _retry_kaggle_call(
+                    lambda r=ref, p=str(probe_dir): api.kernels_pull(r, path=p, metadata=True, quiet=True),
+                    sleep_fn=self._sleep_fn,
+                )
                 meta_file = probe_dir / "kernel-metadata.json"
                 if not meta_file.exists():
                     continue
@@ -649,7 +768,10 @@ class KaggleClient:
                 total_ds_bytes = 0
                 page_token: str | None = None
                 while True:
-                    resp = api.dataset_list_files(ds_ref, page_token=page_token, page_size=100)
+                    resp = _retry_kaggle_call(
+                        lambda dr=ds_ref, tok=page_token: api.dataset_list_files(dr, page_token=tok, page_size=100),
+                        sleep_fn=self._sleep_fn,
+                    )
                     for f in getattr(resp, "files", None) or []:
                         fname = getattr(f, "name", "") or ""
                         fbytes = int(getattr(f, "total_bytes", 0) or 0)
@@ -668,7 +790,12 @@ class KaggleClient:
                 ds_dir.mkdir(parents=True, exist_ok=True)
                 downloaded_files: list[str] = []
                 for fname, fbytes in files_list:
-                    api.dataset_download_file(ds_ref, file_name=fname, path=str(ds_dir), quiet=True, unzip=True)
+                    _retry_kaggle_call(
+                        lambda dr=ds_ref, fn=fname, dp=str(ds_dir): api.dataset_download_file(
+                            dr, file_name=fn, path=dp, quiet=True, unzip=True
+                        ),
+                        sleep_fn=self._sleep_fn,
+                    )
                     target = ds_dir / fname
                     actual = target.stat().st_size if target.exists() else fbytes
                     self.budget.record(actual)
@@ -694,7 +821,10 @@ class KaggleClient:
                 continue
             try:
                 ks_dir.mkdir(parents=True, exist_ok=True)
-                api.kernels_pull(ks_ref, path=str(ks_dir), metadata=True, quiet=True)
+                _retry_kaggle_call(
+                    lambda kr=ks_ref, kp=str(ks_dir): api.kernels_pull(kr, path=kp, metadata=True, quiet=True),
+                    sleep_fn=self._sleep_fn,
+                )
                 owner, slug = _split_ref(ks_ref)
                 out_files, log_text = self._list_kernel_session_output_pages(owner, slug)
                 if log_text:
@@ -786,54 +916,67 @@ def prepare_bundle_dir(
 
     manifest = json.loads(m_path.read_text(encoding="utf-8"))
     top10_root = root / "downloads" / "top10"
-    if not top10_root.exists():
+    comp_root = root / "downloads" / "competition"
+    kickmix_dir = comp_root / "kickmix"
+    verifiers_dir = comp_root / "verifiers"
+    if not top10_root.exists() and not kickmix_dir.is_dir() and not verifiers_dir.is_dir():
         return {"copied_files": 0, "total_bytes": 0, "skipped_files": 0}
 
     # Priority order:
     # 0: notebooks, metadata, logs, json/md/txt receipts
-    # 1: invsqrt/*.kmb and dfthcsos/* (angle_k_*.kmb, submission.npz)
+    # 1: invsqrt/*.kmb, dfthcsos/* (angle_k_*.kmb, submission.npz), and competition kickmix/ + verifiers/
     # 2: other non-zip, non-dqi files (plots, etc.)
     # 3: dqi*.kmb (often ~886 MB each, only pack unique small ones that fit)
     # Exclude raw submission.zip when unpacked files already exist.
     candidates: list[tuple[int, int, Path, Path]] = []
-    for entry in manifest.get("entries", []):
-        for key in ("notebook_path", "metadata_path", "log_path"):
-            rel = entry.get(key)
-            if rel:
-                p = root / rel
+    if top10_root.exists():
+        for entry in manifest.get("entries", []):
+            for key in ("notebook_path", "metadata_path", "log_path"):
+                rel = entry.get(key)
+                if rel:
+                    p = root / rel
+                    if p.is_file():
+                        candidates.append((0, p.stat().st_size, p, b_dir / rel))
+
+        unpacked_dirs: set[Path] = set()
+        for p in sorted(top10_root.rglob("*")):
+            if p.is_dir() and p.name == "_unpacked":
+                unpacked_dirs.add(p.parent)
+
+        for p in sorted(top10_root.rglob("*")):
+            if not p.is_file():
+                continue
+            rel = _rel_path(p, root)
+            lname = p.name.lower()
+            if lname == "submission.zip" and p.parent in unpacked_dirs:
+                continue
+            if p.suffix.lower() in {".ipynb", ".py", ".json", ".log", ".md", ".txt"}:
+                prio = 0
+            elif lname.startswith("invsqrt") or "dfthcsos" in rel.lower() or lname.startswith("angle_k_") or lname == "submission.npz":
+                prio = 1
+            elif lname.startswith("dqi") and lname.endswith(".kmb"):
+                prio = 3
+            else:
+                prio = 2
+            candidates.append((prio, p.stat().st_size, p, b_dir / rel))
+
+    for comp_sub in (kickmix_dir, verifiers_dir):
+        if comp_sub.is_dir():
+            for p in sorted(comp_sub.rglob("*")):
                 if p.is_file():
-                    candidates.append((0, p.stat().st_size, p, b_dir / rel))
-
-    unpacked_dirs: set[Path] = set()
-    for p in sorted(top10_root.rglob("*")):
-        if p.is_dir() and p.name == "_unpacked":
-            unpacked_dirs.add(p.parent)
-
-    for p in sorted(top10_root.rglob("*")):
-        if not p.is_file():
-            continue
-        rel = _rel_path(p, root)
-        lname = p.name.lower()
-        if lname == "submission.zip" and p.parent in unpacked_dirs:
-            continue
-        if p.suffix.lower() in {".ipynb", ".py", ".json", ".log", ".md", ".txt"}:
-            prio = 0
-        elif lname.startswith("invsqrt") or "dfthcsos" in rel.lower() or lname.startswith("angle_k_") or lname == "submission.npz":
-            prio = 1
-        elif lname.startswith("dqi") and lname.endswith(".kmb"):
-            prio = 3
-        else:
-            prio = 2
-        candidates.append((prio, p.stat().st_size, p, b_dir / rel))
+                    rel = _rel_path(p, root)
+                    candidates.append((1, p.stat().st_size, p, b_dir / rel))
 
     # Deduplicate destinations; deduplicate standalone files by SHA-256,
     # while preserving all files inside distinct dfthcsos candidate directories
-    # (hardlinking identical blobs to save disk while keeping every candidate dir complete).
+    # and competition kickmix/verifiers directories
+    # (hardlinking identical blobs to save disk while keeping every directory complete).
     seen_dests: set[Path] = set()
     seen_hashes: dict[str, Path] = {}
     total_bytes = 0
     copied_files = 0
     skipped_files = 0
+    comp_root_resolved = comp_root.resolve()
 
     candidates.sort(key=lambda item: (item[0], item[1], str(item[2])))
     for _prio, size, src, dst in candidates:
@@ -845,8 +988,10 @@ def prepare_bundle_dir(
             src.parent.name.lower() == "dfthcsos"
             or (src.parent / "submission.npz").is_file()
         )
+        src_resolved = src.resolve()
+        is_competition_member = str(src_resolved).startswith(str(comp_root_resolved) + os.sep)
         existing_dst = seen_hashes.get(sha)
-        if existing_dst is not None and not is_dfthcsos_member:
+        if existing_dst is not None and not (is_dfthcsos_member or is_competition_member):
             skipped_files += 1
             continue
         if total_bytes + size > max_bytes:
