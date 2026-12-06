@@ -1,0 +1,605 @@
+"""Portfolio builder, optimizer orchestrator, multi-salt gate, and submission.zip packager."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import time
+import zipfile
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Sequence
+
+from vqcc.optimizers import KickmixUnavailableError, import_kickmix
+from vqcc.optimizers.dfthcsos_opt import list_angle_files, optimize_dfthcsos, purge_angle_files
+from vqcc.optimizers.dqi_opt import optimize_dqi
+from vqcc.optimizers.invsqrt_opt import optimize_invsqrt
+from vqcc.verifier_runner import (
+    DEFAULT_SALTS,
+    DEFAULT_TOTAL_BUDGET_S,
+    FAST_SALTS,
+    VerifierPaths,
+    VerifierRunner,
+    compute_sha256,
+    write_verification_summary,
+)
+
+_ANGLE_RE = re.compile(r"^angle_k_(\d+)\.(kmb|kmx)$")
+
+
+class BuildSubmissionError(RuntimeError):
+    """Raised when no valid portfolio passes verification or staging fails."""
+
+
+@dataclass(frozen=True)
+class CandidateItem:
+    """Discovered candidate asset for one of the three tasks."""
+
+    task: str
+    path: Path
+    source_label: str
+    fingerprint: str
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+def _dfthcsos_fingerprint(directory: Path) -> str:
+    h = hashlib.sha256()
+    npz = directory / "submission.npz"
+    if npz.is_file():
+        h.update(b"npz:")
+        h.update(compute_sha256(npz).encode("ascii"))
+    for ap in list_angle_files(directory):
+        h.update(f"|{ap.name}:".encode("ascii"))
+        h.update(compute_sha256(ap).encode("ascii"))
+    return h.hexdigest()
+
+
+def discover_candidate_pool(
+    work_dir: Path | str = ".",
+    *,
+    manifest_path: Path | str = "analysis/top10_manifest.json",
+    extra_dirs: Sequence[Path | str] = (),
+    include_sample_submission: bool = True,
+) -> dict[str, list[CandidateItem]]:
+    """Collect deduplicated invsqrt, dqi, and dfthcsos candidates from manifest and workspace."""
+    root = Path(work_dir).resolve()
+    pool: dict[str, list[CandidateItem]] = {"invsqrt": [], "dqi": [], "dfthcsos": []}
+    seen: dict[str, set[str]] = {"invsqrt": set(), "dqi": set(), "dfthcsos": set()}
+
+    def _add_invsqrt(p: Path, label: str) -> None:
+        if not p.is_file():
+            return
+        fp = compute_sha256(p)
+        if fp not in seen["invsqrt"]:
+            seen["invsqrt"].add(fp)
+            pool["invsqrt"].append(CandidateItem("invsqrt", p.resolve(), label, fp))
+
+    def _add_dqi(p: Path, label: str) -> None:
+        if not p.is_file():
+            return
+        fp = compute_sha256(p)
+        if fp not in seen["dqi"]:
+            seen["dqi"].add(fp)
+            pool["dqi"].append(CandidateItem("dqi", p.resolve(), label, fp))
+
+    def _add_dfth(d: Path, label: str) -> None:
+        if not d.is_dir() or not (d / "submission.npz").is_file() or not list_angle_files(d):
+            return
+        fp = _dfthcsos_fingerprint(d)
+        if fp not in seen["dfthcsos"]:
+            seen["dfthcsos"].add(fp)
+            pool["dfthcsos"].append(CandidateItem("dfthcsos", d.resolve(), label, fp))
+
+    # 1. Manifest entries (ordered by rank)
+    m_path = Path(manifest_path)
+    if not m_path.is_absolute():
+        m_path = root / m_path
+    if m_path.is_file():
+        manifest = json.loads(m_path.read_text(encoding="utf-8"))
+        for entry in manifest.get("entries", []):
+            ref = entry.get("ref") or f"rank_{entry.get('rank', '?')}"
+            cands = entry.get("extracted_candidates", {})
+            for item in cands.get("invsqrt", []):
+                rel = item.get("path")
+                if rel:
+                    _add_invsqrt(root / rel, f"manifest:{ref}")
+            for item in cands.get("dqi", []):
+                rel = item.get("path")
+                if rel:
+                    _add_dqi(root / rel, f"manifest:{ref}")
+            for item in cands.get("dfthcsos", []):
+                rel = item.get("dir")
+                if rel:
+                    _add_dfth(root / rel, f"manifest:{ref}")
+
+    # 2. Scan downloads/top10, downloads/datasets, downloads/aux_kernels, and extra_dirs
+    scan_roots: list[tuple[Path, str]] = [
+        (root / "downloads" / "top10", "downloads/top10"),
+        (root / "downloads" / "datasets", "downloads/datasets"),
+        (root / "downloads" / "aux_kernels", "downloads/aux_kernels"),
+    ]
+    for ed in extra_dirs:
+        ep = Path(ed)
+        if not ep.is_absolute():
+            ep = root / ep
+        scan_roots.append((ep, f"extra:{ep.name}"))
+
+    for base_dir, prefix in scan_roots:
+        if not base_dir.is_dir():
+            continue
+        for p in sorted(base_dir.rglob("*")):
+            if not p.is_file():
+                continue
+            lname = p.name.lower()
+            if lname.startswith("invsqrt") and lname.endswith((".kmb", ".kmx")):
+                _add_invsqrt(p, f"{prefix}:{p.parent.name}")
+            elif lname.startswith("dqi") and lname.endswith((".kmb", ".kmx")):
+                _add_dqi(p, f"{prefix}:{p.parent.name}")
+            elif lname == "submission.npz":
+                _add_dfth(p.parent, f"{prefix}:{p.parent.name}")
+
+    # 3. Competition sample_submission fallback
+    if include_sample_submission:
+        sample_dir = root / "downloads" / "competition" / "sample_submission"
+        if sample_dir.is_dir():
+            _add_invsqrt(sample_dir / "invsqrt.kmb", "sample_submission")
+            _add_dqi(sample_dir / "dqi.kmb", "sample_submission")
+            _add_dfth(sample_dir / "dfthcsos", "sample_submission")
+
+    return pool
+
+
+def _stage_circuit_as_kmb(src: Path, dst: Path, kickmix_dir: Path | str | None = None) -> None:
+    """Copy a .kmb file directly, or convert a .kmx circuit to .kmb binary via kickmix."""
+    if src.suffix.lower() != ".kmx":
+        shutil.copy2(src, dst)
+        return
+    try:
+        km = import_kickmix(kickmix_dir)
+    except KickmixUnavailableError as exc:
+        raise BuildSubmissionError(
+            f"Cannot convert {src.name} (.kmx) to binary .kmb without kickmix: {exc}"
+        ) from exc
+    circ = km.Circuit.from_file(str(src), format="kmx")
+    circ.to_file(str(dst), format="kmb")
+
+
+def stage_submission_dir(
+    staging_dir: Path | str,
+    *,
+    invsqrt_path: Path | str,
+    dqi_path: Path | str,
+    dfthcsos_dir: Path | str,
+    kickmix_dir: Path | str | None = None,
+) -> Path:
+    """Stage validated components cleanly into `staging_dir` (purging stale angle_k_*)."""
+    stage = Path(staging_dir).resolve()
+    dft_dst = stage / "dfthcsos"
+    stage.mkdir(parents=True, exist_ok=True)
+    dft_dst.mkdir(parents=True, exist_ok=True)
+
+    # Mandatory hygiene: purge any stale angle_k_* files before writing candidate family
+    purge_angle_files(dft_dst)
+    npz_dst = dft_dst / "submission.npz"
+    if npz_dst.exists():
+        npz_dst.unlink()
+
+    inv_src = Path(invsqrt_path).resolve()
+    dqi_src = Path(dqi_path).resolve()
+    dft_src = Path(dfthcsos_dir).resolve()
+
+    if not inv_src.is_file():
+        raise FileNotFoundError(f"Missing invsqrt circuit: {inv_src}")
+    if not dqi_src.is_file():
+        raise FileNotFoundError(f"Missing dqi circuit: {dqi_src}")
+    if not (dft_src / "submission.npz").is_file():
+        raise FileNotFoundError(f"Missing dfthcsos/submission.npz in {dft_src}")
+
+    angles = list_angle_files(dft_src)
+    if not angles:
+        raise BuildSubmissionError(f"No angle_k_* files found in {dft_src}")
+    expected_indices = list(range(len(angles)))
+    actual_indices = [int(_ANGLE_RE.match(p.name).group(1)) for p in angles]  # type: ignore[union-attr]
+    if actual_indices != expected_indices:
+        raise BuildSubmissionError(
+            f"Non-contiguous angle_k_* indices in {dft_src}: {actual_indices}"
+        )
+
+    _stage_circuit_as_kmb(inv_src, stage / "invsqrt.kmb", kickmix_dir=kickmix_dir)
+    _stage_circuit_as_kmb(dqi_src, stage / "dqi.kmb", kickmix_dir=kickmix_dir)
+    shutil.copy2(dft_src / "submission.npz", npz_dst)
+    for ap in angles:
+        shutil.copy2(ap, dft_dst / ap.name)
+
+    return stage
+
+
+def pack_submission_zip(staging_dir: Path | str, out_zip: Path | str) -> Path:
+    """Pack clean `staging_dir` into `out_zip` atomically and verify archive contents."""
+    stage = Path(staging_dir).resolve()
+    dest = Path(out_zip).resolve()
+    dest.parent.mkdir(parents=True, exist_ok=True)
+
+    inv = stage / "invsqrt.kmb"
+    dqi = stage / "dqi.kmb"
+    dft_dir = stage / "dfthcsos"
+    npz = dft_dir / "submission.npz"
+    angles = list_angle_files(dft_dir)
+
+    if not inv.is_file() or not dqi.is_file() or not npz.is_file() or not angles:
+        raise BuildSubmissionError(f"Staging directory {stage} is incomplete.")
+
+    members: list[tuple[Path, str]] = [
+        (inv, "invsqrt.kmb"),
+        (dqi, "dqi.kmb"),
+        *[(ap, f"dfthcsos/{ap.name}") for ap in angles],
+        (npz, "dfthcsos/submission.npz"),
+    ]
+
+    tmp_zip = dest.with_suffix(".zip.tmp")
+    with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for src_p, arcname in members:
+            zf.write(src_p, arcname=arcname)
+
+    with zipfile.ZipFile(tmp_zip, "r") as zf:
+        if zf.testzip() is not None:
+            tmp_zip.unlink(missing_ok=True)
+            raise BuildSubmissionError("Created submission.zip failed CRC integrity check")
+        names = set(zf.namelist())
+        expected = {arc for _, arc in members}
+        if names != expected:
+            tmp_zip.unlink(missing_ok=True)
+            raise BuildSubmissionError(
+                f"submission.zip member mismatch: expected {sorted(expected)}, got {sorted(names)}"
+            )
+
+    os.replace(tmp_zip, dest)
+    return dest
+
+
+def build_and_verify_submission(
+    work_dir: Path | str = ".",
+    *,
+    manifest_path: Path | str = "analysis/top10_manifest.json",
+    extra_dirs: Sequence[Path | str] = (),
+    out_zip: Path | str = "artifacts/submission.zip",
+    summary_out: Path | str = "artifacts/verification_summary.json",
+    verifier_runner: VerifierRunner | None = None,
+    salts: Sequence[str] = DEFAULT_SALTS,
+    run_optimizers: bool = True,
+    total_budget_s: float = DEFAULT_TOTAL_BUDGET_S,
+    stage_a_shots_x: int | None = None,
+    stage_a_dqi_shots: int | None = None,
+    stage_a_dfth_shots: int | None = None,
+) -> dict[str, Any]:
+    """Run full candidate screening, optimization, multi-salt verification, and zip packing."""
+    if stage_a_shots_x is not None and (stage_a_shots_x <= 0 or stage_a_shots_x % 64 != 0):
+        raise ValueError(
+            f"stage_a_shots_x must be a positive multiple of 64 (official invsqrt batch_size=256 divides 3133452*64), got {stage_a_shots_x}"
+        )
+    if stage_a_dqi_shots is not None and (stage_a_dqi_shots <= 0 or stage_a_dqi_shots % 256 != 0):
+        raise ValueError(
+            f"stage_a_dqi_shots must be a positive multiple of 256 (official dqi batch_size=256), got {stage_a_dqi_shots}"
+        )
+    if stage_a_dfth_shots is not None and stage_a_dfth_shots <= 0:
+        raise ValueError(f"stage_a_dfth_shots must be positive, got {stage_a_dfth_shots}")
+
+    t_start = time.monotonic()
+    root = Path(work_dir).resolve()
+    runner = verifier_runner or VerifierRunner(
+        paths=VerifierPaths.discover(root), work_dir=root
+    )
+
+    pool = discover_candidate_pool(
+        root, manifest_path=manifest_path, extra_dirs=extra_dirs, include_sample_submission=True
+    )
+    for task in ("invsqrt", "dqi", "dfthcsos"):
+        if not pool[task]:
+            raise BuildSubmissionError(
+                f"No candidates discovered for task '{task}'. Check downloads/top10 or downloads/competition/sample_submission."
+            )
+
+    work_build = root / "artifacts" / "_build_work"
+    if work_build.exists():
+        shutil.rmtree(work_build)
+    work_build.mkdir(parents=True, exist_ok=True)
+
+    # 1. Stage A pre-screening on default salt "" with budget enforcement & full-shot caching
+    ranked: dict[str, list[tuple[float, CandidateItem]]] = {
+        "invsqrt": [],
+        "dqi": [],
+        "dfthcsos": [],
+    }
+    full_shot_cache: dict[tuple[str, str, str, bool], dict[str, Any]] = {}
+    stage_a_budget = total_budget_s * 0.35
+
+    for cand in pool["invsqrt"]:
+        if ranked["invsqrt"] and (time.monotonic() - t_start) >= stage_a_budget:
+            break
+        res = runner.verify_invsqrt(cand.path, salt="", shots_per_x=stage_a_shots_x)
+        if stage_a_shots_x in (None, 64):
+            full_shot_cache[("invsqrt", cand.fingerprint, "", True)] = res
+        if res["status"] == "PASS" and res["cost"] is not None:
+            ranked["invsqrt"].append((float(res["cost"]), cand))
+
+    for cand in pool["dqi"]:
+        if ranked["dqi"] and (time.monotonic() - t_start) >= stage_a_budget:
+            break
+        res = runner.verify_dqi(
+            cand.path,
+            salt="",
+            num_shots=stage_a_dqi_shots,
+            require_zero_failures=True,
+        )
+        if stage_a_dqi_shots is None:
+            full_shot_cache[("dqi", cand.fingerprint, "", True)] = res
+        if res["status"] == "PASS" and res["cost"] is not None:
+            ranked["dqi"].append((float(res["cost"]), cand))
+
+    for cand in pool["dfthcsos"]:
+        if ranked["dfthcsos"] and (time.monotonic() - t_start) >= stage_a_budget:
+            break
+        res = runner.verify_dfthcsos(
+            cand.path,
+            salt="",
+            shots_per_address=stage_a_dfth_shots,
+            strict_margins=True,
+        )
+        if stage_a_dfth_shots is None:
+            full_shot_cache[("dfthcsos", cand.fingerprint, "", True)] = res
+        if res["status"] == "PASS" and res["cost"] is not None:
+            ranked["dfthcsos"].append((float(res["cost"]), cand))
+
+    # If strict zero-failure or strict margin filtered out every DQI/dfthcsos candidate in Stage A,
+    # fall back to unfiltered PASS so we always evaluate the pool cleanly in Stage B.
+    if not ranked["dqi"]:
+        for cand in pool["dqi"]:
+            res = runner.verify_dqi(
+                cand.path, salt="", num_shots=stage_a_dqi_shots, require_zero_failures=False
+            )
+            if res["status"] == "PASS" and res["cost"] is not None:
+                ranked["dqi"].append((float(res["cost"]), cand))
+    if not ranked["dfthcsos"]:
+        for cand in pool["dfthcsos"]:
+            res = runner.verify_dfthcsos(
+                cand.path, salt="", shots_per_address=stage_a_dfth_shots, strict_margins=False
+            )
+            if res["status"] == "PASS" and res["cost"] is not None:
+                ranked["dfthcsos"].append((float(res["cost"]), cand))
+
+    for task in ("invsqrt", "dqi", "dfthcsos"):
+        ranked[task].sort(key=lambda item: item[0])
+        if not ranked[task]:
+            raise BuildSubmissionError(f"All candidates failed Stage A verification for task '{task}'.")
+
+    # 2. Run optimizers on the top candidate per task (when enabled and within budget)
+    opt_candidates: dict[str, list[CandidateItem]] = {
+        task: [c for _, c in ranked[task]] for task in ("invsqrt", "dqi", "dfthcsos")
+    }
+    if run_optimizers and (time.monotonic() - t_start) < total_budget_s * 0.5:
+        opt_dir = work_build / "optimized"
+        opt_dir.mkdir(parents=True, exist_ok=True)
+
+        # invsqrt optimizer
+        try:
+            top_inv = ranked["invsqrt"][0][1]
+            inv_out = opt_dir / "invsqrt.kmb"
+            inv_res = optimize_invsqrt(
+                top_inv.path,
+                inv_out,
+                verifier_runner=runner,
+                kickmix_dir=runner.paths.kickmix_dir,
+                verifiers_dir=runner.paths.verifiers_dir,
+                verify_salts=salts[:2] if len(salts) >= 2 else salts,
+            )
+            if inv_res.improved and inv_out.is_file():
+                opt_candidates["invsqrt"].insert(
+                    0,
+                    CandidateItem(
+                        "invsqrt",
+                        inv_out,
+                        f"optimized({top_inv.source_label})",
+                        compute_sha256(inv_out),
+                    ),
+                )
+        except Exception:
+            pass
+
+        # dfthcsos optimizer
+        try:
+            top_dft = ranked["dfthcsos"][0][1]
+            dft_out = opt_dir / "dfthcsos"
+            dft_res = optimize_dfthcsos(
+                top_dft.path,
+                dft_out,
+                verifier_runner=runner,
+                kickmix_dir=runner.paths.kickmix_dir,
+                verifiers_dir=runner.paths.verifiers_dir,
+                verify_salts=FAST_SALTS,
+            )
+            if dft_res.improved and (dft_out / "submission.npz").is_file():
+                opt_candidates["dfthcsos"].insert(
+                    0,
+                    CandidateItem(
+                        "dfthcsos",
+                        dft_out,
+                        f"optimized({top_dft.source_label})",
+                        _dfthcsos_fingerprint(dft_out),
+                    ),
+                )
+        except Exception:
+            pass
+
+        # dqi optimizer
+        try:
+            top_dqi = ranked["dqi"][0][1]
+            dqi_out = opt_dir / "dqi.kmb"
+            dqi_res = optimize_dqi(
+                top_dqi.path,
+                dqi_out,
+                verifier_runner=runner,
+                kickmix_dir=runner.paths.kickmix_dir,
+                verify_salts=salts,
+            )
+            if dqi_res.improved and dqi_out.is_file():
+                opt_candidates["dqi"].insert(
+                    0,
+                    CandidateItem(
+                        "dqi",
+                        dqi_out,
+                        f"optimized({top_dqi.source_label})",
+                        compute_sha256(dqi_out),
+                    ),
+                )
+        except Exception:
+            pass
+
+    # 3. Stage B multi-salt selection per task: pick lowest worst-salt cost that passes all salts
+    salt_list = list(salts) if salts else [""]
+    selected: dict[str, CandidateItem] = {}
+
+    for task in ("invsqrt", "dqi", "dfthcsos"):
+        best_item: CandidateItem | None = None
+        best_worst_cost: float | None = None
+        for cand in opt_candidates[task]:
+            if (time.monotonic() - t_start) >= total_budget_s * 0.85 and best_item is not None:
+                break
+            all_pass = True
+            worst_c = 0.0
+            for salt in salt_list:
+                cache_key = (task, cand.fingerprint, salt, True)
+                if cache_key in full_shot_cache:
+                    r = full_shot_cache[cache_key]
+                else:
+                    if task == "invsqrt":
+                        r = runner.verify_invsqrt(cand.path, salt=salt)
+                    elif task == "dqi":
+                        r = runner.verify_dqi(cand.path, salt=salt, require_zero_failures=True)
+                    else:
+                        r = runner.verify_dfthcsos(cand.path, salt=salt, strict_margins=True)
+                    full_shot_cache[cache_key] = r
+                if r["status"] != "PASS" or r["cost"] is None:
+                    all_pass = False
+                    break
+                worst_c = max(worst_c, float(r["cost"]))
+            if all_pass and (best_worst_cost is None or worst_c < best_worst_cost):
+                best_worst_cost = worst_c
+                best_item = cand
+
+        if best_item is None:
+            # Fallback to Stage A top candidate so Stage B archive verification reports exact failure reason
+            best_item = opt_candidates[task][0]
+        selected[task] = best_item
+
+    # 4. Stage & pack final submission.zip
+    staging_dir = work_build / "staged_submission"
+    stage_submission_dir(
+        staging_dir,
+        invsqrt_path=selected["invsqrt"].path,
+        dqi_path=selected["dqi"].path,
+        dfthcsos_dir=selected["dfthcsos"].path,
+        kickmix_dir=runner.paths.kickmix_dir,
+    )
+
+    out_zip_p = Path(out_zip)
+    if not out_zip_p.is_absolute():
+        out_zip_p = root / out_zip_p
+    pack_submission_zip(staging_dir, out_zip_p)
+
+    # 5. Re-verify the exact packed submission.zip across all Stage B salts
+    remaining_budget = max(60.0, total_budget_s - (time.monotonic() - t_start))
+    provenance = {
+        task: f"{item.source_label} ({item.fingerprint[:12]})"
+        for task, item in selected.items()
+    }
+    try:
+        rel_zip = out_zip_p.relative_to(root).as_posix()
+    except ValueError:
+        rel_zip = str(out_zip_p)
+
+    summary = runner.verify_submission_zip(
+        out_zip_p,
+        salts=salt_list,
+        stage="B",
+        total_budget_s=remaining_budget,
+        strict_margins=True,
+        require_dqi_zero_failures=True,
+        candidate_provenance=provenance,
+        display_zip_path=rel_zip,
+    )
+
+    summary_out_p = Path(summary_out)
+    if not summary_out_p.is_absolute():
+        summary_out_p = root / summary_out_p
+    write_verification_summary(summary, summary_out_p)
+    return summary
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="VQCC portfolio builder and submission packager")
+    parser.add_argument("--work-dir", default=".", help="Repository root directory")
+    parser.add_argument("--manifest", default="analysis/top10_manifest.json", help="Top-10 manifest JSON")
+    parser.add_argument(
+        "--extra-dir",
+        action="append",
+        default=[],
+        help="Optional extra directory containing candidate circuits",
+    )
+    parser.add_argument("--out-zip", default="artifacts/submission.zip", help="Output submission.zip path")
+    parser.add_argument(
+        "--summary-out",
+        default="artifacts/verification_summary.json",
+        help="Output verification_summary.json path",
+    )
+    parser.add_argument(
+        "--salts",
+        default=",".join(DEFAULT_SALTS),
+        help="Comma-separated Stage B salts",
+    )
+    parser.add_argument("--no-optimize", action="store_true", help="Skip optimizer passes")
+    parser.add_argument("--max-workers", type=int, default=None, help="Verifier worker count")
+    parser.add_argument(
+        "--budget-minutes",
+        type=float,
+        default=270.0,
+        help="Total build + verification budget in minutes (default 270)",
+    )
+    parser.add_argument("--stage-a-shots-x", type=int, default=None, help="Fast Stage A shots-per-x bound for invsqrt")
+    parser.add_argument("--stage-a-dqi-shots", type=int, default=None, help="Fast Stage A num-shots bound for dqi")
+    parser.add_argument("--stage-a-dfth-shots", type=int, default=None, help="Fast Stage A shots-per-address bound for dfthcsos")
+    args = parser.parse_args(list(argv) if argv is not None else None)
+
+    salts = [s.strip() for s in args.salts.split(",")] if args.salts is not None else list(DEFAULT_SALTS)
+    runner = VerifierRunner(
+        paths=VerifierPaths.discover(args.work_dir),
+        work_dir=args.work_dir,
+        max_workers=args.max_workers,
+    )
+    summary = build_and_verify_submission(
+        work_dir=args.work_dir,
+        manifest_path=args.manifest,
+        extra_dirs=args.extra_dir,
+        out_zip=args.out_zip,
+        summary_out=args.summary_out,
+        verifier_runner=runner,
+        salts=salts,
+        run_optimizers=not args.no_optimize,
+        total_budget_s=max(60.0, args.budget_minutes * 60.0),
+        stage_a_shots_x=args.stage_a_shots_x,
+        stage_a_dqi_shots=args.stage_a_dqi_shots,
+        stage_a_dfth_shots=args.stage_a_dfth_shots,
+    )
+    print(
+        f"Built {summary['submission_zip_path']} (sha256={summary['submission_zip_sha256'][:12]}): "
+        f"all_salts_pass={summary['all_salts_pass']}, "
+        f"worst_salt_gm={summary['worst_salt_gm_score']:.5f}"
+    )
+    return 0 if summary["all_salts_pass"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

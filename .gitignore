@@ -1,0 +1,26 @@
+# Secrets & local credentials
+.kaggle/
+.env
+.env.*
+
+# Large competition/circuit artifacts (must never be committed to GitHub)
+*.kmb
+*.kmx
+*.npz
+*.fcidump
+*.so
+submission.zip
+downloads/
+artifacts/
+
+# Python caches & packaging
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/

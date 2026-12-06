@@ -1,0 +1,917 @@
+"""Kaggle API client and Top-10 downloader for VQCC.
+
+Uses KAGGLE_API_TOKEN authentication exclusively (never logs or stores secrets).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import posixpath
+import re
+import shutil
+import zipfile
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import requests
+
+from vqcc import COMPETITION_ID, COMPETITION_SLUG
+
+DEFAULT_MAX_TOTAL_BYTES = 10 * 1024 * 1024 * 1024  # 10 GB overall cap
+DEFAULT_MIN_FREE_DISK_BYTES = 3 * 1024 * 1024 * 1024  # 3 GB min free disk guard
+DEFAULT_MAX_SOURCE_BYTES = int(1.5 * 1024 * 1024 * 1024)  # 1.5 GB per-source cap
+DEFAULT_BUNDLE_MAX_BYTES = 440 * 1024 * 1024  # < 450 MB Actions artifact cap
+CHUNK_SIZE = 1024 * 1024  # 1 MiB streaming chunks
+
+SCORE_PATTERNS = [
+    re.compile(r"(?:gm[_\s-]*score|leaderboard|lb|public[_\s-]*score|score)\s*[:=\s|-]*([1-9]\d\.\d{2,6})", re.I),
+    re.compile(r"\b([23]\d\.\d{3,5})\b"),
+]
+
+
+@dataclass
+class BudgetTracker:
+    """Tracks cumulative download footprint and enforces free-disk guards."""
+
+    max_total_bytes: int = DEFAULT_MAX_TOTAL_BYTES
+    min_free_disk_bytes: int = DEFAULT_MIN_FREE_DISK_BYTES
+    max_source_bytes: int = DEFAULT_MAX_SOURCE_BYTES
+    downloaded_bytes: int = 0
+
+    def check_available(self, dest_dir: Path, expected_bytes: int = 0) -> tuple[bool, str]:
+        if expected_bytes > self.max_source_bytes:
+            return False, f"expected size {expected_bytes} exceeds per-source cap {self.max_source_bytes}"
+        if self.downloaded_bytes + expected_bytes > self.max_total_bytes:
+            return False, (
+                f"projected total {self.downloaded_bytes + expected_bytes} "
+                f"exceeds total cap {self.max_total_bytes}"
+            )
+        probe = dest_dir if dest_dir.exists() else dest_dir.parent
+        while not probe.exists() and probe != probe.parent:
+            probe = probe.parent
+        free_bytes = shutil.disk_usage(probe).free
+        if free_bytes - expected_bytes < self.min_free_disk_bytes:
+            return False, (
+                f"free disk {free_bytes} minus {expected_bytes} drops below "
+                f"minimum guard {self.min_free_disk_bytes}"
+            )
+        return True, "ok"
+
+    def record(self, num_bytes: int) -> None:
+        self.downloaded_bytes += max(0, int(num_bytes))
+
+
+def _safe_slug_dir(ref: str) -> str:
+    owner, slug = _split_ref(ref)
+    clean_owner = re.sub(r"[^A-Za-z0-9_.-]+", "_", owner)
+    clean_slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", slug)
+    return f"{clean_owner}__{clean_slug}"
+
+
+def _split_ref(ref: str) -> tuple[str, str]:
+    clean = ref.split("/versions/")[0].strip("/")
+    parts = clean.split("/")
+    if len(parts) >= 2:
+        return parts[0], parts[1]
+    return "unknown", clean or "kernel"
+
+
+def _rel_path(path: Path, root: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return os.path.relpath(path, root).replace(os.sep, "/")
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        while True:
+            chunk = f.read(CHUNK_SIZE)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _extract_claimed_score(title: str, notebook_text: str = "", log_text: str = "") -> float | None:
+    """Extract plausible competition GM score (between 10.0 and 100.0) from text."""
+    for source in (log_text, title, notebook_text):
+        if not source:
+            continue
+        for pat in SCORE_PATTERNS:
+            matches = pat.findall(source)
+            for m in matches:
+                try:
+                    val = float(m)
+                except ValueError:
+                    continue
+                if 10.0 <= val <= 100.0:
+                    return val
+    return None
+
+
+def _read_notebook_text(notebook_path: Path | None) -> str:
+    if not notebook_path or not notebook_path.exists():
+        return ""
+    try:
+        raw = notebook_path.read_text(encoding="utf-8", errors="replace")
+        if notebook_path.suffix == ".ipynb":
+            nb = json.loads(raw)
+            chunks: list[str] = []
+            for cell in nb.get("cells", []):
+                src = cell.get("source", [])
+                if isinstance(src, list):
+                    chunks.append("".join(src))
+                elif isinstance(src, str):
+                    chunks.append(src)
+            return "\n".join(chunks)
+        return raw
+    except Exception:
+        return ""
+
+
+def _safe_unpack_zip(
+    zip_path: Path,
+    extract_dir: Path,
+    budget: BudgetTracker | None = None,
+    sha256_blobs: dict[str, Path] | None = None,
+) -> list[Path]:
+    """Safely extract zip contents into extract_dir, enforcing traversal, budget, and SHA-256 dedup."""
+    extracted: list[Path] = []
+    extract_dir.mkdir(parents=True, exist_ok=True)
+    root_real = extract_dir.resolve()
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        valid_infos: list[tuple[zipfile.ZipInfo, Path]] = []
+        total_uncompressed = 0
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            rel = posixpath.normpath(info.filename.replace("\\", "/")).lstrip("/")
+            if rel.startswith("..") or "/../" in f"/{rel}":
+                continue
+            target = (extract_dir / rel).resolve()
+            if not str(target).startswith(str(root_real) + os.sep) and target != root_real:
+                continue
+            valid_infos.append((info, target))
+            total_uncompressed += max(0, int(getattr(info, "file_size", 0) or 0))
+
+        if budget is not None:
+            ok, reason = budget.check_available(extract_dir, total_uncompressed)
+            if not ok:
+                raise RuntimeError(
+                    f"Unpack aborted by disk/budget guard for {zip_path.name}: {reason}"
+                )
+
+        for info, target in valid_infos:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp_target = target.with_suffix(target.suffix + ".part")
+            h = hashlib.sha256()
+            written = 0
+            try:
+                with zf.open(info, "r") as src, tmp_target.open("wb") as dst:
+                    while True:
+                        chunk = src.read(CHUNK_SIZE)
+                        if not chunk:
+                            break
+                        written += len(chunk)
+                        if budget is not None and written > budget.max_source_bytes:
+                            raise RuntimeError(
+                                f"Unpacked entry {info.filename} exceeded per-source cap ({budget.max_source_bytes} bytes)"
+                            )
+                        h.update(chunk)
+                        dst.write(chunk)
+            except Exception:
+                tmp_target.unlink(missing_ok=True)
+                raise
+
+            sha = h.hexdigest()
+            existing = sha256_blobs.get(sha) if sha256_blobs is not None else None
+            if existing is not None and existing.exists():
+                tmp_target.unlink(missing_ok=True)
+                if target.exists():
+                    target.unlink()
+                try:
+                    os.link(existing, target)
+                except OSError:
+                    shutil.copy2(existing, target)
+                    if budget is not None:
+                        budget.record(written)
+            else:
+                tmp_target.replace(target)
+                if sha256_blobs is not None:
+                    sha256_blobs[sha] = target
+                if budget is not None:
+                    budget.record(written)
+            extracted.append(target)
+    return extracted
+
+
+def _discover_candidates(output_dir: Path, work_dir: Path) -> dict[str, list[dict[str, Any]]]:
+    """Scan downloaded/unpacked output files for invsqrt, dqi, and dfthcsos candidates."""
+    candidates: dict[str, list[dict[str, Any]]] = {
+        "invsqrt": [],
+        "dqi": [],
+        "dfthcsos": [],
+    }
+    if not output_dir.exists():
+        return candidates
+
+    seen_invsqrt: set[str] = set()
+    seen_dqi: set[str] = set()
+    seen_dfth_dirs: set[Path] = set()
+
+    for path in sorted(output_dir.rglob("*")):
+        if not path.is_file():
+            continue
+        lower_name = path.name.lower()
+        if lower_name.startswith("invsqrt") and lower_name.endswith(".kmb"):
+            sha = _sha256_file(path)
+            if sha not in seen_invsqrt:
+                seen_invsqrt.add(sha)
+                candidates["invsqrt"].append({"path": _rel_path(path, work_dir), "sha256": sha})
+        elif lower_name.startswith("dqi") and lower_name.endswith(".kmb"):
+            sha = _sha256_file(path)
+            if sha not in seen_dqi:
+                seen_dqi.add(sha)
+                candidates["dqi"].append({"path": _rel_path(path, work_dir), "sha256": sha})
+        elif lower_name == "submission.npz":
+            parent = path.parent
+            if parent in seen_dfth_dirs:
+                continue
+            seen_dfth_dirs.add(parent)
+            angles = sorted(
+                [p for p in parent.iterdir() if p.is_file() and re.match(r"^angle_k_\d+\.(kmb|kmx)$", p.name)],
+                key=lambda p: int(re.search(r"(\d+)", p.name).group(1)),  # type: ignore[union-attr]
+            )
+            candidates["dfthcsos"].append(
+                {
+                    "dir": _rel_path(parent, work_dir),
+                    "npz_sha256": _sha256_file(path),
+                    "angle_count": len(angles),
+                    "angle_files": [_rel_path(p, work_dir) for p in angles],
+                }
+            )
+    return candidates
+
+
+class KaggleClient:
+    """Wrapper over Kaggle SDK/API v2.2.5 enforcing token auth, pagination, and disk budgets."""
+
+    def __init__(
+        self,
+        work_dir: Path | str = ".",
+        api: Any | None = None,
+        http_session: Any | None = None,
+        max_total_bytes: int = DEFAULT_MAX_TOTAL_BYTES,
+        min_free_disk_bytes: int = DEFAULT_MIN_FREE_DISK_BYTES,
+        max_source_bytes: int = DEFAULT_MAX_SOURCE_BYTES,
+        max_output_file_bytes: int | None = None,
+    ) -> None:
+        self.work_dir = Path(work_dir).resolve()
+        self.api = api
+        self.http_session = http_session or requests.Session()
+        self.max_output_file_bytes = max_output_file_bytes
+        self.budget = BudgetTracker(
+            max_total_bytes=max_total_bytes,
+            min_free_disk_bytes=min_free_disk_bytes,
+            max_source_bytes=max_source_bytes,
+        )
+        self._sha256_blobs: dict[str, Path] = {}
+        self._unpacked_zip_shas: set[str] = set()
+
+    def authenticate(self) -> Any:
+        """Validate KAGGLE_API_TOKEN and return an authenticated KaggleApi instance."""
+        if self.api is not None:
+            return self.api
+
+        token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
+        if not token:
+            raise RuntimeError(
+                "KAGGLE_API_TOKEN environment variable is missing or empty. "
+                "Set KAGGLE_API_TOKEN before invoking KaggleClient."
+            )
+
+        # Lazy import so unit tests using mocked `api` do not trigger kaggle.__init__ auto-auth.
+        from kaggle.api.kaggle_api_extended import KaggleApi
+
+        api = KaggleApi()
+        api.authenticate()
+        self.api = api
+        return api
+
+    def _stream_download(self, url: str, dest_path: Path) -> dict[str, Any]:
+        """Download via streaming GET (never HEAD), checking Content-Length and deduplicating SHA-256."""
+        dest_path.parent.mkdir(parents=True, exist_ok=True)
+        resp = self.http_session.get(url, stream=True, timeout=300)
+        resp.raise_for_status()
+
+        content_length_raw = resp.headers.get("Content-Length") or resp.headers.get("content-length")
+        expected_bytes = 0
+        if content_length_raw is not None:
+            try:
+                expected_bytes = int(content_length_raw)
+            except ValueError:
+                expected_bytes = 0
+
+        if self.max_output_file_bytes is not None and expected_bytes > self.max_output_file_bytes:
+            resp.close()
+            raise RuntimeError(
+                f"Download skipped for {dest_path.name}: Content-Length {expected_bytes} "
+                f"exceeds max_output_file_bytes {self.max_output_file_bytes}"
+            )
+
+        ok, reason = self.budget.check_available(dest_path.parent, expected_bytes)
+        if not ok:
+            resp.close()
+            raise RuntimeError(f"Download aborted by disk/budget guard for {dest_path.name}: {reason}")
+
+        tmp_path = dest_path.with_suffix(dest_path.suffix + ".part")
+        h = hashlib.sha256()
+        total_written = 0
+        try:
+            with tmp_path.open("wb") as f:
+                for chunk in resp.iter_content(chunk_size=CHUNK_SIZE):
+                    if not chunk:
+                        continue
+                    total_written += len(chunk)
+                    if total_written > self.budget.max_source_bytes:
+                        raise RuntimeError(
+                            f"Stream exceeded per-source cap ({self.budget.max_source_bytes} bytes) for {dest_path.name}"
+                        )
+                    h.update(chunk)
+                    f.write(chunk)
+        except Exception:
+            tmp_path.unlink(missing_ok=True)
+            raise
+        finally:
+            resp.close()
+
+        sha = h.hexdigest()
+        deduplicated = False
+        existing = self._sha256_blobs.get(sha)
+        if existing is not None and existing.exists():
+            tmp_path.unlink(missing_ok=True)
+            if dest_path.exists():
+                dest_path.unlink()
+            try:
+                os.link(existing, dest_path)
+                deduplicated = True
+            except OSError:
+                shutil.copy2(existing, dest_path)
+                self.budget.record(total_written)
+        else:
+            tmp_path.replace(dest_path)
+            self._sha256_blobs[sha] = dest_path
+            self.budget.record(total_written)
+
+        return {
+            "size_bytes": total_written,
+            "sha256": sha,
+            "deduplicated": deduplicated,
+            "local_path": _rel_path(dest_path, self.work_dir),
+        }
+
+    def download_competition_files(self, output_dir: Path | str = "downloads") -> list[dict[str, Any]]:
+        """Download all competition files (kickmix/, verifiers/, pdf, sample_submission/)."""
+        api = self.authenticate()
+        out_root = Path(output_dir)
+        if not out_root.is_absolute():
+            out_root = self.work_dir / out_root
+        comp_dir = out_root / "competition"
+        comp_dir.mkdir(parents=True, exist_ok=True)
+
+        downloaded: list[dict[str, Any]] = []
+        page_token: str | None = None
+        while True:
+            resp = api.competition_list_files(COMPETITION_SLUG, page_token=page_token, page_size=100)
+            files = getattr(resp, "files", None) or []
+            for item in files:
+                file_name = getattr(item, "name", None) or getattr(item, "ref", "")
+                total_bytes = int(getattr(item, "total_bytes", 0) or 0)
+                if not file_name:
+                    continue
+                ok, reason = self.budget.check_available(comp_dir, total_bytes)
+                if not ok:
+                    raise RuntimeError(f"Competition download stopped for {file_name}: {reason}")
+                api.competition_download_file(
+                    COMPETITION_SLUG,
+                    file_name=file_name,
+                    path=str(comp_dir),
+                    quiet=True,
+                    unzip=True,
+                )
+                target = comp_dir / file_name
+                actual_size = target.stat().st_size if target.exists() else total_bytes
+                self.budget.record(actual_size)
+                downloaded.append(
+                    {
+                        "name": file_name,
+                        "size_bytes": actual_size,
+                        "local_path": _rel_path(target, self.work_dir),
+                    }
+                )
+            page_token = getattr(resp, "next_page_token", None) or None
+            if not page_token:
+                break
+        return downloaded
+
+    def _list_kernel_session_output_pages(self, owner: str, slug: str) -> tuple[list[dict[str, str]], str]:
+        """Paginate list_kernel_session_output across all nextPageToken pages."""
+        api = self.authenticate()
+        all_files: list[dict[str, str]] = []
+        combined_log = ""
+        page_token: str | None = None
+
+        while True:
+            if hasattr(api, "list_kernel_session_output_page"):
+                resp = api.list_kernel_session_output_page(owner, slug, page_token=page_token, page_size=50)
+            else:
+                from kagglesdk.kernels.types.kernels_api_service import ApiListKernelSessionOutputRequest
+
+                with api.build_kaggle_client() as kc:
+                    req = ApiListKernelSessionOutputRequest()
+                    req.user_name = owner
+                    req.kernel_slug = slug
+                    req.page_size = 50
+                    if page_token:
+                        req.page_token = page_token
+                    resp = kc.kernels.kernels_api_client.list_kernel_session_output(req)
+
+            for item in getattr(resp, "files", None) or []:
+                fname = getattr(item, "file_name", "") or ""
+                url = getattr(item, "url", "") or ""
+                if fname and url:
+                    all_files.append({"file_name": fname, "url": url})
+
+            if not combined_log:
+                combined_log = getattr(resp, "log", "") or ""
+
+            page_token = getattr(resp, "next_page_token", None) or None
+            if not page_token:
+                break
+
+        return all_files, combined_log
+
+    def fetch_top_kernels(
+        self,
+        output_dir: Path | str = "downloads",
+        limit: int = 10,
+        page_size: int = 40,
+    ) -> list[dict[str, Any]]:
+        """Fetch top-N competition kernels matching excludeNonAccessedDatasources=true."""
+        api = self.authenticate()
+        out_root = Path(output_dir)
+        if not out_root.is_absolute():
+            out_root = self.work_dir / out_root
+        top_dir = out_root / "top10"
+        staging_dir = out_root / "_staging_kernels"
+        top_dir.mkdir(parents=True, exist_ok=True)
+        staging_dir.mkdir(parents=True, exist_ok=True)
+
+        # Never pass excludeNonAccessedDatasources=true directly (causes HTTP 400 on /api/v1/kernels/list).
+        raw_kernels = api.kernels_list(
+            competition=COMPETITION_SLUG,
+            sort_by="scoreDescending",
+            page_size=page_size,
+        ) or []
+
+        entries: list[dict[str, Any]] = []
+        try:
+            for item in raw_kernels:
+                if len(entries) >= limit:
+                    break
+                ref = getattr(item, "ref", "") or ""
+                if not ref:
+                    continue
+                owner, slug = _split_ref(ref)
+                probe_dir = staging_dir / _safe_slug_dir(ref)
+                if probe_dir.exists():
+                    shutil.rmtree(probe_dir)
+                probe_dir.mkdir(parents=True, exist_ok=True)
+
+                api.kernels_pull(ref, path=str(probe_dir), metadata=True, quiet=True)
+                meta_file = probe_dir / "kernel-metadata.json"
+                if not meta_file.exists():
+                    continue
+                meta = json.loads(meta_file.read_text(encoding="utf-8"))
+                comp_sources = list(meta.get("competition_sources") or [])
+                if COMPETITION_SLUG not in comp_sources:
+                    continue
+
+                rank = len(entries) + 1
+                entry_dir = top_dir / f"{rank:02d}_{_safe_slug_dir(ref)}"
+                if entry_dir.exists():
+                    shutil.rmtree(entry_dir)
+                shutil.move(str(probe_dir), str(entry_dir))
+
+                code_file = meta.get("code_file") or f"{slug}.ipynb"
+                notebook_path = entry_dir / code_file
+                if not notebook_path.exists():
+                    candidates_nb = sorted(
+                        [p for p in entry_dir.iterdir() if p.is_file() and p.suffix in {".ipynb", ".py", ".R", ".jl"}]
+                    )
+                    notebook_path = candidates_nb[0] if candidates_nb else entry_dir / f"{slug}.ipynb"
+
+                output_files_raw, log_text = self._list_kernel_session_output_pages(owner, slug)
+                log_path: Path | None = None
+                if log_text:
+                    log_path = entry_dir / f"{slug}.log"
+                    log_path.write_text(log_text, encoding="utf-8")
+
+                out_sub_dir = entry_dir / "output"
+                out_sub_dir.mkdir(parents=True, exist_ok=True)
+                downloaded_outputs: list[dict[str, Any]] = []
+                for out_item in output_files_raw:
+                    rel_name = posixpath.normpath(out_item["file_name"].replace("\\", "/")).lstrip("/")
+                    if rel_name.startswith("..") or "/../" in f"/{rel_name}":
+                        continue
+                    dest = (out_sub_dir / rel_name).resolve()
+                    if not str(dest).startswith(str(out_sub_dir.resolve())):
+                        continue
+                    try:
+                        info = self._stream_download(out_item["url"], dest)
+                        info["name"] = rel_name
+                    except Exception as exc:
+                        downloaded_outputs.append(
+                            {
+                                "name": rel_name,
+                                "size_bytes": 0,
+                                "sha256": None,
+                                "local_path": None,
+                                "error": str(exc),
+                            }
+                        )
+                        continue
+
+                    if dest.suffix.lower() == ".zip" and dest.name.lower() == "submission.zip":
+                        zip_sha = info.get("sha256")
+                        if info.get("deduplicated") or (zip_sha and zip_sha in self._unpacked_zip_shas):
+                            info["unpack_status"] = "skipped_duplicate"
+                        else:
+                            try:
+                                _safe_unpack_zip(
+                                    dest,
+                                    out_sub_dir / "_unpacked" / dest.stem,
+                                    budget=self.budget,
+                                    sha256_blobs=self._sha256_blobs,
+                                )
+                                if zip_sha:
+                                    self._unpacked_zip_shas.add(zip_sha)
+                                info["unpack_status"] = "unpacked"
+                            except Exception as exc:
+                                info["unpack_status"] = "error"
+                                info["unpack_error"] = str(exc)
+
+                    downloaded_outputs.append(info)
+
+                output_status = "ok" if (downloaded_outputs or log_text) else "empty_output"
+                nb_text = _read_notebook_text(notebook_path if notebook_path.exists() else None)
+                title = getattr(item, "title", None) or meta.get("title") or ref
+                last_run = getattr(item, "last_run_time", None)
+                if isinstance(last_run, datetime):
+                    last_run_str = last_run.astimezone(timezone.utc).isoformat()
+                elif last_run is not None:
+                    last_run_str = str(last_run)
+                else:
+                    last_run_str = None
+
+                claimed_score = _extract_claimed_score(title, nb_text, log_text)
+                extracted_candidates = _discover_candidates(out_sub_dir, self.work_dir)
+
+                entries.append(
+                    {
+                        "rank": rank,
+                        "ref": ref,
+                        "title": title,
+                        "author": getattr(item, "author", None) or owner,
+                        "last_run_time": last_run_str,
+                        "total_votes": int(getattr(item, "total_votes", 0) or 0),
+                        "claimed_score": claimed_score,
+                        "output_status": output_status,
+                        "notebook_path": _rel_path(notebook_path, self.work_dir) if notebook_path.exists() else None,
+                        "metadata_path": _rel_path(entry_dir / "kernel-metadata.json", self.work_dir),
+                        "log_path": _rel_path(log_path, self.work_dir) if log_path else None,
+                        "output_files": downloaded_outputs,
+                        "data_sources": {
+                            "competition": comp_sources,
+                            "datasets": list(meta.get("dataset_sources") or []),
+                            "kernels": list(meta.get("kernel_sources") or []),
+                            "models": list(meta.get("model_sources") or []),
+                        },
+                        "extracted_candidates": extracted_candidates,
+                    }
+                )
+        finally:
+            if staging_dir.exists():
+                shutil.rmtree(staging_dir, ignore_errors=True)
+
+        return entries
+
+    def download_auxiliary_sources(
+        self,
+        entries: list[dict[str, Any]],
+        output_dir: Path | str = "downloads",
+    ) -> dict[str, Any]:
+        """Download unique dataset_sources and depth-1 kernel_sources within budget guards."""
+        api = self.authenticate()
+        out_root = Path(output_dir)
+        if not out_root.is_absolute():
+            out_root = self.work_dir / out_root
+
+        unique_datasets: list[str] = []
+        unique_kernels: list[str] = []
+        seen_ds: set[str] = set()
+        seen_ks: set[str] = set()
+        top_refs = {e["ref"] for e in entries}
+
+        for entry in entries:
+            ds = entry.get("data_sources", {})
+            for d in ds.get("datasets", []) or []:
+                if d and d not in seen_ds:
+                    seen_ds.add(d)
+                    unique_datasets.append(d)
+            for k in ds.get("kernels", []) or []:
+                if k and k not in seen_ks and k not in top_refs:
+                    seen_ks.add(k)
+                    unique_kernels.append(k)
+
+        ds_results: list[dict[str, Any]] = []
+        for ds_ref in unique_datasets:
+            ds_dir = out_root / "datasets" / _safe_slug_dir(ds_ref)
+            try:
+                files_list: list[tuple[str, int]] = []
+                total_ds_bytes = 0
+                page_token: str | None = None
+                while True:
+                    resp = api.dataset_list_files(ds_ref, page_token=page_token, page_size=100)
+                    for f in getattr(resp, "files", None) or []:
+                        fname = getattr(f, "name", "") or ""
+                        fbytes = int(getattr(f, "total_bytes", 0) or 0)
+                        if fname:
+                            files_list.append((fname, fbytes))
+                            total_ds_bytes += fbytes
+                    page_token = getattr(resp, "next_page_token", None) or None
+                    if not page_token:
+                        break
+
+                ok, reason = self.budget.check_available(ds_dir, total_ds_bytes)
+                if not ok:
+                    ds_results.append({"ref": ds_ref, "status": "skipped_budget", "reason": reason, "total_bytes": total_ds_bytes})
+                    continue
+
+                ds_dir.mkdir(parents=True, exist_ok=True)
+                downloaded_files: list[str] = []
+                for fname, fbytes in files_list:
+                    api.dataset_download_file(ds_ref, file_name=fname, path=str(ds_dir), quiet=True, unzip=True)
+                    target = ds_dir / fname
+                    actual = target.stat().st_size if target.exists() else fbytes
+                    self.budget.record(actual)
+                    downloaded_files.append(_rel_path(target, self.work_dir))
+
+                ds_results.append(
+                    {
+                        "ref": ds_ref,
+                        "status": "ok",
+                        "total_bytes": total_ds_bytes,
+                        "files": downloaded_files,
+                    }
+                )
+            except Exception as exc:
+                ds_results.append({"ref": ds_ref, "status": "error", "error": str(exc)})
+
+        ks_results: list[dict[str, Any]] = []
+        for ks_ref in unique_kernels:
+            ks_dir = out_root / "aux_kernels" / _safe_slug_dir(ks_ref)
+            ok, reason = self.budget.check_available(ks_dir, 0)
+            if not ok:
+                ks_results.append({"ref": ks_ref, "status": "skipped_budget", "reason": reason})
+                continue
+            try:
+                ks_dir.mkdir(parents=True, exist_ok=True)
+                api.kernels_pull(ks_ref, path=str(ks_dir), metadata=True, quiet=True)
+                owner, slug = _split_ref(ks_ref)
+                out_files, log_text = self._list_kernel_session_output_pages(owner, slug)
+                if log_text:
+                    (ks_dir / f"{slug}.log").write_text(log_text, encoding="utf-8")
+                ks_out_dir = ks_dir / "output"
+                downloaded_ks_files: list[dict[str, Any]] = []
+                for out_item in out_files:
+                    rel_name = posixpath.normpath(out_item["file_name"].replace("\\", "/")).lstrip("/")
+                    if rel_name.startswith("..") or "/../" in f"/{rel_name}":
+                        continue
+                    dest = (ks_out_dir / rel_name).resolve()
+                    if not str(dest).startswith(str(ks_out_dir.resolve())):
+                        continue
+                    info = self._stream_download(out_item["url"], dest)
+                    info["name"] = rel_name
+                    downloaded_ks_files.append(info)
+                ks_results.append(
+                    {
+                        "ref": ks_ref,
+                        "status": "ok",
+                        "file_count": len(downloaded_ks_files),
+                        "dir": _rel_path(ks_dir, self.work_dir),
+                    }
+                )
+            except Exception as exc:
+                ks_results.append({"ref": ks_ref, "status": "error", "error": str(exc)})
+
+        return {"datasets": ds_results, "kernels": ks_results}
+
+    def run_download(
+        self,
+        output_dir: Path | str = "downloads",
+        manifest_path: Path | str = "analysis/top10_manifest.json",
+        limit: int = 10,
+        download_competition: bool = True,
+        download_aux_sources: bool = True,
+    ) -> dict[str, Any]:
+        """Execute full R1 download pipeline and emit analysis/top10_manifest.json."""
+        comp_files: list[dict[str, Any]] = []
+        if download_competition:
+            comp_files = self.download_competition_files(output_dir=output_dir)
+
+        entries = self.fetch_top_kernels(output_dir=output_dir, limit=limit)
+        aux_sources: dict[str, Any] = {"datasets": [], "kernels": []}
+        if download_aux_sources:
+            aux_sources = self.download_auxiliary_sources(entries, output_dir=output_dir)
+
+        manifest = {
+            "competition": COMPETITION_SLUG,
+            "competition_id": COMPETITION_ID,
+            "query": {
+                "sortBy": "scoreDescending",
+                "excludeNonAccessedDatasources": True,
+                "limit": limit,
+            },
+            "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
+            "downloaded_bytes": self.budget.downloaded_bytes,
+            "competition_files": comp_files,
+            "auxiliary_sources": aux_sources,
+            "entries": entries,
+        }
+
+        m_path = Path(manifest_path)
+        if not m_path.is_absolute():
+            m_path = self.work_dir / m_path
+        m_path.parent.mkdir(parents=True, exist_ok=True)
+        m_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        return manifest
+
+
+def prepare_bundle_dir(
+    work_dir: Path | str,
+    manifest_path: Path | str,
+    bundle_dir: Path | str,
+    max_bytes: int = DEFAULT_BUNDLE_MAX_BYTES,
+) -> dict[str, Any]:
+    """Create a deduplicated <450 MB staging bundle unpacking at repo root downloads/top10/."""
+    root = Path(work_dir).resolve()
+    m_path = Path(manifest_path)
+    if not m_path.is_absolute():
+        m_path = root / m_path
+    b_dir = Path(bundle_dir)
+    if not b_dir.is_absolute():
+        b_dir = root / b_dir
+
+    if b_dir.exists():
+        shutil.rmtree(b_dir)
+    b_dir.mkdir(parents=True, exist_ok=True)
+
+    manifest = json.loads(m_path.read_text(encoding="utf-8"))
+    top10_root = root / "downloads" / "top10"
+    if not top10_root.exists():
+        return {"copied_files": 0, "total_bytes": 0, "skipped_files": 0}
+
+    # Priority order:
+    # 0: notebooks, metadata, logs, json/md/txt receipts
+    # 1: invsqrt/*.kmb and dfthcsos/* (angle_k_*.kmb, submission.npz)
+    # 2: other non-zip, non-dqi files (plots, etc.)
+    # 3: dqi*.kmb (often ~886 MB each, only pack unique small ones that fit)
+    # Exclude raw submission.zip when unpacked files already exist.
+    candidates: list[tuple[int, int, Path, Path]] = []
+    for entry in manifest.get("entries", []):
+        for key in ("notebook_path", "metadata_path", "log_path"):
+            rel = entry.get(key)
+            if rel:
+                p = root / rel
+                if p.is_file():
+                    candidates.append((0, p.stat().st_size, p, b_dir / rel))
+
+    unpacked_dirs: set[Path] = set()
+    for p in sorted(top10_root.rglob("*")):
+        if p.is_dir() and p.name == "_unpacked":
+            unpacked_dirs.add(p.parent)
+
+    for p in sorted(top10_root.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = _rel_path(p, root)
+        lname = p.name.lower()
+        if lname == "submission.zip" and p.parent in unpacked_dirs:
+            continue
+        if p.suffix.lower() in {".ipynb", ".py", ".json", ".log", ".md", ".txt"}:
+            prio = 0
+        elif lname.startswith("invsqrt") or "dfthcsos" in rel.lower() or lname.startswith("angle_k_") or lname == "submission.npz":
+            prio = 1
+        elif lname.startswith("dqi") and lname.endswith(".kmb"):
+            prio = 3
+        else:
+            prio = 2
+        candidates.append((prio, p.stat().st_size, p, b_dir / rel))
+
+    # Deduplicate destinations; deduplicate standalone files by SHA-256,
+    # while preserving all files inside distinct dfthcsos candidate directories
+    # (hardlinking identical blobs to save disk while keeping every candidate dir complete).
+    seen_dests: set[Path] = set()
+    seen_hashes: dict[str, Path] = {}
+    total_bytes = 0
+    copied_files = 0
+    skipped_files = 0
+
+    candidates.sort(key=lambda item: (item[0], item[1], str(item[2])))
+    for _prio, size, src, dst in candidates:
+        if dst in seen_dests:
+            continue
+        seen_dests.add(dst)
+        sha = _sha256_file(src)
+        is_dfthcsos_member = (
+            src.parent.name.lower() == "dfthcsos"
+            or (src.parent / "submission.npz").is_file()
+        )
+        existing_dst = seen_hashes.get(sha)
+        if existing_dst is not None and not is_dfthcsos_member:
+            skipped_files += 1
+            continue
+        if total_bytes + size > max_bytes:
+            skipped_files += 1
+            continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if existing_dst is not None and existing_dst.exists():
+            try:
+                os.link(existing_dst, dst)
+            except OSError:
+                shutil.copy2(src, dst)
+        else:
+            shutil.copy2(src, dst)
+            seen_hashes[sha] = dst
+        total_bytes += size
+        copied_files += 1
+
+    return {
+        "copied_files": copied_files,
+        "skipped_files": skipped_files,
+        "total_bytes": total_bytes,
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="VQCC Kaggle Top-10 downloader")
+    parser.add_argument("--work-dir", default=".", help="Repository root directory")
+    parser.add_argument("--output-dir", default="downloads", help="Download target directory")
+    parser.add_argument("--manifest", default="analysis/top10_manifest.json", help="Output manifest JSON path")
+    parser.add_argument("--limit", type=int, default=10, help="Number of top kernels to download")
+    parser.add_argument("--page-size", type=int, default=40, help="Kaggle kernels_list page size")
+    parser.add_argument("--skip-competition", action="store_true", help="Skip competition file downloads")
+    parser.add_argument("--skip-aux-sources", action="store_true", help="Skip dataset/kernel auxiliary sources")
+    parser.add_argument("--prepare-bundle-dir", default=None, help="If set, build <450 MB top10-bundle directory")
+    parser.add_argument("--bundle-max-mb", type=int, default=440, help="Max bundle size in MiB")
+    parser.add_argument(
+        "--max-output-mb",
+        type=int,
+        default=None,
+        help="Optional per-file Content-Length cap in MiB (useful for fast local smoke tests)",
+    )
+    args = parser.parse_args(argv)
+
+    if args.prepare_bundle_dir:
+        stats = prepare_bundle_dir(
+            work_dir=args.work_dir,
+            manifest_path=args.manifest,
+            bundle_dir=args.prepare_bundle_dir,
+            max_bytes=args.bundle_max_mb * 1024 * 1024,
+        )
+        print(json.dumps(stats))
+        return 0
+
+    max_out_bytes = args.max_output_mb * 1024 * 1024 if args.max_output_mb is not None else None
+    client = KaggleClient(work_dir=args.work_dir, max_output_file_bytes=max_out_bytes)
+    manifest = client.run_download(
+        output_dir=args.output_dir,
+        manifest_path=args.manifest,
+        limit=args.limit,
+        download_competition=not args.skip_competition,
+        download_aux_sources=not args.skip_aux_sources,
+    )
+    print(f"Downloaded {len(manifest['entries'])} top kernels into {args.output_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

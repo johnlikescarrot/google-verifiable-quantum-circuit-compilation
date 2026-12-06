@@ -1,0 +1,1076 @@
+"""Best-submission guard, Kaggle submission client, and quota protector."""
+
+from __future__ import annotations
+
+import argparse
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import time
+from typing import Any, Callable, Protocol, Sequence
+
+try:
+    import vqcc as _vqcc
+except ImportError:  # pragma: no cover - fallback when package metadata is not yet installed
+    _vqcc = None
+
+COMPETITION_SLUG: str = getattr(
+    _vqcc, "COMPETITION_SLUG", "google-verifiable-quantum-circuit-compilation"
+)
+TARGET_GM_SCORE: float = float(getattr(_vqcc, "TARGET_GM_SCORE", 35.36103))
+MAX_DAILY_SUBMISSIONS: int = int(getattr(_vqcc, "MAX_DAILY_SUBMISSIONS", 5))
+MIN_SUBMISSION_DELTA: float = float(getattr(_vqcc, "MIN_SUBMISSION_DELTA", 0.005))
+DEFAULT_RESERVE_SLOTS: int = 2
+DEFAULT_POLL_TIMEOUT_S: float = 600.0
+DEFAULT_POLL_INTERVAL_S: float = 5.0
+DEFAULT_MAX_POLL_INTERVAL_S: float = 30.0
+KAGGLE_API_BASE_URL = "https://www.kaggle.com/api/v1"
+
+
+class SubmissionGuardError(RuntimeError):
+    """Base error for submission guard and Kaggle submission failures."""
+
+
+class MissingTokenError(SubmissionGuardError):
+    """Raised when KAGGLE_API_TOKEN is missing."""
+
+
+class SubmissionFailedError(SubmissionGuardError):
+    """Raised when Kaggle marks a submission as ERROR."""
+
+
+class SubmissionMissingFromHistoryError(SubmissionGuardError):
+    """Raised when a submitted archive does not appear in Kaggle history."""
+
+
+class SubmissionTimeoutError(SubmissionGuardError):
+    """Raised when polling for submission completion exceeds timeout."""
+
+
+def _redact_secret(text: str, secret: str | None) -> str:
+    if not secret:
+        return text
+    return text.replace(secret, "[REDACTED]")
+
+
+def _utc_now(now_fn: Callable[[], datetime] | None = None) -> datetime:
+    dt = now_fn() if now_fn is not None else datetime.now(timezone.utc)
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)
+
+
+def _format_utc_iso(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def parse_utc_datetime(value: Any) -> datetime | None:
+    """Parse Kaggle timestamp strings or datetimes into UTC datetime."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            return value.replace(tzinfo=timezone.utc)
+        return value.astimezone(timezone.utc)
+    if not isinstance(value, str):
+        return None
+    raw = value.strip()
+    if not raw:
+        return None
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    for candidate in (raw, raw.replace(" ", "T")):
+        try:
+            dt = datetime.fromisoformat(candidate)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc)
+        except ValueError:
+            continue
+    for fmt in ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(raw, fmt).replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+    return None
+
+
+def parse_optional_float(value: Any) -> float | None:
+    """Parse finite numeric score strings safely (rejects NaN and Inf)."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        fval = float(value)
+        return fval if math.isfinite(fval) else None
+    if isinstance(value, str):
+        stripped = value.strip()
+        if not stripped or stripped.lower() in {
+            "none",
+            "null",
+            "nan",
+            "inf",
+            "-inf",
+            "+inf",
+            "infinity",
+            "-infinity",
+            "+infinity",
+            "n/a",
+            "-",
+        }:
+            return None
+        try:
+            fval = float(stripped)
+            return fval if math.isfinite(fval) else None
+        except ValueError:
+            return None
+    return None
+
+
+def normalize_status(status: Any) -> str:
+    """Normalize Kaggle SubmissionStatus enum or string to uppercase name."""
+    if status is None:
+        return "UNKNOWN"
+    raw = getattr(status, "name", None) or str(status)
+    raw = raw.strip()
+    if "." in raw:
+        raw = raw.split(".")[-1]
+    return raw.upper() or "UNKNOWN"
+
+
+def compute_file_sha256(path: Path) -> str:
+    """Compute hex SHA-256 of a file in streaming chunks."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+@dataclass(frozen=True)
+class KaggleSubmissionRecord:
+    """Normalized representation of a Kaggle competition submission."""
+
+    ref: int | None
+    status: str
+    public_score: float | None
+    private_score: float | None
+    date_utc: datetime | None
+    description: str
+    error_description: str | None = None
+    file_name: str | None = None
+
+    @classmethod
+    def from_raw(cls, item: Any) -> "KaggleSubmissionRecord":
+        if isinstance(item, cls):
+            return item
+        if isinstance(item, dict):
+            getter = item.get
+        else:
+            getter = lambda key, default=None: getattr(item, key, default)
+
+        raw_ref = getter("ref")
+        try:
+            ref = int(raw_ref) if raw_ref is not None and str(raw_ref).strip() else None
+        except (TypeError, ValueError):
+            ref = None
+
+        status = normalize_status(getter("status"))
+        public_score = parse_optional_float(
+            getter("publicScore", getter("public_score"))
+        )
+        private_score = parse_optional_float(
+            getter("privateScore", getter("private_score"))
+        )
+        date_utc = parse_utc_datetime(getter("date", getter("submitted_at")))
+        description = str(getter("description") or "")
+        err_raw = getter("errorDescription", getter("error_description"))
+        error_description = str(err_raw) if err_raw else None
+        file_raw = getter("fileName", getter("file_name"))
+        file_name = str(file_raw) if file_raw else None
+
+        return cls(
+            ref=ref,
+            status=status,
+            public_score=public_score,
+            private_score=private_score,
+            date_utc=date_utc,
+            description=description,
+            error_description=error_description,
+            file_name=file_name,
+        )
+
+
+@dataclass(frozen=True)
+class SubmitReceipt:
+    """Receipt returned after initiating a Kaggle submission."""
+
+    ref: int | None
+    transport: str
+    raw_message: str = ""
+
+
+class SubmissionClient(Protocol):
+    """Protocol for Kaggle submission operations (facilitates clean unit mocking)."""
+
+    def list_submissions(self, competition: str) -> list[KaggleSubmissionRecord]: ...
+
+    def submit_file(
+        self, file_path: Path, message: str, competition: str
+    ) -> SubmitReceipt: ...
+
+
+class KaggleSubmissionClient:
+    """Kaggle submission client authenticating solely via KAGGLE_API_TOKEN.
+
+    Tries `kaggle.api.KaggleApi` first, then falls back to `kagglesdk.KaggleClient`
+    and direct `Authorization: Bearer` resumable upload REST calls if `KaggleApi`
+    fails when `KAGGLE_USERNAME` is not set.
+    """
+
+    def __init__(
+        self,
+        token: str | None = None,
+        base_url: str = KAGGLE_API_BASE_URL,
+        timeout_s: float = 120.0,
+    ) -> None:
+        resolved = token if token is not None else os.environ.get("KAGGLE_API_TOKEN", "")
+        resolved = resolved.strip()
+        if not resolved:
+            raise MissingTokenError(
+                "KAGGLE_API_TOKEN environment variable is required and must be non-empty."
+            )
+        self._token = resolved
+        self._base_url = base_url.rstrip("/")
+        self._timeout_s = timeout_s
+
+    @property
+    def _auth_headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self._token}"}
+
+    def _build_kaggle_api(self) -> Any:
+        from kaggle.api.kaggle_api_extended import KaggleApi  # type: ignore
+
+        api = KaggleApi()
+        api.authenticate()
+        return api
+
+    def _build_kagglesdk_client(self) -> Any:
+        import kagglesdk  # type: ignore
+
+        try:
+            return kagglesdk.KaggleClient(api_token=self._token)
+        except TypeError:
+            return kagglesdk.KaggleClient()
+
+    def _should_fallback(self, exc: Exception) -> bool:
+        msg = _redact_secret(str(exc), self._token).lower()
+        return any(
+            needle in msg
+            for needle in (
+                "username",
+                "kaggle_username",
+                "unauthorized",
+                "401",
+                "403",
+                "missing",
+                "credential",
+                "authenticate",
+                "not implemented",
+                "attributeerror",
+            )
+        ) or isinstance(exc, (ImportError, AttributeError, KeyError))
+
+    def list_submissions(self, competition: str) -> list[KaggleSubmissionRecord]:
+        try:
+            api = self._build_kaggle_api()
+            raw_items = api.competition_submissions(competition)
+            return [KaggleSubmissionRecord.from_raw(item) for item in (raw_items or [])]
+        except Exception as exc:
+            if not self._should_fallback(exc):
+                raise SubmissionGuardError(
+                    f"Failed to list Kaggle submissions: {_redact_secret(str(exc), self._token)}"
+                ) from exc
+
+        try:
+            sdk_client = self._build_kagglesdk_client()
+            with sdk_client as client:
+                comp_api = client.competitions.competition_api_client
+                from kagglesdk.competitions.types.competition_api_service import (  # type: ignore
+                    ApiListSubmissionsRequest,
+                )
+
+                req = ApiListSubmissionsRequest()
+                req.competition_name = competition
+                resp = comp_api.list_submissions(req)
+                items = getattr(resp, "submissions", resp) or []
+                return [KaggleSubmissionRecord.from_raw(item) for item in items]
+        except Exception:
+            return self._rest_list_submissions(competition)
+
+    def _rest_list_submissions(self, competition: str) -> list[KaggleSubmissionRecord]:
+        import requests
+
+        url = f"{self._base_url}/competitions/submissions/list/{competition}"
+        resp = requests.get(url, headers=self._auth_headers, timeout=self._timeout_s)
+        if resp.status_code >= 400:
+            raise SubmissionGuardError(
+                f"Kaggle REST list_submissions failed with HTTP {resp.status_code}"
+            )
+        payload = resp.json()
+        items = payload if isinstance(payload, list) else payload.get("submissions", [])
+        return [KaggleSubmissionRecord.from_raw(item) for item in items]
+
+    def submit_file(
+        self, file_path: Path, message: str, competition: str
+    ) -> SubmitReceipt:
+        if not file_path.is_file():
+            raise SubmissionGuardError(f"Submission archive not found: {file_path}")
+
+        kaggle_api_failure: Exception | None = None
+        try:
+            api = self._build_kaggle_api()
+            result = api.competition_submit(
+                file_name=str(file_path),
+                message=message,
+                competition=competition,
+            )
+            ref = _extract_ref_from_response(result)
+            raw_msg = _extract_message_from_response(result)
+            if ref in (None, 0) or _message_indicates_failure(raw_msg):
+                raise SubmissionGuardError(
+                    "KaggleApi.competition_submit did not return a valid submission "
+                    f"receipt (ref={ref}, message={_redact_secret(raw_msg, self._token)!r})."
+                )
+            return SubmitReceipt(ref=ref, transport="kaggle_api", raw_message=raw_msg)
+        except Exception as exc:
+            kaggle_api_failure = exc
+            if not (
+                self._should_fallback(exc)
+                or isinstance(exc, SubmissionGuardError)
+            ):
+                raise SubmissionGuardError(
+                    f"Kaggle competition_submit failed: {_redact_secret(str(exc), self._token)}"
+                ) from exc
+
+        try:
+            return self._sdk_submit_file(file_path, message, competition)
+        except Exception as sdk_exc:
+            try:
+                return self._rest_resumable_submit_file(file_path, message, competition)
+            except Exception as rest_exc:
+                raise SubmissionGuardError(
+                    "All Kaggle submission transports failed "
+                    f"(kaggle_api={_redact_secret(str(kaggle_api_failure), self._token)}; "
+                    f"sdk={_redact_secret(str(sdk_exc), self._token)}; "
+                    f"rest={_redact_secret(str(rest_exc), self._token)})"
+                ) from rest_exc
+
+    def _sdk_submit_file(
+        self, file_path: Path, message: str, competition: str
+    ) -> SubmitReceipt:
+        import requests
+        from kagglesdk.competitions.types.competition_api_service import (  # type: ignore
+            ApiCreateSubmissionRequest,
+            ApiStartSubmissionUploadRequest,
+        )
+
+        file_size = file_path.stat().st_size
+        last_mod = int(file_path.stat().st_mtime)
+        sdk_client = self._build_kagglesdk_client()
+        with sdk_client as client:
+            comp_api = client.competitions.competition_api_client
+            start_req = ApiStartSubmissionUploadRequest()
+            start_req.competition_name = competition
+            start_req.content_length = file_size
+            start_req.last_modified_epoch_seconds = last_mod
+            start_req.file_name = file_path.name
+            start_resp = comp_api.start_submission_upload(start_req)
+
+            upload_url = getattr(start_resp, "create_url", None) or getattr(
+                start_resp, "createUrl", None
+            )
+            token = getattr(start_resp, "token", None)
+            if not upload_url or not token:
+                raise SubmissionGuardError(
+                    "kagglesdk start_submission_upload returned incomplete upload metadata."
+                )
+
+            with file_path.open("rb") as handle:
+                put_resp = requests.put(
+                    upload_url,
+                    data=handle,
+                    headers={"Content-Type": "application/octet-stream"},
+                    timeout=max(self._timeout_s, 600.0),
+                )
+            if put_resp.status_code >= 400:
+                raise SubmissionGuardError(
+                    f"Resumable upload PUT failed with HTTP {put_resp.status_code}"
+                )
+
+            submit_req = ApiCreateSubmissionRequest()
+            submit_req.competition_name = competition
+            submit_req.blob_file_tokens = token
+            submit_req.submission_description = message
+            submit_resp = comp_api.create_submission(submit_req)
+            ref = _extract_ref_from_response(submit_resp)
+            return SubmitReceipt(ref=ref, transport="kagglesdk_resumable")
+
+    def _rest_resumable_submit_file(
+        self, file_path: Path, message: str, competition: str
+    ) -> SubmitReceipt:
+        import requests
+
+        file_size = file_path.stat().st_size
+        last_mod = int(file_path.stat().st_mtime)
+        start_url = (
+            f"{self._base_url}/competitions/submissions/url/{file_size}/{last_mod}"
+        )
+        start_resp = requests.post(
+            start_url,
+            headers=self._auth_headers,
+            json={"fileName": file_path.name},
+            timeout=self._timeout_s,
+        )
+        if start_resp.status_code >= 400:
+            raise SubmissionGuardError(
+                f"Kaggle REST start submission upload failed with HTTP {start_resp.status_code}"
+            )
+        start_data = start_resp.json()
+        upload_url = start_data.get("createUrl") or start_data.get("create_url")
+        blob_token = start_data.get("token")
+        if not upload_url or not blob_token:
+            raise SubmissionGuardError(
+                "Kaggle REST submission upload URL response missing createUrl or token."
+            )
+
+        with file_path.open("rb") as handle:
+            put_resp = requests.put(
+                upload_url,
+                data=handle,
+                headers={"Content-Type": "application/octet-stream"},
+                timeout=max(self._timeout_s, 600.0),
+            )
+        if put_resp.status_code >= 400:
+            raise SubmissionGuardError(
+                f"Kaggle REST upload PUT failed with HTTP {put_resp.status_code}"
+            )
+
+        submit_url = f"{self._base_url}/competitions/submissions/submit/{competition}"
+        submit_resp = requests.post(
+            submit_url,
+            headers=self._auth_headers,
+            json={
+                "blobFileTokens": blob_token,
+                "submissionDescription": message,
+            },
+            timeout=self._timeout_s,
+        )
+        if submit_resp.status_code >= 400:
+            raise SubmissionGuardError(
+                f"Kaggle REST create submission failed with HTTP {submit_resp.status_code}"
+            )
+        payload = submit_resp.json() if submit_resp.content else {}
+        return SubmitReceipt(
+            ref=_extract_ref_from_response(payload),
+            transport="rest_bearer_resumable",
+            raw_message=str(payload.get("message", "")) if isinstance(payload, dict) else "",
+        )
+
+
+def _extract_ref_from_response(resp: Any) -> int | None:
+    if resp is None:
+        return None
+    if isinstance(resp, dict):
+        raw = resp.get("ref") or resp.get("id")
+    else:
+        raw = getattr(resp, "ref", None) or getattr(resp, "id", None)
+    try:
+        return int(raw) if raw is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _extract_message_from_response(resp: Any) -> str:
+    if resp is None:
+        return ""
+    if isinstance(resp, str):
+        return resp
+    if isinstance(resp, dict):
+        return str(resp.get("message") or "")
+    msg = getattr(resp, "message", None)
+    return str(msg) if msg is not None else ""
+
+
+def _message_indicates_failure(message: str) -> bool:
+    lowered = message.strip().lower()
+    if not lowered:
+        return False
+    return any(
+        token in lowered
+        for token in (
+            "could not submit",
+            "failed",
+            "error",
+            "unauthorized",
+            "forbidden",
+            "invalid",
+            "rejected",
+        )
+    )
+
+
+@dataclass(frozen=True)
+class VerificationSummary:
+    """Validated metrics parsed from artifacts/verification_summary.json."""
+
+    all_salts_pass: bool
+    worst_salt_gm_score: float
+    default_salt_gm_score: float
+    submission_zip_sha256: str
+    submission_zip_bytes: int | None = None
+
+    @classmethod
+    def from_file(
+        cls, summary_path: Path, submission_zip_path: Path | None = None
+    ) -> "VerificationSummary":
+        if not summary_path.is_file():
+            raise SubmissionGuardError(
+                f"Verification summary file not found: {summary_path}"
+            )
+        data = json.loads(summary_path.read_text(encoding="utf-8"))
+
+        all_salts_pass = bool(data.get("all_salts_pass", False))
+        per_salt = data.get("per_salt")
+        if isinstance(per_salt, dict):
+            for salt_info in per_salt.values():
+                if isinstance(salt_info, dict) and salt_info.get("all_pass") is False:
+                    all_salts_pass = False
+
+        worst_salt = parse_optional_float(data.get("worst_salt_gm_score"))
+        if worst_salt is None:
+            raise SubmissionGuardError(
+                "verification_summary.json missing finite numeric 'worst_salt_gm_score'."
+            )
+
+        default_salt = data.get("default_salt") or {}
+        if "gm_score" in default_salt and default_salt.get("gm_score") is not None:
+            default_gm = parse_optional_float(default_salt.get("gm_score"))
+            if default_gm is None:
+                raise SubmissionGuardError(
+                    "verification_summary.json has non-finite or invalid 'default_salt.gm_score'."
+                )
+        else:
+            default_gm = worst_salt
+
+        sha256 = str(data.get("submission_zip_sha256") or "").strip().lower()
+        if not sha256:
+            if submission_zip_path is not None and submission_zip_path.is_file():
+                sha256 = compute_file_sha256(submission_zip_path)
+            else:
+                raise SubmissionGuardError(
+                    "verification_summary.json missing 'submission_zip_sha256'."
+                )
+
+        raw_bytes = data.get("submission_zip_bytes")
+        zip_bytes: int | None = None
+        if raw_bytes is not None:
+            if isinstance(raw_bytes, bool) or not isinstance(raw_bytes, (int, str)):
+                raise SubmissionGuardError(
+                    "verification_summary.json has invalid 'submission_zip_bytes'."
+                )
+            try:
+                zip_bytes = int(raw_bytes)
+            except ValueError as exc:
+                raise SubmissionGuardError(
+                    "verification_summary.json has invalid 'submission_zip_bytes'."
+                ) from exc
+            if zip_bytes < 0:
+                raise SubmissionGuardError(
+                    "verification_summary.json 'submission_zip_bytes' must be non-negative."
+                )
+
+        if submission_zip_path is not None and submission_zip_path.is_file():
+            actual_sha256 = compute_file_sha256(submission_zip_path)
+            if actual_sha256 != sha256:
+                raise SubmissionGuardError(
+                    "submission.zip SHA-256 does not match verification_summary.json "
+                    f"(expected {sha256}, got {actual_sha256})."
+                )
+            if zip_bytes is not None:
+                actual_bytes = submission_zip_path.stat().st_size
+                if actual_bytes != zip_bytes:
+                    raise SubmissionGuardError(
+                        "submission.zip byte size does not match verification_summary.json "
+                        f"(expected {zip_bytes}, got {actual_bytes})."
+                    )
+
+        return cls(
+            all_salts_pass=all_salts_pass,
+            worst_salt_gm_score=worst_salt,
+            default_salt_gm_score=default_gm,
+            submission_zip_sha256=sha256,
+            submission_zip_bytes=zip_bytes,
+        )
+
+
+@dataclass(frozen=True)
+class GuardDecision:
+    """Outcome of evaluating monotonic and quota guards."""
+
+    approved: bool
+    reason: str
+    worst_salt_gm_score: float
+    best_known_worst_salt_gm_score: float
+    delta: float
+    todays_submissions: int
+    remaining_slots: int
+    max_daily_submissions: int
+    reserve_slots: int
+    live_best_kaggle_score: float | None
+    live_best_kaggle_ref: int | None
+    submission_zip_sha256: str
+
+
+def default_state(competition: str = COMPETITION_SLUG) -> dict[str, Any]:
+    return {
+        "competition": competition,
+        "best_kaggle_score": 28.09535,
+        "best_kaggle_ref": 58437783,
+        "best_local_worst_salt_gm_score": 28.09535,
+        "best_local_default_salt_gm_score": 28.09535,
+        "best_submission_sha256": None,
+        "best_release_tag": None,
+        "last_checked_utc": _format_utc_iso(_utc_now()),
+        "history": [],
+    }
+
+
+def load_state(state_path: Path) -> dict[str, Any]:
+    if not state_path.is_file():
+        return default_state()
+    data = json.loads(state_path.read_text(encoding="utf-8"))
+    if not isinstance(data.get("history"), list):
+        data["history"] = []
+    return data
+
+
+def save_state_atomic(state_path: Path, state: dict[str, Any]) -> None:
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = state_path.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp_path, state_path)
+
+
+def summarize_live_submissions(
+    records: Sequence[KaggleSubmissionRecord],
+    now_utc: datetime,
+) -> tuple[float | None, int | None, int]:
+    """Return (best_complete_score, best_complete_ref, todays_utc_count)."""
+    today = now_utc.astimezone(timezone.utc).date()
+    todays_count = 0
+    best_score: float | None = None
+    best_ref: int | None = None
+
+    for rec in records:
+        if rec.date_utc is not None and rec.date_utc.astimezone(timezone.utc).date() == today:
+            todays_count += 1
+        if rec.status == "COMPLETE" and rec.public_score is not None:
+            if best_score is None or rec.public_score > best_score:
+                best_score = rec.public_score
+                best_ref = rec.ref
+
+    return best_score, best_ref, todays_count
+
+
+def sync_state_from_live(
+    state: dict[str, Any],
+    records: Sequence[KaggleSubmissionRecord],
+    now_utc: datetime,
+) -> tuple[float | None, int | None, int]:
+    """Update state with live Kaggle best score and timestamp."""
+    live_best_score, live_best_ref, todays_count = summarize_live_submissions(
+        records, now_utc
+    )
+    current_best = parse_optional_float(state.get("best_kaggle_score")) or 0.0
+    if live_best_score is not None and live_best_score > current_best:
+        state["best_kaggle_score"] = live_best_score
+        if live_best_ref is not None:
+            state["best_kaggle_ref"] = live_best_ref
+    state["last_checked_utc"] = _format_utc_iso(now_utc)
+    return live_best_score, live_best_ref, todays_count
+
+
+def evaluate_submission_guard(
+    summary: VerificationSummary,
+    state: dict[str, Any],
+    records: Sequence[KaggleSubmissionRecord],
+    now_utc: datetime,
+    *,
+    force_reserve: bool = False,
+    max_daily_submissions: int = MAX_DAILY_SUBMISSIONS,
+    reserve_slots: int = DEFAULT_RESERVE_SLOTS,
+    target_gm_score: float = TARGET_GM_SCORE,
+    min_submission_delta: float = MIN_SUBMISSION_DELTA,
+) -> GuardDecision:
+    """Evaluate whether a verified submission passes monotonic and quota guards."""
+    live_best_score, live_best_ref, todays_count = summarize_live_submissions(
+        records, now_utc
+    )
+    remaining_slots = max(0, max_daily_submissions - todays_count)
+
+    best_local_worst = float(state.get("best_local_worst_salt_gm_score") or 0.0)
+    best_kaggle_recorded = float(state.get("best_kaggle_score") or 0.0)
+    if state.get("best_submission_sha256") is None:
+        best_known_worst = max(
+            best_local_worst,
+            best_kaggle_recorded,
+            live_best_score or 0.0,
+        )
+    else:
+        best_known_worst = best_local_worst
+
+    delta = summary.worst_salt_gm_score - best_known_worst
+
+    def _decision(approved: bool, reason: str) -> GuardDecision:
+        return GuardDecision(
+            approved=approved,
+            reason=reason,
+            worst_salt_gm_score=summary.worst_salt_gm_score,
+            best_known_worst_salt_gm_score=best_known_worst,
+            delta=delta,
+            todays_submissions=todays_count,
+            remaining_slots=remaining_slots,
+            max_daily_submissions=max_daily_submissions,
+            reserve_slots=reserve_slots,
+            live_best_kaggle_score=live_best_score,
+            live_best_kaggle_ref=live_best_ref,
+            submission_zip_sha256=summary.submission_zip_sha256,
+        )
+
+    if not summary.all_salts_pass:
+        return _decision(False, "verification_failed")
+
+    prev_sha = state.get("best_submission_sha256")
+    if prev_sha and summary.submission_zip_sha256 == str(prev_sha).lower():
+        return _decision(False, "duplicate_sha256")
+
+    if summary.worst_salt_gm_score <= best_known_worst:
+        return _decision(False, "not_monotonic_improvement")
+
+    if remaining_slots <= 0:
+        return _decision(False, "daily_quota_exhausted")
+
+    if remaining_slots <= reserve_slots:
+        qualifies_for_reserve = (
+            force_reserve
+            or summary.worst_salt_gm_score > target_gm_score
+            or delta >= min_submission_delta
+        )
+        if not qualifies_for_reserve:
+            return _decision(False, "quota_reserved")
+
+    return _decision(True, "approved")
+
+
+def _match_new_submission(
+    records: Sequence[KaggleSubmissionRecord],
+    existing_refs: set[int],
+    max_prev_ref: int,
+    expected_ref: int | None,
+    expected_message: str,
+) -> KaggleSubmissionRecord | None:
+    if expected_ref is not None:
+        for rec in records:
+            if rec.ref == expected_ref:
+                return rec
+
+    new_candidates = [
+        rec for rec in records if rec.ref is not None and rec.ref not in existing_refs
+    ]
+    if not new_candidates:
+        return None
+
+    for rec in new_candidates:
+        if expected_message and expected_message in rec.description:
+            return rec
+
+    higher_ref = [rec for rec in new_candidates if (rec.ref or 0) > max_prev_ref]
+    pool = higher_ref or new_candidates
+    return max(pool, key=lambda r: (r.ref or 0))
+
+
+def poll_submission_until_terminal(
+    client: SubmissionClient,
+    competition: str,
+    existing_refs: set[int],
+    max_prev_ref: int,
+    expected_ref: int | None,
+    expected_message: str,
+    *,
+    timeout_s: float = DEFAULT_POLL_TIMEOUT_S,
+    initial_interval_s: float = DEFAULT_POLL_INTERVAL_S,
+    max_interval_s: float = DEFAULT_MAX_POLL_INTERVAL_S,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    monotonic_fn: Callable[[], float] = time.monotonic,
+) -> KaggleSubmissionRecord:
+    """Poll Kaggle submissions with bounded backoff until COMPLETE or ERROR."""
+    deadline = monotonic_fn() + timeout_s
+    interval = max(0.01, initial_interval_s)
+    seen_record: KaggleSubmissionRecord | None = None
+
+    while True:
+        records = client.list_submissions(competition)
+        matched = _match_new_submission(
+            records=records,
+            existing_refs=existing_refs,
+            max_prev_ref=max_prev_ref,
+            expected_ref=expected_ref,
+            expected_message=expected_message,
+        )
+        if matched is not None:
+            seen_record = matched
+            if matched.status == "COMPLETE":
+                return matched
+            if matched.status == "ERROR":
+                err_detail = matched.error_description or "No error description returned."
+                raise SubmissionFailedError(
+                    f"Kaggle submission ref={matched.ref} failed with ERROR: {err_detail}"
+                )
+
+        remaining = deadline - monotonic_fn()
+        if remaining <= 0:
+            break
+        sleep_fn(min(interval, remaining))
+        interval = min(max_interval_s, interval * 1.5)
+
+    if seen_record is None:
+        raise SubmissionMissingFromHistoryError(
+            "Submitted archive did not appear in Kaggle submission history before timeout."
+        )
+    raise SubmissionTimeoutError(
+        f"Timed out waiting for Kaggle submission ref={seen_record.ref} "
+        f"(last status: {seen_record.status})."
+    )
+
+
+def run_submission_guard(
+    *,
+    summary_path: Path,
+    submission_zip_path: Path,
+    state_path: Path,
+    client: SubmissionClient,
+    competition: str = COMPETITION_SLUG,
+    force_reserve: bool = False,
+    dry_run: bool = False,
+    decision_out_path: Path | None = None,
+    poll_timeout_s: float = DEFAULT_POLL_TIMEOUT_S,
+    poll_interval_s: float = DEFAULT_POLL_INTERVAL_S,
+    max_poll_interval_s: float = DEFAULT_MAX_POLL_INTERVAL_S,
+    now_fn: Callable[[], datetime] | None = None,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    monotonic_fn: Callable[[], float] = time.monotonic,
+) -> tuple[GuardDecision, KaggleSubmissionRecord | None]:
+    """Execute full guard check, optional submit + poll, and state persistence."""
+    now_utc = _utc_now(now_fn)
+    summary = VerificationSummary.from_file(summary_path, submission_zip_path)
+    state = load_state(state_path)
+
+    live_records = client.list_submissions(competition)
+    sync_state_from_live(state, live_records, now_utc)
+
+    decision = evaluate_submission_guard(
+        summary=summary,
+        state=state,
+        records=live_records,
+        now_utc=now_utc,
+        force_reserve=force_reserve,
+    )
+
+    if not decision.approved or dry_run:
+        save_state_atomic(state_path, state)
+        if decision_out_path is not None:
+            _write_decision_file(
+                decision_out_path,
+                decision=decision,
+                submitted=False,
+                dry_run=dry_run,
+                record=None,
+            )
+        return decision, None
+
+    if not submission_zip_path.is_file():
+        raise SubmissionGuardError(
+            f"Approved for submission but archive not found: {submission_zip_path}"
+        )
+
+    existing_refs = {rec.ref for rec in live_records if rec.ref is not None}
+    max_prev_ref = max(existing_refs, default=0)
+    message = (
+        f"vqcc worst_salt={summary.worst_salt_gm_score:.5f} "
+        f"default={summary.default_salt_gm_score:.5f} "
+        f"sha256={summary.submission_zip_sha256[:12]}"
+    )
+
+    receipt = client.submit_file(submission_zip_path, message, competition)
+    completed = poll_submission_until_terminal(
+        client=client,
+        competition=competition,
+        existing_refs=existing_refs,
+        max_prev_ref=max_prev_ref,
+        expected_ref=receipt.ref,
+        expected_message=summary.submission_zip_sha256[:12],
+        timeout_s=poll_timeout_s,
+        initial_interval_s=poll_interval_s,
+        max_interval_s=max_poll_interval_s,
+        sleep_fn=sleep_fn,
+        monotonic_fn=monotonic_fn,
+    )
+
+    done_utc = _utc_now(now_fn)
+    state["best_local_worst_salt_gm_score"] = summary.worst_salt_gm_score
+    state["best_local_default_salt_gm_score"] = summary.default_salt_gm_score
+    state["best_submission_sha256"] = summary.submission_zip_sha256
+    state["last_checked_utc"] = _format_utc_iso(done_utc)
+
+    prev_best_kaggle = float(state.get("best_kaggle_score") or 0.0)
+    if completed.public_score is not None and completed.public_score > prev_best_kaggle:
+        state["best_kaggle_score"] = completed.public_score
+        if completed.ref is not None:
+            state["best_kaggle_ref"] = completed.ref
+
+    history = list(state.get("history") or [])
+    history.append(
+        {
+            "submitted_at_utc": _format_utc_iso(done_utc),
+            "ref": completed.ref,
+            "status": completed.status,
+            "kaggle_public_score": completed.public_score,
+            "worst_salt_gm_score": summary.worst_salt_gm_score,
+            "default_salt_gm_score": summary.default_salt_gm_score,
+            "submission_zip_sha256": summary.submission_zip_sha256,
+            "transport": receipt.transport,
+            "message": message,
+        }
+    )
+    state["history"] = history
+    save_state_atomic(state_path, state)
+
+    if decision_out_path is not None:
+        _write_decision_file(
+            decision_out_path,
+            decision=decision,
+            submitted=True,
+            dry_run=False,
+            record=completed,
+        )
+
+    return decision, completed
+
+
+def _write_decision_file(
+    path: Path,
+    *,
+    decision: GuardDecision,
+    submitted: bool,
+    dry_run: bool,
+    record: KaggleSubmissionRecord | None,
+) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "decision": asdict(decision),
+        "submitted": submitted,
+        "dry_run": dry_run,
+        "submission_ref": record.ref if record else None,
+        "submission_status": record.status if record else None,
+        "kaggle_public_score": record.public_score if record else None,
+    }
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def build_arg_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Monotonic multi-salt guard and Kaggle submitter."
+    )
+    parser.add_argument(
+        "--summary",
+        type=Path,
+        default=Path("artifacts/verification_summary.json"),
+        help="Path to artifacts/verification_summary.json",
+    )
+    parser.add_argument(
+        "--submission-zip",
+        type=Path,
+        default=Path("artifacts/submission.zip"),
+        help="Path to submission.zip archive",
+    )
+    parser.add_argument(
+        "--state",
+        type=Path,
+        default=Path("state/best_submission.json"),
+        help="Path to state/best_submission.json",
+    )
+    parser.add_argument(
+        "--decision-out",
+        type=Path,
+        default=Path("artifacts/submission_decision.json"),
+        help="Path to write JSON decision output",
+    )
+    parser.add_argument(
+        "--competition",
+        default=COMPETITION_SLUG,
+        help="Kaggle competition slug",
+    )
+    parser.add_argument(
+        "--force-reserve",
+        action="store_true",
+        help="Override 2-slot daily quota reservation for small improvements",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Evaluate guard and sync live Kaggle history without submitting",
+    )
+    parser.add_argument(
+        "--poll-timeout",
+        type=float,
+        default=DEFAULT_POLL_TIMEOUT_S,
+        help="Maximum seconds to poll Kaggle submission status",
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_arg_parser().parse_args(argv)
+    client = KaggleSubmissionClient()
+    decision, completed = run_submission_guard(
+        summary_path=args.summary,
+        submission_zip_path=args.submission_zip,
+        state_path=args.state,
+        client=client,
+        competition=args.competition,
+        force_reserve=args.force_reserve,
+        dry_run=args.dry_run,
+        decision_out_path=args.decision_out,
+        poll_timeout_s=args.poll_timeout,
+    )
+    output = {
+        "approved": decision.approved,
+        "reason": decision.reason,
+        "worst_salt_gm_score": decision.worst_salt_gm_score,
+        "best_known_worst_salt_gm_score": decision.best_known_worst_salt_gm_score,
+        "todays_submissions": decision.todays_submissions,
+        "remaining_slots": decision.remaining_slots,
+        "submitted": completed is not None,
+        "submission_ref": completed.ref if completed else None,
+        "kaggle_public_score": completed.public_score if completed else None,
+    }
+    print(json.dumps(output, indent=2))
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

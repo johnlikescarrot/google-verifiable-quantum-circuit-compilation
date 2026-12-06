@@ -1,0 +1,189 @@
+name: Submit Best Archive and Sync Repo
+
+on:
+  workflow_run:
+    workflows: ["Build and Optimize Submission"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Optional Build and Optimize Submission run ID (defaults to latest successful run)"
+        required: false
+        type: string
+        default: ""
+      force_reserve:
+        description: "Override the 2-slot daily Kaggle quota reservation for small improvements"
+        required: false
+        type: boolean
+        default: false
+      dry_run:
+        description: "Evaluate guard and sync Kaggle history without submitting"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: repo-sync-main
+  cancel-in-progress: false
+
+jobs:
+  submit-and-sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Resolve source workflow run ID
+        id: resolve_run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            RUN_ID="${{ github.event.workflow_run.id }}"
+          elif [ -n "${{ inputs.source_run_id }}" ]; then
+            RUN_ID="${{ inputs.source_run_id }}"
+          else
+            RUN_ID="$(gh run list --workflow "Build and Optimize Submission" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          fi
+          if [ -z "$RUN_ID" ]; then
+            echo "::error::Could not resolve a successful 'Build and Optimize Submission' workflow run ID."
+            exit 1
+          fi
+          echo "Resolved source run ID: $RUN_ID"
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download verification-summary artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: verification-summary
+          path: artifacts
+          run-id: ${{ steps.resolve_run.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download submission-bundle artifact (if available)
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: submission-bundle
+          path: artifacts
+          run-id: ${{ steps.resolve_run.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Ensure submission.zip is available (Release fallback if omitted from artifact)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_RUN_ID: ${{ steps.resolve_run.outputs.run_id }}
+        run: |
+          set -euo pipefail
+          if [ ! -f artifacts/verification_summary.json ]; then
+            echo "::error::Missing artifacts/verification_summary.json after artifact download."
+            exit 1
+          fi
+
+          if [ ! -f artifacts/submission.zip ]; then
+            SHA12="$(python -c "import json; print(json.load(open('artifacts/verification_summary.json'))['submission_zip_sha256'][:12])")"
+            for TAG in "candidate-${SHA12}" "submission-${SHA12}" "build-${SOURCE_RUN_ID}"; do
+              if gh release view "$TAG" >/dev/null 2>&1; then
+                echo "Downloading submission.zip from release tag $TAG"
+                gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
+                break
+              fi
+            done
+          fi
+
+          if [ ! -f artifacts/submission.zip ]; then
+            echo "::error::artifacts/submission.zip was not found in submission-bundle artifact or candidate releases."
+            exit 1
+          fi
+
+      - name: Verify KAGGLE_API_TOKEN secret is set
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::GitHub secret KAGGLE_API_TOKEN is missing. Configure it in Repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Run monotonic guard and submit to Kaggle
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          ARGS=(
+            --summary artifacts/verification_summary.json
+            --submission-zip artifacts/submission.zip
+            --state state/best_submission.json
+            --decision-out artifacts/submission_decision.json
+          )
+          if [ "${{ inputs.force_reserve }}" = "true" ]; then
+            ARGS+=(--force-reserve)
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          PYTHONPATH=src python -m vqcc.submission_guard "${ARGS[@]}"
+
+      - name: Upload best submission Release and sync repository state
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          PYTHONPATH=src python -m vqcc.repo_sync \
+            --repo-root . \
+            --submission-zip artifacts/submission.zip \
+            --summary artifacts/verification_summary.json \
+            --state state/best_submission.json \
+            --readme README.md
+
+      - name: Write job summary
+        if: always() && hashFiles('artifacts/submission_decision.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          decision_path = Path("artifacts/submission_decision.json")
+          summary_env = os.environ.get("GITHUB_STEP_SUMMARY")
+          if decision_path.is_file() and summary_env:
+              summary_path = Path(summary_env)
+              data = json.loads(decision_path.read_text(encoding="utf-8"))
+              d = data.get("decision", {})
+              lines = [
+                  "### Submission Guard & Sync Result",
+                  f"- **Approved:** `{d.get('approved')}` (`{d.get('reason')}`)",
+                  f"- **Submitted:** `{data.get('submitted')}` (dry_run=`{data.get('dry_run')}`)",
+                  f"- **Worst-Salt GM:** `{d.get('worst_salt_gm_score')}` (previous best `{d.get('best_known_worst_salt_gm_score')}`)",
+                  f"- **Daily Quota Used:** `{d.get('todays_submissions')}/{d.get('max_daily_submissions')}`",
+                  f"- **Kaggle Ref / Score:** `{data.get('submission_ref')}` / `{data.get('kaggle_public_score')}`",
+              ]
+              with summary_path.open("a", encoding="utf-8") as handle:
+                  handle.write("\n".join(lines) + "\n")
+          PY

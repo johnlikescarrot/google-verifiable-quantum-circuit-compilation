@@ -1,0 +1,225 @@
+name: Build and Optimize Submission
+
+on:
+  workflow_run:
+    workflows: ["Download and Analyze Top 10 Kaggle Entries"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Optional Download and Analyze Top 10 Kaggle Entries run ID (defaults to latest successful run)"
+        required: false
+        type: string
+        default: ""
+      run_optimizers:
+        description: "Run vqcc task optimizers before multi-salt verification"
+        required: false
+        type: boolean
+        default: true
+      budget_minutes:
+        description: "Total build and verification time budget in minutes (<= 270)"
+        required: false
+        type: string
+        default: "270"
+      salts:
+        description: "Comma-separated Stage B salts"
+        required: false
+        type: string
+        default: ",private-1,private-2,private-3"
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  build-and-optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN secret
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Resolve top10 source workflow run ID
+        id: resolve_run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            RUN_ID="${{ github.event.workflow_run.id }}"
+          elif [ -n "${{ inputs.source_run_id }}" ]; then
+            RUN_ID="${{ inputs.source_run_id }}"
+          else
+            RUN_ID="$(gh run list --workflow "Download and Analyze Top 10 Kaggle Entries" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)"
+          fi
+          echo "Resolved top10 run ID: ${RUN_ID:-none}"
+          echo "run_id=${RUN_ID}" >> "$GITHUB_OUTPUT"
+
+      - name: Download top10-bundle artifact (if available)
+        if: steps.resolve_run.outputs.run_id != ''
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: top10-bundle
+          path: .
+          run-id: ${{ steps.resolve_run.outputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download competition binaries & backfill missing SOTA candidates
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from vqcc.build_submission import discover_candidate_pool
+          from vqcc.kaggle_client import KaggleClient
+
+          client = KaggleClient(work_dir=".")
+          comp_files = client.download_competition_files(output_dir="downloads")
+          print(f"Downloaded {len(comp_files)} competition files.")
+
+          pool = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json", include_sample_submission=False)
+          print(
+              "Candidates present before backfill:",
+              {k: len(v) for k, v in pool.items()},
+          )
+
+          # If top10-bundle was missing/expired OR omitted large dqi.kmb (>450 MB bundle cap),
+          # re-fetch top kernel outputs / datasets directly from Kaggle within disk budget.
+          if not pool["dqi"] or not pool["invsqrt"] or not pool["dfthcsos"]:
+              print("Backfilling missing candidates directly from Kaggle top-10 kernels & auxiliary sources...")
+              client.run_download(
+                  output_dir="downloads",
+                  manifest_path="analysis/top10_manifest.json",
+                  limit=10,
+                  download_competition=False,
+                  download_aux_sources=True,
+              )
+              pool_after = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json", include_sample_submission=True)
+              print("Candidates present after backfill:", {k: len(v) for k, v in pool_after.items()})
+          PY
+
+      - name: Run unit & Python 3.13 integration tests
+        run: |
+          PYTHONPATH=src pytest -v -m "not integration" tests/
+          PYTHONPATH=src pytest -v -m integration tests/
+
+      - name: Build, optimize, and multi-salt verify submission.zip
+        run: |
+          set -euo pipefail
+          OPT_FLAG=""
+          if [ "${{ inputs.run_optimizers }}" = "false" ]; then
+            OPT_FLAG="--no-optimize"
+          fi
+          BUDGET="${{ inputs.budget_minutes || '270' }}"
+          SALTS="${{ inputs.salts || ',private-1,private-2,private-3' }}"
+          PYTHONPATH=src python -m vqcc.build_submission \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --out-zip artifacts/submission.zip \
+            --summary-out artifacts/verification_summary.json \
+            --budget-minutes "${BUDGET}" \
+            --salts "${SALTS}" \
+            --stage-a-shots-x 64 \
+            --stage-a-dqi-shots 4096 \
+            --stage-a-dfth-shots 4 \
+            ${OPT_FLAG}
+
+      - name: Prune prior verification-summary and submission-bundle artifacts
+        if: always() && hashFiles('artifacts/verification_summary.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          for ART_NAME in verification-summary submission-bundle; do
+            gh api --paginate "repos/${{ github.repository }}/actions/artifacts?name=${ART_NAME}" \
+              --jq '.artifacts[].id' | while read -r artifact_id; do
+                if [ -n "${artifact_id}" ]; then
+                  gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${artifact_id}" || true
+                fi
+              done
+          done
+
+      - name: Upload verification-summary artifact
+        if: always() && hashFiles('artifacts/verification_summary.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-summary
+          path: artifacts/verification_summary.json
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Publish submission.zip to candidate GitHub Release (quota-safe <500 MB Actions cap)
+        if: hashFiles('artifacts/submission.zip') != '' && hashFiles('artifacts/verification_summary.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(python -c "import json; print(json.load(open('artifacts/verification_summary.json'))['submission_zip_sha256'][:12])")"
+          GM_SCORE="$(python -c "import json; print(f\"{json.load(open('artifacts/verification_summary.json'))['worst_salt_gm_score']:.5f}\")")"
+          ALL_PASS="$(python -c "import json; print(json.load(open('artifacts/verification_summary.json'))['all_salts_pass'])")"
+          TAG="candidate-${SHA12}"
+          NOTES="Automated build candidate ${SHA12} | worst_salt_gm_score=${GM_SCORE} | all_salts_pass=${ALL_PASS}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" artifacts/submission.zip artifacts/verification_summary.json --clobber
+          else
+            gh release create "${TAG}" artifacts/submission.zip artifacts/verification_summary.json \
+              --title "Candidate ${SHA12} (GM ${GM_SCORE})" \
+              --notes "${NOTES}" \
+              --prerelease
+          fi
+
+      - name: Write job summary
+        if: always() && hashFiles('artifacts/verification_summary.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          s_path = Path("artifacts/verification_summary.json")
+          summary_env = os.environ.get("GITHUB_STEP_SUMMARY")
+          if s_path.is_file() and summary_env:
+              data = json.loads(s_path.read_text(encoding="utf-8"))
+              ds = data.get("default_salt", {})
+              lines = [
+                  "### Build & Multi-Salt Verification Summary",
+                  f"- **All Salts Pass:** `{data.get('all_salts_pass')}`",
+                  f"- **Worst-Salt GM Score:** `{data.get('worst_salt_gm_score', 0.0):.5f}`",
+                  f"- **Default-Salt GM Score:** `{ds.get('gm_score', 0.0):.5f}`",
+                  f"- **Archive SHA-256:** `{data.get('submission_zip_sha256')}`",
+                  f"- **Salts Tested:** `{data.get('salts_tested')}`",
+                  f"- **invsqrt:** `{ds.get('invsqrt', {}).get('status')}` (cost={ds.get('invsqrt', {}).get('cost')}, Q={ds.get('invsqrt', {}).get('num_qubits')})",
+                  f"- **dqi:** `{ds.get('dqi', {}).get('status')}` (cost={ds.get('dqi', {}).get('cost')}, Q={ds.get('dqi', {}).get('num_qubits')}, failed={ds.get('dqi', {}).get('failed_shots')})",
+                  f"- **dfthcsos:** `{ds.get('dfthcsos', {}).get('status')}` (cost={ds.get('dfthcsos', {}).get('cost')}, Q={ds.get('dfthcsos', {}).get('num_qubits')}, lambda_eff={ds.get('dfthcsos', {}).get('lambda_eff')})",
+              ]
+              with Path(summary_env).open("a", encoding="utf-8") as handle:
+                  handle.write("\n".join(lines) + "\n")
+          PY

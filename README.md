@@ -1,1 +1,103 @@
 # google-verifiable-quantum-circuit-compilation
+
+Automated research, optimization, multi-salt verification, Kaggle submission, and repository synchronization pipeline for the Kaggle Featured Competition [`google-verifiable-quantum-circuit-compilation`](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation).
+
+## Architecture
+
+The pipeline is organized into three automated stages executed on GitHub Actions (`ubuntu-latest`, Python `3.13` for `kickmix/kickmix.so` ABI compatibility):
+
+```text
+.
+├── .github/workflows/
+│   ├── ci.yml                     # Unit tests (Python 3.13 & 3.14) + integration tests (Python 3.13)
+│   ├── download_top10.yml         # R1: Download & analyze top-10 Kaggle code entries
+│   ├── build_and_optimize.yml     # R2: Optimize circuits, multi-salt verify, package submission.zip
+│   └── submit_and_sync.yml        # R3/R4: Monotonic guard, Kaggle submit/poll, Release & repo sync
+├── src/vqcc/
+│   ├── __init__.py                # Shared constants (COMPETITION_SLUG, REF_COST, TARGET_GM_SCORE, quotas)
+│   ├── kaggle_client.py           # Kaggle Bearer API client, top-10 fetcher & disk-budget manager
+│   ├── analyze_entries.py         # Notebook/log/output analyzer -> analysis/ANALYSIS_REPORT.md
+│   ├── verifier_runner.py         # Official 3-task multi-salt verifier adapter & GM calculator
+│   ├── optimizers/                # Targeted optimizers for invsqrt, dqi, and dfthcsos
+│   ├── build_submission.py        # Portfolio builder & submission.zip packager
+│   ├── submission_guard.py        # Monotonic worst-salt guard, daily quota guard & Kaggle submit/poll
+│   └── repo_sync.py               # Size-safe (<95 MB) & secret-safe git sync, Releases, --pull-local
+├── analysis/                      # Synced top-10 manifest and analysis report
+├── state/
+│   └── best_submission.json       # Monotonic submission state & Kaggle history
+└── tests/                         # Unit & integration test suite
+```
+
+## Security & GitHub Secret Setup (`KAGGLE_API_TOKEN`)
+
+**This repository is `PUBLIC`.** Never commit Kaggle credentials (`KGAT_*` tokens), `.kaggle/` files, `.env` files, or large competition binaries (`*.kmb`, `*.npz`, `*.fcidump`, `submission.zip`) to git.
+
+Configure the Kaggle Bearer token strictly as a GitHub Actions Repository Secret:
+
+1. In GitHub: **Settings -> Secrets and variables -> Actions -> New repository secret**
+   - **Name:** `KAGGLE_API_TOKEN`
+   - **Value:** your `KGAT_*` Kaggle API token
+2. Or via GitHub CLI (using a PAT with `repo` and `workflow` scopes):
+   ```bash
+   gh secret set KAGGLE_API_TOKEN
+   ```
+3. All workflows pass `KAGGLE_API_TOKEN` exclusively via `${{ secrets.KAGGLE_API_TOKEN }}` runtime environment variables and never echo it to logs. `repo_sync.py` scans every staged diff and file for token patterns before committing and rejects any staged file larger than `95 MiB`.
+
+## Workflows
+
+| Workflow | Trigger | Purpose |
+| :--- | :--- | :--- |
+| `download_top10.yml` | `workflow_dispatch` / schedule | Downloads competition inputs, top-10 notebooks/outputs/logs (with `nextPageToken` pagination & SHA-256 deduplication), generates `analysis/top10_manifest.json` and `analysis/ANALYSIS_REPORT.md`, uploads `< 450 MB` `top10-bundle` artifact, and commits `analysis/` with `[skip ci]`. |
+| `build_and_optimize.yml` | `workflow_run` (`download_top10`) / `workflow_dispatch` | Runs targeted optimizers for `invsqrt`, `dqi`, and `dfthcsos`, verifies candidates across multiple salts (`""`, `private-1`, `private-2`, `private-3`), packages `artifacts/submission.zip`, and emits `artifacts/verification_summary.json`. |
+| `submit_and_sync.yml` | `workflow_run` (`Build and Optimize Submission`) / `workflow_dispatch` | Downloads `verification-summary` and `submission.zip` (artifact or Release), runs `vqcc.submission_guard`, submits to Kaggle only on strict monotonic improvement, polls until `COMPLETE`/`ERROR`, uploads `submission.zip` to GitHub Release `submission-<sha12>`, and commits `state/best_submission.json` + `README.md` with `[skip ci]`. |
+| `ci.yml` | `push` / `pull_request` (`main`) | Runs mocked unit tests across Python `3.13` and `3.14`, plus Python `3.13` integration tests when competition binaries are present. |
+
+## Verification & Monotonic Submission Guard
+
+Kaggle evaluates submissions using a private `--salt` seed and enforces a strict limit of **`5` submissions per UTC day**. `src/vqcc/submission_guard.py` prevents wasted quota and score regressions:
+
+1. **Multi-Salt Gate:** Requires `all_salts_pass == true` in `artifacts/verification_summary.json` across `["", "private-1", "private-2", "private-3"]` and verifies `submission.zip` SHA-256 integrity.
+2. **Monotonic Gate:** Requires `worst_salt_gm_score > best_local_worst_salt_gm_score` and `submission_zip_sha256 != best_submission_sha256`.
+3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.36103` (`TARGET_GM_SCORE`) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
+4. **Confirmed Polling:** Polls Kaggle submission history with bounded backoff until `COMPLETE` or `ERROR` before updating `state/best_submission.json`.
+
+## Two-Way Repository Synchronization (`R4`)
+
+GitHub Actions commits updated `analysis/`, `state/best_submission.json`, and `README.md` back to `main` (and attaches `submission.zip` to GitHub Releases under `submission-<sha12>` to stay within GitHub's 100 MB git object limit and 500 MB Actions artifact quota).
+
+To synchronize your local workspace with the latest remote commits and Release metadata:
+
+```bash
+PYTHONPATH=src python -m vqcc.repo_sync --pull-local
+```
+
+To also download the best Release assets (`submission.zip` and `verification_summary.json`) into `artifacts/`:
+
+```bash
+PYTHONPATH=src python -m vqcc.repo_sync --pull-local --download-release
+```
+
+## Local Testing
+
+Run the full mocked unit test suite on Python 3.13 or 3.14:
+
+```bash
+PYTHONPATH=src pytest -v -m "not integration" tests/
+```
+
+<!-- SYNC_STATUS_START -->
+## Live Submission & Sync Status
+
+| Metric | Value |
+| :--- | :--- |
+| Competition | `google-verifiable-quantum-circuit-compilation` |
+| Target GM Score | `> 35.36103` |
+| Best Verified Kaggle Score | `28.09535` (ref `58437783`) |
+| Best Local Worst-Salt GM | `28.09535` |
+| Best Local Default-Salt GM | `28.09535` |
+| Best Archive SHA-256 | `none` |
+| GitHub Release Tag | `none` |
+| Target Achieved | `NO` |
+| Recorded Submissions | `0` |
+| Last Checked (UTC) | `2026-12-06T13:38:32Z` |
+<!-- SYNC_STATUS_END -->

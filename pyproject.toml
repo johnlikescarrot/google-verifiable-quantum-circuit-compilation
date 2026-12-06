@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vqcc"
+version = "0.1.0"
+description = "Toolchain for the Kaggle Google Verifiable Quantum Circuit Compilation competition"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "kaggle>=2.2.5",
+    "six>=1.16.0",
+    "numpy>=2.0.0",
+    "pyyaml>=6.0",
+    "scipy>=1.14.0",
+    "requests>=2.32.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+markers = [
+    "integration: tests requiring Python 3.13 and competition binaries (kickmix.so)",
+]
