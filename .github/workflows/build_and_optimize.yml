@@ -26,6 +26,12 @@ on:
         required: false
         type: string
         default: ",private-1,private-2,private-3"
+  push:
+    branches: [main]
+    paths:
+      - "src/vqcc/optimizers/**"
+      - "src/vqcc/build_submission.py"
+      - "src/vqcc/verifier_runner.py"
 
 permissions:
   contents: write
@@ -35,7 +41,7 @@ jobs:
   build-and-optimize:
     runs-on: ubuntu-latest
     timeout-minutes: 330
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
 
     steps:
       - name: Checkout repository
