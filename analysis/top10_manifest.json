@@ -1,0 +1,1943 @@
+{
+  "competition": "google-verifiable-quantum-circuit-compilation",
+  "competition_id": 161954,
+  "query": {
+    "sortBy": "scoreDescending",
+    "excludeNonAccessedDatasources": true,
+    "limit": 10
+  },
+  "fetched_at_utc": "2026-12-06T14:27:39.438755+00:00",
+  "downloaded_bytes": 5456705369,
+  "competition_files": [
+    {
+      "name": "kickmix/LICENSE.txt",
+      "size_bytes": 11358,
+      "local_path": "downloads/competition/kickmix/LICENSE.txt"
+    },
+    {
+      "name": "kickmix/kickmix.so",
+      "size_bytes": 3220392,
+      "local_path": "downloads/competition/kickmix/kickmix.so"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_0.kmb",
+      "size_bytes": 1671932,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_0.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_1.kmb",
+      "size_bytes": 1662896,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_1.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_2.kmb",
+      "size_bytes": 1665821,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_2.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_3.kmb",
+      "size_bytes": 1666802,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_3.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_4.kmb",
+      "size_bytes": 1954082,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_4.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_5.kmb",
+      "size_bytes": 1948583,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_5.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_6.kmb",
+      "size_bytes": 1947980,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_6.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_7.kmb",
+      "size_bytes": 1968527,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_7.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_8.kmb",
+      "size_bytes": 1957124,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_8.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/angle_k_9.kmb",
+      "size_bytes": 1953830,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/angle_k_9.kmb"
+    },
+    {
+      "name": "sample_submission/dfthcsos/submission.npz",
+      "size_bytes": 4537436,
+      "local_path": "downloads/competition/sample_submission/dfthcsos/submission.npz"
+    },
+    {
+      "name": "sample_submission/dqi.kmb",
+      "size_bytes": 886118180,
+      "local_path": "downloads/competition/sample_submission/dqi.kmb"
+    },
+    {
+      "name": "sample_submission/invsqrt.kmb",
+      "size_bytes": 579721,
+      "local_path": "downloads/competition/sample_submission/invsqrt.kmb"
+    },
+    {
+      "name": "verifiable_circuit_compilation.pdf",
+      "size_bytes": 1092999,
+      "local_path": "downloads/competition/verifiable_circuit_compilation.pdf"
+    },
+    {
+      "name": "verifiers/LICENSE.txt",
+      "size_bytes": 11358,
+      "local_path": "downloads/competition/verifiers/LICENSE.txt"
+    },
+    {
+      "name": "verifiers/dfthcsos/FeMoCo76o113e.fcidump",
+      "size_bytes": 128128348,
+      "local_path": "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump"
+    },
+    {
+      "name": "verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz",
+      "size_bytes": 61028,
+      "local_path": "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz"
+    },
+    {
+      "name": "verifiers/dfthcsos/SCORING_README.md",
+      "size_bytes": 22477,
+      "local_path": "downloads/competition/verifiers/dfthcsos/SCORING_README.md"
+    },
+    {
+      "name": "verifiers/dfthcsos/__init__.py",
+      "size_bytes": 326,
+      "local_path": "downloads/competition/verifiers/dfthcsos/__init__.py"
+    },
+    {
+      "name": "verifiers/dfthcsos/example_submission/angle_k_reference_circuit.py",
+      "size_bytes": 10258,
+      "local_path": "downloads/competition/verifiers/dfthcsos/example_submission/angle_k_reference_circuit.py"
+    },
+    {
+      "name": "verifiers/dfthcsos/scoreinfra/__init__.py",
+      "size_bytes": 280,
+      "local_path": "downloads/competition/verifiers/dfthcsos/scoreinfra/__init__.py"
+    },
+    {
+      "name": "verifiers/dfthcsos/scoreinfra/circuits.py",
+      "size_bytes": 24418,
+      "local_path": "downloads/competition/verifiers/dfthcsos/scoreinfra/circuits.py"
+    },
+    {
+      "name": "verifiers/dfthcsos/scoreinfra/costs_prepare.py",
+      "size_bytes": 8335,
+      "local_path": "downloads/competition/verifiers/dfthcsos/scoreinfra/costs_prepare.py"
+    },
+    {
+      "name": "verifiers/dfthcsos/scoreinfra/dfthc_math.py",
+      "size_bytes": 17608,
+      "local_path": "downloads/competition/verifiers/dfthcsos/scoreinfra/dfthc_math.py"
+    },
+    {
+      "name": "verifiers/dfthcsos/scoreinfra/reference.py",
+      "size_bytes": 13180,
+      "local_path": "downloads/competition/verifiers/dfthcsos/scoreinfra/reference.py"
+    },
+    {
+      "name": "verifiers/dfthcsos/verify.py",
+      "size_bytes": 31752,
+      "local_path": "downloads/competition/verifiers/dfthcsos/verify.py"
+    },
+    {
+      "name": "verifiers/dqi/__init__.py",
+      "size_bytes": 87,
+      "local_path": "downloads/competition/verifiers/dqi/__init__.py"
+    },
+    {
+      "name": "verifiers/dqi/dqi_reference_circuit.py",
+      "size_bytes": 30450,
+      "local_path": "downloads/competition/verifiers/dqi/dqi_reference_circuit.py"
+    },
+    {
+      "name": "verifiers/dqi/verify_submission_dqi.py",
+      "size_bytes": 20959,
+      "local_path": "downloads/competition/verifiers/dqi/verify_submission_dqi.py"
+    },
+    {
+      "name": "verifiers/invsqrt/__init__.py",
+      "size_bytes": 84,
+      "local_path": "downloads/competition/verifiers/invsqrt/__init__.py"
+    },
+    {
+      "name": "verifiers/invsqrt/nr_reference_circuit.py",
+      "size_bytes": 18862,
+      "local_path": "downloads/competition/verifiers/invsqrt/nr_reference_circuit.py"
+    },
+    {
+      "name": "verifiers/invsqrt/verify_submission_invsqrt.py",
+      "size_bytes": 17210,
+      "local_path": "downloads/competition/verifiers/invsqrt/verify_submission_invsqrt.py"
+    }
+  ],
+  "auxiliary_sources": {
+    "datasets": [
+      {
+        "ref": "ozertuu/quantum-sim-linalg-cache",
+        "status": "ok",
+        "total_bytes": 1021530591,
+        "files": [
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_0.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_1.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_10.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_11.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_12.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_13.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_14.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_2.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_3.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_4.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_5.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_6.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_7.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_8.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_9.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/submission.npz",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dqi.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/invsqrt.kmb"
+        ]
+      },
+      {
+        "ref": "prvsiyan/vqcc-verified-best-of-circuits-1106a",
+        "status": "skipped_budget",
+        "reason": "expected size 6452262558 exceeds per-source cap 1610612736",
+        "total_bytes": 6452262558
+      },
+      {
+        "ref": "heliosli/qcc-circuits-live",
+        "status": "ok",
+        "total_bytes": 26909490,
+        "files": [
+          "downloads/datasets/heliosli__qcc-circuits-live/CREDITS.md",
+          "downloads/datasets/heliosli__qcc-circuits-live/LICENSE.md",
+          "downloads/datasets/heliosli__qcc-circuits-live/QCC_RELEASE_MANIFEST.json",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_0.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_1.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_10.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_11.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_12.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_13.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_14.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_2.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_3.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_4.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_5.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_6.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_7.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_8.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_9.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__submission.npz",
+          "downloads/datasets/heliosli__qcc-circuits-live/dqi.kmb.xz",
+          "downloads/datasets/heliosli__qcc-circuits-live/invsqrt.kmb"
+        ]
+      },
+      {
+        "ref": "maoxin123/qcc-dqi-392k-toffoli-decoder",
+        "status": "ok",
+        "total_bytes": 11271588,
+        "files": [
+          "downloads/datasets/maoxin123__qcc-dqi-392k-toffoli-decoder/dqi.kmb.xz"
+        ]
+      },
+      {
+        "ref": "syed3000/vqcc-own-circuit-portfolio",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/DownloadDataset"
+      },
+      {
+        "ref": "manwithacat/vqcc-apache-public-circuits",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      },
+      {
+        "ref": "ghazarosbarseghyan91/vqcc-33-29009-portfolio-and-ablation",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      },
+      {
+        "ref": "evgendvorkin/proba-2",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      },
+      {
+        "ref": "konradbhopenottaken/qcc-light-mu-selector-dqi",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      },
+      {
+        "ref": "aaronflouro/vqcc-33-62172-bundle",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      },
+      {
+        "ref": "mrmeows/qcc-1375-open-circuits",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      },
+      {
+        "ref": "alexchilton/qcc-schur-dqi-rebuild",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      },
+      {
+        "ref": "alexchilton/qcc-llm-gauge",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      },
+      {
+        "ref": "alexchilton/uncompute-dqi-port",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      },
+      {
+        "ref": "ahmedberatozer/vqcc-v8-components",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+      }
+    ],
+    "kernels": [
+      {
+        "ref": "maoxin123/qcc-v25-coded-word-chemistry",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "atakanaldemir/qcc-gap-3-residue-repair-and-c43-native-compiler",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "mizeroluckygall/quantum-circuits-28-06-stack-4028-chemistry",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "atakanaldemir/qcc-terminal-readout-and-phase-folds",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "maoxin123/qcc-v27-a-44-qubit-invsqrt-on-the-28-09-frontier",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "asteriospanoras/qcc-28-18084-could-be-top-1-public-try-it",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "boristown/vqcc-33-102-lb-dag-splicing-visual-guide",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "leotang09/vqcc-t7421-submission",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "mizeroluckygall/qcc-chemistry-37q-invsqrt",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "maoxin123/qcc-33-314-37-qubit-invsqrt-at-60-639",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "konradbhopenottaken/qcc-best-per-task-merge-lb-33-31051",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "goodpjw2008/qcc-shorter-chemistry-loaders-lb-33-62285",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "manwithacat/vqcc-hedge-wizardry-notebook",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "atakanaldemir/qcc-cost-surface-and-phase-checks",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62347",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "jazivxt/quantum-ready-payments",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "kirilltym/quantum-circuits-exact-gauge-5-word-qrom",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "syed3000/vqcc-24-43-portfolio",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "ayodejiibrahimlateef/vqcc-24-56308-local",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "kirilltym/quantum-circuits-four-loaders-eight-toffolis",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "somejoint/quantum-circuits-24-65-local-gm-chem-refit",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "alexahern/vqcc-v41-portfolio-24-69-local-21-21-65-11-10-91",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "matousakura/best-of-public-portfolio-vqcc-24-0x-class",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "malachiwmoody/vqcc-lb-24-7928-public-parts-our-refits",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "maoxin123/lb-24-798-pi-gauge-loaders-refit-chem-weights",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "daifanhao/lb-24-94096-c44-and-exact-dqi-product-reuse",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "ahmedberatozer/quantum-ai-df-thc-group-compression",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "samanyu1808/credited-public-portfolio",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "dmitriigluzdov/quantum-circuit-compilation-from-source",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "maoxin123/lb-25-09-syed-circuits-refit-chem-weights",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "kirilltym/quantum-circuits-pi-gauge-weight-refinement",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "maoxin123/lb-25-14-public-frontier-refit-chem-weights",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "isabe11am00re/qcc-v66s33w-submission",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "yoyobar/lb-22-99-invsqrt-101-62-qubits",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "kirilltym/quantum-circuits-conditional-uncompute-audit",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "gengsr/lb-25-2268-shifter-46-own-chemistry-loaders",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "ibillxia/qcc-25-23789-v104-invsqrt-dqi-marculera-chem",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "maoxin123/lb-25-303-combined-invsqrt-refit-chem",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "wcao24/vqcc-deterministic-open-portfolio",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "atakanaldemir/quantum-circuits-iso-gap-dqi-h5",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "sheroleg/quantum-circuits-from-zero-1-sqrt-x-explained",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "syed3000/vqcc-own-circuit-portfolio-notebook",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "atakanaldemir/qcc-shared-products-and-controlled-refits",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "kozykappa/vqcc-33-32790-tightness-audit",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "pablodiegoo/google-quantum-compilation-starter-notebook",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "prvsiyan/verifier-guided-quantum-circuit-optimization",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      },
+      {
+        "ref": "manwithacat/the-real-150k-was-the-friends-we-made",
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "rank": 1,
+      "ref": "kozykappa/vqcc-33-6252-apex-refit-tightness-audit",
+      "title": "VQCC 33.6252 | Apex Refit + Tightness Audit",
+      "author": "Kydyrbek Kozykorpesh",
+      "last_run_time": "2026-12-06T12:16:47.277000+00:00",
+      "total_votes": 19,
+      "claimed_score": 33.6252,
+      "output_status": "ok",
+      "notebook_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/vqcc-33-6252-apex-refit-tightness-audit.ipynb",
+      "metadata_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/kernel-metadata.json",
+      "log_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/vqcc-33-6252-apex-refit-tightness-audit.log",
+      "output_files": [
+        {
+          "size_bytes": 151417397,
+          "sha256": "fbafef17031bef2703be71220e4bbb29b7d1e1deb04d9dcb30d1407c6589b6d2",
+          "deduplicated": false,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        },
+        {
+          "size_bytes": 408314,
+          "sha256": "f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_0.kmb",
+          "name": "submission/dfthcsos/angle_k_0.kmb"
+        },
+        {
+          "size_bytes": 406293,
+          "sha256": "0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_1.kmb",
+          "name": "submission/dfthcsos/angle_k_1.kmb"
+        },
+        {
+          "size_bytes": 327237,
+          "sha256": "4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_10.kmb",
+          "name": "submission/dfthcsos/angle_k_10.kmb"
+        },
+        {
+          "size_bytes": 457173,
+          "sha256": "f4c95d1e12579ebdb119443da1ee36926d0018529904300965176cd47302d38d",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_11.kmb",
+          "name": "submission/dfthcsos/angle_k_11.kmb"
+        },
+        {
+          "size_bytes": 341666,
+          "sha256": "21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_12.kmb",
+          "name": "submission/dfthcsos/angle_k_12.kmb"
+        },
+        {
+          "size_bytes": 326757,
+          "sha256": "88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_13.kmb",
+          "name": "submission/dfthcsos/angle_k_13.kmb"
+        },
+        {
+          "size_bytes": 326605,
+          "sha256": "0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_14.kmb",
+          "name": "submission/dfthcsos/angle_k_14.kmb"
+        },
+        {
+          "size_bytes": 337876,
+          "sha256": "e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_2.kmb",
+          "name": "submission/dfthcsos/angle_k_2.kmb"
+        },
+        {
+          "size_bytes": 330913,
+          "sha256": "6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_3.kmb",
+          "name": "submission/dfthcsos/angle_k_3.kmb"
+        },
+        {
+          "size_bytes": 334041,
+          "sha256": "15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_4.kmb",
+          "name": "submission/dfthcsos/angle_k_4.kmb"
+        },
+        {
+          "size_bytes": 414805,
+          "sha256": "7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_5.kmb",
+          "name": "submission/dfthcsos/angle_k_5.kmb"
+        },
+        {
+          "size_bytes": 341278,
+          "sha256": "29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_6.kmb",
+          "name": "submission/dfthcsos/angle_k_6.kmb"
+        },
+        {
+          "size_bytes": 416588,
+          "sha256": "b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_7.kmb",
+          "name": "submission/dfthcsos/angle_k_7.kmb"
+        },
+        {
+          "size_bytes": 338912,
+          "sha256": "7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_8.kmb",
+          "name": "submission/dfthcsos/angle_k_8.kmb"
+        },
+        {
+          "size_bytes": 330782,
+          "sha256": "9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_9.kmb",
+          "name": "submission/dfthcsos/angle_k_9.kmb"
+        },
+        {
+          "size_bytes": 1180608,
+          "sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/submission.npz",
+          "name": "submission/dfthcsos/submission.npz"
+        },
+        {
+          "size_bytes": 1014609960,
+          "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dqi.kmb",
+          "name": "submission/dqi.kmb"
+        },
+        {
+          "size_bytes": 300783,
+          "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+          "deduplicated": true,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/invsqrt.kmb",
+          "name": "submission/invsqrt.kmb"
+        },
+        {
+          "size_bytes": 533,
+          "sha256": "81a37d7564c1ba2dcf1b17a67a0c56a86f8fe04f59cd3b5b334cc2b49ec6598e",
+          "deduplicated": false,
+          "local_path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/tightness_audit.json",
+          "name": "tightness_audit.json"
+        }
+      ],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "ozertuu/quantum-sim-linalg-cache"
+        ],
+        "kernels": [],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dqi.kmb",
+            "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          },
+          {
+            "dir": "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos",
+            "npz_sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/01_kozykappa__vqcc-33-6252-apex-refit-tightness-audit/output/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 2,
+      "ref": "dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction",
+      "title": "Quantum Circuits 21.37712 | Fused DQI Reproduction",
+      "author": "\u5976\u9f99",
+      "last_run_time": "2026-12-06T10:23:46.607000+00:00",
+      "total_votes": 57,
+      "claimed_score": 21.37712,
+      "output_status": "ok",
+      "notebook_path": "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/quantum-circuits-21-37712-fused-dqi-reproduction.ipynb",
+      "metadata_path": "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/kernel-metadata.json",
+      "log_path": "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/quantum-circuits-21-37712-fused-dqi-reproduction.log",
+      "output_files": [
+        {
+          "size_bytes": 170,
+          "sha256": "d59d37064e0d89bfa7b17a62fb27c21134e30753e1a2be0624153a64b30e06fb",
+          "deduplicated": false,
+          "local_path": "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/000-campaign-proof.json",
+          "name": "000-campaign-proof.json"
+        },
+        {
+          "size_bytes": 200833519,
+          "sha256": "d779eb0ac65faf576b9946ba2fb8d9684df0e719397dfb6d044d9a7832a82d78",
+          "deduplicated": false,
+          "local_path": "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        }
+      ],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [],
+        "kernels": [
+          "ozertuu/google-quantum-ai-vqcc-33-62520-sota-apex"
+        ],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dqi.kmb",
+            "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/02_dennis6886__quantum-circuits-21-37712-fused-dqi-reproduction/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 3,
+      "ref": "areebbb/qai-trim-the-loader-tune-the-circuit-33-62520",
+      "title": "QAI | Trim the Loader, Tune the Circuit | 33.62520",
+      "author": "Areeb Ali",
+      "last_run_time": "2026-12-06T11:20:09.437000+00:00",
+      "total_votes": 96,
+      "claimed_score": 33.6252,
+      "output_status": "ok",
+      "notebook_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/qai-trim-the-loader-tune-the-circuit-33-62520.ipynb",
+      "metadata_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/kernel-metadata.json",
+      "log_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/qai-trim-the-loader-tune-the-circuit-33-62520.log",
+      "output_files": [
+        {
+          "size_bytes": 41091,
+          "sha256": "5f7ce2ff60c175c51bc6f7b0bea1506e50e835d87e7eb848e2e6b507b19047ac",
+          "deduplicated": false,
+          "local_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/output/01-archive-audit.png",
+          "name": "01-archive-audit.png"
+        },
+        {
+          "size_bytes": 49034,
+          "sha256": "eafae6323347c121bf790729c7f456b9a5e303ae75e5c4a2a1e058efae4f97fa",
+          "deduplicated": false,
+          "local_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/output/02-verifier-headroom.png",
+          "name": "02-verifier-headroom.png"
+        },
+        {
+          "size_bytes": 92303,
+          "sha256": "d8e056588c9f077601a4779810568b0b1689a3de837efd0a1d59e10f485733db",
+          "deduplicated": false,
+          "local_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/output/03-fixed-loader-refit.png",
+          "name": "03-fixed-loader-refit.png"
+        },
+        {
+          "size_bytes": 102219,
+          "sha256": "fc5876b8b5fe81b3dfe3b7a1a56abf874b68a32beb34a8b2bb563a123f417352",
+          "deduplicated": false,
+          "local_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/output/04-errors-and-selection.png",
+          "name": "04-errors-and-selection.png"
+        },
+        {
+          "size_bytes": 125092,
+          "sha256": "16cba2f982c4ad6a27cd6cddc9513463ed3a50071368ff191c5ec7817cc8676c",
+          "deduplicated": false,
+          "local_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/output/05-gauge-continuation.png",
+          "name": "05-gauge-continuation.png"
+        },
+        {
+          "size_bytes": 1066,
+          "sha256": "01073e74dd6c670ef85eda5530d69ff1653c0191b6c840ba22eaf2a18385969b",
+          "deduplicated": false,
+          "local_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/output/NOTICE",
+          "name": "NOTICE"
+        },
+        {
+          "size_bytes": 3537,
+          "sha256": "ae21d2ab948014752c65c2e8d5f4f7d16365e64ce0edfcd64e13aa7303ce44e6",
+          "deduplicated": false,
+          "local_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/output/chemistry-verification.json",
+          "name": "chemistry-verification.json"
+        },
+        {
+          "size_bytes": 200833519,
+          "sha256": "d779eb0ac65faf576b9946ba2fb8d9684df0e719397dfb6d044d9a7832a82d78",
+          "deduplicated": true,
+          "local_path": "downloads/top10/03_areebbb__qai-trim-the-loader-tune-the-circuit-33-62520/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "skipped_duplicate"
+        }
+      ],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "prvsiyan/vqcc-verified-best-of-circuits-1106a",
+          "heliosli/qcc-circuits-live",
+          "maoxin123/qcc-dqi-392k-toffoli-decoder",
+          "syed3000/vqcc-own-circuit-portfolio",
+          "manwithacat/vqcc-apache-public-circuits"
+        ],
+        "kernels": [
+          "maoxin123/qcc-v25-coded-word-chemistry",
+          "atakanaldemir/qcc-gap-3-residue-repair-and-c43-native-compiler",
+          "mizeroluckygall/quantum-circuits-28-06-stack-4028-chemistry",
+          "atakanaldemir/qcc-terminal-readout-and-phase-folds",
+          "maoxin123/qcc-v27-a-44-qubit-invsqrt-on-the-28-09-frontier",
+          "asteriospanoras/qcc-28-18084-could-be-top-1-public-try-it",
+          "boristown/vqcc-33-102-lb-dag-splicing-visual-guide",
+          "leotang09/vqcc-t7421-submission",
+          "mizeroluckygall/qcc-chemistry-37q-invsqrt",
+          "maoxin123/qcc-33-314-37-qubit-invsqrt-at-60-639",
+          "konradbhopenottaken/qcc-best-per-task-merge-lb-33-31051",
+          "goodpjw2008/qcc-shorter-chemistry-loaders-lb-33-62285",
+          "manwithacat/vqcc-hedge-wizardry-notebook",
+          "evgendvorkin/google-quantum-ai-deep-eda-with-analogies",
+          "atakanaldemir/qcc-cost-surface-and-phase-checks",
+          "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62347",
+          "areebbb/qai-trim-the-loader-tune-the-circuit-33-62520",
+          "alexchilton/33-63-lb-which-circuits-survive-private-salt",
+          "dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction",
+          "ozertuu/google-quantum-ai-vqcc-33-62520-sota-apex"
+        ],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [],
+        "dqi": [],
+        "dfthcsos": []
+      }
+    },
+    {
+      "rank": 4,
+      "ref": "ozertuu/google-quantum-ai-vqcc-33-62520-sota-apex",
+      "title": "Google Quantum AI VQCC 33.62520 SOTA Apex",
+      "author": "Ertu\u011frul \u00d6zer",
+      "last_run_time": "2026-12-06T10:36:47.377000+00:00",
+      "total_votes": 105,
+      "claimed_score": 33.6252,
+      "output_status": "ok",
+      "notebook_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/google-quantum-ai-vqcc-33-62520-sota-apex.ipynb",
+      "metadata_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/kernel-metadata.json",
+      "log_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/google-quantum-ai-vqcc-33-62520-sota-apex.log",
+      "output_files": [
+        {
+          "size_bytes": 82812,
+          "sha256": "6ba1ceb5b0d012f13cf84a934edd6e6bf237d3958ef7ba771ca19135de979bca",
+          "deduplicated": false,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/sota_apex_dashboard.png",
+          "name": "sota_apex_dashboard.png"
+        },
+        {
+          "size_bytes": 151417397,
+          "sha256": "55eb7a82decfb13c1499f2a6e14206b8bf4b24ce773607618ee70262f4cfad9a",
+          "deduplicated": false,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        },
+        {
+          "size_bytes": 408314,
+          "sha256": "f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_0.kmb",
+          "name": "submission/dfthcsos/angle_k_0.kmb"
+        },
+        {
+          "size_bytes": 406293,
+          "sha256": "0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_1.kmb",
+          "name": "submission/dfthcsos/angle_k_1.kmb"
+        },
+        {
+          "size_bytes": 327237,
+          "sha256": "4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_10.kmb",
+          "name": "submission/dfthcsos/angle_k_10.kmb"
+        },
+        {
+          "size_bytes": 457173,
+          "sha256": "f4c95d1e12579ebdb119443da1ee36926d0018529904300965176cd47302d38d",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_11.kmb",
+          "name": "submission/dfthcsos/angle_k_11.kmb"
+        },
+        {
+          "size_bytes": 341666,
+          "sha256": "21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_12.kmb",
+          "name": "submission/dfthcsos/angle_k_12.kmb"
+        },
+        {
+          "size_bytes": 326757,
+          "sha256": "88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_13.kmb",
+          "name": "submission/dfthcsos/angle_k_13.kmb"
+        },
+        {
+          "size_bytes": 326605,
+          "sha256": "0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_14.kmb",
+          "name": "submission/dfthcsos/angle_k_14.kmb"
+        },
+        {
+          "size_bytes": 337876,
+          "sha256": "e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_2.kmb",
+          "name": "submission/dfthcsos/angle_k_2.kmb"
+        },
+        {
+          "size_bytes": 330913,
+          "sha256": "6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_3.kmb",
+          "name": "submission/dfthcsos/angle_k_3.kmb"
+        },
+        {
+          "size_bytes": 334041,
+          "sha256": "15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_4.kmb",
+          "name": "submission/dfthcsos/angle_k_4.kmb"
+        },
+        {
+          "size_bytes": 414805,
+          "sha256": "7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_5.kmb",
+          "name": "submission/dfthcsos/angle_k_5.kmb"
+        },
+        {
+          "size_bytes": 341278,
+          "sha256": "29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_6.kmb",
+          "name": "submission/dfthcsos/angle_k_6.kmb"
+        },
+        {
+          "size_bytes": 416588,
+          "sha256": "b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_7.kmb",
+          "name": "submission/dfthcsos/angle_k_7.kmb"
+        },
+        {
+          "size_bytes": 338912,
+          "sha256": "7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_8.kmb",
+          "name": "submission/dfthcsos/angle_k_8.kmb"
+        },
+        {
+          "size_bytes": 330782,
+          "sha256": "9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_9.kmb",
+          "name": "submission/dfthcsos/angle_k_9.kmb"
+        },
+        {
+          "size_bytes": 1180608,
+          "sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/submission.npz",
+          "name": "submission/dfthcsos/submission.npz"
+        },
+        {
+          "size_bytes": 1014609960,
+          "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dqi.kmb",
+          "name": "submission/dqi.kmb"
+        },
+        {
+          "size_bytes": 300783,
+          "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+          "deduplicated": true,
+          "local_path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/invsqrt.kmb",
+          "name": "submission/invsqrt.kmb"
+        }
+      ],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "ozertuu/quantum-sim-linalg-cache"
+        ],
+        "kernels": [],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dqi.kmb",
+            "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          },
+          {
+            "dir": "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos",
+            "npz_sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/04_ozertuu__google-quantum-ai-vqcc-33-62520-sota-apex/output/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 5,
+      "ref": "mos3santos/quantum-ai-vqcc-33-62520",
+      "title": "Quantum AI VQCC -33.62520",
+      "author": "M\u00e1rcio Santos",
+      "last_run_time": "2026-12-06T12:16:43.873000+00:00",
+      "total_votes": 2,
+      "claimed_score": 33.6252,
+      "output_status": "ok",
+      "notebook_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/quantum-ai-vqcc-33-62520.ipynb",
+      "metadata_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/kernel-metadata.json",
+      "log_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/quantum-ai-vqcc-33-62520.log",
+      "output_files": [
+        {
+          "size_bytes": 82812,
+          "sha256": "6ba1ceb5b0d012f13cf84a934edd6e6bf237d3958ef7ba771ca19135de979bca",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/sota_apex_dashboard.png",
+          "name": "sota_apex_dashboard.png"
+        },
+        {
+          "size_bytes": 151417397,
+          "sha256": "5853e9e8540668c0ca603aa4cbe78e1909d6567df7de425488bd3310b008aa34",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        },
+        {
+          "size_bytes": 408314,
+          "sha256": "f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_0.kmb",
+          "name": "submission/dfthcsos/angle_k_0.kmb"
+        },
+        {
+          "size_bytes": 406293,
+          "sha256": "0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_1.kmb",
+          "name": "submission/dfthcsos/angle_k_1.kmb"
+        },
+        {
+          "size_bytes": 327237,
+          "sha256": "4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_10.kmb",
+          "name": "submission/dfthcsos/angle_k_10.kmb"
+        },
+        {
+          "size_bytes": 457173,
+          "sha256": "f4c95d1e12579ebdb119443da1ee36926d0018529904300965176cd47302d38d",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_11.kmb",
+          "name": "submission/dfthcsos/angle_k_11.kmb"
+        },
+        {
+          "size_bytes": 341666,
+          "sha256": "21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_12.kmb",
+          "name": "submission/dfthcsos/angle_k_12.kmb"
+        },
+        {
+          "size_bytes": 326757,
+          "sha256": "88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_13.kmb",
+          "name": "submission/dfthcsos/angle_k_13.kmb"
+        },
+        {
+          "size_bytes": 326605,
+          "sha256": "0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_14.kmb",
+          "name": "submission/dfthcsos/angle_k_14.kmb"
+        },
+        {
+          "size_bytes": 337876,
+          "sha256": "e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_2.kmb",
+          "name": "submission/dfthcsos/angle_k_2.kmb"
+        },
+        {
+          "size_bytes": 330913,
+          "sha256": "6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_3.kmb",
+          "name": "submission/dfthcsos/angle_k_3.kmb"
+        },
+        {
+          "size_bytes": 334041,
+          "sha256": "15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_4.kmb",
+          "name": "submission/dfthcsos/angle_k_4.kmb"
+        },
+        {
+          "size_bytes": 414805,
+          "sha256": "7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_5.kmb",
+          "name": "submission/dfthcsos/angle_k_5.kmb"
+        },
+        {
+          "size_bytes": 341278,
+          "sha256": "29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_6.kmb",
+          "name": "submission/dfthcsos/angle_k_6.kmb"
+        },
+        {
+          "size_bytes": 416588,
+          "sha256": "b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_7.kmb",
+          "name": "submission/dfthcsos/angle_k_7.kmb"
+        },
+        {
+          "size_bytes": 338912,
+          "sha256": "7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_8.kmb",
+          "name": "submission/dfthcsos/angle_k_8.kmb"
+        },
+        {
+          "size_bytes": 330782,
+          "sha256": "9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_9.kmb",
+          "name": "submission/dfthcsos/angle_k_9.kmb"
+        },
+        {
+          "size_bytes": 1180608,
+          "sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/submission.npz",
+          "name": "submission/dfthcsos/submission.npz"
+        },
+        {
+          "size_bytes": 1014609960,
+          "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dqi.kmb",
+          "name": "submission/dqi.kmb"
+        },
+        {
+          "size_bytes": 300783,
+          "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/invsqrt.kmb",
+          "name": "submission/invsqrt.kmb"
+        }
+      ],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "ozertuu/quantum-sim-linalg-cache"
+        ],
+        "kernels": [],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dqi.kmb",
+            "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          },
+          {
+            "dir": "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos",
+            "npz_sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/05_mos3santos__quantum-ai-vqcc-33-62520/output/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 6,
+      "ref": "ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc",
+      "title": "VQCC EDA, errors, ablation, explainability, etc",
+      "author": "Ghazaros Barseghyan",
+      "last_run_time": "2026-12-06T13:20:06.127000+00:00",
+      "total_votes": 12,
+      "claimed_score": 33.29009,
+      "output_status": "empty_output",
+      "notebook_path": "downloads/top10/06_ghazarosbarseghyan91__vqcc-eda-errors-ablation-explainability-etc/vqcc-eda-errors-ablation-explainability-etc.ipynb",
+      "metadata_path": "downloads/top10/06_ghazarosbarseghyan91__vqcc-eda-errors-ablation-explainability-etc/kernel-metadata.json",
+      "log_path": null,
+      "output_files": [],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "ghazarosbarseghyan91/vqcc-33-29009-portfolio-and-ablation"
+        ],
+        "kernels": [
+          "jazivxt/quantum-ready-payments",
+          "dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction",
+          "evgendvorkin/google-quantum-ai-deep-eda-with-analogies"
+        ],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [],
+        "dqi": [],
+        "dfthcsos": []
+      }
+    },
+    {
+      "rank": 7,
+      "ref": "zhurunda/vqcc-verified-sota-portfolio",
+      "title": "VQCC Verified SOTA Portfolio",
+      "author": "ZhuRunda",
+      "last_run_time": "2026-12-06T10:20:55.367000+00:00",
+      "total_votes": 2,
+      "claimed_score": 33.62347,
+      "output_status": "ok",
+      "notebook_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/vqcc-verified-sota-portfolio.ipynb",
+      "metadata_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/kernel-metadata.json",
+      "log_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/vqcc-verified-sota-portfolio.log",
+      "output_files": [
+        {
+          "size_bytes": 151421622,
+          "sha256": "14abd8f67d2f6f30ff3f572d60ec6496535363a96179edb1a59dc7f11e3c2060",
+          "deduplicated": false,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        },
+        {
+          "size_bytes": 408314,
+          "sha256": "f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_0.kmb",
+          "name": "submission/dfthcsos/angle_k_0.kmb"
+        },
+        {
+          "size_bytes": 406293,
+          "sha256": "0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_1.kmb",
+          "name": "submission/dfthcsos/angle_k_1.kmb"
+        },
+        {
+          "size_bytes": 327237,
+          "sha256": "4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_10.kmb",
+          "name": "submission/dfthcsos/angle_k_10.kmb"
+        },
+        {
+          "size_bytes": 457173,
+          "sha256": "f4c95d1e12579ebdb119443da1ee36926d0018529904300965176cd47302d38d",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_11.kmb",
+          "name": "submission/dfthcsos/angle_k_11.kmb"
+        },
+        {
+          "size_bytes": 341666,
+          "sha256": "21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_12.kmb",
+          "name": "submission/dfthcsos/angle_k_12.kmb"
+        },
+        {
+          "size_bytes": 326757,
+          "sha256": "88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_13.kmb",
+          "name": "submission/dfthcsos/angle_k_13.kmb"
+        },
+        {
+          "size_bytes": 326605,
+          "sha256": "0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_14.kmb",
+          "name": "submission/dfthcsos/angle_k_14.kmb"
+        },
+        {
+          "size_bytes": 337876,
+          "sha256": "e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_2.kmb",
+          "name": "submission/dfthcsos/angle_k_2.kmb"
+        },
+        {
+          "size_bytes": 330913,
+          "sha256": "6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_3.kmb",
+          "name": "submission/dfthcsos/angle_k_3.kmb"
+        },
+        {
+          "size_bytes": 334041,
+          "sha256": "15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_4.kmb",
+          "name": "submission/dfthcsos/angle_k_4.kmb"
+        },
+        {
+          "size_bytes": 414805,
+          "sha256": "7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_5.kmb",
+          "name": "submission/dfthcsos/angle_k_5.kmb"
+        },
+        {
+          "size_bytes": 341278,
+          "sha256": "29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_6.kmb",
+          "name": "submission/dfthcsos/angle_k_6.kmb"
+        },
+        {
+          "size_bytes": 416588,
+          "sha256": "b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_7.kmb",
+          "name": "submission/dfthcsos/angle_k_7.kmb"
+        },
+        {
+          "size_bytes": 338912,
+          "sha256": "7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_8.kmb",
+          "name": "submission/dfthcsos/angle_k_8.kmb"
+        },
+        {
+          "size_bytes": 330782,
+          "sha256": "9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_9.kmb",
+          "name": "submission/dfthcsos/angle_k_9.kmb"
+        },
+        {
+          "size_bytes": 1855560,
+          "sha256": "f39f4d3bdb0009ab336e6fc416922064df56ebd221e54c0c23a2e9f5bbf0578e",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/submission.npz",
+          "name": "submission/dfthcsos/submission.npz"
+        },
+        {
+          "size_bytes": 1014609960,
+          "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dqi.kmb",
+          "name": "submission/dqi.kmb"
+        },
+        {
+          "size_bytes": 300783,
+          "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+          "deduplicated": true,
+          "local_path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/invsqrt.kmb",
+          "name": "submission/invsqrt.kmb"
+        }
+      ],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "ozertuu/quantum-sim-linalg-cache"
+        ],
+        "kernels": [],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dqi.kmb",
+            "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "f39f4d3bdb0009ab336e6fc416922064df56ebd221e54c0c23a2e9f5bbf0578e",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          },
+          {
+            "dir": "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos",
+            "npz_sha256": "f39f4d3bdb0009ab336e6fc416922064df56ebd221e54c0c23a2e9f5bbf0578e",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/07_zhurunda__vqcc-verified-sota-portfolio/output/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 8,
+      "ref": "evgendvorkin/google-quantum-ai-deep-eda-with-analogies",
+      "title": "\ud83e\udde0 Google Quantum AI | Deep EDA with Analogies",
+      "author": "\u0414\u0432\u043e\u0440\u043a\u0438\u043d \u0415\u0432\u0433\u0435\u043d\u0438\u0439 \u0412\u043b\u0430\u0434\u0438\u043c\u0438\u0440\u043e\u0432\u0438\u0447",
+      "last_run_time": "2026-12-06T13:12:32.410000+00:00",
+      "total_votes": 138,
+      "claimed_score": 22.009,
+      "output_status": "ok",
+      "notebook_path": "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/google-quantum-ai-deep-eda-with-analogies.ipynb",
+      "metadata_path": "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/kernel-metadata.json",
+      "log_path": "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/google-quantum-ai-deep-eda-with-analogies.log",
+      "output_files": [
+        {
+          "size_bytes": 36303,
+          "sha256": "7403c03e5568620d3ad77b10fd610f66b528081bb31e9916f3ddb05d0a88cf88",
+          "deduplicated": false,
+          "local_path": "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/ASTRA_HANDOFF.json",
+          "name": "ASTRA_HANDOFF.json"
+        },
+        {
+          "size_bytes": 200863177,
+          "sha256": "6131ce97537f72bf83eb88a3edfde63987f9b9c52328e303cbca7b3f94f3fed9",
+          "deduplicated": false,
+          "local_path": "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        }
+      ],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "evgendvorkin/proba-2"
+        ],
+        "kernels": [],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dqi.kmb",
+            "sha256": "3fb3bafb43fe78f55c2d3f8b8ca996dd20738f177992cef3fca227b481ffcc0f"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "47553ebb648f571eb2c6a96f01a99f39448da6f7c44c93a56caf368c2772a717",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/08_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 9,
+      "ref": "maoxin123/qcc-33-625-3-224-ccx-chemistry-loader",
+      "title": "QCC 33.625 | 3,224-CCX Chemistry Loader",
+      "author": "maoxin123",
+      "last_run_time": "2026-12-06T09:02:24.270000+00:00",
+      "total_votes": 17,
+      "claimed_score": 33.625,
+      "output_status": "ok",
+      "notebook_path": "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/qcc-33-625-3-224-ccx-chemistry-loader.ipynb",
+      "metadata_path": "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/kernel-metadata.json",
+      "log_path": "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/qcc-33-625-3-224-ccx-chemistry-loader.log",
+      "output_files": [
+        {
+          "size_bytes": 151421600,
+          "sha256": "56cd1edba3bf2a9a8f4c788cef7f245e43b1fc5e0f477467a48657a953264e2b",
+          "deduplicated": false,
+          "local_path": "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        }
+      ],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "konradbhopenottaken/qcc-light-mu-selector-dqi",
+          "aaronflouro/vqcc-33-62172-bundle"
+        ],
+        "kernels": [],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dqi.kmb",
+            "sha256": "3fb3bafb43fe78f55c2d3f8b8ca996dd20738f177992cef3fca227b481ffcc0f"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "f39f4d3bdb0009ab336e6fc416922064df56ebd221e54c0c23a2e9f5bbf0578e",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/09_maoxin123__qcc-33-625-3-224-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 10,
+      "ref": "alexchilton/33-63-lb-which-circuits-survive-private-salt",
+      "title": "33.63 LB | Which Circuits Survive Private Salt?",
+      "author": "alex chilton",
+      "last_run_time": "2026-12-06T13:47:55.710000+00:00",
+      "total_votes": 112,
+      "claimed_score": 33.62347,
+      "output_status": "ok",
+      "notebook_path": "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/33-63-lb-which-circuits-survive-private-salt.ipynb",
+      "metadata_path": "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/kernel-metadata.json",
+      "log_path": "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/33-63-lb-which-circuits-survive-private-salt.log",
+      "output_files": [
+        {
+          "size_bytes": 151417397,
+          "sha256": "8f3c9621f99a947388a91b09a755c51dd791e55b49c88dfc7573cb5e5df24525",
+          "deduplicated": false,
+          "local_path": "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        }
+      ],
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "mrmeows/qcc-1375-open-circuits",
+          "alexchilton/qcc-schur-dqi-rebuild",
+          "alexchilton/qcc-llm-gauge",
+          "alexchilton/uncompute-dqi-port",
+          "ahmedberatozer/vqcc-v8-components"
+        ],
+        "kernels": [
+          "kirilltym/quantum-circuits-exact-gauge-5-word-qrom",
+          "syed3000/vqcc-24-43-portfolio",
+          "ayodejiibrahimlateef/vqcc-24-56308-local",
+          "kirilltym/quantum-circuits-four-loaders-eight-toffolis",
+          "somejoint/quantum-circuits-24-65-local-gm-chem-refit",
+          "alexahern/vqcc-v41-portfolio-24-69-local-21-21-65-11-10-91",
+          "matousakura/best-of-public-portfolio-vqcc-24-0x-class",
+          "malachiwmoody/vqcc-lb-24-7928-public-parts-our-refits",
+          "maoxin123/lb-24-798-pi-gauge-loaders-refit-chem-weights",
+          "daifanhao/lb-24-94096-c44-and-exact-dqi-product-reuse",
+          "ahmedberatozer/quantum-ai-df-thc-group-compression",
+          "samanyu1808/credited-public-portfolio",
+          "dmitriigluzdov/quantum-circuit-compilation-from-source",
+          "maoxin123/lb-25-09-syed-circuits-refit-chem-weights",
+          "kirilltym/quantum-circuits-pi-gauge-weight-refinement",
+          "maoxin123/lb-25-14-public-frontier-refit-chem-weights",
+          "isabe11am00re/qcc-v66s33w-submission",
+          "yoyobar/lb-22-99-invsqrt-101-62-qubits",
+          "kirilltym/quantum-circuits-conditional-uncompute-audit",
+          "gengsr/lb-25-2268-shifter-46-own-chemistry-loaders",
+          "ibillxia/qcc-25-23789-v104-invsqrt-dqi-marculera-chem",
+          "maoxin123/lb-25-303-combined-invsqrt-refit-chem",
+          "wcao24/vqcc-deterministic-open-portfolio",
+          "maoxin123/qcc-v25-coded-word-chemistry",
+          "atakanaldemir/quantum-circuits-iso-gap-dqi-h5",
+          "atakanaldemir/qcc-gap-3-residue-repair-and-c43-native-compiler",
+          "atakanaldemir/qcc-terminal-readout-and-phase-folds",
+          "maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders",
+          "sheroleg/quantum-circuits-from-zero-1-sqrt-x-explained",
+          "syed3000/vqcc-own-circuit-portfolio-notebook",
+          "leotang09/vqcc-t7421-submission",
+          "atakanaldemir/qcc-shared-products-and-controlled-refits",
+          "kozykappa/vqcc-33-32790-tightness-audit",
+          "konradbhopenottaken/qcc-best-per-task-merge-lb-33-31051",
+          "goodpjw2008/qcc-shorter-chemistry-loaders-lb-33-62285",
+          "manwithacat/vqcc-hedge-wizardry-notebook",
+          "pablodiegoo/google-quantum-compilation-starter-notebook",
+          "prvsiyan/verifier-guided-quantum-circuit-optimization",
+          "atakanaldemir/qcc-cost-surface-and-phase-checks",
+          "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62347",
+          "maoxin123/qcc-33-625-3-224-ccx-chemistry-loader",
+          "ozertuu/google-quantum-ai-vqcc-33-62520-sota-apex",
+          "evgendvorkin/google-quantum-ai-deep-eda-with-analogies",
+          "manwithacat/the-real-150k-was-the-friends-we-made"
+        ],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dqi.kmb",
+            "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "2324e5f4447db84167776939935c2a53b085a29dc1b2c3b4d954122dd27d5a08",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/10_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
