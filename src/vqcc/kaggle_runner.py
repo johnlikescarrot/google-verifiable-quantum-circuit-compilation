@@ -1,0 +1,324 @@
+"""Push a job kernel to Kaggle, poll it, and pull back its published results.
+
+GitHub Actions cannot reliably *transfer* large files out (Actions artifacts sit on
+blob storage this environment cannot read, and logs are unreliable), so all data
+moves through Kaggle:
+  * inputs  -> a Kaggle dataset (``--bundle-dataset``) + the competition mount;
+  * source  -> a tarball URL (codeload) or the bundle dataset itself;
+  * outputs -> the kernel's published dataset (``<user>/<publish-slug>``), which we
+    download with the Kaggle CLI and re-package as ``submission.zip``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import requests
+
+BASE = "https://www.kaggle.com/api/v1"
+
+
+def log(*parts: Any) -> None:
+    print(f"[{time.strftime('%H:%M:%S')}]", *parts, flush=True)
+
+
+def _token() -> str:
+    tok = os.environ.get("KAGGLE_API_TOKEN", "").strip()
+    if not tok:
+        raise RuntimeError("KAGGLE_API_TOKEN missing")
+    return tok
+
+
+def username() -> str:
+    import base64
+
+    tok = _token()
+    try:
+        payload = tok.split(".")[1]
+        payload += "=" * (-len(payload) % 4)
+        data = json.loads(base64.urlsafe_b64decode(payload))
+        for key in ("username", "userName", "sub", "email", "login"):
+            if data.get(key):
+                return str(data[key]).split("@")[0]
+    except Exception:  # noqa: BLE001
+        pass
+    return os.environ.get("KAGGLE_USERNAME", "johnlikescarrot")
+
+
+def write_kaggle_json() -> None:
+    home = Path.home() / ".kaggle"
+    home.mkdir(parents=True, exist_ok=True)
+    (home / "kaggle.json").write_text(json.dumps({"username": username(), "key": _token()}))
+    (home / "kaggle.json").chmod(0o600)
+
+
+class Client:
+    def __init__(self) -> None:
+        self.tok = _token()
+        self.s = requests.Session()
+        self.s.headers.update({"Authorization": f"Bearer {self.tok}", "Accept": "application/json"})
+
+    def jget(self, path: str, params: dict[str, Any] | None = None) -> Any:
+        r = self.s.get(f"{BASE}{path}", params=params, timeout=300)
+        if r.status_code >= 400:
+            raise RuntimeError(f"HTTP {r.status_code} {path}: {r.text[:300]}")
+        return r.json()
+
+    def status(self, ref: str) -> dict[str, Any]:
+        return self.jget(f"/kernels/status/{ref}")
+
+    def output(self, ref: str) -> dict[str, Any]:
+        owner, slug = ref.split("/", 1)
+        return self.jget("/kernels/output", {"userName": owner, "kernelSlug": slug, "pageSize": 100})
+
+    def download(self, url: str, dest: Path) -> bool:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with self.s.get(url, stream=True, timeout=600) as r:
+            if r.status_code >= 400:
+                log("download failed", r.status_code, url[:120])
+                return False
+            tmp = dest.with_name(dest.name + ".part")
+            with tmp.open("wb") as fh:
+                for chunk in r.iter_content(1 << 20):
+                    if chunk:
+                        fh.write(chunk)
+            tmp.replace(dest)
+        return True
+
+    def dataset_files(self, ref: str) -> list[dict[str, Any]]:
+        data = self.jget(f"/datasets/list/{ref}")
+        if isinstance(data, dict):
+            return data.get("files") or []
+        return data or []
+
+
+def ensure_dataset(name: str, title: str, src: Path, *, public: bool = True) -> bool:
+    """Create or version a dataset from ``src`` (idempotent-ish)."""
+    src.mkdir(parents=True, exist_ok=True)
+    meta = {"title": title[:50], "id": f"{username()}/{name}",
+            "licenses": [{"name": "CC0-1.0"}]}
+    (src / "dataset-metadata.json").write_text(json.dumps(meta, indent=2))
+    flag = "--public" if public else "--private"
+    cmds = [
+        ["kaggle", "datasets", "create", "-p", str(src), "--dir-mode", "zip", flag],
+        ["kaggle", "datasets", "version", "-p", str(src), "-m",
+         f"update {datetime.now(timezone.utc).isoformat()}", "--dir-mode", "zip"],
+    ]
+    for cmd in cmds:
+        proc = subprocess.run(cmd, capture_output=True, text=True)
+        log(" ".join(cmd[:4]), "rc=", proc.returncode, (proc.stderr or "")[-300:])
+        if proc.returncode == 0:
+            return True
+    return False
+
+
+def push_kernel(job: str, *, code_file: str, bundle_dataset: str, plan: dict[str, Any],
+                publish_slug: str, title: str, tar_url: str | None,
+                competition: str, kernel_slug: str, dataset_sources: list[str]) -> str:
+    """Write kernel-metadata.json + code file into a staging dir and push."""
+    staging = Path("kaggle/_push") / kernel_slug
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+
+    body = f'''"""VQCC Kaggle job runner ({job}).
+
+Generated by vqcc.kaggle_runner: fetches vqcc source, runs kaggle/jobs/{job}.py,
+and publishes results as a Kaggle dataset.
+"""
+import os, sys
+from pathlib import Path
+
+WORK = Path("/kaggle/working")
+sys.path.insert(0, str(WORK))
+sys.path.insert(0, os.environ.get("VQCC_SRC", "/kaggle/working/repo/src"))
+
+
+def _prepare():
+    import json, subprocess, tarfile
+    os.makedirs(WORK, exist_ok=True)
+    repo = WORK / "repo"
+    tar_url = {tar_url!r}
+    if not (repo / "src" / "vqcc" / "__init__.py").is_file():
+        tmp = WORK / "repo.tar.gz"
+        if tar_url:
+            subprocess.run(["curl", "-LsSf", tar_url, "-o", str(tmp)], check=True)
+        else:
+            # fall back to the bundle dataset copy
+            for root, dirs, files in os.walk("/kaggle/input"):
+                if "repo.tar.gz" in files:
+                    tmp = Path(root) / "repo.tar.gz"
+                    break
+        repo.mkdir(parents=True, exist_ok=True)
+        with tarfile.open(tmp, "r:gz") as tf:
+            tf.extractall(repo)
+    root = repo
+    if not (root / "src").is_dir():
+        for p in repo.iterdir():
+            if p.is_dir() and (p / "src").is_dir():
+                root = p
+                break
+    os.environ["PYTHONPATH"] = str(root / "src") + os.pathsep + str(root)
+    sys.path.insert(0, str(root / "src"))
+    sys.path.insert(0, str(root))
+    return root
+
+
+ROOT = _prepare()
+os.environ["VQCC_SKIP_PUBLISH"] = "0"
+from vqcc.kaggle_job import main  # noqa: E402
+
+raise SystemExit(main({job!r}))
+'''
+    (staging / code_file).write_text(body, encoding="utf-8")
+    meta = {
+        "id": f"{username()}/{kernel_slug}",
+        "title": title[:50],
+        "code_file": code_file,
+        "language": "python",
+        "kernel_type": "script",
+        "is_private": True,
+        "enable_gpu": False,
+        "enable_tpu": False,
+        "enable_internet": True,
+        "competition_sources": [competition],
+        "dataset_sources": dataset_sources,
+        "keyboard_sources": [],
+        "model_sources": [],
+        "kernel_sources": [],
+        "docker_image": os.environ.get("VQCC_DOCKER_IMAGE", "").strip() or None,
+    }
+    meta = {k: v for k, v in meta.items() if v is not None}
+    (staging / "kernel-metadata.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    (staging / "docker_plan.json").write_text(json.dumps(plan, indent=2), encoding="utf-8")
+
+    proc = subprocess.run(["kaggle", "kernels", "push", "-p", str(staging)], capture_output=True, text=True)
+    log("kaggle kernels push rc=", proc.returncode, (proc.stdout or "")[-500:], (proc.stderr or "")[-500:])
+    if proc.returncode != 0:
+        raise RuntimeError("kernels push failed")
+    return f"{username()}/{kernel_slug}"
+
+
+def wait_kernel(client: Client, ref: str, *, timeout_s: float = 9 * 3600) -> str:
+    t0 = time.time()
+    last = ""
+    while time.time() - t0 < timeout_s:
+        try:
+            st = client.status(ref)
+        except Exception as exc:  # noqa: BLE001
+            log("status error:", str(exc)[:200])
+            time.sleep(30)
+            continue
+        status = str(st.get("status") or "")
+        if status != last:
+            log("kernel status:", status)
+            last = status
+        if status.upper() in ("COMPLETE", "ERROR", "CANCELED", "CANCELLED"):
+            return status.upper()
+        time.sleep(30)
+    return "TIMEOUT"
+
+
+def pull_outputs(client: Client, ref: str, dest: Path) -> list[Path]:
+    """Download every output file of ``ref`` into ``dest``."""
+    dest.mkdir(parents=True, exist_ok=True)
+    got = []
+    try:
+        data = client.output(ref)
+    except Exception as exc:  # noqa: BLE001
+        log("output list failed:", str(exc)[:200])
+        return got
+    files = data.get("files") or []
+    log("kernel output files:", [f.get("fileName") for f in files][:40])
+    for f in files:
+        name = (f.get("fileName") or "").lstrip("/")
+        url = f.get("url") or ""
+        if not name or not url:
+            continue
+        target = dest / name
+        if client.download(url, target):
+            got.append(target)
+            log("pulled", name, target.stat().st_size)
+    return got
+
+
+def pull_dataset(client: Client, ref: str, dest: Path) -> list[Path]:
+    dest.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run(["kaggle", "datasets", "download", "-d", ref, "-p", str(dest), "--unzip"],
+                          capture_output=True, text=True)
+    if proc.returncode != 0:
+        log("dataset download failed:", (proc.stderr or "")[-400:])
+        return []
+    return sorted(p for p in dest.rglob("*") if p.is_file())
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--job", required=True)
+    p.add_argument("--code-file", default=None)
+    p.add_argument("--kernel-slug", required=True)
+    p.add_argument("--title", default="VQCC frontier build")
+    p.add_argument("--bundle-dataset", default=f"{username()}/vqcc-probe-kernels")
+    p.add_argument("--publish-slug", default="vqcc-frontier-build")
+    p.add_argument("--plan", default="{}")
+    p.add_argument("--tar-url", default=None)
+    p.add_argument("--competition", default="google-verifiable-quantum-circuit-compilation")
+    p.add_argument("--poll-timeout", type=float, default=9 * 3600)
+    p.add_argument("--pull-dir", default="artifacts/kaggle")
+    p.add_argument("--wait", action="store_true")
+    p.add_argument("--skip-push", action="store_true")
+    p.add_argument("--report", default="probe/kaggle_runner.json")
+    args = p.parse_args(argv)
+
+    write_kaggle_json()
+    client = Client()
+    plan = json.loads(args.plan)
+    ref = f"{username()}/{args.kernel_slug}"
+    report: dict[str, Any] = {"job": args.job, "ref": ref, "plan": plan,
+                              "started_utc": datetime.now(timezone.utc).isoformat()}
+
+    if not args.skip_push:
+        # the bundle dataset also carries the source tarball when tar_url is unavailable
+        ref = push_kernel(
+            args.job,
+            code_file=args.code_file or f"{args.job}.py",
+            bundle_dataset=args.bundle_dataset,
+            plan=plan,
+            publish_slug=args.publish_slug,
+            title=args.title,
+            tar_url=args.tar_url,
+            competition=args.competition,
+            kernel_slug=args.kernel_slug,
+            dataset_sources=[args.bundle_dataset],
+        )
+        report["pushed"] = ref
+
+    if args.wait:
+        status = wait_kernel(client, ref, timeout_s=args.poll_timeout)
+        report["status"] = status
+        log("final kernel status:", status)
+
+    pull_dir = Path(args.pull_dir)
+    files = pull_outputs(client, ref, pull_dir)
+    report["output_files"] = [str(f) for f in files]
+    if not files:
+        ds = pull_dataset(client, f"{username()}/{args.publish_slug}", pull_dir / "dataset")
+        report["dataset_files"] = [str(f) for f in ds]
+
+    Path(args.report).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.report).write_text(json.dumps(report, indent=2), encoding="utf-8")
+    log("report ->", args.report)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

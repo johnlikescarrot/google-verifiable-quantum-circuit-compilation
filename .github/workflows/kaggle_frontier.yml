@@ -1,0 +1,118 @@
+name: Kaggle Frontier Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "Kaggle job module (kaggle/jobs/<job>.py)"
+        required: false
+        default: "frontier_build"
+      plan:
+        description: "JSON plan passed to the kernel"
+        required: false
+        default: '{"salts":["","private-1","private-2"],"budget_s":25200,"optimize":true}'
+      wait:
+        description: "Block until the kernel finishes and pull outputs"
+        required: false
+        default: "true"
+      skip_push:
+        description: "Only pull results of an existing kernel"
+        required: false
+        default: "false"
+  push:
+    branches:
+      - "arena/74f61677-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/kaggle_frontier.yml"
+      - "kaggle/**"
+      - "src/vqcc/kaggle_job.py"
+      - "src/vqcc/kaggle_runner.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaggle-frontier
+  cancel-in-progress: false
+
+env:
+  PYTHONPATH: src
+
+jobs:
+  push-and-poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 570
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install "numpy>=2.0" "scipy>=1.14" "requests>=2.32" "kaggle>=1.6.17" "six>=1.16"
+
+      - name: Verify token
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then echo "::error::missing token"; exit 1; fi
+
+      - name: Push Kaggle kernel and wait
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          ARGS=(
+            --job "${{ github.event.inputs.job || 'frontier_build' }}"
+            --kernel-slug "vqcc-frontier-build"
+            --title "VQCC frontier build"
+            --publish-slug "vqcc-frontier-build"
+            --tar-url "https://codeload.github.com/${{ github.repository }}/tar.gz/${{ github.sha }}"
+          )
+          if [ -n "${{ github.event.inputs.plan }}" ]; then ARGS+=(--plan '${{ github.event.inputs.plan }}'); fi
+          if [ "${{ github.event.inputs.wait }}" != "false" ]; then ARGS+=(--wait); fi
+          if [ "${{ github.event.inputs.skip_push }}" = "true" ]; then ARGS+=(--skip-push); fi
+          python -m vqcc.kaggle_runner "${ARGS[@]}" 2>&1 | tee probe/kaggle_push.log | tail -60
+
+      - name: Package pulled results
+        if: always()
+        run: |
+          set +e
+          python - <<'PY'
+          import json, pathlib, zipfile
+          root = pathlib.Path("artifacts/kaggle")
+          out = pathlib.Path("artifacts/submission.zip")
+          cands = sorted(root.rglob("submission.zip"))
+          if cands:
+              out.parent.mkdir(parents=True, exist_ok=True)
+              out.write_bytes(cands[0].read_bytes())
+              print("submission.zip from", cands[0], out.stat().st_size)
+          summaries = sorted(root.rglob("verification_summary.json"))
+          if summaries:
+              pathlib.Path("artifacts/verification_summary.json").write_text(summaries[0].read_text())
+              d = json.loads(summaries[0].read_text())
+              print("worst_salt_gm:", d.get("worst_salt_gm_score"), "all_pass:", d.get("all_salts_pass"))
+          PY
+
+      - name: Commit probe + summary
+        if: always()
+        run: |
+          set -euo pipefail
+          find probe -type f -size +9M -delete || true
+          cp artifacts/verification_summary.json probe/verification_summary.json 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f probe/ 2>/dev/null || true
+          if git diff --cached --quiet; then echo nothing; exit 0; fi
+          git commit -m "kaggle: frontier build run report [skip ci]"
+          for i in 1 2 3; do
+            git push origin HEAD:arena/74f61677-google-verifiable-quantum-circ && exit 0
+            git pull --rebase origin arena/74f61677-google-verifiable-quantum-circ || true
+          done
+          echo "::warning::push failed"
