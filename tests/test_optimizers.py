@@ -1267,6 +1267,83 @@ def test_round5_dqi_reset_aware_streaming_and_redraw_gate(
     assert res_skip.metrics.get("kmb_redraws_tried", 0) == 0
 
 
+def test_stream_optimize_dqi_reports_peak_live_ancillas(tmp_path: Path) -> None:
+    """The stream optimizer must report where its Q^2 driver (peak live ancillas) comes from.
+
+    The interval coloring is exact for a fixed gate order, so ``peak_live_ancillas``
+    is the floor on distinct workspace wires: conditioned circuits whose ancilla
+    intervals genuinely overlap must report the overlap, while reset-split
+    (generation-aware) lifetimes must report the packed floor.
+    """
+    # 1. Conditioned, no real resets: q1 [2,13], q2 [5,12], q3 [10,11] all overlap.
+    lines_overlap = [
+        "APPEND_TO_REGISTER q0 r0",
+        'REGISTER r0 "S0"',
+        "X q1",
+        "CX q1 q0",
+        "HMR q1 b0 if b1",
+        "X q2",
+        "CX q2 q0",
+        "PUSH_CONDITION if b1",
+        "R q2",
+        "POP_CONDITION",
+        "X q3",
+        "CX q3 q0",
+        "CX q2 q0",
+        "CX q1 q0",
+    ]
+    in_overlap = tmp_path / "peak_overlap.kmx"
+    out_overlap = tmp_path / "peak_overlap_out.kmx"
+    in_overlap.write_text("\n".join(lines_overlap) + "\n", encoding="utf-8")
+    info_overlap = stream_optimize_dqi_kmx_file(in_overlap, out_overlap, reset_aware=True)
+    assert info_overlap["peak_live_ancillas"] == 3
+    assert info_overlap["peak_live_ancilla_ids"] == [1, 2, 3]
+    assert info_overlap["ancilla_generations"] == 3
+    assert info_overlap["peak_live_at_line"] == 10  # first X q3 sees q1,q2,q3 live
+    assert info_overlap["qubits_after"] == info_overlap["peak_live_ancillas"] + info_overlap[
+        "protected_syndrome_qubits"
+    ]
+
+    # 2. Unconditioned HMR/R splits generations: sequential lifetimes pack to peak 1.
+    lines_reset = [
+        "APPEND_TO_REGISTER q0 r0",
+        'REGISTER r0 "S0"',
+        "X q1",
+        "CX q1 q0",
+        "HMR q1 b0",
+        "X q2",
+        "CX q2 q0",
+        "R q2",
+        "X q3",
+        "CX q3 q0",
+        "R q3",
+        "X q2",
+        "CX q2 q0",
+        "X q1",
+        "CX q1 q0",
+        "HMR q0 b1",
+    ]
+    in_reset = tmp_path / "peak_reset.kmx"
+    out_reset = tmp_path / "peak_reset_out.kmx"
+    in_reset.write_text("\n".join(lines_reset) + "\n", encoding="utf-8")
+    info_reset = stream_optimize_dqi_kmx_file(in_reset, out_reset, reset_aware=True)
+    assert info_reset["peak_live_ancillas"] == 1
+    assert info_reset["ancilla_generations"] == 5  # q1g0,q2g0,q3g0,q2g1,q1g1
+    assert info_reset["ancilla_interval_span_max"] == 2
+    assert info_reset["peak_live_ancilla_ids"] == [1]
+
+    # 3. Helper contract: empty input and a single interval.
+    from vqcc.optimizers.dqi_opt import _ancilla_peak_metrics
+
+    empty = _ancilla_peak_metrics([])
+    assert empty["peak_live_ancillas"] == 0 and empty["peak_live_at_line"] == -1
+    single = _ancilla_peak_metrics([(4, 9, 7)])
+    assert single["peak_live_ancillas"] == 1
+    assert single["peak_live_at_line"] == 4
+    assert single["peak_live_ancilla_ids"] == [7]
+    assert single["ancilla_interval_span_max"] == 5
+
+
 def test_round5_invsqrt_strategy1b_skips_when_baseline_below_65000(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

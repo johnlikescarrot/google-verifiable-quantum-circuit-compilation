@@ -159,6 +159,48 @@ def _canon_gate_key(op: str, args: list[str]) -> tuple[str, tuple[str, ...]]:
     return c_op, tuple(args)
 
 
+def _ancilla_peak_metrics(intervals: Sequence[tuple[int, int, int]]) -> dict[str, Any]:
+    """Peak-concurrency metrics for generation-aware ancilla live intervals.
+
+    ``intervals`` are inclusive ``(start, end, virtual_qubit)`` line-index triples
+    exactly as recorded by :func:`stream_optimize_dqi_kmx_file` pass 1.  The peak
+    live-ancilla count is the ``Q^2`` driver of the DQI cost: it is the minimum
+    number of physical workspace wires the circuit needs under any renumbering,
+    and therefore the floor the interval coloring in the stream optimizer can
+    never go below for a fixed gate order.  Reporting it (plus which physical
+    ids are live at the peak and the longest spans) shows *where* the peak comes
+    from before any gate re-scheduling rewrite is attempted.
+    """
+    if not intervals:
+        return {
+            "peak_live_ancillas": 0,
+            "peak_live_at_line": -1,
+            "peak_live_ancilla_ids": [],
+            "ancilla_interval_span_max": 0,
+            "ancilla_generations": 0,
+        }
+    events: dict[int, int] = {}
+    for start, end, _ in intervals:
+        events[start] = events.get(start, 0) + 1
+        events[end + 1] = events.get(end + 1, 0) - 1
+    cur = 0
+    peak = 0
+    peak_at = -1
+    for pos in sorted(events):
+        cur += events[pos]
+        if cur > peak:
+            peak = cur
+            peak_at = pos
+    live_ids = sorted({vq & 0xFFFFFF for s, e, vq in intervals if s <= peak_at <= e})
+    return {
+        "peak_live_ancillas": peak,
+        "peak_live_at_line": peak_at,
+        "peak_live_ancilla_ids": live_ids[:128],
+        "ancilla_interval_span_max": max(e - s for s, e, _ in intervals),
+        "ancilla_generations": len(intervals),
+    }
+
+
 def stream_optimize_dqi_kmx_file(
     kmx_in: Path | str,
     kmx_out: Path | str,
@@ -468,6 +510,7 @@ def stream_optimize_dqi_kmx_file(
                 "protected_syndrome_qubits": len(protected),
                 "lines_in": lines_in,
                 "lines_out": emitted_idx,
+                **_ancilla_peak_metrics([]),
             }
 
         orig_num_qubits = max(all_qubits) + 1
@@ -483,6 +526,7 @@ def stream_optimize_dqi_kmx_file(
                 "protected_syndrome_qubits": len(protected),
                 "lines_in": lines_in,
                 "lines_out": emitted_idx,
+                **_ancilla_peak_metrics([]),
             }
 
         free_low_ids = [i for i in range(max_protected + 1) if i not in protected]
@@ -500,6 +544,7 @@ def stream_optimize_dqi_kmx_file(
             [(first_use[vq], last_use[vq], vq) for vq in virtual_ancillas],
             key=lambda item: (item[0], item[1], item[2]),
         )
+        peak_info = _ancilla_peak_metrics(intervals)
 
         slots: list[tuple[int, int]] = []
         remap: dict[int, int] = {}
@@ -540,6 +585,7 @@ def stream_optimize_dqi_kmx_file(
                 "protected_syndrome_qubits": len(protected),
                 "lines_in": lines_in,
                 "lines_out": emitted_idx,
+                **peak_info,
             }
 
         any_remapped = any((vq & 0xFFFFFF) != new_q for vq, new_q in remap.items())
@@ -552,6 +598,7 @@ def stream_optimize_dqi_kmx_file(
                 "protected_syndrome_qubits": len(protected),
                 "lines_in": lines_in,
                 "lines_out": emitted_idx,
+                **peak_info,
             }
 
         any_split = reset_aware and any((vq >> 24) > 0 for vq in remap)
@@ -654,6 +701,7 @@ def stream_optimize_dqi_kmx_file(
             "protected_syndrome_qubits": len(protected),
             "lines_in": lines_in,
             "lines_out": emitted_idx,
+            **peak_info,
         }
     finally:
         pass1_path.unlink(missing_ok=True)
