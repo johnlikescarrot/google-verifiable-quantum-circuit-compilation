@@ -1,20 +1,14 @@
-"""Fast deep-anatomy diagnostic for exact SOTA circuits (19ac00a3, 0af13d33, 738527f3).
-
-Runs on GitHub Actions (Python 3.13 + kickmix + numpy + scipy), downloads only
-competition files and top-2 public kernels, and emits structured anatomy
-measurements to `research/deep_anatomy.json`.
-"""
+"""Fast deep-dive #2 into 19ac00a3 (invsqrt), 0af13d33 (dqi via C++ -O3), and angle_k_9 (dfthcsos)."""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import time
-from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -25,485 +19,383 @@ from vqcc.research_audit import _redact
 from vqcc.verifier_runner import VerifierPaths
 
 
-def _sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with path.open("rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+def dissect_invsqrt_19ac00a3(path: Path, km: Any) -> dict[str, Any]:
+    c = km.Circuit.from_file(str(path), format="kmb")
+    ops = [ln for ln in str(c).splitlines() if ln and not ln.startswith(("APPEND_TO_REGISTER", "REGISTER"))]
+
+    # Group into chunks by Z_POW and HMR milestones
+    hmr_idxs = [i for i, l in enumerate(ops) if l.startswith("HMR ")]
+    zpow_idxs = [i for i, l in enumerate(ops) if l.startswith("Z_POW ")]
+    # Count CCX/CSWAP/CCZ in 1000-op buckets
+    buckets = []
+    for s in range(0, len(ops), 2000):
+        chunk = ops[s : s + 2000]
+        tof = sum(1 for l in chunk if l.startswith(("CCX ", "CCZ ", "CSWAP ")))
+        hmr = sum(1 for l in chunk if l.startswith("HMR "))
+        zp = sum(1 for l in chunk if l.startswith("Z_POW "))
+        pc = sum(1 for l in chunk if l.startswith("PUSH_CONDITION "))
+        buckets.append({"start": s, "end": s + len(chunk), "tof": tof, "hmr": hmr, "z_pow": zp, "push": pc})
+
+    return {
+        "num_ops": len(ops),
+        "buckets_2k": buckets,
+        "ops_200_to_450": ops[200:450],
+        "ops_10100_to_10750": ops[10100:10750],
+        "ops_11400_to_11750": ops[11400:11750],
+        "ops_24450_to_24700": ops[24450:24700],
+        "ops_26750_to_27000": ops[26750:27000],
+        "zpow_first_idx": zpow_idxs[0] if zpow_idxs else -1,
+        "zpow_last_idx": zpow_idxs[-1] if zpow_idxs else -1,
+        "hmr_count": len(hmr_idxs),
+    }
 
 
-def analyze_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
+def dissect_angle_k_9(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
     sys.path.insert(0, str(vpaths.verifiers_dir))
     sys.path.insert(0, str(vpaths.kickmix_dir))
     from dfthcsos.verify import load_inputs, load_tree_edges
-    from dfthcsos.scoreinfra.circuits import recover_words_from_circuits
-    from dfthcsos.scoreinfra.dfthc_math import (
-        build_h1_prime,
-        lambda_h2,
-        reconstruct_u_vectors,
-        reconstruct_x,
-        split_u_vectors,
-    )
 
     npz_path = dfth_dir / "submission.npz"
     z = np.load(npz_path, allow_pickle=False)
-    npz_info = {k: {"shape": list(z[k].shape), "dtype": str(z[k].dtype)} for k in z.files}
-
-    inputs = load_inputs(npz_path)
-    tree_edges = load_tree_edges(None, dfth_dir)
     angle_words = np.array(z["angle_words"], dtype=np.int64)
-    brot = max(1, int(angle_words.max()).bit_length())
+    A, _ = angle_words.shape
 
-    u_all = reconstruct_u_vectors(angle_words / (1 << (brot - 1)), tree_edges)
-    row_norms = np.linalg.norm(u_all, axis=1, keepdims=True)
-    one_body_vecs, u_b_rho = split_u_vectors(u_all / row_norms, inputs.w)
-    X_rho_c = reconstruct_x(u_b_rho, inputs.w)
-    X_rho_c = np.tril(X_rho_c) + np.swapaxes(np.tril(X_rho_c, k=-1), -1, -2)
-    h1_thc = inputs.ref["oei"] - 0.5 * np.einsum("prrq->pq", inputs.ref["tei"])
-    h1_prime = build_h1_prime(
-        h1_thc, inputs.S, inputs.beta_1, inputs.ref["electrons"], inputs.W, X_rho_c
-    )
-    eigvals = np.linalg.eigvalsh(h1_prime)
-    lam_h1 = float(np.sum(np.abs(eigvals)))
-    lam_h2 = float(lambda_h2(inputs.w, inputs.W))
-    w_B = inputs.W + np.sum(inputs.w, axis=1)
-    lam_h2_terms = 0.25 * (np.abs(w_B) + np.sum(np.abs(inputs.w), axis=1)) ** 2
+    c = km.Circuit.from_file(str(dfth_dir / "angle_k_9.kmb"), format="kmb")
+    ops = [ln for ln in str(c).splitlines() if ln and not ln.startswith(("APPEND_TO_REGISTER", "REGISTER"))]
 
-    num_vecs, num_angles = angle_words.shape
-    vec = np.zeros((num_vecs, num_angles + 1), dtype=np.float64)
-    vec[:, 0] = 1.0
-    amp = np.zeros((num_vecs, num_angles), dtype=np.float64)
-    scale = float(1 << (brot - 1))
-    for idx, (p, c) in enumerate(tree_edges):
-        amp[:, idx] = np.abs(vec[:, p])
-        ang = np.pi * angle_words[:, idx] / scale
-        pv = vec[:, p].copy()
-        cv = vec[:, c].copy()
-        co = np.cos(ang)
-        si = np.sin(ang)
-        vec[:, p] = co * pv - si * cv
-        vec[:, c] = si * pv + co * cv
+    # Simulate angle_k_9 deterministically on all 1219 inputs (HMR resets basis qubit to 0;
+    # wait: before HMR, the basis qubit is computed! Let's simulate forward up to each CCX/HMR
+    # using outcome b=0 so we see exact boolean functions of every basis qubit q46..q127!)
+    state = np.zeros((A, 128), dtype=np.uint8)
+    addr = np.arange(A, dtype=np.int64)
+    for qi in range(11):
+        state[:, qi] = ((addr >> qi) & 1).astype(np.uint8)
 
-    dead_1e9 = amp < 1e-9
-    dead_1e13 = amp < 1e-13
-
-    angle_files = sorted(
-        dfth_dir.glob("angle_k_*.kmb"),
-        key=lambda p: int(re.search(r"(\d+)", p.name).group(1)),
-    )
-    circuits = [km.Circuit.from_file(str(p), format="kmb") for p in angle_files]
-    recovered_words, layout, toffoli = recover_words_from_circuits(
-        circuits, num_vectors=num_vecs, num_angles=num_angles, shots_per_address=4, seed=0
-    )
-
-    diff_mask = recovered_words != angle_words
-    diff_live = int(np.sum(diff_mask & (~dead_1e9)))
-    diff_dead = int(np.sum(diff_mask & dead_1e9))
-
-    dissect = {}
-    for k_idx in (0, 2, 9):
-        if k_idx >= len(circuits):
-            continue
-        lines = str(circuits[k_idx]).splitlines()
-        regs: dict[str, list[int]] = {}
-        pend: dict[str, list[int]] = {}
-        ops = []
-        for ln in lines:
-            t = ln.split()
-            if not t:
-                continue
-            if t[0] == "APPEND_TO_REGISTER":
-                pend.setdefault(t[2], []).append(int(t[1][1:]))
-            elif t[0] == "REGISTER":
-                regs[t[2].strip('"')] = pend.pop(t[1])
-            else:
-                ops.append(ln)
-
-        ccx_targets_lt46 = Counter()
-        ccx_targets_ge46 = 0
-        hmr_list = []
-        ccx_all = []
-        pre_cx = Counter()
-        mid_cx = Counter()
-        post_cx = Counter()
-        first_ccx_idx = next((i for i, l in enumerate(ops) if l.startswith("CCX ")), len(ops))
-        last_hmr_idx = max((i for i, l in enumerate(ops) if l.startswith("HMR ")), default=-1)
-        first_w_ccx_idx = next(
-            (i for i, l in enumerate(ops) if l.startswith("CCX ") and int(l.split()[3][1:]) < 46),
-            len(ops),
-        )
-        for i, l in enumerate(ops):
-            p = l.split()
-            if p[0] == "CCX":
-                q0, q1, q2 = int(p[1][1:]), int(p[2][1:]), int(p[3][1:])
-                ccx_all.append([i, q0, q1, q2])
-                if q2 < 46:
-                    ccx_targets_lt46[q2] += 1
-                else:
-                    ccx_targets_ge46 += 1
-            elif p[0] == "HMR":
-                hmr_list.append([i, int(p[1][1:]), p[2]])
-            elif p[0] == "CX":
-                c_q, t_q = int(p[1][1:]), int(p[2][1:])
-                bucket = pre_cx if i < first_ccx_idx else (post_cx if i > last_hmr_idx else mid_cx)
-                cls = (
-                    f"{'S' if c_q < 11 else ('W' if c_q < 46 else 'T')}"
-                    f"->{'S' if t_q < 11 else ('W' if t_q < 46 else 'T')}"
-                )
-                bucket[cls] += 1
-
-        # Also inspect the CX gates around first_w_ccx_idx and between temp CCXs for angle_k_9
-        J = layout.batch_size
-        sub_words = recovered_words[:, k_idx * J : (k_idx + 1) * J]
-        bits = np.stack([(sub_words >> b) & 1 for b in range(brot)], axis=-1).reshape(num_vecs, -1)
-        mat = bits.copy()
-        rank = 0
-        for col in range(mat.shape[1]):
-            piv = np.where(mat[rank:, col] == 1)[0]
-            if len(piv) == 0:
-                continue
-            p_row = rank + piv[0]
-            if p_row != rank:
-                mat[[rank, p_row]] = mat[[p_row, rank]]
-            xor_rows = np.where(mat[:, col] == 1)[0]
-            xor_rows = xor_rows[xor_rows != rank]
-            mat[xor_rows] ^= mat[rank]
-            rank += 1
-
-        # Sample ops around first CCX onto W, and around first 10 temp CCXs
-        dissect[f"angle_k_{k_idx}"] = {
-            "num_ops": len(ops),
-            "regs": regs,
-            "first_ccx_idx": first_ccx_idx,
-            "first_w_ccx_idx": first_w_ccx_idx,
-            "last_hmr_idx": last_hmr_idx,
-            "pre_cx": dict(pre_cx),
-            "mid_cx": dict(mid_cx),
-            "post_cx": dict(post_cx),
-            "ccx_targets_lt46": dict(sorted(ccx_targets_lt46.items())),
-            "ccx_targets_ge46": ccx_targets_ge46,
-            "hmr_count": len(hmr_list),
-            "ccx_all": ccx_all if k_idx == 9 else ccx_all[:40],
-            "hmr_all": hmr_list if k_idx == 9 else hmr_list[:40],
-            "ops_first_80": ops[:80],
-            "ops_around_first_w_ccx": ops[max(0, first_w_ccx_idx - 25) : first_w_ccx_idx + 25],
-            "ops_last_80": ops[-80:],
-            "word_bits_gf2_rank": rank,
-            "dead_1e9_entries": int(dead_1e9[:, k_idx * J : (k_idx + 1) * J].sum()),
-            "dead_1e13_entries": int(dead_1e13[:, k_idx * J : (k_idx + 1) * J].sum()),
-            "diff_vs_npz_in_loader": int(diff_mask[:, k_idx * J : (k_idx + 1) * J].sum()),
-        }
-
-    return {
-        "npz_sha256": _sha256_file(npz_path),
-        "npz_info": npz_info,
-        "w_shape": list(inputs.w.shape),
-        "W_shape": list(inputs.W.shape),
-        "num_vectors": int(num_vecs),
-        "num_angles": int(num_angles),
-        "brot": int(brot),
-        "batch_size_J": int(layout.batch_size),
-        "toffoli_total_mean": float(toffoli),
-        "lambda_h1": lam_h1,
-        "lambda_h2": lam_h2,
-        "Lambda": lam_h1 + lam_h2,
-        "eigvals_sum": float(np.sum(eigvals)),
-        "eigvals_neg_sum": float(np.sum(eigvals[eigvals < 0])),
-        "eigvals_pos_sum": float(np.sum(eigvals[eigvals > 0])),
-        "eigvals_min_15": np.round(eigvals[:15], 5).tolist(),
-        "eigvals_max_15": np.round(eigvals[-15:], 5).tolist(),
-        "W_fro_sq_half": float(0.5 * np.sum(inputs.W ** 2)),
-        "W_abs_sum": float(np.sum(np.abs(inputs.W))),
-        "w_abs_sum": float(np.sum(np.abs(inputs.w))),
-        "beta_1": float(inputs.beta_1),
-        "ecore": float(inputs.ref["ecore"]),
-        "lam_h2_rc_top10": np.round(np.sort(lam_h2_terms.ravel())[::-1][:10], 4).tolist(),
-        "lam_h2_rc_bot10": np.round(np.sort(lam_h2_terms.ravel())[:10], 4).tolist(),
-        "diff_recovered_vs_npz": {"live_1e9": diff_live, "dead_1e9": diff_dead},
-        "total_dead_1e9": int(dead_1e9.sum()),
-        "total_dead_1e13": int(dead_1e13.sum()),
-        "tree_edges_all": tree_edges.tolist(),
-        "dissect": dissect,
-    }
-
-
-def analyze_invsqrt(path: Path, km: Any) -> dict[str, Any]:
-    c = km.Circuit.from_file(str(path), format="kmb")
-    lines = str(c).splitlines()
-    regs: dict[str, list[int]] = {}
-    pend: dict[str, list[int]] = {}
-    ops = []
-    for ln in lines:
-        t = ln.split()
-        if not t:
-            continue
-        if t[0] == "APPEND_TO_REGISTER":
-            pend.setdefault(t[2], []).append(int(t[1][1:]))
-        elif t[0] == "REGISTER":
-            regs[t[2].strip('"')] = pend.pop(t[1])
-        else:
-            ops.append(ln)
-
-    op_counts = Counter()
-    z_pows = []
-    info_tags = []
-    q_first = {}
-    q_last = {}
-    q_hmr = Counter()
-    q_ccx_tgt = Counter()
-    q_cswap = Counter()
-    push_depth = 0
-    max_push_depth = 0
-    cond_ops = Counter()
+    basis_info = []
+    out_ccx_info = []
     for idx, ln in enumerate(ops):
-        t = ln.split()
-        op = t[0]
-        op_counts[op] += 1
-        if op == "INFO_TAG":
-            info_tags.append([idx, ln])
-        if op == "PUSH_CONDITION":
-            push_depth += 1
-            max_push_depth = max(max_push_depth, push_depth)
-        elif op == "POP_CONDITION":
-            push_depth = max(0, push_depth - 1)
-        if push_depth > 0:
-            cond_ops[op] += 1
-        if op == "Z_POW":
-            z_pows.append({"idx": idx, "depth": push_depth, "line": ln})
-        if op == "HMR":
-            q_hmr[int(t[1][1:])] += 1
-        if op == "CCX":
-            q_ccx_tgt[int(t[3][1:])] += 1
-        if op == "CSWAP":
-            q_cswap[int(t[1][1:])] += 1
-        for tok in t[1:]:
-            if tok.startswith("q") and tok[1:].isdigit():
-                qi = int(tok[1:])
-                if qi not in q_first:
-                    q_first[qi] = idx
-                q_last[qi] = idx
+        p = ln.split()
+        op = p[0]
+        if len(p) >= 3 and p[-2] == "if":
+            # skip conditional CZ if b0=0
+            continue
+        if op == "X":
+            q = int(p[1][1:])
+            state[:, q] ^= 1
+        elif op == "CX":
+            c_q, t_q = int(p[1][1:]), int(p[2][1:])
+            state[:, t_q] ^= state[:, c_q]
+        elif op == "CCX":
+            c0, c1, tgt = int(p[1][1:]), int(p[2][1:]), int(p[3][1:])
+            if tgt >= 46:
+                # Basis AND gate! Check algebraic degree / support of c0 and c1
+                v0 = state[:, c0]
+                v1 = state[:, c1]
+                prod = v0 & v1
+                basis_info.append({
+                    "idx": idx,
+                    "c0": c0,
+                    "c1": c1,
+                    "tgt": tgt,
+                    "v0_weight": int(v0.sum()),
+                    "v1_weight": int(v1.sum()),
+                    "prod_weight": int(prod.sum()),
+                })
+                state[:, tgt] ^= prod
+            else:
+                v0 = state[:, c0]
+                v1 = state[:, c1]
+                prod = v0 & v1
+                out_ccx_info.append({
+                    "idx": idx,
+                    "c0": c0,
+                    "c1": c1,
+                    "tgt": tgt,
+                    "v0_weight": int(v0.sum()),
+                    "v1_weight": int(v1.sum()),
+                    "prod_weight": int(prod.sum()),
+                })
+                state[:, tgt] ^= prod
+        elif op == "HMR":
+            q = int(p[1][1:])
+            state[:, q] = 0
 
-    lifetimes = [
-        {
-            "q": qi,
-            "first": q_first.get(qi, -1),
-            "last": q_last.get(qi, -1),
-            "hmr": q_hmr.get(qi, 0),
-            "ccx_tgt": q_ccx_tgt.get(qi, 0),
-            "cswap_ctrl": q_cswap.get(qi, 0),
-        }
-        for qi in range(c.num_qubits)
-    ]
+    # Also check words[45:50] binary column weights & GF(2) structure
+    sub = angle_words[:, 45:50]
+    bits = np.stack([(sub >> b) & 1 for b in range(7)], axis=-1).reshape(A, 35)
+    col_weights = bits.sum(axis=0).tolist()
+
+    # Run our existing synthesize_anf_table on sub for comparison
+    from vqcc.optimizers.dfthcsos_opt import synthesize_anf_table
+    plan_ours = synthesize_anf_table(sub, 7, seed=0)
 
     return {
-        "sha256": _sha256_file(path),
-        "num_qubits": int(c.num_qubits),
-        "num_bits": int(c.num_bits),
         "num_ops": len(ops),
-        "regs": regs,
-        "op_counts": dict(op_counts),
-        "max_push_depth": max_push_depth,
-        "cond_op_counts": dict(cond_ops),
-        "num_z_pow": len(z_pows),
-        "z_pows": z_pows,
-        "info_tags": info_tags[:100],
-        "num_info_tags": len(info_tags),
-        "lifetimes": lifetimes,
-        "first_100_ops": ops[:100],
-        "last_100_ops": ops[-100:],
+        "num_basis_ccx": len(basis_info),
+        "num_out_ccx": len(out_ccx_info),
+        "basis_info_first_30": basis_info[:30],
+        "basis_info_last_15": basis_info[-15:],
+        "out_ccx_first_30": out_ccx_info[:30],
+        "out_ccx_last_15": out_ccx_info[-15:],
+        "col_weights_35": col_weights,
+        "ours_plan_summary": {
+            "W_init": plan_ours["W_init"],
+            "n_init_and": plan_ours["n_init_and"],
+            "n_ccx": plan_ours["n_ccx"],
+            "total_toffoli_per_pass": plan_ours["total_toffoli_per_pass"],
+        },
     }
 
 
-def analyze_dqi(path: Path, km: Any) -> dict[str, Any]:
+CPP_DQI_SCANNER = r"""
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+#include <unordered_map>
+#include <algorithm>
+
+int main(int argc, char** argv) {
+    if (argc < 2) return 1;
+    FILE* f = std::fopen(argv[1], "r");
+    if (!f) return 2;
+    static char buf[1 << 20];
+    std::setvbuf(f, buf, _IOFBF, sizeof(buf));
+
+    char line[4096];
+    long long line_no = 0;
+    long long dead_push_pop = 0;
+    long long bit_ops = 0;
+    long long total_tof = 0;
+
+    // Detect phase transitions around Toffoli density
+    // Print every 2M real (non-BIT) ops
+    struct Bucket {
+        long long start_op = 0;
+        long long end_op = 0;
+        long long real_ops = 0;
+        long long bit_ops = 0;
+        long long ccx = 0, ccz = 0, cswap = 0, cond_tof = 0;
+        long long cx = 0, cz = 0, swap_g = 0, hmr = 0, r_g = 0;
+        long long push_c = 0, pop_c = 0;
+        int max_depth = 0;
+        int anc_written_unique = 0;
+        int anc_reset_unique = 0;
+    };
+
+    std::vector<int> is_syndrome(900, 0);
+    std::unordered_map<std::string, std::vector<int>> pend;
+    bool regs_done = false;
+    int push_depth = 0;
+
+    // Also track for each qubit 0..899: first_op, last_op, ccx_tgt, cx_tgt, hmr, r
+    std::vector<long long> q_first(900, -1), q_last(900, -1);
+    std::vector<long long> q_ccx_tgt(900, 0), q_cx_tgt(900, 0), q_hmr(900, 0), q_r(900, 0);
+    // Track per-5M-op window which ancillas are touched!
+    std::vector<int> cur_anc_touch(900, 0), cur_anc_reset(900, 0);
+    std::vector<Bucket> buckets;
+    Bucket cur;
+
+    std::vector<std::string> sample_block1_ops, sample_block2_ops, sample_block4_ops;
+    long long first_tof_op = -1;
+    long long first_cond_tof_op = -1;
+    long long last_cond_tof_op = -1;
+
+    auto flush_bucket = [&]() {
+        cur.end_op = line_no;
+        cur.anc_written_unique = 0;
+        cur.anc_reset_unique = 0;
+        for (int q = 0; q < 900; ++q) {
+            if (!is_syndrome[q]) {
+                if (cur_anc_touch[q]) cur.anc_written_unique++;
+                if (cur_anc_reset[q]) cur.anc_reset_unique++;
+            }
+            cur_anc_touch[q] = 0;
+            cur_anc_reset[q] = 0;
+        }
+        buckets.push_back(cur);
+        cur = Bucket{};
+        cur.start_op = line_no;
+    };
+
+    while (std::fgets(line, sizeof(line), f)) {
+        size_t len = std::strlen(line);
+        while (len > 0 && (line[len-1] == '\n' || line[len-1] == '\r')) line[--len] = 0;
+        if (len == 0) continue;
+
+        if (!regs_done) {
+            if (std::strncmp(line, "APPEND_TO_REGISTER ", 19) == 0) {
+                int q = std::atoi(line + 20);
+                const char* sp = std::strchr(line + 20, ' ');
+                if (sp) pend[sp + 1].push_back(q);
+                continue;
+            }
+            if (std::strncmp(line, "REGISTER ", 9) == 0) {
+                const char* sp = std::strchr(line + 9, ' ');
+                if (sp) {
+                    std::string rid(line + 9, sp - (line + 9));
+                    std::string rname(sp + 1);
+                    if (rname.size() >= 3 && rname[0] == '"' && rname[1] == 'S') {
+                        for (int q : pend[rid]) if (q >= 0 && q < 900) is_syndrome[q] = 1;
+                    }
+                    pend.erase(rid);
+                }
+                continue;
+            }
+            regs_done = true;
+        }
+
+        line_no++;
+        if (line[0] == 'B') {
+            bit_ops++;
+            cur.bit_ops++;
+            if (cur.bit_ops + cur.real_ops >= 10000000LL) flush_bucket();
+            continue;
+        }
+
+        cur.real_ops++;
+        if (std::strncmp(line, "PUSH_CONDITION", 14) == 0) {
+            cur.push_c++;
+            push_depth++;
+            if (push_depth > cur.max_depth) cur.max_depth = push_depth;
+        } else if (std::strncmp(line, "POP_CONDITION", 13) == 0) {
+            cur.pop_c++;
+            if (push_depth > 0) push_depth--;
+        } else {
+            bool is_tof = false;
+            if (std::strncmp(line, "CCX ", 4) == 0) { cur.ccx++; is_tof = true; }
+            else if (std::strncmp(line, "CCZ ", 4) == 0) { cur.ccz++; is_tof = true; }
+            else if (std::strncmp(line, "CSWAP ", 6) == 0) { cur.cswap++; is_tof = true; }
+            else if (std::strncmp(line, "CX ", 3) == 0) { cur.cx++; }
+            else if (std::strncmp(line, "CZ ", 3) == 0) { cur.cz++; }
+            else if (std::strncmp(line, "SWAP ", 5) == 0) { cur.swap_g++; }
+            else if (std::strncmp(line, "HMR ", 4) == 0) { cur.hmr++; }
+            else if (std::strncmp(line, "R ", 2) == 0) { cur.r_g++; }
+
+            if (is_tof) {
+                total_tof++;
+                if (first_tof_op < 0) first_tof_op = line_no;
+                if (push_depth > 0) {
+                    cur.cond_tof++;
+                    if (first_cond_tof_op < 0) first_cond_tof_op = line_no;
+                    last_cond_tof_op = line_no;
+                }
+            }
+
+            // Parse qubit args quickly
+            int qargs[4];
+            int nq = 0;
+            const char* p = std::strchr(line, ' ');
+            while (p && nq < 4) {
+                while (*p == ' ') p++;
+                if (!*p) break;
+                if (p[0] == 'q' && p[1] >= '0' && p[1] <= '9') {
+                    qargs[nq++] = std::atoi(p + 1);
+                } else if (p[0] == 'i' && p[1] == 'f') {
+                    break;
+                }
+                p = std::strchr(p, ' ');
+            }
+            for (int i = 0; i < nq; ++i) {
+                int q = qargs[i];
+                if (q >= 0 && q < 900) {
+                    if (q_first[q] < 0) q_first[q] = line_no;
+                    q_last[q] = line_no;
+                    cur_anc_touch[q] = 1;
+                }
+            }
+            if (line[0] == 'C' && line[1] == 'C' && line[2] == 'X' && nq >= 3) {
+                q_ccx_tgt[qargs[2]]++;
+            } else if (line[0] == 'C' && line[1] == 'X' && nq >= 2) {
+                q_cx_tgt[qargs[1]]++;
+            } else if (line[0] == 'H' && line[1] == 'M' && nq >= 1) {
+                q_hmr[qargs[0]]++;
+                cur_anc_reset[qargs[0]] = 1;
+            } else if (line[0] == 'R' && line[1] == ' ' && nq >= 1) {
+                q_r[qargs[0]]++;
+                cur_anc_reset[qargs[0]] = 1;
+            }
+
+            if (first_tof_op > 0 && line_no >= first_tof_op && sample_block1_ops.size() < 40) {
+                sample_block1_ops.push_back(line);
+            }
+            if (first_cond_tof_op > 0 && line_no >= first_cond_tof_op && sample_block2_ops.size() < 40) {
+                sample_block2_ops.push_back(line);
+            }
+            if (last_cond_tof_op > 0 && line_no > 110000000LL && sample_block4_ops.size() < 40) {
+                sample_block4_ops.push_back(line);
+            }
+        }
+
+        if (cur.bit_ops + cur.real_ops >= 10000000LL) flush_bucket();
+    }
+    if (cur.bit_ops + cur.real_ops > 0) flush_bucket();
+    std::fclose(f);
+
+    // Emit JSON
+    std::printf("{\n");
+    std::printf("  \"total_ops\": %lld, \"bit_ops\": %lld, \"total_tof\": %lld,\n", line_no, bit_ops, total_tof);
+    std::printf("  \"first_tof_op\": %lld, \"first_cond_tof_op\": %lld, \"last_cond_tof_op\": %lld,\n",
+                first_tof_op, first_cond_tof_op, last_cond_tof_op);
+    std::printf("  \"buckets\": [\n");
+    for (size_t i = 0; i < buckets.size(); ++i) {
+        auto& b = buckets[i];
+        std::printf("    {\"start\": %lld, \"end\": %lld, \"real_ops\": %lld, \"bit_ops\": %lld, \"ccx\": %lld, \"ccz\": %lld, \"cswap\": %lld, \"cond_tof\": %lld, \"cx\": %lld, \"cz\": %lld, \"swap\": %lld, \"hmr\": %lld, \"r\": %lld, \"push\": %lld, \"pop\": %lld, \"max_d\": %d, \"anc_touch\": %d, \"anc_rst\": %d}%s\n",
+                    b.start_op, b.end_op, b.real_ops, b.bit_ops, b.ccx, b.ccz, b.cswap, b.cond_tof,
+                    b.cx, b.cz, b.swap_g, b.hmr, b.r_g, b.push_c, b.pop_c, b.max_depth,
+                    b.anc_written_unique, b.anc_reset_unique, (i+1<buckets.size() ? "," : ""));
+    }
+    std::printf("  ],\n");
+    std::printf("  \"ancillas\": [\n");
+    std::vector<int> ancs;
+    for (int q = 0; q < 900; ++q) if (!is_syndrome[q]) ancs.push_back(q);
+    for (size_t i = 0; i < ancs.size(); ++i) {
+        int q = ancs[i];
+        std::printf("    {\"q\": %d, \"first\": %lld, \"last\": %lld, \"ccx_t\": %lld, \"cx_t\": %lld, \"hmr\": %lld, \"r\": %lld}%s\n",
+                    q, q_first[q], q_last[q], q_ccx_tgt[q], q_cx_tgt[q], q_hmr[q], q_r[q], (i+1<ancs.size() ? "," : ""));
+    }
+    std::printf("  ],\n");
+    std::printf("  \"sample_block1\": [");
+    for (size_t i = 0; i < sample_block1_ops.size(); ++i) {
+        std::printf("\"%s\"%s", sample_block1_ops[i].c_str(), (i+1<sample_block1_ops.size()?", ":""));
+    }
+    std::printf("],\n  \"sample_block2\": [");
+    for (size_t i = 0; i < sample_block2_ops.size(); ++i) {
+        std::printf("\"%s\"%s", sample_block2_ops[i].c_str(), (i+1<sample_block2_ops.size()?", ":""));
+    }
+    std::printf("],\n  \"sample_block4\": [");
+    for (size_t i = 0; i < sample_block4_ops.size(); ++i) {
+        std::printf("\"%s\"%s", sample_block4_ops[i].c_str(), (i+1<sample_block4_ops.size()?", ":""));
+    }
+    std::printf("]\n}\n");
+    return 0;
+}
+"""
+
+
+def dissect_dqi_0af13d33(path: Path, km: Any) -> dict[str, Any]:
     t0 = time.monotonic()
     c = km.Circuit.from_file(str(path), format="kmb")
-    num_qubits = int(c.num_qubits)
-    num_bits = int(c.num_bits)
-    stat = c.operation_statistics()
-
     with tempfile.TemporaryDirectory() as td:
-        kmx_path = Path(td) / "dqi.kmx"
+        td_p = Path(td)
+        kmx_path = td_p / "dqi.kmx"
         c.to_file(str(kmx_path), format="kmx")
         del c
-
-        regs: dict[str, list[int]] = {}
-        pend: dict[str, list[int]] = {}
-        op_counts: Counter[str] = Counter()
-        depth_toffolis: Counter[int] = Counter()
-        syndrome_qubits: set[int] = set()
-        anc_set: set[int] = set()
-        live_ancilla: set[int] = set()
-        max_live_ancilla = 0
-        max_live_at_op = 0
-        ancilla_resets: Counter[int] = Counter()
-        ancilla_ccx_tgt: Counter[int] = Counter()
-        push_depth = 0
-        max_depth = 0
-        total_ops = 0
-        block_toffolis: list[dict[str, Any]] = []
-        cur_block: dict[str, Any] = {
-            "ops": 0, "tof": 0, "cond_tof": 0, "hmr": 0, "r": 0, "cx": 0, "max_live_anc": 0
-        }
-        first_100_ops: list[str] = []
-        info_tags: list[str] = []
-        sample_cond_blocks: list[str] = []
-
-        # Fast line scan: skip BIT_* quickly, only parse qubit args on non-CX or target ops
-        with kmx_path.open("r", encoding="utf-8", buffering=8 << 20) as f:
-            for raw in f:
-                ln = raw.rstrip("\n")
-                if not ln:
-                    continue
-                c0 = ln[0]
-                if c0 == "B":  # BIT_INVERT, BIT_STORE0, BIT_STORE1
-                    sp = ln.find(" ")
-                    op = ln[:sp] if sp > 0 else ln
-                    op_counts[op] += 1
-                    total_ops += 1
-                    cur_block["ops"] += 1
-                    continue
-                if c0 == "A" and ln.startswith("APPEND_TO_REGISTER "):
-                    t = ln.split()
-                    pend.setdefault(t[2], []).append(int(t[1][1:]))
-                    continue
-                if c0 == "R" and ln.startswith("REGISTER "):
-                    t = ln.split()
-                    rname = t[2].strip('"')
-                    qlist = pend.pop(t[1])
-                    regs[rname] = qlist
-                    if rname.startswith("S"):
-                        syndrome_qubits.update(qlist)
-                    continue
-
-                if not anc_set:
-                    anc_set = set(range(num_qubits)) - syndrome_qubits
-
-                total_ops += 1
-                cur_block["ops"] += 1
-                sp = ln.find(" ")
-                op = ln[:sp] if sp > 0 else ln
-                op_counts[op] += 1
-
-                if len(first_100_ops) < 100:
-                    first_100_ops.append(ln)
-
-                if op == "INFO_TAG":
-                    if len(info_tags) < 120:
-                        info_tags.append(f"@{total_ops}: {ln}")
-                    continue
-
-                if op == "PUSH_CONDITION":
-                    push_depth += 1
-                    if push_depth > max_depth:
-                        max_depth = push_depth
-                    if len(sample_cond_blocks) < 25:
-                        sample_cond_blocks.append(f"@{total_ops} d={push_depth}: {ln}")
-                    continue
-                if op == "POP_CONDITION":
-                    if push_depth > 0:
-                        push_depth -= 1
-                    continue
-
-                if op == "CX":
-                    cur_block["cx"] += 1
-                    # target is second token
-                    p1 = ln.find(" ", 3)
-                    p2 = ln.find(" ", p1 + 1)
-                    tgt_s = ln[p1 + 1 :] if p2 < 0 else ln[p1 + 1 : p2]
-                    if tgt_s.startswith("q"):
-                        tgt = int(tgt_s[1:])
-                        if tgt in anc_set:
-                            live_ancilla.add(tgt)
-                elif op in ("CCX", "CCZ", "CSWAP"):
-                    depth_toffolis[push_depth] += 1
-                    cur_block["tof"] += 1
-                    if push_depth > 0:
-                        cur_block["cond_tof"] += 1
-                    t = ln.split()
-                    if op == "CCX":
-                        tgt = int(t[3][1:])
-                        if tgt in anc_set:
-                            live_ancilla.add(tgt)
-                            ancilla_ccx_tgt[tgt] += 1
-                    elif op == "CSWAP":
-                        for tok in (t[2], t[3]):
-                            qa = int(tok[1:])
-                            if qa in anc_set:
-                                live_ancilla.add(qa)
-                elif op == "HMR":
-                    cur_block["hmr"] += 1
-                    p1 = ln.find(" ", 4)
-                    qa = int(ln[5:p1])
-                    if qa in anc_set:
-                        ancilla_resets[qa] += 1
-                        live_ancilla.discard(qa)
-                elif op == "R":
-                    cur_block["r"] += 1
-                    p1 = ln.find(" ", 2)
-                    qa = int(ln[3:] if p1 < 0 else ln[3:p1])
-                    if qa in anc_set:
-                        ancilla_resets[qa] += 1
-                        live_ancilla.discard(qa)
-                elif op in ("X", "H", "NEG"):
-                    p1 = ln.find(" ", sp + 1)
-                    tok = ln[sp + 1 :] if p1 < 0 else ln[sp + 1 : p1]
-                    if tok.startswith("q"):
-                        qa = int(tok[1:])
-                        if qa in anc_set:
-                            live_ancilla.add(qa)
-                elif op == "SWAP":
-                    t = ln.split()
-                    for tok in (t[1], t[2]):
-                        qa = int(tok[1:])
-                        if qa in anc_set:
-                            live_ancilla.add(qa)
-
-                nlive = len(live_ancilla)
-                if nlive > max_live_ancilla:
-                    max_live_ancilla = nlive
-                    max_live_at_op = total_ops
-                if nlive > cur_block["max_live_anc"]:
-                    cur_block["max_live_anc"] = nlive
-
-                if cur_block["ops"] >= 10_000_000:
-                    block_toffolis.append(cur_block)
-                    cur_block = {
-                        "ops": 0, "tof": 0, "cond_tof": 0, "hmr": 0, "r": 0, "cx": 0,
-                        "max_live_anc": nlive,
-                    }
-
-        if cur_block["ops"] > 0:
-            block_toffolis.append(cur_block)
-
-    return {
-        "sha256": _sha256_file(path),
-        "elapsed_s": round(time.monotonic() - t0, 2),
-        "num_qubits": num_qubits,
-        "num_bits": num_bits,
-        "static_toffoli": int(stat.num_toffoli_like),
-        "total_ops": total_ops,
-        "op_counts": dict(op_counts),
-        "register_names": sorted(regs.keys()),
-        "num_syndrome_qubits": len(syndrome_qubits),
-        "ancilla_qubit_ids": sorted(anc_set),
-        "max_push_depth": max_depth,
-        "toffolis_by_push_depth": {str(k): int(v) for k, v in sorted(depth_toffolis.items())},
-        "max_simultaneously_live_ancillas": max_live_ancilla,
-        "max_live_at_op": max_live_at_op,
-        "ancilla_resets_per_qubit": {str(q): int(ancilla_resets.get(q, 0)) for q in sorted(anc_set)},
-        "ancilla_ccx_tgt_per_qubit": {str(q): int(ancilla_ccx_tgt.get(q, 0)) for q in sorted(anc_set)},
-        "block_profile": block_toffolis,
-        "info_tags": info_tags,
-        "first_100_ops": first_100_ops,
-        "sample_cond_blocks": sample_cond_blocks,
-    }
+        cpp_path = td_p / "scan.cpp"
+        bin_path = td_p / "scan"
+        cpp_path.write_text(CPP_DQI_SCANNER, encoding="utf-8")
+        subprocess.run(["g++", "-O3", str(cpp_path), "-o", str(bin_path)], check=True)
+        proc = subprocess.run([str(bin_path), str(kmx_path)], capture_output=True, text=True, check=True)
+        data = json.loads(proc.stdout)
+    data["elapsed_s"] = round(time.monotonic() - t0, 2)
+    return data
 
 
 def run_lab(work_dir: Path) -> dict[str, Any]:
     client = KaggleClient(work_dir=work_dir)
     client.download_competition_files("downloads")
-    kernels = client.fetch_top_kernels("downloads", limit=2)
+    client.fetch_top_kernels("downloads", limit=2)
     candidates = _discover_candidates(work_dir / "downloads", work_dir)
     vpaths = VerifierPaths.discover(work_dir)
     sys.path.insert(0, str(vpaths.kickmix_dir))
@@ -513,27 +405,13 @@ def run_lab(work_dir: Path) -> dict[str, Any]:
     dqi_cand = next((c for c in candidates["dqi"] if c["sha256"].startswith("0af13d33")), None)
     dfth_cand = next((c for c in candidates["dfthcsos"] if c["npz_sha256"].startswith("738527f3")), None)
 
-    out: dict[str, Any] = {
-        "kernels": [{"ref": k.get("ref"), "title": k.get("title")} for k in kernels],
-        "matched": {
-            "invsqrt": inv_cand,
-            "dqi": dqi_cand,
-            "dfthcsos": dfth_cand,
-        },
-        "all_discovered_prefixes": {
-            "invsqrt": [c["sha256"][:12] for c in candidates["invsqrt"]],
-            "dqi": [c["sha256"][:12] for c in candidates["dqi"]],
-            "dfthcsos": [c["npz_sha256"][:12] for c in candidates["dfthcsos"]],
-        },
-    }
-
-    if dfth_cand:
-        out["dfthcsos"] = analyze_dfthcsos(work_dir / dfth_cand["dir"], vpaths, km)
+    out: dict[str, Any] = {}
     if inv_cand:
-        out["invsqrt"] = analyze_invsqrt(work_dir / inv_cand["path"], km)
+        out["invsqrt"] = dissect_invsqrt_19ac00a3(work_dir / inv_cand["path"], km)
+    if dfth_cand:
+        out["dfthcsos_angle9"] = dissect_angle_k_9(work_dir / dfth_cand["dir"], vpaths, km)
     if dqi_cand:
-        out["dqi"] = analyze_dqi(work_dir / dqi_cand["path"], km)
-
+        out["dqi"] = dissect_dqi_0af13d33(work_dir / dqi_cand["path"], km)
     return out
 
 
