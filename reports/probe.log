@@ -5,54 +5,42 @@
  "cpu_count": 4,
  "disk_free_gb": 87.3,
  "env_pythonpath": "src",
- "kickmix_error": "ModuleNotFoundError: No module named 'kickmix'",
+ "kickmix": {
+  "file": "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kickmix.cpython-313-x86_64-linux-gnu.so",
+  "doc": "Kickgen: generate kickmix circuits."
+ },
  "numpy": "2.5.5"
 }
 
 invsqrt candidates: ['00_e2bf8eb6.kmb', '01_19ac00a3.kmb']
 dqi candidates: ['00_959471d0.kmb', '01_0af13d33.kmb']
 dfthcsos candidates: ['00_e71a4965', '01_2d39f27f', '02_703224e6', '03_57308ac0']
-===== invsqrt --shots-per-x 256 =====
-{
- "cmd": [
-  "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
-  "competition/verifier_src/invsqrt/verify_submission_invsqrt.py",
-  "work/candidates/invsqrt/01_19ac00a3.kmb",
-  "--shots-per-x",
-  "256"
- ],
- "rc": 1,
- "stdout": "",
- "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/competition/verifier_src/invsqrt/verify_submission_invsqrt.py\", line 63, in <module>\n    import kickmix as km\nModuleNotFoundError: No module named 'kickmix'\n"
-}
-
-===== dqi --num-shots 256 =====
-{
- "cmd": [
-  "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
-  "competition/verifier_src/dqi/verify_submission_dqi.py",
-  "work/candidates/dqi/01_0af13d33.kmb",
-  "--num-shots",
-  "256"
- ],
- "rc": 1,
- "stdout": "",
- "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/competition/verifier_src/dqi/verify_submission_dqi.py\", line 50, in <module>\n    import kickmix as km\nModuleNotFoundError: No module named 'kickmix'\n"
-}
-
-===== dfthcsos --shots-per-address 8 =====
-{
- "cmd": [
-  "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
-  "competition/verifier_src/dfthcsos/verify.py",
-  "work/candidates/dfthcsos/03_57308ac0",
-  "--shots-per-address",
-  "8",
-  "--fcidump",
-  "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump"
- ],
- "rc": 1,
- "stdout": "",
- "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/competition/verifier_src/dfthcsos/verify.py\", line 98, in <module>\n    from dfthcsos.scoreinfra.circuits import (  # noqa: E402\n    ...<8 lines>...\n    )\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/competition/verifier_src/dfthcsos/scoreinfra/circuits.py\", line 52, in <module>\n    import kickmix as km\nModuleNotFoundError: No module named 'kickmix'\n"
-}
-
+Traceback (most recent call last):
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_probe.py", line 101, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_probe.py", line 83, in main
+    _dump("invsqrt --shots-per-x 256", _run([
+                                       ~~~~^^
+        sys.executable, str(VERIFIER_SRC / "invsqrt" / "verify_submission_invsqrt.py"),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        str(inv[-1]), "--shots-per-x", "256",
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ], timeout=1800))
+    ^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_probe.py", line 38, in _run
+    proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=timeout, check=False)
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/subprocess.py", line 557, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/subprocess.py", line 1223, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/subprocess.py", line 2156, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/subprocess.py", line 1270, in _check_timeout
+    raise TimeoutExpired(
+    ...<2 lines>...
+            stderr=b''.join(stderr_seq) if stderr_seq else None)
+subprocess.TimeoutExpired: Command '['/opt/hostedtoolcache/Python/3.13.18/x64/bin/python', 'competition/verifier_src/invsqrt/verify_submission_invsqrt.py', 'work/candidates/invsqrt/01_19ac00a3.kmb', '--shots-per-x', '256']' timed out after 1800 seconds
