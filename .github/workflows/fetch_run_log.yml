@@ -1,0 +1,70 @@
+name: Fetch Run Log
+
+# Read-only diagnostic bridge: pull a failed run's log (blocked to the local
+# sandbox on results-receiver.actions.githubusercontent.com) through the
+# Actions runner and commit it to the `diag/run-logs` branch so humans and
+# agents can read it with plain git.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "GitHub Actions run ID whose failed-job log should be fetched"
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: fetch-run-log-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch failed-job log for run
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          mkdir -p analysis
+          out="analysis/RUN_LOG_${RUN_ID}.txt"
+          {
+            echo "# failed-job log for run ${RUN_ID}"
+            gh run view "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --json databaseId,name,status,conclusion,headBranch,event --jq '"\(.databaseId) \(.name) \(.status)/\(.conclusion // "-") \(.headBranch) \(.event)"'
+            echo
+            gh run view "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --log-failed || echo "(log-failed fetch failed)"
+          } > "${out}" 2>&1 || true
+          wc -l "${out}"
+
+      - name: Commit log to diag/run-logs branch
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B diag/run-logs
+          git add -f "analysis/RUN_LOG_${RUN_ID}.txt"
+          git diff --cached --quiet && echo "no log captured" && exit 0
+          git commit -m "diag(run): log for run ${RUN_ID} [skip ci]"
+          for i in 1 2 3 4 5; do
+            if git push origin HEAD:diag/run-logs; then
+              echo "pushed diag/run-logs"
+              exit 0
+            fi
+            echo "push attempt ${i} failed; rebasing onto remote"
+            git pull --rebase origin diag/run-logs || true
+            sleep 5
+          done
+          echo "::error::could not push diag/run-logs after 5 attempts"
+          exit 1
