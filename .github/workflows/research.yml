@@ -1,0 +1,338 @@
+name: Research Pipeline
+
+# Harvest top-10 Kaggle code outputs, run measurement-driven experiments with the vendored official
+# verifiers, assemble the best archive, verify it across salts, and submit it to Kaggle through the
+# monotonic guard. Commits only small JSON reports; archives go to artifacts + a Release.
+
+on:
+  push:
+    branches:
+      - "arena/**"
+    paths:
+      - ".github/workflows/research.yml"
+      - "tools/research/**"
+      - "tools/local_verify/**"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch to commit reports to"
+        required: false
+        type: string
+        default: "arena/209e759e-google-verifiable-quantum-circ"
+      phases:
+        description: "Comma-separated phases to run"
+        required: false
+        type: string
+        default: "harvest,dqi,assemble"
+      dqi_shots:
+        description: "DQI shots per verification (102400 = official)"
+        required: false
+        type: string
+        default: "4096"
+      final_dqi_shots:
+        description: "DQI shots for the final archive verification"
+        required: false
+        type: string
+        default: "102400"
+      salts:
+        description: "Salts for the final verification"
+        required: false
+        type: string
+        default: ",private-1,private-2"
+      submit:
+        description: "Submit the verified archive to Kaggle"
+        required: false
+        type: boolean
+        default: true
+      dqi_hint:
+        description: "Optional explicit DQI candidate path (skips automatic selection)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: research-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHONPATH: src
+  KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Resolve target ref
+        id: target
+        run: echo "ref=${{ github.event_name == 'workflow_dispatch' && (inputs.ref || github.ref_name) || github.ref_name }}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.target.outputs.ref }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Download competition package
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+          client = KaggleClient(work_dir=".")
+          files = client.download_competition_files(output_dir="downloads")
+          print(f"downloaded {len(files)} competition files")
+          PY
+          ls -l downloads/competition/verifiers/dfthcsos/ | head
+
+      - name: Harvest top-10 kernel outputs
+        if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',harvest,')
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+          client = KaggleClient(work_dir=".")
+          client.run_download(
+              output_dir="downloads",
+              manifest_path="reports/harvest_manifest.json",
+              limit=10,
+              download_competition=False,
+              download_aux_sources=False,
+          )
+          PY
+          python tools/research/research.py discover --candidates downloads --out reports/candidates.json
+
+      - name: Collect candidate circuits
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          reports = Path("reports/candidates.json")
+          if not reports.is_file():
+              print("no candidate report; skipping")
+              raise SystemExit(0)
+          data = json.loads(reports.read_text())
+          out = Path("work/candidates")
+          out.mkdir(parents=True, exist_ok=True)
+          counts = {}
+          for task, items in data.items():
+              dest = out / task
+              dest.mkdir(parents=True, exist_ok=True)
+              for i, item in enumerate(items):
+                  src = Path(item["path"])
+                  counts.setdefault(task, [])
+                  if task == "dfthcsos":
+                      if not src.is_dir():
+                          continue
+                      target = dest / f"{i:02d}_{item['sha256'][:8]}"
+                      if target.exists():
+                          continue
+                      shutil.copytree(src, target)
+                      counts[task].append(f"{target} cost=unknown")
+                  else:
+                      target = dest / f"{i:02d}_{item['sha256'][:8]}{src.suffix}"
+                      if not target.exists():
+                          shutil.copy2(src, target)
+                      counts[task].append(f"{target} bytes={target.stat().st_size}")
+          for task, rows in counts.items():
+              print(f"{task}: {len(rows)}")
+              for r in rows[:15]:
+                  print("  ", r)
+          PY
+          du -sh work/candidates/* 2>/dev/null || true
+
+      - name: DQI structural experiments
+        if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',dqi,')
+        run: |
+          set -euo pipefail
+          BEST=""
+          if [ -n "${{ inputs.dqi_hint }}" ] && [ -f "${{ inputs.dqi_hint }}" ]; then
+            BEST="${{ inputs.dqi_hint }}"
+          else
+            BEST="$(python - <<'PY'
+          from pathlib import Path
+          import math
+          import sys
+          sys.path.insert(0, "src")
+          sys.path.insert(0, ".")
+          from tools.research.research import verify_dqi, sha256_file  # noqa: E402
+          cands = sorted(Path("work/candidates/dqi").glob("*.kmb")) or sorted(Path("work/candidates/dqi").glob("*.kmx"))
+          if not cands:
+              print(""); raise SystemExit(0)
+          best, best_vol = None, None
+          for c in cands:
+              res = verify_dqi(c, shots=4096, salt="", timeout=3600)
+              j = res.get("json") or {}
+              if j.get("status") != "PASS":
+                  continue
+              vol = (j["num_qubits"] ** 2) * j["toffoli_count"]
+              print(f"{c} Q={j['num_qubits']} T={j['toffoli_count']:.0f} vol={vol:.4g}", file=sys.stderr)
+              if best_vol is None or vol < best_vol:
+                  best, best_vol = c, vol
+          print(str(best) if best else "")
+          PY
+          )"
+          fi
+          echo "selected DQI candidate: ${BEST:-none}"
+          if [ -n "${BEST}" ]; then
+            python tools/research/research.py dqi --input "${BEST}" --shots "${{ inputs.dqi_shots || '4096' }}" \
+              --out reports/dqi_variants.json --out-dir work/dqi_variants
+          fi
+
+      - name: dfthcsos cost-model search
+        if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',dfth,')
+        run: |
+          python tools/research/research.py dfth --search --batch 15 --angles-qubits 128 \
+            --angles-toffoli 6448 --out reports/dfth_costs.json --top 50
+
+      - name: Assemble and verify best archive
+        if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',assemble,')
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, "src")
+          sys.path.insert(0, ".")
+          from tools.research.research import gm, log, sha256_file, verify_dfth, verify_invsqrt
+          from tools.research.research import verify_dqi
+
+          cands = Path("work/candidates")
+          fcidump = Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump")
+          inv_list = sorted((cands / "invsqrt").glob("*"))
+          dqi_list = sorted((cands / "dqi").glob("*"))
+          dft_list = sorted([p for p in (cands / "dfthcsos").glob("*") if p.is_dir()])
+          if not (inv_list and dqi_list and dft_list):
+              log(f"missing candidates inv={len(inv_list)} dqi={len(dqi_list)} dft={len(dft_list)}")
+              raise SystemExit(1)
+
+          # DQI: pick the cheapest verified candidate (short shots), then use the best structural variant.
+          best_dqi, best_dqi_vol = None, None
+          for c in dqi_list:
+              if not c.is_file():
+                  continue
+              res = verify_dqi(c, shots=4096, salt="", timeout=3600)
+              j = res.get("json") or {}
+              if j.get("status") != "PASS":
+                  continue
+              vol = (j["num_qubits"] ** 2) * j["toffoli_count"]
+              if best_dqi_vol is None or vol < best_dqi_vol:
+                  best_dqi, best_dqi_vol = c, vol
+          variants = Path("reports/dqi_variants.json")
+          if variants.is_file():
+              data = json.loads(variants.read_text())
+              for key, entry in data.items():
+                  for name, var in (entry.get("variants") or {}).items():
+                      j = (var.get("result") or {})
+                      if j.get("status") == "PASS":
+                          vol = (j["num_qubits"] ** 2) * j["toffoli_count"]
+                          path = Path(var["path"])
+                          if path.is_file() and (best_dqi_vol is None or vol < best_dqi_vol):
+                              best_dqi, best_dqi_vol = path, vol
+          log(f"dqi selected {best_dqi} vol={best_dqi_vol}")
+
+          # invsqrt and dfthcsos: verify each candidate on the empty salt.
+          best_inv, best_inv_score = None, None
+          for c in inv_list:
+              if not c.is_file():
+                  continue
+              res = verify_invsqrt(c, shots_per_x=64, salt="", timeout=5400)
+              j = res.get("json") or {}
+              if j.get("status") == "PASS" and (best_inv_score is None or j["score"] < best_inv_score):
+                  best_inv, best_inv_score = c, j["score"]
+          best_dft, best_dft_score = None, None
+          for d in dft_list:
+              res = verify_dfth(d, shots_per_address=8, salt="", timeout=3600, fcidump=fcidump)
+              j = res.get("json") or {}
+              if j.get("status") == "PASS" and (best_dft_score is None or j["score"] < best_dft_score):
+                  best_dft, best_dft_score = d, j["score"]
+          log(f"invsqrt selected {best_inv} score={best_inv_score}")
+          log(f"dfthcsos selected {best_dft} score={best_dft_score}")
+          if not (best_inv and best_dqi and best_dft):
+              log("no complete trio")
+              raise SystemExit(1)
+          Path("work/selection.json").write_text(json.dumps({
+              "invsqrt": str(best_inv), "dqi": str(best_dqi), "dfthcsos": str(best_dft),
+              "invsqrt_score": best_inv_score, "dqi_volume": best_dqi_vol, "dfthcsos_score": best_dft_score,
+          }, indent=1))
+          PY
+          SEL=work/selection.json
+          INV="$(python -c "import json;print(json.load(open('$SEL'))['invsqrt'])")"
+          DQI="$(python -c "import json;print(json.load(open('$SEL'))['dqi'])")"
+          DFT="$(python -c "import json;print(json.load(open('$SEL'))['dfthcsos'])")"
+          python tools/research/research.py assemble --invsqrt "$INV" --dqi "$DQI" --dfth "$DFT" \
+            --out-zip artifacts/submission.zip --verify --salts "${{ inputs.salts || ',private-1,private-2' }}" \
+            --invsqrt-shots 64 --dqi-shots "${{ inputs.final_dqi_shots || '102400' }}" --dfth-shots 64 \
+            --fcidump downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump \
+            --summary-out artifacts/verification_summary.json || echo "::warning::archive failed final verification"
+
+      - name: Upload archive and summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-archive
+          path: |
+            artifacts/submission.zip
+            artifacts/verification_summary.json
+            work/selection.json
+          retention-days: 2
+          if-no-files-found: warn
+
+      - name: Submit verified archive to Kaggle
+        if: inputs.submit && hashFiles('artifacts/verification_summary.json') != ''
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m vqcc.submission_guard \
+            --summary artifacts/verification_summary.json \
+            --submission-zip artifacts/submission.zip \
+            --state state/best_submission.json \
+            --decision-out artifacts/submission_decision.json \
+            --poll-timeout 2400 || echo "::warning::submission guard rejected or submission failed"
+
+      - name: Publish archive Release
+        if: hashFiles('artifacts/verification_summary.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(python -c "import json;print(json.load(open('artifacts/verification_summary.json'))['sha256'][:12])")"
+          GM="$(python -c "import json;print(f\"{json.load(open('artifacts/verification_summary.json'))['worst_salt_gm']:.5f}\")")"
+          TAG="candidate-${SHA12}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --prerelease \
+            --title "Candidate ${SHA12} (GM ${GM})" --notes "Research pipeline archive, worst-salt GM ${GM}"
+          gh release upload "$TAG" artifacts/submission.zip artifacts/verification_summary.json --clobber
+
+      - name: Commit reports
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A reports state work/selection.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no report changes"
+            exit 0
+          fi
+          git commit -m "research: reports and state [skip ci]"
+          for attempt in 1 2 3; do
+            git push origin "HEAD:${{ steps.target.outputs.ref }}" && exit 0
+            git pull --rebase origin "${{ steps.target.outputs.ref }}"
+          done
+          echo "::error::failed to push reports"
+          exit 1
