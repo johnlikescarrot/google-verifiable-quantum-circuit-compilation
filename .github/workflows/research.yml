@@ -95,6 +95,12 @@ jobs:
           set +e
           python tools/research/ci_download.py > reports/download_competition.log 2>&1
           RC=$?
+          if [ $RC -ne 0 ]; then
+            echo "competition download failed (RC=$RC); waiting 300s for the Kaggle rate limit and retrying once" >> reports/download_competition.log
+            sleep 300
+            python tools/research/ci_download.py >> reports/download_competition.log 2>&1
+            RC=$?
+          fi
           set -e
           tail -40 reports/download_competition.log
           git config user.name "github-actions[bot]"
