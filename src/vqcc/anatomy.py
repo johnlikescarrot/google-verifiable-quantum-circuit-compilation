@@ -109,23 +109,30 @@ def _circuit_stats(circ_path: Path, kickmix_dir: Path) -> dict[str, Any]:
     regs = {}
     try:
         for name, qids in circ.register_data.items():
-            qlist = list(qids)
+            qlist = [str(x) for x in list(qids)]
             regs[str(name)] = {
                 "count": len(qlist),
-                "min": min(qlist) if qlist else None,
-                "max": max(qlist) if qlist else None,
+                "first": qlist[0] if qlist else None,
+                "last": qlist[-1] if qlist else None,
             }
     except Exception as exc:
         regs["_err"] = str(exc)
 
-    # Stream kmx lines if feasible to compute bucketed op profile & z_pow angles
+    # Probe kickmix.Circuit API attributes & iteration capability
+    circ_api = [m for m in dir(circ) if not m.startswith("_")]
+
+    # Stream kmx lines for small/medium circuits, or iterate circuit if iterable
     op_counts: Counter[str] = Counter()
     z_pow_angles: Counter[str] = Counter()
+    z_pow_sites: list[dict[str, Any]] = []
     bucket_ccx = [0] * 10
+    bucket_hmr = [0] * 10
+    bucket_push = [0] * 10
+    qubit_ccx_hits: Counter[int] = Counter()
     total_ops = 0
     try:
-        if circ_path.stat().st_size <= 250 * 1024 * 1024:
-            # Convert to temp kmx or iterate instructions if API allows
+        sz = circ_path.stat().st_size
+        if sz <= 80 * 1024 * 1024:
             kmx_tmp = circ_path.with_suffix(".anatomy.tmp.kmx")
             try:
                 circ.to_file(str(kmx_tmp), format="kmx")
@@ -146,15 +153,47 @@ def _circuit_stats(circ_path: Path, kickmix_dir: Path) -> dict[str, Any]:
                         toks = s.split()
                         op = toks[0]
                         op_counts[op] += 1
+                        b_idx = min(9, idx // bucket_sz)
                         if op not in ("REGISTER", "APPEND_TO_REGISTER"):
                             total_ops += 1
                         if op in ("CCX", "CCZ", "CSWAP"):
-                            bucket_ccx[min(9, idx // bucket_sz)] += 1
+                            bucket_ccx[b_idx] += 1
+                            for t in toks[1:]:
+                                if t.startswith("q") and t[1:].isdigit():
+                                    qubit_ccx_hits[int(t[1:])] += 1
+                        elif op == "HMR":
+                            bucket_hmr[b_idx] += 1
+                        elif op == "PUSH_CONDITION":
+                            bucket_push[b_idx] += 1
                         if op == "Z_POW" and len(toks) >= 3:
                             z_pow_angles[toks[2]] += 1
+                            if len(z_pow_sites) < 80:
+                                z_pow_sites.append({"idx": idx, "q": toks[1], "ht": toks[2]})
                         idx += 1
             finally:
                 kmx_tmp.unlink(missing_ok=True)
+        else:
+            # Large circuit (e.g., dqi 1GB): probe in-memory iteration if supported
+            try:
+                n_total = len(circ)
+                bucket_sz = max(1, (n_total + 9) // 10)
+                for idx, inst in enumerate(circ):
+                    s = str(inst).strip()
+                    toks = s.split()
+                    if not toks:
+                        continue
+                    op = toks[0]
+                    op_counts[op] += 1
+                    b_idx = min(9, idx // bucket_sz)
+                    if op in ("CCX", "CCZ", "CSWAP"):
+                        bucket_ccx[b_idx] += 1
+                    elif op == "HMR":
+                        bucket_hmr[b_idx] += 1
+                    elif op == "PUSH_CONDITION":
+                        bucket_push[b_idx] += 1
+                    total_ops += 1
+            except Exception as iter_exc:
+                stats_dict["iter_err"] = str(iter_exc)
     except Exception as exc:
         stats_dict["stream_err"] = str(exc)
 
@@ -164,13 +203,18 @@ def _circuit_stats(circ_path: Path, kickmix_dir: Path) -> dict[str, Any]:
         "num_qubits": int(circ.num_qubits),
         "num_bits": int(circ.num_bits),
         "num_registers": int(circ.num_registers),
-        "registers": regs,
+        "circ_api": circ_api,
+        "registers": regs if len(regs) <= 40 else {k: regs[k] for k in list(regs)[:10]},
         "operation_statistics": stats_dict,
         "op_counts": dict(op_counts.most_common(30)),
         "total_ops": total_ops,
         "bucket_ccx_deciles": bucket_ccx,
+        "bucket_hmr_deciles": bucket_hmr,
+        "bucket_push_deciles": bucket_push,
+        "qubit_ccx_hits": dict(sorted(qubit_ccx_hits.items())),
         "z_pow_unique_angles": len(z_pow_angles),
         "z_pow_top_angles": dict(z_pow_angles.most_common(20)),
+        "z_pow_sites": z_pow_sites,
     }
 
 
@@ -209,12 +253,28 @@ def _dfthcsos_stats(dft_dir: Path, kickmix_dir: Path) -> dict[str, Any]:
                     "size_bytes": st["size_bytes"],
                     "num_qubits": st["num_qubits"],
                     "num_bits": st["num_bits"],
+                    "registers": st["registers"],
                     "op_counts": st["op_counts"],
                     "operation_statistics": st["operation_statistics"],
                 }
             )
         except Exception as exc:
             info["angles"].append({"name": af.name, "error": str(exc)})
+
+    # Also run fast 1-shot official dfthcsos verify to capture exact resources & metrics
+    try:
+        import sys
+        verifiers_root = dft_dir.parents[3] / "competition" / "verifiers"
+        for cand_ver in (Path("downloads/competition/verifiers"), verifiers_root):
+            if cand_ver.is_dir() and str(cand_ver.resolve()) not in sys.path:
+                sys.path.insert(0, str(cand_ver.resolve()))
+        if str(kickmix_dir) not in sys.path:
+            sys.path.insert(0, str(kickmix_dir))
+        from dfthcsos.verify import verify as dft_verify  # type: ignore
+
+        info["official_verify_1shot"] = dft_verify(dft_dir, shots_per_address=1)
+    except Exception as exc:
+        info["official_verify_1shot_err"] = str(exc)
     return info
 
 
@@ -257,9 +317,23 @@ def build_anatomy(work_dir: Path | str = ".", manifest_path: Path | str = "analy
 
     report: dict[str, Any] = {
         "verifier_sources": summarize_verifiers(verifiers_dir, kickmix_dir),
+        "kickmix_api": {},
         "candidates": {"invsqrt": [], "dqi": [], "dfthcsos": []},
         "top10_notebooks": _summarize_top10_notebooks(root / "downloads"),
     }
+    try:
+        import sys
+        if str(kickmix_dir) not in sys.path:
+            sys.path.insert(0, str(kickmix_dir))
+        import kickmix  # type: ignore
+
+        report["kickmix_api"] = {
+            "module": [m for m in dir(kickmix) if not m.startswith("_")],
+            "CircuitBuilder": [m for m in dir(kickmix.CircuitBuilder) if not m.startswith("_")] if hasattr(kickmix, "CircuitBuilder") else [],
+            "Circuit": [m for m in dir(kickmix.Circuit) if not m.startswith("_")] if hasattr(kickmix, "Circuit") else [],
+        }
+    except Exception as exc:
+        report["kickmix_api_err"] = str(exc)
 
     pool = discover_candidate_pool(root, manifest_path=manifest_path, include_sample_submission=True)
     for cand in pool["invsqrt"][:3]:
@@ -280,7 +354,7 @@ def build_anatomy(work_dir: Path | str = ".", manifest_path: Path | str = "analy
         except Exception as exc:
             report["candidates"]["dqi"].append({"source": cand.source_label, "error": str(exc)})
 
-    for cand in pool["dfthcsos"][:3]:
+    for cand in pool["dfthcsos"][:1]:
         try:
             st = _dfthcsos_stats(cand.path, kickmix_dir)
             st["source"] = cand.source_label
