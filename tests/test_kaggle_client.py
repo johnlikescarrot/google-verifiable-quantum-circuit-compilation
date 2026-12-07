@@ -746,3 +746,53 @@ def test_download_auxiliary_sources_bounded_retries_and_cli_flags(
     assert captured["aux_max_kernels"] == 3
     assert captured["aux_max_datasets"] == 4
 
+
+
+def test_download_competition_files_skips_configured_prefixes(tmp_path: Path) -> None:
+    """Tactical runs skip the 886 MB sample DQI circuit and the PDF to survive Kaggle rate limits."""
+    import types
+
+    from vqcc.kaggle_client import KaggleClient
+
+    calls = []
+
+    class FakeApi:
+        def competition_list_files(self, slug, page_token=None, page_size=100):
+            names = [
+                "kickmix/kickmix.so",
+                "verifiers/dfthcsos/FeMoCo76o113e.fcidump",
+                "sample_submission/dqi.kmb",
+                "verifiable_circuit_compilation.pdf",
+            ]
+            return types.SimpleNamespace(
+                files=[
+                    types.SimpleNamespace(name=n, ref=n, total_bytes=0) for n in names
+                ],
+                next_page_token=None,
+            )
+
+        def competition_download_file(self, *args, **kwargs):
+            calls.append((args, kwargs))
+
+    client = KaggleClient(work_dir=tmp_path)
+    client.api = FakeApi()
+    client.skip_competition_prefixes = ("sample_submission/", "verifiable_circuit_compilation.pdf")
+    # Pretend each download succeeds by creating the target file.
+    import vqcc.kaggle_client as kc
+
+    original = kc._retry_kaggle_call
+
+    def fake_retry(fn, sleep_fn=None, **kwargs):
+        # The first call lists the files and returns the fake response; later calls download one file.
+        try:
+            return fn()
+        except TypeError:
+            return None
+
+    kc._retry_kaggle_call = fake_retry
+    try:
+        downloaded = client.download_competition_files(output_dir=str(tmp_path / "downloads"))
+    finally:
+        kc._retry_kaggle_call = original
+    names = {row["name"] for row in downloaded}
+    assert names == {"kickmix/kickmix.so", "verifiers/dfthcsos/FeMoCo76o113e.fcidump"}

@@ -478,6 +478,10 @@ class KaggleClient:
             "local_path": _rel_path(dest_path, self.work_dir),
         }
 
+    #: Competition-relative path prefixes that tactical runs skip to avoid Kaggle 429s on the
+    #: largest files (the 886 MB sample DQI circuit and the PDF).  ``None`` downloads everything.
+    skip_competition_prefixes: tuple[str, ...] = ()
+
     def download_competition_files(self, output_dir: Path | str = "downloads") -> list[dict[str, Any]]:
         """Download all competition files (kickmix/, verifiers/, pdf, sample_submission/)."""
         api = self.authenticate()
@@ -501,6 +505,8 @@ class KaggleClient:
                 file_name = getattr(item, "name", None) or getattr(item, "ref", "")
                 total_bytes = int(getattr(item, "total_bytes", 0) or 0)
                 if not file_name:
+                    continue
+                if any(file_name.startswith(prefix) for prefix in self.skip_competition_prefixes):
                     continue
                 target = comp_dir / file_name
                 if target.exists() and target.stat().st_size > 0:
