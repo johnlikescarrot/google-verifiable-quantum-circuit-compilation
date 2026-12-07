@@ -1,0 +1,61 @@
+{
+ "source": "work/candidates/invsqrt/01_19ac00a3.kmb",
+ "num_qubits": 36,
+ "num_toffoli_like": 1762,
+ "num_t_like": 8,
+ "num_ops": 35426,
+ "distinct_qubits": 36,
+ "registers": [
+  "APPEND_TO_REGISTER q0 r0",
+  "APPEND_TO_REGISTER q1 r0",
+  "APPEND_TO_REGISTER q2 r0",
+  "APPEND_TO_REGISTER q3 r0",
+  "APPEND_TO_REGISTER q4 r0",
+  "APPEND_TO_REGISTER q5 r0",
+  "APPEND_TO_REGISTER q6 r0",
+  "APPEND_TO_REGISTER q7 r0",
+  "APPEND_TO_REGISTER q8 r0",
+  "APPEND_TO_REGISTER q9 r0",
+  "APPEND_TO_REGISTER q10 r0",
+  "APPEND_TO_REGISTER q11 r0",
+  "APPEND_TO_REGISTER q12 r0",
+  "APPEND_TO_REGISTER q13 r0",
+  "APPEND_TO_REGISTER q14 r0",
+  "APPEND_TO_REGISTER q15 r0",
+  "APPEND_TO_REGISTER q16 r0",
+  "APPEND_TO_REGISTER q17 r0",
+  "APPEND_TO_REGISTER q18 r0",
+  "APPEND_TO_REGISTER q19 r0",
+  "APPEND_TO_REGISTER q20 r0",
+  "APPEND_TO_REGISTER q21 r0",
+  "REGISTER r0 \"x\""
+ ],
+ "variants": [
+  {
+   "reset_aware": true,
+   "num_qubits": 36,
+   "num_toffoli_like": 1714,
+   "report": {
+    "dead_branches_pruned": 702,
+    "zero_rotations_removed": 0,
+    "z_pow_folded": 0,
+    "gates_cancelled": 6254,
+    "qubits_before": 36,
+    "qubits_after": 36
+   }
+  },
+  {
+   "reset_aware": false,
+   "num_qubits": 36,
+   "num_toffoli_like": 1714,
+   "report": {
+    "dead_branches_pruned": 702,
+    "zero_rotations_removed": 0,
+    "z_pow_folded": 0,
+    "gates_cancelled": 6254,
+    "qubits_before": 36,
+    "qubits_after": 36
+   }
+  }
+ ]
+}

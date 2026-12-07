@@ -10,11 +10,6 @@ distinct qubits touched: 36 max=35
    APPEND_TO_REGISTER q7 r0
    APPEND_TO_REGISTER q8 r0
    APPEND_TO_REGISTER q9 r0
-Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_invsqrt.py", line 100, in <module>
-    raise SystemExit(main())
-                     ~~~~^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_invsqrt.py", line 62, in main
-    out_dir = Path(args.out_dir)
-                   ^^^^^^^^^^^^
-AttributeError: 'list' object has no attribute 'out_dir'
+compacted {"reset_aware": true, "num_qubits": 36, "num_toffoli_like": 1714, "report": {"dead_branches_pruned": 702, "zero_rotations_removed": 0, "z_pow_folded": 0, "gates_cancelled": 6254, "qubits_before": 36, "qubits_after": 36}}
+compacted {"reset_aware": false, "num_qubits": 36, "num_toffoli_like": 1714, "report": {"dead_branches_pruned": 702, "zero_rotations_removed": 0, "z_pow_folded": 0, "gates_cancelled": 6254, "qubits_before": 36, "qubits_after": 36}}
+wrote reports/invsqrt_analysis.json
