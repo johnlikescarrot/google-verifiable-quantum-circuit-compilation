@@ -37,6 +37,14 @@ def jget(s: requests.Session, path: str, **params: Any) -> Any:
         raise RuntimeError(f"HTTP {r.status_code} for {path}: {r.text[:300]}")
     return r.json()
 
+def try_jget(s, path, rep, **params):
+    try:
+        return jget(s, path, **params)
+    except Exception as exc:
+        rep.add("api_get", "error", path=path, params={k: str(v) for k, v in params.items()},
+                error=f"{type(exc).__name__}: {exc}"[:400])
+        return None
+
 
 class Report:
     def __init__(self, path: Path) -> None:
@@ -85,7 +93,18 @@ def download_file(s: requests.Session, url: str, dest: Path, rep: Report, name: 
 
 def cmd_competition(s: requests.Session, out: Path, rep: Report) -> list[dict[str, Any]]:
     comp = "google-verifiable-quantum-circuit-compilation"
-    files = jget(s, f"/competitions/data/list/{comp}")
+    files = None
+    for path in (
+        f"/competitions/data/list/{comp}",
+        f"/competitions/list/{comp}",
+        f"/competitions/view/{comp}",
+    ):
+        files = try_jget(s, path, rep)
+        if files:
+            break
+    if not files:
+        rep.add("competition_list", "failed", tried=True)
+        return []
     rep.add("competition_list", "ok", count=len(files))
     comp_dir = out / "competition"
     results = []
@@ -102,9 +121,10 @@ def cmd_competition(s: requests.Session, out: Path, rep: Report) -> list[dict[st
 
 def cmd_kernel_outputs(s: requests.Session, out: Path, rep: Report, limit: int) -> list[dict[str, Any]]:
     comp = "google-verifiable-quantum-circuit-compilation"
-    kernels = jget(s, "/kernels/list", competition=comp, sortBy="scoreDescending", pageSize=40)
+    kernels = try_jget(s, "/kernels/list", rep, competition=comp, sortBy="scoreDescending", pageSize=40)
     if isinstance(kernels, dict):
         kernels = kernels.get("kernels") or []
+    kernels = kernels or []
     rep.add("kernels_list", "ok", count=len(kernels))
     entries = []
     rank = 0
@@ -117,15 +137,9 @@ def cmd_kernel_outputs(s: requests.Session, out: Path, rep: Report, limit: int) 
             break
         slug_dir = out / "top10" / f"{rank:02d}_{ref.replace('/', '__')}"
         # 1. metadata + notebook source via kernels/pull style endpoint
-        meta = None
-        try:
-            meta = jget(s, f"/kernels/pull/{ref}")
-        except Exception as exc:  # noqa: BLE001
-            rep.add("kernel_pull", "error", ref=ref, error=str(exc)[:200])
+        meta = try_jget(s, f"/kernels/pull/{ref}", rep)
         if isinstance(meta, dict):
             blob = meta.get("blob") or {}
-            if blob and not blob.get("sourceNullable") is None:
-                pass
             slug_dir.mkdir(parents=True, exist_ok=True)
             (slug_dir / "kernel_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
             src = (blob.get("source") if isinstance(blob, dict) else None) or meta.get("source")
@@ -133,19 +147,21 @@ def cmd_kernel_outputs(s: requests.Session, out: Path, rep: Report, limit: int) 
                 (slug_dir / "kernel_source.py").write_text(src, encoding="utf-8")
         # 2. output file list
         outs: list[dict[str, Any]] = []
-        try:
-            page_token = ""
-            while True:
-                params = {"pageSize": 50}
-                if page_token:
-                    params["pageToken"] = page_token
-                page = jget(s, f"/kernels/output/filelist/{ref}", **params)
-                outs.extend(page.get("files") or [])
-                page_token = page.get("nextPageToken") or ""
-                if not page_token:
-                    break
-        except Exception as exc:  # noqa: BLE001
-            rep.add("kernel_outputs", "error", ref=ref, error=str(exc)[:200])
+        page_token = ""
+        while True:
+            params = {"pageSize": 50}
+            if page_token:
+                params["pageToken"] = page_token
+            page = try_jget(s, f"/kernels/output/filelist/{ref}", rep, **params)
+            if not page or isinstance(page, list) and not page:
+                if isinstance(page, list):
+                    outs.extend(page)
+                break
+            files_part = page.get("files") if isinstance(page, dict) else page
+            outs.extend(files_part or [])
+            page_token = (page.get("nextPageToken") if isinstance(page, dict) else "") or ""
+            if not page_token:
+                break
         for f in outs:
             rel = (f.get("fileName") or "").lstrip("/")
             if not rel:

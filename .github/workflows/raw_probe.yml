@@ -46,20 +46,23 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           PYTHONPATH: src
         run: |
-          python -m vqcc.raw_download --out downloads --report probe/download_report.json --competition 2>&1 | tail -60
+          python -m vqcc.raw_download --out downloads --report probe/download_report.json --competition > probe/comp.log 2>&1 || true
+          tail -30 probe/comp.log
 
       - name: Raw top-kernel outputs download
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           PYTHONPATH: src
         run: |
-          python -m vqcc.raw_download --out downloads --report probe/download_report.json --kernels --limit "${{ github.event.inputs.limit || '10' }}" 2>&1 | tail -80
+          python -m vqcc.raw_download --out downloads --report probe/download_report.json --kernels --limit "${{ github.event.inputs.limit || '10' }}" > probe/kernels.log 2>&1 || true
+          tail -40 probe/kernels.log
 
       - name: Unpack submission zips
         env:
           PYTHONPATH: src
         run: |
-          python -m vqcc.raw_download --out downloads --report probe/download_report.json --unpack 2>&1 | tail -20
+          python -m vqcc.raw_download --out downloads --report probe/download_report.json --unpack > probe/unpack.log 2>&1 || true
+          tail -10 probe/unpack.log
 
       - name: Inventory
         run: |
@@ -69,46 +72,39 @@ jobs:
             du -sh downloads/* 2>/dev/null
             echo
             echo "### Competition"
-            ls -la downloads/competition downloads/competition/verifiers/* 2>/dev/null | head -80
+            find downloads/competition -type f 2>/dev/null | head -60
             echo
-            echo "### Kernels"
-            for d in downloads/top10/*/; do echo "-- $d"; ls "$d"; ls "$d/output" 2>/dev/null | head; done
+            echo "### Verifier sizes"
+            du -sh downloads/competition/* downloads/competition/verifiers/* 2>/dev/null
+            echo
+            echo "### Kernel sources (lines)"
+            wc -l downloads/top10/*/kernel_source.py 2>/dev/null
+            echo
+            echo "### Kernel outputs"
+            for d in downloads/top10/*/; do echo "-- $d"; ls "$d/output" 2>/dev/null | head -6; done
           } > probe/inventory.txt 2>&1
-          cat probe/inventory.txt | head -120
+          cat probe/inventory.txt | head -150
 
-      - name: Copy verifier sources to probe
-        run: |
-          set +e
-          mkdir -p probe/verifier_src
-          cp -r downloads/competition/verifiers/* probe/verifier_src/ 2>/dev/null
-          find probe/verifier_src -type f | head -40
-
-      - name: Structure summary JSON
-        run: |
-          python - <<'PY'
-          import json, pathlib
-          rep = json.loads(pathlib.Path("probe/download_report.json").read_text())
-          acts = rep["actions"]
-          from collections import Counter
-          print(Counter((a["action"], a["status"]) for a in acts))
-          bad = [a for a in acts if a["status"] not in ("ok","cached")]
-          print("problems:", json.dumps(bad[:10], indent=1)[:3000])
-          by = Counter()
-          for a in acts:
-              if a["action"]=="download" and a["status"]=="ok":
-                  by[a["name"].split(":")[0] if "download" in a["name"] else a["name"]] += a.get("bytes",0)
-          pathlib.Path("probe/download_sizes.json").write_text(json.dumps(dict(by), indent=1))
-          PY
-
-      - name: Commit probe results
+      - name: Commit kernel sources and reports (text only)
         if: always()
         run: |
           set -euo pipefail
+          mkdir -p probe/kernels
+          for d in downloads/top10/*/; do
+            name=$(basename "$d")
+            mkdir -p "probe/kernels/$name"
+            cp -r "$d"/kernel_source.py "$d"/kernel_meta.json "probe/kernels/$name/" 2>/dev/null || true
+            # Copy verifier-cost-relevant json/log outputs (small)
+            find "$d/output" -maxdepth 2 -type f \( -name "*.json" -o -name "*.log" -o -name "*.txt" -o -name "*.md" \) -size -400k -exec cp --parents {} "probe/kernels/$name/" \; 2>/dev/null || true
+          done
+          mkdir -p probe/verifier_src
+          cp -r downloads/competition/verifiers/* probe/verifier_src/ 2>/dev/null || true
+          find probe -type f -size +9M -delete || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f probe/ 2>/dev/null || true
           if git diff --cached --quiet; then echo "nothing"; exit 0; fi
-          git commit -m "probe: raw kaggle download report [skip ci]"
+          git commit -m "probe: kernel sources, verifier sources, and download report [skip ci]"
           for i in 1 2 3; do
             git push origin HEAD:arena/74f61677-google-verifiable-quantum-circ && exit 0
             git pull --rebase origin arena/74f61677-google-verifiable-quantum-circ || true
