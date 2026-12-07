@@ -1,0 +1,109 @@
+# Gap to the record: measured decomposition (2026-12-07)
+
+Purpose: state precisely, from verifier-backed measurements and authenticated Kaggle API
+data, what separates this repository's best portfolio from the requested record
+(`> 35.49916`) and what would have to change to close it.
+
+Everything below is reproduced by `src/vqcc/score_model.py` (the merged closed-form
+grader model; see also `analysis/OPTIMIZATION_PLAN.md`):
+
+```bash
+# per-task shortfall for the record
+PYTHONPATH=src python -m vqcc.score_model --target 35.49916
+# and, from a round's measured summary, the same arithmetic on measured costs
+PYTHONPATH=src python -m vqcc.score_model --target 35.49916 --json
+```
+
+## 1. Authenticated state (read-only Kaggle probe, Actions run `47841868425`, 2026-12-07T14:26Z)
+
+| Quantity | Value | Source |
+| :--- | :--- | :--- |
+| Leaderboard #1 | `35.49916` (Entangled Team, submitted 2026-12-07T04:24Z) | `probe/kaggle_state.json` |
+| Leaderboard #2 / #3 / #4 | `35.43960` / `35.03188` / `34.16873` | same |
+| Our best completed submission | `33.62520`, ref `5948----`, 2026-12-07T07:58Z | same |
+| Local worst-salt GM of that archive | `33.62502` (all 4 salts PASS) | release `candidate-38c9c78a3a5d` |
+| Submissions used today (UTC) | 1 of 5 | same |
+| Public code frontier | `33.62521` max, ~30 notebooks tied within `2e-5` | same |
+
+The local verifier is faithful: local `33.62502` vs Kaggle `33.62520` is a `2e-4` agreement,
+so local measurements can be trusted as forecasts of leaderboard movement.
+
+## 2. Portfolio decomposition
+
+Measured costs, `ratio = REF_COST / cost`, from `analysis/PER_TASK_BREAKDOWN.md`
+(Actions run `47801417125`):
+
+| Task | Cost | Ratio | Structure | Binding constraint |
+| :--- | ---: | ---: | :--- | :--- |
+| `invsqrt` | `60,127.79` | `34.5393` | `Q=36`, `1433` Toffoli (`1670.2` eq.), `33` rotations | scratch must be clean, `tol <= 2^-24/sqrt(x)` |
+| `dqi` | `3.050e11` | `80.1294` | `Q=900` (840 syndrome + 60 ancilla), `T=316,116` | zero failed shots, `eps_+ < 1/16` |
+| `dfthcsos` | `2.4426e8` | `13.7378` | `Q_total=405` over 15 `angle_k` circuits, `T=12,870`, `lambda_eff=46.86` | `error_1,error_2 < 0.020`, `Lambda > 49`, `E_gap > 3.914898`, `max_k Q <= 128` |
+
+`GM = (34.5393 * 80.1294 * 13.7378)^(1/3) = 33.62595` (measured archive: `33.62502`).
+
+## 3. What the record requires
+
+| Target | GM multiplier | Cost-product multiplier | Single-task cost cut if the other two are fixed | Equal split per task |
+| :--- | ---: | ---: | ---: | ---: |
+| `35.03188` (#3) | `x1.04181` | `x1.13075` (+13.08%) | `-11.56%` | `-4.00%` |
+| `35.43960` (#2) | `x1.05394` | `x1.17069` (+17.07%) | `-14.58%` | `-5.12%` |
+| `35.49916` (#1) | `x1.05571` | `x1.17660` (+17.66%) | `-15.01%` | `-5.27%` |
+
+Concretely, holding the other two tasks fixed, one of these must happen:
+
+- `invsqrt` cost `60,127.79 -> <= 51,102.8` (e.g. `Q: 36 -> 30` at unchanged gate count, or `-15%` Toffoli),
+- `dqi` cost `3.050e11 -> <= 2.592e11` (e.g. `Q: 900 -> 864`, which removes 36 of the 60 ancillas), or
+- `dfthcsos` cost `2.4426e8 -> <= 2.0760e8` (e.g. `T_total` or `Q_total` each `-15%`).
+
+## 4. Why recombination cannot reach it
+
+The top-10 harvest deduplicates to **one** unique `invsqrt` artefact, **one** unique `dqi`
+artefact and **two** `dfthcsos` families across all ten entries
+(`analysis/ANALYSIS_REPORT.md` §3). Every public notebook above `33.62` ships the same three
+objects, and the two `dfthcsos` families differ by `0.002` GM. A portfolio builder can only
+select among artefacts; with a single candidate per task, selection is a no-op. The public
+frontier is `33.62521`, i.e. `0.00001` above our archive, and `1.0557x` short of the record.
+
+Therefore a record-breaking archive cannot be produced by downloading, deduplicating,
+re-verifying or re-packaging public artefacts, no matter how the pipeline is organised.
+`analysis/ANALYSIS_REPORT.md` §5 already reached the same conclusion from the other
+direction: all four `dfthcsos` acceptance constraints and the `invsqrt` rotation budget are
+saturated at the frontier.
+
+## 5. Ranked levers (expected GM impact, measured or bounded)
+
+| # | Lever | Best case | GM impact | Evidence / status |
+| ---: | :--- | :--- | ---: | :--- |
+| 1 | `invsqrt` qubit compaction `Q: 36 -> 23` (22 input + 1 phase target, zero scratch) | `-36.1%` cost | `+18.3%` | Requires a different synthesis, not a rewrite: the shipped circuit already passes `compact_ancilla_qubits_reset_aware`; only a `<= 1`-ancilla algorithm gets there. |
+| 2 | `dqi` full ancilla elimination `Q: 900 -> 840` | `-12.96%` cost | `+4.6%` | `dqi` cost is `R(eps_+) * Q^2 * T`; dropping the 60 ancillas is worth more than any `T` reduction of the shipped decoder. Not observed in any public artefact. |
+| 3 | `dfthcsos` joint `(lambda_eff, T, Q)` reduction | `-15%` product | `+5.5%` | Round-5 compact refits `(9,105,45)` / `(8,118,45)` were infeasible (`error_1 ~ 0.09`, `error_2 ~ 0.19` vs `0.020`); a new factorization is needed. |
+| 4 | `invsqrt` rotation-precision relaxation | `n_rot=33`, `eps 2^-30 -> 2^-24` | `+0.5%` | Bounded: the whole rotation term is `<= 182` of `1670` equivalent Toffoli. Measured LP re-tune gain: `4e-6`. |
+| 5 | Portfolio re-selection among public artefacts | `0.002` GM across the two `dfthcsos` families | `+0.002%` | Already performed by `build_submission.py`; this is what produced `33.62502`. |
+
+Levers 1-3 are research problems, not pipeline problems: each needs a circuit family that
+does not exist in any public artefact today. Levers 4-5 are already exhausted and their
+combined ceiling is `~0.5%`, i.e. `33.79` at best.
+
+## 6. Honest bottom line
+
+- The best archive this repository can assemble and defend is the current frontier
+  (`33.62502` locally / `33.62520` on Kaggle): that is **public-SOTA parity**, rank ~60-100.
+- `35.49916` is `+5.571%` GM and `+17.66%` cost-product away. Nothing in the public corpus
+  supplies it, and no reorganisation of the existing artefacts can manufacture it.
+- Any future claim of a record must be backed by (a) an official-verifier PASS on the exact
+  archive across multiple salts, (b) a completed Kaggle submission, and (c) the leaderboard
+  number. None of those three exist for a `> 35.49916` archive today.
+
+## 7. Reproduction
+
+```bash
+# 1. authenticated state
+KAGGLE_API_TOKEN=... PYTHONPATH=src python -m vqcc.probe_kaggle --out probe/kaggle_state.json
+
+# 2. gap arithmetic (closed-form grader model + per-task shortfall)
+PYTHONPATH=src python -m vqcc.score_model --target 35.49916
+
+# 3. the round that produced the measured portfolio
+gh workflow run build_and_optimize.yml --ref <branch> -f budget_minutes=120 \
+  -f run_optimizers=true -f source_run_id=<latest download run>
+```

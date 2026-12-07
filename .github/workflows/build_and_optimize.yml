@@ -26,6 +26,11 @@ on:
         required: false
         type: string
         default: "35.49916"
+      allow_release:
+        description: "Allow candidate Release publishing from a non-main branch (branch-scoped research rounds)"
+        required: false
+        type: boolean
+        default: false
       salts:
         description: "Comma-separated Stage B salts"
         required: false
@@ -243,8 +248,17 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      - name: Upload submission-bundle artifact (non-main research rounds)
+        if: always() && github.ref != 'refs/heads/main' && hashFiles('artifacts/submission.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: submission-bundle
+          path: artifacts/submission.zip
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Publish submission.zip to candidate GitHub Release (quota-safe <500 MB Actions cap)
-        if: hashFiles('artifacts/submission.zip') != '' && hashFiles('artifacts/verification_summary.json') != ''
+        if: (github.ref == 'refs/heads/main' || inputs.allow_release) && hashFiles('artifacts/submission.zip') != '' && hashFiles('artifacts/verification_summary.json') != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -294,3 +308,26 @@ jobs:
               with Path(summary_env).open("a", encoding="utf-8") as handle:
                   handle.write("\n".join(lines) + "\n")
           PY
+
+      - name: Commit round report to branch (non-main runs)
+        if: always() && github.ref != 'refs/heads/main' && hashFiles('artifacts/verification_summary.json') != ''
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/rounds
+          DEST="analysis/rounds/build-${GITHUB_RUN_ID}.json"
+          cp artifacts/verification_summary.json "${DEST}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${DEST}"
+          if git diff --cached --quiet; then
+            echo "No round report changes."
+            exit 0
+          fi
+          git commit -m "chore(round): capture build ${GITHUB_RUN_ID} verification summary [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::warning::Failed to push round report to ${GITHUB_REF_NAME}"
