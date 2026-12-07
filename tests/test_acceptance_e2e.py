@@ -746,6 +746,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         "arena_submit_pipeline.yml",
         "probe_kaggle.yml",
         "run_probe_verifiers.yml",
+        "submit_verified_archive.yml",
     }
     actual_files = {p.name for p in wf_dir.glob("*.yml")}
     # Core pipeline workflows are mandatory; additional research workflows are
@@ -772,6 +773,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     ss = parsed["submit_and_sync.yml"]
     ci = parsed["ci.yml"]
     pk = parsed["probe_kaggle.yml"]
+    sv = parsed["submit_verified_archive.yml"]
 
     # Exact workflow_run name matching: M1 -> M2 -> M3
     assert dl["name"] == "Download and Analyze Top 10 Kaggle Entries"
@@ -846,6 +848,15 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert bo["permissions"] == {"contents": "write", "actions": "write"}
     assert ss["permissions"] == {"contents": "write", "actions": "read"}
     assert ci["permissions"] == {"contents": "read"}
+
+    # The explicit archive submitter is dispatch-only and must never echo the token
+    sv_on = _on_block(sv)
+    assert set(sv_on) == {"workflow_dispatch"}, "submit_verified_archive must not auto-trigger"
+    assert sv["permissions"] == {"contents": "write"}
+    assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts["submit_verified_archive.yml"]
+    for line in raw_texts["submit_verified_archive.yml"].splitlines():
+        if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
+            raise AssertionError("submit workflow must not echo the KAGGLE_API_TOKEN value")
 
     # The read-only Kaggle probe must never echo or persist the bearer token
     assert pk["permissions"] == {"contents": "write"}

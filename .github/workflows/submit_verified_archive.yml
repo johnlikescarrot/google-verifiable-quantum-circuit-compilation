@@ -1,0 +1,108 @@
+name: Submit Verified Archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Candidate Release tag that holds the verified submission.zip"
+        required: true
+        type: string
+      description:
+        description: "Kaggle submission description prefix"
+        required: false
+        default: "verified frontier portfolio"
+        type: string
+      poll_timeout_minutes:
+        description: "How long to poll for a COMPLETE/ERROR status (scoring takes ~45 min)"
+        required: false
+        default: "75"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: submit-verified-archive-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN secret is set
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Download verified archive from the candidate Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          gh release download "${{ inputs.release_tag }}" -p submission.zip -D artifacts --clobber
+          gh release download "${{ inputs.release_tag }}" -p verification_summary.json -D artifacts --clobber || true
+          ls -l artifacts
+          python - <<'PY'
+          import json, pathlib
+          s = pathlib.Path("artifacts/verification_summary.json")
+          if s.is_file():
+              d = json.loads(s.read_text())
+              print("worst_salt_gm_score:", d.get("worst_salt_gm_score"))
+              print("all_salts_pass:", d.get("all_salts_pass"))
+              print("submission_zip_sha256:", d.get("submission_zip_sha256"))
+          PY
+
+      - name: Submit to Kaggle and poll until scored
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m vqcc.submit_archive \
+            --zip artifacts/submission.zip \
+            --description "${{ inputs.description }}" \
+            --out "analysis/rounds/submission-${GITHUB_RUN_ID}.json" \
+            --poll-timeout "$(( ${{ inputs.poll_timeout_minutes }} * 60 ))"
+
+      - name: Commit submission record to this branch
+        if: always() && hashFiles(format('analysis/rounds/submission-{0}.json', github.run_id)) != ''
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "analysis/rounds/submission-${GITHUB_RUN_ID}.json"
+          if git diff --cached --quiet; then
+            echo "No submission record changes."
+            exit 0
+          fi
+          git commit -m "chore(submit): record Kaggle submission ${GITHUB_RUN_ID} [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::warning::Failed to push submission record."
