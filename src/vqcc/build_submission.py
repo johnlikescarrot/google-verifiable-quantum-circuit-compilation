@@ -376,8 +376,17 @@ def build_and_verify_submission(
     stage_a_shots_x: int | None = None,
     stage_a_dqi_shots: int | None = None,
     stage_a_dfth_shots: int | None = None,
+    incumbent_worst_salt_gm: float | None = None,
+    min_gm_margin: float = 0.0,
 ) -> dict[str, Any]:
-    """Run full candidate screening, optimization, multi-salt verification, and zip packing."""
+    """Run full candidate screening, optimization, multi-salt verification, and zip packing.
+
+    ``incumbent_worst_salt_gm`` is a hard monotonic floor: an archive whose verified
+    worst-salt GM does not beat it (by ``min_gm_margin``) is *not* published as the
+    build output. The verified-but-rejected summary is still written with
+    ``monotonic_gate.passed = false`` so the failure is visible, and the function
+    returns that summary instead of overwriting ``out_zip`` with a regression.
+    """
     if stage_a_shots_x is not None and (stage_a_shots_x <= 0 or stage_a_shots_x % 64 != 0):
         raise ValueError(
             f"stage_a_shots_x must be a positive multiple of 64 (official invsqrt batch_size=256 divides 3133452*64), got {stage_a_shots_x}"
@@ -719,6 +728,32 @@ def build_and_verify_submission(
     summary["optimizer_diagnostics"] = optimizer_diagnostics
     summary["portfolio_selection"] = selection_diagnostics
 
+    # 6. Hard monotonic publication gate.
+    gate: dict[str, Any] = {"incumbent_worst_salt_gm": incumbent_worst_salt_gm,
+                            "min_gm_margin": float(min_gm_margin),
+                            "candidate_worst_salt_gm": summary.get("worst_salt_gm_score"),
+                            "passed": True}
+    summary["published"] = bool(summary.get("all_salts_pass"))
+    if incumbent_worst_salt_gm is not None:
+        candidate_gm = float(summary.get("worst_salt_gm_score") or 0.0)
+        required = float(incumbent_worst_salt_gm) + float(min_gm_margin)
+        if not summary.get("all_salts_pass") or candidate_gm <= required:
+            gate["passed"] = False
+            gate["required_worst_salt_gm"] = required
+            summary["monotonic_gate"] = gate
+            summary["published"] = False
+            rejected_zip = out_zip_p.with_name(out_zip_p.name + ".rejected")
+            if out_zip_p.is_file():
+                os.replace(out_zip_p, rejected_zip)
+            summary["rejected_archive"] = str(rejected_zip)
+            print(
+                f"[gate] REJECTED archive {out_zip_p.name}: worst-salt GM {candidate_gm:.5f} "
+                f"does not beat incumbent {float(incumbent_worst_salt_gm):.5f}"
+                f" (+{float(min_gm_margin):.5f}); see {rejected_zip}",
+                file=sys.stderr,
+            )
+    summary["monotonic_gate"] = gate
+
     summary_out_p = Path(summary_out)
     if not summary_out_p.is_absolute():
         summary_out_p = root / summary_out_p
@@ -758,6 +793,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--stage-a-shots-x", type=int, default=None, help="Fast Stage A shots-per-x bound for invsqrt")
     parser.add_argument("--stage-a-dqi-shots", type=int, default=None, help="Fast Stage A num-shots bound for dqi")
     parser.add_argument("--stage-a-dfth-shots", type=int, default=None, help="Fast Stage A shots-per-address bound for dfthcsos")
+    parser.add_argument(
+        "--incumbent-gm",
+        type=float,
+        default=None,
+        help="Hard monotonic floor: reject (do not publish) an archive whose worst-salt GM does not beat this",
+    )
+    parser.add_argument(
+        "--min-gm-margin",
+        type=float,
+        default=0.0,
+        help="Required improvement over --incumbent-gm (default 0.0, i.e. strictly greater)",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     salts = [s.strip() for s in args.salts.split(",")] if args.salts is not None else list(DEFAULT_SALTS)
@@ -779,13 +826,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         stage_a_shots_x=args.stage_a_shots_x,
         stage_a_dqi_shots=args.stage_a_dqi_shots,
         stage_a_dfth_shots=args.stage_a_dfth_shots,
+        incumbent_worst_salt_gm=args.incumbent_gm,
+        min_gm_margin=args.min_gm_margin,
     )
+    published = summary.get("published", summary["all_salts_pass"])
     print(
-        f"Built {summary['submission_zip_path']} (sha256={summary['submission_zip_sha256'][:12]}): "
+        f"Built {summary['submission_zip_path']} (sha256={str(summary['submission_zip_sha256'])[:12]}): "
         f"all_salts_pass={summary['all_salts_pass']}, "
-        f"worst_salt_gm={summary['worst_salt_gm_score']:.5f}"
+        f"worst_salt_gm={summary['worst_salt_gm_score']:.5f}, published={published}"
     )
-    return 0 if summary["all_salts_pass"] else 1
+    if not published:
+        print("::warning::Archive rejected by the monotonic gate; nothing was published.")
+    return 0 if published else 1
 
 
 if __name__ == "__main__":

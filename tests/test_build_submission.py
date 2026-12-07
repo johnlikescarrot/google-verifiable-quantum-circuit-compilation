@@ -686,3 +686,90 @@ def test_build_submission_subsampled_stage_a_passes_none_baseline_cost(
     assert seen_2["invsqrt"]["baseline_cost"] is None
     assert seen_2["dfthcsos"]["baseline_cost"] == pytest.approx(240e6)
     assert seen_2["dqi"]["baseline_cost"] == pytest.approx(305e9)
+
+
+def _fake_summary(gm: float, ok: bool = True) -> dict:
+    return {
+        "all_salts_pass": ok,
+        "worst_salt_gm_score": gm,
+        "submission_zip_path": "artifacts/submission.zip",
+        "submission_zip_sha256": "a" * 64,
+        "salts_tested": [""],
+        "per_salt": {},
+        "default_salt": {},
+    }
+
+
+def test_monotonic_gate_rejects_regressed_archive(tmp_path, monkeypatch) -> None:
+    """A verified-but-worse archive must never be published as submission.zip."""
+    from vqcc import build_submission as bs
+
+    zip_path = tmp_path / "artifacts" / "submission.zip"
+    zip_path.parent.mkdir(parents=True)
+    zip_path.write_bytes(b"PK-fake-archive")
+    summary_path = tmp_path / "artifacts" / "verification_summary.json"
+
+    captured = {}
+
+    def _fake_verify(self, path, **kwargs):
+        captured["path"] = path
+        return _fake_summary(14.10863)  # the real regressed candidate from run 47869176675
+
+    monkeypatch.setattr(bs.VerifierRunner, "verify_submission_zip", _fake_verify)
+    monkeypatch.setattr(bs, "discover_candidate_pool", lambda *a, **k: {
+        "invsqrt": [bs.CandidateItem("invsqrt", tmp_path / "i.kmb", "test", "a" * 64)],
+        "dqi": [bs.CandidateItem("dqi", tmp_path / "d.kmb", "test", "b" * 64)],
+        "dfthcsos": [bs.CandidateItem("dfthcsos", tmp_path / "dft", "test", "c" * 64)],
+    })
+    # Short-circuit everything before the final pack/verify step.
+    monkeypatch.setattr(bs.VerifierRunner, "verify_invsqrt", lambda *a, **k: {"status": "PASS", "cost": 60127.7})
+    monkeypatch.setattr(bs.VerifierRunner, "verify_dqi", lambda *a, **k: {"status": "PASS", "cost": 3.05e11})
+    monkeypatch.setattr(bs.VerifierRunner, "verify_dfthcsos", lambda *a, **k: {"status": "PASS", "cost": 2.44e8})
+    monkeypatch.setattr(bs, "stage_submission_dir", lambda *a, **k: tmp_path)
+    monkeypatch.setattr(bs, "pack_submission_zip", lambda stage, out: zip_path)
+
+    summary = bs.build_and_verify_submission(
+        work_dir=tmp_path,
+        out_zip=zip_path,
+        summary_out=summary_path,
+        run_optimizers=False,
+        incumbent_worst_salt_gm=33.62502,
+    )
+    assert summary["all_salts_pass"] is True       # it *did* verify
+    assert summary["monotonic_gate"]["passed"] is False
+    assert summary["published"] is False
+    assert not zip_path.exists()                    # never published
+    assert (tmp_path / "artifacts" / "submission.zip.rejected").exists()
+
+
+def test_monotonic_gate_publishes_improvement(tmp_path, monkeypatch) -> None:
+    from vqcc import build_submission as bs
+
+    zip_path = tmp_path / "artifacts" / "submission.zip"
+    zip_path.parent.mkdir(parents=True)
+    zip_path.write_bytes(b"PK-fake-archive")
+    monkeypatch.setattr(
+        bs.VerifierRunner, "verify_submission_zip", lambda self, path, **k: _fake_summary(33.70)
+    )
+    monkeypatch.setattr(bs, "discover_candidate_pool", lambda *a, **k: {
+        "invsqrt": [bs.CandidateItem("invsqrt", tmp_path / "i.kmb", "test", "a" * 64)],
+        "dqi": [bs.CandidateItem("dqi", tmp_path / "d.kmb", "test", "b" * 64)],
+        "dfthcsos": [bs.CandidateItem("dfthcsos", tmp_path / "dft", "test", "c" * 64)],
+    })
+    monkeypatch.setattr(bs.VerifierRunner, "verify_invsqrt", lambda *a, **k: {"status": "PASS", "cost": 60127.7})
+    monkeypatch.setattr(bs.VerifierRunner, "verify_dqi", lambda *a, **k: {"status": "PASS", "cost": 3.05e11})
+    monkeypatch.setattr(bs.VerifierRunner, "verify_dfthcsos", lambda *a, **k: {"status": "PASS", "cost": 2.44e8})
+    monkeypatch.setattr(bs, "stage_submission_dir", lambda *a, **k: tmp_path)
+    monkeypatch.setattr(bs, "pack_submission_zip", lambda stage, out: zip_path)
+
+    summary = bs.build_and_verify_submission(
+        work_dir=tmp_path,
+        out_zip=zip_path,
+        summary_out=tmp_path / "artifacts" / "verification_summary.json",
+        run_optimizers=False,
+        incumbent_worst_salt_gm=33.62502,
+        min_gm_margin=0.005,
+    )
+    assert summary["monotonic_gate"]["passed"] is True
+    assert summary["published"] is True
+    assert zip_path.exists()
