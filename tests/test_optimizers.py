@@ -1270,3 +1270,32 @@ def test_kickmix_integration_anf_multitarget_zero_qprod_fanout() -> None:
             out_vals |= out_bits[b].astype(np.int64) << b
         expected = delta[:, 0] ^ z_init_val
         assert np.array_equal(out_vals, expected)
+
+
+def test_refactorization_grid_contract() -> None:
+    """(shape, brot) grid: legacy compacts kept, frontier probes first, all
+    shapes capacity-sane and brot inside the loader's practical range."""
+    from vqcc.optimizers.dfthcsos_opt import REFACTORIZATION_GRID
+
+    assert REFACTORIZATION_GRID[0] == ((9, 127, 45), 7)  # incumbent warm start first
+    assert ((9, 127, 45), 6) in REFACTORIZATION_GRID  # coarse-words probe
+    assert ((9, 127, 45), 8) in REFACTORIZATION_GRID  # fine-words probe
+    for legacy in ((9, 105, 45), (8, 118, 45)):
+        assert (legacy, 7) in REFACTORIZATION_GRID
+    seen: set[tuple[tuple[int, int, int], int]] = set()
+    for shape, brot in REFACTORIZATION_GRID:
+        r, b, c = shape
+        assert r >= 1 and b >= 1 and c >= 1
+        assert 4 <= brot <= 16
+        assert (shape, brot) not in seen
+        seen.add((shape, brot))
+    # warm-startable (sliceable from the incumbent (9, 127, 45)) entries come first
+    first_cold = next(
+        i
+        for i, (shape, _b) in enumerate(REFACTORIZATION_GRID)
+        if not (shape[0] <= 9 and shape[1] <= 127 and shape[2] <= 45)
+    )
+    assert all(
+        shape[0] <= 9 and shape[1] <= 127 and shape[2] <= 45
+        for shape, _b in REFACTORIZATION_GRID[:first_cold]
+    )
