@@ -103,6 +103,16 @@ jobs:
             exit 1
           done
 
+      - name: Upload competition bundle for downstream workflows
+        uses: actions/upload-artifact@v4
+        with:
+          name: competition-bundle
+          path: |
+            downloads/competition/verifiers
+            downloads/competition/kickmix
+          retention-days: 7
+          if-no-files-found: error
+
       - name: Commit evidence
         run: |
           set -euo pipefail
