@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import inspect
+import itertools
 import json
 import os
 import re
@@ -27,6 +28,7 @@ from vqcc.verifier_runner import (
     FAST_SALTS,
     VerifierPaths,
     VerifierRunner,
+    compute_gm_score,
     compute_sha256,
     write_verification_summary,
 )
@@ -270,6 +272,94 @@ def _invoke_optimizer(fn: Any, *args: Any, **kwargs: Any) -> Any:
     accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
     filtered = kwargs if accepts_var_kw else {k: v for k, v in kwargs.items() if k in sig.parameters}
     return fn(*args, **filtered)
+
+
+def _select_best_joint_portfolio(
+    candidates_by_task: dict[str, list[tuple[CandidateItem, dict[str, dict[str, Any]]]]],
+    salts: Sequence[str],
+) -> tuple[dict[str, CandidateItem] | None, dict[str, Any]]:
+    """Choose the candidate triple that maximizes the minimum geometric-mean score.
+
+    Each task candidate carries verifier results keyed by salt. Selecting the
+    individually best worst-cost candidate for each task is not necessarily
+    optimal: one candidate can be relatively better on one salt while another
+    task's candidate compensates on that same salt. Enumerate the verified
+    Cartesian product and optimize the actual portfolio objective instead.
+    """
+    tasks = ("invsqrt", "dqi", "dfthcsos")
+    salt_list = list(salts) or [""]
+    options = [candidates_by_task.get(task, []) for task in tasks]
+    valid_counts = {task: len(options[idx]) for idx, task in enumerate(tasks)}
+    total_combinations = 1
+    for task_options in options:
+        total_combinations *= len(task_options)
+
+    diagnostics: dict[str, Any] = {
+        "strategy": "maximize worst-salt geometric mean, then default-salt score",
+        "salts": salt_list,
+        "valid_candidate_counts": valid_counts,
+        "combinations_scored": 0,
+        "total_combinations": total_combinations,
+        "selected_worst_salt_gm_score": None,
+        "selected_default_salt_gm_score": None,
+    }
+    if any(not task_options for task_options in options):
+        diagnostics["selection_status"] = "incomplete_candidate_pool"
+        return None, diagnostics
+
+    default_salt = "" if "" in salt_list else salt_list[0]
+    best_key: tuple[float, float] | None = None
+    best_portfolio: dict[str, CandidateItem] | None = None
+
+    for combination in itertools.product(*options):
+        per_salt_gm: dict[str, float] = {}
+        valid = True
+        for salt in salt_list:
+            costs: dict[str, float] = {}
+            for task, (_candidate, by_salt) in zip(tasks, combination):
+                result = by_salt.get(salt)
+                if not isinstance(result, dict) or str(result.get("status", "")).upper() != "PASS":
+                    valid = False
+                    break
+                cost = result.get("cost")
+                if cost is None:
+                    valid = False
+                    break
+                costs[task] = float(cost)
+            if not valid:
+                break
+            score = compute_gm_score(costs)
+            if score <= 0.0:
+                valid = False
+                break
+            per_salt_gm[salt] = score
+
+        if not valid or len(per_salt_gm) != len(salt_list):
+            continue
+
+        diagnostics["combinations_scored"] += 1
+        worst_score = min(per_salt_gm.values())
+        default_score = per_salt_gm[default_salt]
+        key = (worst_score, default_score)
+        if best_key is None or key > best_key:
+            best_key = key
+            best_portfolio = {
+                task: candidate
+                for task, (candidate, _results) in zip(tasks, combination)
+            }
+
+    if best_key is None or best_portfolio is None:
+        diagnostics["selection_status"] = "no_all-salt-passing-portfolio"
+        return None, diagnostics
+
+    diagnostics.update(
+        {
+            "selection_status": "selected",
+            "selected_worst_salt_gm_score": best_key[0],
+            "selected_default_salt_gm_score": best_key[1],
+        }
+    )
+    return best_portfolio, diagnostics
 
 
 def build_and_verify_submission(
@@ -543,42 +633,52 @@ def build_and_verify_submission(
                     "metrics": {},
                 }
 
-    # 3. Stage B multi-salt selection per task: pick lowest worst-salt cost that passes all salts
+    # 3. Stage B multi-salt screening, then jointly optimize the portfolio's worst-salt GM.
     salt_list = list(salts) if salts else [""]
-    selected: dict[str, CandidateItem] = {}
+    stage_b_candidates: dict[
+        str, list[tuple[CandidateItem, dict[str, dict[str, Any]]]]
+    ] = {task: [] for task in ("invsqrt", "dqi", "dfthcsos")}
+    stage_b_deadline = total_budget_s - reserve_final_verify_s
 
     for task in ("invsqrt", "dqi", "dfthcsos"):
-        best_item: CandidateItem | None = None
-        best_worst_cost: float | None = None
         for cand in opt_candidates[task]:
-            if (time.monotonic() - t_start) >= (total_budget_s - reserve_final_verify_s) and best_item is not None:
+            if (time.monotonic() - t_start) >= stage_b_deadline and stage_b_candidates[task]:
                 break
+            candidate_results: dict[str, dict[str, Any]] = {}
             all_pass = True
-            worst_c = 0.0
             for salt in salt_list:
                 cache_key = (task, cand.fingerprint, salt, True)
                 if cache_key in full_shot_cache:
-                    r = full_shot_cache[cache_key]
+                    result = full_shot_cache[cache_key]
                 else:
                     if task == "invsqrt":
-                        r = runner.verify_invsqrt(cand.path, salt=salt)
+                        result = runner.verify_invsqrt(cand.path, salt=salt)
                     elif task == "dqi":
-                        r = runner.verify_dqi(cand.path, salt=salt, require_zero_failures=True)
+                        result = runner.verify_dqi(cand.path, salt=salt, require_zero_failures=True)
                     else:
-                        r = runner.verify_dfthcsos(cand.path, salt=salt, strict_margins=True)
-                    full_shot_cache[cache_key] = r
-                if r["status"] != "PASS" or r["cost"] is None:
+                        result = runner.verify_dfthcsos(cand.path, salt=salt, strict_margins=True)
+                    full_shot_cache[cache_key] = result
+                if result["status"] != "PASS" or result["cost"] is None:
                     all_pass = False
                     break
-                worst_c = max(worst_c, float(r["cost"]))
-            if all_pass and (best_worst_cost is None or worst_c < best_worst_cost):
-                best_worst_cost = worst_c
-                best_item = cand
+                candidate_results[salt] = result
+            if all_pass:
+                stage_b_candidates[task].append((cand, candidate_results))
 
-        if best_item is None:
-            # Fallback to Stage A top candidate so Stage B archive verification reports exact failure reason
-            best_item = opt_candidates[task][0]
-        selected[task] = best_item
+    selected, selection_diagnostics = _select_best_joint_portfolio(stage_b_candidates, salt_list)
+    if selected is None:
+        # If no complete all-salt portfolio exists, retain the best all-salt candidate
+        # per task where possible; the exact packed-archive verification below records
+        # the failure reason for any task that has no robust candidate.
+        selected = {}
+        for task in ("invsqrt", "dqi", "dfthcsos"):
+            if stage_b_candidates[task]:
+                selected[task] = min(
+                    stage_b_candidates[task],
+                    key=lambda item: max(float(item[1][salt]["cost"]) for salt in salt_list),
+                )[0]
+            else:
+                selected[task] = opt_candidates[task][0]
 
     # 4. Stage & pack final submission.zip
     staging_dir = work_build / "staged_submission"
@@ -617,6 +717,7 @@ def build_and_verify_submission(
         display_zip_path=rel_zip,
     )
     summary["optimizer_diagnostics"] = optimizer_diagnostics
+    summary["portfolio_selection"] = selection_diagnostics
 
     summary_out_p = Path(summary_out)
     if not summary_out_p.is_absolute():
