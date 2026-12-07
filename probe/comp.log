@@ -1,0 +1,13 @@
+[ok] competition_list {'count': 5}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/raw_download.py", line 220, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/raw_download.py", line 208, in main
+    res = cmd_competition(s, out, rep)
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/raw_download.py", line 112, in cmd_competition
+    name = f.get("name") or f.get("ref") or ""
+           ^^^^^
+AttributeError: 'str' object has no attribute 'get'
