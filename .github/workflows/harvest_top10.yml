@@ -1,0 +1,153 @@
+name: Harvest Top-10 Kaggle Outputs
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Number of top-scoring kernels to harvest"
+        required: false
+        default: "10"
+        type: string
+      download:
+        description: "Download the artifact blobs (false = list + report only)"
+        required: false
+        default: "true"
+        type: boolean
+  push:
+    branches:
+      - "arena/71188850-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/harvest_top10.yml"
+      - "src/vqcc/harvest.py"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: harvest-top10
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Guard KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Harvest top-kernel outputs and select consensus portfolio
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          EXTRA=""
+          if [ "${{ inputs.download }}" = "false" ]; then
+            EXTRA="--no-download"
+          fi
+          PYTHONPATH=src python -m vqcc.harvest \
+            --work-dir . \
+            --mode assets \
+            --limit "${{ inputs.limit || '10' }}" \
+            --out-json harvest/harvest_report.json \
+            --selection-json harvest/selection.json \
+            ${EXTRA} || true
+
+      - name: Summarize harvest
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("harvest/harvest_report.json")
+          if not p.is_file():
+              print("::warning::harvest report missing")
+              raise SystemExit(0)
+          d = json.loads(p.read_text())
+          print(f"kernels listed: {d.get('kernels_listed')} | harvested assets: {len(d.get('assets') or [])}")
+          for e in (d.get("entries") or [])[:12]:
+              print(f" - {e.get('score')} {e.get('ref')} files={e.get('files_listed')} dl={len(e.get('downloaded') or [])}")
+          sel = d.get("selection") or {}
+          print("ready:", sel.get("ready"), "blockers:", sel.get("blockers"))
+          for k in ("invsqrt", "dqi", "dfthcsos_npz"):
+              v = sel.get(k) or {}
+              print(f" * {k}: {v.get('sha256','-')[:12]} size={v.get('size_bytes')} support={v.get('support')} ref={v.get('ref')}")
+          ang = sel.get("dfthcsos_angles") or {}
+          print(f" * angles: count={ang.get('count')} contiguous={ang.get('contiguous')} group={ang.get('group')}")
+          PY
+
+      - name: Prune previous harvest reports artifact
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/actions/artifacts?name=harvest-reports" \
+            --jq '.artifacts[].id' | while read -r artifact_id; do
+              if [ -n "${artifact_id}" ]; then
+                gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${artifact_id}" || true
+              fi
+            done
+
+      - name: Upload harvest reports artifact
+        if: always() && hashFiles('harvest/harvest_report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: harvest-reports
+          path: harvest/
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Commit harvest reports (JSON only, no binaries)
+        if: always() && hashFiles('harvest/selection.json') != ''
+        run: |
+          set -euo pipefail
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}'
+          for f in harvest/selection.json harvest/harvest_report.json; do
+            [ -f "$f" ] || continue
+            if [ "$(wc -c < "$f")" -gt $((20 * 1024 * 1024)) ]; then
+              echo "::error::$f exceeds 20 MB report limit"
+              exit 1
+            fi
+            if grep -qE "${SECRET_REGEX}" "$f"; then
+              echo "::error::secret-like pattern found in $f"
+              exit 1
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- harvest/selection.json harvest/harvest_report.json || true
+          if git diff --cached --quiet; then
+            echo "No harvest report changes."
+            exit 0
+          fi
+          git commit -m "chore(harvest): refresh top-kernel asset selection [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::could not push harvest reports"

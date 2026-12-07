@@ -1,0 +1,276 @@
+name: Arena Submit Pipeline
+
+# Single-point, branch-schedulable pipeline that performs the full companion request:
+#   1. (optional) download the current top-10 Kaggle code entries + competition inputs
+#   2. build / optimize / multi-salt verify the portfolio with the official verifiers
+#   3. ALWAYS upload the resulting submission.zip to Kaggle and poll for the real score
+#   4. publish submission.zip + verification summary as Actions artifacts and a Release
+#
+# Unlike `submit_and_sync.yml` this workflow bypasses the monotonic guard on purpose
+# (see src/vqcc/arena_submit.py) so that an upload is never silently skipped.
+
+on:
+  workflow_dispatch:
+    inputs:
+      download_top10:
+        description: "Re-download the top-10 Kaggle code entries and competition inputs first"
+        required: false
+        type: boolean
+        default: false
+      download_aux_sources:
+        description: "Also download referenced dataset/kernel sources during download"
+        required: false
+        type: boolean
+        default: false
+      run_optimizers:
+        description: "Run vqcc task optimizers before verification"
+        required: false
+        type: boolean
+        default: true
+      budget_minutes:
+        description: "Build + verification time budget in minutes"
+        required: false
+        type: string
+        default: "150"
+      salts:
+        description: "Comma-separated verification salts"
+        required: false
+        type: string
+        default: ",private-1"
+      stage_a_shots_x:
+        description: "Stage A invsqrt shots-per-x bound (multiple of 64)"
+        required: false
+        type: string
+        default: "64"
+      stage_a_dqi_shots:
+        description: "Stage A dqi shot bound (multiple of 256)"
+        required: false
+        type: string
+        default: "4096"
+      submit:
+        description: "Upload the built archive to Kaggle"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: arena-submit-pipeline
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: PYTHONPATH=src pytest -q -m "not integration" tests/
+
+      - name: Download competition inputs and top-10 Kaggle entries
+        if: inputs.download_top10
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          AUX_FLAG=""
+          if [ "${{ inputs.download_aux_sources }}" != "true" ]; then
+            AUX_FLAG="--skip-aux-sources"
+          fi
+          python -m vqcc.kaggle_client \
+            --work-dir . \
+            --output-dir downloads \
+            --manifest analysis/top10_manifest.json \
+            --limit 10 \
+            ${AUX_FLAG}
+          python -m vqcc.analyze_entries \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --report analysis/ANALYSIS_REPORT.md || true
+
+      - name: Fetch competition binaries if missing
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          client = KaggleClient(work_dir=".")
+          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
+          need = need or not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
+          need = need or not Path("downloads/competition/sample_submission/invsqrt.kmb").is_file()
+          if need:
+              files = client.download_competition_files(output_dir="downloads")
+              print(f"Downloaded {len(files)} competition files.")
+          else:
+              print("Competition inputs already present.")
+          PY
+
+      - name: Unpack top-10 submission archives
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.build_submission import discover_candidate_pool
+          from vqcc.kaggle_client import _safe_unpack_zip
+
+          for sub_zip in sorted(Path("downloads/top10").glob("*/output/submission.zip")):
+              target = sub_zip.parent / "_unpacked" / sub_zip.stem
+              if not target.exists():
+                  try:
+                      n = _safe_unpack_zip(sub_zip, target)
+                      print(f"Unpacked {n} files from {sub_zip}")
+                  except Exception as exc:
+                      print(f"Warning: {sub_zip}: {exc}")
+
+          pool = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json")
+          print("Candidates:", {k: len(v) for k, v in pool.items()})
+          PY
+
+      - name: Build, optimize and multi-salt verify
+        run: |
+          set -euo pipefail
+          OPT_FLAG=""
+          if [ "${{ inputs.run_optimizers }}" = "false" ]; then
+            OPT_FLAG="--no-optimize"
+          fi
+          PYTHONPATH=src python -m vqcc.build_submission \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --out-zip artifacts/submission.zip \
+            --summary-out artifacts/verification_summary.json \
+            --budget-minutes "${{ inputs.budget_minutes || '150' }}" \
+            --salts "${{ inputs.salts || ',private-1' }}" \
+            --stage-a-shots-x "${{ inputs.stage_a_shots_x || '64' }}" \
+            --stage-a-dqi-shots "${{ inputs.stage_a_dqi_shots || '4096' }}" \
+            --stage-a-dfth-shots 4 \
+            ${OPT_FLAG} || echo "::warning::Build reported a non-zero status; continuing to upload the best available archive."
+
+      - name: Fall back to the best known submitted archive when the build fails
+        if: hashFiles('artifacts/submission.zip') == ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for TAG in $(gh release list --limit 40 --json tagName --jq '.[].tagName'); do
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "submission.zip"; then
+              echo "Downloading submission.zip from release $TAG"
+              gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
+              gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
+              break
+            fi
+          done
+          test -f artifacts/submission.zip || { echo "::error::No archive available to submit."; exit 1; }
+
+      - name: Upload best submission.zip to Kaggle
+        if: inputs.submit
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          ARGS=(--zip artifacts/submission.zip --state state/best_submission.json --out artifacts/submission_result.json --poll-timeout 2400)
+          if [ -f artifacts/verification_summary.json ]; then
+            ARGS+=(--summary artifacts/verification_summary.json)
+          fi
+          PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}"
+
+      - name: Upload submission artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-submission
+          path: |
+            artifacts/submission.zip
+            artifacts/verification_summary.json
+            artifacts/submission_result.json
+          if-no-files-found: warn
+          retention-days: 5
+
+      - name: Publish candidate Release with submission.zip
+        if: hashFiles('artifacts/submission.zip') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"
+          GM="$(python -c "import json,sys; p='artifacts/verification_summary.json'; print(json.load(open(p)).get('worst_salt_gm_score','n/a') if __import__('os').path.exists(p) else 'n/a')" || echo n/a)"
+          REF="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('submission_ref') if os.path.exists(p) else None)" || echo None)"
+          TAG="arena-${SHA12}"
+          FILES="artifacts/submission.zip"
+          [ -f artifacts/verification_summary.json ] && FILES="$FILES artifacts/verification_summary.json"
+          [ -f artifacts/submission_result.json ] && FILES="$FILES artifacts/submission_result.json"
+          NOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES --title "Arena candidate ${SHA12} (GM ${GM})" --notes "$NOTES" --prerelease
+          fi
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not out:
+              raise SystemExit(0)
+          lines = ["### Arena submit pipeline"]
+          for name in ("verification_summary.json", "submission_result.json"):
+              p = Path("artifacts") / name
+              if p.is_file():
+                  data = json.loads(p.read_text(encoding="utf-8"))
+                  lines.append(f"#### {name}")
+                  keep = {
+                      k: data.get(k)
+                      for k in (
+                          "all_salts_pass",
+                          "worst_salt_gm_score",
+                          "default_salt",
+                          "submission_zip_sha256",
+                          "submitted",
+                          "status",
+                          "submission_ref",
+                          "public_score",
+                          "sha256",
+                      )
+                      if k in data
+                  }
+                  lines.append("```json")
+                  lines.append(json.dumps(keep, indent=2)[:3000])
+                  lines.append("```")
+          with Path(out).open("a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + "\n")
+          PY
