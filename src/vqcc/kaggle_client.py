@@ -23,6 +23,32 @@ import requests
 
 from vqcc import COMPETITION_ID, COMPETITION_SLUG
 
+# Files the build + local multi-salt verifier actually require from the
+# competition data set: the kickmix simulator plus the verifier sources and
+# their data (dfthcsos fcidump + fixed shifts). Everything else in the
+# competition bundle (~2.3 GB, dominated by sample_submission/dqi.kmb) is
+# optional candidate material and is skipped so builds survive API rate limits.
+COMPETITION_ESSENTIAL_FILES: tuple[str, ...] = (
+    "kickmix/kickmix.so",
+    "verifiers/dfthcsos/FeMoCo76o113e.fcidump",
+    "verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz",
+    "verifiers/dfthcsos/SCORING_README.md",
+    "verifiers/dfthcsos/__init__.py",
+    "verifiers/dfthcsos/example_submission/angle_k_reference_circuit.py",
+    "verifiers/dfthcsos/scoreinfra/__init__.py",
+    "verifiers/dfthcsos/scoreinfra/circuits.py",
+    "verifiers/dfthcsos/scoreinfra/costs_prepare.py",
+    "verifiers/dfthcsos/scoreinfra/dfthc_math.py",
+    "verifiers/dfthcsos/scoreinfra/reference.py",
+    "verifiers/dfthcsos/verify.py",
+    "verifiers/dqi/__init__.py",
+    "verifiers/dqi/dqi_reference_circuit.py",
+    "verifiers/dqi/verify_submission_dqi.py",
+    "verifiers/invsqrt/__init__.py",
+    "verifiers/invsqrt/nr_reference_circuit.py",
+    "verifiers/invsqrt/verify_submission_invsqrt.py",
+)
+
 DEFAULT_MAX_TOTAL_BYTES = 10 * 1024 * 1024 * 1024  # 10 GB overall cap
 DEFAULT_MIN_FREE_DISK_BYTES = 3 * 1024 * 1024 * 1024  # 3 GB min free disk guard
 DEFAULT_MAX_SOURCE_BYTES = int(1.5 * 1024 * 1024 * 1024)  # 1.5 GB per-source cap
@@ -538,6 +564,62 @@ class KaggleClient:
             page_token = getattr(resp, "next_page_token", None) or None
             if not page_token:
                 break
+        return downloaded
+
+    def download_competition_essentials(
+        self,
+        output_dir: Path | str = "downloads",
+        names: tuple[str, ...] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Download only the files the build + local verifiers require.
+
+        The full competition data set is ~2.3 GB (mostly ``sample_submission/``
+        which is merely a last-resort candidate fallback), while the build and
+        multi-salt verifier need only ``kickmix/kickmix.so`` plus the
+        ``verifiers/`` tree (which embeds the dfthcsos fcidump and fixed
+        shifts). Downloading just those ~135 MB keeps builds possible under
+        Kaggle API rate limits (HTTP 429) and existing files are skipped so
+        progress accumulates across runs via the Actions cache.
+        """
+        wanted = names if names is not None else COMPETITION_ESSENTIAL_FILES
+        api = self.authenticate()
+        out_root = Path(output_dir)
+        if not out_root.is_absolute():
+            out_root = self.work_dir / out_root
+        comp_dir = out_root / "competition"
+        comp_dir.mkdir(parents=True, exist_ok=True)
+
+        downloaded: list[dict[str, Any]] = []
+        for file_name in wanted:
+            target = comp_dir / file_name
+            if target.exists() and target.stat().st_size > 0:
+                downloaded.append(
+                    {
+                        "name": file_name,
+                        "size_bytes": target.stat().st_size,
+                        "local_path": _rel_path(target, self.work_dir),
+                    }
+                )
+                continue
+            _retry_kaggle_call(
+                lambda fn=file_name: api.competition_download_file(
+                    COMPETITION_SLUG,
+                    file_name=fn,
+                    path=str(comp_dir),
+                    quiet=True,
+                    unzip=True,
+                ),
+                sleep_fn=self._sleep_fn,
+            )
+            actual_size = target.stat().st_size if target.exists() else 0
+            self.budget.record(actual_size)
+            downloaded.append(
+                {
+                    "name": file_name,
+                    "size_bytes": actual_size,
+                    "local_path": _rel_path(target, self.work_dir),
+                }
+            )
         return downloaded
 
     def _list_kernel_session_output_pages(
