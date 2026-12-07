@@ -1,6 +1,5 @@
-"""Fast Experiment Lab #6:
-1) Inspect angle_k_9's exact C_R2 (117 x 35) coefficient matrix & rank_R2 across all 15 circuits k=0..14
-2) Test bilinear GF(2) synthesis ideas on angle_k_9 + J=10
+"""Fast Experiment Lab #7:
+Check Y_rec vs angle_words / delta_k across k=0..14 AND test k=0 interleaved basis + C_P structure!
 """
 
 from __future__ import annotations
@@ -37,10 +36,11 @@ def gf2_rank(M: np.ndarray) -> int:
     return r
 
 
-def inspect_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
+def run_check(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
     sys.path.insert(0, str(vpaths.verifiers_dir))
     sys.path.insert(0, str(vpaths.kickmix_dir))
     from dfthcsos.verify import load_tree_edges
+    from dfthcsos.scoreinfra.circuits import recover_words_from_circuits
     from vqcc.optimizers.dfthcsos_opt import _gf2_solve_packed
 
     npz_path = dfth_dir / "submission.npz"
@@ -50,6 +50,7 @@ def inspect_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str
     brot = max(1, int(angle_words.max()).bit_length())
     tree_edges = load_tree_edges(None, dfth_dir)
 
+    # Compute dead entries
     vec = np.zeros((A, num_angles + 1), dtype=np.float64)
     vec[:, 0] = 1.0
     amp = np.zeros((A, num_angles), dtype=np.float64)
@@ -63,85 +64,67 @@ def inspect_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str
         vec[:, c] = si * pv + co * cv
     dead = amp < 1e-13
 
-    all_k_algebra = []
-    k9_detail = {}
+    # Recover words using official verifier helper!
+    circuits = [km.Circuit.from_file(str(dfth_dir / f"angle_k_{k}.kmb"), format="kmb") for k in range(15)]
+    rec_words = recover_words_from_circuits(circuits, num_vectors=A, num_angles=num_angles, brot=brot)
+
+    word_diff = rec_words ^ angle_words
+    diff_live = int(((word_diff != 0) & (~dead)).sum())
+    diff_dead = int(((word_diff != 0) & dead).sum())
+
+    # Check per-k algebra with rec_words delta AND angle_words delta!
+    per_k = []
     for k in range(15):
-        ck = km.Circuit.from_file(str(dfth_dir / f"angle_k_{k}.kmb"), format="kmb")
-        ops = [ln for ln in str(ck).splitlines() if ln and not ln.startswith(("APPEND_TO_REGISTER", "REGISTER"))]
-        state = np.zeros((A, 128), dtype=np.uint8)
+        # delta computed by circuit k is rec_words[:, 5k:5k+5] ^ rec_words[:, 5k-5:5k] (if k>0)
+        if k == 0:
+            dk_rec = rec_words[:, 0:5]
+            dk_orig = angle_words[:, 0:5]
+        else:
+            dk_rec = rec_words[:, 5*k:5*(k+1)] ^ rec_words[:, 5*(k-1):5*k]
+            dk_orig = angle_words[:, 5*k:5*(k+1)] ^ angle_words[:, 5*(k-1):5*k]
+
+        Y_rec = np.stack([(dk_rec >> b) & 1 for b in range(brot)], axis=-1).reshape(A, 35)
+        Y_orig = np.stack([(dk_orig >> b) & 1 for b in range(brot)], axis=-1).reshape(A, 35)
+
         addr = np.arange(A, dtype=np.int64)
-        for qi in range(11):
-            state[:, qi] = ((addr >> qi) & 1).astype(np.uint8)
-        basis_vecs = [np.ones(A, dtype=np.uint8)] + [state[:, qi].copy() for qi in range(11)]
-        out_terms = []
-        in_out = False
-        for idx, ln in enumerate(ops):
-            p = ln.split()
-            op = p[0]
-            if op == "CCX":
-                c0, c1, tgt = int(p[1][1:]), int(p[2][1:]), int(p[3][1:])
-                if tgt >= 46 and not in_out:
-                    state[:, tgt] ^= (state[:, c0] & state[:, c1])
-                    basis_vecs.append(state[:, tgt].copy())
-                elif tgt < 46:
-                    in_out = True
-                    u = state[:, c0].copy()
-                    v = state[:, c1].copy()
-                    out_terms.append((u & v, tgt, idx))
-                    state[:, tgt] ^= (u & v)
-                else:
-                    state[:, tgt] ^= (state[:, c0] & state[:, c1])
-            elif op == "X":
-                state[:, int(p[1][1:])] ^= 1
-            elif op == "CX":
-                state[:, int(p[2][1:])] ^= state[:, int(p[1][1:])]
-            elif op == "HMR":
-                state[:, int(p[1][1:])] = 0
+        X = np.stack([((addr >> i) & 1).astype(np.uint8) for i in range(11)], axis=1)
+        X_aug = np.concatenate([np.ones((A, 1), dtype=np.uint8), X], axis=1)
+        _, _, R1_rec = _gf2_solve_packed(X_aug, Y_rec)
+        _, _, R1_orig = _gf2_solve_packed(X_aug, Y_orig)
 
-        Phi = np.stack(basis_vecs, axis=1)
-        Y_rec = state[:, 11:46].copy()
-        _, _, R2 = _gf2_solve_packed(Phi, Y_rec)
-        rk_phi = gf2_rank(Phi)
-        rk_r2 = gf2_rank(R2)
-
-        # Also check Y_orig vs Y_rec difference ONLY on dead entries!
-        sub_orig = angle_words[:, 5*k : 5*(k+1)]
-        Y_orig = np.stack([(sub_orig >> b) & 1 for b in range(brot)], axis=-1).reshape(A, 35)
-        diff = Y_orig ^ Y_rec
-        dead_mask = np.repeat(dead[:, 5*k : 5*(k+1)], brot, axis=1)
-        mismatch_on_live = int((diff & (~dead_mask)).sum())
-        mismatch_on_dead = int((diff & dead_mask).sum())
-
-        info = {
+        per_k.append({
             "k": k,
-            "n_basis": len(basis_vecs) - 12,
-            "rank_Phi": rk_phi,
-            "n_out_ccx": len(out_terms),
-            "rank_R2_rec": rk_r2,
-            "mismatch_live": mismatch_on_live,
-            "mismatch_dead": mismatch_on_dead,
-        }
-        all_k_algebra.append(info)
+            "rk_Y_orig": gf2_rank(Y_orig),
+            "rk_Y_rec": gf2_rank(Y_rec),
+            "rk_R1_orig": gf2_rank(R1_orig),
+            "rk_R1_rec": gf2_rank(R1_rec),
+            "dead_in_k": int(dead[:, 5*k:5*(k+1)].sum()),
+            "changed_words_in_k": int((word_diff[:, 5*k:5*(k+1)] != 0).sum()),
+        })
 
-        if k == 9:
-            P = np.stack([t[0] for t in out_terms], axis=1)
-            Phi_P = np.concatenate([Phi, P], axis=1)
-            C_sol, _, res_sol = _gf2_solve_packed(Phi_P, Y_rec)
-            C_P = C_sol[Phi.shape[1]:, :]  # (117, 35)
-            # Check structure of C_P
-            col_weights = C_P.sum(axis=0).tolist()
-            row_weights = C_P.sum(axis=1).tolist()
-            k9_detail = {
-                "res_sol_nnz": int(res_sol.sum()),
-                "C_P_shape": list(C_P.shape),
-                "C_P_rank": gf2_rank(C_P),
-                "col_weights_35": col_weights,
-                "row_weights_first40": row_weights[:40],
-                "row_weight_min_med_max": [int(min(row_weights)), float(np.median(row_weights)), int(max(row_weights))],
-                "C_P_first20_rows_first15_cols": C_P[:20, :15].tolist(),
-            }
+    # Inspect exact ops of angle_k_9 around CCX #0..#5 (after basis!) to see if anything else changed,
+    # AND check angle_k_0 basis vs out CCX interleaving!
+    c0_ops = [ln for ln in str(circuits[0]).splitlines() if ln and not ln.startswith(("APPEND_TO_REGISTER", "REGISTER"))]
+    c0_events = []
+    for i, ln in enumerate(c0_ops):
+        if ln.startswith(("CCX ", "HMR ")):
+            p = ln.split()
+            if ln.startswith("CCX "):
+                tgt = int(p[3][1:])
+                kind = "B" if tgt >= 46 else "O"
+            else:
+                tgt = int(p[1][1:])
+                kind = "H"
+            c0_events.append(f"{kind}{tgt}")
 
-    return {"all_k_algebra": all_k_algebra, "k9_detail": k9_detail}
+    return {
+        "rec_vs_orig_diff_live_words": diff_live,
+        "rec_vs_orig_diff_dead_words": diff_dead,
+        "per_k": per_k,
+        "c0_event_stream_len": len(c0_events),
+        "c0_events_compressed_sample": c0_events[:120],
+        "c0_events_mid": c0_events[120:260],
+    }
 
 
 def run_lab(work_dir: Path) -> dict[str, Any]:
@@ -150,7 +133,7 @@ def run_lab(work_dir: Path) -> dict[str, Any]:
         vpaths = VerifierPaths.discover(work_dir)
         sys.path.insert(0, str(vpaths.kickmix_dir))
         import kickmix as km
-        out["dfthcsos"] = inspect_dfthcsos(work_dir / "downloads" / "release_candidate" / "dfthcsos", vpaths, km)
+        out["res"] = run_check(work_dir / "downloads" / "release_candidate" / "dfthcsos", vpaths, km)
     except Exception:
         out["err"] = traceback.format_exc()
     return out
