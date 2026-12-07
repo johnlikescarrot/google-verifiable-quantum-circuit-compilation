@@ -10,6 +10,7 @@ Implements:
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 import shutil
@@ -1655,52 +1656,89 @@ def optimize_invsqrt_existing(
         post_lines, _ = optimize_kmx_lines(new_lines, reset_aware=True)
         return km.Circuit("\n".join(post_lines) + "\n"), rot_report
 
+    def _lines_key(lines: Sequence[str]) -> str:
+        return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+
+    def _has_budget(min_remaining_s: float = 0.0) -> bool:
+        return deadline is None or (deadline - time.monotonic()) >= min_remaining_s
+
     cand_reset_lines, struct_reset = optimize_kmx_lines(orig_lines, reset_aware=True)
     cand_reset_circ = km.Circuit("\n".join(cand_reset_lines) + "\n")
     cand_reset_lines_norm = circuit_to_kmx_lines(km, cand_reset_circ)
 
     candidates: list[tuple[str, Any, dict[str, Any]]] = []
-    # Optional binary_kmb_commute_cx redraw before LP
-    cx_swaps = 0
-    if deadline is None or time.monotonic() < deadline - 2.0:
-        tmp_in = work_dir / ".invsqrt_cx_in.kmb"
-        tmp_cx = work_dir / ".invsqrt_cx_out.kmb"
-        try:
-            cand_reset_circ.to_file(str(tmp_in), format="kmb")
-            cx_swaps = binary_kmb_commute_cx(tmp_in, tmp_cx, seed=1, max_swaps=8)
-            if cx_swaps > 0:
-                cx_circ = km.Circuit.from_file(str(tmp_cx), format="kmb")
-                cx_lines, cx_struct = optimize_kmx_lines(circuit_to_kmx_lines(km, cx_circ), reset_aware=True)
-                cx_circ = km.Circuit("\n".join(cx_lines) + "\n")
-                cx_circ_lp, cx_rot = _run_lp(cx_circ, circuit_to_kmx_lines(km, cx_circ))
-                candidates.append((
-                    "strategy1a_reset_cx",
-                    cx_circ_lp,
-                    {"structural": cx_struct, "cx_swaps": cx_swaps, "rotations": cx_rot},
-                ))
-        finally:
-            tmp_in.unlink(missing_ok=True)
-            tmp_cx.unlink(missing_ok=True)
+    seen_pre_lp: set[str] = {_lines_key(cand_reset_lines_norm)}
 
     reset_lp_circ, reset_rot = _run_lp(cand_reset_circ, cand_reset_lines_norm)
     candidates.append((
         "strategy1a_reset",
         reset_lp_circ,
-        {"structural": struct_reset, "cx_swaps": cx_swaps, "rotations": reset_rot},
+        {"structural": struct_reset, "cx_swaps": 0, "rotations": reset_rot},
     ))
+
+    # Multi-seed binary_kmb_commute_cx redraws -> optimize_kmx_lines -> minimax LP
+    cx_swaps_total = 0
+    cx_swaps_by_seed: dict[int, int] = {}
+    tmp_in = work_dir / ".invsqrt_cx_in.kmb"
+    tmp_cx = work_dir / ".invsqrt_cx_out.kmb"
+    tmp_in_written = False
+    try:
+        for cx_seed in (1, 2):
+            if not _has_budget(30.0):
+                break
+            if not tmp_in_written:
+                cand_reset_circ.to_file(str(tmp_in), format="kmb")
+                tmp_in_written = True
+            swaps = binary_kmb_commute_cx(tmp_in, tmp_cx, seed=cx_seed, max_swaps=8)
+            cx_swaps_by_seed[cx_seed] = swaps
+            cx_swaps_total += swaps
+            if swaps <= 0:
+                continue
+            cx_circ = km.Circuit.from_file(str(tmp_cx), format="kmb")
+            cx_lines, cx_struct = optimize_kmx_lines(circuit_to_kmx_lines(km, cx_circ), reset_aware=True)
+            cx_circ = km.Circuit("\n".join(cx_lines) + "\n")
+            cx_lines_norm = circuit_to_kmx_lines(km, cx_circ)
+            cx_key = _lines_key(cx_lines_norm)
+            if cx_key in seen_pre_lp:
+                continue
+            seen_pre_lp.add(cx_key)
+            if _has_budget(30.0):
+                cx_circ_lp, cx_rot = _run_lp(cx_circ, cx_lines_norm)
+            else:
+                cx_circ_lp, cx_rot = cx_circ, {"status": "skipped", "reason": "deadline"}
+            candidates.append((
+                f"strategy1a_reset_cx_s{cx_seed}",
+                cx_circ_lp,
+                {"structural": cx_struct, "cx_swaps": swaps, "cx_seed": cx_seed, "rotations": cx_rot},
+            ))
+    finally:
+        tmp_in.unlink(missing_ok=True)
+        tmp_cx.unlink(missing_ok=True)
 
     # Fallback non-reset-aware candidate if reset-aware altered qubit assignments
     cand_std_lines, struct_std = optimize_kmx_lines(orig_lines, reset_aware=False)
     if cand_std_lines != cand_reset_lines:
         cand_std_circ = km.Circuit("\n".join(cand_std_lines) + "\n")
-        std_lp_circ, std_rot = _run_lp(cand_std_circ, circuit_to_kmx_lines(km, cand_std_circ))
-        candidates.append((
-            "strategy1a_std",
-            std_lp_circ,
-            {"structural": struct_std, "cx_swaps": 0, "rotations": std_rot},
-        ))
+        cand_std_lines_norm = circuit_to_kmx_lines(km, cand_std_circ)
+        std_key = _lines_key(cand_std_lines_norm)
+        if std_key not in seen_pre_lp:
+            seen_pre_lp.add(std_key)
+            if _has_budget(30.0):
+                std_lp_circ, std_rot = _run_lp(cand_std_circ, cand_std_lines_norm)
+            else:
+                std_lp_circ, std_rot = cand_std_circ, {"status": "skipped", "reason": "deadline"}
+            candidates.append((
+                "strategy1a_std",
+                std_lp_circ,
+                {"structural": struct_std, "cx_swaps": 0, "rotations": std_rot},
+            ))
 
-    summary = {"structural": struct_reset, "cx_swaps": cx_swaps, "rotations": reset_rot}
+    summary = {
+        "structural": struct_reset,
+        "cx_swaps": cx_swaps_total,
+        "cx_swaps_by_seed": cx_swaps_by_seed,
+        "rotations": reset_rot,
+    }
     return candidates, summary
 
 
@@ -1799,7 +1837,13 @@ def optimize_invsqrt(
 
     # Strategy 1B: fresh compact Q<=40 circuit if verified runner is available & budget allows
     report_1b: dict[str, Any] | None = None
-    if (
+    if cur_baseline_cost is not None and cur_baseline_cost < 65000.0:
+        report_1b = {
+            "status": "skipped_baseline_below_threshold",
+            "baseline_cost": cur_baseline_cost,
+            "threshold": 65000.0,
+        }
+    elif (
         verifier_runner is not None
         and probe_fn is None
         and (deadline is None or time.monotonic() < deadline - 15.0)
@@ -1893,6 +1937,8 @@ def optimize_invsqrt(
             best_c_obj.to_file(str(cand_tmp), format="kmb")
             best_name = candidates[0][0]
             best_metrics = dict(c_info)
+            if report_1b is not None:
+                best_metrics["strategy1b"] = report_1b
             if sha256_file(cand_tmp) != sha256_file(in_p):
                 shutil.move(str(cand_tmp), str(out_p))
                 improved = True

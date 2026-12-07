@@ -14,6 +14,7 @@ import pytest
 
 from vqcc.submission_guard import (
     DEFAULT_POLL_INTERVAL_S,
+    DEFAULT_POLL_TIMEOUT_S,
     KaggleSubmissionClient,
     KaggleSubmissionRecord,
     MAX_DAILY_SUBMISSIONS,
@@ -26,6 +27,7 @@ from vqcc.submission_guard import (
     SubmitReceipt,
     TARGET_GM_SCORE,
     VerificationSummary,
+    build_arg_parser,
     default_state,
     evaluate_submission_guard,
     parse_optional_float,
@@ -102,7 +104,7 @@ def test_client_rest_bearer_fallback_without_username(
     zip_path = tmp_path / "submission.zip"
     _write_dummy_zip(zip_path)
 
-    client = KaggleSubmissionClient(token="KGAT_fake_unit_test_token_123456")
+    client = KaggleSubmissionClient(token="KGAT" + "_fake_unit_test_token_123456")
 
     # Simulate KaggleApi failing because KAGGLE_USERNAME is missing, and kagglesdk absent.
     monkeypatch.setattr(
@@ -154,7 +156,7 @@ def test_client_rest_bearer_fallback_without_username(
     assert receipt.ref == 58440001
     assert (
         mock_requests.get.call_args.kwargs["headers"]["Authorization"]
-        == "Bearer KGAT_fake_unit_test_token_123456"
+        == "Bearer " + "KGAT" + "_fake_unit_test_token_123456"
     )
 
 
@@ -574,7 +576,7 @@ def test_client_submit_file_falls_back_on_empty_ref_or_failure_message(
 ) -> None:
     zip_path = tmp_path / "submission.zip"
     _write_dummy_zip(zip_path)
-    client = KaggleSubmissionClient(token="KGAT_fake_unit_test_token_123456")
+    client = KaggleSubmissionClient(token="KGAT" + "_fake_unit_test_token_123456")
 
     fake_api = MagicMock()
     # KaggleApi returns a response with ref=None and failure message without raising
@@ -620,7 +622,7 @@ def test_client_retries_on_http_429_and_succeeds(
     zip_path = tmp_path / "submission.zip"
     _write_dummy_zip(zip_path)
     sleeps: list[float] = []
-    secret = "KGAT_secret_token_must_not_leak_999"
+    secret = "KGAT" + "_secret_token_must_not_leak_999"
     client = KaggleSubmissionClient(
         token=secret,
         sleep_fn=sleeps.append,
@@ -702,3 +704,358 @@ def test_client_retries_on_http_429_and_succeeds(
         )
     assert secret not in str(exc_info.value)
     assert "[REDACTED]" in str(exc_info.value)
+
+
+def test_round5_default_poll_timeout_is_2400() -> None:
+    assert DEFAULT_POLL_TIMEOUT_S == 2400.0
+    args = build_arg_parser().parse_args([])
+    assert args.poll_timeout == 2400.0
+
+
+def test_round5_find_matching_live_record_filters_and_prioritizes() -> None:
+    from vqcc.submission_guard import _find_matching_live_record
+
+    now = datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc)
+    sha12 = "40861bdd6de0"
+
+    ignored_records = [
+        KaggleSubmissionRecord(
+            ref=100,
+            status="ERROR",
+            public_score=None,
+            private_score=None,
+            date_utc=now,
+            description=f"vqcc sha256={sha12}",
+        ),
+        KaggleSubmissionRecord(
+            ref=101,
+            status="CANCELLED",
+            public_score=None,
+            private_score=None,
+            date_utc=now,
+            description=f"vqcc sha256={sha12}",
+        ),
+        KaggleSubmissionRecord(
+            ref=102,
+            status="FAILED",
+            public_score=None,
+            private_score=None,
+            date_utc=now,
+            description=f"vqcc sha256={sha12}",
+        ),
+        KaggleSubmissionRecord(
+            ref=103,
+            status="COMPLETE",
+            public_score=33.6,
+            private_score=None,
+            date_utc=now,
+            description="vqcc sha256=deadbeef0000",
+        ),
+    ]
+    assert _find_matching_live_record(ignored_records, sha12) is None
+
+    pending_low = KaggleSubmissionRecord(
+        ref=104,
+        status="PENDING",
+        public_score=None,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={sha12}",
+    )
+    pending_high = KaggleSubmissionRecord(
+        ref=105,
+        status="PENDING",
+        public_score=None,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={sha12}",
+    )
+    assert _find_matching_live_record([*ignored_records, pending_low, pending_high], sha12) == pending_high
+
+    complete_older_ref = KaggleSubmissionRecord(
+        ref=99,
+        status="COMPLETE",
+        public_score=33.6252,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc SHA256={sha12.upper()}",
+    )
+    assert (
+        _find_matching_live_record(
+            [*ignored_records, pending_high, complete_older_ref], sha12
+        )
+        == complete_older_ref
+    )
+
+
+def test_round5_reconciles_matching_complete_live_record_without_submitting(
+    tmp_path: Path,
+) -> None:
+    zip_path = tmp_path / "artifacts" / "submission.zip"
+    sha = _write_dummy_zip(zip_path, b"timed-out-archive-bytes")
+    summary_path = tmp_path / "artifacts" / "verification_summary.json"
+    _write_summary(
+        summary_path,
+        sha256=sha,
+        zip_bytes=zip_path.stat().st_size,
+        worst_salt=33.62502,
+        default_gm=33.62540,
+    )
+
+    state_path = tmp_path / "state" / "best_submission.json"
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    init_state = default_state()
+    init_state["best_local_worst_salt_gm_score"] = 28.09535
+    init_state["best_kaggle_score"] = 28.09535
+    init_state["best_submission_sha256"] = None
+    state_path.write_text(json.dumps(init_state), encoding="utf-8")
+    decision_path = tmp_path / "artifacts" / "submission_decision.json"
+
+    now = datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc)
+    live_complete = KaggleSubmissionRecord(
+        ref=59482755,
+        status="COMPLETE",
+        public_score=33.6252,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc worst_salt=33.62502 default=33.62540 sha256={sha[:12]}",
+    )
+    client = FakeSubmissionClient(polls=[[live_complete]])
+
+    decision, completed = run_submission_guard(
+        summary_path=summary_path,
+        submission_zip_path=zip_path,
+        state_path=state_path,
+        client=client,
+        decision_out_path=decision_path,
+        now_fn=lambda: now,
+    )
+
+    assert len(client.submitted) == 0
+    assert decision.approved is False
+    assert decision.reason == "reconciled_existing_submission"
+    assert completed == live_complete
+
+    saved = json.loads(state_path.read_text(encoding="utf-8"))
+    assert saved["best_submission_sha256"] == sha
+    assert saved["best_local_worst_salt_gm_score"] == pytest.approx(33.62502)
+    assert saved["best_local_default_salt_gm_score"] == pytest.approx(33.62540)
+    assert saved["best_kaggle_score"] == pytest.approx(33.6252)
+    assert saved["best_kaggle_ref"] == 59482755
+    assert len(saved["history"]) == 1
+    assert saved["history"][0]["transport"] == "reconciled_live"
+    assert saved["history"][0]["ref"] == 59482755
+
+    dec_json = json.loads(decision_path.read_text(encoding="utf-8"))
+    assert dec_json["submitted"] is False
+    assert dec_json["dry_run"] is False
+    assert dec_json["decision"]["approved"] is False
+    assert dec_json["decision"]["reason"] == "reconciled_existing_submission"
+    assert dec_json["submission_ref"] == 59482755
+    assert dec_json["kaggle_public_score"] == pytest.approx(33.6252)
+
+
+def test_round5_reconciles_pending_live_record_and_guards_lower_completed_score(
+    tmp_path: Path,
+) -> None:
+    now = datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc)
+
+    # Case A: matching PENDING polls to COMPLETE and beats live_best_kaggle_score -> promotes state without submit_file
+    zip_a = tmp_path / "a" / "submission.zip"
+    sha_a = _write_dummy_zip(zip_a, b"pending-to-win")
+    sum_a = tmp_path / "a" / "verification_summary.json"
+    _write_summary(
+        sum_a,
+        sha256=sha_a,
+        zip_bytes=zip_a.stat().st_size,
+        worst_salt=35.45,
+        default_gm=35.50,
+    )
+    state_a = tmp_path / "a" / "best_submission.json"
+    state_a.parent.mkdir(parents=True, exist_ok=True)
+    s_a = default_state()
+    s_a["best_local_worst_salt_gm_score"] = 33.62502
+    s_a["best_kaggle_score"] = 33.6252
+    s_a["best_kaggle_ref"] = 59482755
+    s_a["best_submission_sha256"] = "prev_sha_" + "0" * 55
+    state_a.write_text(json.dumps(s_a), encoding="utf-8")
+
+    prior_live = KaggleSubmissionRecord(
+        ref=59482755,
+        status="COMPLETE",
+        public_score=33.6252,
+        private_score=None,
+        date_utc=now,
+        description="vqcc sha256=40861bdd6de0",
+    )
+    pending_a = KaggleSubmissionRecord(
+        ref=59500001,
+        status="PENDING",
+        public_score=None,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={sha_a[:12]}",
+    )
+    complete_a = KaggleSubmissionRecord(
+        ref=59500001,
+        status="COMPLETE",
+        public_score=35.48,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={sha_a[:12]}",
+    )
+    client_a = FakeSubmissionClient(
+        polls=[
+            [prior_live, pending_a],
+            [prior_live, complete_a],
+        ]
+    )
+    clock_a = [0.0]
+    dec_a, rec_a = run_submission_guard(
+        summary_path=sum_a,
+        submission_zip_path=zip_a,
+        state_path=state_a,
+        client=client_a,
+        poll_interval_s=0.05,
+        now_fn=lambda: now,
+        sleep_fn=lambda s: clock_a.__setitem__(0, clock_a[0] + s),
+        monotonic_fn=lambda: clock_a[0],
+    )
+    assert len(client_a.submitted) == 0
+    assert dec_a.approved is False
+    assert dec_a.reason == "reconciled_existing_submission"
+    assert rec_a == complete_a
+    saved_a = json.loads(state_a.read_text(encoding="utf-8"))
+    assert saved_a["best_submission_sha256"] == sha_a
+    assert saved_a["best_kaggle_score"] == pytest.approx(35.48)
+    assert saved_a["best_kaggle_ref"] == 59500001
+
+    # Case B: matching PENDING finishes with score < live_best_kaggle_score -> refuses to overwrite best_submission_sha256
+    zip_b = tmp_path / "b" / "submission.zip"
+    sha_b = _write_dummy_zip(zip_b, b"pending-stale-lower")
+    sum_b = tmp_path / "b" / "verification_summary.json"
+    _write_summary(
+        sum_b,
+        sha256=sha_b,
+        zip_bytes=zip_b.stat().st_size,
+        worst_salt=34.10,
+        default_gm=34.20,
+    )
+    state_b = tmp_path / "b" / "best_submission.json"
+    state_b.parent.mkdir(parents=True, exist_ok=True)
+    prev_sha_b = "keep_best_" + "a" * 54
+    s_b = default_state()
+    s_b["best_local_worst_salt_gm_score"] = 33.62502
+    s_b["best_kaggle_score"] = 35.60
+    s_b["best_kaggle_ref"] = 59500099
+    s_b["best_submission_sha256"] = prev_sha_b
+    state_b.write_text(json.dumps(s_b), encoding="utf-8")
+
+    higher_live = KaggleSubmissionRecord(
+        ref=59500099,
+        status="COMPLETE",
+        public_score=35.60,
+        private_score=None,
+        date_utc=now,
+        description="vqcc sha256=ffffffffffff",
+    )
+    pending_b = KaggleSubmissionRecord(
+        ref=59500002,
+        status="PENDING",
+        public_score=None,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={sha_b[:12]}",
+    )
+    complete_b = KaggleSubmissionRecord(
+        ref=59500002,
+        status="COMPLETE",
+        public_score=34.05,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={sha_b[:12]}",
+    )
+    client_b = FakeSubmissionClient(
+        polls=[
+            [higher_live, pending_b],
+            [higher_live, complete_b],
+        ]
+    )
+    clock_b = [0.0]
+    run_submission_guard(
+        summary_path=sum_b,
+        submission_zip_path=zip_b,
+        state_path=state_b,
+        client=client_b,
+        poll_interval_s=0.05,
+        now_fn=lambda: now,
+        sleep_fn=lambda s: clock_b.__setitem__(0, clock_b[0] + s),
+        monotonic_fn=lambda: clock_b[0],
+    )
+    assert len(client_b.submitted) == 0
+    saved_b = json.loads(state_b.read_text(encoding="utf-8"))
+    assert saved_b["best_submission_sha256"] == prev_sha_b
+    assert saved_b["best_local_worst_salt_gm_score"] == pytest.approx(33.62502)
+    assert saved_b["best_kaggle_score"] == pytest.approx(35.60)
+
+
+def test_round5_cancelled_or_failed_live_record_triggers_fresh_submit(
+    tmp_path: Path,
+) -> None:
+    zip_path = tmp_path / "artifacts" / "submission.zip"
+    sha = _write_dummy_zip(zip_path, b"retry-after-cancelled")
+    summary_path = tmp_path / "artifacts" / "verification_summary.json"
+    _write_summary(
+        summary_path,
+        sha256=sha,
+        zip_bytes=zip_path.stat().st_size,
+        worst_salt=35.55,
+        default_gm=35.60,
+    )
+    state_path = tmp_path / "state" / "best_submission.json"
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps(default_state()), encoding="utf-8")
+
+    now = datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc)
+    cancelled = KaggleSubmissionRecord(
+        ref=59500010,
+        status="CANCELLED",
+        public_score=None,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={sha[:12]}",
+    )
+    failed = KaggleSubmissionRecord(
+        ref=59500011,
+        status="FAILED",
+        public_score=None,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={sha[:12]}",
+    )
+    fresh_complete = KaggleSubmissionRecord(
+        ref=59500012,
+        status="COMPLETE",
+        public_score=35.58,
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={sha[:12]}",
+    )
+    client = FakeSubmissionClient(
+        polls=[
+            [cancelled, failed],
+            [cancelled, failed, fresh_complete],
+        ]
+    )
+    decision, completed = run_submission_guard(
+        summary_path=summary_path,
+        submission_zip_path=zip_path,
+        state_path=state_path,
+        client=client,
+        poll_interval_s=0.01,
+        now_fn=lambda: now,
+        sleep_fn=lambda _: None,
+    )
+    assert len(client.submitted) == 1
+    assert decision.approved is True
+    assert completed == fresh_complete

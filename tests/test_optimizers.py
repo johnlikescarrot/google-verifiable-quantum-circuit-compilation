@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import inspect
 import shutil
 import struct
 import sys
@@ -911,3 +912,361 @@ def test_kickmix_integration_stream_dqi_and_binary_kmb_commute_cx(tmp_path: Path
         sim_a.read_across_shots(km.array([km.q(i) for i in range(circ.num_qubits)])),
         sim_b.read_across_shots(km.array([km.q(i) for i in range(circ_b.num_qubits)])),
     )
+
+
+def test_round5_dfthcsos_w_rc_and_candidate_init2_and_zero_qprod_anf() -> None:
+    """Round 5 M-Dft: refactorize_dfthcsos_compact default iters>=600, W_rc!=0 gap fix, Init2, zero-q_prod ANF."""
+    # 1. Default max_joint_iters >= 600
+    sig = inspect.signature(refactorize_dfthcsos_compact)
+    assert int(sig.parameters["max_joint_iters"].default) >= 600
+
+    # 2. Zero-q_prod multi-target ANF accounting on table guaranteed to have len(tgts) >= 2
+    # Construct 3 independent quadratic columns sharing (x0 & x1) so GF(2) column RREF keeps all 3
+    # and with max_temp_qubits=4 (W_init=0), Stage 3 must emit multi-target bilinear_terms.
+    A = 64
+    addr = np.arange(A, dtype=np.int64)
+    x = [(addr >> i) & 1 for i in range(6)]
+    col0 = (x[0] & x[1]) ^ (x[2] & x[3])
+    col1 = (x[0] & x[1]) ^ (x[4] & x[5])
+    col2 = (x[0] & x[1]) ^ (x[1] & x[2])
+    delta = (col0[:, None] | (col1[:, None] << 1) | (col2[:, None] << 2)).astype(np.int64)
+
+    plan = synthesize_anf_table(delta, brot=3, max_temp_qubits=4, seed=0)
+    assert plan["exact"] is True
+    assert plan["W_init"] == 0
+    assert plan["n_scratch"] == 4
+    assert plan["num_qubits"] <= DFTHCSOS_QUBIT_CAP
+    assert plan["n_init_and"] == plan["W_init"] == 0
+    assert plan["n_ccx"] == len(plan["bilinear_terms"])
+    assert plan["total_toffoli_per_pass"] == plan["W_init"] + plan["n_ccx"]
+
+    # Also test a multi-target 10-bit table with default max_temp_qubits
+    rng = np.random.default_rng(1234)
+    delta_big = rng.integers(0, 16, size=(128, 3), dtype=np.int64)
+    # Force shared bits across columns by setting col 1 & col 2 to share nonlinear structure with col 0
+    delta_big[:, 1] ^= (delta_big[:, 0] & 0x3)
+    plan_big = synthesize_anf_table(delta_big, brot=4, seed=1)
+    assert plan_big["exact"] is True
+    assert plan_big["n_scratch"] == 4
+    assert plan_big["num_qubits"] <= DFTHCSOS_QUBIT_CAP
+    assert plan_big["n_init_and"] == plan_big["W_init"]
+    assert plan_big["n_ccx"] == len(plan_big["bilinear_terms"])
+    assert plan_big["total_toffoli_per_pass"] == plan_big["W_init"] + plan_big["n_ccx"]
+
+    # 3. _solve_w_rc_for_x fixes W_rc=0 E_gap failure and refactorize_dfthcsos_compact handles Init2 (R0==R, C0==C vs C0>C)
+    N_s, R_s, B_s, C_s = 6, 2, 3, 2
+    raw_u = rng.normal(size=(R_s * B_s, N_s))
+    raw_u /= np.linalg.norm(raw_u, axis=1, keepdims=True)
+    u_2b = raw_u.reshape(R_s, B_s, N_s)
+    w_s = rng.normal(size=(R_s, B_s, C_s)) * 0.25
+    x_s = np.einsum("rbc,rbp,rbq->rcpq", w_s, u_2b, u_2b)
+    x_s = np.tril(x_s) + np.swapaxes(np.tril(x_s, k=-1), -1, -2)
+    s_s = np.eye(N_s) * 0.05
+    diag_s = np.arange(N_s)
+    tei_s = np.einsum("rcpq,rcst->pqst", x_s, x_s)
+    tei_s[:, :, diag_s, diag_s] -= 0.5 * s_s[:, :, None]
+    tei_s[diag_s, diag_s, :, :] -= 0.5 * s_s[None, :, :]
+    oei_s = rng.normal(size=(N_s, N_s)) * 0.1
+    oei_s = 0.5 * (oei_s + oei_s.T)
+    electrons_s = 4
+    ecore_s = -1.0
+    beta_1_s = 0.1
+
+    # Choose energy_upper so W_rc = 0 yields E_gap < REFIT_MARGIN_E_GAP_MIN (~1.0),
+    # whereas nonzero W_rc shifts E_SOS down by -0.5*||W_rc||^2 to achieve E_gap >= REFIT_MARGIN_E_GAP_MIN!
+    h1_thc = oei_s - 0.5 * np.einsum("prrq->pq", tei_s)
+    h1_base = h1_thc - 0.5 * electrons_s * s_s + beta_1_s * np.eye(N_s)
+    e_const = ecore_s - electrons_s * beta_1_s
+    ev_zero = np.linalg.eigvalsh(0.5 * (h1_base + h1_base.T))
+    e_sos_zero = e_const - float(np.sum(np.abs(ev_zero) - ev_zero))
+    energy_upper_tight = e_sos_zero + 1.0  # E_gap(W_rc=0) == 1.0 < REFIT_MARGIN_E_GAP_MIN (3.914899)
+
+    from vqcc.optimizers import dfthcsos_opt
+
+    solve_fn = getattr(dfthcsos_opt, "_solve_w_rc_for_x")
+    sig_solve = inspect.signature(solve_fn)
+    # Build keyword arguments matching implemented parameter names
+    kw_pool = {
+        "u_2b": u_2b,
+        "U": u_2b,
+        "w": w_s,
+        "W": w_s,
+        "h1_base": h1_base,
+        "e_const": e_const,
+        "energy_upper": energy_upper_tight,
+        "e_gap_min": REFIT_MARGIN_E_GAP_MIN,
+        "lambda_min": REFIT_MARGIN_LAMBDA_MIN,
+        "h2_init": np.sum(w_s, axis=1),
+        "w_rc_init": np.zeros((R_s, C_s), dtype=np.float64),
+    }
+    call_kwargs = {p: kw_pool[p] for p in sig_solve.parameters if p in kw_pool}
+    solve_out = solve_fn(**call_kwargs)
+    h2_solved = solve_out[0] if isinstance(solve_out, tuple) else solve_out
+    h2_solved = np.asarray(h2_solved, dtype=np.float64)
+    assert h2_solved.shape == (R_s, C_s)
+    w_rc_solved = h2_solved - np.sum(w_s, axis=1)
+    assert float(np.linalg.norm(w_rc_solved)) > 0.5
+
+    # Verify solved H2_I satisfies E_gap >= REFIT_MARGIN_E_GAP_MIN in DFTHCModel
+    _, evecs_chk = np.linalg.eigh(0.5 * (h1_base + h1_base.T))
+    model_chk = DFTHCModel(
+        u_all=np.concatenate([evecs_chk.T, raw_u], axis=0),
+        w_shape=(R_s, B_s, C_s),
+        S=s_s,
+        beta_1=beta_1_s,
+        oei=oei_s,
+        tei=tei_s,
+        electrons=electrons_s,
+        ecore=ecore_s,
+        energy_upper=energy_upper_tight,
+    )
+    ev_solved = model_chk.evaluate(w_s, h2_solved, eps_smooth=0.0)
+    assert ev_solved["E_gap"] >= REFIT_MARGIN_E_GAP_MIN - 1e-4
+
+    # Candidate Init 2 with R0 == R, C0 == C (identity slicing preserves feasible H2_init)
+    refac_id = refactorize_dfthcsos_compact(
+        oei=oei_s,
+        tei=tei_s,
+        S=s_s,
+        beta_1=beta_1_s,
+        electrons=electrons_s,
+        ecore=ecore_s,
+        energy_upper=energy_upper_tight + 50.0,  # easily satisfies Lambda >= 49.0001 and E_gap >= 3.914899
+        target_shape=(R_s, B_s, C_s),
+        brot=7,
+        u_init=u_2b,
+        w_init=w_s,
+        h2_init=h2_solved,
+        max_joint_iters=20,
+    )
+    assert refac_id["metrics"]["E_gap"] >= REFIT_MARGIN_E_GAP_MIN
+    assert refac_id["metrics"]["error_2"] <= 0.02
+
+    # Candidate Init 2 with C0 > C (SVD-rotated T_target must NOT use unaligned h2_init[r0][c_idx])
+    u_big = rng.normal(size=(R_s, B_s + 2, N_s))
+    u_big /= np.linalg.norm(u_big, axis=2, keepdims=True)
+    w_big = rng.normal(size=(R_s, B_s + 2, C_s + 2)) * 0.25
+    h2_big = np.sum(w_big, axis=1)  # W_rc = 0 in init
+    refac_c0 = refactorize_dfthcsos_compact(
+        oei=oei_s,
+        tei=tei_s,
+        S=s_s,
+        beta_1=beta_1_s,
+        electrons=electrons_s,
+        ecore=ecore_s,
+        energy_upper=energy_upper_tight,
+        target_shape=(R_s, B_s, C_s),
+        brot=7,
+        u_init=u_big,
+        w_init=w_big,
+        h2_init=h2_big,
+        max_joint_iters=25,
+    )
+    assert refac_c0["metrics"]["E_gap"] >= REFIT_MARGIN_E_GAP_MIN - 1e-3
+    assert np.isfinite(refac_c0["metrics"]["lambda_eff"])
+
+
+def test_round5_dqi_reset_aware_streaming_and_redraw_gate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Round 5 M-Dqi: reset_aware=True splits depth-0 unconditioned HMR/R, max_redraws==8, redraw gate."""
+    assert inspect.signature(optimize_dqi).parameters["max_redraws"].default == 8
+
+    # 1. Reset-aware streaming splits non-S* ancillas across depth-0 unconditioned HMR & R
+    lines_reset = [
+        "APPEND_TO_REGISTER q0 r0",
+        'REGISTER r0 "S0"',
+        "X q1",
+        "CX q1 q0",
+        "HMR q1 b0",       # unconditioned depth-0 reset -> q1 reusable!
+        "X q2",
+        "CX q2 q0",
+        "R q2",            # unconditioned depth-0 reset -> q2 reusable!
+        "X q3",
+        "CX q3 q0",
+        "R q3",            # unconditioned depth-0 reset -> q3 reusable!
+        "X q2",
+        "CX q2 q0",        # second use of q2 after R q2
+        "X q1",
+        "CX q1 q0",        # second use of q1 after HMR q1 b0
+        "HMR q0 b1",       # S* syndrome qubit must remain q0 and NEVER be remapped
+    ]
+    in_kmx = tmp_path / "reset_in.kmx"
+    out_aware = tmp_path / "reset_aware.kmx"
+    out_plain = tmp_path / "reset_plain.kmx"
+    in_kmx.write_text("\n".join(lines_reset) + "\n", encoding="utf-8")
+
+    info_aware = stream_optimize_dqi_kmx_file(in_kmx, out_aware, reset_aware=True)
+    info_plain = stream_optimize_dqi_kmx_file(in_kmx, out_plain, reset_aware=False)
+    assert info_plain["qubits_after"] == 4  # q0, q1, q2, q3 overlap without reset splitting
+    assert info_aware["qubits_after"] == 2  # all virtual ancilla generations compact to q1!
+    aware_lines = out_aware.read_text(encoding="utf-8").splitlines()
+    assert "HMR q0 b1" in aware_lines
+    assert not any("q2" in ln or "q3" in ln for ln in aware_lines)
+
+    # 2. Conditioned HMR / R (inline `if` or inside PUSH_CONDITION) must NOT split lifetimes
+    lines_cond_reset = [
+        "APPEND_TO_REGISTER q0 r0",
+        'REGISTER r0 "S0"',
+        "X q1",
+        "CX q1 q0",
+        "HMR q1 b0 if b1",  # conditioned inline -> must NOT reset q1!
+        "X q2",
+        "CX q2 q0",
+        "PUSH_CONDITION if b1",
+        "R q2",             # depth > 0 inside PUSH_CONDITION -> must NOT reset q2!
+        "POP_CONDITION",
+        "X q3",
+        "CX q3 q0",
+        "CX q2 q0",         # q2 still live across q3!
+        "CX q1 q0",         # q1 still live across q2 & q3!
+    ]
+    in_cond = tmp_path / "cond_reset_in.kmx"
+    out_cond = tmp_path / "cond_reset_out.kmx"
+    in_cond.write_text("\n".join(lines_cond_reset) + "\n", encoding="utf-8")
+    info_cond = stream_optimize_dqi_kmx_file(in_cond, out_cond, reset_aware=True)
+    # q1, q2, q3 all genuinely overlap -> 4 qubits (q0, q1, q2, q3)
+    assert info_cond["qubits_after"] == 4
+
+    # 3. Redraw gate: when streaming is skipped AND baseline_cost is provided (passing baseline),
+    # optimize_dqi must NOT burn redraws when compacted_reduced_kmb is None.
+    class _FakeKm:
+        pass
+
+    monkeypatch.setattr("vqcc.optimizers.dqi_opt.import_kickmix", lambda *_a, **_kw: _FakeKm())
+    redraw_calls: list[int] = []
+
+    def _spy_commute(src, dst, *, seed=1, max_swaps=8):
+        redraw_calls.append(seed)
+        Path(dst).write_bytes(Path(src).read_bytes() + bytes([seed]))
+        return 1
+
+    monkeypatch.setattr("vqcc.optimizers.binary_kmb_commute_cx", _spy_commute)
+    monkeypatch.setattr(
+        "vqcc.optimizers.dqi_opt.shutil.disk_usage",
+        lambda _p: SimpleNamespace(total=100 * 1024**3, used=98 * 1024**3, free=2 * 1024**3),
+    )
+
+    big_kmb = tmp_path / "passing_dqi.kmb"
+    big_kmb.write_bytes(b"PASSING_DQI_KMB" * 10)
+    res_skip = optimize_dqi(
+        big_kmb,
+        tmp_path / "out_skip.kmb",
+        max_kmx_bytes_for_rewrite=10,
+        max_seconds=3600.0,
+        baseline_cost=305e9,
+    )
+    assert res_skip.improved is False
+    assert redraw_calls == []
+    assert res_skip.metrics.get("kmb_redraws_tried", 0) == 0
+
+
+def test_round5_invsqrt_strategy1b_skips_when_baseline_below_65000(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Round 5 M-Inv: optimize_invsqrt skips build_compact_invsqrt_circuit when baseline_cost < 65000."""
+    in_kmb = tmp_path / "invsqrt.kmb"
+    out_kmb = tmp_path / "invsqrt_out.kmb"
+    in_kmb.write_bytes(b"INVSQRT_FAST_BASELINE")
+
+    class _FakeCirc:
+        num_qubits = 36
+
+        def to_file(self, path: str, format: str = "kmb") -> None:
+            Path(path).write_bytes(b"INVSQRT_FAST_BASELINE")
+
+    class _FakeKm:
+        class Circuit:
+            @staticmethod
+            def from_file(path: str, format: str = "auto") -> _FakeCirc:
+                return _FakeCirc()
+
+    monkeypatch.setattr("vqcc.optimizers.invsqrt_opt.import_kickmix", lambda *_a, **_kw: _FakeKm())
+    monkeypatch.setattr(
+        "vqcc.optimizers.invsqrt_opt.optimize_invsqrt_existing",
+        lambda km, circ, work_dir, **kw: (
+            [("strategy1a_reset", circ, {"structural": {}})],
+            {"structural": {}},
+        ),
+    )
+
+    compact_calls: list[int] = []
+
+    def _spy_build_compact(*args, **kwargs):
+        compact_calls.append(1)
+        raise AssertionError("build_compact_invsqrt_circuit must not be called when baseline_cost < 65000")
+
+    monkeypatch.setattr("vqcc.optimizers.invsqrt_opt.build_compact_invsqrt_circuit", _spy_build_compact)
+
+    class _FakeRunner:
+        class paths:
+            verifiers_dir = tmp_path / "no_ver"
+
+        def verify_invsqrt(self, path: Path, *, salt: str = "") -> dict:
+            return {"status": "PASS", "cost": 60127.79}
+
+    res = optimize_invsqrt(
+        in_kmb,
+        out_kmb,
+        verifier_runner=_FakeRunner(),
+        baseline_cost=60127.79,
+        max_seconds=300.0,
+    )
+    assert compact_calls == []
+    assert res.metrics["strategy1b"]["status"] == "skipped_baseline_below_threshold"
+    assert res.metrics["strategy1b"]["baseline_cost"] == pytest.approx(60127.79)
+    assert res.metrics["strategy1b"]["threshold"] == pytest.approx(65000.0)
+
+
+@pytest.mark.integration
+def test_kickmix_integration_anf_multitarget_zero_qprod_fanout() -> None:
+    """Round 5: build_anf_angle_k_circuit zero-q_prod CX fanout preserves |a>|z> -> |a>|z XOR delta[a]>."""
+    from vqcc.optimizers import import_kickmix
+
+    try:
+        km = import_kickmix("downloads/competition/kickmix")
+    except KickmixUnavailableError:
+        pytest.skip("kickmix.so requires Python 3.13")
+
+    A = 64
+    brot = 3
+    J = 1
+    addr = np.arange(A, dtype=np.int64)
+    x = [(addr >> i) & 1 for i in range(6)]
+    col0 = (x[0] & x[1]) ^ (x[2] & x[3])
+    col1 = (x[0] & x[1]) ^ (x[4] & x[5])
+    col2 = (x[0] & x[1]) ^ (x[1] & x[2])
+    delta = (col0[:, None] | (col1[:, None] << 1) | (col2[:, None] << 2)).astype(np.int64)
+
+    plan = synthesize_anf_table(delta, brot=brot, max_temp_qubits=4, seed=0)
+    assert plan["W_init"] == 0
+    assert plan["n_init_and"] == 0
+    assert any(int(c_p.sum()) >= 2 for _, _, c_p in plan["bilinear_terms"])
+
+    circ = build_anf_angle_k_circuit(
+        delta, brot, kickmix_dir="downloads/competition/kickmix", max_temp_qubits=4, seed=0
+    )
+    assert circ.num_qubits <= DFTHCSOS_QUBIT_CAP
+    # Zero q_prod means 0 HMR/del_and resets when W_init == 0
+    stats = circ.operation_statistics()
+    assert stats.get("HMR", 0) == 0
+
+    sel = list(circ.register_data["selection"])
+    w0 = list(circ.register_data["word_0"])
+    sim = km.Simulator(batch_size=A, debug_print=False, counting_operations=False, seed=1)
+
+    for z_init_val in (0, 5):
+        sim.clear_for_shot()
+        sel_bits = np.array([((addr >> i) & 1) == 1 for i in range(len(sel))], dtype=bool)
+        z_bits = np.full((brot, A), False, dtype=bool)
+        for b in range(brot):
+            z_bits[b, :] = bool((z_init_val >> b) & 1)
+        sim.write_across_shots(km.array(sel), sel_bits)
+        sim.write_across_shots(km.array(w0), z_bits)
+        sim.do(circ)
+        out_bits = sim.read_across_shots(km.array(w0))
+        out_vals = np.zeros(A, dtype=np.int64)
+        for b in range(brot):
+            out_vals |= out_bits[b].astype(np.int64) << b
+        expected = delta[:, 0] ^ z_init_val
+        assert np.array_equal(out_vals, expected)

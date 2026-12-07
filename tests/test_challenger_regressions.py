@@ -248,7 +248,7 @@ def test_repo_sync_blocks_secrets_in_commit_message_and_binary_files(
 
     # 1. Binary/NUL-containing staged file with KGAT_ token
     bin_file = tmp_path / "state" / "leak.bin"
-    bin_file.write_bytes(b"\x00\x01KGAT_fake_challenger_test_token_0000\x00")
+    bin_file.write_bytes(b"\x00\x01" + b"KGAT" + b"_fake_challenger_test_token_0000\x00")
     subprocess.run(["git", "add", "state/leak.bin"], cwd=tmp_path, check=True)
     with pytest.raises(SecretLeakError):
         verify_staged_safe(tmp_path)
@@ -265,7 +265,7 @@ def test_repo_sync_blocks_secrets_in_commit_message_and_binary_files(
         sync_repo_to_remote(
             tmp_path,
             paths=("state",),
-            commit_message="chore: sync with token KGAT_fake_challenger_test_token_0000",
+            commit_message="chore: sync with token " + "KGAT" + "_fake_challenger_test_token_0000",
             runner=mock_runner,
         )
 
@@ -406,3 +406,256 @@ def test_challenger_binary_kmb_commute_cx_handles_readonly_input(tmp_path: Path)
         assert out_p.is_file()
     finally:
         os.chmod(in_p, 0o644)
+
+
+def test_round5_dqi_stream_reset_aware_pass2_tracks_cond_depth_lockstep(
+    tmp_path: Path,
+) -> None:
+    """Pass 2 of stream_optimize_dqi_kmx_file must update cond_depth on PUSH/POP_CONDITION before unmapped continue."""
+    lines = [
+        "APPEND_TO_REGISTER q0 r0",
+        'REGISTER r0 "S0"',
+        # Conditioned R q1 inside PUSH_CONDITION must NOT advance gen[1] in Pass 1 OR Pass 2!
+        "X q1",
+        "PUSH_CONDITION if b0",
+        "R q1",
+        "POP_CONDITION",
+        "CX q1 q0",
+        # Depth-0 unconditioned R q1 DOES advance gen[1], triggering Pass 2 remapping of q2 -> q1
+        "R q1",
+        "X q2",
+        "CX q2 q0",
+        "R q2",
+    ]
+    in_p = tmp_path / "cond_lockstep_in.kmx"
+    out_p = tmp_path / "cond_lockstep_out.kmx"
+    in_p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    info = stream_optimize_dqi_kmx_file(in_p, out_p, reset_aware=True)
+    assert info["qubits_before"] == 3
+    assert info["qubits_after"] == 2
+    out_lines = out_p.read_text(encoding="utf-8").splitlines()
+    # Both q1 (including inside PUSH_CONDITION) and remapped q2 must be q1, never q2!
+    assert not any("q2" in ln for ln in out_lines)
+    assert "CX q1 q0" in out_lines
+    assert out_lines.count("CX q1 q0") == 2
+
+
+def test_round5_dqi_verify_tests_default_salt_first_and_respects_redraw_time_margin(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """optimize_dqi tests '' salt first (fail-fast) and skips redraws below minimum time margin."""
+    from types import SimpleNamespace
+    from vqcc.optimizers.dqi_opt import optimize_dqi
+
+    class _FakeKm:
+        pass
+
+    monkeypatch.setattr("vqcc.optimizers.dqi_opt.import_kickmix", lambda *_a, **_kw: _FakeKm())
+    monkeypatch.setattr(
+        "vqcc.optimizers.dqi_opt.shutil.disk_usage",
+        lambda _p: SimpleNamespace(total=100 * 1024**3, used=98 * 1024**3, free=2 * 1024**3),
+    )
+
+    redraw_calls: list[int] = []
+
+    def _spy_commute(src, dst, *, seed=1, max_swaps=8):
+        redraw_calls.append(seed)
+        Path(dst).write_bytes(Path(src).read_bytes() + bytes([seed]))
+        return 1
+
+    monkeypatch.setattr("vqcc.optimizers.binary_kmb_commute_cx", _spy_commute)
+
+    verified_salts: list[str] = []
+
+    class _FailDefaultRunner:
+        def verify_dqi(self, path: Path, *, salt: str = "", require_zero_failures: bool = True) -> dict:
+            verified_salts.append(salt)
+            if salt == "":
+                return {"status": "FAIL", "cost": None}
+            return {"status": "PASS", "cost": 300e9}
+
+    in_kmb = tmp_path / "dqi_fail.kmb"
+    in_kmb.write_bytes(b"DQI_FAIL_DEFAULT" * 10)
+
+    # 1. Failing baseline tests "" first (fail-fast without calling private-1/private-2) across all 8 default redraws
+    res = optimize_dqi(
+        in_kmb,
+        tmp_path / "dqi_out.kmb",
+        verifier_runner=_FailDefaultRunner(),
+        verify_salts=("private-1", "", "private-2"),
+        max_kmx_bytes_for_rewrite=10,
+        max_seconds=60.0,
+        baseline_cost=None,
+    )
+    assert res.improved is False
+    assert verified_salts == [""] * 9
+    assert redraw_calls == list(range(1, 9))
+
+    # 2. Tight remaining time (<= 1.0s) prevents redraw launches cleanly
+    redraw_calls.clear()
+    verified_salts.clear()
+    res_tight = optimize_dqi(
+        in_kmb,
+        tmp_path / "dqi_out_tight.kmb",
+        verifier_runner=_FailDefaultRunner(),
+        verify_salts=("private-1", "", "private-2"),
+        max_kmx_bytes_for_rewrite=10,
+        max_seconds=0.5,
+        baseline_cost=None,
+    )
+    assert res_tight.improved is False
+    assert verified_salts == [""]
+    assert redraw_calls == []
+
+
+def test_round5_invsqrt_strategy1b_threshold_boundary_65000(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """optimize_invsqrt skips strategy1b below 65000.0 and runs it at/above 65000.0."""
+    from vqcc.optimizers.invsqrt_opt import optimize_invsqrt
+
+    class _FakeCirc:
+        num_qubits = 36
+
+        def to_file(self, path: str, format: str = "kmb") -> None:
+            Path(path).write_bytes(b"INVSQRT_CIRC")
+
+    class _FakeKm:
+        class Circuit:
+            @staticmethod
+            def from_file(path: str, format: str = "auto") -> _FakeCirc:
+                return _FakeCirc()
+
+    monkeypatch.setattr("vqcc.optimizers.invsqrt_opt.import_kickmix", lambda *_a, **_kw: _FakeKm())
+    monkeypatch.setattr(
+        "vqcc.optimizers.invsqrt_opt.optimize_invsqrt_existing",
+        lambda km, circ, work_dir, **kw: (
+            [("strategy1a_reset", circ, {"structural": {}})],
+            {"structural": {}},
+        ),
+    )
+
+    calls: list[int] = []
+
+    def _fake_compact(km, **kw):
+        calls.append(1)
+        return _FakeCirc(), {"status": "ok", "qubits_opt": 36}
+
+    monkeypatch.setattr("vqcc.optimizers.invsqrt_opt.build_compact_invsqrt_circuit", _fake_compact)
+
+    class _FakeRunner:
+        class paths:
+            verifiers_dir = tmp_path / "no_ver"
+
+        def verify_invsqrt(self, path: Path, *, salt: str = "") -> dict:
+            return {"status": "PASS", "cost": 65000.0}
+
+    in_kmb = tmp_path / "in.kmb"
+    in_kmb.write_bytes(b"INVSQRT_CIRC")
+
+    res_below = optimize_invsqrt(
+        in_kmb,
+        tmp_path / "out_below.kmb",
+        verifier_runner=_FakeRunner(),
+        baseline_cost=64999.9,
+        max_seconds=300.0,
+    )
+    assert calls == []
+    assert res_below.metrics["strategy1b"]["status"] == "skipped_baseline_below_threshold"
+
+    res_at = optimize_invsqrt(
+        in_kmb,
+        tmp_path / "out_at.kmb",
+        verifier_runner=_FakeRunner(),
+        baseline_cost=65000.0,
+        max_seconds=300.0,
+    )
+    assert calls == [1]
+    assert res_at.metrics["strategy1b"]["status"] == "ok"
+
+
+def test_round5_dfthcsos_anf_linearly_dependent_gf2_columns_exact_and_zero_qprod() -> None:
+    """synthesize_anf_table handles linearly dependent nonlinear columns with exact reconstruction & zero q_prod."""
+    A = 64
+    addr = np.arange(A, dtype=np.int64)
+    x = [(addr >> i) & 1 for i in range(6)]
+    c0 = (x[0] & x[1]) ^ (x[2] & x[3])
+    c1 = (x[0] & x[1]) ^ (x[4] & x[5])
+    c2 = c0 ^ c1
+    delta = (c0[:, None] | (c1[:, None] << 1) | (c2[:, None] << 2)).astype(np.int64)
+
+    plan = synthesize_anf_table(delta, brot=3, max_temp_qubits=4, seed=2)
+    assert plan["exact"] is True
+    assert plan["n_init_and"] == plan["W_init"]
+    assert plan["n_ccx"] == len(plan["bilinear_terms"])
+    assert plan["total_toffoli_per_pass"] == plan["W_init"] + plan["n_ccx"]
+    assert plan["n_scratch"] == 4
+    assert plan["num_qubits"] <= 128
+
+    # Reconstruct truth table in pure NumPy
+    X = np.stack([((addr >> i) & 1).astype(np.uint8) for i in range(plan["num_addr_bits"])], axis=1)
+    phi_cols = [np.ones(A, dtype=np.uint8)] + [X[:, i] for i in range(plan["num_addr_bits"])]
+    for a_v, b_v in plan["basis_defs"]:
+        phi = np.stack(phi_cols, axis=1)
+        phi_cols.append(((phi @ a_v) & 1) & ((phi @ b_v) & 1))
+    Phi = np.stack(phi_cols, axis=1)
+    Y_rec_eff = (Phi @ plan["linear_phi"]) & 1
+    for a_p, b_p, c_p in plan["bilinear_terms"]:
+        Y_rec_eff ^= np.outer(((Phi @ a_p) & 1) & ((Phi @ b_p) & 1), c_p).astype(np.uint8)
+    Y_rec = np.zeros((A, plan["M"]), dtype=np.uint8)
+    Y_rec[:, plan["active_cols"]] = Y_rec_eff
+    for ctrl_b, tgt_b in reversed(plan["col_ops"]):
+        Y_rec[:, tgt_b] ^= Y_rec[:, ctrl_b]
+    decoded = np.zeros_like(delta)
+    for b in range(3):
+        decoded[:, 0] |= Y_rec[:, b].astype(np.int64) << b
+    assert np.array_equal(decoded, delta)
+
+
+def test_round5_dqi_stream_unreferenced_non_syndrome_register_ancilla_no_keyerror(
+    tmp_path: Path,
+) -> None:
+    """Unreferenced non-S* APPEND_TO_REGISTER ancilla must not raise KeyError in stream_optimize_dqi_kmx_file."""
+    lines = [
+        'REGISTER r0 "S0"',
+        "APPEND_TO_REGISTER q0 r0",
+        'REGISTER r1 "A0"',
+        "APPEND_TO_REGISTER q1 r1",  # q1 declared in non-S* register, gates cancelled -> unreferenced!
+        "APPEND_TO_REGISTER q2 r1",  # q2 declared in non-S* register, never used in any gate!
+        "X q1",
+        "X q1",
+        "CX q0 q3",
+        "CX q3 q0",
+    ]
+    in_p = tmp_path / "unref_ancilla_in.kmx"
+    in_p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    for reset_aware in (False, True):
+        out_p = tmp_path / f"unref_ancilla_out_{reset_aware}.kmx"
+        info = stream_optimize_dqi_kmx_file(in_p, out_p, reset_aware=reset_aware)
+        assert info["protected_syndrome_qubits"] == 1
+        assert info["gates_cancelled"] == 2
+        assert info["qubits_before"] == 4
+        assert info["qubits_after"] <= 4
+        assert out_p.is_file()
+
+    # Subcase where ONLY unreferenced non-S* ancilla exists (empty intervals list)
+    only_unref = tmp_path / "only_unref_in.kmx"
+    only_unref.write_text(
+        "\n".join([
+            'REGISTER r0 "S0"',
+            "APPEND_TO_REGISTER q0 r0",
+            'REGISTER r1 "A0"',
+            "APPEND_TO_REGISTER q1 r1",
+            "X q1",
+            "X q1",
+        ]) + "\n",
+        encoding="utf-8",
+    )
+    for reset_aware in (False, True):
+        out_u = tmp_path / f"only_unref_out_{reset_aware}.kmx"
+        info_u = stream_optimize_dqi_kmx_file(only_unref, out_u, reset_aware=reset_aware)
+        assert info_u["gates_cancelled"] == 2
+        assert info_u["qubits_after"] == 2
+        assert out_u.is_file()

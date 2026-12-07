@@ -458,7 +458,7 @@ def build_and_verify_submission(
                         verifiers_dir=runner.paths.verifiers_dir,
                         verify_salts=salts[:2] if len(salts) >= 2 else salts,
                         max_seconds=max_seconds,
-                        baseline_cost=base_cost,
+                        baseline_cost=base_cost if stage_a_shots_x in (None, 64) else None,
                         full_shot_cache=full_shot_cache,
                     )
                     artifact_ok = bool(opt_res.improved and out_p.is_file())
@@ -483,7 +483,7 @@ def build_and_verify_submission(
                         verifiers_dir=runner.paths.verifiers_dir,
                         verify_salts=FAST_SALTS,
                         max_seconds=max_seconds,
-                        baseline_cost=base_cost,
+                        baseline_cost=base_cost if stage_a_dfth_shots is None else None,
                     )
                     artifact_ok = bool(opt_res.improved and (out_p / "submission.npz").is_file())
                     if artifact_ok:
@@ -506,7 +506,7 @@ def build_and_verify_submission(
                         kickmix_dir=runner.paths.kickmix_dir,
                         verify_salts=salts,
                         max_seconds=max_seconds,
-                        baseline_cost=base_cost,
+                        baseline_cost=base_cost if stage_a_dqi_shots is None else None,
                         full_shot_cache=full_shot_cache,
                     )
                     artifact_ok = bool(opt_res.improved and out_p.is_file())

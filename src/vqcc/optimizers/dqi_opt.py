@@ -165,6 +165,7 @@ def stream_optimize_dqi_kmx_file(
     *,
     window_size: int = 64,
     unlink_input: bool = False,
+    reset_aware: bool = True,
 ) -> dict[str, Any]:
     """Two-pass disk-backed streaming gate cancellation and ancilla compaction for DQI .kmx files.
 
@@ -196,6 +197,8 @@ def stream_optimize_dqi_kmx_file(
     block_touches: dict[int, set[int]] = {}
     first_use: dict[int, int] = {}
     last_use: dict[int, int] = {}
+    gen: dict[int, int] = {}
+    used_in_cur_gen: set[int] = set()
 
     emitted_idx = 0
     lines_in = 0
@@ -214,7 +217,12 @@ def stream_optimize_dqi_kmx_file(
         ) as pass1_fh:
             p1_write = pass1_fh.write
 
-            def _emit_line(line_str: str, op_name: str, qids_t: tuple[int, ...]) -> None:
+            def _emit_line(
+                line_str: str,
+                op_name: str,
+                qids_t: tuple[int, ...],
+                has_cond: bool = False,
+            ) -> None:
                 nonlocal emitted_idx
                 p1_write(f"{line_str}\n")
                 idx = emitted_idx
@@ -244,23 +252,47 @@ def stream_optimize_dqi_kmx_file(
                 if not qids_t:
                     return
                 all_qubits.update(qids_t)
-                if cond_stack:
-                    cur_block = block_touches[cond_stack[-1]]
-                    for q in qids_t:
-                        if q not in first_use or idx < first_use[q]:
-                            first_use[q] = idx
-                        if q not in last_use or idx > last_use[q]:
-                            last_use[q] = idx
-                        cur_block.add(q)
+                if reset_aware:
+                    if cond_stack:
+                        cur_block = block_touches[cond_stack[-1]]
+                        for q in qids_t:
+                            used_in_cur_gen.add(q)
+                            vq = (gen.get(q, 0) << 24) | q
+                            if vq not in first_use or idx < first_use[vq]:
+                                first_use[vq] = idx
+                            if vq not in last_use or idx > last_use[vq]:
+                                last_use[vq] = idx
+                            cur_block.add(vq)
+                    else:
+                        for q in qids_t:
+                            used_in_cur_gen.add(q)
+                            vq = (gen.get(q, 0) << 24) | q
+                            if vq not in first_use:
+                                first_use[vq] = idx
+                            last_use[vq] = idx
+                    if not cond_stack and not has_cond and (op_name == "HMR" or op_name == "R"):
+                        rq = qids_t[0]
+                        if rq in used_in_cur_gen:
+                            gen[rq] = gen.get(rq, 0) + 1
+                            used_in_cur_gen.discard(rq)
                 else:
-                    for q in qids_t:
-                        if q not in first_use:
-                            first_use[q] = idx
-                        last_use[q] = idx
+                    if cond_stack:
+                        cur_block = block_touches[cond_stack[-1]]
+                        for q in qids_t:
+                            if q not in first_use or idx < first_use[q]:
+                                first_use[q] = idx
+                            if q not in last_use or idx > last_use[q]:
+                                last_use[q] = idx
+                            cur_block.add(q)
+                    else:
+                        for q in qids_t:
+                            if q not in first_use:
+                                first_use[q] = idx
+                            last_use[q] = idx
 
             def _flush_window() -> None:
-                for ev_raw, ev_op, _, _, ev_qids, _ in window:
-                    _emit_line(ev_raw, ev_op, ev_qids)
+                for ev_raw, ev_op, _, ev_cond, ev_qids, _ in window:
+                    _emit_line(ev_raw, ev_op, ev_qids, bool(ev_cond))
                 window.clear()
 
             for raw in in_fh:
@@ -342,15 +374,15 @@ def stream_optimize_dqi_kmx_file(
 
                 if op in flush_ops:
                     _flush_window()
-                    _emit_line(stripped, op, qids_t)
+                    _emit_line(stripped, op, qids_t, bool(cond))
                     continue
 
                 if op not in self_inv_ops:
                     c_op, c_args = op, tuple(args)
                     window.append((stripped, c_op, c_args, cond, qids_t, cbits_t))
                     if len(window) > window_size:
-                        ev_raw, ev_op, _, _, ev_qids, _ = window.pop(0)
-                        _emit_line(ev_raw, ev_op, ev_qids)
+                        ev_raw, ev_op, _, ev_cond, ev_qids, _ = window.pop(0)
+                        _emit_line(ev_raw, ev_op, ev_qids, bool(ev_cond))
                     continue
 
                 # Inline canonical key for common self-inverse gates
@@ -399,8 +431,8 @@ def stream_optimize_dqi_kmx_file(
                 else:
                     window.append((stripped, c_op, c_args, cond, qids_t, cbits_t))
                     if len(window) > window_size:
-                        ev_raw, ev_op, _, _, ev_qids, _ = window.pop(0)
-                        _emit_line(ev_raw, ev_op, ev_qids)
+                        ev_raw, ev_op, _, ev_cond, ev_qids, _ = window.pop(0)
+                        _emit_line(ev_raw, ev_op, ev_qids, bool(ev_cond))
 
             _flush_window()
 
@@ -455,20 +487,29 @@ def stream_optimize_dqi_kmx_file(
 
         free_low_ids = [i for i in range(max_protected + 1) if i not in protected]
         next_high_id = max_protected + 1
+        if reset_aware:
+            ancilla_set = set(ancillas)
+            virtual_ancillas = sorted(vq for vq in first_use if (vq & 0xFFFFFF) in ancilla_set)
+            seen_phys = {vq & 0xFFFFFF for vq in virtual_ancillas}
+            unreferenced_ancillas = [q for q in ancillas if q not in seen_phys]
+        else:
+            virtual_ancillas = [q for q in ancillas if q in first_use]
+            unreferenced_ancillas = [q for q in ancillas if q not in first_use]
+
         intervals = sorted(
-            [(first_use[q], last_use[q], q) for q in ancillas if q in first_use],
+            [(first_use[vq], last_use[vq], vq) for vq in virtual_ancillas],
             key=lambda item: (item[0], item[1], item[2]),
         )
 
         slots: list[tuple[int, int]] = []
         remap: dict[int, int] = {}
-        for start, end, q in intervals:
+        for start, end, vq in intervals:
             chosen_idx: int | None = None
             for s_idx, (phys_id, s_end) in enumerate(slots):
                 if s_end < start:
                     chosen_idx = s_idx
                     slots[s_idx] = (phys_id, end)
-                    remap[q] = phys_id
+                    remap[vq] = phys_id
                     break
             if chosen_idx is None:
                 if free_low_ids:
@@ -477,9 +518,9 @@ def stream_optimize_dqi_kmx_file(
                     phys_id = next_high_id
                     next_high_id += 1
                 slots.append((phys_id, end))
-                remap[q] = phys_id
+                remap[vq] = phys_id
 
-        for q in ancillas:
+        for q in unreferenced_ancillas:
             if q not in remap:
                 if free_low_ids:
                     phys_id = free_low_ids.pop(0)
@@ -501,8 +542,8 @@ def stream_optimize_dqi_kmx_file(
                 "lines_out": emitted_idx,
             }
 
-        q_str_map = {f"q{q}": f"q{new_q}" for q, new_q in remap.items() if q != new_q}
-        if not q_str_map:
+        any_remapped = any((vq & 0xFFFFFF) != new_q for vq, new_q in remap.items())
+        if not any_remapped:
             os.replace(pass1_path, out_p)
             return {
                 "gates_cancelled": gates_removed,
@@ -513,30 +554,96 @@ def stream_optimize_dqi_kmx_file(
                 "lines_out": emitted_idx,
             }
 
+        any_split = reset_aware and any((vq >> 24) > 0 for vq in remap)
+
         # Pass 2: stream pass1_path line-by-line remapping q<id> tokens
         unmapped_ops = _STREAM_UNMAPPED_OPS
         with pass1_path.open("r", encoding="utf-8", buffering=4 * 1024 * 1024) as p1_fh, pass2_tmp.open(
             "w", encoding="utf-8", buffering=4 * 1024 * 1024
         ) as p2_fh:
             p2_write = p2_fh.write
-            for raw in p1_fh:
-                line = raw.rstrip("\r\n")
-                if not line:
-                    continue
-                tokens = line.split()
-                if tokens[0] in unmapped_ops:
-                    p2_write(f"{line}\n")
-                    continue
-                changed = False
-                for i in range(1, len(tokens)):
-                    mapped = q_str_map.get(tokens[i])
-                    if mapped is not None:
-                        tokens[i] = mapped
-                        changed = True
-                if changed:
-                    p2_write(" ".join(tokens) + "\n")
-                else:
-                    p2_write(f"{line}\n")
+            if not any_split:
+                q_str_map = {f"q{q}": f"q{new_q}" for q, new_q in remap.items() if q != new_q}
+                for raw in p1_fh:
+                    line = raw.rstrip("\r\n")
+                    if not line:
+                        continue
+                    tokens = line.split()
+                    if tokens[0] in unmapped_ops:
+                        p2_write(f"{line}\n")
+                        continue
+                    changed = False
+                    for i in range(1, len(tokens)):
+                        mapped = q_str_map.get(tokens[i])
+                        if mapped is not None:
+                            tokens[i] = mapped
+                            changed = True
+                    if changed:
+                        p2_write(" ".join(tokens) + "\n")
+                    else:
+                        p2_write(f"{line}\n")
+            else:
+                cond_depth = 0
+                p2_gen: dict[int, int] = {}
+                p2_used: set[int] = set()
+                for raw in p1_fh:
+                    line = raw.rstrip("\r\n")
+                    if not line:
+                        continue
+                    tokens = line.split()
+                    op = tokens[0]
+                    if op == "PUSH_CONDITION":
+                        cond_depth += 1
+                        p2_write(f"{line}\n")
+                        continue
+                    if op == "POP_CONDITION":
+                        if cond_depth > 0:
+                            cond_depth -= 1
+                        p2_write(f"{line}\n")
+                        continue
+                    if op in unmapped_ops:
+                        p2_write(f"{line}\n")
+                        continue
+                    if op == "APPEND_TO_REGISTER":
+                        changed = False
+                        for i in range(1, len(tokens)):
+                            tok = tokens[i]
+                            qid = q_to_id.get(tok)
+                            if qid is None and len(tok) > 1 and tok[0] == "q" and tok[1:].isdigit():
+                                qid = int(tok[1:])
+                            if qid is not None and qid not in protected:
+                                phys = remap.get(qid, qid)
+                                if phys != qid:
+                                    tokens[i] = f"q{phys}"
+                                    changed = True
+                        p2_write((" ".join(tokens) + "\n") if changed else f"{line}\n")
+                        continue
+
+                    has_cond = (" if " in line) and ("if" in tokens[1:])
+                    changed = False
+                    first_qid: int | None = None
+                    for i in range(1, len(tokens)):
+                        tok = tokens[i]
+                        if tok == "if":
+                            break
+                        qid = q_to_id.get(tok)
+                        if qid is None and len(tok) > 1 and tok[0] == "q" and tok[1:].isdigit():
+                            qid = int(tok[1:])
+                        if qid is not None:
+                            if first_qid is None:
+                                first_qid = qid
+                            if qid not in protected:
+                                p2_used.add(qid)
+                                vq = (p2_gen.get(qid, 0) << 24) | qid
+                                phys = remap.get(vq, qid)
+                                if phys != qid:
+                                    tokens[i] = f"q{phys}"
+                                    changed = True
+                    if cond_depth == 0 and not has_cond and (op == "HMR" or op == "R") and first_qid is not None:
+                        if first_qid in p2_used:
+                            p2_gen[first_qid] = p2_gen.get(first_qid, 0) + 1
+                            p2_used.discard(first_qid)
+                    p2_write((" ".join(tokens) + "\n") if changed else f"{line}\n")
 
         pass1_path.unlink(missing_ok=True)
         os.replace(pass2_tmp, out_p)
@@ -560,7 +667,7 @@ def optimize_dqi(
     verifier_runner: Any | None = None,
     kickmix_dir: Path | str | None = None,
     verify_salts: Sequence[str] = ("", "private-1", "private-2", "private-3"),
-    max_redraws: int = 2,
+    max_redraws: int = 8,
     max_kmx_bytes_for_rewrite: int = 250 * 1024 * 1024,
     max_seconds: float | None = None,
     baseline_cost: float | None = None,
@@ -602,8 +709,13 @@ def optimize_dqi(
         if verifier_runner is None:
             return True, None
         c_sha = cand_sha or sha256_file(cand_path)
+        ordered_salts = (
+            ["", *(s for s in verify_salts if s != "")]
+            if "" in verify_salts
+            else list(verify_salts)
+        )
         costs: list[float] = []
-        for salt in verify_salts:
+        for salt in ordered_salts:
             cache_key = ("dqi", c_sha, salt, True)
             if full_shot_cache is not None and cache_key in full_shot_cache:
                 res = full_shot_cache[cache_key]
@@ -722,8 +834,8 @@ def optimize_dqi(
         else:
             metrics["skipped_rewrite_bytes"] = in_size
 
-        # Fast O(1)-RAM .kmb v2 commuting-CX redraw if baseline failed a salt or streaming was skipped/unaccepted
-        if max_redraws > 0 and (not best_passes or not can_stream_kmx or best_path is None):
+        # Fast O(1)-RAM .kmb v2 commuting-CX redraw if baseline failed a salt or streaming produced an unaccepted smaller circuit
+        if max_redraws > 0 and (not best_passes or compacted_reduced_kmb is not None):
             from vqcc.optimizers import binary_kmb_commute_cx
 
             redraw_sources: list[Path] = []
@@ -732,11 +844,14 @@ def optimize_dqi(
             if in_p.suffix.lower() == ".kmb":
                 redraw_sources.append(in_p)
 
+            min_redraw_rem = 120.0 if verifier_runner is not None else 30.0
             redraws_tried = 0
             for src_idx, src_kmb in enumerate(redraw_sources):
                 for seed in range(1, max_redraws + 1):
                     rem_now = _remaining_s()
-                    if rem_now is not None and rem_now <= 1.0:
+                    if rem_now is not None and (
+                        rem_now <= 1.0 or ((best_passes or best_path is not None) and rem_now < min_redraw_rem)
+                    ):
                         break
                     cand_tmp = out_p.with_suffix(f".redraw_{src_idx}_{seed}.kmb")
                     try:
@@ -747,6 +862,13 @@ def optimize_dqi(
                     if swaps <= 0:
                         cand_tmp.unlink(missing_ok=True)
                         continue
+                    rem_after_commute = _remaining_s()
+                    if rem_after_commute is not None and (
+                        rem_after_commute <= 1.0
+                        or ((best_passes or best_path is not None) and rem_after_commute < min_redraw_rem)
+                    ):
+                        cand_tmp.unlink(missing_ok=True)
+                        break
                     redraws_tried += 1
                     cand_sha = sha256_file(cand_tmp)
                     if verifier_runner is None:

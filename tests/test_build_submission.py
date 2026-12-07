@@ -556,3 +556,89 @@ def test_build_submission_skips_optimizers_under_tight_budget_and_caps_reserve(
         total_budget_s=16200.0,
     )
     assert large_caps == {"invsqrt": 2400.0, "dfthcsos": 3000.0, "dqi": 2400.0}
+
+
+def test_build_submission_subsampled_stage_a_passes_none_baseline_cost(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Round 5: subsampled Stage A shots must pass baseline_cost=None, while full shots pass exact base_cost."""
+    from vqcc.optimizers import OptimizerResult
+
+    # Case 1: CI Stage A flags (shots_x=64 full-shot, dqi_shots=4096 subsampled, dfth_shots=4 subsampled)
+    ws1 = tmp_path / "subsampled"
+    m_path1, runner1, _ = _setup_pipeline_workspace(ws1, with_sample=False)
+    monkeypatch.setattr("vqcc.build_submission.time.monotonic", lambda: 100.0)
+
+    seen_1: dict[str, dict] = {}
+
+    def _rec_inv1(in_p, out_p, **kw):
+        seen_1["invsqrt"] = kw
+        return OptimizerResult("invsqrt", False, str(in_p), str(out_p))
+
+    def _rec_dft1(in_d, out_d, **kw):
+        seen_1["dfthcsos"] = kw
+        return OptimizerResult("dfthcsos", False, str(in_d), str(out_d))
+
+    def _rec_dqi1(in_p, out_p, **kw):
+        seen_1["dqi"] = kw
+        # Snapshot cache BEFORE Stage B runs
+        seen_1["cache_keys_during_opt"] = set(kw["full_shot_cache"].keys())
+        return OptimizerResult("dqi", False, str(in_p), str(out_p))
+
+    monkeypatch.setattr("vqcc.build_submission.optimize_invsqrt", _rec_inv1)
+    monkeypatch.setattr("vqcc.build_submission.optimize_dfthcsos", _rec_dft1)
+    monkeypatch.setattr("vqcc.build_submission.optimize_dqi", _rec_dqi1)
+
+    build_and_verify_submission(
+        work_dir=ws1,
+        manifest_path=m_path1,
+        verifier_runner=runner1,
+        salts=("",),
+        run_optimizers=True,
+        total_budget_s=1000.0,
+        stage_a_shots_x=64,
+        stage_a_dqi_shots=4096,
+        stage_a_dfth_shots=4,
+    )
+
+    assert seen_1["invsqrt"]["baseline_cost"] == pytest.approx(60000.0)
+    assert seen_1["dfthcsos"]["baseline_cost"] is None
+    assert seen_1["dqi"]["baseline_cost"] is None
+    cache_keys = seen_1["cache_keys_during_opt"]
+    assert any(k[0] == "invsqrt" for k in cache_keys)
+    assert not any(k[0] == "dqi" for k in cache_keys)
+    assert not any(k[0] == "dfthcsos" for k in cache_keys)
+
+    # Case 2: stage_a_shots_x=128 (subsampled) while stage_a_dqi_shots=None & stage_a_dfth_shots=None (full-shot)
+    ws2 = tmp_path / "full_dqi_dfth"
+    m_path2, runner2, _ = _setup_pipeline_workspace(ws2, with_sample=False)
+    seen_2: dict[str, dict] = {}
+
+    monkeypatch.setattr(
+        "vqcc.build_submission.optimize_invsqrt",
+        lambda in_p, out_p, **kw: seen_2.__setitem__("invsqrt", kw) or OptimizerResult("invsqrt", False, str(in_p), str(out_p)),
+    )
+    monkeypatch.setattr(
+        "vqcc.build_submission.optimize_dfthcsos",
+        lambda in_d, out_d, **kw: seen_2.__setitem__("dfthcsos", kw) or OptimizerResult("dfthcsos", False, str(in_d), str(out_d)),
+    )
+    monkeypatch.setattr(
+        "vqcc.build_submission.optimize_dqi",
+        lambda in_p, out_p, **kw: seen_2.__setitem__("dqi", kw) or OptimizerResult("dqi", False, str(in_p), str(out_p)),
+    )
+
+    build_and_verify_submission(
+        work_dir=ws2,
+        manifest_path=m_path2,
+        verifier_runner=runner2,
+        salts=("",),
+        run_optimizers=True,
+        total_budget_s=1000.0,
+        stage_a_shots_x=128,
+        stage_a_dqi_shots=None,
+        stage_a_dfth_shots=None,
+    )
+
+    assert seen_2["invsqrt"]["baseline_cost"] is None
+    assert seen_2["dfthcsos"]["baseline_cost"] == pytest.approx(240e6)
+    assert seen_2["dqi"]["baseline_cost"] == pytest.approx(305e9)

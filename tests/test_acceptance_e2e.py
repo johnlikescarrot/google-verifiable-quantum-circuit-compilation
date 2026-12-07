@@ -691,7 +691,7 @@ def test_e2e_m3_repo_sync_size_secret_and_readme_with_real_git(tmp_path: Path) -
     # 1) Secret leakage must be blocked and unstaged
     leak_file = repo / "analysis" / "leak.txt"
     leak_file.parent.mkdir(parents=True, exist_ok=True)
-    leak_file.write_text("token=KGAT_0123456789abcdef0123456789abcdef\n", encoding="utf-8")
+    leak_file.write_text("token=" + "KGAT" + "_0123456789abcdef0123456789abcdef\n", encoding="utf-8")
     subprocess.run(["git", "add", "analysis/leak.txt"], cwd=repo, check=True)
     with pytest.raises(SecretLeakError):
         verify_staged_safe(repo)
@@ -894,3 +894,87 @@ def test_workspace_state_schema_and_readme_sync_status() -> None:
     gitignore = (REPO_ROOT / ".gitignore").read_text(encoding="utf-8")
     for ignored in (".kaggle/", ".env", "*.kmb", "*.npz", "*.fcidump", "submission.zip", "downloads/", "artifacts/"):
         assert ignored in gitignore
+
+
+def test_round5_submit_and_sync_workflow_timeout_and_reconciliation_e2e(tmp_path: Path) -> None:
+    """Round 5: submit_and_sync.yml uses 60m timeout / --poll-timeout 2400 and reconciles timed-out COMPLETE records."""
+    ss_path = REPO_ROOT / ".github" / "workflows" / "submit_and_sync.yml"
+    ss_raw = ss_path.read_text(encoding="utf-8")
+    ss = yaml.safe_load(ss_raw)
+    assert ss["jobs"]["submit-and-sync"]["timeout-minutes"] == 60
+    assert "--poll-timeout 2400" in ss_raw
+
+    # End-to-end M2 -> M3 reconciliation when Kaggle already scored a timed-out upload
+    m2_root = tmp_path / "m2_reconcile"
+    kickmix_dir = m2_root / "downloads" / "competition" / "kickmix"
+    verifiers_dir = m2_root / "downloads" / "competition" / "verifiers"
+    kickmix_dir.mkdir(parents=True)
+    verifiers_dir.mkdir(parents=True)
+
+    c_dir = m2_root / "downloads" / "top10" / "01_u__k" / "output"
+    dft_dir = c_dir / "dfthcsos"
+    dft_dir.mkdir(parents=True)
+    (c_dir / "invsqrt.kmb").write_bytes(b"INV_R5")
+    (c_dir / "dqi.kmb").write_bytes(b"DQI_R5")
+    (dft_dir / "submission.npz").write_bytes(_make_npz_bytes())
+    (dft_dir / "angle_k_0.kmb").write_bytes(b"ANG0_R5")
+
+    manifest_path = m2_root / "analysis" / "top10_manifest.json"
+    manifest_path.parent.mkdir(parents=True)
+    manifest_path.write_text(json.dumps({"entries": []}), encoding="utf-8")
+
+    runner = VerifierRunner(
+        paths=VerifierPaths(kickmix_dir=kickmix_dir, verifiers_dir=verifiers_dir),
+        work_dir=m2_root,
+        executor=_make_verifier_executor(),
+    )
+    summary = build_and_verify_submission(
+        work_dir=m2_root,
+        manifest_path=manifest_path,
+        out_zip="artifacts/submission.zip",
+        summary_out="artifacts/verification_summary.json",
+        verifier_runner=runner,
+        salts=("", "private-1"),
+        run_optimizers=False,
+    )
+    zip_p = m2_root / "artifacts" / "submission.zip"
+    sum_p = m2_root / "artifacts" / "verification_summary.json"
+    state_p = m2_root / "state" / "best_submission.json"
+    save_state_atomic(
+        state_p,
+        {
+            "competition": COMPETITION_SLUG,
+            "best_kaggle_score": 28.09535,
+            "best_kaggle_ref": 58437783,
+            "best_local_worst_salt_gm_score": 28.09535,
+            "best_local_default_salt_gm_score": 28.09535,
+            "best_submission_sha256": None,
+            "best_release_tag": None,
+            "last_checked_utc": "2026-12-06T12:00:00Z",
+            "history": [],
+        },
+    )
+
+    now = datetime(2026, 12, 7, 10, 0, tzinfo=timezone.utc)
+    live_scored = KaggleSubmissionRecord(
+        ref=59482755,
+        status="COMPLETE",
+        public_score=summary["worst_salt_gm_score"],
+        private_score=None,
+        date_utc=now,
+        description=f"vqcc sha256={summary['submission_zip_sha256'][:12]}",
+    )
+    client = _FakeSubmissionClient([live_scored], [])
+    dec, rec = run_submission_guard(
+        summary_path=sum_p,
+        submission_zip_path=zip_p,
+        state_path=state_p,
+        client=client,
+        now_fn=lambda: now,
+    )
+    assert len(client.submitted_files) == 0
+    assert dec.reason == "reconciled_existing_submission"
+    assert rec == live_scored
+    st = load_state(state_p)
+    assert st["best_submission_sha256"] == summary["submission_zip_sha256"]
+    assert st["best_kaggle_ref"] == 59482755

@@ -33,7 +33,7 @@ concurrency:
 jobs:
   submit-and-sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
 
     steps:
@@ -139,6 +139,7 @@ jobs:
             --submission-zip artifacts/submission.zip
             --state state/best_submission.json
             --decision-out artifacts/submission_decision.json
+            --poll-timeout 2400
           )
           if [ "${{ inputs.force_reserve }}" = "true" ]; then
             ARGS+=(--force-reserve)

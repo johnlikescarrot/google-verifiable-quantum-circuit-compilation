@@ -52,6 +52,10 @@ REFIT_MARGIN_LAMBDA_MIN = 49.0001
 _ANGLE_PATTERN = re.compile(r"^angle_k_(\d+)\.(kmb|kmx)$")
 
 
+class _DeadlineReached(Exception):
+    """Internal control-flow signal when an optimization time budget expires."""
+
+
 def purge_angle_files(directory: Path | str) -> int:
     """Remove all stale angle_k_* files from a dfthcsos staging directory."""
     d = Path(directory)
@@ -594,6 +598,36 @@ def refit_weights_slsqp(
     best_x = x_cur.copy()
     best_eff = float(base_eval["lambda_eff"]) if is_feasible(base_eval) else float("inf")
 
+    def _infeas_viol(ev: dict[str, Any]) -> float:
+        v0 = max(0.0, float(ev["error_1"]) - error_1_max)
+        v1 = max(0.0, float(ev["error_2"]) - error_2_max)
+        v2 = max(0.0, e_gap_min - float(ev["E_gap"]))
+        v3 = max(0.0, lambda_min - float(ev["Lambda"]))
+        v4 = max(0.0, float(ev["E_gap"]) - 2.0 * float(ev["Lambda"]) + 1e-6)
+        dom = 0.0 if (ev["gap_in_domain"] and math.isfinite(float(ev["lambda_eff"]))) else 1e3
+        return v0 * v0 + v1 * v1 + v2 * v2 + v3 * v3 + v4 * v4 + dom
+
+    best_infeas_x = x_cur.copy()
+    best_infeas_viol = _infeas_viol(base_eval)
+    best_infeas_ev = base_eval
+
+    def _record_eval(x_cand: np.ndarray, ev: dict[str, Any]) -> bool:
+        nonlocal best_eff, best_x, best_infeas_x, best_infeas_viol, best_infeas_ev
+        if is_feasible(ev):
+            eff_v = float(ev["lambda_eff"])
+            if eff_v < best_eff:
+                best_eff = eff_v
+                best_x = x_cand.copy()
+            return True
+        viol_v = _infeas_viol(ev)
+        # Never regress an already-satisfied error_2 gate when falling back to infeasible best
+        e2_regressed = float(base_eval["error_2"]) <= error_2_max and float(ev["error_2"]) > error_2_max
+        if (not e2_regressed) and viol_v < best_infeas_viol:
+            best_infeas_viol = viol_v
+            best_infeas_x = x_cand.copy()
+            best_infeas_ev = ev
+        return False
+
     mu = np.zeros(5, dtype=np.float64)
     rho = 1e4
 
@@ -630,11 +664,8 @@ def refit_weights_slsqp(
         mu = np.maximum(0.0, mu + rho * c_exact)
         rho = min(1e8, rho * 10.0)
 
-        if is_feasible(exact):
+        if _record_eval(x_try, exact):
             x_cur = x_try.copy()
-            if float(exact["lambda_eff"]) < best_eff:
-                best_eff = float(exact["lambda_eff"])
-                best_x = x_try.copy()
         elif not math.isfinite(best_eff):
             x_cur = x_try.copy()
 
@@ -758,12 +789,10 @@ def refit_weights_slsqp(
                         y_hist.pop(0)
 
                 x_owl, f_val, grad, v_info = x_next, f_next, g_next, v_next
-                # Soft-threshold sub-1e-9 noise entries and check exact feasibility
+                # Check exact feasibility and record minimum violation fallback
                 w_try, h2_try = unpack(x_owl)
                 exact = model.evaluate(w_try, h2_try, eps_smooth=0.0)
-                if is_feasible(exact) and float(exact["lambda_eff"]) < best_eff:
-                    best_eff = float(exact["lambda_eff"])
-                    best_x = x_owl.copy()
+                _record_eval(x_owl, exact)
 
             # Tighten ALM multipliers slightly between OWL-QN stages
             w_o, h2_o = unpack(x_owl)
@@ -781,7 +810,7 @@ def refit_weights_slsqp(
             mu = np.maximum(0.0, mu + rho * c_o)
             rho = min(1e8, rho * 10.0)
 
-    w_best, h2_best = unpack(best_x)
+    w_best, h2_best = unpack(best_x if math.isfinite(best_eff) else best_infeas_x)
     final_eval = model.evaluate(w_best, h2_best, eps_smooth=0.0)
     return w_best, h2_best, {
         "lambda_eff_before": float(base_eval["lambda_eff"]),
@@ -1140,7 +1169,7 @@ def synthesize_anf_table(
     if np.any(R_2):
         # Stage 3A: Greedy bilinear rank-1 compression when beneficial (especially for sparse/small tables)
         # Check if all-pairs Phi[:, i] & Phi[:, j] finds high-gain shared multi-bit terms
-        if A <= 512 or int(R_2.sum()) < A * r_eff // 4:
+        if A <= 1024 or int(R_2.sum()) < A * r_eff // 4:
             ii, jj = np.triu_indices(D)
             Pairs_f = (Phi[:, ii] & Phi[:, jj]).astype(np.float32)
             n_uv_all = Pairs_f.sum(axis=0)
@@ -1151,28 +1180,33 @@ def synthesize_anf_table(
                 col_sums = Pairs_f.T @ R_2.astype(np.float32)
                 gains = np.maximum(0.0, 2.0 * col_sums - n_uv_all[:, None]).sum(axis=1)
                 best_p = int(np.argmax(gains))
-                if gains[best_p] < max(12.0, 0.08 * rem_ones):
+                if gains[best_p] < max(16.0, 0.06 * rem_ones):
                     break
                 i_p, j_p = int(ii[best_p]), int(jj[best_p])
                 c_mask = (2.0 * col_sums[best_p] > n_uv_all[best_p]).astype(np.uint8)
                 if not np.any(c_mask):
                     break
-                a_p = np.zeros(D, dtype=np.uint8)
-                b_p = np.zeros(D, dtype=np.uint8)
-                a_p[i_p] = 1
-                b_p[j_p] = 1
-                uv = Phi[:, i_p] & Phi[:, j_p]
-                bilinear_terms.append((a_p, b_p, c_mask))
-                R_2 ^= np.outer(uv, c_mask).astype(np.uint8)
+                if i_p == j_p:
+                    # Linear term: fold directly into L_phi with 0 Toffolis
+                    L_phi[i_p, c_mask.astype(bool)] ^= 1
+                    R_2 ^= np.outer(Phi[:, i_p], c_mask).astype(np.uint8)
+                else:
+                    a_p = np.zeros(D, dtype=np.uint8)
+                    b_p = np.zeros(D, dtype=np.uint8)
+                    a_p[i_p] = 1
+                    b_p[j_p] = 1
+                    uv = Phi[:, i_p] & Phi[:, j_p]
+                    bilinear_terms.append((a_p, b_p, c_mask))
+                    R_2 ^= np.outer(uv, c_mask).astype(np.uint8)
 
         # Stage 3B: Exact GF(2) multi-RHS completion on remaining non-zero rows & active columns
         nz_cols = [m for m in range(r_eff) if np.any(R_2[:, m])]
         if nz_cols:
             R_rem = R_2[:, nz_cols].copy()
-            # Note: solve on ALL A rows (or exact non-zero rows with zero-error outside)
-            # Solving on all A rows of A_sys = [Phi, Phi * v_1, ..., Phi * v_K] guarantees 0 error everywhere!
+            # Solving on all A rows of A_sys = [Phi, Phi * v_1, ..., Phi * v_K] guarantees 0 error everywhere
             nz_row_count = int(np.any(R_rem, axis=1).sum())
             k_est = max(1, math.ceil(nz_row_count / max(1, D)))
+            k_cols = len(nz_cols)
             for k_try in range(k_est, k_est + 6):
                 betas = rng.integers(0, 2, size=(k_try, D), dtype=np.uint8)
                 # Ensure non-zero masks
@@ -1188,12 +1222,11 @@ def synthesize_anf_table(
                     L_phi[:, nz_cols] ^= X_sol[:D, :]
                     for kb in range(k_try):
                         A_kb = X_sol[(kb + 1) * D : (kb + 2) * D, :]  # (D, len(nz_cols))
-                        # Factor A_kb over GF(2) column-basis so shared columns use 1 init_and+del_and!
-                        _, _, A_kb_work = _gf2_column_rref_basis(A_kb)
-                        # Check rank of A_kb: express each column in A_kb via its row-basis?
-                        # Actually, each independent column of A_kb is a distinct u_{kb, c} & v_{kb},
-                        # and identical/linear-combo columns share the same u_{kb, c} via multi-bit c_mask!
-                        # Group identical columns of A_kb first (1 term per unique non-zero column!)
+                        if not np.any(A_kb):
+                            continue
+                        beta_kb = betas[kb].copy()
+
+                        # Option 1: Group identical non-zero columns of A_kb
                         col_groups: dict[bytes, list[int]] = {}
                         for loc_idx, orig_m in enumerate(nz_cols):
                             a_col = A_kb[:, loc_idx]
@@ -1201,12 +1234,51 @@ def synthesize_anf_table(
                                 continue
                             key = a_col.tobytes()
                             col_groups.setdefault(key, []).append(orig_m)
+                        unique_terms: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
                         for key, m_list in col_groups.items():
                             a_col = np.frombuffer(key, dtype=np.uint8).copy()
                             c_mask = np.zeros(r_eff, dtype=np.uint8)
                             for om in m_list:
                                 c_mask[om] = 1
-                            bilinear_terms.append((a_col, betas[kb].copy(), c_mask))
+                            unique_terms.append((a_col, beta_kb.copy(), c_mask))
+
+                        # Option 2: Factor A_kb over its GF(2) column basis (linearly dependent cols share 1 CCX)
+                        R_kb = A_kb.copy()
+                        piv_cols_kb: list[int] = []
+                        r_cur = 0
+                        for c in range(k_cols):
+                            nz_r = np.nonzero(R_kb[r_cur:, c])[0]
+                            if len(nz_r) == 0:
+                                continue
+                            r_piv = r_cur + int(nz_r[0])
+                            if r_piv != r_cur:
+                                R_kb[[r_cur, r_piv]] = R_kb[[r_piv, r_cur]]
+                            elim = R_kb[:, c] == 1
+                            elim[r_cur] = False
+                            R_kb[elim] ^= R_kb[r_cur]
+                            piv_cols_kb.append(c)
+                            r_cur += 1
+
+                        basis_terms: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
+                        if piv_cols_kb:
+                            U_basis = A_kb[:, piv_cols_kb]  # (D, r_kb)
+                            C_coeff = R_kb[: len(piv_cols_kb), :]  # (r_kb, k_cols)
+                            if np.array_equal((U_basis @ C_coeff) & 1, A_kb):
+                                for t_idx in range(len(piv_cols_kb)):
+                                    a_col = U_basis[:, t_idx].copy()
+                                    if not np.any(a_col):
+                                        continue
+                                    c_mask = np.zeros(r_eff, dtype=np.uint8)
+                                    for loc_idx, orig_m in enumerate(nz_cols):
+                                        if C_coeff[t_idx, loc_idx]:
+                                            c_mask[orig_m] = 1
+                                    if np.any(c_mask):
+                                        basis_terms.append((a_col, beta_kb.copy(), c_mask))
+
+                        if basis_terms and len(basis_terms) < len(unique_terms):
+                            bilinear_terms.extend(basis_terms)
+                        else:
+                            bilinear_terms.extend(unique_terms)
                     R_2[:, nz_cols] = 0
                     break
             if np.any(R_2):
@@ -1249,7 +1321,8 @@ def synthesize_anf_table(
     L_phi_pruned = L_phi[kept_cols, :]
     terms_pruned: list[tuple[np.ndarray, np.ndarray, np.ndarray]] = []
     for a_p, b_p, c_p in bilinear_terms:
-        terms_pruned.append((a_p[kept_cols].copy(), b_p[kept_cols].copy(), c_p.copy()))
+        if np.any(c_p):
+            terms_pruned.append((a_p[kept_cols].copy(), b_p[kept_cols].copy(), c_p.copy()))
 
     W_init = len(basis_defs)
     Phi_pruned = Phi[:, kept_cols]
@@ -1270,9 +1343,8 @@ def synthesize_anf_table(
     if not np.array_equal(Y_rec, Y):
         raise AssertionError("synthesize_anf_table failed 100% NumPy truth-table verification!")
 
-    n_ccx = sum(1 for _, _, c_p in terms_pruned if int(c_p.sum()) == 1)
-    n_prod_and = sum(1 for _, _, c_p in terms_pruned if int(c_p.sum()) >= 2)
-    n_init_and = W_init + n_prod_and
+    n_ccx = len(terms_pruned)
+    n_init_and = W_init
     total_tof = n_init_and + n_ccx
     n_scratch = 4 if (W_init > 0 or len(terms_pruned) > 0) else 0
     total_qubits = num_addr_bits + M + W_init + n_scratch
@@ -1384,22 +1456,20 @@ def build_anf_angle_k_circuit(
     for m_idx, word_bit in enumerate(active_cols):
         _emit_linear_to_target(builder, L_phi[:, m_idx], phi_qubits, word_qubits[word_bit])
 
-    # 4. Stage 3: Bilinear rank-1 terms u_p * v_p -> c_p
+    # 4. Stage 3: Bilinear rank-1 terms u_p * v_p -> c_p (zero-q_prod multi-target CCX)
     if bilinear_terms:
-        q_u, q_v, q_prod = scratch[0], scratch[1], scratch[2]
+        q_u, q_v = scratch[0], scratch[1]
         for a_p, b_p, c_p in bilinear_terms:
             tgts = [word_qubits[active_cols[m]] for m in np.nonzero(c_p)[0]]
             if not tgts:
                 continue
             _emit_linear_to_target(builder, a_p, phi_qubits, q_u)
             _emit_linear_to_target(builder, b_p, phi_qubits, q_v)
-            if len(tgts) == 1:
-                builder.ccx(q_u, q_v, tgts[0])
-            else:
-                builder.init_and(q_u, q_v, q_prod)
-                for tgt in tgts:
-                    builder.cx(q_prod, tgt)
-                builder.del_and(q_u, q_v, q_prod)
+            for tgt in tgts[1:]:
+                builder.cx(tgts[0], tgt)
+            builder.ccx(q_u, q_v, tgts[0])
+            for tgt in tgts[1:]:
+                builder.cx(tgts[0], tgt)
             _uncompute_linear_from_target(builder, b_p, phi_qubits, q_v)
             _uncompute_linear_from_target(builder, a_p, phi_qubits, q_u)
 
@@ -1460,6 +1530,231 @@ def build_anf_angle_k_family(
 # ---------------------------------------------------------------------------
 
 
+def _solve_w_rc_for_x(
+    u_2b: np.ndarray,
+    w: np.ndarray,
+    h1_base: np.ndarray,
+    e_const: float,
+    energy_upper: float,
+    *,
+    w_rc_init: np.ndarray | Sequence[np.ndarray] | None = None,
+    e_gap_min: float = REFIT_MARGIN_E_GAP_MIN,
+    lambda_min: float = REFIT_MARGIN_LAMBDA_MIN,
+    schedule: Sequence[tuple[float, int]] = ((1e-4, 40), (1e-6, 50), (1e-8, 40)),
+    deadline: float | None = None,
+) -> tuple[np.ndarray, dict[str, Any]]:
+    """Optimize `W_rc = H2_I - sum_b W` via L-BFGS-B ALM for fixed `(u_2b, W)`.
+
+    Minimizes `lambda_eff` subject to `E_gap >= e_gap_min`, `Lambda >= lambda_min`,
+    and `E_gap <= 2 * Lambda - 1e-6`. Tests both `0` and any provided warm-start(s),
+    returning `(H2_I, meta)` where `H2_I = W_rc + sum_b W`.
+    """
+    w_arr = np.asarray(w, dtype=np.float64)
+    R, B, C = w_arr.shape
+    u_arr = np.asarray(u_2b, dtype=np.float64).reshape(R * B, -1)
+    u_arr = u_arr / np.maximum(np.linalg.norm(u_arr, axis=1, keepdims=True), 1e-12)
+    h1_base_f = np.asarray(h1_base, dtype=np.float64)
+    e_const_f = float(e_const)
+    e_upper_f = float(energy_upper)
+
+    sum_w = np.sum(w_arr, axis=1)  # (R, C)
+    abs_w_sum = np.sum(np.abs(w_arr), axis=1)  # (R, C)
+
+    def _eval_w_rc(w_rc_mat: np.ndarray, eps_s: float, with_grad: bool) -> dict[str, Any]:
+        coef = np.einsum("rc,rbc->rb", w_rc_mat, w_arr)  # (R, B)
+        h1p = h1_base_f - (u_arr * coef.reshape(-1, 1)).T @ u_arr
+        h1p = 0.5 * (h1p + h1p.T)
+        evals, evecs = np.linalg.eigh(h1p)
+        h2_i = w_rc_mat + sum_w
+
+        if eps_s > 0.0:
+            aev = np.sqrt(evals * evals + eps_s * eps_s) - eps_s
+            ah2 = np.sqrt(h2_i * h2_i + eps_s * eps_s) - eps_s
+        else:
+            aev = np.abs(evals)
+            ah2 = np.abs(h2_i)
+
+        lam_h1 = float(np.sum(aev))
+        s_rc = abs_w_sum + ah2
+        lam_h2 = float(0.25 * np.sum(np.square(s_rc)))
+        lam_tot = lam_h1 + lam_h2
+        e_sos = e_const_f - (lam_h1 - float(np.sum(evals))) - 0.5 * float(np.sum(w_rc_mat * w_rc_mat))
+        e_gap = e_upper_f - e_sos
+        rad = e_gap * (2.0 * lam_tot - e_gap)
+        gap_in_domain = e_gap > 0.0 and rad > 0.0
+        lam_eff = math.sqrt(rad) if gap_in_domain else float("nan")
+
+        out: dict[str, Any] = {
+            "lambda_eff": lam_eff,
+            "E_gap": e_gap,
+            "Lambda": lam_tot,
+            "gap_in_domain": gap_in_domain,
+            "h1p": h1p,
+            "evecs": evecs,
+            "evals": evals,
+        }
+        if not with_grad:
+            return out
+
+        if eps_s > 0.0:
+            sign_ev = evals / np.sqrt(evals * evals + eps_s * eps_s)
+            sh2 = h2_i / np.sqrt(h2_i * h2_i + eps_s * eps_s)
+        else:
+            sign_ev = np.sign(evals)
+            sh2 = np.sign(h2_i)
+
+        u_proj_sq = np.square(u_arr @ evecs)  # (R*B, N)
+        g_coef_l1 = -(u_proj_sq @ sign_ev).reshape(R, B)
+        g_coef_g1 = -(u_proj_sq @ (sign_ev - 1.0)).reshape(R, B)
+        grad_lam = np.einsum("rb,rbc->rc", g_coef_l1, w_arr) + 0.5 * s_rc * sh2
+        grad_gap = np.einsum("rb,rbc->rc", g_coef_g1, w_arr) + w_rc_mat
+
+        if gap_in_domain and math.isfinite(lam_eff):
+            le = max(lam_eff, 1e-12)
+            grad_eff = ((lam_tot - e_gap) / le) * grad_gap + (e_gap / le) * grad_lam
+        else:
+            grad_eff = np.zeros((R, C), dtype=np.float64)
+
+        out["grad_lam"] = grad_lam
+        out["grad_gap"] = grad_gap
+        out["grad_eff"] = grad_eff
+        return out
+
+    def _is_feasible(ev: Mapping[str, Any]) -> bool:
+        return bool(
+            ev["gap_in_domain"]
+            and math.isfinite(float(ev["lambda_eff"]))
+            and float(ev["E_gap"]) >= e_gap_min
+            and float(ev["Lambda"]) >= lambda_min
+            and float(ev["E_gap"]) <= 2.0 * float(ev["Lambda"]) - 1e-6
+        )
+
+    def _viol(ev: Mapping[str, Any]) -> float:
+        c0 = max(0.0, e_gap_min - float(ev["E_gap"]))
+        c1 = max(0.0, lambda_min - float(ev["Lambda"]))
+        c2 = max(0.0, float(ev["E_gap"]) - 2.0 * float(ev["Lambda"]) + 1e-6)
+        return c0 * c0 + c1 * c1 + c2 * c2
+
+    candidates: list[np.ndarray] = [np.zeros((R, C), dtype=np.float64)]
+    if w_rc_init is not None:
+        if isinstance(w_rc_init, np.ndarray):
+            arr = np.asarray(w_rc_init, dtype=np.float64)
+            if arr.shape == (R, C) and np.all(np.isfinite(arr)) and not np.allclose(arr, 0.0):
+                candidates.append(arr.copy())
+        else:
+            for item in w_rc_init:
+                arr = np.asarray(item, dtype=np.float64)
+                if arr.shape == (R, C) and np.all(np.isfinite(arr)) and not np.allclose(arr, 0.0):
+                    candidates.append(arr.copy())
+
+    best_w_rc = candidates[0].copy()
+    best_ev = _eval_w_rc(best_w_rc, 0.0, False)
+    best_feasible = _is_feasible(best_ev)
+    best_eff = float(best_ev["lambda_eff"]) if best_feasible else float("inf")
+    best_viol = _viol(best_ev)
+
+    def _maybe_update(w_rc_mat: np.ndarray, ev: dict[str, Any]) -> None:
+        nonlocal best_w_rc, best_ev, best_feasible, best_eff, best_viol
+        feas = _is_feasible(ev)
+        viol = _viol(ev)
+        eff = float(ev["lambda_eff"]) if feas else float("inf")
+        if feas and (not best_feasible or eff < best_eff):
+            best_feasible = True
+            best_eff = eff
+            best_viol = 0.0
+            best_w_rc = w_rc_mat.copy()
+            best_ev = ev
+        elif (not best_feasible) and (viol < best_viol - 1e-12):
+            best_viol = viol
+            best_w_rc = w_rc_mat.copy()
+            best_ev = ev
+
+    for cand_w_rc in candidates:
+        ev_c = _eval_w_rc(cand_w_rc, 0.0, False)
+        _maybe_update(cand_w_rc, ev_c)
+
+        x_cur = cand_w_rc.ravel().copy()
+        mu = np.zeros(3, dtype=np.float64)
+        rho = 1e4
+
+        for eps_s, maxiter in schedule:
+            if deadline is not None and time.monotonic() >= deadline:
+                break
+
+            local_best_f = float("inf")
+            local_best_x = x_cur.copy()
+
+            def _alm_obj(x: np.ndarray, _eps: float = eps_s) -> tuple[float, np.ndarray]:
+                nonlocal local_best_f, local_best_x
+                if deadline is not None and time.monotonic() >= deadline:
+                    raise _DeadlineReached()
+                w_mat = x.reshape(R, C)
+                v = _eval_w_rc(w_mat, _eps, True)
+                e_gap_v = float(v["E_gap"])
+                lam_v = float(v["Lambda"])
+                c_vals = (
+                    e_gap_min - e_gap_v,
+                    lambda_min - lam_v,
+                    e_gap_v - 2.0 * lam_v + 1e-6,
+                )
+                c_grads = (
+                    -v["grad_gap"],
+                    -v["grad_lam"],
+                    v["grad_gap"] - 2.0 * v["grad_lam"],
+                )
+                total_f = float(v["lambda_eff"]) if (v["gap_in_domain"] and math.isfinite(float(v["lambda_eff"]))) else 0.0
+                grad = v["grad_eff"].copy()
+                for i in range(3):
+                    aug = mu[i] + rho * c_vals[i]
+                    if aug > 0.0:
+                        total_f += 0.5 * (aug * aug - mu[i] * mu[i]) / rho
+                        grad = grad + aug * c_grads[i]
+                    else:
+                        total_f -= 0.5 * (mu[i] * mu[i]) / rho
+                if math.isfinite(total_f) and total_f < local_best_f:
+                    local_best_f = total_f
+                    local_best_x = np.array(x, dtype=np.float64, copy=True)
+                return float(total_f), grad.ravel()
+
+            try:
+                res = minimize(
+                    _alm_obj,
+                    x_cur,
+                    method="L-BFGS-B",
+                    jac=True,
+                    options={"maxiter": max(1, int(maxiter)), "maxcor": 10, "ftol": 1e-12, "gtol": 1e-8},
+                )
+                x_try = local_best_x if local_best_f < float(res.fun) else np.asarray(res.x, dtype=np.float64)
+            except _DeadlineReached:
+                x_try = local_best_x
+
+            w_try = x_try.reshape(R, C)
+            exact = _eval_w_rc(w_try, 0.0, False)
+            _maybe_update(w_try, exact)
+
+            c_exact = np.array(
+                [
+                    e_gap_min - float(exact["E_gap"]),
+                    lambda_min - float(exact["Lambda"]),
+                    float(exact["E_gap"]) - 2.0 * float(exact["Lambda"]) + 1e-6,
+                ],
+                dtype=np.float64,
+            )
+            mu = np.maximum(0.0, mu + rho * c_exact)
+            rho = min(1e8, rho * 10.0)
+            x_cur = x_try.copy()
+
+    return best_w_rc + sum_w, {
+        "W_rc": best_w_rc,
+        "lambda_eff": float(best_ev["lambda_eff"]),
+        "E_gap": float(best_ev["E_gap"]),
+        "Lambda": float(best_ev["Lambda"]),
+        "feasible": best_feasible,
+        "h1p": best_ev["h1p"],
+        "evecs": best_ev["evecs"],
+    }
+
+
 def refactorize_dfthcsos_compact(
     *,
     oei: np.ndarray,
@@ -1475,7 +1770,7 @@ def refactorize_dfthcsos_compact(
     w_init: np.ndarray | None = None,
     h2_init: np.ndarray | None = None,
     tree_edges: np.ndarray | None = None,
-    max_joint_iters: int = 200,
+    max_joint_iters: int = 600,
     max_seconds: float | None = None,
 ) -> dict[str, Any]:
     """Jointly optimize `(U, W, H2_I)` in pair space for compact 10-bit `(R, B, C)` shapes.
@@ -1486,6 +1781,11 @@ def refactorize_dfthcsos_compact(
     """
     t0 = time.monotonic()
     deadline = (t0 + float(max_seconds)) if max_seconds is not None else None
+    joint_deadline = (
+        (deadline - min(15.0, 0.15 * float(max_seconds)))
+        if (deadline is not None and max_seconds is not None and float(max_seconds) > 5.0)
+        else deadline
+    )
 
     R, B, C = (int(target_shape[0]), int(target_shape[1]), int(target_shape[2]))
     oei_f = np.asarray(oei, dtype=np.float64)
@@ -1502,6 +1802,9 @@ def refactorize_dfthcsos_compact(
     mult = np.where(tr == tc, 1.0, 2.0)
     sqm = np.sqrt(mult)
     eye_n = np.eye(N, dtype=np.float64)
+    h1_thc = oei_f - 0.5 * np.einsum("prrq->pq", tei_f)
+    h1_base = h1_thc - 0.5 * float(electrons) * S_f + float(beta_1) * eye_n
+    e_const = float(ecore) - float(electrons) * float(beta_1)
     tp = tei_f + 0.5 * (
         np.einsum("pq,rs->pqrs", S_f, eye_n)
         + np.einsum("pq,rs->pqrs", eye_n, S_f)
@@ -1568,11 +1871,14 @@ def refactorize_dfthcsos_compact(
         U_eig[r] /= np.maximum(np.linalg.norm(U_eig[r], axis=1, keepdims=True), 1e-12)
         Pr = (U_eig[r][:, tr] * U_eig[r][:, tc] * sqm[None, :]).T
         W_eig[r], _, _, _ = np.linalg.lstsq(Pr, T_r, rcond=1e-7)
-        H2_eig[r] = np.sum(W_eig[r], axis=0)
 
+    H2_eig, _ = _solve_w_rc_for_x(
+        U_eig, W_eig, h1_base, e_const, energy_upper, deadline=deadline
+    )
     U_best, W_best, H2_best = U_eig, W_eig, H2_eig
     best_e2 = _eval_e2(U_best, W_best)
     T_targets = T_eig_groups
+    w_rc_warm_best: np.ndarray | None = H2_eig - np.sum(W_eig, axis=1)
 
     # Candidate Initialization 2: Highest-contribution slice from existing (u_init, w_init, h2_init)
     if u_init is not None and w_init is not None:
@@ -1581,15 +1887,14 @@ def refactorize_dfthcsos_compact(
         R0, B0, C0 = w_in.shape
         if R0 >= R and B0 >= B and C0 >= C and u_in.shape == (R0, B0, N):
             r_scores = np.sum(w_in * w_in, axis=(1, 2))
-            r_idx = np.argsort(-r_scores)[:R]
+            r_idx = np.arange(R) if R0 == R else np.argsort(-r_scores)[:R]
             U_sl = np.zeros((R, B, N), dtype=np.float64)
             W_sl = np.zeros((R, B, C), dtype=np.float64)
-            H2_sl = np.zeros((R, C), dtype=np.float64)
             P0 = (u_in[:, :, tr] * u_in[:, :, tc] * sqm[None, None, :]).reshape(-1, n_pairs)
             T_sl_groups: list[np.ndarray] = []
             for ri, r0 in enumerate(r_idx):
                 c_scores = np.sum(w_in[r0] * w_in[r0], axis=0)
-                c_idx = np.argsort(-c_scores)[:C]
+                c_idx = np.arange(C) if C0 == C else np.argsort(-c_scores)[:C]
                 b_scores = np.sum(w_in[r0][:, c_idx] ** 2, axis=1)
                 b_idx = np.argsort(-b_scores)[:B]
                 U_sl[ri] = u_in[r0][b_idx]
@@ -1603,25 +1908,43 @@ def refactorize_dfthcsos_compact(
                 T_sl_groups.append(T_target)
                 Pr = (U_sl[ri][:, tr] * U_sl[ri][:, tc] * sqm[None, :]).T
                 W_sl[ri], _, _, _ = np.linalg.lstsq(Pr, T_target, rcond=1e-7)
-                if h2_init is not None:
-                    H2_sl[ri] = np.asarray(h2_init, dtype=np.float64)[r0][c_idx]
-                else:
-                    H2_sl[ri] = np.sum(W_sl[ri], axis=0)
+            if h2_init is not None and C0 == C:
+                h2_in = np.asarray(h2_init, dtype=np.float64)
+                w_rc_warm_sl: np.ndarray | None = h2_in[r_idx] - np.sum(w_in[r_idx], axis=1)
+            else:
+                # When C0 > C, T_target is SVD-rotated so h2_init[r0][c_idx] is unaligned; solve cleanly from 0
+                w_rc_warm_sl = None
+            H2_sl, _ = _solve_w_rc_for_x(
+                U_sl,
+                W_sl,
+                h1_base,
+                e_const,
+                energy_upper,
+                w_rc_init=w_rc_warm_sl,
+                deadline=deadline,
+            )
             e2_sl = _eval_e2(U_sl, W_sl)
             if e2_sl < best_e2:
                 U_best, W_best, H2_best = U_sl, W_sl, H2_sl
                 best_e2 = e2_sl
                 T_targets = T_sl_groups
+                w_rc_warm_best = w_rc_warm_sl if w_rc_warm_sl is not None else (H2_sl - np.sum(W_sl, axis=1))
 
     # Group-wise quadratic warm-up on ||Pr @ Wr - T_r||_F^2 (fast, well-conditioned)
     group_iters = max(10, min(50, max_joint_iters // 3))
     for r in range(R):
-        if deadline is not None and time.monotonic() >= deadline:
+        if joint_deadline is not None and time.monotonic() >= joint_deadline:
             break
         T_r = T_targets[r]
         n_ur = B * N
+        x0_r = np.concatenate([U_best[r].ravel(), W_best[r].ravel()])
+        best_r_val = float("inf")
+        best_r_x = x0_r.copy()
 
         def _obj_r(x: np.ndarray, _T: np.ndarray = T_r) -> tuple[float, np.ndarray]:
+            nonlocal best_r_val, best_r_x
+            if joint_deadline is not None and time.monotonic() >= joint_deadline:
+                raise _DeadlineReached()
             u_raw = x[:n_ur].reshape(B, N)
             w_r = x[n_ur:].reshape(B, C)
             nrm = np.maximum(np.linalg.norm(u_raw, axis=1, keepdims=True), 1e-12)
@@ -1638,26 +1961,39 @@ def refactorize_dfthcsos_compact(
             g_u = (dP_sym @ u[:, :, None]).squeeze(-1)
             dot = np.sum(g_u * u, axis=1, keepdims=True)
             g_u_raw = (g_u - dot * u) / nrm
+            if math.isfinite(loss) and loss < best_r_val:
+                best_r_val = loss
+                best_r_x = np.array(x, dtype=np.float64, copy=True)
             return loss, np.concatenate([g_u_raw.ravel(), g_w.ravel()])
 
-        res_r = minimize(
-            _obj_r,
-            np.concatenate([U_best[r].ravel(), W_best[r].ravel()]),
-            method="L-BFGS-B",
-            jac=True,
-            options={"maxiter": group_iters, "maxcor": 8},
-        )
-        ur_new = res_r.x[:n_ur].reshape(B, N)
+        try:
+            res_r = minimize(
+                _obj_r,
+                x0_r,
+                method="L-BFGS-B",
+                jac=True,
+                options={"maxiter": group_iters, "maxcor": 8},
+            )
+            x_r_sol = best_r_x if best_r_val < float(res_r.fun) else np.asarray(res_r.x, dtype=np.float64)
+        except _DeadlineReached:
+            x_r_sol = best_r_x
+        ur_new = x_r_sol[:n_ur].reshape(B, N)
         ur_new /= np.maximum(np.linalg.norm(ur_new, axis=1, keepdims=True), 1e-12)
         U_best[r] = ur_new
-        W_best[r] = res_r.x[n_ur:].reshape(B, C)
+        W_best[r] = x_r_sol[n_ur:].reshape(B, C)
 
     # Global joint (U, W) optimization in pair space minimizing error_2^2 + small L1-smooth reg
-    if (deadline is None or time.monotonic() < deadline) and max_joint_iters > 0:
+    if (joint_deadline is None or time.monotonic() < joint_deadline) and max_joint_iters > 0:
         n_u = R * B * N
         eps_reg = 1e-4
+        x0_g = np.concatenate([U_best.ravel(), W_best.ravel()])
+        best_g_val = float("inf")
+        best_g_x = x0_g.copy()
 
         def _obj_global(x: np.ndarray) -> tuple[float, np.ndarray]:
+            nonlocal best_g_val, best_g_x
+            if joint_deadline is not None and time.monotonic() >= joint_deadline:
+                raise _DeadlineReached()
             u_raw = x[:n_u].reshape(R, B, N)
             w_arr = x[n_u:].reshape(R, B, C)
             norms = np.maximum(np.linalg.norm(u_raw, axis=2, keepdims=True), 1e-12)
@@ -1688,35 +2024,143 @@ def refactorize_dfthcsos_compact(
             sw = w_arr / np.sqrt(w_arr * w_arr + eps_reg * eps_reg)
             reg_val = 1e-6 * float(np.sum(aw))
             gW = gW + 1e-6 * sw
-            return e2_sq + reg_val, np.concatenate([gU_raw.ravel(), gW.ravel()])
+            total_val = e2_sq + reg_val
+            if math.isfinite(total_val) and total_val < best_g_val:
+                best_g_val = total_val
+                best_g_x = np.array(x, dtype=np.float64, copy=True)
+            return total_val, np.concatenate([gU_raw.ravel(), gW.ravel()])
 
-        res_g = minimize(
-            _obj_global,
-            np.concatenate([U_best.ravel(), W_best.ravel()]),
-            method="L-BFGS-B",
-            jac=True,
-            options={"maxiter": int(max_joint_iters), "maxcor": 12, "ftol": 1e-13},
-        )
-        U_cand = res_g.x[:n_u].reshape(R, B, N)
+        try:
+            res_g = minimize(
+                _obj_global,
+                x0_g,
+                method="L-BFGS-B",
+                jac=True,
+                options={"maxiter": int(max_joint_iters), "maxcor": 12, "ftol": 1e-13},
+            )
+            x_g_sol = best_g_x if best_g_val < float(res_g.fun) else np.asarray(res_g.x, dtype=np.float64)
+        except _DeadlineReached:
+            x_g_sol = best_g_x
+        U_cand = x_g_sol[:n_u].reshape(R, B, N)
         U_cand /= np.maximum(np.linalg.norm(U_cand, axis=2, keepdims=True), 1e-12)
-        W_cand = res_g.x[n_u:].reshape(R, B, C)
+        W_cand = x_g_sol[n_u:].reshape(R, B, C)
         if _eval_e2(U_cand, W_cand) <= _eval_e2(U_best, W_best) + 1e-8:
             U_best, W_best = U_cand, W_cand
 
-    # Build h1_prime to extract one-body eigenvectors, then quantize ALL A = N + R*B vectors
-    h1_thc = oei_f - 0.5 * np.einsum("prrq->pq", tei_f)
-    h1_base = h1_thc - 0.5 * electrons * S_f + float(beta_1) * eye_n
-    w_big = H2_best - np.sum(W_best, axis=1)
-    coef = np.einsum("rc,rbc->rb", w_big, W_best)
+    # Optimize W_rc BEFORE brot=7 quantization so h1_prime and H2_best are properly shifted
+    w_rc_inits: list[np.ndarray] = [H2_best - np.sum(W_best, axis=1)]
+    if w_rc_warm_best is not None:
+        w_rc_inits.append(w_rc_warm_best)
+    H2_best, w_rc_meta = _solve_w_rc_for_x(
+        U_best,
+        W_best,
+        h1_base,
+        e_const,
+        energy_upper,
+        w_rc_init=w_rc_inits,
+        deadline=deadline,
+    )
+    v_rows = w_rc_meta["evecs"].T
     uf = U_best.reshape(-1, N)
-    h1p = h1_base - (uf * coef.reshape(-1, 1)).T @ uf
-    h1p = 0.5 * (h1p + h1p.T)
-    _, evecs_h1 = np.linalg.eigh(h1p)
-    v_rows = evecs_h1.T
 
     u_all_cont = np.concatenate([v_rows, uf], axis=0)
     words = encode_u_to_angle_words(u_all_cont, edges, brot)
     u_quant, _ = decode_angle_words(words, edges, brot)
+
+    # Quantization-aware two-body angle-word polish when brot rounding exceeds error_2 budget
+    u_2b_q = u_quant[N:].reshape(R, B, N)
+    e2_q = _eval_e2(u_2b_q, W_best)
+    if e2_q > REFIT_MARGIN_ERROR_2_MAX * 0.9 and (deadline is None or time.monotonic() < deadline):
+        mod_w = 1 << int(brot)
+        words_2b = words[N:].copy()
+        cur_e2_q = e2_q
+        if R * B * (N - 1) <= 512:
+            # Fast exact single-angle +/-1 coordinate polish for compact/small instances
+            for _sweep in range(3):
+                if deadline is not None and time.monotonic() >= deadline:
+                    break
+                improved_sweep = False
+                for m_row in range(R * B):
+                    for col_a in range(N - 1):
+                        orig_val = int(words_2b[m_row, col_a])
+                        for delta in (-1, 1):
+                            words_2b[m_row, col_a] = (orig_val + delta) % mod_w
+                            u_try, _ = decode_angle_words(words_2b, edges, brot)
+                            e_try = _eval_e2(u_try.reshape(R, B, N), W_best)
+                            if e_try < cur_e2_q - 1e-12:
+                                cur_e2_q = e_try
+                                orig_val = int(words_2b[m_row, col_a])
+                                improved_sweep = True
+                            else:
+                                words_2b[m_row, col_a] = orig_val
+                if not improved_sweep:
+                    break
+            u_2b_pol, _ = decode_angle_words(words_2b, edges, brot)
+            u_2b_pol_r = u_2b_pol.reshape(R, B, N)
+            P_cont = _pair_mat(U_best)
+            W_pol = W_best.copy()
+            for r in range(R):
+                T_r_pol = P_cont[r * B : (r + 1) * B].T @ W_best[r]
+                Pr_pol = (u_2b_pol_r[r][:, tr] * u_2b_pol_r[r][:, tc] * sqm[None, :]).T
+                W_pol[r], _, _, _ = np.linalg.lstsq(Pr_pol, T_r_pol, rcond=1e-7)
+            if _eval_e2(u_2b_pol_r, W_pol) < cur_e2_q:
+                W_best = W_pol
+                cur_e2_q = _eval_e2(u_2b_pol_r, W_best)
+        else:
+            # Fast Givens-adjoint gradient-guided +/-1 batch flips for large N (e.g. FeMoCo)
+            scale_ang = float(1 << (int(brot) - 1))
+            for _round in range(6):
+                if deadline is not None and time.monotonic() >= deadline:
+                    break
+                u_cur_2b, _ = decode_angle_words(words_2b, edges, brot)
+                u_cur_r = u_cur_2b.reshape(R, B, N)
+                P_cur = _pair_mat(u_cur_r)
+                X_cur = np.concatenate([P_cur[r * B : (r + 1) * B].T @ W_best[r] for r in range(R)], axis=1)
+                XtX_cur = X_cur.T @ X_cur
+                MX_cur = M_sym @ X_cur if n_pairs <= 256 else Q_k @ (Q_k.T @ X_cur)
+                dX_cur = 4.0 * (X_cur @ XtX_cur - MX_cur)
+                dP_cur = np.concatenate([W_best[r] @ dX_cur[:, r * C : (r + 1) * C].T for r in range(R)], axis=0)
+                dP_s_cur = dP_cur * sqm[None, :]
+                dP_sym_cur = np.zeros((R * B, N, N), dtype=np.float64)
+                dP_sym_cur[:, tr, tc] = dP_s_cur
+                dP_sym_cur[:, tc, tr] += dP_s_cur
+                g_vec = (dP_sym_cur @ u_cur_2b[:, :, None]).squeeze(-1)
+                cur_v = u_cur_2b.copy()
+                grad_theta = np.zeros((R * B, N - 1), dtype=np.float64)
+                ang_all = np.pi * words_2b.astype(np.float64) / scale_ang
+                for a_idx in range(N - 2, -1, -1):
+                    p_i = int(edges[a_idx, 0])
+                    c_i = int(edges[a_idx, 1])
+                    grad_theta[:, a_idx] = -g_vec[:, p_i] * cur_v[:, c_i] + g_vec[:, c_i] * cur_v[:, p_i]
+                    co = np.cos(ang_all[:, a_idx])
+                    si = np.sin(ang_all[:, a_idx])
+                    vp = cur_v[:, p_i].copy()
+                    vc = cur_v[:, c_i].copy()
+                    cur_v[:, p_i] = co * vp + si * vc
+                    cur_v[:, c_i] = -si * vp + co * vc
+                    gp = g_vec[:, p_i].copy()
+                    gc = g_vec[:, c_i].copy()
+                    g_vec[:, p_i] = co * gp + si * gc
+                    g_vec[:, c_i] = -si * gp + co * gc
+                order_g = np.argsort(-np.abs(grad_theta).ravel())
+                accepted_round = False
+                for k_flip in (1, 4, 16, 64):
+                    cand_w = words_2b.copy()
+                    flat_w = cand_w.ravel()
+                    flat_g = grad_theta.ravel()
+                    top_idx = order_g[:k_flip]
+                    steps = np.where(flat_g[top_idx] > 0.0, -1, 1)
+                    flat_w[top_idx] = (flat_w[top_idx] + steps) % mod_w
+                    u_try, _ = decode_angle_words(cand_w, edges, brot)
+                    e_try = _eval_e2(u_try.reshape(R, B, N), W_best)
+                    if e_try < cur_e2_q - 1e-9:
+                        cur_e2_q = e_try
+                        words_2b = cand_w
+                        accepted_round = True
+                if not accepted_round:
+                    break
+        words[N:] = words_2b
+        u_quant, _ = decode_angle_words(words, edges, brot)
 
     # Refit (W, H2_I) against REFIT_MARGIN_* on the exact quantized U!
     model = DFTHCModel(
@@ -1730,12 +2174,21 @@ def refactorize_dfthcsos_compact(
         ecore=ecore,
         energy_upper=energy_upper,
     )
-    W_ref, H2_ref, _ = optimize_orthogonal_gauge(model, W_best, H2_best)
+    H2_q, _ = _solve_w_rc_for_x(
+        model.u,
+        W_best,
+        model.h1_base,
+        model.e_const,
+        model.energy_upper,
+        w_rc_init=H2_best - np.sum(W_best, axis=1),
+        deadline=deadline,
+    )
+    W_ref, H2_ref, _ = optimize_orthogonal_gauge(model, W_best, H2_q)
     W_ref, H2_ref, refit_meta = refit_weights_slsqp(
         model,
         W_ref,
         H2_ref,
-        schedule=((1e-4, 20), (1e-6, 25)),
+        schedule=((1e-4, 25), (1e-6, 30)),
         owlqn_schedule=((1e-5, 25), (1e-6, 30), (1e-7, 30)),
         deadline=deadline,
     )
@@ -1757,14 +2210,20 @@ def refactorize_dfthcsos_compact(
         energy_upper=energy_upper,
     )
     eval_final = model_final.evaluate(W_ref, H2_ref, eps_smooth=0.0)
-    if float(eval_final["error_1"]) > REFIT_MARGIN_ERROR_1_MAX and (
-        deadline is None or time.monotonic() < deadline
-    ):
+    needs_followup = (
+        not eval_final["gap_in_domain"]
+        or not math.isfinite(float(eval_final["lambda_eff"]))
+        or float(eval_final["error_1"]) > REFIT_MARGIN_ERROR_1_MAX
+        or float(eval_final["error_2"]) > REFIT_MARGIN_ERROR_2_MAX
+        or float(eval_final["E_gap"]) < REFIT_MARGIN_E_GAP_MIN
+        or float(eval_final["Lambda"]) < REFIT_MARGIN_LAMBDA_MIN
+    )
+    if needs_followup and (deadline is None or time.monotonic() < deadline):
         W_ref, H2_ref, refit_meta = refit_weights_slsqp(
             model_final,
             W_ref,
             H2_ref,
-            schedule=((1e-6, 20),),
+            schedule=((1e-5, 25), (1e-6, 25)),
             owlqn_schedule=((1e-6, 25), (1e-7, 25)),
             deadline=deadline,
         )
@@ -2070,7 +2529,7 @@ def optimize_dfthcsos(
                         best_cost = c_ref
                         _copy_dfthcsos_dir(out_d, best_snapshot_dir)
 
-                # Helper to sweep J in (4, 5, 6) with Bilinear-ANF compiler on a candidate npz+words
+                # Helper to sweep J in (3, 4, 5) with Bilinear-ANF compiler on a candidate npz+words
                 def _sweep_anf_on_candidate(
                     cand_dir: Path,
                     cand_words: np.ndarray,
@@ -2081,7 +2540,7 @@ def optimize_dfthcsos(
                 ) -> dict[str, Any]:
                     nonlocal best_cost
                     sweep_res: dict[str, Any] = {"tried_J": []}
-                    for J_try in (4, 5, 6):
+                    for J_try in (3, 4, 5):
                         if deadline is not None and time.monotonic() >= deadline:
                             break
                         try:
@@ -2117,7 +2576,7 @@ def optimize_dfthcsos(
                             sweep_res["tried_J"].append({"J": J_try, "status": "error", "error": str(exc)})
                     return sweep_res
 
-                # Step 2C: ANF J in (4, 5, 6) sweep on current (2324e5f4 / baseline) words
+                # Step 2C: ANF J in (3, 4, 5) sweep on current (2324e5f4 / baseline) words
                 if run_anf_compiler and (deadline is None or time.monotonic() < deadline):
                     anf_stage = out_d.parent / f"._{out_d.name}_anf_base"
                     if anf_stage.exists():
@@ -2138,7 +2597,7 @@ def optimize_dfthcsos(
 
                 # Step 2D: Joint (U, W, H2_I) 10-bit compact re-factorization + ANF sweep
                 if run_compact_refactor and (deadline is None or (deadline - time.monotonic()) > 20.0):
-                    compact_shapes = ((8, 118, 40), (8, 118, 45), (9, 104, 42), (9, 105, 45))
+                    compact_shapes = ((9, 105, 45), (8, 118, 45), (9, 104, 42), (8, 118, 40))
                     compact_results: list[dict[str, Any]] = []
                     u_orig = np.array(npz_dict["U"], dtype=np.float64)
                     w_orig = np.array(npz_dict["W"], dtype=np.float64)
@@ -2150,7 +2609,11 @@ def optimize_dfthcsos(
                             rem_s = deadline - time.monotonic()
                             if rem_s < 15.0:
                                 break
-                            per_shape_s = rem_s / max(1, len(compact_shapes) - s_idx) * 0.7
+                            per_shape_s = (
+                                rem_s * 0.45
+                                if s_idx == 0
+                                else rem_s / max(1, len(compact_shapes) - s_idx) * 0.7
+                            )
                         else:
                             per_shape_s = None
                         try:
@@ -2168,7 +2631,7 @@ def optimize_dfthcsos(
                                 w_init=w_orig,
                                 h2_init=h2_orig,
                                 tree_edges=edges,
-                                max_joint_iters=180,
+                                max_joint_iters=600,
                                 max_seconds=per_shape_s,
                             )
                             c_entry: dict[str, Any] = {

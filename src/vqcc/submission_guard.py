@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -26,7 +26,7 @@ TARGET_GM_SCORE: float = float(getattr(_vqcc, "TARGET_GM_SCORE", 35.36103))
 MAX_DAILY_SUBMISSIONS: int = int(getattr(_vqcc, "MAX_DAILY_SUBMISSIONS", 5))
 MIN_SUBMISSION_DELTA: float = float(getattr(_vqcc, "MIN_SUBMISSION_DELTA", 0.005))
 DEFAULT_RESERVE_SLOTS: int = 2
-DEFAULT_POLL_TIMEOUT_S: float = 600.0
+DEFAULT_POLL_TIMEOUT_S: float = 2400.0
 DEFAULT_POLL_INTERVAL_S: float = 5.0
 DEFAULT_MAX_POLL_INTERVAL_S: float = 30.0
 KAGGLE_API_BASE_URL = "https://www.kaggle.com/api/v1"
@@ -990,6 +990,29 @@ def evaluate_submission_guard(
     return _decision(True, "approved")
 
 
+def _find_matching_live_record(
+    records: Sequence[KaggleSubmissionRecord], sha12: str
+) -> KaggleSubmissionRecord | None:
+    """Find live non-failed Kaggle submission matching sha256=<sha12>."""
+    clean_sha12 = sha12.strip().lower()
+    if not clean_sha12:
+        return None
+    needle = f"sha256={clean_sha12}"
+    ignored_statuses = {"ERROR", "CANCELLED", "FAILED"}
+    matches = [
+        rec
+        for rec in records
+        if rec.status not in ignored_statuses
+        and needle in (rec.description or "").lower()
+    ]
+    if not matches:
+        return None
+    return max(
+        matches,
+        key=lambda rec: (1 if rec.status == "COMPLETE" else 0, rec.ref or 0),
+    )
+
+
 def _match_new_submission(
     records: Sequence[KaggleSubmissionRecord],
     existing_refs: set[int],
@@ -1103,6 +1126,158 @@ def run_submission_guard(
         now_utc=now_utc,
         force_reserve=force_reserve,
     )
+
+    if (
+        not dry_run
+        and summary.all_salts_pass
+        and str(state.get("best_submission_sha256") or "").lower()
+        != summary.submission_zip_sha256.lower()
+    ):
+        live_match = _find_matching_live_record(
+            live_records, summary.submission_zip_sha256[:12]
+        )
+        if live_match is not None:
+            if live_match.status == "COMPLETE":
+                monotonic_safe = (
+                    summary.worst_salt_gm_score
+                    > float(state.get("best_local_worst_salt_gm_score") or 0.0)
+                    and (
+                        live_match.public_score is None
+                        or decision.live_best_kaggle_score is None
+                        or live_match.public_score
+                        >= decision.live_best_kaggle_score - 1e-9
+                    )
+                )
+            else:
+                monotonic_safe = (
+                    summary.worst_salt_gm_score
+                    > decision.best_known_worst_salt_gm_score
+                )
+
+            if monotonic_safe:
+                if live_match.status == "COMPLETE":
+                    completed = live_match
+                else:
+                    completed = poll_submission_until_terminal(
+                        client,
+                        competition,
+                        existing_refs={
+                            r.ref
+                            for r in live_records
+                            if r.ref is not None and r.ref != live_match.ref
+                        },
+                        max_prev_ref=0,
+                        expected_ref=live_match.ref,
+                        expected_message=summary.submission_zip_sha256[:12],
+                        timeout_s=poll_timeout_s,
+                        initial_interval_s=poll_interval_s,
+                        max_interval_s=max_poll_interval_s,
+                        sleep_fn=sleep_fn,
+                        monotonic_fn=monotonic_fn,
+                    )
+
+                done_utc = _utc_now(now_fn)
+                if (
+                    completed.public_score is None
+                    or decision.live_best_kaggle_score is None
+                    or completed.public_score
+                    >= decision.live_best_kaggle_score - 1e-9
+                ):
+                    state["best_local_worst_salt_gm_score"] = (
+                        summary.worst_salt_gm_score
+                    )
+                    state["best_local_default_salt_gm_score"] = (
+                        summary.default_salt_gm_score
+                    )
+                    state["best_submission_sha256"] = summary.submission_zip_sha256
+                    state["last_checked_utc"] = _format_utc_iso(done_utc)
+
+                    prev_best_kaggle = (
+                        parse_optional_float(state.get("best_kaggle_score")) or 0.0
+                    )
+                    if completed.public_score is not None and (
+                        completed.public_score > prev_best_kaggle
+                        or state.get("best_kaggle_ref") is None
+                    ):
+                        state["best_kaggle_score"] = completed.public_score
+                        if completed.ref is not None:
+                            state["best_kaggle_ref"] = completed.ref
+                    elif (
+                        state.get("best_kaggle_ref") is None
+                        and completed.ref is not None
+                        and (
+                            completed.public_score is None
+                            or completed.public_score >= prev_best_kaggle - 1e-9
+                        )
+                    ):
+                        state["best_kaggle_ref"] = completed.ref
+
+                    history = list(state.get("history") or [])
+                    already_recorded = any(
+                        isinstance(entry, dict)
+                        and (
+                            (
+                                completed.ref is not None
+                                and entry.get("ref") == completed.ref
+                            )
+                            or str(
+                                entry.get("submission_zip_sha256") or ""
+                            ).lower()
+                            == summary.submission_zip_sha256.lower()
+                        )
+                        for entry in history
+                    )
+                    if not already_recorded:
+                        history.append(
+                            {
+                                "submitted_at_utc": _format_utc_iso(
+                                    completed.date_utc or done_utc
+                                ),
+                                "ref": completed.ref,
+                                "status": completed.status,
+                                "kaggle_public_score": completed.public_score,
+                                "worst_salt_gm_score": summary.worst_salt_gm_score,
+                                "default_salt_gm_score": summary.default_salt_gm_score,
+                                "submission_zip_sha256": summary.submission_zip_sha256,
+                                "transport": "reconciled_live",
+                                "message": completed.description
+                                or f"sha256={summary.submission_zip_sha256[:12]}",
+                            }
+                        )
+                    state["history"] = history
+                    save_state_atomic(state_path, state)
+
+                    reconciled_decision = replace(
+                        decision,
+                        approved=False,
+                        reason="reconciled_existing_submission",
+                    )
+                    if decision_out_path is not None:
+                        _write_decision_file(
+                            decision_out_path,
+                            decision=reconciled_decision,
+                            submitted=False,
+                            dry_run=False,
+                            record=completed,
+                        )
+                    return reconciled_decision, completed
+
+                state["last_checked_utc"] = _format_utc_iso(done_utc)
+                save_state_atomic(state_path, state)
+                not_promoted_decision = replace(
+                    decision,
+                    approved=False,
+                    reason="not_monotonic_improvement",
+                )
+                if decision_out_path is not None:
+                    _write_decision_file(
+                        decision_out_path,
+                        decision=not_promoted_decision,
+                        submitted=False,
+                        dry_run=False,
+                        record=completed,
+                    )
+                return not_promoted_decision, completed
 
     if not decision.approved or dry_run:
         save_state_atomic(state_path, state)
