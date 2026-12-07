@@ -176,22 +176,12 @@ jobs:
             --stage-a-dfth-shots 4 \
             ${OPT_FLAG} || echo "::warning::Build reported a non-zero status; continuing to upload the best available archive."
 
-      - name: Fall back to the best known submitted archive when the build fails
-        if: hashFiles('artifacts/submission.zip') == ''
+      - name: Select highest verified archive from build and releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir -p artifacts
-          for TAG in $(gh release list --limit 40 --json tagName --jq '.[].tagName'); do
-            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "submission.zip"; then
-              echo "Downloading submission.zip from release $TAG"
-              gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
-              gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
-              break
-            fi
-          done
-          test -f artifacts/submission.zip || { echo "::error::No archive available to submit."; exit 1; }
+          PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts
 
       - name: Upload best submission.zip to Kaggle
         if: inputs.submit

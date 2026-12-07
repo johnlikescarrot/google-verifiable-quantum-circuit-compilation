@@ -140,3 +140,16 @@ def test_missing_archive_raises(tmp_path: Path):
             state_path=tmp_path / "s.json",
             client=FakeClient(records=[]),
         )
+
+
+def test_lower_candidate_does_not_replace_best_sha(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    zip_path, summary, state, client = _setup(tmp_path)
+    original = "a" * 64
+    state.write_text(json.dumps({"best_local_worst_salt_gm_score": 35.0,
+                                 "best_submission_sha256": original, "history": []}))
+    monkeypatch.setattr(arena_submit, "summarize_live_submissions", lambda *a: (None, None, 0))
+    monkeypatch.setattr(arena_submit, "poll_submission_until_terminal", lambda *a, **k: _record(1234, 30.0))
+    arena_submit.submit_archive(zip_path=zip_path, summary_path=summary, state_path=state, client=client)
+    saved = json.loads(state.read_text())
+    assert saved["best_submission_sha256"] == original
+    assert saved["best_local_worst_salt_gm_score"] == 35.0
