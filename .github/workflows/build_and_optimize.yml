@@ -157,8 +157,10 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          python - <<'PY'
+          set -o pipefail
+          cat > /tmp/dl_backfill.py <<'PY'
           import json
+          import time
           from pathlib import Path
           from vqcc.build_submission import discover_candidate_pool
           from vqcc.kaggle_client import KaggleClient, _safe_unpack_zip
@@ -167,8 +169,19 @@ jobs:
           kickmix_so = Path("downloads/competition/kickmix/kickmix.so")
           femoco_fcidump = Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump")
           if not kickmix_so.is_file() or not femoco_fcidump.is_file():
-              comp_files = client.download_competition_files(output_dir="downloads")
-              print(f"Downloaded {len(comp_files)} competition files.")
+              last_exc = None
+              for attempt in (1, 2, 3):
+                  try:
+                      comp_files = client.download_competition_files(output_dir="downloads")
+                      print(f"Downloaded {len(comp_files)} competition files.")
+                      last_exc = None
+                      break
+                  except Exception as exc:
+                      last_exc = exc
+                      print(f"download_competition_files attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                      time.sleep(30 * attempt)
+              if last_exc is not None:
+                  raise last_exc
           else:
               print("Competition binaries and verifiers already present; skipping Kaggle competition download.")
 
@@ -219,6 +232,20 @@ jobs:
               pool_after = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json", include_sample_submission=True)
               print("Candidates present after backfill:", {k: len(v) for k, v in pool_after.items()})
           PY
+          mkdir -p artifacts
+          python /tmp/dl_backfill.py 2>&1 | tee artifacts/download_diag.txt
+
+      - name: Commit download diagnostics to branch on failure
+        if: failure()
+        run: |
+          set -euo pipefail
+          mkdir -p analysis
+          cp artifacts/download_diag.txt analysis/DOWNLOAD_DIAG.txt 2>/dev/null || echo "no diag captured" > analysis/DOWNLOAD_DIAG.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/DOWNLOAD_DIAG.txt
+          git diff --cached --quiet || git commit -m "diag(build): download/backfill failure trace [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
 
       - name: Run selective chemistry-parts challenger
         if: inputs.challenger_mode
