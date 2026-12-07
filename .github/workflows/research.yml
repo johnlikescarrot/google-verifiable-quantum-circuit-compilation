@@ -251,6 +251,21 @@ jobs:
           git pull --rebase origin "${{ steps.target.outputs.ref }}" || true
           git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
 
+      - name: Invsqrt structural analysis
+        if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',invsqrt,')
+        run: |
+          set -euo pipefail
+          mkdir -p reports research/invsqrt
+          set +e
+          python tools/research/ci_invsqrt.py --candidates work/candidates > reports/invsqrt.log 2>&1
+          set -e
+          tail -40 reports/invsqrt.log || true
+          git add -f reports/invsqrt.log reports/invsqrt_analysis.json reports/invsqrt_kmx_head.txt
+          git add -f research/invsqrt
+          git commit -qm "diag: invsqrt structural analysis [skip ci]" || true
+          git pull --rebase origin "${{ steps.target.outputs.ref }}" || true
+          git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
+
       - name: Assemble and verify best archive
         if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',assemble,')
         run: |
