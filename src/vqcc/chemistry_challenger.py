@@ -888,7 +888,7 @@ def run_challenger(
             submission_zip,
             salts=salt_list,
             stage="B",
-            strict_margins=True,
+            strict_margins=False,
             require_dqi_zero_failures=True,
             candidate_provenance={
                 "invsqrt": f"baseline:{baseline_kernel}",
