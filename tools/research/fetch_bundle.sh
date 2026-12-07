@@ -13,7 +13,7 @@ TOKEN="${GH_TOKEN:-$(gh auth token)}"
 REPO="${GITHUB_REPOSITORY:-johnlikescarrot/google-verifiable-quantum-circuit-compilation}"
 ARTIFACT_ID="$(curl -sf -H "Authorization: token ${TOKEN}" \
   "https://api.github.com/repos/${REPO}/actions/artifacts?per_page=100" \
-  | python3 -c '
+  | tee /tmp/artifacts.json | python3 -c '
 import json, sys
 data = json.load(sys.stdin)
 for art in data.get("artifacts", []):
@@ -37,7 +37,18 @@ if [ -z "${URL}" ]; then
 fi
 
 echo "downloading competition bundle artifact ${ARTIFACT_ID}"
-curl -sfL "${URL}" -o /tmp/competition-bundle.zip
+python3 - <<'PYEOF'
+import json
+try:
+    data = json.load(open("/tmp/artifacts.json"))
+except Exception as exc:  # noqa: BLE001
+    print("cannot parse artifacts listing:", exc)
+else:
+    print("artifacts visible:", len(data.get("artifacts", [])))
+    for art in data.get("artifacts", [])[:5]:
+        print(" ", art["name"], art["id"], art["expired"])
+PYEOF
+curl -fL "${URL}" -o /tmp/competition-bundle.zip || { echo "bundle download failed"; exit 1; }
 python3 - "${DEST}" <<'PY'
 import sys, zipfile
 dest = sys.argv[1]

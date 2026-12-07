@@ -5,13 +5,6 @@ name: Research Pipeline
 # monotonic guard. Commits only small JSON reports; archives go to artifacts + a Release.
 
 on:
-  push:
-    branches:
-      - "arena/**"
-    paths:
-      - ".github/workflows/research.yml"
-      - "tools/research/**"
-      - "tools/local_verify/**"
   workflow_dispatch:
     inputs:
       ref:
@@ -85,6 +78,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           pip install -e . --no-deps
+          # The official verifiers import kickmix; PyPI is the supported channel (pinned in the
+          # competition's "kickmix is now on PyPI" announcement).
+          pip install "kickmix>=1.0.0"
+          python -c "import kickmix as km; print('kickmix', km.__file__)"
 
       - name: Download competition package
         env:
@@ -95,12 +92,13 @@ jobs:
           mkdir -p reports
           CACHED=0
           # Reuse the newest competition-bundle artifact (avoids the account-wide Kaggle 429).
-          if bash tools/research/fetch_bundle.sh downloads/competition >>reports/download_competition.log 2>&1; then
+          if bash tools/research/fetch_bundle.sh downloads/competition >reports/bundle_fetch.log 2>&1; then
             if [ -f downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump ]; then
               echo "reused competition bundle" | tee -a reports/download_competition.log
               CACHED=1
             fi
           fi
+          tail -5 reports/bundle_fetch.log >> reports/download_competition.log || true
           set +e
           if [ "${CACHED}" = "0" ]; then
             echo "=== fallback: direct Kaggle download ===" >> reports/download_competition.log
@@ -117,7 +115,7 @@ jobs:
           fi
           set -e
           tail -20 reports/download_competition.log
-          git add -f reports/download_competition.log
+          git add -f reports/download_competition.log reports/bundle_fetch.log
           git commit -qm "diag: competition download log [skip ci]" || true
           git pull --rebase origin "${{ steps.target.outputs.ref }}" || true
           git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
