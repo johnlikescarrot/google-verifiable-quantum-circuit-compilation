@@ -94,20 +94,17 @@ jobs:
           set -euo pipefail
           mkdir -p reports
           CACHED=0
-          # Reuse a previously built bundle from a successful bridge run (avoids Kaggle download
-          # rate limits entirely when one exists).
-          LAST_OK="$(gh run list --workflow "Evidence Bridge" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
-          if [ -n "${LAST_OK}" ]; then
-            if gh run download "${LAST_OK}" -n competition-bundle -D . 2>>reports/download_competition.log; then
-              if [ -f downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump ]; then
-                echo "reused competition bundle from bridge run ${LAST_OK}" | tee -a reports/download_competition.log
-                CACHED=1
-              fi
+          # Reuse the newest competition-bundle artifact (avoids the account-wide Kaggle 429).
+          if bash tools/research/fetch_bundle.sh downloads/competition >>reports/download_competition.log 2>&1; then
+            if [ -f downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump ]; then
+              echo "reused competition bundle" | tee -a reports/download_competition.log
+              CACHED=1
             fi
           fi
           set +e
           if [ "${CACHED}" = "0" ]; then
-            python tools/research/ci_download.py > reports/download_competition.log 2>&1
+            echo "=== fallback: direct Kaggle download ===" >> reports/download_competition.log
+            python tools/research/ci_download.py >> reports/download_competition.log 2>&1
             RC=$?
             if [ $RC -ne 0 ]; then
               echo "competition download failed (RC=$RC); waiting 300s for the Kaggle rate limit" >> reports/download_competition.log
