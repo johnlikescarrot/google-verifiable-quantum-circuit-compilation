@@ -45,7 +45,7 @@ def summarize_verifiers(verifiers_dir: Path, kickmix_dir: Path | None = None) ->
                 content = p.read_text(encoding="utf-8", errors="replace")
             except Exception as exc:
                 content = f"<read error: {exc}>"
-            out["verifiers"][rel] = _truncate_text(content, 24000)
+            out["verifiers"][rel] = _truncate_text(content, 48000)
     if kickmix_dir and kickmix_dir.is_dir():
         for ext in ("*.py", "*.pyi"):
             for p in sorted(kickmix_dir.rglob(ext)):
@@ -54,7 +54,7 @@ def summarize_verifiers(verifiers_dir: Path, kickmix_dir: Path | None = None) ->
                     content = p.read_text(encoding="utf-8", errors="replace")
                 except Exception as exc:
                     content = f"<read error: {exc}>"
-                out["kickmix_stubs"][rel] = _truncate_text(content, 16000)
+                out["kickmix_stubs"][rel] = _truncate_text(content, 32000)
     return out
 
 
@@ -79,14 +79,25 @@ def _circuit_stats(circ_path: Path, kickmix_dir: Path) -> dict[str, Any]:
         "num_z",
         "num_cz",
         "num_ccz",
-        "num_z_pow",
         "num_cswap",
         "num_swap",
         "num_hmr",
         "num_r",
     ):
         if hasattr(op_stats, attr):
-            stats_dict[attr] = getattr(op_stats, attr)
+            val = getattr(op_stats, attr)
+            if callable(val):
+                try:
+                    val = val()
+                except Exception:
+                    continue
+            stats_dict[attr] = int(val) if isinstance(val, (int, np.integer)) else val
+    if hasattr(op_stats, "num_z_pow") and callable(op_stats.num_z_pow):
+        for lvl in (0, 3, 4):
+            try:
+                stats_dict[f"num_z_pow_lvl{lvl}"] = int(op_stats.num_z_pow(min_clifford_hierarchy_level=lvl))
+            except Exception:
+                pass
     if isinstance(op_stats, dict):
         stats_dict["raw"] = {str(k): int(v) for k, v in op_stats.items()}
     else:
@@ -303,20 +314,20 @@ def render_markdown(report: dict[str, Any]) -> str:
     for task in ("invsqrt", "dqi", "dfthcsos"):
         lines.append(f"### Task: `{task}`")
         lines.append("```json")
-        lines.append(json.dumps(report.get("candidates", {}).get(task, []), indent=2))
+        lines.append(json.dumps(report.get("candidates", {}).get(task, []), indent=2, default=str))
         lines.append("```")
         lines.append("")
 
     lines.append("## 4. Top-10 Notebook Excerpts")
     for nb in report.get("top10_notebooks", []):
         lines.append(f"### `{nb.get('dir')}`")
-        lines.append(f"Files: `{json.dumps(nb.get('files', []))}`")
+        lines.append(f"Files: `{json.dumps(nb.get('files', []), default=str)}`")
         lines.append("```")
         lines.append(nb.get("notebook_excerpt", ""))
         lines.append("```")
         lines.append("")
 
-    return "\n".join(lines)
+    return _redact_secrets("\n".join(lines))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -330,11 +341,12 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args.work_dir).resolve()
     rep = build_anatomy(root, manifest_path=args.manifest)
     md = render_markdown(rep)
+    json_str = _redact_secrets(json.dumps(rep, indent=2, default=str))
     md_p = root / args.md_out
     json_p = root / args.json_out
     md_p.parent.mkdir(parents=True, exist_ok=True)
     md_p.write_text(md, encoding="utf-8")
-    json_p.write_text(json.dumps(rep, indent=2), encoding="utf-8")
+    json_p.write_text(json_str, encoding="utf-8")
     print(f"Wrote {md_p} ({md_p.stat().st_size} bytes) and {json_p} ({json_p.stat().st_size} bytes)")
     return 0
 
