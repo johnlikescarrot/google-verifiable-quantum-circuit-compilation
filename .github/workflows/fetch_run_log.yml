@@ -44,6 +44,13 @@ jobs:
             echo
             gh run view "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --log-failed || echo "(log-failed fetch failed)"
           } > "${out}" 2>&1 || true
+          # Successful runs have no failed steps: fall back to the full log.
+          if ! grep -q "	" "${out}" 2>/dev/null; then
+            {
+              echo "# full log for run ${RUN_ID}"
+              gh run view "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --log || echo "(full log fetch failed)"
+            } > "${out}" 2>&1 || true
+          fi
           wc -l "${out}"
 
       - name: Commit log to diag/run-logs branch
