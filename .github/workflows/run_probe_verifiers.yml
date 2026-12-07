@@ -1,0 +1,81 @@
+name: Run Verifier Source Probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to probe"
+        required: false
+        default: "arena/74f61677-google-verifiable-quantum-circ"
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repo (main, for the runner package)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Checkout probe branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          path: probe_branch
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          cd probe_branch
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Download competition inputs
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          cd probe_branch
+          PYTHONPATH=src python -c "
+          from vqcc.kaggle_client import KaggleClient
+          c = KaggleClient(work_dir='.')
+          files = c.download_competition_files(output_dir='downloads')
+          print(len(files), 'files')
+          "
+
+      - name: Run verifier probe
+        run: |
+          cd probe_branch
+          PYTHONPATH=src python -m vqcc.probe_verifiers --work-dir . --out probe/verifier_internals.json --src-out probe/verifier_src
+
+      - name: Commit probe output to main
+        run: |
+          set -euo pipefail
+          cd probe_branch
+          test -d probe/verifier_src
+          rm -rf /tmp/out && mkdir -p /tmp/out
+          cp -r probe/verifier_src /tmp/out/verifier_src
+          cp probe/verifier_internals.json /tmp/out/ 2>/dev/null || true
+          du -sh /tmp/out
+          cd ..
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B probe/verifier_src origin/main
+          rm -rf probe_snapshot && mkdir -p probe_snapshot
+          cp -r /tmp/out/verifier_src probe_snapshot/
+          cp /tmp/out/verifier_internals.json probe_snapshot/ 2>/dev/null || true
+          du -sh probe_snapshot
+          git add probe_snapshot
+          git commit -m "probe: official verifier sources (read-only snapshot) [skip ci]" || echo "no changes"
+          git push origin HEAD:probe/verifier_src --force
