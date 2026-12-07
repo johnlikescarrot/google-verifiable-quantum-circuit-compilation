@@ -42,7 +42,7 @@ def lab_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, An
     sys.path.insert(0, str(vpaths.verifiers_dir))
     sys.path.insert(0, str(vpaths.kickmix_dir))
     from dfthcsos.verify import load_inputs, load_tree_edges
-    from dfthcsos.costs_prepare import compute_outer_costs, compute_inner_costs
+    from dfthcsos.scoreinfra.costs_prepare import SpinFreeData_V1
 
     npz_path = dfth_dir / "submission.npz"
     z = np.load(npz_path, allow_pickle=False)
@@ -151,11 +151,10 @@ def lab_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, An
     # Also check outer_sp + inner_sp breakdown from submission.npz
     inputs = load_inputs(vpaths.verifiers_dir / "dfthcsos" / "FeMoCo76o113e.fcidump")
     w = np.array(z["w"], dtype=np.int64)
-    # Inspect keys of submission.npz
     npz_keys = {k: list(np.asarray(z[k]).shape) for k in z.files}
-    r_outer, r_inner, r_c = int(w[0]), int(w[1]), int(w[2])
-    c_outer = compute_outer_costs(inputs.N, r_outer)
-    c_inner = compute_inner_costs(inputs.N, r_inner, r_c)
+    sf = SpinFreeData_V1(R=int(w[0]), B=int(w[1]), C=int(w[2]), N=inputs.N, chi=10, beta=brot)
+    c_outer = sf.outer_state_prep()
+    c_inner = sf.inner_state_prep()
 
     return {
         "npz_keys": npz_keys,
