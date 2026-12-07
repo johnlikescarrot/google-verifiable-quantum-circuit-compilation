@@ -294,3 +294,26 @@ jobs:
               with Path(summary_env).open("a", encoding="utf-8") as handle:
                   handle.write("\n".join(lines) + "\n")
           PY
+
+      - name: Commit round report to branch (non-main runs)
+        if: always() && github.ref != 'refs/heads/main' && hashFiles('artifacts/verification_summary.json') != ''
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/rounds
+          DEST="analysis/rounds/build-${GITHUB_RUN_ID}.json"
+          cp artifacts/verification_summary.json "${DEST}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${DEST}"
+          if git diff --cached --quiet; then
+            echo "No round report changes."
+            exit 0
+          fi
+          git commit -m "chore(round): capture build ${GITHUB_RUN_ID} verification summary [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::warning::Failed to push round report to ${GITHUB_REF_NAME}"
