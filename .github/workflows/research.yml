@@ -228,6 +228,20 @@ jobs:
           python tools/research/research.py dfth --search --batch 15 --angles-qubits 128 \
             --angles-toffoli 6448 --out reports/dfth_costs.json --top 50
 
+      - name: Environment probe
+        if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',probe,')
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          set +e
+          python tools/research/ci_probe.py --candidates work/candidates \
+            --fcidump downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump > reports/probe.log 2>&1
+          set -e
+          tail -80 reports/probe.log || true
+          git add -f reports/probe.log; git commit -qm "diag: probe log [skip ci]" || true
+          git pull --rebase origin "${{ steps.target.outputs.ref }}" || true
+          git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
+
       - name: Assemble and verify best archive
         if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',assemble,')
         run: |

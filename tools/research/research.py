@@ -172,13 +172,19 @@ def run_json(cmd: Sequence[str], timeout: float, cwd: Path | None = None) -> dic
             continue
         if isinstance(obj, dict) and "status" in obj:
             payload = obj
-    return {
+    result = {
         "rc": proc.returncode,
         "seconds": round(time.time() - t0, 2),
         "json": payload,
         "stderr_tail": proc.stderr[-1500:],
         "stdout_tail": proc.stdout[-1500:] if payload is None else None,
     }
+    if payload is None:
+        log(
+            f"verifier produced no JSON (rc={proc.returncode}) for {' '.join(cmd[-3:])}: "
+            f"stdout={proc.stdout[-300:]!r} stderr={proc.stderr[-300:]!r}"
+        )
+    return result
 
 
 def verify_dqi(circuit: Path, *, shots: int, salt: str, timeout: float, extra: Sequence[str] = ()) -> dict[str, Any]:
