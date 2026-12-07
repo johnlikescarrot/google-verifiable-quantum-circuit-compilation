@@ -91,14 +91,16 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
-          python - <<'PY'
+          mkdir -p reports
+          python - > reports/download_competition.log 2>&1 <<'PY'
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
           client = KaggleClient(work_dir=".")
           files = client.download_competition_files(output_dir="downloads")
           print(f"downloaded {len(files)} competition files")
           PY
-          ls -l downloads/competition/verifiers/dfthcsos/ | head
+          cat reports/download_competition.log | tail -20
+          test -f downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump
 
       - name: Harvest top-10 kernel outputs
         env:
@@ -106,7 +108,7 @@ jobs:
         if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',harvest,')
         run: |
           set -euo pipefail
-          python - <<'PY'
+          python - > reports/harvest.log 2>&1 <<'PY'
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
           client = KaggleClient(work_dir=".")
@@ -118,6 +120,7 @@ jobs:
               download_aux_sources=False,
           )
           PY
+          tail -30 reports/harvest.log
           python tools/research/research.py discover --candidates downloads --out reports/candidates.json
 
       - name: Collect candidate circuits
@@ -195,7 +198,7 @@ jobs:
           echo "selected DQI candidate: ${BEST:-none}"
           if [ -n "${BEST}" ]; then
             python tools/research/research.py dqi --input "${BEST}" --shots "${{ inputs.dqi_shots || '4096' }}" \
-              --out reports/dqi_variants.json --out-dir work/dqi_variants
+              --out reports/dqi_variants.json --out-dir work/dqi_variants 2>&1 | tee reports/dqi.log | tail -40
           fi
 
       - name: dfthcsos cost-model search
