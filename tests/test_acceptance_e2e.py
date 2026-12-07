@@ -450,7 +450,7 @@ def test_e2e_m2_to_m3_guard_enforces_monotonic_salts_sha_and_quota(tmp_path: Pat
     manifest_path.parent.mkdir(parents=True)
     manifest_path.write_text(json.dumps({"entries": []}), encoding="utf-8")
 
-    # Build initial high-scoring submission (> 35.49916)
+    # Build initial high-scoring submission (> TARGET_GM_SCORE)
     runner_1 = VerifierRunner(
         paths=VerifierPaths(kickmix_dir=kickmix_dir, verifiers_dir=verifiers_dir),
         work_dir=m2_root,

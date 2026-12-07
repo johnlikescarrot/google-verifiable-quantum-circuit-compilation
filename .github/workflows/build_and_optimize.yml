@@ -294,6 +294,7 @@ jobs:
           if s_path.is_file() and summary_env:
               data = json.loads(s_path.read_text(encoding="utf-8"))
               ds = data.get("default_salt", {})
+              selection = data.get("portfolio_selection", {})
               lines = [
                   "### Build & Multi-Salt Verification Summary",
                   f"- **All Salts Pass:** `{data.get('all_salts_pass')}`",
@@ -301,6 +302,8 @@ jobs:
                   f"- **Default-Salt GM Score:** `{ds.get('gm_score', 0.0):.5f}`",
                   f"- **Archive SHA-256:** `{data.get('submission_zip_sha256')}`",
                   f"- **Salts Tested:** `{data.get('salts_tested')}`",
+                  f"- **Portfolio Selection:** `{selection.get('selection_status', 'n/a')}` with `{selection.get('combinations_scored', 0)}` combinations; valid candidates `{selection.get('valid_candidate_counts', {})}",
+                  f"- **Selected Portfolio GM:** worst=`{selection.get('selected_worst_salt_gm_score')}`, default=`{selection.get('selected_default_salt_gm_score')}`",
                   f"- **invsqrt:** `{ds.get('invsqrt', {}).get('status')}` (cost={ds.get('invsqrt', {}).get('cost')}, Q={ds.get('invsqrt', {}).get('num_qubits')})",
                   f"- **dqi:** `{ds.get('dqi', {}).get('status')}` (cost={ds.get('dqi', {}).get('cost')}, Q={ds.get('dqi', {}).get('num_qubits')}, failed={ds.get('dqi', {}).get('failed_shots')})",
                   f"- **dfthcsos:** `{ds.get('dfthcsos', {}).get('status')}` (cost={ds.get('dfthcsos', {}).get('cost')}, Q={ds.get('dfthcsos', {}).get('num_qubits')}, lambda_eff={ds.get('dfthcsos', {}).get('lambda_eff')})",
