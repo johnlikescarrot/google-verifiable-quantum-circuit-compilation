@@ -86,6 +86,29 @@ Levers 1-3 are research problems, not pipeline problems: each needs a circuit fa
 does not exist in any public artefact today. Levers 4-5 are already exhausted and their
 combined ceiling is `~0.5%`, i.e. `33.79` at best.
 
+## 6b. Round evidence: the levers are empirically saturated (run `47844209231`)
+
+A full branch round (240 min budget, optimizers enabled, salts `""`, `private-1`,
+`private-2`, `private-3`) re-measured the frontier with the official verifiers:
+
+| Task | Cost | Ratio | Verifier status | Optimizer outcome |
+| :--- | ---: | ---: | :--- | :--- |
+| `invsqrt` | `60,127.786` | `34.5393` | PASS, `Q=36`, 1433.25 Toffoli | `4.06e-6` Toffoli-equivalent gain (noise); 2 gates cancelled, qubits 36 -> 36 |
+| `dqi` | `305,026,837,208` | `80.1223` | PASS, `Q=900`, `T=316,116`, 0 failed shots | no cost change |
+| `dfthcsos` | `244,258,787.43` | `13.7379` | PASS, `Q_total=405`, `T=12,870`, `lambda_eff=46.8615` | `no_improvement`; gauge rejected (`gram_drift=0`, `lambda_eff` unchanged); OWL-QN refit infeasible; compact refits `(9,105,45)` `error_1=0.0943`, `(8,118,45)` `error_1=0.0938`, `(9,104,42)` `error_1=0.0943` — all far above the `0.020` gate |
+
+Worst-salt GM `33.625019`, all four salts PASS, archive
+`dec6310efcbca2b7f4505b71d1caff08d3e0703b9a760afa1a1ca8c0c1833cd0` (151,417,397 bytes).
+The `dfthcsos` accept gate leaves exactly `5e-7` of `error_1`/`error_2` headroom
+(`0.0199995` vs `0.020`) and `E_gap` sits `8e-8` above its floor, so every cheaper
+factorization tried is infeasible by a factor of ~4.7 — this is a hard boundary, not a
+search that needs more time.
+
+The 240-minute round therefore confirms §5: no combination of an off-the-shelf optimizer,
+a gauge rotation, a weight refit, or a compact re-factorization closes a `17.66%`
+cost-product gap. Reaching `35.49916` requires a newly synthesized circuit family for at
+least two of the three benchmarks.
+
 ## 6. Honest bottom line
 
 - The best archive this repository can assemble and defend is the current frontier
