@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import inspect
 import shutil
 import struct
@@ -40,6 +41,7 @@ from vqcc.optimizers.dfthcsos_opt import (
     build_balanced_tree_edges,
     decode_angle_words,
     encode_u_to_angle_words,
+    collapse_candidates,
     optimize_dfthcsos,
     optimize_orthogonal_gauge,
     predict_dfthcsos_cost,
@@ -378,6 +380,59 @@ def test_optimize_dfthcsos_stages_cleanly_and_handles_verifier_gate(tmp_path: Pa
     # New sweep stages must be present in metrics (skipped without fcidump data)
     assert res.metrics["jsweep"]["status"] in {"skipped", "error"}
     assert res.metrics["brot"]["status"] in {"skipped", "error"}
+    assert res.metrics["collapse"]["status"] in {"skipped", "error"}
+
+
+def test_collapse_candidates_families() -> None:
+    rng = np.random.default_rng(11)
+    w = rng.standard_normal((3, 5, 4)) * 0.2
+    h2 = rng.standard_normal((3, 4))
+    cands = collapse_candidates(w, h2, top_ks=(1, 3), random_fractions=(0.5,))
+    by_name = dict(cands)
+    # scale family includes the exact zero (full collapse) and preserves direction
+    assert np.array_equal(by_name["scale0"], np.zeros_like(h2))
+    assert np.allclose(by_name["scale0.4"], 0.4 * h2)
+    # top-k zeroes exactly k columns of w_B (none already zero)
+    top1 = by_name["top1"]
+    assert int(np.count_nonzero(np.isclose(top1, 0.0))) == 1
+    top3 = by_name["top3"]
+    newly_zero = np.isclose(top3, 0.0) & ~np.isclose(h2, 0.0)
+    assert int(np.sum(newly_zero)) == 3
+    # random directions carry the requested fraction of ||h2||_F
+    rand = by_name["rand0.5_0"]
+    assert float(np.linalg.norm(rand)) == pytest.approx(0.5 * float(np.linalg.norm(h2)), rel=1e-9)
+    # invalid scales rejected
+    with pytest.raises(ValueError):
+        collapse_candidates(w, h2, scales=(1.5,))
+
+
+def test_collapse_error2_is_w_b_invariant() -> None:
+    """error_2 depends only on w_b (X = sum_b w_b u u^T): H2_I never enters."""
+    rng = np.random.default_rng(5)
+    n, r, b, c = 6, 2, 3, 2
+    oei = rng.standard_normal((n, n))
+    oei = 0.5 * (oei + oei.T)
+    tei = 0.1 * rng.standard_normal((n, n, n, n))
+    s_mat = np.eye(n) * 2.0
+    u_all = rng.standard_normal((n + r * b, n))
+    model = DFTHCModel(
+        u_all=u_all,
+        w_shape=(r, b, c),
+        S=s_mat,
+        beta_1=0.5,
+        oei=oei,
+        tei=tei,
+        electrons=3,
+        ecore=-1.0,
+        energy_upper=-0.5,
+    )
+    w = rng.standard_normal((r, b, c)) * 0.3
+    h2 = rng.standard_normal((r, c))
+    base = model.evaluate(w, h2, eps_smooth=0.0)
+    shrunk = model.evaluate(w, 0.1 * h2, eps_smooth=0.0)
+    assert float(shrunk["error_2"]) == pytest.approx(float(base["error_2"]), rel=1e-12, abs=1e-15)
+    # lambda_h2 must strictly drop when |w_B| shrinks toward zero
+    assert float(shrunk["Lambda"]) < float(base["Lambda"])
 
 
 def test_requantize_angle_words_roundtrip_and_range() -> None:
@@ -1321,6 +1376,57 @@ def test_kickmix_integration_anf_multitarget_zero_qprod_fanout() -> None:
             out_vals |= out_bits[b].astype(np.int64) << b
         expected = delta[:, 0] ^ z_init_val
         assert np.array_equal(out_vals, expected)
+
+
+def test_invsqrt_drop_search_superset_beats_prefix_order() -> None:
+    """A droppable rotation hidden behind a smaller-but-required one.
+
+    The prefix routine only tries ``{smallest}``, ``{smallest, second}``, ... so a
+    rotation that must stay blocks everything behind it. ``search_drop_sets``
+    evaluates every subset it needs and must find the strictly cheaper single drop.
+    """
+    from vqcc.optimizers.invsqrt_opt import rotation_t_cost, search_drop_sets
+
+    n_x = 64
+    bits = np.zeros((2, n_x), dtype=np.uint8)
+    bits[0, :] = 1                        # rotation 0: 2^22 units on the lower half
+    bits[1, 32:] = 1                      # rotation 1: smaller, but only on x >= 32
+    tol = np.full(n_x, 1.0e13, dtype=np.float64)
+    theta = (float(2.0**22), float(2.0**18))
+    err = theta[0] * bits[0] + theta[1] * bits[1]
+    alphas = [Fraction(int(t), 2**63) for t in theta]
+
+    m0 = float((tol - np.abs(err)).min())
+    sol = search_drop_sets(err, bits, tol, alphas, max_drop=2, lp_budget=24, beam=4)
+    assert sol is not None
+    # rotation 1 is the second-smallest angle, so a prefix order never reaches it
+    assert 1 in sol["drop"]
+    assert sol["rot_t"] < rotation_t_cost(2, m0)
+    keep = sol["active"]
+    assert rotation_t_cost(len(keep), sol["margin"]) == pytest.approx(sol["rot_t"])
+
+
+def test_invsqrt_drop_search_matches_verifier_cost_model() -> None:
+    rng = np.random.default_rng(5)
+    k_rot, n_x = 12, 200
+    tol = np.full(n_x, 5.0e7, dtype=np.float64)
+    theta_u = np.array(
+        [float(rng.integers(1, 4)) * 2.0 ** int(rng.integers(6, 13)) for _ in range(k_rot)]
+    )
+    bits = (rng.random((k_rot, n_x)) < 0.6).astype(np.uint8)
+    err = sum(theta_u[k] * bits[k] for k in range(k_rot))
+    alphas = [Fraction(int(t), 2**63) for t in theta_u]
+
+    from vqcc.optimizers.invsqrt_opt import search_drop_sets
+
+    sol = search_drop_sets(err, bits, tol, alphas, max_drop=4, lp_budget=60, beam=4)
+    assert sol is not None
+    keep = sol["active"]
+    assert len(keep) >= k_rot - 4
+    # independent re-derivation of the verifier's cost model from the returned margin
+    eps = math.pi * sol["margin"] / (2.0**64 * len(keep))
+    expected = len(keep) * (0.56 * math.log2(1.0 / eps) + 5.3)
+    assert sol["rot_t"] == pytest.approx(expected, rel=1e-12)
 
 
 def test_refactorization_grid_contract() -> None:

@@ -27,11 +27,21 @@ on:
         required: false
         type: boolean
         default: true
+      build_mode:
+        description: "reuse (hours=1 fast verify of the best release) or optimize (hours=3 full optimizer run)"
+        required: false
+        type: string
+        default: "reuse"
       budget_minutes:
         description: "Build + verification time budget in minutes"
         required: false
         type: string
-        default: "150"
+        default: "50"
+      target_gm:
+        description: "Record score the gap report aims at"
+        required: false
+        type: string
+        default: "35.49916"
       salts:
         description: "Comma-separated verification salts"
         required: false
@@ -124,6 +134,7 @@ jobs:
           key: competition-binaries-v1
 
       - name: Fetch competition binaries if missing
+        if: inputs.build_mode == 'optimize'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -156,6 +167,7 @@ jobs:
           PY
 
       - name: Unpack top-10 submission archives
+        if: inputs.build_mode == 'optimize'
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -175,7 +187,28 @@ jobs:
           print("Candidates:", {k: len(v) for k, v in pool.items()})
           PY
 
+      - name: Reuse the best verified release as the archive to submit
+        if: inputs.build_mode != 'optimize'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for TAG in $(gh release list --limit 60 --json tagName,createdAt --jq 'sort_by(.createdAt)|reverse|.[].tagName'); do
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "submission.zip"; then
+              echo "Reusing verified archive from release $TAG"
+              gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
+              gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
+              echo "REUSED_TAG=$TAG" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          test -f artifacts/submission.zip || { echo "::error::No archived submission.zip to reuse."; exit 1; }
+          PYTHONPATH=src python -m vqcc.gap_report --summary artifacts/verification_summary.json \
+            --target "${{ inputs.target_gm || '35.49916' }}" --out analysis/GAP_REPORT.md || true
+
       - name: Build, optimize and multi-salt verify
+        if: inputs.build_mode == 'optimize'
         run: |
           set -euo pipefail
           OPT_FLAG=""
