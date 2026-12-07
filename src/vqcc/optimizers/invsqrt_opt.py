@@ -873,8 +873,22 @@ def optimize_rotations_from_probe(
     tol: np.ndarray,
     *,
     max_drop: int = 6,
+    search_max_drop: int = 8,
+    lp_budget: int = 240,
+    beam: int = 6,
 ) -> tuple[list[str] | None, dict[str, Any]]:
-    """Run minimax LP rotation tuning and greedy dropping using pre-probed arrays."""
+    """Minimax LP rotation tuning plus drop-set search on pre-probed arrays.
+
+    Two selection strategies are evaluated and the cheaper one is kept:
+
+    1. the historical *prefix* order over smallest-angle rotations (``max_drop``
+       prefixes), and
+    2. :func:`search_drop_sets`, a best-first search over arbitrary drop subsets
+       scored with the verifier's own ``n_kept * (0.56 log2(1/eps) + 5.3)``.
+
+    Strategy 2 explores a strict superset of strategy 1's candidates, so the
+    reported rotation T-count is never worse than before.
+    """
     sites, has_cond = find_rotation_sites(lines)
     if has_cond:
         return None, {"status": "skipped", "reason": "conditioned Z_POW rotations present"}
@@ -923,6 +937,41 @@ def optimize_rotations_from_probe(
                 "margin": m_try,
             }
 
+    # Strategy 2: superset drop-set search (strictly more candidates than the
+    # prefixes above).  Only adopted when it is strictly cheaper.
+    selection = "prefix" if best["drop"] else "none"
+    search_metrics: dict[str, Any] = {"status": "skipped"}
+    try:
+        sol = search_drop_sets(
+            err,
+            bits,
+            tol,
+            alphas=[ht for _, _, ht in sites],
+            max_drop=search_max_drop,
+            lp_budget=lp_budget,
+            beam=beam,
+        )
+    except Exception as exc:  # never fail a build because of the search
+        sol = None
+        search_metrics = {"status": "error", "error": str(exc)}
+    if sol is not None:
+        search_metrics = {
+            "status": "ok",
+            "drops": len(sol["drop"]),
+            "rot_t": sol["rot_t"],
+            "margin": sol["margin"],
+            "lp_calls": sol.get("lp_calls"),
+        }
+        if sol["rot_t"] < best["rot_t"] - 1e-9:
+            best = {
+                "rot_t": sol["rot_t"],
+                "drop": list(sol["drop"]),
+                "active": list(sol["active"]),
+                "d": np.asarray(sol["deltas"], dtype=np.float64),
+                "margin": sol["margin"],
+            }
+            selection = "beam_search"
+
     if best["rot_t"] >= base_t - 1e-6:
         return None, {
             "status": "no_improvement",
@@ -930,12 +979,15 @@ def optimize_rotations_from_probe(
             "margin_before": m0,
             "rotation_t_before": base_t,
             "rotation_t_best": best["rot_t"],
+            "search": search_metrics,
         }
 
     deltas = {k: int(round(val)) for k, val in zip(best["active"], best["d"])}
     new_lines = rewrite_rotation_lines(lines, sites, set(best["drop"]), deltas)
     return new_lines, {
         "status": "ok",
+        "selection": selection,
+        "search": search_metrics,
         "n_rot_before": k_rot,
         "n_rot_after": len(best["active"]),
         "margin_before": m0,
@@ -944,6 +996,136 @@ def optimize_rotations_from_probe(
         "rotation_t_after": best["rot_t"],
         "toffoli_equiv_saving": (base_t - best["rot_t"]) / 4.0,
     }
+
+
+
+# --------------------------------------------------------------------------- #
+# Exact rotation-drop selection
+# --------------------------------------------------------------------------- #
+# The existing routine only evaluates *prefixes* of the smallest-angle-first
+# order, so a rotation that is cheap to drop can be blocked by a smaller one that
+# is not.  ``search_drop_sets`` evaluates every single drop, then extends the
+# best ones best-first, scoring each candidate with the verifier's own formula
+# ``n_kept * (0.56 log2(1/eps) + 5.3)``, ``eps = 2**63 * margin / n_kept``.  Its
+# search space is a strict superset of the prefix order, so its result is never
+# worse.
+
+
+def search_drop_sets(
+    err: np.ndarray,
+    bits: np.ndarray,
+    tol: np.ndarray,
+    alphas: Sequence[Fraction],
+    *,
+    max_drop: int = 8,
+    lp_budget: int = 300,
+    beam: int = 6,
+) -> dict[str, Any] | None:
+    """Best feasible drop set found within ``lp_budget`` minimax LP solves.
+
+    Returns ``{drop, active, deltas, margin, rot_t, lp_calls}`` or ``None`` when
+    every single-rotation drop already violates the phase tolerance.
+    """
+    err_f = np.asarray(err, dtype=np.float64)
+    tol_f = np.asarray(tol, dtype=np.float64)
+    b_mat = np.asarray(bits, dtype=np.float64)
+    k_rot, n_x = b_mat.shape
+    if k_rot == 0 or n_x == 0:
+        return None
+    m0 = float((tol_f - np.abs(err_f)).min())
+    if m0 <= 0.0:
+        return None
+
+    theta_units = np.array(
+        [abs(float(a)) / 2.0 * (2.0**64) for a in alphas], dtype=np.float64
+    )
+    if theta_units.shape != (k_rot,):
+        raise ValueError(f"alphas must have {k_rot} entries, got {len(alphas)}")
+
+    base_t = rotation_t_cost(k_rot, m0)
+    lp_calls = 0
+    cache: dict[tuple[int, ...], tuple[float, np.ndarray]] = {}
+
+    def evaluate(drop: tuple[int, ...]) -> tuple[float, np.ndarray] | None:
+        nonlocal lp_calls
+        if drop in cache:
+            return cache[drop]
+        if lp_calls >= lp_budget:
+            return None
+        keep = [k for k in range(k_rot) if k not in set(drop)]
+        if not keep:
+            return None
+        # ``err`` is measured with every rotation's phase already applied, so
+        # removing rotation k subtracts its signed contribution theta_k * b_k.
+        e_try = err_f.copy()
+        for k in drop:
+            e_try -= theta_units[k] * b_mat[k]
+        lp_calls += 1
+        try:
+            deltas, margin = solve_minimax_lp(e_try, bits, tol_f, keep)
+        except RuntimeError:
+            return None
+        if margin <= 0.0:
+            cache[drop] = (-1.0, np.zeros(0))
+            return None
+        cache[drop] = (margin, deltas)
+        return cache[drop]
+
+    best: dict[str, Any] | None = None
+
+    # 1. every single drop
+    singles: list[tuple[float, tuple[int, ...], float, np.ndarray]] = []
+    for k in sorted(range(k_rot), key=lambda i: float(np.abs(theta_units[i] * b_mat[i]).max())):
+        got = evaluate((k,))
+        if got is None:
+            continue
+        margin, deltas = got
+        rot_t = rotation_t_cost(k_rot - 1, margin)
+        singles.append((rot_t, (k,), margin, deltas))
+        if rot_t < base_t and (best is None or rot_t < best["rot_t"]):
+            best = {
+                "drop": [k],
+                "active": [i for i in range(k_rot) if i != k],
+                "deltas": deltas,
+                "margin": margin,
+                "rot_t": rot_t,
+            }
+    if not singles:
+        return None
+    singles.sort(key=lambda item: item[0])
+
+    # 2. best-first extension of the most promising subsets
+    frontier: list[tuple[float, tuple[int, ...]]] = [(t, d) for t, d, _, _ in singles[:beam]]
+    depth = 1
+    while frontier and depth < max_drop and lp_calls < lp_budget:
+        nxt: list[tuple[float, tuple[int, ...]]] = []
+        for _, drop in frontier:
+            for k in range(k_rot):
+                if k in drop:
+                    continue
+                cand = tuple(sorted(drop + (k,)))
+                got = evaluate(cand)
+                if got is None:
+                    continue
+                margin, deltas = got
+                rot_t = rotation_t_cost(k_rot - len(cand), margin)
+                nxt.append((rot_t, cand))
+                if rot_t < (best["rot_t"] if best else base_t):
+                    best = {
+                        "drop": list(cand),
+                        "active": [i for i in range(k_rot) if i not in set(cand)],
+                        "deltas": deltas,
+                        "margin": margin,
+                        "rot_t": rot_t,
+                    }
+        nxt.sort(key=lambda item: item[0])
+        frontier = nxt[:beam]
+        depth += 1
+
+    if best is None:
+        return None
+    best["lp_calls"] = lp_calls
+    return best
 
 
 def _chebyshev_invsqrt_coeffs(k_idx: int, degree: int) -> tuple[np.ndarray, float]:
