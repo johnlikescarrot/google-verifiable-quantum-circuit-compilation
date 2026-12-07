@@ -245,18 +245,12 @@ def analyze_dfthcsos_dir(directory: Path | str) -> dict[str, Any]:
             out["arrays"] = arrays
             if "angle_words" in z.files:
                 w = np.asarray(z["angle_words"])
-<<<<<<< HEAD
                 max_val = int(np.max(w)) if w.size else 0
                 out["angle_words"] = {
                     "count": int(w.shape[0]) if w.ndim else 1,
                     "num_angle_columns": int(w.shape[1]) if w.ndim == 2 else None,
                     "max_value": max_val,
                     "value_bits": int(max_val).bit_length(),
-=======
-                out["angle_words"] = {
-                    "count": int(w.shape[0]) if w.ndim else 1,
-                    "width_bits": int(w.shape[1]) if w.ndim == 2 else None,
->>>>>>> origin/main
                     "density_ones": float(np.count_nonzero(w) / w.size) if w.size else None,
                 }
     angles = sorted(d.glob("angle_k_*"))
@@ -314,7 +308,6 @@ def analyze_workspace(
         if rp.is_dir():
             scan.append(rp)
 
-<<<<<<< HEAD
     def _priority(p: Path) -> tuple[int, str]:
         # Competition top-10 kernel outputs are the artifacts that matter; scan
         # them before sample submissions and dataset caches.
@@ -328,13 +321,6 @@ def analyze_workspace(
             for p in sorted(circuits[task], key=_priority):
                 if counts[task] >= max_circuits_per_task:
                     break
-=======
-    seen: set[str] = set()
-    for base in scan:
-        circuits = _find_circuit_files(base)
-        for task in ("invsqrt", "dqi"):
-            for p in circuits[task][:max_circuits_per_task]:
->>>>>>> origin/main
                 try:
                     digest = sha256_file(p) if p.stat().st_size <= 200 * 1024 * 1024 else f"size:{p.stat().st_size}"
                 except OSError:
@@ -346,14 +332,10 @@ def analyze_workspace(
                 entry: dict[str, Any] = {"file": str(p.relative_to(root)), "identity": digest}
                 try:
                     if p.suffix.lower() == ".kmb":
-<<<<<<< HEAD
                         try:
                             entry["kmb"] = kmb_v2_header_summary(p)
                         except ValueError:
                             entry["kmb"] = _kmb_via_kickmix(p)
-=======
-                        entry["kmb"] = kmb_v2_header_summary(p)
->>>>>>> origin/main
                     else:
                         lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
                         prot = detect_syndrome_qubits(lines) if task == "dqi" else set()
@@ -365,22 +347,15 @@ def analyze_workspace(
                         entry["live_intervals"] = live_interval_peak(lines, protected=prot)
                         if task == "invsqrt":
                             entry["rotations"] = rotation_summary(lines)
-<<<<<<< HEAD
                     counts[task] += 1
-=======
->>>>>>> origin/main
                 except Exception as exc:  # pragma: no cover - defensive
                     entry["error"] = f"{type(exc).__name__}: {exc}"
                 report["circuits"][task].append(entry)
 
-<<<<<<< HEAD
         dft_dirs = sorted(_find_dfthcsos_dirs(base), key=_priority)
         for d in dft_dirs:
             if counts["dfthcsos"] >= max_circuits_per_task:
                 break
-=======
-        for d in _find_dfthcsos_dirs(base)[:max_circuits_per_task]:
->>>>>>> origin/main
             try:
                 digest = sha256_file(d / "submission.npz")[:16]
             except OSError:
@@ -391,17 +366,13 @@ def analyze_workspace(
             seen.add(key)
             try:
                 report["circuits"]["dfthcsos"].append(analyze_dfthcsos_dir(d))
-<<<<<<< HEAD
                 counts["dfthcsos"] += 1
-=======
->>>>>>> origin/main
             except Exception as exc:  # pragma: no cover - defensive
                 report["circuits"]["dfthcsos"].append({"path": str(d), "error": f"{type(exc).__name__}: {exc}"})
 
     return report
 
 
-<<<<<<< HEAD
 def _kmb_via_kickmix(path: Path) -> dict[str, Any]:
     """Fallback census for non-v2 `.kmb` files through the official kickmix reader.
 
@@ -430,8 +401,6 @@ def _kmb_via_kickmix(path: Path) -> dict[str, Any]:
     }
 
 
-=======
->>>>>>> origin/main
 # --------------------------------------------------------------------------- #
 # Markdown rendering
 # --------------------------------------------------------------------------- #
@@ -494,12 +463,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 lines.append(f"- npz sha256=`{e['npz_sha256']}`")
                 aw = e.get("angle_words")
                 if aw:
-<<<<<<< HEAD
                     lines.append(f"- angle words: `{aw['count']}` addresses x `{aw.get('num_angle_columns')}` angle columns, "
                                  f"values `{aw.get('value_bits')}` bits (max `{aw.get('max_value')}`), "
-=======
-                    lines.append(f"- angle words: `{aw['count']}` x `{aw['width_bits']}` bits, "
->>>>>>> origin/main
                                  f"ones density=`{aw.get('density_ones')}`")
                 if e.get("angle_files"):
                     lines.append(f"- angle files: `{len(e['angle_files'])}` "
