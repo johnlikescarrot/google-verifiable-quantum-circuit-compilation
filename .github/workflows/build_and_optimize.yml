@@ -350,6 +350,18 @@ jobs:
                   handle.write("\n".join(lines) + "\n")
           PY
 
+      - name: Annotate chemistry-challenger report
+        if: always() && inputs.challenger_mode && hashFiles('artifacts/chemistry_challenger_report.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/chemistry_challenger_report.json").read_text(encoding="utf-8"))
+          message = json.dumps(report, separators=(",", ":"))
+          message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::notice title=Chemistry challenger report::{message}")
+          PY
+
       - name: Require a verified challenger improvement
         if: always() && inputs.challenger_mode
         run: |
