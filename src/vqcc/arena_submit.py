@@ -202,11 +202,11 @@ def submit_archive(
         if float(result["public_score"]) > best_kaggle or not state.get("best_kaggle_ref"):
             state["best_kaggle_score"] = float(result["public_score"])
             state["best_kaggle_ref"] = result["submission_ref"]
-    state["best_submission_sha256"] = sha256
     if local_gm is not None:
         prev_local = state.get("best_local_worst_salt_gm_score")
         prev_local = float(prev_local) if isinstance(prev_local, (int, float)) else 0.0
         if float(local_gm) > prev_local:
+            state["best_submission_sha256"] = sha256
             state["best_local_worst_salt_gm_score"] = float(local_gm)
             if isinstance(default_gm, (int, float)):
                 state["best_local_default_salt_gm_score"] = float(default_gm)
