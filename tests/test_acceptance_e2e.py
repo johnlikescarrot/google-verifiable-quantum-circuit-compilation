@@ -739,6 +739,8 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         "download_top10.yml",
         "build_and_optimize.yml",
         "submit_and_sync.yml",
+        "harvest_top10.yml",
+        "build_verify_submit.yml",
         "ci.yml",
         "probe_kaggle.yml",
     }
@@ -826,6 +828,26 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     for commit_wf_name in ("download_top10.yml", "submit_and_sync.yml"):
         conc = parsed[commit_wf_name].get("concurrency")
         assert conc == {"group": "repo-sync-main", "cancel-in-progress": False}
+
+    # Harvest + build/verify/submit workflows: Python 3.13, secret indirection, permissions
+    harvest = parsed["harvest_top10.yml"]
+    bvs = parsed["build_verify_submit.yml"]
+    for fname, wf in (("harvest_top10.yml", harvest), ("build_verify_submit.yml", bvs)):
+        for job_name, job_cfg in wf["jobs"].items():
+            assert job_cfg["runs-on"] == "ubuntu-latest", f"{fname}:{job_name} must run on ubuntu-latest"
+            py_steps = [
+                s for s in job_cfg["steps"] if str(s.get("uses", "")).startswith("actions/setup-python@")
+            ]
+            assert py_steps, f"{fname}:{job_name} missing actions/setup-python"
+            assert str(py_steps[0]["with"]["python-version"]) == "3.13"
+        assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
+        # never interpolate the secret into a run: line
+        assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
+    assert harvest["permissions"] == {"contents": "write", "actions": "write"}
+    assert bvs["permissions"] == {"contents": "write", "actions": "write"}
+    assert "vqcc.harvest" in raw_texts["harvest_top10.yml"]
+    assert "vqcc.portfolio_rank" in raw_texts["build_verify_submit.yml"]
+    assert "vqcc.submission_guard" in raw_texts["build_verify_submit.yml"]
 
 
 def test_build_and_optimize_workflow_round3_contracts() -> None:
