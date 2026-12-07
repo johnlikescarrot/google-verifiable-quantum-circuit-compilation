@@ -293,20 +293,23 @@ int main(int argc, char** argv) {
 """
 
 
-def exp_b_dqi(path: Path, km: Any) -> dict[str, Any]:
+def exp_b_dqi(path: Path, km: Any, work_dir: Path) -> dict[str, Any]:
     t0 = time.monotonic()
     c = km.Circuit.from_file(str(path), format="kmb")
-    with tempfile.TemporaryDirectory() as td:
-        td_p = Path(td)
-        kmx_path = td_p / "dqi.kmx"
+    kmx_path = work_dir / "_tmp_dqi.kmx"
+    try:
         c.to_file(str(kmx_path), format="kmx")
         del c
-        cpp_p = td_p / "p.cpp"
-        bin_p = td_p / "p"
-        cpp_p.write_text(CPP_DQI_PHASES, encoding="utf-8")
-        subprocess.run(["g++", "-O3", str(cpp_p), "-o", str(bin_p)], check=True)
-        proc = subprocess.run([str(bin_p), str(kmx_path)], capture_output=True, text=True, check=True)
-        res = json.loads(proc.stdout)
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            cpp_p = td_p / "p.cpp"
+            bin_p = td_p / "p"
+            cpp_p.write_text(CPP_DQI_PHASES, encoding="utf-8")
+            subprocess.run(["g++", "-O3", str(cpp_p), "-o", str(bin_p)], check=True)
+            proc = subprocess.run([str(bin_p), str(kmx_path)], capture_output=True, text=True, check=True)
+            res = json.loads(proc.stdout)
+    finally:
+        kmx_path.unlink(missing_ok=True)
     res["elapsed_s"] = round(time.monotonic() - t0, 2)
     return res
 
@@ -370,20 +373,24 @@ def exp_c_invsqrt_model() -> dict[str, Any]:
 
 
 def run_lab(work_dir: Path) -> dict[str, Any]:
-    client = KaggleClient(work_dir=work_dir)
-    client.download_competition_files("downloads")
-    client.fetch_top_kernels("downloads", limit=2)
-    candidates = _discover_candidates(work_dir / "downloads", work_dir)
-    vpaths = VerifierPaths.discover(work_dir)
-    sys.path.insert(0, str(vpaths.kickmix_dir))
-    import kickmix as km
+    import traceback
+
+    out: dict[str, Any] = {}
+    try:
+        client = KaggleClient(work_dir=work_dir)
+        client.download_competition_files("downloads")
+        client.fetch_top_kernels("downloads", limit=2)
+        candidates = _discover_candidates(work_dir / "downloads", work_dir)
+        vpaths = VerifierPaths.discover(work_dir)
+        sys.path.insert(0, str(vpaths.kickmix_dir))
+        import kickmix as km
+    except Exception:
+        out["setup_err"] = traceback.format_exc()
+        return out
 
     dqi_cand = next((c for c in candidates["dqi"] if c["sha256"].startswith("0af13d33")), None)
     dfth_cand = next((c for c in candidates["dfthcsos"] if c["npz_sha256"].startswith("738527f3")), None)
 
-    import traceback
-
-    out: dict[str, Any] = {}
     if dfth_cand:
         try:
             out["dfthcsos_angle9_algebra"] = exp_a_dfthcsos(work_dir / dfth_cand["dir"], vpaths, km)
@@ -395,7 +402,7 @@ def run_lab(work_dir: Path) -> dict[str, Any]:
         out["invsqrt_piecewise_quad_err"] = traceback.format_exc()
     if dqi_cand:
         try:
-            out["dqi_phases"] = exp_b_dqi(work_dir / dqi_cand["path"], km)
+            out["dqi_phases"] = exp_b_dqi(work_dir / dqi_cand["path"], km, work_dir)
         except Exception:
             out["dqi_phases_err"] = traceback.format_exc()
     return out
