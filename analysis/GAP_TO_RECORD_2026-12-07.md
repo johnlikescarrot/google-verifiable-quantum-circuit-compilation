@@ -184,8 +184,27 @@ Read-only review of the concurrent Research Pipeline on `arena/209e759e`
   writes the file when passed an out path `ci_measure.py` does not supply).
   `measure.log` still carries the full sweep payload, so the data is usable
   despite the red step.
-- **Pending datum:** both in-flight builds (main `47905282137`, branch
-  `47904874968`, build steps started 20:03 / 19:57 UTC) run post-PR#47 code and
-  will emit `dqi_workspace_peak` (peak live ancillas) via `gap_report` when they
-  finish — the number that decides whether lever 2 is re-scheduling-only
-  (peak=60 ⇒ `Q` floor 900) or has renumbering headroom (`peak<60`).
+- **`dqi` peak = 60 confirmed (branch round `47904874968`, report
+  `analysis/rounds/build-47904874968.json`).** The stream optimizer ran
+  (`streaming_kmx_attempted=true`, 90 GB free, 132,100,188 → 131,992,298 lines,
+  107,890 gates cancelled, 6 redraws) and produced `qubits_after=900` against
+  `protected_syndrome_qubits=840` — i.e. **peak live ancillas = 60, zero
+  renumbering headroom**. Lever 2 is therefore strictly a *gate re-scheduling*
+  problem (shrink the simultaneous-live window of the 60 workspace qubits, or
+  place workspace into idle syndrome windows); no compaction/renumbering pass
+  can move `Q` below 900 as the gates stand. The cancelled 107,890 lines were
+  Clifford-only (verifier `T` unchanged at 316,116) and the round selected
+  `baseline` for `dqi`.
+- **Branch round `47904874968` outcome (2026-12-07 22:25 UTC):** all four salts
+  PASS, worst-salt GM `33.625033` — a `+1.3e-5` delta over the local floor
+  `33.62502`, produced solely by the `invsqrt` optimizer's rotation-margin
+  re-tune (baseline `60127.7864` → `60127.7686`, artefact `74b018f7`, gain
+  `4.06e-6` — noise, not a lever). `dfthcsos`: `no_improvement` again (gauge
+  rejected, refit infeasible, jsweep "no finite lambda_eff"). Kaggle best stays
+  `33.62520`, so a `33.625033` main build must NOT be submitted —
+  `submission_guard` compares against synced Kaggle state, not the local floor.
+- **Pending datum:** main build `47905282137` (build step started 20:03 UTC)
+  runs the same post-PR#47 code and should reproduce `33.625033`; its
+  `submit_and_sync` will fire on completion (workflow_run, main, success) and is
+  expected to be rejected by the guard (`33.625033 < 33.62520`). Watch for that
+  rejection — it must not consume the last daily quota slot.
