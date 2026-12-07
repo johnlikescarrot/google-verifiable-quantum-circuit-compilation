@@ -237,6 +237,20 @@ jobs:
           git pull --rebase origin "${{ steps.target.outputs.ref }}" || true
           git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
 
+      - name: Measure exact component costs
+        if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',measure,')
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          set +e
+          python tools/research/ci_measure.py --candidates work/candidates > reports/measure.log 2>&1
+          set -e
+          tail -60 reports/measure.log || true
+          git add -f reports/measure.log reports/measure.json reports/dfth_costs.json
+          git commit -qm "diag: cost measurements [skip ci]" || true
+          git pull --rebase origin "${{ steps.target.outputs.ref }}" || true
+          git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
+
       - name: Assemble and verify best archive
         if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',assemble,')
         run: |
