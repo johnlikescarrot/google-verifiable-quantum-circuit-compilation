@@ -1,7 +1,7 @@
 # Top-10 Kaggle Entries Analysis Report
 
 - **Competition:** `google-verifiable-quantum-circuit-compilation` (`competitionId=161954`)
-- **Analyzed (UTC):** `2026-12-07T14:56:02.718013+00:00`
+- **Analyzed (UTC):** `2026-12-07T15:05:58.170226+00:00`
 - **Entries Analyzed:** `10`
 - **Best Public Claimed Score:** `33.62521`
 - **Target Private SOTA Score:** `> 35.49916`
@@ -27,7 +27,7 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 | Rank | Kernel (`owner/slug`) | Claimed Score | Output Status | Votes | Output Files | Candidates (`inv`/`dqi`/`dft`) | Key Techniques |
 |---:|---|---:|---|---:|---:|---|---|
-| 1 | `kozykappa/vqcc-33-62521-sota-apex-tightness-audit` | 33.62521 | `ok` | 42 | 20 | 1 / 1 / 2 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 1 | `kozykappa/vqcc-33-62521-sota-apex-tightness-audit` | 33.62521 | `ok` | 43 | 20 | 1 / 1 / 2 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
 | 2 | `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction` | 21.37712 | `ok` | 60 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
 | 3 | `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521` | 33.62521 | `ok` | 102 | 10 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
 | 4 | `alexchilton/33-63-lb-which-circuits-survive-private-salt` | 33.62347 | `ok` | 116 | 1 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
@@ -59,7 +59,7 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #1 — `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`
 - **Title:** VQCC 33.62521 | SOTA Apex + Tightness Audit
-- **Author:** `Kydyrbek Kozykorpesh` | **Votes:** `42` | **Output Status:** `ok`
+- **Author:** `Kydyrbek Kozykorpesh` | **Votes:** `43` | **Output Status:** `ok`
 - **Claimed Score:** `33.62521` | **Extracted Metrics:** `{"gm_score": 33.62521}`
 - **Notebook:** `code_cells=10`, `markdown_cells=5`, `log_lines=85`, `output_files=20`
 - **Data Sources:** `datasets=1`, `kernels=0`
