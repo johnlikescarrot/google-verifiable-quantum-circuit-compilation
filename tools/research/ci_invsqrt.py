@@ -21,7 +21,7 @@ def kmx_text(circuit) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--candidates", default="work/candidates")
-    parser.add_argument("--commit-dir", default="research/invsqrt")
+    parser.add_argument("--out-dir", default="research/invsqrt")
     args = parser.parse_args()
 
     import kickmix as km
@@ -59,7 +59,7 @@ def main() -> int:
     for reg in registers[:10]:
         print("  ", reg)
 
-    out_dir = Path(args.commit_dir)
+    out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(path, out_dir / "harvested_invsqrt.kmb")
     report = {
