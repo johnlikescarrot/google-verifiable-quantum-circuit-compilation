@@ -1,0 +1,206 @@
+# failed-job log for run 47862166899
+47862166899 Download and Analyze Top 10 Kaggle Entries completed/failure main workflow_dispatch
+
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	﻿2026-12-07T16:06:27.7261044Z ##[group]Run set -o pipefail
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7261365Z ^[[36;1mset -o pipefail^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7261610Z ^[[36;1mAUX_FLAG=""^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7261843Z ^[[36;1mif [ "false" = "false" ]; then^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7262134Z ^[[36;1m  AUX_FLAG="--skip-aux-sources"^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7262404Z ^[[36;1mfi^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7262607Z ^[[36;1mmkdir -p artifacts^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7262970Z ^[[36;1m# Kaggle intermittently returns 429 on burst downloads; retry the whole^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7263598Z ^[[36;1m# client pass with backoff and tee the trace for on-failure diagnosis.^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7263958Z ^[[36;1mok=0^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7264173Z ^[[36;1mfor attempt in 1 2 3; do^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7264464Z ^[[36;1m  if python -m vqcc.kaggle_client \^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7264758Z ^[[36;1m      --work-dir . \^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7265031Z ^[[36;1m      --output-dir downloads \^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7265355Z ^[[36;1m      --manifest analysis/top10_manifest.json \^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7265721Z ^[[36;1m      --limit "5" \^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7266023Z ^[[36;1m      ${AUX_FLAG} 2>&1 | tee artifacts/download_diag.txt; then^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7266353Z ^[[36;1m    ok=1^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7266557Z ^[[36;1m    break^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7266759Z ^[[36;1m  fi^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7267134Z ^[[36;1m  echo "::error::kaggle_client pass ${attempt} failed (see artifacts/download_diag.txt)"^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7267782Z ^[[36;1m  tail -3 artifacts/download_diag.txt || true^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7268210Z ^[[36;1m  echo "kaggle_client pass ${attempt} failed; backing off $((30 * attempt))s"^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7268619Z ^[[36;1m  sleep $((30 * attempt))^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7268879Z ^[[36;1mdone^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7269094Z ^[[36;1mif [ "${ok}" != "1" ]; then^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7269425Z ^[[36;1m  echo "::error::Kaggle download failed after 3 attempts"^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7269744Z ^[[36;1m  exit 1^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7269940Z ^[[36;1mfi^[[0m
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7289613Z shell: /usr/bin/bash -e {0}
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7289878Z env:
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7290139Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7290562Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7290968Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7291332Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7291701Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7292081Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7292624Z   KAGGLE_API_TOKEN: ***
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:06:27.7292860Z ##[endgroup]
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1371890Z Traceback (most recent call last):
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1395203Z   File "<frozen runpy>", line 203, in _run_module_as_main
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1395897Z   File "<frozen runpy>", line 88, in _run_code
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1397075Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1244, in <module>
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1398454Z     raise SystemExit(main())
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1398756Z                      ~~~~^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1399592Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1229, in main
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1400467Z     manifest = client.run_download(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1400811Z         output_dir=args.output_dir,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1401105Z     ...<6 lines>...
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1401395Z         aux_max_datasets=args.max_aux_datasets,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1401723Z     )
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1402529Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1037, in run_download
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1403527Z     comp_files = self.download_competition_files(output_dir=output_dir)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1404907Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 519, in download_competition_files
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1405840Z     _retry_kaggle_call(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1406106Z     ~~~~~~~~~~~~~~~~~~^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1406425Z         lambda fn=file_name: api.competition_download_file(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1406826Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1407398Z     ...<6 lines>...
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1407698Z         sleep_fn=self._sleep_fn,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1407995Z         ^^^^^^^^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1408263Z     )
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1408467Z     ^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1409296Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 96, in _retry_kaggle_call
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1410181Z     return fn()
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1410975Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 520, in <lambda>
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1411885Z     lambda fn=file_name: api.competition_download_file(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1412268Z                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1413087Z         COMPETITION_SLUG,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1413366Z         ^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1413618Z     ...<3 lines>...
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1413867Z         unzip=True,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1414097Z         ^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1414327Z     ),
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1414543Z     ^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1415243Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py", line 2750, in competition_download_file
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1416158Z     response = kaggle.competitions.competition_api_client.download_data_file(request)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1417187Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/competitions/services/competition_api_service.py", line 215, in download_data_file
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1418501Z     return self._client.call("competitions.CompetitionApiService", "DownloadDataFile", request, HttpRedirect)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1419179Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1419931Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1420698Z     response = self._prepare_response(response_type, http_response)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1421496Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1422202Z     http_response.raise_for_status()
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1422520Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1423151Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1423863Z     raise HTTPError(http_error_msg, response=self)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1424659Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1938954Z ##[error]kaggle_client pass 1 failed (see artifacts/download_diag.txt)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1949462Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1950896Z     raise HTTPError(http_error_msg, response=self)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1952250Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:07:14.1953079Z kaggle_client pass 1 failed; backing off 30s
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3620798Z Traceback (most recent call last):
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3636513Z   File "<frozen runpy>", line 203, in _run_module_as_main
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3637651Z   File "<frozen runpy>", line 88, in _run_code
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3639280Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1244, in <module>
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3640305Z     raise SystemExit(main())
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3640657Z                      ~~~~^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3642051Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1229, in main
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3643903Z     manifest = client.run_download(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3644314Z         output_dir=args.output_dir,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3644661Z     ...<6 lines>...
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3645005Z         aux_max_datasets=args.max_aux_datasets,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3645392Z     )
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3646313Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1037, in run_download
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3647615Z     comp_files = self.download_competition_files(output_dir=output_dir)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3648763Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 519, in download_competition_files
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3649753Z     _retry_kaggle_call(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3650084Z     ~~~~~~~~~~~~~~~~~~^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3650461Z         lambda fn=file_name: api.competition_download_file(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3650923Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3651297Z     ...<6 lines>...
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3651610Z         sleep_fn=self._sleep_fn,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3651965Z         ^^^^^^^^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3652283Z     )
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3652506Z     ^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3653403Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 96, in _retry_kaggle_call
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3654348Z     return fn()
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3655179Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 520, in <lambda>
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3656076Z     lambda fn=file_name: api.competition_download_file(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3656531Z                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3656925Z         COMPETITION_SLUG,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3657733Z         ^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3658220Z     ...<3 lines>...
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3658626Z         unzip=True,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3658942Z         ^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3659167Z     ),
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3659384Z     ^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3660076Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py", line 2750, in competition_download_file
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3660984Z     response = kaggle.competitions.competition_api_client.download_data_file(request)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3661995Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/competitions/services/competition_api_service.py", line 215, in download_data_file
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3663061Z     return self._client.call("competitions.CompetitionApiService", "DownloadDataFile", request, HttpRedirect)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3663755Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3664764Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3665527Z     response = self._prepare_response(response_type, http_response)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3666325Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3667227Z     http_response.raise_for_status()
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3667978Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3668805Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3669492Z     raise HTTPError(http_error_msg, response=self)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.3670288Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.4159780Z ##[error]kaggle_client pass 2 failed (see artifacts/download_diag.txt)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.4182094Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.4183006Z     raise HTTPError(http_error_msg, response=self)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.4184264Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:08:32.4185593Z kaggle_client pass 2 failed; backing off 60s
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4803792Z Traceback (most recent call last):
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4821837Z   File "<frozen runpy>", line 203, in _run_module_as_main
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4822628Z   File "<frozen runpy>", line 88, in _run_code
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4824228Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1244, in <module>
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4825762Z     raise SystemExit(main())
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4826235Z                      ~~~~^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4827952Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1229, in main
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4829564Z     manifest = client.run_download(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4830147Z         output_dir=args.output_dir,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4830692Z     ...<6 lines>...
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4831187Z         aux_max_datasets=args.max_aux_datasets,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4831768Z     )
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4833227Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1037, in run_download
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4834255Z     comp_files = self.download_competition_files(output_dir=output_dir)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4835346Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 519, in download_competition_files
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4836389Z     _retry_kaggle_call(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4836736Z     ~~~~~~~~~~~~~~~~~~^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4837059Z         lambda fn=file_name: api.competition_download_file(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4837655Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4837991Z     ...<6 lines>...
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4838265Z         sleep_fn=self._sleep_fn,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4838567Z         ^^^^^^^^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4838840Z     )
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4839072Z     ^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4839915Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 96, in _retry_kaggle_call
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4840809Z     return fn()
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4841608Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 520, in <lambda>
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4842516Z     lambda fn=file_name: api.competition_download_file(
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4842900Z                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4843230Z         COMPETITION_SLUG,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4843493Z         ^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4843749Z     ...<3 lines>...
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4843982Z         unzip=True,
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4844539Z         ^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4844766Z     ),
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4845043Z     ^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4845956Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py", line 2750, in competition_download_file
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4846864Z     response = kaggle.competitions.competition_api_client.download_data_file(request)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4848165Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/competitions/services/competition_api_service.py", line 215, in download_data_file
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4849371Z     return self._client.call("competitions.CompetitionApiService", "DownloadDataFile", request, HttpRedirect)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4850069Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4850814Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4851552Z     response = self._prepare_response(response_type, http_response)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4852367Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4853073Z     http_response.raise_for_status()
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4853387Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4854012Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4854718Z     raise HTTPError(http_error_msg, response=self)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.4855610Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.5409246Z ##[error]kaggle_client pass 3 failed (see artifacts/download_diag.txt)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.5433646Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.5435037Z     raise HTTPError(http_error_msg, response=self)
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.5436742Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:14:03.5438350Z kaggle_client pass 3 failed; backing off 90s
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:15:33.5467203Z ##[error]Kaggle download failed after 3 attempts
+download-and-analyze	Download competition inputs and top-10 Kaggle entries	2026-12-07T16:15:33.5471431Z ##[error]Process completed with exit code 1.
