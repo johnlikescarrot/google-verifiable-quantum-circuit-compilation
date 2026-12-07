@@ -246,6 +246,7 @@ def test_choose_source_archive_prefers_latest_and_valid(tmp_path: Path) -> None:
 
     picked = choose_source_archive(assets)
     assert picked is not None
+    # all three have support 1: recency breaks the tie, but the broken one never wins
     assert picked["ref"] == "b/new"
     assert picked["archive"]["valid"] is True
 
@@ -273,19 +274,26 @@ def test_merged_archive_roundtrip_preserves_members(tmp_path: Path) -> None:
     assert sum(1 for n in names if n.startswith("dfthcsos/angle_k_")) == 15
 
 
-def test_latest_run_wins_component_tie_break(tmp_path: Path) -> None:
+def test_consensus_support_beats_recency_for_components(tmp_path: Path) -> None:
     from vqcc.harvest import fingerprint, select_portfolio
 
     root = tmp_path
-    a = _kmb(root / "downloads/harvest/01_a/invsqrt.kmb", b"old")
-    b = _kmb(root / "downloads/harvest/02_b/invsqrt.kmb", b"new")
     recs = []
-    for path, last_run in ((a, "2026-12-01T00:00:00Z"), (b, "2026-12-07T00:00:00Z")):
-        rec = fingerprint(path, rel_name=path.relative_to(root).as_posix())
-        rec.update({"ref": "x/y", "score": 33.6, "last_run": last_run, "group": str(path.parent)})
+    # three kernels publish the identical blob (consensus) ...
+    for rank, path in enumerate(("01_a", "02_b", "03_c"), start=1):
+        p = _kmb(root / f"downloads/harvest/{path}/invsqrt.kmb", b"consensus")
+        rec = fingerprint(p, rel_name=p.relative_to(root).as_posix())
+        rec.update({"ref": f"x/{path}", "score": 33.0, "last_run": "2026-12-01T00:00:00Z", "group": str(p.parent)})
         recs.append(rec)
+    # ... and one newer kernel publishes a different blob
+    solo = _kmb(root / "downloads/harvest/04_d/invsqrt.kmb", b"solo")
+    rec = fingerprint(solo, rel_name=solo.relative_to(root).as_posix())
+    rec.update({"ref": "x/04_d", "score": 33.9, "last_run": "2026-12-07T00:00:00Z", "group": str(solo.parent)})
+    recs.append(rec)
+
     sel = select_portfolio(recs, require_archive=False)
-    assert sel["invsqrt"]["path"].endswith("02_b/invsqrt.kmb")
+    assert sel["invsqrt"]["support"] == 3
+    assert sel["invsqrt"]["path"].endswith("01_a/invsqrt.kmb")
 
 
 def test_deflated_source_archive_is_decompressed_on_staging(tmp_path: Path) -> None:

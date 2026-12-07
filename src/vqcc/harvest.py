@@ -185,12 +185,11 @@ def _best_by_consensus(candidates: Sequence[dict[str, Any]]) -> dict[str, Any] |
     """Pick the most widely referenced blob, tie-broken by the highest kernel score."""
 
     def key(rec: dict[str, Any]) -> tuple[int, int, float, int]:
-        # A newer kernel run is more likely to carry the newest, best circuits
-        # (the leaderboard code frontier re-runs as teammates publish fixes), so
-        # recency is the primary tie-break, then consensus support.
+        # Consensus first (an identical blob published by many kernels has been
+        # validated by many independent runs), recency as the tie-break.
         return (
-            1 if rec.get("latest") else 0,
             int(rec.get("support") or 0),
+            1 if rec.get("latest") else 0,
             float(rec.get("score") or 0.0),
             int(rec.get("size_bytes") or 0),
         )
@@ -595,9 +594,11 @@ def choose_source_archive(entries: Iterable[Mapping[str, Any]]) -> dict[str, Any
         return None
 
     def key(rec: dict[str, Any]) -> tuple[int, int, int, str]:
+        # Consensus first: an archive several kernels publish is the one the
+        # leaderboard has actually scored.  Recency breaks ties.
         return (
-            1 if rec.get("latest") else 0,
             int(rec.get("support") or 0),
+            1 if rec.get("latest") else 0,
             int((rec.get("archive") or {}).get("angle_count") or 0),
             str(rec.get("last_run") or ""),
         )
