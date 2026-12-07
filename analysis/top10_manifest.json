@@ -6,8 +6,8 @@
     "excludeNonAccessedDatasources": true,
     "limit": 10
   },
-  "fetched_at_utc": "2026-12-07T16:33:27.739142+00:00",
-  "downloaded_bytes": 2397035033,
+  "fetched_at_utc": "2026-12-07T16:42:45.496750+00:00",
+  "downloaded_bytes": 3468803216,
   "competition_files": [
     {
       "name": "kickmix/LICENSE.txt",
@@ -181,8 +181,525 @@
     }
   ],
   "auxiliary_sources": {
-    "datasets": [],
-    "kernels": []
+    "datasets": [
+      {
+        "ref": "ozertuu/quantum-sim-linalg-cache",
+        "status": "ok",
+        "total_bytes": 1022205543,
+        "files": [
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_0.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_1.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_10.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_11.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_12.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_13.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_14.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_2.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_3.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_4.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_5.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_6.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_7.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_8.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_9.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/submission.npz",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dqi.kmb",
+          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/invsqrt.kmb"
+        ]
+      },
+      {
+        "ref": "prvsiyan/vqcc-verified-best-of-circuits-1106a",
+        "status": "skipped_budget",
+        "reason": "expected size 6452262558 exceeds per-source cap 1610612736",
+        "total_bytes": 6452262558
+      },
+      {
+        "ref": "heliosli/qcc-circuits-live",
+        "status": "ok",
+        "total_bytes": 26909490,
+        "files": [
+          "downloads/datasets/heliosli__qcc-circuits-live/CREDITS.md",
+          "downloads/datasets/heliosli__qcc-circuits-live/LICENSE.md",
+          "downloads/datasets/heliosli__qcc-circuits-live/QCC_RELEASE_MANIFEST.json",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_0.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_1.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_10.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_11.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_12.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_13.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_14.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_2.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_3.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_4.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_5.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_6.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_7.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_8.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_9.kmb",
+          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__submission.npz",
+          "downloads/datasets/heliosli__qcc-circuits-live/dqi.kmb.xz",
+          "downloads/datasets/heliosli__qcc-circuits-live/invsqrt.kmb"
+        ]
+      },
+      {
+        "ref": "maoxin123/qcc-dqi-392k-toffoli-decoder",
+        "status": "ok",
+        "total_bytes": 11271588,
+        "files": [
+          "downloads/datasets/maoxin123__qcc-dqi-392k-toffoli-decoder/dqi.kmb.xz"
+        ]
+      },
+      {
+        "ref": "syed3000/vqcc-own-circuit-portfolio",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0",
+        "total_bytes": 1066661883,
+        "files": [
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/LICENSE",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/NOTICE",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/README.md",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/SHA256SUMS",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/SOURCES.sha256",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_0.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_1.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_10.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_11.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_12.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_13.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_14.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_2.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_3.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_4.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_5.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_6.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_7.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_8.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_9.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__submission.npz",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/COMPARISON.md",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/FILE_HASHES.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/LICENSE",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/NOTICE",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/PROVENANCE.md",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/all_branch_proof.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/build.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/emit_k0.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/emit_k0c.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/emit_plan.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/extract_matching.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/gauge_plan_fit.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/helper_coordinates.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/high_subspace_emitter.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/k0_windows.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/low_helper_cache.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/own_guard.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/padding_completion.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/parity_recover.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/stream_compact.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/transport_cuts.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/construction.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/kme_verify.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/kme_verify.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/layout.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/manifest.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify_salt1.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify_salt1.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify_saltpro3-sector-20261118.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify_saltpro3-sector-20261118.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_0.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_1.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_10.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_11.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_12.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_13.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_14.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_2.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_3.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_4.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_5.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_6.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_7.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_8.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_9.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/proof.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/rebuild.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/rebuild.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/rebuild_verification.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/six_conditions.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_0.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_0.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_1.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_1.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_10.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_10.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_11.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_11.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_12.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_12.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_13.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_13.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_14.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_14.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_2.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_2.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_3.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_3.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_4.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_4.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_5.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_5.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_6.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_6.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_7.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_7.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_8.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_8.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_9.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_9.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/submission.npz",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/README.md",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/TAKEOVER_COMMON.md",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/TASK_PRO3_CHEM_ARCH.md",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/high_rows/one_screen.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/high_rows/project.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/clique_psd/component.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/package37_bounds/bounds.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/package37_bounds/run.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/revalidation_20261118/reference_restoration.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/span_learning/cache.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/span_learning/harmonic.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/local/guard.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_bounds.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_canonical.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_compile0.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_fits.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_fixed1.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_ray.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_unit1.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_unit2.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_unit_train.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector_cache_prices.log",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/align.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/bank.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/batch_schedule.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/block_design.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/block_score.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/cache_price.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/cache_prices.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/canonical_component.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/channel_prices.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/check_prices.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/commuting_edges.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compile_cache_sector.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compile_sector.py",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/angle_k_14.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/angle_k_14.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/angle_k_14.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/angle_k_14.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/banked_face_physics.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/angle_k_14.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/angle_k_14.kmb",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/angle_k_14.kmx",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/angle_k_14.plan.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/compiled.json",
+          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/compiled.json"
+        ]
+      },
+      {
+        "ref": "manwithacat/vqcc-apache-public-circuits",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "mrmeows/qcc-1375-open-circuits",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "alexchilton/qcc-schur-dqi-rebuild",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "alexchilton/qcc-llm-gauge",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "alexchilton/uncompute-dqi-port",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "ahmedberatozer/vqcc-v8-components",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "konradbhopenottaken/qcc-light-mu-selector-dqi",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "aaronflouro/vqcc-33-62172-bundle",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_datasets=12"
+      },
+      {
+        "ref": "ghazarosbarseghyan91/vqcc-33-29009-portfolio-and-ablation",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_datasets=12"
+      }
+    ],
+    "kernels": [
+      {
+        "ref": "maoxin123/qcc-v25-coded-word-chemistry",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "atakanaldemir/qcc-gap-3-residue-repair-and-c43-native-compiler",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "mizeroluckygall/quantum-circuits-28-06-stack-4028-chemistry",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "atakanaldemir/qcc-terminal-readout-and-phase-folds",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "maoxin123/qcc-v27-a-44-qubit-invsqrt-on-the-28-09-frontier",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "asteriospanoras/qcc-28-18084-could-be-top-1-public-try-it",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "boristown/vqcc-33-102-lb-dag-splicing-visual-guide",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "leotang09/vqcc-t7421-submission",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "mizeroluckygall/qcc-chemistry-37q-invsqrt",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "maoxin123/qcc-33-314-37-qubit-invsqrt-at-60-639",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "konradbhopenottaken/qcc-best-per-task-merge-lb-33-31051",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "goodpjw2008/qcc-shorter-chemistry-loaders-lb-33-62285",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "manwithacat/vqcc-hedge-wizardry-notebook",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "atakanaldemir/qcc-cost-surface-and-phase-checks",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "evgendvorkin/google-quantum-ai-deep-eda-with-analogies",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "kirilltym/quantum-circuits-exact-gauge-5-word-qrom",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "syed3000/vqcc-24-43-portfolio",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "ayodejiibrahimlateef/vqcc-24-56308-local",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "kirilltym/quantum-circuits-four-loaders-eight-toffolis",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "somejoint/quantum-circuits-24-65-local-gm-chem-refit",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "alexahern/vqcc-v41-portfolio-24-69-local-21-21-65-11-10-91",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "matousakura/best-of-public-portfolio-vqcc-24-0x-class",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "malachiwmoody/vqcc-lb-24-7928-public-parts-our-refits",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "maoxin123/lb-24-798-pi-gauge-loaders-refit-chem-weights",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "daifanhao/lb-24-94096-c44-and-exact-dqi-product-reuse",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "ahmedberatozer/quantum-ai-df-thc-group-compression",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "samanyu1808/credited-public-portfolio",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "dmitriigluzdov/quantum-circuit-compilation-from-source",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "maoxin123/lb-25-09-syed-circuits-refit-chem-weights",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "kirilltym/quantum-circuits-pi-gauge-weight-refinement",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "maoxin123/lb-25-14-public-frontier-refit-chem-weights",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "isabe11am00re/qcc-v66s33w-submission",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "yoyobar/lb-22-99-invsqrt-101-62-qubits",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "kirilltym/quantum-circuits-conditional-uncompute-audit",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "gengsr/lb-25-2268-shifter-46-own-chemistry-loaders",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "ibillxia/qcc-25-23789-v104-invsqrt-dqi-marculera-chem",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "maoxin123/lb-25-303-combined-invsqrt-refit-chem",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "wcao24/vqcc-deterministic-open-portfolio",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "atakanaldemir/quantum-circuits-iso-gap-dqi-h5",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "sheroleg/quantum-circuits-from-zero-1-sqrt-x-explained",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "syed3000/vqcc-own-circuit-portfolio-notebook",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "atakanaldemir/qcc-shared-products-and-controlled-refits",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "kozykappa/vqcc-33-32790-tightness-audit",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "pablodiegoo/google-quantum-compilation-starter-notebook",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "prvsiyan/verifier-guided-quantum-circuit-optimization",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "maoxin123/qcc-33-625-3-224-ccx-chemistry-loader",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "manwithacat/the-real-150k-was-the-friends-we-made",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "rishabhbafnaiiitd/qcc-33-2905-3-task-sota-portfolio-visual-guide",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      }
+    ]
   },
   "entries": [
     {
