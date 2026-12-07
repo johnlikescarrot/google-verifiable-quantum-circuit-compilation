@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from vqcc.kaggle_client import KaggleClient, _discover_candidates
+from vqcc.kaggle_client import KaggleClient, _discover_candidates, _safe_unpack_zip
 from vqcc.research_audit import _redact
 from vqcc.verifier_runner import VerifierPaths
 
@@ -378,9 +378,20 @@ def run_lab(work_dir: Path) -> dict[str, Any]:
     out: dict[str, Any] = {}
     try:
         client = KaggleClient(work_dir=work_dir)
-        client.download_competition_files("downloads")
-        client.fetch_top_kernels("downloads", limit=2)
+        kickmix_so = work_dir / "downloads/competition/kickmix/kickmix.so"
+        femoco = work_dir / "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump"
+        if not kickmix_so.is_file() or not femoco.is_file():
+            client.download_competition_files("downloads")
+        for sub_zip in sorted((work_dir / "downloads/top10").glob("*/output/submission.zip")):
+            tdir = sub_zip.parent / "_unpacked" / sub_zip.stem
+            if not tdir.exists():
+                _safe_unpack_zip(sub_zip, tdir, budget=client.budget, sha256_blobs=client._sha256_blobs)
         candidates = _discover_candidates(work_dir / "downloads", work_dir)
+        dqi_cand = next((c for c in candidates["dqi"] if c["sha256"].startswith("0af13d33")), None)
+        dfth_cand = next((c for c in candidates["dfthcsos"] if c["npz_sha256"].startswith("738527f3")), None)
+        if not dqi_cand or not dfth_cand:
+            client.fetch_top_kernels("downloads", limit=2)
+            candidates = _discover_candidates(work_dir / "downloads", work_dir)
         vpaths = VerifierPaths.discover(work_dir)
         sys.path.insert(0, str(vpaths.kickmix_dir))
         import kickmix as km
