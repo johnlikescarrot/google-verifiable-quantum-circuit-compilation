@@ -742,6 +742,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         "harvest_top10.yml",
         "build_verify_submit.yml",
         "ci.yml",
+        "arena_submit_pipeline.yml",
         "probe_kaggle.yml",
     }
     actual_files = {p.name for p in wf_dir.glob("*.yml")}
@@ -791,8 +792,25 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert "candidate-${SHA12}" in raw_texts["build_and_optimize.yml"]
     assert "candidate-${SHA12}" in raw_texts["submit_and_sync.yml"]
 
+    # Arena always-submit pipeline: explicit dispatch, uploads, no secret interpolation of the token
+    ar = parsed["arena_submit_pipeline.yml"]
+    assert ar["name"] == "Arena Submit Pipeline"
+    ar_on = _on_block(ar)
+    assert "workflow_dispatch" in ar_on and "workflow_run" not in ar_on
+    ar_raw = raw_texts["arena_submit_pipeline.yml"]
+    assert "python -m vqcc.arena_submit" in ar_raw
+    assert "name: arena-submission" in ar_raw
+    assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in ar_raw
+    assert 'python-version: "3.13"' in ar_raw
+
     # Python 3.13 setup on all kickmix/verifier/pipeline workflows
-    for fname in ("download_top10.yml", "build_and_optimize.yml", "submit_and_sync.yml", "probe_kaggle.yml"):
+    for fname in (
+        "download_top10.yml",
+        "build_and_optimize.yml",
+        "submit_and_sync.yml",
+        "arena_submit_pipeline.yml",
+        "probe_kaggle.yml",
+    ):
         jobs = parsed[fname]["jobs"]
         for job_name, job_cfg in jobs.items():
             assert job_cfg["runs-on"] == "ubuntu-latest", f"{fname}:{job_name} must run on ubuntu-latest"
