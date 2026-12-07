@@ -13,6 +13,11 @@ on:
         required: false
         default: "true"
         type: boolean
+      inspect_anatomy:
+        description: "Extract verifier & circuit anatomy markdown/json on non-main branch"
+        required: false
+        default: "false"
+        type: boolean
   schedule:
     - cron: "0 6 * * *"
   push:
@@ -121,6 +126,43 @@ jobs:
             analysis/ANALYSIS_REPORT.md
           retention-days: 7
           if-no-files-found: error
+
+      - name: Extract and commit branch verifier & circuit anatomy
+        if: github.ref != 'refs/heads/main' && github.event.inputs.inspect_anatomy == 'true'
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m vqcc.anatomy \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --md-out analysis/VERIFIER_ANATOMY.md \
+            --json-out analysis/VERIFIER_ANATOMY.json
+
+          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md" "analysis/VERIFIER_ANATOMY.md" "analysis/VERIFIER_ANATOMY.json")
+          MAX_BYTES=$((20 * 1024 * 1024))
+          for f in "${ALLOWLIST[@]}"; do
+            if [ -f "${f}" ] && [ "$(wc -c < "${f}")" -gt "${MAX_BYTES}" ]; then
+              echo "::error::File ${f} exceeds 20 MB limit."
+              exit 1
+            fi
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${ALLOWLIST[@]}"
+          if git diff --cached --quiet; then
+            echo "No branch analysis/anatomy changes."
+            exit 0
+          fi
+          PYTHONPATH=src python -c "from pathlib import Path; from vqcc.repo_sync import verify_staged_safe; verify_staged_safe(Path('.'))"
+          git commit -m "chore(anatomy): update verifier & circuit anatomy on branch [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::error::Failed to push anatomy commit to ${GITHUB_REF_NAME}."
+          exit 1
 
       - name: Safety check and commit analysis artifacts to main
         if: github.ref == 'refs/heads/main'
