@@ -147,6 +147,18 @@ jobs:
               --summary harvest/study_summary.json || echo "::warning::study report failed"
           fi
 
+      - name: Study harvested entries (analysis/TOP10_STUDY.md)
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -f harvest/harvest_report.json ]; then
+            PYTHONPATH=src python -m vqcc.study_entries \
+              --work-dir . \
+              --report harvest/harvest_report.json \
+              --out analysis/TOP10_STUDY.md \
+              --summary harvest/study_summary.json || echo "::warning::study report failed"
+          fi
+
       - name: Build candidate pool and pack harvested consensus archive
         run: |
           set -euo pipefail
