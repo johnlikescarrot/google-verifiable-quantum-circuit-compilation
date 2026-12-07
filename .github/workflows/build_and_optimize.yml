@@ -21,6 +21,16 @@ on:
         required: false
         type: string
         default: "270"
+      incumbent_gm:
+        description: "Hard monotonic floor: reject archives that do not beat this worst-salt GM"
+        required: false
+        type: string
+        default: "33.62502"
+      min_gm_margin:
+        description: "Required improvement over incumbent_gm"
+        required: false
+        type: string
+        default: "0.0"
       target_gm:
         description: "Record GM the gap report aims at (default 35.49916)"
         required: false
@@ -304,6 +314,8 @@ jobs:
             --stage-a-shots-x 64 \
             --stage-a-dqi-shots 4096 \
             --stage-a-dfth-shots 4 \
+            --incumbent-gm "${{ inputs.incumbent_gm || '33.62502' }}" \
+            --min-gm-margin "${{ inputs.min_gm_margin || '0.0' }}" \
             ${OPT_FLAG}
 
       - name: Publish per-task gap analysis (what is still missing for the record)
