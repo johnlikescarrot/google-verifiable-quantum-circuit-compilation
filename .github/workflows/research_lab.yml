@@ -44,14 +44,15 @@ jobs:
         uses: actions/cache@v4
         with:
           path: downloads
-          key: v2-research-downloads
+          key: v3-research-downloads
 
-      - name: Resolve latest top10 run ID
+      - name: Resolve latest non-expired top10-bundle run ID
         id: resolve_run
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          RUN_ID="$(gh run list --workflow "Download and Analyze Top 10 Kaggle Entries" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty' || true)"
+          RUN_ID="$(gh api "repos/${{ github.repository }}/actions/artifacts?name=top10-bundle" --jq '[.artifacts[] | select(.expired == false)][0].workflow_run.id // empty' || true)"
+          echo "Resolved run_id=${RUN_ID}"
           echo "run_id=${RUN_ID}" >> "$GITHUB_OUTPUT"
 
       - name: Download top10-bundle artifact (if available)
@@ -63,6 +64,16 @@ jobs:
           path: .
           run-id: ${{ steps.resolve_run.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download baseline submission.zip from GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p downloads/release_candidate
+          if [ ! -f downloads/release_candidate/dqi.kmb ]; then
+            gh release download candidate-38c9c78a3a5d -p submission.zip -D downloads/release_candidate --clobber
+            unzip -o downloads/release_candidate/submission.zip -d downloads/release_candidate
+          fi
 
       - name: Run research lab
         env:
