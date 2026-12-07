@@ -1,0 +1,123 @@
+name: Probe Verifier Internals
+
+on:
+  workflow_dispatch:
+    inputs:
+      budget_minutes:
+        description: "Probe budget in minutes"
+        required: false
+        default: "45"
+        type: string
+  push:
+    branches:
+      - "arena/74f61677-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/probe_verifiers.yml"
+      - "src/vqcc/probe_verifiers.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: probe-verifiers
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Download competition bundle + top-10 kernels + aux sources
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN missing"
+            exit 1
+          fi
+          printf '{"username":"johnlikescarrot","key":"%s"}' "${KAGGLE_API_TOKEN}" > /tmp/kaggle.json
+          mkdir -p ~/.kaggle && cp /tmp/kaggle.json ~/.kaggle/kaggle.json && chmod 600 ~/.kaggle/kaggle.json
+          PYTHONPATH=src python -m vqcc.kaggle_client \
+            --work-dir . \
+            --output-dir downloads \
+            --manifest analysis/top10_manifest.json \
+            --limit 10 \
+            --download-competition \
+            --download-aux-sources 2>&1 | tail -40 || true
+
+      - name: Extract verifier cost/score internals
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p probe
+          PYTHONPATH=src python -m vqcc.probe_verifiers --work-dir . --out probe/verifier_internals.json 2>&1 | tail -20 || true
+
+      - name: Verify verifier availability
+        run: |
+          ls -la downloads/competition/verifiers/*/ 2>/dev/null | head -40 || true
+          ls -la downloads/competition/kickmix/ 2>/dev/null || true
+
+      - name: Summarize candidate frontier
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python - <<'PY' || true
+          import json
+          from pathlib import Path
+          m = json.loads(Path("analysis/top10_manifest.json").read_text())
+          for e in m.get("entries", []):
+              print(e["rank"], e["ref"], e.get("claimed_score"), e.get("output_status"))
+              for k, v in (e.get("extracted_candidates") or {}).items():
+                  print("   ", k, [ (i.get("path") or i.get("dir")) for i in v ][:4])
+          PY
+
+      - name: Commit probe report
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add probe/ analysis/ state/ 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no probe changes to commit"
+            exit 0
+          fi
+          git commit -m "probe: verifier internals and candidate frontier [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:arena/74f61677-google-verifiable-quantum-circ; then
+              exit 0
+            fi
+            git pull --rebase origin arena/74f61677-google-verifiable-quantum-circ || true
+          done
+          echo "::warning::push failed"
+
+      - name: Upload verifier bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verifier-bundle
+          path: |
+            probe/
+            downloads/competition/verifiers/
+            downloads/competition/kickmix/
+            downloads/competition/sample_submission/
+          retention-days: 3
+          if-no-files-found: warn
