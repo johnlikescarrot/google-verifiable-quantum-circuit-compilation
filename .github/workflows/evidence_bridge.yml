@@ -124,3 +124,15 @@ jobs:
           done
           echo "::error::Failed to push evidence commit."
           exit 1
+
+      - name: Upload competition bundle for downstream workflows
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: competition-bundle
+          path: downloads/competition
+          exclude: |
+            **/sample_submission/**
+            **/*.pdf
+          retention-days: 7
+          if-no-files-found: warn
