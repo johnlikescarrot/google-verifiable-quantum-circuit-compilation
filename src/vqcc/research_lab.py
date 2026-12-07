@@ -41,7 +41,7 @@ def gf2_rank(M: np.ndarray) -> int:
 def lab_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
     sys.path.insert(0, str(vpaths.verifiers_dir))
     sys.path.insert(0, str(vpaths.kickmix_dir))
-    from dfthcsos.verify import load_inputs, load_tree_edges, compute_costs_and_verify_circuits
+    from dfthcsos.verify import load_inputs, load_tree_edges
     from dfthcsos.costs_prepare import compute_outer_costs, compute_inner_costs
 
     npz_path = dfth_dir / "submission.npz"
@@ -184,9 +184,7 @@ def lab_invsqrt(inv_path: Path, km: Any) -> dict[str, Any]:
     c = km.Circuit.from_file(str(inv_path), format="kmb")
     ops = [ln for ln in str(c).splitlines() if ln and not ln.startswith(("APPEND_TO_REGISTER", "REGISTER"))]
     return {
-        "ops_9000_9400": ops[9000:9400],
-        "ops_9400_9800": ops[9400:9800],
-        "ops_9800_10200": ops[9800:10200],
+        "ops_8800_9050": ops[8800:9050],
     }
 
 
