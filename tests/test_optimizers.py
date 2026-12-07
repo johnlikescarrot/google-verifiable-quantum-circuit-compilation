@@ -1316,13 +1316,15 @@ def test_best_anf_plan_seed_restarts_minimum_is_one() -> None:
     assert one["total_toffoli_per_pass"] == zero["total_toffoli_per_pass"]
 
 
-def test_anf_j_sweep_covers_wide_batches() -> None:
-    """Round 6: loader batch-width sweep extends the historical (3, 4, 5) grid.
+def test_anf_j_sweep_covers_narrow_batches() -> None:
+    """Round 6: loader batch-width sweep per the documented metric semantics.
 
-    Fewest-loader-first ordering: T_total(J) = ceil(A/J) * (overhead + col*J)
-    decreases with J while the 128-qubit cap holds, so wide batches lead.
+    ``angles_toffoli`` is the MEAN per-shot loader Toffolis and
+    ``Q_total`` grows with ``batch_size * brot`` (angles_persistent), so both
+    score factors shrink with smaller batches: narrow J leads the sweep.
     """
-    assert ANF_J_SWEEP == (15, 12, 10, 9, 8, 7, 6, 5, 4, 3)
+    assert ANF_J_SWEEP[0] == 1
+    assert set(ANF_J_SWEEP) >= {1, 2, 3, 4, 5}
     assert ANF_SEED_RESTARTS >= 2
 
 
@@ -1334,3 +1336,32 @@ def test_invsqrt_max_drop_default_extended() -> None:
 
     assert inspect.signature(optimize_rotations_from_probe).parameters["max_drop"].default == 12
     assert inspect.signature(optimize_invsqrt).parameters["max_drop"].default == 12
+
+
+def test_refactorization_grid_contract() -> None:
+    """(shape, brot) grid: legacy compacts kept, frontier probes first, all
+    shapes capacity-sane and brot inside the loader's practical range."""
+    from vqcc.optimizers.dfthcsos_opt import REFACTORIZATION_GRID
+
+    assert REFACTORIZATION_GRID[0] == ((9, 127, 45), 7)  # incumbent warm start first
+    assert ((9, 127, 45), 6) in REFACTORIZATION_GRID  # coarse-words probe
+    assert ((9, 127, 45), 8) in REFACTORIZATION_GRID  # fine-words probe
+    for legacy in ((9, 105, 45), (8, 118, 45)):
+        assert (legacy, 7) in REFACTORIZATION_GRID
+    seen: set[tuple[tuple[int, int, int], int]] = set()
+    for shape, brot in REFACTORIZATION_GRID:
+        r, b, c = shape
+        assert r >= 1 and b >= 1 and c >= 1
+        assert 4 <= brot <= 16
+        assert (shape, brot) not in seen
+        seen.add((shape, brot))
+    # warm-startable (sliceable from the incumbent (9, 127, 45)) entries come first
+    first_cold = next(
+        i
+        for i, (shape, _b) in enumerate(REFACTORIZATION_GRID)
+        if not (shape[0] <= 9 and shape[1] <= 127 and shape[2] <= 45)
+    )
+    assert all(
+        shape[0] <= 9 and shape[1] <= 127 and shape[2] <= 45
+        for shape, _b in REFACTORIZATION_GRID[:first_cold]
+    )

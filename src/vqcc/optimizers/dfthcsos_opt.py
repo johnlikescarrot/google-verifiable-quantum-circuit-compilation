@@ -15,7 +15,9 @@ Implements:
    `build_anf_angle_k_circuit`, `build_anf_angle_k_family`) with exact GF(2)
    linear predictor, shared basis monomials (`W_init <= min(max_temp - 4, 78)`),
    multi-seed plan search (`best_anf_plan`, `ANF_SEED_RESTARTS`), batch-width
-   sweep `ANF_J_SWEEP = (3, 4, 5, 6, 7)`, explicit >= 4 scratch qubit
+   sweep `ANF_J_SWEEP = (1, 2, 3, 4, 5, 6, 7, 8)` (narrow-first per the
+   documented mean-loader-T + batch-persistent-qubit metric semantics),
+   explicit >= 4 scratch qubit
    reservation (`num_qubits <= 128`), dead-entry alignment (`amp_tol <= 1e-13`),
    and atomic `submission.npz` + `purge_angle_files` staging.
 """
@@ -50,23 +52,44 @@ REFIT_MARGIN_ERROR_2_MAX = 0.019999
 REFIT_MARGIN_E_GAP_MIN = 3.914899
 REFIT_MARGIN_LAMBDA_MIN = 49.0001
 
-# Loader batch-width sweep: J angle columns per ANGLE_k circuit. The number of
-# loaders is ceil(num_angles / J); every loader pays a fixed ANF overhead
-# (shared basis init + per-batch terms) on top of its per-column cost, so
-# T_total(J) = ceil(A/J) * (overhead + column_cost * J) *is decreasing* in J as
-# long as the qubit cap `n_addr + J*brot + W + 4 <= 128` holds. J=5 is the
-# historical layout default (15 loaders x 858 T = 12,870); larger batches are
-# the cheapest available route to a lower T_total at identical word content.
-# Sweep order is fewest-loader-first so a deadline cut-off keeps the most
-# promising candidates; infeasible J values raise and are recorded as errors.
-# Every candidate is word-round-trip verified and multi-salt verified before it
-# can replace the incumbent family.
-ANF_J_SWEEP = (15, 12, 10, 9, 8, 7, 6, 5, 4, 3)
+# Loader batch-width sweep: J angle columns per ANGLE_k circuit. Documented
+# metric semantics (analysis/METRIC_INTERNALS_2026-12-07.md): `angles_toffoli`
+# is the MEAN per-shot loader Toffolis over the ANGLE_k family, and
+# `Q_total` includes `angles_persistent = batch_size * brot` plus the family's
+# max temporary qubits. Both score factors therefore shrink with SMALLER J,
+# so the sweep leads narrow-first; every candidate is word-round-trip verified
+# and multi-salt verified before it can replace the incumbent family, and
+# infeasible J values raise and are recorded as errors.
+ANF_J_SWEEP = (1, 2, 3, 4, 5, 6, 7, 8)
 
 # Independent seeded restarts of the GF(2) basis search per loader batch.
 ANF_SEED_RESTARTS = 2
 
 _ANGLE_PATTERN = re.compile(r"^angle_k_(\d+)\.(kmb|kmx)$")
+
+# Joint `(U, W, H2_I)` re-factorization grid: `(target_shape, brot)` pairs, ordered by
+# expected product impact `lambda_eff * T_total * Q_total`.
+#
+# Cost calibration of the public frontier (see analysis/METRIC_INTERNALS_2026-12-07.md):
+# `T_total = angles_toffoli + outer + inner + 2 (N - 1) (2 brot - 1)` and
+# `Q_total = persistent_qubits + batch_size * brot + max(temporary)`, so each `brot`
+# step trades `2 (N - 1)` Toffolis and `batch_size` qubits against the Givens word
+# quantization error that pins `error_1`/`error_2` at the 0.020 wall. The frontier runs
+# `brot = 7` at `(9, 127, 45)`; `brot = 6` probes a 2.3 % cheaper `T_total` and `brot = 8`
+# probes quantization-error relief for the one-norm refit. Warm-startable shapes (those
+# sliceable from the incumbent `(R0, B0, C0)`) run first because cold eigen-inits have
+# historically been infeasible at the acceptance gates.
+REFACTORIZATION_GRID: tuple[tuple[tuple[int, int, int], int], ...] = (
+    ((9, 127, 45), 7),  # incumbent shape re-optimization (warm start)
+    ((9, 127, 45), 6),  # coarse words: -300 Givens Toffolis, -5 qubits
+    ((9, 127, 45), 8),  # finer words: quantization relief for lambda_eff
+    ((8, 127, 45), 7),  # lower R at full B (warm start)
+    ((9, 114, 45), 7),  # slightly smaller B (warm start)
+    ((9, 105, 45), 7),  # legacy compact shapes (10-bit selection)
+    ((8, 118, 45), 7),
+    ((9, 127, 60), 7),  # larger C: one-norm freedom vs inner-QROAM growth (cold)
+    ((10, 114, 50), 7),  # R/C reshuffle (cold)
+)
 
 
 class _DeadlineReached(Exception):
@@ -2662,22 +2685,22 @@ def optimize_dfthcsos(
 
                 # Step 2D: Joint (U, W, H2_I) 10-bit compact re-factorization + ANF sweep
                 if run_compact_refactor and (deadline is None or (deadline - time.monotonic()) > 20.0):
-                    compact_shapes = ((9, 105, 45), (8, 118, 45), (9, 104, 42), (8, 118, 40))
+                    compact_shapes = REFACTORIZATION_GRID
                     compact_results: list[dict[str, Any]] = []
                     u_orig = np.array(npz_dict["U"], dtype=np.float64)
                     w_orig = np.array(npz_dict["W"], dtype=np.float64)
                     h2_orig = np.array(npz_dict["H2_I"], dtype=np.float64)
                     ref_data = inputs.ref
 
-                    for s_idx, c_shape in enumerate(compact_shapes):
+                    for s_idx, (c_shape, c_brot) in enumerate(compact_shapes):
                         if deadline is not None:
                             rem_s = deadline - time.monotonic()
                             if rem_s < 15.0:
                                 break
                             per_shape_s = (
-                                rem_s * 0.45
+                                rem_s * 0.35
                                 if s_idx == 0
-                                else rem_s / max(1, len(compact_shapes) - s_idx) * 0.7
+                                else rem_s / max(1, len(compact_shapes) - s_idx) * 0.8
                             )
                         else:
                             per_shape_s = None
@@ -2691,7 +2714,7 @@ def optimize_dfthcsos(
                                 ecore=float(ref_data["ecore"]),
                                 energy_upper=float(inputs.energy_upper),
                                 target_shape=c_shape,
-                                brot=7,
+                                brot=c_brot,
                                 u_init=u_orig,
                                 w_init=w_orig,
                                 h2_init=h2_orig,
@@ -2701,6 +2724,7 @@ def optimize_dfthcsos(
                             )
                             c_entry: dict[str, Any] = {
                                 "shape": list(c_shape),
+                                "brot": c_brot,
                                 "feasible": refac["feasible"],
                                 "metrics": refac["metrics"],
                             }
@@ -2731,7 +2755,12 @@ def optimize_dfthcsos(
                             compact_results.append(c_entry)
                         except Exception as exc:
                             compact_results.append(
-                                {"shape": list(c_shape), "status": "error", "error": str(exc)}
+                                {
+                                    "shape": list(c_shape),
+                                    "brot": c_brot,
+                                    "status": "error",
+                                    "error": str(exc),
+                                }
                             )
                     compact_info = {"status": "ok", "candidates": compact_results}
 
