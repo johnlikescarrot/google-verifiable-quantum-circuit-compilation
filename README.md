@@ -95,12 +95,12 @@ PYTHONPATH=src pytest -v -m "not integration" tests/
 | :--- | :--- |
 | Competition | `google-verifiable-quantum-circuit-compilation` |
 | Target GM Score | `> 35.49916` |
-| Best Verified Kaggle Score | `33.6252` (ref `59482755`) |
-| Best Local Worst-Salt GM | `28.09535` |
-| Best Local Default-Salt GM | `28.09535` |
-| Best Archive SHA-256 | `none` |
-| GitHub Release Tag | `none` |
+| Best Verified Kaggle Score | `33.6252` (ref `59500120`, COMPLETE) |
+| Best Local Worst-Salt GM | `33.62501925` |
+| Best Local Default-Salt GM | `33.62501925` |
+| Best Archive SHA-256 | `38c9c78a3a5d…` |
+| GitHub Release Tag | `arena-38c9c78a3a5d` |
 | Target Achieved | `NO` |
-| Recorded Submissions | `0` |
-| Last Checked (UTC) | `2026-12-07T14:27:31Z` |
+| Recorded Submissions | `1` (ref `59500120`, 2026-12-07T16:26Z) |
+| Last Checked (UTC) | `2026-12-07T16:26:01Z` |
 <!-- SYNC_STATUS_END -->

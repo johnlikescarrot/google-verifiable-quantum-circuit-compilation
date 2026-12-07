@@ -71,3 +71,26 @@ engineering effort measured in days of `kickmix` work, not a re-packaging run. T
 pipeline in this repository (`arena_submit_pipeline.yml`) will upload whatever the
 builders produce and report the real Kaggle score, and it must not claim a record until
 `public_score > 35.49916` is returned by Kaggle.
+
+## 6. Upload evidence (2026-12-07T16:26Z)
+
+The `arena_submit_pipeline.yml` `build_mode=reuse` dispatch (run
+[47859461786](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/47859461786))
+reused release `candidate-38c9c78a3a5d` and uploaded it to Kaggle:
+
+```json
+{
+  "sha256": "38c9c78a3a5d6707a50e8d3033d0c948b703c23ba1482b0a5c4e9b4cd06cee56",
+  "today_submissions_before": 1,
+  "submitted": true,
+  "submission_ref": 59500120,
+  "status": "COMPLETE",
+  "public_score": 33.6252,
+  "transport": "kaggle_api"
+}
+```
+
+So the repository's best archive is now a **Kaggle-confirmed `33.62520`**
+(`state/best_submission.json`, `README.md` sync block, release `arena-38c9c78a3a5d`).
+The record stands at `35.49916`, a `+5.57%` GM gap that — per sections 2–3 — cannot be
+closed by repackaging: it needs new circuits.
