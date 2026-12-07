@@ -69,6 +69,15 @@ numerical re-fit:
    weights are pinned against a 0.020 error wall, so the only route is a cheaper
    XOR-oracle family (fewer CCX per angle word) at identical word content.
 
+## 5. Draw sensitivity (why a 0-failure DQI draw is mandatory)
+
+- Each failed DQI shot raises `eps_plus` from `1 - 2^-128^(1/102400)` (the zero-failure
+  bound) and there is **no tolerance band**: one failure already costs ~0.15% GM
+  (`R 1.19126 -> 1.19673`, i.e. `33.625 -> 33.574`).
+- The DQI seed is `initial_seed(sha256(submission), salt)`, so the *expected* value is
+  what carries over to the private board; byte-level re-draws (`0af13d33` vs `3fb3bafb`)
+  only shuffle luck. Chasing a lucky draw is not a lever.
+
 Everything that is *cheap* has already been taken: the public frontier (33.62521)
 and our verified local build (33.62502) differ by `1.7e-4 GM`, and the whole
 0.36 -> 33.6 journey came from structural rewrites, not tuning.
