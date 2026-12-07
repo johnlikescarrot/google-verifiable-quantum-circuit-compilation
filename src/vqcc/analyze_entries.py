@@ -422,7 +422,7 @@ def render_analysis_report(summary: dict[str, Any]) -> str:
         [
             "---",
             "",
-            "## 5. Bottlenecks, Private-Salt Risk & Optimization Strategy (`> 35.49916`)",
+            f"## 5. Bottlenecks, Private-Salt Risk & Optimization Strategy (`> {target:.5f}`)",
             "",
             "### 5.1 Benchmark Bottlenecks",
             "1. **`invsqrt` (Benchmark I):** Current public frontier sits near `~60,128` (`Q=37`, ratio `~34.54`).",
@@ -441,7 +441,7 @@ def render_analysis_report(summary: dict[str, Any]) -> str:
             "  - `error_1 <= 0.019995` and `error_2 <= 0.019995` (strictly below `0.020` Ha)",
             "  - `E_gap >= 3.914900` Ha (strictly above `3.914898` Ha)",
             "  - `Lambda >= 49.0001` (strictly above `49.0`)",
-            "  - `dqi` `0` failed shots across all tested salts (`worst_salt_gm_score > 35.49916`).",
+            f"  - `dqi` `0` failed shots across all tested salts; together with the other task costs this must yield `worst_salt_gm_score > {target:.5f}`.",
             "",
         ]
     )

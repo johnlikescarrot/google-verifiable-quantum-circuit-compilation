@@ -249,7 +249,7 @@ def test_guard_quota_reservation_rules() -> None:
         _rec(4, now),
     ]
 
-    # Small delta (< 0.005) and <= 35.36103 => blocked by reserve
+    # Small delta (< 0.005) and <= TARGET_GM_SCORE => blocked by reserve
     small_gain = VerificationSummary(
         all_salts_pass=True,
         worst_salt_gm_score=34.002,
@@ -280,7 +280,7 @@ def test_guard_quota_reservation_rules() -> None:
         is True
     )
 
-    # Allowed when > TARGET_GM_SCORE (35.36103) even if delta < 0.005
+    # Allowed when > TARGET_GM_SCORE (35.49916) even if delta < 0.005
     state_near_target = dict(state, best_local_worst_salt_gm_score=TARGET_GM_SCORE)
     above_target = VerificationSummary(
         all_salts_pass=True,

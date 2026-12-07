@@ -21,6 +21,16 @@ on:
         required: false
         type: string
         default: "270"
+      target_gm:
+        description: "Record GM the gap report aims at (default 35.49916)"
+        required: false
+        type: string
+        default: "35.49916"
+      allow_release:
+        description: "Allow candidate Release publishing from a non-main branch (branch-scoped research rounds)"
+        required: false
+        type: boolean
+        default: false
       salts:
         description: "Comma-separated Stage B salts"
         required: false
@@ -52,7 +62,6 @@ on:
       - "src/vqcc/optimizers/**"
       - "src/vqcc/build_submission.py"
       - "src/vqcc/verifier_runner.py"
-      - ".github/workflows/build_and_optimize.yml"
       - "tests/**"
 
 permissions:
@@ -67,13 +76,13 @@ jobs:
   build-and-optimize:
     runs-on: ubuntu-latest
     timeout-minutes: 330
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || 'main' }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref_name || 'main' }}
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -245,8 +254,24 @@ jobs:
             --stage-a-dfth-shots 4 \
             ${OPT_FLAG}
 
-      - name: Prune prior verification-summary and submission-bundle artifacts
+      - name: Publish per-task gap analysis (what is still missing for the record)
         if: always() && hashFiles('artifacts/verification_summary.json') != ''
+        run: |
+          set -euo pipefail
+          TARGET="${{ inputs.target_gm || '35.49916' }}"
+          mkdir -p analysis
+          PYTHONPATH=src python -m vqcc.gap_report \
+            --summary artifacts/verification_summary.json \
+            --target "${TARGET}" \
+            --out analysis/GAP_REPORT.md || true
+          PYTHONPATH=src python -m vqcc.gap_report \
+            --summary artifacts/verification_summary.json \
+            --target "${TARGET}" --json \
+            --out artifacts/gap_report.json || true
+          cat analysis/GAP_REPORT.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Prune prior verification-summary and submission-bundle artifacts
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('artifacts/verification_summary.json') != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -264,7 +289,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: verification-summary
-          path: artifacts/verification_summary.json
+          path: |
+            artifacts/verification_summary.json
+            artifacts/gap_report.json
+            analysis/GAP_REPORT.md
           retention-days: 1
           if-no-files-found: error
 
@@ -278,9 +306,17 @@ jobs:
             artifacts/chemistry_challenger_result.json
           retention-days: 7
           if-no-files-found: warn
+      - name: Upload submission-bundle artifact (non-main research rounds)
+        if: always() && github.ref != 'refs/heads/main' && hashFiles('artifacts/submission.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: submission-bundle
+          path: artifacts/submission.zip
+          retention-days: 7
+          if-no-files-found: error
 
       - name: Publish submission.zip to candidate GitHub Release (quota-safe <500 MB Actions cap)
-        if: hashFiles('artifacts/submission.zip') != '' && hashFiles('artifacts/verification_summary.json') != ''
+        if: (github.ref == 'refs/heads/main' || inputs.allow_release) && hashFiles('artifacts/submission.zip') != '' && hashFiles('artifacts/verification_summary.json') != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -290,8 +326,12 @@ jobs:
           ALL_PASS="$(python -c "import json; print(json.load(open('artifacts/verification_summary.json'))['all_salts_pass'])")"
           TAG="candidate-${SHA12}"
           NOTES="Automated build candidate ${SHA12} | worst_salt_gm_score=${GM_SCORE} | all_salts_pass=${ALL_PASS}"
+          if [ -f analysis/GAP_REPORT.md ]; then
+            NOTES="$(printf '%s\n\n---\n%s' "${NOTES}" "$(head -n 40 analysis/GAP_REPORT.md)")"
+          fi
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" artifacts/submission.zip artifacts/verification_summary.json --clobber
+            [ -f artifacts/gap_report.json ] && gh release upload "${TAG}" artifacts/gap_report.json --clobber || true
           else
             gh release create "${TAG}" artifacts/submission.zip artifacts/verification_summary.json \
               --title "Candidate ${SHA12} (GM ${GM_SCORE})" \
@@ -312,6 +352,7 @@ jobs:
           if s_path.is_file() and summary_env:
               data = json.loads(s_path.read_text(encoding="utf-8"))
               ds = data.get("default_salt", {})
+              selection = data.get("portfolio_selection", {})
               lines = [
                   "### Build & Multi-Salt Verification Summary",
                   f"- **All Salts Pass:** `{data.get('all_salts_pass')}`",
@@ -319,6 +360,8 @@ jobs:
                   f"- **Default-Salt GM Score:** `{ds.get('gm_score', 0.0):.5f}`",
                   f"- **Archive SHA-256:** `{data.get('submission_zip_sha256')}`",
                   f"- **Salts Tested:** `{data.get('salts_tested')}`",
+                  f"- **Portfolio Selection:** `{selection.get('selection_status', 'n/a')}` with `{selection.get('combinations_scored', 0)}` combinations; valid candidates `{selection.get('valid_candidate_counts', {})}",
+                  f"- **Selected Portfolio GM:** worst=`{selection.get('selected_worst_salt_gm_score')}`, default=`{selection.get('selected_default_salt_gm_score')}`",
                   f"- **invsqrt:** `{ds.get('invsqrt', {}).get('status')}` (cost={ds.get('invsqrt', {}).get('cost')}, Q={ds.get('invsqrt', {}).get('num_qubits')})",
                   f"- **dqi:** `{ds.get('dqi', {}).get('status')}` (cost={ds.get('dqi', {}).get('cost')}, Q={ds.get('dqi', {}).get('num_qubits')}, failed={ds.get('dqi', {}).get('failed_shots')})",
                   f"- **dfthcsos:** `{ds.get('dfthcsos', {}).get('status')}` (cost={ds.get('dfthcsos', {}).get('cost')}, Q={ds.get('dfthcsos', {}).get('num_qubits')}, lambda_eff={ds.get('dfthcsos', {}).get('lambda_eff')})",
@@ -408,3 +451,25 @@ jobs:
             exit 1
           fi
           echo "Verified challenger improvement found; the normal submission workflow may proceed."
+      - name: Commit round report to branch (non-main runs)
+        if: always() && github.ref != 'refs/heads/main' && hashFiles('artifacts/verification_summary.json') != ''
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/rounds
+          DEST="analysis/rounds/build-${GITHUB_RUN_ID}.json"
+          cp artifacts/verification_summary.json "${DEST}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${DEST}"
+          if git diff --cached --quiet; then
+            echo "No round report changes."
+            exit 0
+          fi
+          git commit -m "chore(round): capture build ${GITHUB_RUN_ID} verification summary [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::warning::Failed to push round report to ${GITHUB_REF_NAME}"

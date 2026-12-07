@@ -1,0 +1,261 @@
+"""Direct, always-submit Kaggle uploader for an already-verified `submission.zip`.
+
+Purpose
+-------
+`vqcc.submission_guard` is deliberately conservative: it refuses to upload unless the
+archive strictly improves on the best known *worst-salt local* score, and it keeps two
+daily slots in reserve. That is the right policy for unattended loops, but the companion
+request for this repository is explicit: *always* submit the highest-scoring archive and
+never silently skip an upload because of a guard.
+
+This module therefore performs an unconditional, quota-aware upload of a prepared
+`submission.zip`, records the Kaggle reference number and public score, and appends the
+outcome to `state/best_submission.json` so the repository keeps a truthful history.
+
+Design constraints
+------------------
+* Never prints the token; it is only read from the `KAGGLE_API_TOKEN` environment variable.
+* Uses the same REST/SDK dual-path client already proven in `vqcc.submission_guard`.
+* Refuses to touch the daily quota when the configured maximum is already reached unless
+  `--ignore-quota` is passed, because Kaggle rejects those uploads anyway.
+* Polls until terminal status so the recorded score is real rather than a placeholder.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Sequence
+
+from vqcc import COMPETITION_SLUG, MAX_DAILY_SUBMISSIONS
+from vqcc.submission_guard import (
+    KaggleSubmissionClient,
+    compute_file_sha256,
+    load_state,
+    normalize_status,
+    poll_submission_until_terminal,
+    save_state_atomic,
+    summarize_live_submissions,
+    sync_state_from_live,
+)
+
+
+class ArenaSubmitError(RuntimeError):
+    """Raised when the direct upload path cannot complete."""
+
+
+def _now_utc() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _iso(dt: datetime) -> str:
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise ArenaSubmitError(f"Required JSON not found: {path}")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ArenaSubmitError(f"{path} must contain a JSON object")
+    return data
+
+
+def submit_archive(
+    *,
+    zip_path: Path,
+    summary_path: Path | None,
+    state_path: Path,
+    competition: str = COMPETITION_SLUG,
+    description: str | None = None,
+    dry_run: bool = False,
+    ignore_quota: bool = False,
+    max_daily_submissions: int = MAX_DAILY_SUBMISSIONS,
+    poll_timeout_s: float = 2700.0,
+    poll_interval_s: float = 20.0,
+    client: KaggleSubmissionClient | None = None,
+) -> dict[str, Any]:
+    """Upload `zip_path` to Kaggle, wait for the score, and persist the outcome."""
+    if not zip_path.is_file():
+        raise ArenaSubmitError(f"Submission archive not found: {zip_path}")
+    sha256 = compute_file_sha256(zip_path)
+    sha12 = sha256[:12]
+
+    summary: dict[str, Any] = {}
+    if summary_path is not None and Path(summary_path).is_file():
+        summary = _read_json(Path(summary_path))
+    worst = summary.get("worst_salt_gm_score")
+    default_gm = (summary.get("default_salt") or {}).get("gm_score")
+    local_gm = worst if isinstance(worst, (int, float)) else None
+
+    if description is None:
+        description = (
+            f"vqcc worst_salt={worst if worst is not None else 'n/a'} "
+            f"default={default_gm if default_gm is not None else 'n/a'} sha256={sha12}"
+        )[:120]
+
+    now = _now_utc()
+    state = load_state(Path(state_path))
+    api = client or KaggleSubmissionClient()
+    records = api.list_submissions(competition)
+    sync_state_from_live(state, records, now)
+    live_best, live_best_ref, today_count = summarize_live_submissions(records, now)
+
+    result: dict[str, Any] = {
+        "competition": competition,
+        "archive": str(zip_path),
+        "archive_bytes": zip_path.stat().st_size,
+        "sha256": sha256,
+        "description": description,
+        "local_worst_salt_gm_score": local_gm,
+        "today_submissions_before": today_count,
+        "max_daily_submissions": max_daily_submissions,
+        "live_best_kaggle_score_before": live_best,
+        "live_best_kaggle_ref_before": live_best_ref,
+        "dry_run": dry_run,
+        "submitted": False,
+        "submission_ref": None,
+        "status": None,
+        "public_score": None,
+        "private_score": None,
+        "error": None,
+        "checked_at_utc": _iso(now),
+    }
+
+    if dry_run:
+        result["status"] = "dry_run"
+        return result
+
+    if today_count >= max_daily_submissions and not ignore_quota:
+        result["status"] = "skipped_quota"
+        result["error"] = (
+            f"{today_count}/{max_daily_submissions} submissions already used today (UTC)"
+        )
+        return result
+
+    try:
+        receipt = api.submit_file(file_path=zip_path, message=description, competition=competition)
+    except Exception as exc:  # noqa: BLE001 - surface the message, never the token
+        result["status"] = "submit_failed"
+        result["error"] = str(exc)[:800]
+        return result
+
+    ref = getattr(receipt, "ref", None)
+    if isinstance(ref, str) and ref.isdigit():
+        ref = int(ref)
+    result["transport"] = getattr(receipt, "transport", None)
+
+    result["submitted"] = True
+    result["submission_ref"] = ref
+    result["status"] = "pending"
+    result["checked_at_utc"] = _iso(_now_utc())
+
+    if ref is not None:
+        try:
+            terminal = poll_submission_until_terminal(
+                api,
+                competition,
+                existing_refs={r.ref for r in records if r.ref is not None},
+                max_prev_ref=0,
+                expected_ref=ref,
+                expected_message=sha12,
+                timeout_s=poll_timeout_s,
+                initial_interval_s=poll_interval_s,
+                max_interval_s=max(60.0, poll_interval_s * 3),
+            )
+        except Exception as exc:  # noqa: BLE001
+            result["status"] = "poll_failed"
+            result["error"] = str(exc)[:800]
+            terminal = None
+        if terminal is not None:
+            result["status"] = normalize_status(terminal.status)
+            result["public_score"] = terminal.public_score
+            result["private_score"] = terminal.private_score
+            result["error"] = terminal.error_description or None
+    result["checked_at_utc"] = _iso(_now_utc())
+
+    # Persist truthful state: remember the archive and the best Kaggle score observed.
+    state["last_checked_utc"] = result["checked_at_utc"]
+    history = state.get("history")
+    if not isinstance(history, list):
+        history = []
+    history.append(
+        {
+            "ref": result["submission_ref"],
+            "sha256": sha256,
+            "description": description,
+            "status": result["status"],
+            "public_score": result["public_score"],
+            "local_worst_salt_gm_score": local_gm,
+            "submitted_at_utc": result["checked_at_utc"],
+        }
+    )
+    state["history"] = history[-50:]
+    if isinstance(result["public_score"], (int, float)):
+        best_kaggle = state.get("best_kaggle_score")
+        best_kaggle = float(best_kaggle) if isinstance(best_kaggle, (int, float)) else 0.0
+        if float(result["public_score"]) > best_kaggle or not state.get("best_kaggle_ref"):
+            state["best_kaggle_score"] = float(result["public_score"])
+            state["best_kaggle_ref"] = result["submission_ref"]
+    state["best_submission_sha256"] = sha256
+    if local_gm is not None:
+        prev_local = state.get("best_local_worst_salt_gm_score")
+        prev_local = float(prev_local) if isinstance(prev_local, (int, float)) else 0.0
+        if float(local_gm) > prev_local:
+            state["best_local_worst_salt_gm_score"] = float(local_gm)
+            if isinstance(default_gm, (int, float)):
+                state["best_local_default_salt_gm_score"] = float(default_gm)
+    save_state_atomic(Path(state_path), state)
+    return result
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description="Always-submit Kaggle uploader for a verified archive")
+    p.add_argument("--zip", type=Path, required=True, help="submission.zip to upload")
+    p.add_argument("--summary", type=Path, default=None, help="verification_summary.json (optional)")
+    p.add_argument("--state", type=Path, default=Path("state/best_submission.json"))
+    p.add_argument("--competition", default=COMPETITION_SLUG)
+    p.add_argument("--description", default=None, help="Kaggle submission message")
+    p.add_argument("--out", type=Path, default=None, help="Write result JSON here")
+    p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--ignore-quota", action="store_true")
+    p.add_argument("--poll-timeout", type=float, default=2700.0)
+    p.add_argument("--poll-interval", type=float, default=20.0)
+    return p
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = build_parser().parse_args(list(argv) if argv is not None else None)
+    if not os.environ.get("KAGGLE_API_TOKEN", "").strip() and not args.dry_run:
+        print("::error::KAGGLE_API_TOKEN is not set", file=sys.stderr)
+        return 2
+    try:
+        result = submit_archive(
+            zip_path=args.zip,
+            summary_path=args.summary,
+            state_path=args.state,
+            competition=args.competition,
+            description=args.description,
+            dry_run=args.dry_run,
+            ignore_quota=args.ignore_quota,
+            poll_timeout_s=args.poll_timeout,
+            poll_interval_s=args.poll_interval,
+        )
+    except ArenaSubmitError as exc:
+        print(f"::error::{exc}", file=sys.stderr)
+        return 1
+    text = json.dumps(result, indent=2)
+    print(text)
+    if args.out is not None:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text + "\n", encoding="utf-8")
+    return 0 if result.get("submitted") or result.get("dry_run") else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

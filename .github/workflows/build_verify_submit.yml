@@ -1,0 +1,313 @@
+name: Build, Verify and Submit Best Archive
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Top-scoring kernels to harvest from Kaggle"
+        required: false
+        default: "10"
+        type: string
+      include_pipeline_build:
+        description: "Also build the candidate pool from top-10 outputs + optimizers"
+        required: false
+        default: "true"
+        type: boolean
+      run_optimizers:
+        description: "Run vqcc task optimizers on the candidate pool build"
+        required: false
+        default: "true"
+        type: boolean
+      salts:
+        description: "Verification salts (Stage B)"
+        required: false
+        default: ",private-1,private-2,private-3"
+        type: string
+      submit:
+        description: "Submit the best verified archive to Kaggle"
+        required: false
+        default: "true"
+        type: boolean
+      force_reserve:
+        description: "Override the daily quota reservation for small improvements"
+        required: false
+        default: "false"
+        type: boolean
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches:
+      - "arena/71188850-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/build_verify_submit.yml"
+      - "src/vqcc/portfolio_rank.py"
+      - "src/vqcc/harvest.py"
+      - "src/vqcc/verifier_runner.py"
+      - "src/vqcc/submission_guard.py"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: build-verify-submit-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  # 270 min work inside the 350-min job budget.
+  VERIFY_BUDGET_MINUTES: "250"
+
+jobs:
+  build-verify-submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Guard KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Download competition inputs (kickmix, verifiers, sample submission)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+          client = KaggleClient(work_dir=".", max_source_bytes=2 * 1024**3)
+          if not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file():
+              files = client.download_competition_files(output_dir="downloads")
+              print(f"downloaded {len(files)} competition files")
+          else:
+              print("competition inputs already present")
+          PY
+
+      - name: Harvest top-scoring Kaggle code outputs
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m vqcc.harvest \
+            --work-dir . \
+            --mode assets \
+            --limit "${{ inputs.limit || '10' }}" \
+            --out-json harvest/harvest_report.json \
+            --selection-json harvest/selection.json || true
+
+      - name: Build candidate pool and pack harvested consensus archive
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/certificates/harvest
+          PYTHONPATH=src python - <<'PY'
+          import json, shutil
+          from pathlib import Path
+          from vqcc.harvest import build_zip_from_selection, select_portfolio
+
+          sel_path = Path("harvest/selection.json")
+          if not sel_path.is_file():
+              print("::warning::no harvest selection; skipping consensus archive")
+              raise SystemExit(0)
+          payload = json.loads(sel_path.read_text())
+          selection = payload.get("selection", payload)
+          print("selection ready:", selection.get("ready"), "blockers:", selection.get("blockers"))
+          if not selection.get("ready"):
+              raise SystemExit(0)
+          out = build_zip_from_selection(
+              selection,
+              "artifacts/harvest/submission.zip",
+              staging_dir="artifacts/_harvest_stage",
+          )
+          print("packed", out, out.stat().st_size)
+          PY
+
+      - name: Verify harvested consensus archive (multi-salt, official verifiers)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ ! -f artifacts/harvest/submission.zip ]; then
+            echo "::warning::no harvested archive to verify"
+            exit 0
+          fi
+          PYTHONPATH=src python -m vqcc.verifier_runner \
+            --work-dir . \
+            --submission-zip artifacts/harvest/submission.zip \
+            --salts "${{ inputs.salts || ',private-1,private-2,private-3' }}" \
+            --stage B \
+            --summary-out artifacts/certificates/harvest/verification_summary.json \
+            || echo "::warning::harvested archive failed multi-salt verification"
+
+      - name: Build candidate pool from top-10 outputs (optional optimizers)
+        if: inputs.include_pipeline_build != 'false'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          OPT_FLAG=""
+          if [ "${{ inputs.run_optimizers }}" = "false" ]; then OPT_FLAG="--no-optimize"; fi
+          mkdir -p artifacts/certificates/pipeline
+          PYTHONPATH=src timeout --signal=TERM $((VERIFY_BUDGET_MINUTES * 60)) \
+            python -m vqcc.build_submission \
+            --work-dir . \
+            --manifest harvest/harvest_report.json \
+            --extra-dir downloads/harvest \
+            --out-zip artifacts/pipeline/submission.zip \
+            --summary-out artifacts/certificates/pipeline/verification_summary.json \
+            --budget-minutes "${VERIFY_BUDGET_MINUTES}" \
+            --salts "${{ inputs.salts || ',private-1,private-2,private-3' }}" \
+            ${OPT_FLAG} || echo "::warning::pipeline build failed or timed out"
+
+      - name: Rank certificates and select best archive
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m vqcc.portfolio_rank \
+            --cert-dir artifacts/certificates \
+            --out artifacts/rank_report.json \
+            --print-best-zip > artifacts/best_zip.txt || true
+          cat artifacts/best_zip.txt 2>/dev/null || true
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("artifacts/rank_report.json")
+          step_summary = Path(__import__("os").environ["GITHUB_STEP_SUMMARY"])
+          if not p.is_file():
+              step_summary.write_text("### No verification certificates produced\n")
+              raise SystemExit(0)
+          d = json.loads(p.read_text())
+          lines = ["### Certificate ranking", "", "| # | label | worst-salt GM | default GM | pass | sha12 |", "|---:|---|---:|---:|---|---|"]
+          for row in d["ranked"]:
+              m = row["metrics"]
+              lines.append(
+                  f"| {row['rank']} | `{row['label']}` | {m['worst_salt_gm']:.5f} | "
+                  f"{m['default_salt_gm']:.5f} | {m['all_salts_pass']} | `{row['sha256'][:12]}` |"
+              )
+          step_summary.write_text("\n".join(lines) + "\n")
+          PY
+
+      - name: Stage best archive for submission
+        run: |
+          set -euo pipefail
+          BEST_ZIP="$(cat artifacts/best_zip.txt 2>/dev/null | tail -1 || true)"
+          BEST_SUMMARY=""
+          if [ -n "${BEST_ZIP}" ] && [ -f "${BEST_ZIP}" ]; then
+            dir="$(dirname "${BEST_ZIP}")"
+            if [ -f "${dir}/verification_summary.json" ]; then
+              BEST_SUMMARY="${dir}/verification_summary.json"
+            fi
+            if [ -z "${BEST_SUMMARY}" ]; then
+              for cand in artifacts/certificates/*/verification_summary.json; do
+                [ -f "${cand}" ] || continue
+                if [ "$(python -c "import json,sys;print(json.load(open(sys.argv[1]))['submission_zip_path'])" "${cand}" 2>/dev/null)" = "${BEST_ZIP}" ]; then
+                  BEST_SUMMARY="${cand}"
+                  break
+                fi
+              done
+            fi
+          fi
+          if [ -z "${BEST_ZIP}" ] || [ ! -f "${BEST_ZIP}" ] || [ -z "${BEST_SUMMARY}" ]; then
+            echo "::warning::no verified best archive available; submission step will be skipped"
+            rm -f artifacts/submission.zip artifacts/verification_summary.json
+            exit 0
+          fi
+          cp "${BEST_ZIP}" artifacts/submission.zip
+          cp "${BEST_SUMMARY}" artifacts/verification_summary.json
+          echo "Selected ${BEST_ZIP} (${BEST_SUMMARY})"
+          python -c "import json;d=json.load(open('artifacts/verification_summary.json'));print('worst_salt_gm=',d.get('worst_salt_gm_score'))"
+
+      - name: Submit best archive to Kaggle (monotonic guard)
+        if: inputs.submit != 'false'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ ! -f artifacts/submission.zip ] || [ ! -f artifacts/verification_summary.json ]; then
+            echo "::warning::nothing to submit"
+            exit 0
+          fi
+          ARGS=(
+            --summary artifacts/verification_summary.json
+            --submission-zip artifacts/submission.zip
+            --state state/best_submission.json
+            --decision-out artifacts/submission_decision.json
+            --poll-timeout 2400
+          )
+          if [ "${{ inputs.force_reserve }}" = "true" ]; then ARGS+=(--force-reserve); fi
+          PYTHONPATH=src python -m vqcc.submission_guard "${ARGS[@]}" || echo "::warning::guard rejected or failed"
+
+      - name: Upload submission + certificates artifact
+        if: always() && hashFiles('artifacts/submission.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-submission
+          path: |
+            artifacts/submission.zip
+            artifacts/verification_summary.json
+            artifacts/rank_report.json
+            artifacts/submission_decision.json
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Publish verified archive to a candidate Release
+        if: always() && hashFiles('artifacts/submission.zip') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(python -c "import json;print(json.load(open('artifacts/verification_summary.json'))['submission_zip_sha256'][:12])")"
+          GM="$(python -c "import json;print(f\"{json.load(open('artifacts/verification_summary.json'))['worst_salt_gm_score']:.5f}\")")"
+          TAG="candidate-${SHA12}"
+          FILES=(artifacts/submission.zip artifacts/verification_summary.json)
+          [ -f artifacts/rank_report.json ] && FILES+=(artifacts/rank_report.json)
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${FILES[@]}" --clobber
+          else
+            gh release create "${TAG}" "${FILES[@]}" \
+              --title "Candidate ${SHA12} (GM ${GM})" \
+              --notes "Automated verified archive ${SHA12} | worst_salt_gm=${GM}" \
+              --prerelease
+          fi
+
+      - name: Sync decision + state back to branch
+        if: always() && hashFiles('artifacts/rank_report.json') != ''
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p analysis
+          cp artifacts/rank_report.json analysis/certificate_ranking.json
+          git add analysis/certificate_ranking.json state/best_submission.json || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "chore(submit): record certificate ranking and submission state [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::could not push state"

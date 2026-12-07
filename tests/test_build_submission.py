@@ -8,7 +8,10 @@ from pathlib import Path
 
 import pytest
 
+from vqcc import TARGET_GM_SCORE
 from vqcc.build_submission import (
+    CandidateItem,
+    _select_best_joint_portfolio,
     build_and_verify_submission,
     discover_candidate_pool,
     pack_submission_zip,
@@ -61,6 +64,43 @@ def test_discover_candidate_pool_deduplicates_properly(tmp_path: Path) -> None:
     assert len(pool["dqi"]) == 1
     assert len(pool["dfthcsos"]) == 2
     assert {c.path for c in pool["dfthcsos"]} == {dft1.resolve(), dft2.resolve()}
+
+
+def test_joint_portfolio_selection_optimizes_worst_salt_gm() -> None:
+    def candidate(task: str, label: str) -> CandidateItem:
+        return CandidateItem(task, Path(label), label, label)
+
+    def result(cost: float) -> dict[str, object]:
+        return {"status": "PASS", "cost": cost}
+
+    inv_a = candidate("invsqrt", "inv-a")
+    inv_b = candidate("invsqrt", "inv-b")
+    dqi_x = candidate("dqi", "dqi-x")
+    dqi_y = candidate("dqi", "dqi-y")
+    dft = candidate("dfthcsos", "dft")
+
+    # Per-task minimax would choose inv-b (worst cost 3) and dqi-y (worst cost 3),
+    # producing a worst-salt cost product of 6. The joint optimum is inv-a + dqi-x:
+    # their opposing salt profiles yield a product of 4 on both salts.
+    selected, diagnostics = _select_best_joint_portfolio(
+        {
+            "invsqrt": [
+                (inv_a, {"": result(1.0), "private-1": result(4.0)}),
+                (inv_b, {"": result(2.0), "private-1": result(3.0)}),
+            ],
+            "dqi": [
+                (dqi_x, {"": result(4.0), "private-1": result(1.0)}),
+                (dqi_y, {"": result(3.0), "private-1": result(2.0)}),
+            ],
+            "dfthcsos": [(dft, {"": result(1.0), "private-1": result(1.0)})],
+        },
+        salts=("", "private-1"),
+    )
+
+    assert selected == {"invsqrt": inv_a, "dqi": dqi_x, "dfthcsos": dft}
+    assert diagnostics["selection_status"] == "selected"
+    assert diagnostics["combinations_scored"] == 4
+    assert diagnostics["selected_worst_salt_gm_score"] is not None
 
 
 def test_stage_purges_stale_angles_and_packs_valid_zip(tmp_path: Path) -> None:
@@ -198,7 +238,11 @@ def test_build_and_verify_submission_selects_private_salt_robust_candidate(tmp_p
     )
 
     assert summary["all_salts_pass"] is True
-    assert summary["worst_salt_gm_score"] > 35.36103
+    assert summary["worst_salt_gm_score"] > TARGET_GM_SCORE
+    assert summary["portfolio_selection"]["selection_status"] == "selected"
+    assert summary["portfolio_selection"]["selected_worst_salt_gm_score"] == pytest.approx(
+        summary["worst_salt_gm_score"]
+    )
     assert "dqi_robust.kmb" in summary["candidate_provenance"]["dqi"] or (
         (tmp_path / "artifacts" / "submission.zip").is_file()
     )

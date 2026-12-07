@@ -1,0 +1,625 @@
+"""Harvest top-scoring Kaggle code outputs and SOTA circuit assets for VQCC.
+
+The competition rewards a *portfolio* of three artifacts (``invsqrt.kmb``,
+``dqi.kmb``, ``dfthcsos/``).  The public code frontier converges on the same
+reference portfolio, so the safest and highest-scoring strategy is:
+
+1. Enumerate competition kernels in ``scoreDescending`` order.
+2. List each kernel's session output files and download the small, cheap,
+   high-value artifacts (``submission.zip``, ``*.npz``, ``*.kmb``, receipts).
+3. Fingerprint every artifact (SHA-256, size, kickmix magic header, npz keys)
+   so identical blobs are deduplicated across kernels.
+4. Pick the *consensus* component per task: the blob referenced by the
+   most kernels, tie-broken by the highest kernel score.
+5. Stage + pack ``submission.zip`` and let ``vqcc.verifier_runner`` verify it.
+
+Everything is defensive: budget guarded downloads, no secret logging, small
+JSON reports committed to git, binaries kept outside git (``downloads/``).
+
+Usage::
+
+    KAGGLE_API_TOKEN=... PYTHONPATH=src python -m vqcc.harvest \
+        --mode assets --limit 40 --out-json harvest/assets.json
+
+    PYTHONPATH=src python -m vqcc.harvest --mode zip \
+        --assets-json harvest/assets.json --out-zip artifacts/submission.zip
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import sys
+import zipfile
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Iterable, Mapping, Sequence
+
+from vqcc import COMPETITION_SLUG
+
+# kickmix v2 binary container magic (see optimizers/__init__.py)
+KMB_MAGIC = bytes.fromhex("d750c7d5c329d326e3cc9f6834f2b8bf")
+# The reference archive is ~151 MB (dqi.kmb alone is ~96 MB compressed).
+DEFAULT_MAX_FILE_BYTES = 1_400 * 1024 * 1024
+DEFAULT_MAX_TOTAL_BYTES = 24 * 1024 * 1024 * 1024
+DEFAULT_MIN_FREE_BYTES = 4 * 1024 * 1024 * 1024
+
+_ANGLE_RE = re.compile(r"angle_k_(\d+)\.(kmb|kmx)$", re.IGNORECASE)
+_JSON_SUFFIXES = (".json", ".md", ".txt", ".log", ".csv")
+
+#: Component kinds understood by :func:`classify_asset`.
+KIND_INVSQRT = "invsqrt"
+KIND_DQI = "dqi"
+KIND_DFT_NPZ = "dfthcsos_npz"
+KIND_DFT_ANGLE = "dfthcsos_angle"
+KIND_ZIP = "submission_zip"
+KIND_AUX = "aux"
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def classify_asset(name: str) -> str:
+    """Classify an artifact filename into a portfolio component kind."""
+    base = name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+    parent = name.replace("\\", "/").rsplit("/", 2)[-2].lower() if "/" in name else ""
+    if base == "submission.zip":
+        return KIND_ZIP
+    if _ANGLE_RE.match(base):
+        return KIND_DFT_ANGLE
+    if base == "submission.npz":
+        return KIND_DFT_NPZ
+    if base.endswith((".kmb", ".kmx")):
+        if "invsqrt" in base or "invsqrt" in parent:
+            return KIND_INVSQRT
+        if "dqi" in base or "dqi" in parent:
+            return KIND_DQI
+        return KIND_AUX
+    if base.endswith(_JSON_SUFFIXES):
+        return KIND_AUX
+    return KIND_AUX
+
+
+def is_interesting(name: str) -> bool:
+    """True when an artifact is small/cheap enough to download and useful."""
+    kind = classify_asset(name)
+    if kind == KIND_AUX:
+        base = name.replace("\\", "/").rsplit("/", 1)[-1].lower()
+        return base.endswith(_JSON_SUFFIXES) and len(base) < 120
+    return True
+
+
+def sha256_file(path: Path | str) -> str:
+    h = hashlib.sha256()
+    with Path(path).open("rb") as fh:
+        for chunk in iter(lambda: fh.read(4 * 1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def sniff_kmb(path: Path | str, head_bytes: int = 64) -> dict[str, Any]:
+    """Inspect a kickmix container header without loading the whole file."""
+    p = Path(path)
+    with p.open("rb") as fh:
+        head = fh.read(head_bytes)
+    size = p.stat().st_size
+    has_magic = head[:16] == KMB_MAGIC
+    return {
+        "size_bytes": size,
+        "head_hex": head[:16].hex(),
+        "kmb_v2_magic": has_magic,
+        "suffix": p.suffix.lower(),
+    }
+
+
+def sniff_npz(path: Path | str) -> dict[str, Any]:
+    """Read the array names (and a few shapes) of an ``.npz`` factorization."""
+    p = Path(path)
+    out: dict[str, Any] = {"size_bytes": p.stat().st_size, "arrays": {}}
+    try:
+        with zipfile.ZipFile(p) as zf:
+            names = [n for n in zf.namelist() if n.endswith(".npy")]
+            out["arrays"] = {n[:-4]: None for n in names}
+    except Exception as exc:  # pragma: no cover - corrupt archive
+        out["error"] = f"{type(exc).__name__}: {exc}"
+        return out
+    try:
+        import numpy as np
+
+        with np.load(p, allow_pickle=False) as data:  # type: ignore[arg-type]
+            out["arrays"] = {k: list(np.asarray(data[k]).shape) for k in data.files}
+    except Exception as exc:  # pragma: no cover - defensive
+        out.setdefault("shape_error", f"{type(exc).__name__}: {exc}")
+    return out
+
+
+def fingerprint(path: Path | str, *, rel_name: str | None = None) -> dict[str, Any]:
+    """Full fingerprint of one artifact: hash, size, kind and structural sniff."""
+    p = Path(path)
+    name = rel_name if rel_name is not None else p.name
+    kind = classify_asset(name)
+    info: dict[str, Any] = {
+        "name": name,
+        "path": str(p),
+        "kind": kind,
+        "size_bytes": p.stat().st_size,
+        "sha256": sha256_file(p),
+    }
+    if kind in (KIND_INVSQRT, KIND_DQI, KIND_DFT_ANGLE):
+        info["sniff"] = sniff_kmb(p)
+    elif kind == KIND_DFT_NPZ:
+        info["sniff"] = sniff_npz(p)
+    return info
+
+
+# --------------------------------------------------------------------------------------
+# Portfolio selection
+# --------------------------------------------------------------------------------------
+
+
+def normalise_assets(entries: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Return only usable asset records (hashable + classified)."""
+    out: list[dict[str, Any]] = []
+    for item in entries:
+        if not isinstance(item, Mapping):
+            continue
+        sha = item.get("sha256")
+        name = item.get("name")
+        if not sha or not name:
+            continue
+        rec = dict(item)
+        rec.setdefault("kind", classify_asset(str(name)))
+        rec["score"] = float(item.get("score") or 0.0)
+        rec["ref"] = str(item.get("ref") or "")
+        out.append(rec)
+    return out
+
+
+def _best_by_consensus(candidates: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
+    """Pick the most widely referenced blob, tie-broken by the highest kernel score."""
+
+    def key(rec: dict[str, Any]) -> tuple[float, int, int]:
+        return (
+            float(rec.get("score") or 0.0),
+            int(rec.get("support") or 0),
+            int(rec.get("size_bytes") or 0),
+        )
+
+    if not candidates:
+        return None
+    return max(candidates, key=key)
+
+
+def select_portfolio(
+    entries: Iterable[Mapping[str, Any]],
+    *,
+    min_angle_files: int = 10,
+    require_magic: bool = True,
+) -> dict[str, Any]:
+    """Choose the consensus ``invsqrt``/``dqi``/``dfthcsos`` component set.
+
+    Returns a JSON-serialisable selection with a per-task pick, the support
+    (how many kernels referenced that exact blob) and any blockers.
+    """
+    assets = normalise_assets(entries)
+
+    def _ok(rec: Mapping[str, Any]) -> bool:
+        sniff = rec.get("sniff")
+        if not require_magic:
+            return True
+        if rec.get("kind") == KIND_DFT_NPZ:
+            return bool(isinstance(sniff, Mapping) and sniff.get("arrays"))
+        if isinstance(sniff, Mapping):
+            return bool(sniff.get("kmb_v2_magic", True))
+        return True
+
+    by_kind: dict[str, dict[str, dict[str, Any]]] = {}
+    for rec in assets:
+        kind = str(rec["kind"])
+        if kind == KIND_DFT_ANGLE:
+            # Angle families are positional: dedupe by (group directory, index) so two
+            # bit-identical angle files never collapse into one index slot.
+            match = _ANGLE_RE.search(str(rec["name"]))
+            if match is None:
+                continue
+            group = str(rec.get("group") or Path(str(rec.get("path", ""))).parent.as_posix())
+            by_kind.setdefault(kind, {})[f"{group}#{match.group(1)}"] = {
+                **rec,
+                "group": group,
+                "index": int(match.group(1)),
+                "support": 1,
+            }
+            continue
+        if kind not in (KIND_INVSQRT, KIND_DQI, KIND_DFT_NPZ):
+            continue
+        bucket = by_kind.setdefault(kind, {})
+        sha = str(rec["sha256"])
+        cur = bucket.get(sha)
+        if cur is None:
+            bucket[sha] = {
+                **rec,
+                "support": 1,
+                "refs": [rec["ref"]] if rec.get("ref") else [],
+            }
+        else:
+            cur["support"] = int(cur.get("support") or 0) + 1
+            if rec.get("ref") and rec["ref"] not in cur["refs"]:
+                cur["refs"].append(rec["ref"])
+            if float(rec.get("score") or 0.0) > float(cur.get("score") or 0.0):
+                cur["score"] = float(rec.get("score") or 0.0)
+                cur["ref"] = rec.get("ref")
+                cur["path"] = rec.get("path")
+
+    blockers: list[str] = []
+
+    inv_pool = [r for r in by_kind.get(KIND_INVSQRT, {}).values() if _ok(r)]
+    dqi_pool = [r for r in by_kind.get(KIND_DQI, {}).values() if _ok(r)]
+    npz_pool = [r for r in by_kind.get(KIND_DFT_NPZ, {}).values() if _ok(r)]
+
+    inv = _best_by_consensus(inv_pool)
+    dqi = _best_by_consensus(dqi_pool)
+    npz = _best_by_consensus(npz_pool)
+
+    if inv is None:
+        blockers.append("missing usable invsqrt.kmb")
+    if dqi is None:
+        blockers.append("missing usable dqi.kmb")
+    if npz is None:
+        blockers.append("missing usable dfthcsos/submission.npz")
+
+    # Group angle files by their parent directory (one directory == one family).
+    angle_groups: dict[str, list[dict[str, Any]]] = {}
+    for rec in by_kind.get(KIND_DFT_ANGLE, {}).values():
+        angle_groups.setdefault(str(rec["group"]), []).append(rec)
+
+    best_group: dict[str, Any] | None = None
+    for group, recs in angle_groups.items():
+        indices = sorted(
+            {int(_ANGLE_RE.match(str(r["name"]).rsplit("/", 1)[-1]).group(1)) for r in recs}  # type: ignore[union-attr]
+        )
+        if not indices:
+            continue
+        contiguous = indices == list(range(len(indices)))
+        support = max((int(r.get("support") or 0) for r in recs), default=0)
+        score = max((float(r.get("score") or 0.0) for r in recs), default=0.0)
+        cand = {
+            "group": group,
+            "count": len(indices),
+            "contiguous": contiguous,
+            "support": support,
+            "score": score,
+            "indices": indices,
+            "files": [dict(r) for r in sorted(recs, key=lambda r: str(r["name"]))],
+        }
+        if len(indices) < int(min_angle_files) or not contiguous:
+            continue
+        if best_group is None or (cand["score"], cand["support"], cand["count"]) > (
+            best_group["score"],
+            best_group["support"],
+            best_group["count"],
+        ):
+            best_group = cand
+    if best_group is None:
+        blockers.append(f"no contiguous angle_k_* family with >= {min_angle_files} files")
+
+    return {
+        "generated_at_utc": _now(),
+        "competition": COMPETITION_SLUG,
+        "invsqrt": inv,
+        "dqi": dqi,
+        "dfthcsos_npz": npz,
+        "dfthcsos_angles": best_group,
+        "blockers": blockers,
+        "candidates": {
+            KIND_INVSQRT: sorted(
+                inv_pool, key=lambda r: (-float(r.get("score") or 0.0), -int(r.get("support") or 0))
+            ),
+            KIND_DQI: sorted(
+                dqi_pool, key=lambda r: (-float(r.get("score") or 0.0), -int(r.get("support") or 0))
+            ),
+            KIND_DFT_NPZ: sorted(
+                npz_pool, key=lambda r: (-float(r.get("score") or 0.0), -int(r.get("support") or 0))
+            ),
+        },
+        "asset_count": len(assets),
+        "ready": not blockers,
+    }
+
+
+def selection_to_staging(
+    selection: Mapping[str, Any],
+    staging_dir: Path | str,
+) -> Path:
+    """Materialise a selected portfolio into ``staging_dir`` (zip layout)."""
+    from vqcc.build_submission import pack_submission_zip  # noqa: F401  (documented sibling)
+
+    stage = Path(staging_dir)
+    dft = stage / "dfthcsos"
+    dft.mkdir(parents=True, exist_ok=True)
+    for stale in dft.glob("angle_k_*"):
+        stale.unlink()
+
+    def _copy(rec: Mapping[str, Any] | None, dest: Path) -> None:
+        if not rec:
+            raise ValueError("portfolio component missing")
+        src = Path(str(rec.get("path") or ""))
+        if not src.is_file():
+            raise FileNotFoundError(f"missing portfolio file: {src}")
+        shutil.copy2(src, dest)
+
+    _copy(selection.get("invsqrt"), stage / "invsqrt.kmb")  # type: ignore[arg-type]
+    _copy(selection.get("dqi"), stage / "dqi.kmb")  # type: ignore[arg-type]
+    _copy(selection.get("dfthcsos_npz"), dft / "submission.npz")  # type: ignore[arg-type]
+    angles = (selection.get("dfthcsos_angles") or {}).get("files") or []
+    for rec in angles:
+        name = str(rec["name"]).rsplit("/", 1)[-1]
+        _copy(rec, dft / name)
+    return stage
+
+
+# --------------------------------------------------------------------------------------
+# Kaggle harvesting
+# --------------------------------------------------------------------------------------
+
+
+@dataclass
+class HarvestBudget:
+    """Tracked download budget so the job never exhausts the runner disk."""
+
+    max_total_bytes: int = DEFAULT_MAX_TOTAL_BYTES
+    min_free_bytes: int = DEFAULT_MIN_FREE_BYTES
+    total_bytes: int = 0
+    files: list[dict[str, Any]] = field(default_factory=list)
+
+    def allow(self, dest_dir: Path, expected: int) -> tuple[bool, str]:
+        if self.total_bytes + expected > self.max_total_bytes:
+            return False, f"total {self.total_bytes + expected} > cap {self.max_total_bytes}"
+        probe = dest_dir
+        while not probe.exists() and probe != probe.parent:
+            probe = probe.parent
+        free = shutil.disk_usage(probe).free
+        if free - expected < self.min_free_bytes:
+            return False, f"free {free} - {expected} < guard {self.min_free_bytes}"
+        return True, "ok"
+
+
+def _kernel_rows(client: Any, page_size: int = 50) -> list[dict[str, Any]]:
+    """List competition kernels in score-descending order via the Kaggle SDK."""
+    api = client.authenticate()
+    rows: list[dict[str, Any]] = []
+    try:
+        raw = api.kernels_list(
+            competition=COMPETITION_SLUG,
+            sort_by="scoreDescending",
+            page_size=page_size,
+        )
+    except Exception:  # pragma: no cover - network
+        raw = []
+    for item in raw or []:
+        ref = getattr(item, "ref", "") or ""
+        if not ref:
+            continue
+        last_run = getattr(item, "last_run_time", None)
+        rows.append(
+            {
+                "ref": ref,
+                "title": getattr(item, "title", None) or ref,
+                "score": getattr(item, "score", None),
+                "votes": int(getattr(item, "total_votes", 0) or 0),
+                "last_run_time": str(last_run) if last_run is not None else None,
+            }
+        )
+    return rows
+
+
+def harvest_outputs(
+    client: Any,
+    *,
+    work_dir: Path | str = ".",
+    limit: int = 10,
+    budget: HarvestBudget | None = None,
+    max_file_bytes: int = DEFAULT_MAX_FILE_BYTES,
+    download: bool = True,
+) -> dict[str, Any]:
+    """Enumerate (and optionally download) the top-``limit`` kernels' outputs."""
+    root = Path(work_dir).resolve()
+    b = budget or HarvestBudget()
+    rows = _kernel_rows(client)
+    report: dict[str, Any] = {
+        "generated_at_utc": _now(),
+        "competition": COMPETITION_SLUG,
+        "kernels_listed": len(rows),
+        "limit": int(limit),
+        "entries": [],
+        "assets": [],
+    }
+
+    for rank, row in enumerate(rows[: int(limit)], start=1):
+        owner, _, slug = str(row["ref"]).partition("/")
+        if not slug:
+            continue
+        entry_dir = root / "downloads" / "harvest" / f"{rank:02d}_{owner}__{slug}"
+        entry_dir.mkdir(parents=True, exist_ok=True)
+
+        files: list[dict[str, str]] = []
+        log_text = ""
+        try:
+            files, log_text = client._list_kernel_session_output_pages(owner, slug)
+        except Exception as exc:  # pragma: no cover - network
+            entry_dir.mkdir(parents=True, exist_ok=True)
+
+        if log_text:
+            (entry_dir / "session.log").write_text(log_text, encoding="utf-8")
+
+        entry: dict[str, Any] = {
+            "rank": rank,
+            "ref": row["ref"],
+            "title": row["title"],
+            "score": row.get("score"),
+            "votes": row.get("votes"),
+            "last_run_time": row.get("last_run_time"),
+            "files_listed": len(files),
+            "downloaded": [],
+            "skipped": [],
+        }
+
+        for item in sorted(files, key=lambda f: f.get("file_name", "")):
+            name = str(item.get("file_name") or "").replace("\\", "/")
+            url = item.get("url") or ""
+            if not name or not url:
+                continue
+            rel = name.lstrip("/")
+            if not is_interesting(rel):
+                entry["skipped"].append({"name": rel, "reason": "not_interesting"})
+                continue
+            dest = (entry_dir / rel).resolve()
+            if not str(dest).startswith(str(entry_dir.resolve())):
+                entry["skipped"].append({"name": rel, "reason": "path_escape"})
+                continue
+            if not download:
+                continue
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            try:
+                info = client._stream_download(url, dest)
+            except Exception as exc:  # pragma: no cover - network
+                entry["skipped"].append({"name": rel, "reason": f"{type(exc).__name__}: {exc}"})
+                continue
+            size = int(info.get("size_bytes") or 0)
+            if size > max_file_bytes:
+                dest.unlink(missing_ok=True)
+                entry["skipped"].append({"name": rel, "reason": f"too_large:{size}"})
+                continue
+            b.total_bytes += size
+            sha = str(info.get("sha256") or sha256_file(dest))
+            record = {
+                "name": rel,
+                "path": _rel(dest, root),
+                "sha256": sha,
+                "size_bytes": size,
+                "ref": row["ref"],
+                "score": row.get("score") or 0.0,
+                "rank": rank,
+                "group": _rel(dest.parent, root),
+            }
+            entry["downloaded"].append(record)
+            b.files.append(record)
+            report["assets"].append(record)
+
+        report["entries"].append(entry)
+
+    report["total_bytes"] = b.total_bytes
+    return report
+
+
+def _rel(path: Path, root: Path) -> str:
+    try:
+        return path.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:  # pragma: no cover
+        return str(path)
+
+
+def harvest_and_select(
+    client: Any,
+    *,
+    work_dir: Path | str = ".",
+    limit: int = 10,
+    download: bool = True,
+) -> dict[str, Any]:
+    """Run a harvest then attach the portfolio selection to the report."""
+    report = harvest_outputs(client, work_dir=work_dir, limit=limit, download=download)
+    report["selection"] = select_portfolio(report.get("assets") or [])
+    return report
+
+
+def _write_json(path: Path, payload: Mapping[str, Any]) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, sort_keys=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+    return path
+
+
+def build_zip_from_selection(
+    selection: Mapping[str, Any],
+    out_zip: Path | str,
+    *,
+    staging_dir: Path | str = "artifacts/_harvest_stage",
+) -> Path:
+    """Stage a selected portfolio and pack it as ``submission.zip``."""
+    from vqcc.build_submission import pack_submission_zip
+
+    stage = selection_to_staging(selection, staging_dir)
+    return pack_submission_zip(stage, out_zip)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Harvest VQCC top-kernel outputs and SOTA assets")
+    parser.add_argument("--work-dir", default=".")
+    parser.add_argument("--mode", choices=("report", "assets", "zip"), default="assets")
+    parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--out-json", default="harvest/harvest_report.json")
+    parser.add_argument("--assets-json", default=None)
+    parser.add_argument("--selection-json", default="harvest/selection.json")
+    parser.add_argument("--out-zip", default="artifacts/submission.zip")
+    parser.add_argument("--no-download", action="store_true")
+    args = parser.parse_args(list(argv) if argv is not None else None)
+
+    root = Path(args.work_dir).resolve()
+
+    if args.mode in ("report", "assets"):
+        from vqcc.kaggle_client import KaggleClient
+
+        client = KaggleClient(
+            work_dir=root,
+            max_total_bytes=DEFAULT_MAX_TOTAL_BYTES,
+            min_free_disk_bytes=DEFAULT_MIN_FREE_BYTES,
+            max_source_bytes=DEFAULT_MAX_FILE_BYTES,
+        )
+        report = harvest_and_select(
+            client,
+            work_dir=root,
+            limit=args.limit,
+            download=not args.no_download and args.mode == "assets",
+        )
+        out = Path(args.out_json)
+        if not out.is_absolute():
+            out = root / out
+        _write_json(out, report)
+        sel = Path(args.selection_json)
+        if not sel.is_absolute():
+            sel = root / sel
+        _write_json(sel, report["selection"])
+        print(
+            f"Harvested {len(report['assets'])} assets from {len(report['entries'])} kernels; "
+            f"selection ready={report['selection']['ready']} blockers={report['selection']['blockers']}"
+        )
+        return 0 if report["selection"]["ready"] else 1
+
+    # mode == zip
+    sel_path = Path(args.assets_json or args.selection_json)
+    if not sel_path.is_absolute():
+        sel_path = root / sel_path
+    payload = json.loads(sel_path.read_text(encoding="utf-8"))
+    selection = payload.get("selection", payload) if isinstance(payload, dict) else payload
+    if not selection.get("ready", True):
+        print(f"Refusing to build: selection blockers {selection.get('blockers')}", file=sys.stderr)
+        return 1
+    out_zip = Path(args.out_zip)
+    if not out_zip.is_absolute():
+        out_zip = root / out_zip
+    staged = selection_to_staging(selection, root / "artifacts" / "_harvest_stage")
+    from vqcc.build_submission import pack_submission_zip
+
+    packed = pack_submission_zip(staged, out_zip)
+    print(f"Packed {packed} ({packed.stat().st_size} bytes)")
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

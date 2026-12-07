@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from vqcc import REF_COST
+from vqcc import REF_COST, TARGET_GM_SCORE
 from vqcc.verifier_runner import (
     CommandOutput,
     VerifierPaths,
@@ -189,7 +189,7 @@ def test_verifier_runner_cli_flags_pythonpath_cwd_and_summary(tmp_path: Path) ->
     )
     assert summary["all_salts_pass"] is True
     assert summary["salts_tested"] == ["", "private-1"]
-    assert summary["default_salt"]["gm_score"] > 35.36103
+    assert summary["default_salt"]["gm_score"] > TARGET_GM_SCORE
     assert summary["worst_salt_gm_score"] <= summary["default_salt"]["gm_score"]
     assert summary["default_salt"]["dfthcsos"]["error_1"] == 0.01999
     assert summary["default_salt"]["dfthcsos"]["lambda_raw"] == 282.4
