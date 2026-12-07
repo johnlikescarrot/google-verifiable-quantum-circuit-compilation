@@ -655,6 +655,9 @@ def harvest_outputs(
             "files_listed": len(files),
             "downloaded": [],
             "skipped": [],
+            "metrics": {},
+            "components": {},
+            "receipts": [],
         }
 
         for item in sorted(files, key=lambda f: f.get("file_name", "")):
@@ -703,6 +706,12 @@ def harvest_outputs(
         report["entries"].append(entry)
 
     report["total_bytes"] = b.total_bytes
+    try:
+        from vqcc.study_entries import study_entries
+
+        report["study"] = study_entries(root, report=report)
+    except Exception as exc:  # pragma: no cover - defensive
+        report["study"] = {"error": f"{type(exc).__name__}: {exc}"}
     return report
 
 
@@ -724,6 +733,40 @@ def harvest_and_select(
     report = harvest_outputs(client, work_dir=work_dir, limit=limit, download=download)
     report["selection"] = select_portfolio(report.get("assets") or [])
     return report
+
+
+def summarize_report(report: Mapping[str, Any]) -> str:
+    """Human-readable one-block summary of a harvest report (Actions log safe)."""
+    lines: list[str] = []
+    lines.append(
+        f"kernels_listed={report.get('kernels_listed')} assets={len(report.get('assets') or [])} "
+        f"bytes={report.get('total_bytes')}"
+    )
+    for entry in (report.get("entries") or [])[:12]:
+        metrics = entry.get("metrics") or {}
+        cost_bits = ",".join(
+            f"{t}={metrics[f'{t}_cost']:.1f}" for t in ("invsqrt", "dqi", "dfthcsos") if metrics.get(f"{t}_cost")
+        )
+        lines.append(
+            f"  #{entry.get('rank'):>2} files={entry.get('files_listed'):>3} dl={len(entry.get('downloaded') or []):>3} "
+            f"{str(entry.get('ref'))[:58]:<58} {cost_bits}"
+        )
+    sel = report.get("selection") or {}
+    lines.append(f"selection ready={sel.get('ready')} blockers={sel.get('blockers')}")
+    archive = sel.get("source_archive") or {}
+    if archive:
+        info = archive.get("archive") or {}
+        lines.append(
+            f"  source_archive={archive.get('ref')} sha={str(archive.get('sha256'))[:12]} "
+            f"angles={info.get('angle_count')} bytes={info.get('bytes')}"
+        )
+    for key in ("invsqrt", "dqi", "dfthcsos_npz"):
+        rec = sel.get(key) or {}
+        lines.append(
+            f"  {key}: sha={str(rec.get('sha256'))[:12]} size={rec.get('size_bytes')} "
+            f"support={rec.get('support')} ref={rec.get('ref')} latest={bool(rec.get('latest'))}"
+        )
+    return "\n".join(lines)
 
 
 def _write_json(path: Path, payload: Mapping[str, Any]) -> Path:
@@ -805,6 +848,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"Harvested {len(report['assets'])} assets from {len(report['entries'])} kernels; "
             f"selection ready={report['selection']['ready']} blockers={report['selection']['blockers']}"
         )
+        print(summarize_report(report))
         return 0 if report["selection"]["ready"] else 1
 
     # mode == zip

@@ -122,6 +122,18 @@ jobs:
             --limit "${{ inputs.limit || '10' }}" \
             --out-json harvest/harvest_report.json \
             --selection-json harvest/selection.json || true
+          python - <<'PY'
+          import json, pathlib
+          for p in (pathlib.Path("harvest/selection.json"), pathlib.Path("harvest/harvest_report.json")):
+              if not p.is_file():
+                  print(f"::warning::{p} missing")
+                  continue
+              d = json.loads(p.read_text())
+              sel = d.get("selection", d)
+              print(f"{p.name}: ready={sel.get('ready')} blockers={sel.get('blockers')}")
+              print("  source_archive:", (sel.get("source_archive") or {}).get("ref"),
+                    str((sel.get("source_archive") or {}).get("sha256"))[:12])
+          PY
 
       - name: Study harvested entries (analysis/TOP10_STUDY.md)
         if: always()

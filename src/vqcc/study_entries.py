@@ -115,16 +115,22 @@ def _flatten_numbers(payload: Any, prefix: str = "") -> dict[str, float]:
 def study_entries(
     work_dir: Path | str = ".",
     *,
-    report_path: Path | str = "harvest/harvest_report.json",
+    report_path: Path | str | None = "harvest/harvest_report.json",
+    report: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Collect per-kernel evidence (costs, metrics, margins, component hashes)."""
+    """Collect per-kernel evidence (costs, metrics, margins, component hashes).
+
+    ``report`` allows studying an in-memory harvest report (used by
+    :func:`vqcc.harvest.harvest_outputs`); otherwise ``report_path`` is read.
+    """
     root = Path(work_dir).resolve()
-    rep = Path(report_path)
-    if not rep.is_absolute():
-        rep = root / rep
-    if not rep.is_file():
-        raise FileNotFoundError(f"harvest report not found: {rep}")
-    report = json.loads(rep.read_text(encoding="utf-8"))
+    if report is None:
+        rep = Path(report_path or "harvest/harvest_report.json")
+        if not rep.is_absolute():
+            rep = root / rep
+        if not rep.is_file():
+            raise FileNotFoundError(f"harvest report not found: {rep}")
+        report = json.loads(rep.read_text(encoding="utf-8"))
 
     entries: list[dict[str, Any]] = []
     for entry in report.get("entries") or []:
