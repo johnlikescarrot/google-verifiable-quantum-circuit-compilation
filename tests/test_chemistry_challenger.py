@@ -150,7 +150,7 @@ def test_extract_specs_from_compatibility_builds_mixed_assembly() -> None:
         {"table_key": "table0", "angle_loader_k": "1", "cheapest_part_id": "p1", "cheapest_toffoli": "110"},
     ]
     specs = extract_specs_from_compatibility(
-        angle_rows, factorization_rows, compatibility_rows, block_rows
+        angle_rows, factorization_rows, compatibility_rows, block_rows, overhead_toffoli=0.0
     )
     assert len(specs) == 1
     spec = specs[0]

@@ -438,6 +438,23 @@ jobs:
           predictions = json.dumps(report.get("candidate_predictions", [])[:10], separators=(",", ":"))
           predictions = predictions.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
           print(f"::notice title=Chemistry candidate predictions::{predictions}")
+          tables = json.dumps(report.get("table_predictions", [])[:20], separators=(",", ":"))
+          tables = tables.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::notice title=Chemistry table predictions::{tables}")
+          results = json.dumps(
+              [
+                  {
+                      "name": (item.get("spec") or {}).get("name"),
+                      "status": (item.get("verification") or {}).get("status"),
+                      "cost": (item.get("verification") or {}).get("cost"),
+                      "error": (item.get("verification") or {}).get("error"),
+                  }
+                  for item in report.get("candidates", [])
+              ],
+              separators=(",", ":"),
+          )
+          results = results.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::notice title=Chemistry candidate results::{results}")
           PY
 
       - name: Require a verified challenger improvement

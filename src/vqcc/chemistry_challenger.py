@@ -43,6 +43,9 @@ DEFAULT_DATASET_REF = "manwithacat/vqcc-apache-public-circuits"
 DEFAULT_BASELINE_KERNEL = "kozykappa/vqcc-33-62521-sota-apex-tightness-audit"
 BASELINE_KNOWN_WORST_GM = 33.62502
 BASELINE_CHEMISTRY_QUBITS = 405
+BASELINE_ANGLES_TOFFOLI = 6448.0
+BASELINE_TOTAL_TOFFOLI = 12870.0
+BASELINE_OVERHEAD_TOFFOLI = BASELINE_TOTAL_TOFFOLI - BASELINE_ANGLES_TOFFOLI
 
 METADATA_FILES = (
     "manifest.csv",
@@ -435,6 +438,7 @@ def extract_specs_from_compatibility(
     *,
     dataset_ref: str = DEFAULT_DATASET_REF,
     qubits: int = BASELINE_CHEMISTRY_QUBITS,
+    overhead_toffoli: float = BASELINE_OVERHEAD_TOFFOLI,
 ) -> list[AssemblySpec]:
     """Build mixed assemblies from compatibility results and cheapest table loaders.
 
@@ -529,6 +533,8 @@ def extract_specs_from_compatibility(
         lambda_eff = _row_float(compat, ("lambda_eff", "lambda"))
         if lambda_eff is None or lambda_eff <= 0.0 or total_toffoli <= 0.0:
             continue
+        angles_toffoli = total_toffoli
+        total_toffoli += float(overhead_toffoli)
         predicted = lambda_eff * total_toffoli * float(qubits)
         spec = AssemblySpec(
             name=f"compat_{npz_sha[:12]}_{table_key[:12]}",
@@ -541,6 +547,8 @@ def extract_specs_from_compatibility(
                 "table_label": _row_get(compat, ("table_label", "stable_label")),
                 "npz_sha256": npz_sha,
                 "lambda_eff": lambda_eff,
+                "angles_toffoli": angles_toffoli,
+                "overhead_toffoli": float(overhead_toffoli),
                 "total_toffoli": total_toffoli,
                 "qubits": qubits,
             },
@@ -800,12 +808,32 @@ def run_challenger(
                 "source": spec.source,
                 "estimated_cost": spec.estimated_cost,
                 "lambda_eff": spec.metadata.get("lambda_eff"),
+                "angles_toffoli": spec.metadata.get("angles_toffoli"),
                 "total_toffoli": spec.metadata.get("total_toffoli"),
                 "table_key": spec.metadata.get("table_key"),
                 "npz": spec.npz.path if spec.npz else None,
             }
             for spec in specs[:20]
         ]
+        table_predictions: list[dict[str, Any]] = []
+        seen_tables: set[str] = set()
+        for spec in specs:
+            table_key = str(spec.metadata.get("table_key") or "")
+            if not table_key or table_key in seen_tables:
+                continue
+            seen_tables.add(table_key)
+            table_predictions.append(
+                {
+                    "table_key": table_key,
+                    "table_label": spec.metadata.get("table_label"),
+                    "lambda_eff": spec.metadata.get("lambda_eff"),
+                    "angles_toffoli": spec.metadata.get("angles_toffoli"),
+                    "total_toffoli": spec.metadata.get("total_toffoli"),
+                    "estimated_cost": spec.estimated_cost,
+                    "npz": spec.npz.path if spec.npz else None,
+                }
+            )
+        report["table_predictions"] = table_predictions[:30]
         if not specs:
             raise ChemistryChallengerError(
                 "Could not resolve a complete chemistry assembly from assembly_best.json or catalogues"
