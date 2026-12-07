@@ -80,7 +80,9 @@ def test_invsqrt_minimax_lp_widens_margin_and_drops_redundant_rotation() -> None
     assert deltas[0] == pytest.approx(-0.9e14, abs=0.4e14)
 
 
-def test_invsqrt_optimize_rotations_from_probe_and_kmx_cleanup(tmp_path: Path) -> None:
+def test_invsqrt_optimize_rotations_from_probe_and_kmx_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     lines = [
         "REGISTER x",
         "APPEND_TO_REGISTER q0 x",
@@ -112,7 +114,11 @@ def test_invsqrt_optimize_rotations_from_probe_and_kmx_cleanup(tmp_path: Path) -
     assert rot_rep["rotation_t_after"] < rot_rep["rotation_t_before"]
     assert frac_to_decimal(Fraction(3, 8)) == "0.375"
 
-    # Verify fallback .kmx optimization path on Python 3.14 without kickmix
+    # Verify fallback .kmx optimization path deterministically (even when kickmix.so is present on Python 3.13)
+    def _no_kickmix(*_args, **_kwargs):
+        raise KickmixUnavailableError("mocked unavailable")
+
+    monkeypatch.setattr("vqcc.optimizers.invsqrt_opt.import_kickmix", _no_kickmix)
     kmx_in = tmp_path / "invsqrt.kmx"
     kmx_out = tmp_path / "invsqrt_opt.kmx"
     kmx_in.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -121,7 +127,9 @@ def test_invsqrt_optimize_rotations_from_probe_and_kmx_cleanup(tmp_path: Path) -
     assert kmx_out.is_file()
 
 
-def test_dqi_gate_cancellation_and_ancilla_compaction(tmp_path: Path) -> None:
+def test_dqi_gate_cancellation_and_ancilla_compaction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     lines = [
         "REGISTER S0",
         "APPEND_TO_REGISTER q0 S0",
@@ -176,6 +184,10 @@ def test_dqi_gate_cancellation_and_ancilla_compaction(tmp_path: Path) -> None:
     assert swaps >= 1
     assert len(redrawn) == 4
 
+    def _no_kickmix(*_args, **_kwargs):
+        raise KickmixUnavailableError("mocked unavailable")
+
+    monkeypatch.setattr("vqcc.optimizers.dqi_opt.import_kickmix", _no_kickmix)
     kmx_in = tmp_path / "dqi.kmx"
     kmx_out = tmp_path / "dqi_opt.kmx"
     kmx_in.write_text("\n".join(seq_lines) + "\n", encoding="utf-8")
