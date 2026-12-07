@@ -26,8 +26,7 @@ from vqcc.verifier_runner import VerifierPaths
 def exp_a_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
     sys.path.insert(0, str(vpaths.verifiers_dir))
     sys.path.insert(0, str(vpaths.kickmix_dir))
-    from dfthcsos.verify import load_inputs, load_tree_edges
-    from dfthcsos.scoreinfra.circuits import recover_words_from_circuits
+    from dfthcsos.verify import load_tree_edges
 
     npz_path = dfth_dir / "submission.npz"
     z = np.load(npz_path, allow_pickle=False)
@@ -382,12 +381,23 @@ def run_lab(work_dir: Path) -> dict[str, Any]:
     dqi_cand = next((c for c in candidates["dqi"] if c["sha256"].startswith("0af13d33")), None)
     dfth_cand = next((c for c in candidates["dfthcsos"] if c["npz_sha256"].startswith("738527f3")), None)
 
+    import traceback
+
     out: dict[str, Any] = {}
     if dfth_cand:
-        out["dfthcsos_angle9_algebra"] = exp_a_dfthcsos(work_dir / dfth_cand["dir"], vpaths, km)
-    out["invsqrt_piecewise_quad"] = exp_c_invsqrt_model()
+        try:
+            out["dfthcsos_angle9_algebra"] = exp_a_dfthcsos(work_dir / dfth_cand["dir"], vpaths, km)
+        except Exception:
+            out["dfthcsos_angle9_algebra_err"] = traceback.format_exc()
+    try:
+        out["invsqrt_piecewise_quad"] = exp_c_invsqrt_model()
+    except Exception:
+        out["invsqrt_piecewise_quad_err"] = traceback.format_exc()
     if dqi_cand:
-        out["dqi_phases"] = exp_b_dqi(work_dir / dqi_cand["path"], km)
+        try:
+            out["dqi_phases"] = exp_b_dqi(work_dir / dqi_cand["path"], km)
+        except Exception:
+            out["dqi_phases_err"] = traceback.format_exc()
     return out
 
 
