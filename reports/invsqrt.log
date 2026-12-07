@@ -15,6 +15,6 @@ Traceback (most recent call last):
     raise SystemExit(main())
                      ~~~~^^
   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_invsqrt.py", line 62, in main
-    out_dir = Path(args.commit_dir)
-                   ^^^^^^^^^^^^^^^
-AttributeError: 'list' object has no attribute 'commit_dir'
+    out_dir = Path(args.out_dir)
+                   ^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'out_dir'
