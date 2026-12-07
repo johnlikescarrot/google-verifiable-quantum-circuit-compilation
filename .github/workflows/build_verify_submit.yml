@@ -41,8 +41,10 @@ permissions:
   actions: write
 
 concurrency:
+  # An in-flight round may run for up to ~6h; a newer round always supersedes it,
+  # otherwise a single stalled job blocks every later submission round.
   group: build-verify-submit-${{ github.ref_name }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 env:
   # 270 min work inside the 350-min job budget.
