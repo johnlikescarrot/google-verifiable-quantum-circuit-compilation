@@ -101,10 +101,10 @@ def test_update_readme_status_is_idempotent(tmp_path: Path) -> None:
         json.dumps(
             {
                 "competition": "google-verifiable-quantum-circuit-compilation",
-                "best_kaggle_score": 35.42,
+                "best_kaggle_score": 35.55,
                 "best_kaggle_ref": 59000001,
-                "best_local_worst_salt_gm_score": 35.40,
-                "best_local_default_salt_gm_score": 35.45,
+                "best_local_worst_salt_gm_score": 35.52,
+                "best_local_default_salt_gm_score": 35.56,
                 "best_submission_sha256": "deadbeef" * 8,
                 "best_release_tag": "submission-deadbeefdead",
                 "last_checked_utc": "2026-12-06T17:00:00Z",
@@ -119,7 +119,7 @@ def test_update_readme_status_is_idempotent(tmp_path: Path) -> None:
     text = readme.read_text(encoding="utf-8")
     assert SYNC_STATUS_START in text
     assert SYNC_STATUS_END in text
-    assert "35.42" in text
+    assert "35.55" in text
     assert "submission-deadbeefdead" in text
     assert "| Target Achieved | `YES` |" in text
 

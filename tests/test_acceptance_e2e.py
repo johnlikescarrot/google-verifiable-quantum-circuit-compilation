@@ -738,6 +738,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     expected_files = {
         "download_top10.yml",
         "build_and_optimize.yml",
+        "chemistry_challenger.yml",
         "submit_and_sync.yml",
         "ci.yml",
     }
@@ -788,7 +789,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert "candidate-${SHA12}" in raw_texts["submit_and_sync.yml"]
 
     # Python 3.13 setup on all kickmix/verifier/pipeline workflows
-    for fname in ("download_top10.yml", "build_and_optimize.yml", "submit_and_sync.yml"):
+    for fname in ("download_top10.yml", "build_and_optimize.yml", "chemistry_challenger.yml", "submit_and_sync.yml"):
         jobs = parsed[fname]["jobs"]
         for job_name, job_cfg in jobs.items():
             assert job_cfg["runs-on"] == "ubuntu-latest", f"{fname}:{job_name} must run on ubuntu-latest"
@@ -805,7 +806,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert str(int_py[0]["with"]["python-version"]) == "3.13"
 
     # KAGGLE_API_TOKEN passed strictly via secrets
-    for fname in ("download_top10.yml", "build_and_optimize.yml", "submit_and_sync.yml"):
+    for fname in ("download_top10.yml", "build_and_optimize.yml", "chemistry_challenger.yml", "submit_and_sync.yml"):
         assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
 
     # Permissions & concurrency declarations

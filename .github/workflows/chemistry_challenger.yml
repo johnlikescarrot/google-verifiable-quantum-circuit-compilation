@@ -1,0 +1,163 @@
+name: Chemistry Parts Challenger
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_ref:
+        description: "Kaggle dataset containing public chemistry parts"
+        required: false
+        default: "manwithacat/vqcc-apache-public-circuits"
+        type: string
+      baseline_kernel:
+        description: "Pinned public-frontier kernel supplying invsqrt and DQI"
+        required: false
+        default: "kozykappa/vqcc-33-62521-sota-apex-tightness-audit"
+        type: string
+      salts:
+        description: "Comma-separated final verification salts"
+        required: false
+        default: ",private-1,private-2,private-3"
+        type: string
+      max_candidates:
+        description: "Maximum resolved chemistry assemblies to verify"
+        required: false
+        default: "4"
+        type: string
+      submit:
+        description: "Submit only if the exact archive passes every salt and beats the baseline"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: chemistry-parts-challenger
+  cancel-in-progress: false
+
+jobs:
+  challenge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 420
+
+    steps:
+      - name: Checkout challenger branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN secret
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Selectively retrieve, assemble, and verify chemistry parts
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m vqcc.chemistry_challenger \
+            --work-dir . \
+            --dataset-ref "${{ inputs.dataset_ref || 'manwithacat/vqcc-apache-public-circuits' }}" \
+            --baseline-kernel "${{ inputs.baseline_kernel || 'kozykappa/vqcc-33-62521-sota-apex-tightness-audit' }}" \
+            --salts "${{ inputs.salts || ',private-1,private-2,private-3' }}" \
+            --max-candidates "${{ inputs.max_candidates || '4' }}"
+
+      - name: Publish verified challenger candidate Release
+        if: hashFiles('artifacts/chemistry_challenger_result.json') != '' && hashFiles('artifacts/verification_summary.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          IMPROVED="$(python -c "import json; print(json.load(open('artifacts/chemistry_challenger_result.json'))['improved'])")"
+          if [ "${IMPROVED}" != "True" ]; then
+            echo "Challenger did not beat the baseline; no Release published."
+            exit 0
+          fi
+          SHA12="$(python -c "import json; print(json.load(open('artifacts/verification_summary.json'))['submission_zip_sha256'][:12])")"
+          GM_SCORE="$(python -c "import json; print(f\"{json.load(open('artifacts/verification_summary.json'))['worst_salt_gm_score']:.5f}\")")"
+          TAG="candidate-${SHA12}"
+          NOTES="Selective chemistry-parts challenger ${SHA12} | worst_salt_gm_score=${GM_SCORE} | all_salts_pass=True"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" artifacts/submission.zip artifacts/verification_summary.json --clobber
+          else
+            gh release create "${TAG}" artifacts/submission.zip artifacts/verification_summary.json \
+              --title "Candidate ${SHA12} (GM ${GM_SCORE})" \
+              --notes "${NOTES}" \
+              --prerelease
+          fi
+
+      - name: Submit verified challenger through monotonic guard
+        if: inputs.submit && hashFiles('artifacts/chemistry_challenger_result.json') != '' && hashFiles('artifacts/verification_summary.json') != ''
+        continue-on-error: true
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          IMPROVED="$(python -c "import json; print(json.load(open('artifacts/chemistry_challenger_result.json'))['improved'])")"
+          if [ "${IMPROVED}" != "True" ]; then
+            echo "Challenger did not beat the baseline; submission skipped."
+            exit 0
+          fi
+          PYTHONPATH=src python -m vqcc.submission_guard \
+            --summary artifacts/verification_summary.json \
+            --submission-zip artifacts/submission.zip \
+            --state state/best_submission.json \
+            --decision-out artifacts/submission_decision.json \
+            --poll-timeout 2400
+
+      - name: Upload challenger evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chemistry-challenger-evidence
+          path: |
+            artifacts/chemistry_challenger_report.json
+            artifacts/chemistry_challenger_result.json
+            artifacts/verification_summary.json
+            artifacts/submission_decision.json
+          retention-days: 7
+          if-no-files-found: warn
+
+      - name: Write job summary
+        if: always() && hashFiles('artifacts/chemistry_challenger_report.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          path = Path('artifacts/chemistry_challenger_report.json')
+          if not path.is_file():
+            raise SystemExit(0)
+          data = json.loads(path.read_text())
+          lines = [
+              '### Chemistry Parts Challenger',
+              f"- **Improved:** `{data.get('improved')}`",
+              f"- **Conclusion:** `{data.get('conclusion') or data.get('error') or 'running'}`",
+              f"- **Dataset:** `{data.get('dataset_ref')}`",
+              f"- **Resolved assemblies:** `{len(data.get('assembly_specs', []))}`",
+              f"- **Verified candidates:** `{len(data.get('candidates', []))}`",
+              f"- **Final worst-salt GM:** `{data.get('final_worst_salt_gm_score')}`",
+          ]
+          env = os.environ.get('GITHUB_STEP_SUMMARY')
+          if env:
+              with Path(env).open('a', encoding='utf-8') as handle:
+                  handle.write('\n'.join(lines) + '\n')
+          PY
