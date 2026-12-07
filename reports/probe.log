@@ -1,0 +1,58 @@
+===== environment =====
+{
+ "python": "3.13.18 (main, Oct 26 2026, 14:19:33) [GCC 15.2.0]",
+ "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
+ "cpu_count": 4,
+ "disk_free_gb": 87.3,
+ "env_pythonpath": "src",
+ "kickmix_error": "ModuleNotFoundError: No module named 'kickmix'",
+ "numpy": "2.5.5"
+}
+
+invsqrt candidates: ['00_e2bf8eb6.kmb', '01_19ac00a3.kmb']
+dqi candidates: ['00_959471d0.kmb', '01_0af13d33.kmb']
+dfthcsos candidates: ['00_e71a4965', '01_2d39f27f', '02_703224e6', '03_57308ac0']
+===== invsqrt --shots-per-x 256 =====
+{
+ "cmd": [
+  "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+  "competition/verifier_src/invsqrt/verify_submission_invsqrt.py",
+  "work/candidates/invsqrt/01_19ac00a3.kmb",
+  "--shots-per-x",
+  "256"
+ ],
+ "rc": 1,
+ "stdout": "",
+ "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/competition/verifier_src/invsqrt/verify_submission_invsqrt.py\", line 63, in <module>\n    import kickmix as km\nModuleNotFoundError: No module named 'kickmix'\n"
+}
+
+===== dqi --num-shots 256 =====
+{
+ "cmd": [
+  "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+  "competition/verifier_src/dqi/verify_submission_dqi.py",
+  "work/candidates/dqi/01_0af13d33.kmb",
+  "--num-shots",
+  "256"
+ ],
+ "rc": 1,
+ "stdout": "",
+ "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/competition/verifier_src/dqi/verify_submission_dqi.py\", line 50, in <module>\n    import kickmix as km\nModuleNotFoundError: No module named 'kickmix'\n"
+}
+
+===== dfthcsos --shots-per-address 8 =====
+{
+ "cmd": [
+  "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+  "competition/verifier_src/dfthcsos/verify.py",
+  "work/candidates/dfthcsos/03_57308ac0",
+  "--shots-per-address",
+  "8",
+  "--fcidump",
+  "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump"
+ ],
+ "rc": 1,
+ "stdout": "",
+ "stderr": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/competition/verifier_src/dfthcsos/verify.py\", line 98, in <module>\n    from dfthcsos.scoreinfra.circuits import (  # noqa: E402\n    ...<8 lines>...\n    )\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/competition/verifier_src/dfthcsos/scoreinfra/circuits.py\", line 52, in <module>\n    import kickmix as km\nModuleNotFoundError: No module named 'kickmix'\n"
+}
+
