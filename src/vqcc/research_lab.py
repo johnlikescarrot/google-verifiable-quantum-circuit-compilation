@@ -1,121 +1,314 @@
-"""Fast Experiment Lab #10:
-1) Inspect dqi 0af13d33: quantum gate histogram, exact ancilla count & peak, sample quantum ops around 82.255M and end
-2) Inspect invsqrt 19ac00a3: Toffoli & Z_POW count by op-index bucket (0..1000..35426)
+"""Fast Experiment Lab #11:
+1) dfthcsos 738527f3 factorization anatomy: Lambda_1 vs Lambda_2, per-(rho, b) weight norms (can B=127 be pruned?),
+   eigenvalue/SVD spectrum of Tp and X^(rho,c), and brot=6 feasibility check.
+2) C++ (g++ -O3) bitpacked Bilinear GF(2) Simulated Annealing / WalkSAT benchmark on angle_k_9 (N=1219, D=92, r=23).
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
+import tempfile
+import time
 import traceback
-from collections import Counter
 from pathlib import Path
 from typing import Any
+
+import numpy as np
 
 from vqcc.research_audit import _redact
 from vqcc.verifier_runner import VerifierPaths
 
 
-def inspect_dqi(dqi_path: Path, km: Any) -> dict[str, Any]:
-    # Stream binary kmb via kmx OR load circuit directly (3.5 GB kmx vs 1.0 GB kmb in RAM)
-    # 0af13d33 loads in ~20s via km.Circuit.from_file? Check memory!
-    # Wait: use km.Circuit.from_file(str(dqi_path), format='kmb') if it fits in 16 GB RAM
-    c = km.Circuit.from_file(str(dqi_path), format="kmb")
-    stats = c.operation_statistics()
-    # Stream to kmx in a pipe or iterate? Better: write kmx to temp file and scan line-by-line!
-    tmp_kmx = dqi_path.parent / "dqi_tmp.kmx"
-    c.to_file(str(tmp_kmx), format="kmx")
-    del c
+def lab_dfthc_anatomy(dfth_dir: Path, vpaths: VerifierPaths) -> dict[str, Any]:
+    sys.path.insert(0, str(vpaths.verifiers_dir))
+    sys.path.insert(0, str(vpaths.kickmix_dir))
+    from dfthcsos.verify import evaluate_words, load_inputs, load_tree_edges
 
-    q_counts: Counter[str] = Counter()
-    c_counts: Counter[str] = Counter()
-    first_q_line = None
-    first_q_ops: list[str] = []
-    last_q_ops: list[str] = []
-    marks: list[tuple[int, str]] = []
-    q_used_non_s: set[int] = set()
-    block_samples: list[str] = []
+    inp = load_inputs(dfth_dir / "submission.npz")
+    z = np.load(dfth_dir / "submission.npz", allow_pickle=False)
+    w = np.asarray(inp.w, dtype=np.float64)   # (9, 127, 45)
+    W = np.asarray(inp.W, dtype=np.float64)   # (9, 45)
+    aw = np.asarray(z["angle_words"], dtype=np.int64)
+    tree = load_tree_edges(None, dfth_dir)
 
-    line_idx = 0
-    q_idx = 0
-    with tmp_kmx.open("r", encoding="utf-8", buffering=4 * 1024 * 1024) as fh:
-        for raw in fh:
-            s = raw.strip()
-            if not s or s[0] == "#":
-                continue
-            sp = s.split()
-            op = sp[0]
-            if op == "MARK":
-                marks.append((line_idx, s))
-            if op in ("REGISTER", "APPEND_TO_REGISTER", "MARK", "INFO_TAG"):
-                line_idx += 1
-                continue
-            if op.startswith("BIT_") or op in ("PUSH_CONDITION", "POP_CONDITION"):
-                c_counts[op] += 1
-                line_idx += 1
-                continue
-            # Quantum or measurement op!
-            if first_q_line is None:
-                first_q_line = line_idx
-            q_counts[op] += 1
-            for tok in sp[1:]:
-                if tok.startswith("q"):
-                    qid = int(tok[1:])
-                    if qid >= 840:
-                        q_used_non_s.add(qid)
-            if len(first_q_ops) < 120:
-                first_q_ops.append(f"{line_idx}: {s}")
-            last_q_ops.append(f"{line_idx}: {s}")
-            if len(last_q_ops) > 120:
-                last_q_ops.pop(0)
-            if 50000 <= q_idx < 50120:
-                block_samples.append(f"{line_idx}: {s}")
-            q_idx += 1
-            line_idx += 1
+    # Check per-(rho, b) max/L1 weight norm across c=0..44!
+    w_b_l1 = np.sum(np.abs(w), axis=2)  # (9, 127)
+    w_b_max = np.max(np.abs(w), axis=2) # (9, 127)
+    n_zero_b = int(np.sum(w_b_max == 0.0))
+    n_tiny_1e4 = int(np.sum(w_b_l1 < 1e-4))
+    n_tiny_1e2 = int(np.sum(w_b_l1 < 1e-2))
+    per_rho_active = [int(np.sum(w_b_max[r] > 1e-5)) for r in range(w.shape[0])]
 
-    tmp_kmx.unlink(missing_ok=True)
+    # Check per-(rho, c) Lambda_2 contributions
+    w_B = W + np.sum(w, axis=1)  # (9, 45)
+    lam2_terms = 0.25 * (np.abs(w_B) + np.sum(np.abs(w), axis=1)) ** 2  # (9, 45)
+    lam2_total = float(np.sum(lam2_terms))
+    m_full = evaluate_words(inp, aw, tree, 7)
+    lam_total = float(m_full["Lambda"])
+    lam1_total = lam_total - lam2_total
+
+    # Check if dropping bottom k b-vectors (setting w[:, idx, :] = 0) stays near 20 mHa
+    prune_tests = {}
+    for thr in (1e-4, 1e-3, 5e-3, 1e-2, 2e-2):
+        w_p = w.copy()
+        mask = w_b_l1 < thr
+        w_p[mask] = 0.0
+        # Evaluate via dfthc_math
+        from dfthcsos.scoreinfra.dfthc_math import evaluate_dfthc_angle_words
+        mp = evaluate_dfthc_angle_words(aw, w_p, W, inp.S, inp.beta_1, inp.ref, brot=7, tree_edges=tree, energy_upper=inp.energy_upper)
+        prune_tests[f"l1<{thr}"] = {
+            "pruned_b_entries": int(np.sum(mask)),
+            "error_1": float(mp["error_1"]),
+            "error_2": float(mp["error_2"]),
+            "Lambda": float(mp["Lambda"]),
+        }
+
+    # Check Tp (2926 x 2926) top/tail singular values & rank truncation error!
+    ref = inp.ref
+    N = 76
+    tei = np.asarray(ref["tei"], dtype=np.float64)
+    S = np.asarray(inp.S, dtype=np.float64)
+    I = np.eye(N)
+    Tp = tei + 0.5 * (np.einsum("pq,rs->pqrs", S, I) + np.einsum("pq,rs->pqrs", I, S))
+    tr, tc = np.tril_indices(N)
+    mult = np.where(tr == tc, 1.0, np.sqrt(2.0))
+    G = Tp[tr, tc][:, tr, tc] * mult[:, None] * mult[None, :]
+    G = 0.5 * (G + G.T)
+    evals = np.linalg.eigvalsh(G)[::-1]
+    abs_ev = np.sort(np.abs(evals))[::-1]
+    frob_total = float(np.sqrt(np.sum(abs_ev ** 2)))
+    trunc_err = {}
+    for rk in (100, 150, 200, 250, 300, 350, 380, 405, 450, 500):
+        err_r = float(np.sqrt(np.sum(abs_ev[rk:] ** 2)))
+        trunc_err[str(rk)] = round(err_r, 6)
+
+    # Optimal L1 norm of Tp (without DF-THC restriction) = sum(|evals|)/4? Wait: trace norm of G!
     return {
-        "total_lines": line_idx,
-        "first_q_line": first_q_line,
-        "total_q_ops": q_idx,
-        "q_counts": dict(q_counts),
-        "c_counts": dict(c_counts),
-        "n_ancilla_qids": len(q_used_non_s),
-        "min_anc": min(q_used_non_s) if q_used_non_s else None,
-        "max_anc": max(q_used_non_s) if q_used_non_s else None,
-        "marks": marks[:60],
-        "first_q_ops": first_q_ops,
-        "mid_q_ops_50k": block_samples,
-        "last_q_ops": last_q_ops,
-        "num_toffoli_like": int(stats.num_toffoli_like),
+        "Lambda_total": lam_total,
+        "Lambda_1_h1p": lam1_total,
+        "Lambda_2_2body": lam2_total,
+        "lam2_per_rho": [round(float(np.sum(lam2_terms[r])), 3) for r in range(w.shape[0])],
+        "w_shape": list(w.shape),
+        "n_zero_b": n_zero_b,
+        "n_tiny_1e4": n_tiny_1e4,
+        "n_tiny_1e2": n_tiny_1e2,
+        "per_rho_active_1e5": per_rho_active,
+        "prune_tests": prune_tests,
+        "G_frob": frob_total,
+        "G_nuclear_norm": float(np.sum(abs_ev)),
+        "G_rank_trunc_frob": trunc_err,
+        "G_top10_abs_ev": [round(float(x), 4) for x in abs_ev[:10]],
+        "G_ev_at_405": float(abs_ev[404]),
     }
 
 
-def inspect_invsqrt(inv_path: Path, km: Any) -> dict[str, Any]:
-    c = km.Circuit.from_file(str(inv_path), format="kmb")
-    ops = [ln for ln in str(c).splitlines() if ln and not ln.startswith(("APPEND_TO_REGISTER", "REGISTER"))]
-    buckets: list[dict[str, Any]] = []
-    step = 2000
-    for start in range(0, len(ops), step):
-        cnt: Counter[str] = Counter()
-        qs: set[int] = set()
-        for ln in ops[start : start + step]:
-            sp = ln.split()
-            cnt[sp[0]] += 1
-            for tok in sp[1:]:
-                if tok.startswith("q"):
-                    qs.add(int(tok[1:]))
-        buckets.append({
-            "range": f"{start}..{min(len(ops), start + step)}",
-            "counts": dict(cnt),
-            "n_qubits_touched": len(qs),
-        })
-    # Also dump ops[9900:10350] (Z_POW phase block)
+def lab_cpp_bilinear(dfth_dir: Path, vpaths: VerifierPaths) -> dict[str, Any]:
+    sys.path.insert(0, str(vpaths.verifiers_dir))
+    sys.path.insert(0, str(vpaths.kickmix_dir))
+    from dfthcsos.verify import load_tree_edges
+    from vqcc.optimizers.dfthcsos_opt import _gf2_rank_insert, _gf2_solve_packed, _pack_vector
+
+    z = np.load(dfth_dir / "submission.npz", allow_pickle=False)
+    aw = np.asarray(z["angle_words"], dtype=np.int64)
+    A, num_angles = aw.shape
+    brot = 7
+    tree = load_tree_edges(None, dfth_dir)
+
+    # Build Phi_78 (1219 x 90)
+    addr = np.arange(A, dtype=np.int64)
+    X = np.stack([((addr >> i) & 1).astype(np.uint8) for i in range(11)], axis=1)
+    cols = [np.ones(A, dtype=np.uint8)] + [X[:, i] for i in range(11)]
+    pivots: dict[int, np.ndarray] = {}
+    for c in cols:
+        _gf2_rank_insert(pivots, _pack_vector(c))
+    rng = np.random.default_rng(0)
+    for i in range(1, 12):
+        for j in range(i + 1, 12):
+            if len(cols) - 12 >= 50:
+                break
+            v = cols[i] & cols[j]
+            if _gf2_rank_insert(pivots, _pack_vector(v)):
+                cols.append(v)
+    while len(cols) - 12 < 78:
+        Phi_cur = np.stack(cols, axis=1)
+        a_v = rng.integers(0, 2, size=len(cols), dtype=np.uint8)
+        b_v = rng.integers(0, 2, size=len(cols), dtype=np.uint8)
+        if not np.any(a_v) or not np.any(b_v):
+            continue
+        cand = ((Phi_cur @ a_v) & 1) & ((Phi_cur @ b_v) & 1)
+        if _gf2_rank_insert(pivots, _pack_vector(cand)):
+            cols.append(cand)
+    Phi = np.stack(cols, axis=1)  # (1219, 90)
+    D = Phi.shape[1]
+
+    # Target: k=9 delta (35 cols -> remove 5 zero cols -> 30 cols)
+    dk = aw[:, 45:50] ^ aw[:, 40:45]
+    Y_full = np.stack([(dk >> b) & 1 for b in range(brot)], axis=-1).reshape(A, 35)
+    _, _, R_full = _gf2_solve_packed(Phi, Y_full)
+    # Keep non-zero columns of R_full
+    nz_cols = [j for j in range(35) if np.any(R_full[:, j])]
+    R = R_full[:, nz_cols]  # (1219, 30)
+    M = R.shape[1]
+
+    # Write binary input for C++ solver
+    cpp_src = r"""
+#include <bits/stdc++.h>
+using namespace std;
+
+// Bitpacked GF(2) Bilinear solver:
+// Minimize Hamming weight of E = R ^ (P * C) ^ (Phi * L) over A, B, C, L
+// Actually we test:
+// 1) Given T, random init A[T], B[T], C[T] (L=0 since R is reduced mod Phi, wait: Phi can absorb linear parts of P*C!)
+// Wait: maintaining R_mod_Phi or just fixed T=160 coordinate descent on (a_t, b_t, c_t) AND periodic linear solve on L!
+int main(int argc, char** argv) {
+    if (argc < 4) return 1;
+    ifstream fin(argv[1], ios::binary);
+    int N, D, M;
+    fin.read((char*)&N, 4);
+    fin.read((char*)&D, 4);
+    fin.read((char*)&M, 4);
+    int T = atoi(argv[2]);
+    double secs = atof(argv[3]);
+
+    int W = (N + 63) / 64;
+    vector<vector<uint64_t>> Phi(D, vector<uint64_t>(W, 0));
+    for (int d = 0; d < D; ++d)
+        for (int i = 0; i < N; ++i) {
+            uint8_t bit; fin.read((char*)&bit, 1);
+            if (bit) Phi[d][i >> 6] |= (1ULL << (i & 63));
+        }
+    vector<vector<uint64_t>> R(M, vector<uint64_t>(W, 0));
+    for (int m = 0; m < M; ++m)
+        for (int i = 0; i < N; ++i) {
+            uint8_t bit; fin.read((char*)&bit, 1);
+            if (bit) R[m][i >> 6] |= (1ULL << (i & 63));
+        }
+
+    mt19937_64 rng(12345);
+    // State: A[t] (D bits -> two uint64), B[t], C[t] (M bits)
+    vector<vector<uint8_t>> A_mat(T, vector<uint8_t>(D));
+    vector<vector<uint8_t>> B_mat(T, vector<uint8_t>(D));
+    vector<uint32_t> C_mask(T, 0);
+
+    vector<vector<uint64_t>> U(T, vector<uint64_t>(W, 0));
+    vector<vector<uint64_t>> V(T, vector<uint64_t>(W, 0));
+    vector<vector<uint64_t>> P(T, vector<uint64_t>(W, 0));
+    vector<vector<uint64_t>> E = R;
+
+    for (int t = 0; t < T; ++t) {
+        for (int d = 0; d < D; ++d) {
+            A_mat[t][d] = rng() & 1;
+            B_mat[t][d] = rng() & 1;
+            if (A_mat[t][d]) for (int w = 0; w < W; ++w) U[t][w] ^= Phi[d][w];
+            if (B_mat[t][d]) for (int w = 0; w < W; ++w) V[t][w] ^= Phi[d][w];
+        }
+        C_mask[t] = (uint32_t)(rng() & ((1ULL << M) - 1));
+        if (C_mask[t] == 0) C_mask[t] = 1;
+        for (int w = 0; w < W; ++w) P[t][w] = U[t][w] & V[t][w];
+        for (int m = 0; m < M; ++m)
+            if ((C_mask[t] >> m) & 1)
+                for (int w = 0; w < W; ++w) E[m][w] ^= P[t][w];
+    }
+
+    auto calc_err = [&]() {
+        int tot = 0;
+        for (int m = 0; m < M; ++m)
+            for (int w = 0; w < W; ++w) tot += __builtin_popcountll(E[m][w]);
+        return tot;
+    };
+
+    int cur_err = calc_err();
+    int best_err = cur_err;
+    auto t0 = chrono::steady_clock::now();
+    long long iters = 0;
+    double temp = 15.0;
+    uniform_real_distribution<double> uni(0.0, 1.0);
+
+    vector<uint64_t> diff_p(W);
+    while (true) {
+        if ((iters & 4095) == 0) {
+            double el = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
+            if (el >= secs) break;
+            temp = max(0.01, 15.0 * pow(0.001, el / secs));
+        }
+        ++iters;
+        int t = rng() % T;
+        int kind = rng() % 3;
+        if (kind == 2) {
+            // Flip 1 bit of C_mask[t]
+            int m = rng() % M;
+            int delta = 0;
+            for (int w = 0; w < W; ++w) {
+                uint64_t old_e = E[m][w];
+                uint64_t new_e = old_e ^ P[t][w];
+                delta += __builtin_popcountll(new_e) - __builtin_popcountll(old_e);
+            }
+            if (delta <= 0 || uni(rng) < exp(-delta / temp)) {
+                C_mask[t] ^= (1U << m);
+                for (int w = 0; w < W; ++w) E[m][w] ^= P[t][w];
+                cur_err += delta;
+                if (cur_err < best_err) best_err = cur_err;
+            }
+        } else {
+            // Flip 1 bit of A_mat[t] or B_mat[t]
+            int d = rng() % D;
+            auto& partner = (kind == 0) ? V[t] : U[t];
+            for (int w = 0; w < W; ++w) diff_p[w] = Phi[d][w] & partner[w];
+            int delta = 0;
+            uint32_t cm = C_mask[t];
+            for (int m = 0; m < M; ++m) {
+                if (!((cm >> m) & 1)) continue;
+                for (int w = 0; w < W; ++w) {
+                    uint64_t old_e = E[m][w];
+                    uint64_t new_e = old_e ^ diff_p[w];
+                    delta += __builtin_popcountll(new_e) - __builtin_popcountll(old_e);
+                }
+            }
+            if (delta <= 0 || uni(rng) < exp(-delta / temp)) {
+                if (kind == 0) {
+                    A_mat[t][d] ^= 1;
+                    for (int w = 0; w < W; ++w) U[t][w] ^= Phi[d][w];
+                } else {
+                    B_mat[t][d] ^= 1;
+                    for (int w = 0; w < W; ++w) V[t][w] ^= Phi[d][w];
+                }
+                for (int w = 0; w < W; ++w) P[t][w] ^= diff_p[w];
+                for (int m = 0; m < M; ++m)
+                    if ((cm >> m) & 1)
+                        for (int w = 0; w < W; ++w) E[m][w] ^= diff_p[w];
+                cur_err += delta;
+                if (cur_err < best_err) best_err = cur_err;
+            }
+        }
+    }
+    cout << "{\"T\":" << T << ",\"init_err\":" << (N*M/2) << ",\"best_err\":" << best_err << ",\"cur_err\":" << cur_err << ",\"iters\":" << iters << "}\n";
+    return 0;
+}
+"""
+    with tempfile.TemporaryDirectory() as td:
+        td_p = Path(td)
+        bin_in = td_p / "prob.bin"
+        with bin_in.open("wb") as fh:
+            fh.write(np.array([A, D, M], dtype=np.int32).tobytes())
+            fh.write(np.ascontiguousarray(Phi.T, dtype=np.uint8).tobytes())
+            fh.write(np.ascontiguousarray(R.T, dtype=np.uint8).tobytes())
+        cpp_p = td_p / "sol.cpp"
+        exe_p = td_p / "sol"
+        cpp_p.write_text(cpp_src, encoding="utf-8")
+        subprocess.run(["g++", "-O3", "-march=native", str(cpp_p), "-o", str(exe_p)], check=True)
+        runs = {}
+        for T_try in (160, 200):
+            res = subprocess.run([str(exe_p), str(bin_in), str(T_try), "5.0"], capture_output=True, text=True, check=True)
+            runs[f"T={T_try}"] = json.loads(res.stdout.strip())
     return {
-        "total_ops": len(ops),
-        "buckets": buckets,
-        "ops_9900_10350": ops[9900:10350],
+        "N": A,
+        "D": D,
+        "M_nonzero": M,
+        "R_init_nnz": int(np.sum(R)),
+        "sa_runs": runs,
     }
 
 
@@ -123,21 +316,19 @@ def run_lab(work_dir: Path) -> dict[str, Any]:
     out: dict[str, Any] = {}
     try:
         vpaths = VerifierPaths.discover(work_dir)
-        sys.path.insert(0, str(vpaths.kickmix_dir))
-        import kickmix as km
     except Exception:
         out["setup_err"] = traceback.format_exc()
         return out
 
     rel_dir = work_dir / "downloads" / "release_candidate"
     try:
-        out["invsqrt"] = inspect_invsqrt(rel_dir / "invsqrt.kmb", km)
+        out["dfthc_anatomy"] = lab_dfthc_anatomy(rel_dir / "dfthcsos", vpaths)
     except Exception:
-        out["invsqrt_err"] = traceback.format_exc()
+        out["dfthc_anatomy_err"] = traceback.format_exc()
     try:
-        out["dqi"] = inspect_dqi(rel_dir / "dqi.kmb", km)
+        out["cpp_bilinear"] = lab_cpp_bilinear(rel_dir / "dfthcsos", vpaths)
     except Exception:
-        out["dqi_err"] = traceback.format_exc()
+        out["cpp_bilinear_err"] = traceback.format_exc()
     return out
 
 
