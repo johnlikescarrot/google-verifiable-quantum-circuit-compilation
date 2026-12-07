@@ -149,15 +149,16 @@ def lab_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, An
         }
 
     # Also check outer_sp + inner_sp breakdown from submission.npz
-    w = np.array(z["w"], dtype=np.int64)
     npz_keys = {k: list(np.asarray(z[k]).shape) for k in z.files}
-    sf = SpinFreeData_V1(R=int(w[0]), B=int(w[1]), C=int(w[2]), N=76, chi=10, beta=brot)
+    W_arr = np.asarray(z["W"])
+    R_val, B_val, C_val = W_arr.shape
+    sf = SpinFreeData_V1(R=int(R_val), B=int(B_val), C=int(C_val), N=76, chi=10, beta=brot)
     c_outer = sf.outer_state_prep()
     c_inner = sf.inner_state_prep()
 
     return {
         "npz_keys": npz_keys,
-        "w": w.tolist(),
+        "w": [int(R_val), int(B_val), int(C_val)],
         "outer_costs": c_outer,
         "inner_costs": c_inner,
         "angle_k_9_terms": {
