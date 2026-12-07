@@ -34,11 +34,20 @@ def verified_summary(path: Path, archive: Path | None = None) -> VerificationSum
 
 class GitHubReleases:
     def list(self) -> list[dict[str, Any]]:
-        output = subprocess.check_output(
-            ["gh", "api", "--paginate", "--slurp", "repos/{owner}/{repo}/releases?per_page=100"],
-            text=True,
-        )
-        return [release for page in json.loads(output) for release in page]
+        releases: list[dict[str, Any]] = []
+        page = 1
+        while True:
+            output = subprocess.check_output(
+                ["gh", "api", f"repos/{{owner}}/{{repo}}/releases?per_page=100&page={page}"],
+                text=True,
+            )
+            batch = json.loads(output)
+            if not isinstance(batch, list):
+                raise ValueError("GitHub releases response is not a list")
+            releases.extend(batch)
+            if len(batch) < 100:
+                return releases
+            page += 1
 
     def download(self, tag: str, asset: str, directory: Path) -> Path:
         subprocess.run(
