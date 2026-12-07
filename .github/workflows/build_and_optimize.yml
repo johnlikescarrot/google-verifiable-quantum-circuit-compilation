@@ -21,6 +21,11 @@ on:
         required: false
         type: string
         default: "270"
+      target_gm:
+        description: "Record GM the gap report aims at (default 35.49916)"
+        required: false
+        type: string
+        default: "35.49916"
       salts:
         description: "Comma-separated Stage B salts"
         required: false
@@ -197,6 +202,22 @@ jobs:
             --stage-a-dfth-shots 4 \
             ${OPT_FLAG}
 
+      - name: Publish per-task gap analysis (what is still missing for the record)
+        if: always() && hashFiles('artifacts/verification_summary.json') != ''
+        run: |
+          set -euo pipefail
+          TARGET="${{ inputs.target_gm || '35.49916' }}"
+          mkdir -p analysis
+          PYTHONPATH=src python -m vqcc.gap_report \
+            --summary artifacts/verification_summary.json \
+            --target "${TARGET}" \
+            --out analysis/GAP_REPORT.md || true
+          PYTHONPATH=src python -m vqcc.gap_report \
+            --summary artifacts/verification_summary.json \
+            --target "${TARGET}" --json \
+            --out artifacts/gap_report.json || true
+          cat analysis/GAP_REPORT.md >> "$GITHUB_STEP_SUMMARY" || true
+
       - name: Prune prior verification-summary and submission-bundle artifacts
         if: always() && hashFiles('artifacts/verification_summary.json') != ''
         env:
@@ -216,7 +237,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: verification-summary
-          path: artifacts/verification_summary.json
+          path: |
+            artifacts/verification_summary.json
+            artifacts/gap_report.json
+            analysis/GAP_REPORT.md
           retention-days: 1
           if-no-files-found: error
 
@@ -231,8 +255,12 @@ jobs:
           ALL_PASS="$(python -c "import json; print(json.load(open('artifacts/verification_summary.json'))['all_salts_pass'])")"
           TAG="candidate-${SHA12}"
           NOTES="Automated build candidate ${SHA12} | worst_salt_gm_score=${GM_SCORE} | all_salts_pass=${ALL_PASS}"
+          if [ -f analysis/GAP_REPORT.md ]; then
+            NOTES="$(printf '%s\n\n---\n%s' "${NOTES}" "$(head -n 40 analysis/GAP_REPORT.md)")"
+          fi
           if gh release view "${TAG}" >/dev/null 2>&1; then
             gh release upload "${TAG}" artifacts/submission.zip artifacts/verification_summary.json --clobber
+            [ -f artifacts/gap_report.json ] && gh release upload "${TAG}" artifacts/gap_report.json --clobber || true
           else
             gh release create "${TAG}" artifacts/submission.zip artifacts/verification_summary.json \
               --title "Candidate ${SHA12} (GM ${GM_SCORE})" \
