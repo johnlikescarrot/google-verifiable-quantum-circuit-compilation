@@ -89,22 +89,37 @@ jobs:
       - name: Download competition package
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p reports
+          CACHED=0
+          # Reuse a previously built bundle from a successful bridge run (avoids Kaggle download
+          # rate limits entirely when one exists).
+          LAST_OK="$(gh run list --workflow "Evidence Bridge" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          if [ -n "${LAST_OK}" ]; then
+            if gh run download "${LAST_OK}" -n competition-bundle -D . 2>>reports/download_competition.log; then
+              if [ -f downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump ]; then
+                echo "reused competition bundle from bridge run ${LAST_OK}" | tee -a reports/download_competition.log
+                CACHED=1
+              fi
+            fi
+          fi
           set +e
-          python tools/research/ci_download.py > reports/download_competition.log 2>&1
-          RC=$?
-          if [ $RC -ne 0 ]; then
-            echo "competition download failed (RC=$RC); waiting 300s for the Kaggle rate limit and retrying once" >> reports/download_competition.log
-            sleep 300
-            python tools/research/ci_download.py >> reports/download_competition.log 2>&1
+          if [ "${CACHED}" = "0" ]; then
+            python tools/research/ci_download.py > reports/download_competition.log 2>&1
             RC=$?
+            if [ $RC -ne 0 ]; then
+              echo "competition download failed (RC=$RC); waiting 300s for the Kaggle rate limit" >> reports/download_competition.log
+              sleep 300
+              python tools/research/ci_download.py >> reports/download_competition.log 2>&1
+              RC=$?
+            fi
+          else
+            RC=0
           fi
           set -e
-          tail -40 reports/download_competition.log
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tail -20 reports/download_competition.log
           git add -f reports/download_competition.log
           git commit -qm "diag: competition download log [skip ci]" || true
           git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
