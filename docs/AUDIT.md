@@ -93,3 +93,26 @@ Levers, ranked by structure of the cost formulas:
   `Lambda >= 49.00001`.
 - Respect the 5-per-UTC-day Kaggle limit; keep two slots in reserve unless the candidate clears
   `35.36103` with a real margin.
+
+## 7. Round log (append-only)
+
+### Round 1 — evidence + capability build (PR A, PR B)
+
+- **PR A** (`tools/bridge`, `evidence_bridge.yml`): the bridge ran successfully and committed the
+  unmodified competition verifier sources (4,252 lines) plus a competition listing and environment
+  report into `competition/` and `reports/`. It also publishes a `competition-bundle` artifact so
+  downstream workflows no longer need to hit Kaggle's download endpoint.
+- **PR B** (`tools/local_verify`, `tools/research`, `research.yml`): offline scorer and research
+  pipeline. Verified locally:
+  - `pip install kickmix` works on Python 3.11 and loads the competition's `sample_submission/invsqrt.kmb`
+    (260 qubits, 7,735 static Toffolis, 61,160 operations).
+  - 256 simulated shots of that circuit take 2 ms, so the 200M-shot official run is ~25 min of CPU
+    on the 2-core sandbox and a few minutes on a 4-core runner.
+  - The official `SpinFreeData_V1` model reproduces the documented baseline exactly
+    (`846 + 9461 + 3450` Toffolis, `90` persistent and `544` temporary qubits).
+- **Kaggle rate limit**: `competition_download_file` returns HTTP 429 on every fresh runner (the
+  repository has been downloading this ~1.1 GB package for days). The research workflow therefore
+  reuses the bridge's `competition-bundle` artifact first and only falls back to Kaggle.
+- **Harvest**: `vqcc.kaggle_client.run_download(limit=10)` pulls the ten highest-scoring code entries
+  (notebooks, logs, output files) and `tools/research/research.py discover` deduplicates them into
+  `work/candidates/{invsqrt,dqi,dfthcsos}`; `reports/candidates.json` records SHA-256s.
