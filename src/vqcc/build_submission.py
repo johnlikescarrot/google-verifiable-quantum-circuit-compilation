@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
 import os
 import re
 import shutil
+import sys
 import time
+import traceback
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -261,6 +264,14 @@ def pack_submission_zip(staging_dir: Path | str, out_zip: Path | str) -> Path:
     return dest
 
 
+def _invoke_optimizer(fn: Any, *args: Any, **kwargs: Any) -> Any:
+    """Call an optimizer passing only supported optional keyword arguments."""
+    sig = inspect.signature(fn)
+    accepts_var_kw = any(p.kind == inspect.Parameter.VAR_KEYWORD for p in sig.parameters.values())
+    filtered = kwargs if accepts_var_kw else {k: v for k, v in kwargs.items() if k in sig.parameters}
+    return fn(*args, **filtered)
+
+
 def build_and_verify_submission(
     work_dir: Path | str = ".",
     *,
@@ -303,6 +314,13 @@ def build_and_verify_submission(
                 f"No candidates discovered for task '{task}'. Check downloads/top10 or downloads/competition/sample_submission."
             )
 
+    # Ensure top-10 / extra candidates are always evaluated before sample_submission fallback
+    ordered_pool: dict[str, list[CandidateItem]] = {
+        task: [c for c in pool[task] if c.source_label != "sample_submission"]
+        + [c for c in pool[task] if c.source_label == "sample_submission"]
+        for task in ("invsqrt", "dqi", "dfthcsos")
+    }
+
     work_build = root / "artifacts" / "_build_work"
     if work_build.exists():
         shutil.rmtree(work_build)
@@ -317,7 +335,9 @@ def build_and_verify_submission(
     full_shot_cache: dict[tuple[str, str, str, bool], dict[str, Any]] = {}
     stage_a_budget = total_budget_s * 0.35
 
-    for cand in pool["invsqrt"]:
+    for cand in ordered_pool["invsqrt"]:
+        if cand.source_label == "sample_submission" and ranked["invsqrt"]:
+            continue
         if ranked["invsqrt"] and (time.monotonic() - t_start) >= stage_a_budget:
             break
         res = runner.verify_invsqrt(cand.path, salt="", shots_per_x=stage_a_shots_x)
@@ -326,7 +346,9 @@ def build_and_verify_submission(
         if res["status"] == "PASS" and res["cost"] is not None:
             ranked["invsqrt"].append((float(res["cost"]), cand))
 
-    for cand in pool["dqi"]:
+    for cand in ordered_pool["dqi"]:
+        if cand.source_label == "sample_submission" and ranked["dqi"]:
+            continue
         if ranked["dqi"] and (time.monotonic() - t_start) >= stage_a_budget:
             break
         res = runner.verify_dqi(
@@ -340,7 +362,9 @@ def build_and_verify_submission(
         if res["status"] == "PASS" and res["cost"] is not None:
             ranked["dqi"].append((float(res["cost"]), cand))
 
-    for cand in pool["dfthcsos"]:
+    for cand in ordered_pool["dfthcsos"]:
+        if cand.source_label == "sample_submission" and ranked["dfthcsos"]:
+            continue
         if ranked["dfthcsos"] and (time.monotonic() - t_start) >= stage_a_budget:
             break
         res = runner.verify_dfthcsos(
@@ -357,14 +381,18 @@ def build_and_verify_submission(
     # If strict zero-failure or strict margin filtered out every DQI/dfthcsos candidate in Stage A,
     # fall back to unfiltered PASS so we always evaluate the pool cleanly in Stage B.
     if not ranked["dqi"]:
-        for cand in pool["dqi"]:
+        for cand in ordered_pool["dqi"]:
+            if cand.source_label == "sample_submission" and ranked["dqi"]:
+                continue
             res = runner.verify_dqi(
                 cand.path, salt="", num_shots=stage_a_dqi_shots, require_zero_failures=False
             )
             if res["status"] == "PASS" and res["cost"] is not None:
                 ranked["dqi"].append((float(res["cost"]), cand))
     if not ranked["dfthcsos"]:
-        for cand in pool["dfthcsos"]:
+        for cand in ordered_pool["dfthcsos"]:
+            if cand.source_label == "sample_submission" and ranked["dfthcsos"]:
+                continue
             res = runner.verify_dfthcsos(
                 cand.path, salt="", shots_per_address=stage_a_dfth_shots, strict_margins=False
             )
@@ -377,86 +405,143 @@ def build_and_verify_submission(
             raise BuildSubmissionError(f"All candidates failed Stage A verification for task '{task}'.")
 
     # 2. Run optimizers on the top candidate per task (when enabled and within budget)
+    reserve_final_verify_s = min(5400.0, 0.35 * total_budget_s)
+    slack_s = min(600.0, 0.10 * total_budget_s)
     opt_candidates: dict[str, list[CandidateItem]] = {
         task: [c for _, c in ranked[task]] for task in ("invsqrt", "dqi", "dfthcsos")
     }
-    if run_optimizers and (time.monotonic() - t_start) < total_budget_s * 0.5:
+    optimizer_diagnostics: dict[str, dict[str, Any]] = {}
+
+    if run_optimizers:
         opt_dir = work_build / "optimized"
         opt_dir.mkdir(parents=True, exist_ok=True)
+        opt_win = max(
+            0.0,
+            (total_budget_s - reserve_final_verify_s) - (time.monotonic() - t_start) - slack_s,
+        )
 
-        # invsqrt optimizer
-        try:
-            top_inv = ranked["invsqrt"][0][1]
-            inv_out = opt_dir / "invsqrt.kmb"
-            inv_res = optimize_invsqrt(
-                top_inv.path,
-                inv_out,
-                verifier_runner=runner,
-                kickmix_dir=runner.paths.kickmix_dir,
-                verifiers_dir=runner.paths.verifiers_dir,
-                verify_salts=salts[:2] if len(salts) >= 2 else salts,
-            )
-            if inv_res.improved and inv_out.is_file():
-                opt_candidates["invsqrt"].insert(
-                    0,
-                    CandidateItem(
-                        "invsqrt",
-                        inv_out,
-                        f"optimized({top_inv.source_label})",
-                        compute_sha256(inv_out),
-                    ),
-                )
-        except Exception:
-            pass
+        task_specs: list[tuple[str, float, float]] = [
+            ("invsqrt", 2400.0, 0.30),
+            ("dfthcsos", 3000.0, 0.40),
+            ("dqi", 2400.0, 0.30),
+        ]
 
-        # dfthcsos optimizer
-        try:
-            top_dft = ranked["dfthcsos"][0][1]
-            dft_out = opt_dir / "dfthcsos"
-            dft_res = optimize_dfthcsos(
-                top_dft.path,
-                dft_out,
-                verifier_runner=runner,
-                kickmix_dir=runner.paths.kickmix_dir,
-                verifiers_dir=runner.paths.verifiers_dir,
-                verify_salts=FAST_SALTS,
+        for task, cap_s, weight in task_specs:
+            base_cost, top_cand = ranked[task][0]
+            remaining_win = max(
+                0.0,
+                (total_budget_s - reserve_final_verify_s) - (time.monotonic() - t_start) - slack_s,
             )
-            if dft_res.improved and (dft_out / "submission.npz").is_file():
-                opt_candidates["dfthcsos"].insert(
-                    0,
-                    CandidateItem(
-                        "dfthcsos",
-                        dft_out,
-                        f"optimized({top_dft.source_label})",
-                        _dfthcsos_fingerprint(dft_out),
-                    ),
-                )
-        except Exception:
-            pass
+            max_seconds = min(cap_s, weight * opt_win, remaining_win)
+            if opt_win <= 1.0 or max_seconds <= 1.0 or (total_budget_s >= 600.0 and max_seconds < 30.0):
+                optimizer_diagnostics[task] = {
+                    "status": "skipped_budget",
+                    "improved": False,
+                    "baseline_cost": base_cost,
+                    "optimized_cost": None,
+                    "elapsed_s": 0.0,
+                    "error": None,
+                    "metrics": {},
+                }
+                continue
 
-        # dqi optimizer
-        try:
-            top_dqi = ranked["dqi"][0][1]
-            dqi_out = opt_dir / "dqi.kmb"
-            dqi_res = optimize_dqi(
-                top_dqi.path,
-                dqi_out,
-                verifier_runner=runner,
-                kickmix_dir=runner.paths.kickmix_dir,
-                verify_salts=salts,
-            )
-            if dqi_res.improved and dqi_out.is_file():
-                opt_candidates["dqi"].insert(
-                    0,
-                    CandidateItem(
-                        "dqi",
-                        dqi_out,
-                        f"optimized({top_dqi.source_label})",
-                        compute_sha256(dqi_out),
-                    ),
-                )
-        except Exception:
-            pass
+            t_opt = time.monotonic()
+            try:
+                if task == "invsqrt":
+                    out_p = opt_dir / "invsqrt.kmb"
+                    opt_res = _invoke_optimizer(
+                        optimize_invsqrt,
+                        top_cand.path,
+                        out_p,
+                        verifier_runner=runner,
+                        kickmix_dir=runner.paths.kickmix_dir,
+                        verifiers_dir=runner.paths.verifiers_dir,
+                        verify_salts=salts[:2] if len(salts) >= 2 else salts,
+                        max_seconds=max_seconds,
+                        baseline_cost=base_cost,
+                        full_shot_cache=full_shot_cache,
+                    )
+                    artifact_ok = bool(opt_res.improved and out_p.is_file())
+                    if artifact_ok:
+                        opt_candidates["invsqrt"].insert(
+                            0,
+                            CandidateItem(
+                                "invsqrt",
+                                out_p,
+                                f"optimized({top_cand.source_label})",
+                                compute_sha256(out_p),
+                            ),
+                        )
+                elif task == "dfthcsos":
+                    out_p = opt_dir / "dfthcsos"
+                    opt_res = _invoke_optimizer(
+                        optimize_dfthcsos,
+                        top_cand.path,
+                        out_p,
+                        verifier_runner=runner,
+                        kickmix_dir=runner.paths.kickmix_dir,
+                        verifiers_dir=runner.paths.verifiers_dir,
+                        verify_salts=FAST_SALTS,
+                        max_seconds=max_seconds,
+                        baseline_cost=base_cost,
+                    )
+                    artifact_ok = bool(opt_res.improved and (out_p / "submission.npz").is_file())
+                    if artifact_ok:
+                        opt_candidates["dfthcsos"].insert(
+                            0,
+                            CandidateItem(
+                                "dfthcsos",
+                                out_p,
+                                f"optimized({top_cand.source_label})",
+                                _dfthcsos_fingerprint(out_p),
+                            ),
+                        )
+                else:
+                    out_p = opt_dir / "dqi.kmb"
+                    opt_res = _invoke_optimizer(
+                        optimize_dqi,
+                        top_cand.path,
+                        out_p,
+                        verifier_runner=runner,
+                        kickmix_dir=runner.paths.kickmix_dir,
+                        verify_salts=salts,
+                        max_seconds=max_seconds,
+                        baseline_cost=base_cost,
+                        full_shot_cache=full_shot_cache,
+                    )
+                    artifact_ok = bool(opt_res.improved and out_p.is_file())
+                    if artifact_ok:
+                        opt_candidates["dqi"].insert(
+                            0,
+                            CandidateItem(
+                                "dqi",
+                                out_p,
+                                f"optimized({top_cand.source_label})",
+                                compute_sha256(out_p),
+                            ),
+                        )
+
+                optimizer_diagnostics[task] = {
+                    "status": "ok" if artifact_ok else "no_improvement",
+                    "improved": artifact_ok,
+                    "baseline_cost": opt_res.baseline_cost if opt_res.baseline_cost is not None else base_cost,
+                    "optimized_cost": opt_res.optimized_cost,
+                    "elapsed_s": round(time.monotonic() - t_opt, 3),
+                    "error": None,
+                    "metrics": opt_res.metrics if isinstance(opt_res.metrics, dict) else {},
+                }
+            except Exception as exc:
+                tb = traceback.format_exc()
+                print(f"[{task}] optimizer error:\n{tb}", file=sys.stderr)
+                optimizer_diagnostics[task] = {
+                    "status": "error",
+                    "improved": False,
+                    "baseline_cost": base_cost,
+                    "optimized_cost": None,
+                    "elapsed_s": round(time.monotonic() - t_opt, 3),
+                    "error": str(exc),
+                    "metrics": {},
+                }
 
     # 3. Stage B multi-salt selection per task: pick lowest worst-salt cost that passes all salts
     salt_list = list(salts) if salts else [""]
@@ -466,7 +551,7 @@ def build_and_verify_submission(
         best_item: CandidateItem | None = None
         best_worst_cost: float | None = None
         for cand in opt_candidates[task]:
-            if (time.monotonic() - t_start) >= total_budget_s * 0.85 and best_item is not None:
+            if (time.monotonic() - t_start) >= (total_budget_s - reserve_final_verify_s) and best_item is not None:
                 break
             all_pass = True
             worst_c = 0.0
@@ -531,6 +616,7 @@ def build_and_verify_submission(
         candidate_provenance=provenance,
         display_zip_path=rel_zip,
     )
+    summary["optimizer_diagnostics"] = optimizer_diagnostics
 
     summary_out_p = Path(summary_out)
     if not summary_out_p.is_absolute():

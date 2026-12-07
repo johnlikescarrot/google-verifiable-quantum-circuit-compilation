@@ -249,3 +249,310 @@ def test_build_submission_validates_stage_a_shot_multiples_and_workflow_flag(tmp
     )
     assert "--stage-a-shots-x 64" in run_block
     assert "--stage-a-shots-x 1" not in run_block
+
+
+def _setup_pipeline_workspace(
+    tmp_path: Path,
+    *,
+    with_sample: bool = True,
+    top10_inv_pass: bool = True,
+) -> tuple[Path, VerifierRunner, list[tuple[str, str, str]]]:
+    kick = tmp_path / "downloads" / "competition" / "kickmix"
+    ver = tmp_path / "downloads" / "competition" / "verifiers"
+    kick.mkdir(parents=True, exist_ok=True)
+    ver.mkdir(parents=True, exist_ok=True)
+
+    c_dir = tmp_path / "downloads" / "top10" / "01_user__kern" / "output"
+    c_dir.mkdir(parents=True, exist_ok=True)
+    (c_dir / "invsqrt.kmb").write_bytes(b"INV_TOP10")
+    (c_dir / "dqi.kmb").write_bytes(b"DQI_TOP10")
+    _make_dfth_dir(c_dir / "dfthcsos", b"NPZ_TOP10", [b"ANG_TOP10"])
+
+    if with_sample:
+        s_dir = tmp_path / "downloads" / "competition" / "sample_submission"
+        s_dir.mkdir(parents=True, exist_ok=True)
+        (s_dir / "invsqrt.kmb").write_bytes(b"INV_SAMPLE")
+        (s_dir / "dqi.kmb").write_bytes(b"DQI_SAMPLE")
+        _make_dfth_dir(s_dir / "dfthcsos", b"NPZ_SAMPLE", [b"ANG_SAMPLE"])
+
+    m_path = tmp_path / "analysis" / "top10_manifest.json"
+    m_path.parent.mkdir(parents=True, exist_ok=True)
+    m_path.write_text(json.dumps({"entries": []}), encoding="utf-8")
+
+    calls: list[tuple[str, str, str]] = []
+
+    def fake_exec(cmd, cwd, env, timeout_s):
+        script = cmd[1]
+        target = Path(cmd[2])
+        salt = cmd[cmd.index("--salt") + 1] if "--salt" in cmd else ""
+        if "verify_submission_invsqrt.py" in script:
+            calls.append(("invsqrt", str(target), salt))
+            marker = target.read_bytes()
+            if marker == b"INV_TOP10" and not top10_inv_pass:
+                return CommandOutput(1, json.dumps({"status": "FAIL", "error": "bad top10"}), "", 0.01)
+            cost = 58000.0 if marker == b"INV_OPT" else (60000.0 if marker == b"INV_TOP10" else 500000.0)
+            return CommandOutput(
+                0,
+                json.dumps({"status": "PASS", "score": cost, "num_qubits": 36, "circuit_sha256": "inv"}),
+                "",
+                0.01,
+            )
+        if "verify_submission_dqi.py" in script:
+            calls.append(("dqi", str(target), salt))
+            marker = target.read_bytes()
+            cost = 290e9 if marker == b"DQI_OPT" else (305e9 if marker == b"DQI_TOP10" else 900e9)
+            return CommandOutput(
+                0,
+                json.dumps(
+                    {
+                        "status": "PASS",
+                        "score": cost,
+                        "num_qubits": 890,
+                        "value_errors": 0,
+                        "phase_errors": 0,
+                        "circuit_sha256": "dqi",
+                    }
+                ),
+                "",
+                0.01,
+            )
+        calls.append(("dfthcsos", str(target), salt))
+        return CommandOutput(
+            0,
+            json.dumps(
+                {
+                    "status": "PASS",
+                    "score": 240e6,
+                    "num_qubits": 405,
+                    "lambda_eff": 46.8,
+                    "submission_sha256": "dft",
+                    "resources": {"angles_qubits": 128},
+                    "metrics": {
+                        "error_1": 0.0199995,
+                        "error_2": 0.0199995,
+                        "E_gap": 3.91489800008,
+                        "Lambda": 282.4,
+                        "lambda_eff": 46.8,
+                    },
+                }
+            ),
+            "",
+            0.01,
+        )
+
+    runner = VerifierRunner(
+        paths=VerifierPaths(kickmix_dir=kick, verifiers_dir=ver),
+        work_dir=tmp_path,
+        executor=fake_exec,
+    )
+    return m_path, runner, calls
+
+
+def test_build_submission_fast_stage_a_skips_sample_submission_when_top10_passes(tmp_path: Path) -> None:
+    m_path, runner, calls = _setup_pipeline_workspace(tmp_path, with_sample=True, top10_inv_pass=True)
+    summary = build_and_verify_submission(
+        work_dir=tmp_path,
+        manifest_path=m_path,
+        verifier_runner=runner,
+        salts=("",),
+        run_optimizers=False,
+        stage_a_shots_x=64,
+    )
+    assert summary["all_salts_pass"] is True
+    verified_paths = [p for _, p, _ in calls]
+    assert not any("sample_submission" in p for p in verified_paths)
+
+    # When top10 invsqrt fails Stage A, sample_submission fallback IS verified
+    sub2 = tmp_path / "fallback_case"
+    m_path2, runner2, calls2 = _setup_pipeline_workspace(sub2, with_sample=True, top10_inv_pass=False)
+    summary2 = build_and_verify_submission(
+        work_dir=sub2,
+        manifest_path=m_path2,
+        verifier_runner=runner2,
+        salts=("",),
+        run_optimizers=False,
+        stage_a_shots_x=64,
+    )
+    assert summary2["all_salts_pass"] is True
+    assert any("sample_submission/invsqrt.kmb" in p for t, p, _ in calls2 if t == "invsqrt")
+
+
+def test_build_submission_logs_optimizer_errors_and_shares_budget_and_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from vqcc.optimizers import OptimizerResult
+
+    m_path, runner, calls = _setup_pipeline_workspace(tmp_path, with_sample=False)
+
+    # Fix monotonic clock so budget math is exact: total_budget_s=1000 -> reserve=350, slack=100, opt_win=550
+    monkeypatch.setattr("vqcc.build_submission.time.monotonic", lambda: 100.0)
+
+    seen_kwargs: dict[str, dict] = {}
+
+    def _failing_invsqrt(in_p, out_p, **kwargs):
+        seen_kwargs["invsqrt"] = kwargs
+        raise RuntimeError("synthetic invsqrt explosion")
+
+    def _ok_dfthcsos(in_d, out_d, **kwargs):
+        seen_kwargs["dfthcsos"] = kwargs
+        return OptimizerResult(
+            task="dfthcsos",
+            improved=False,
+            input_path=str(in_d),
+            output_path=str(out_d),
+            baseline_cost=kwargs["baseline_cost"],
+            optimized_cost=kwargs["baseline_cost"],
+        )
+
+    def _ok_dqi(in_p, out_p, **kwargs):
+        seen_kwargs["dqi"] = kwargs
+        Path(out_p).write_bytes(b"DQI_OPT")
+        # Pre-populate 4-tuple cache key for Stage B reuse
+        from vqcc.verifier_runner import compute_sha256
+
+        opt_sha = compute_sha256(Path(out_p))
+        kwargs["full_shot_cache"][("dqi", opt_sha, "", True)] = {
+            "task": "dqi",
+            "status": "PASS",
+            "cost": 290e9,
+            "ratio": 1.0,
+            "num_qubits": 890,
+            "failed_shots": 0,
+        }
+        return OptimizerResult(
+            task="dqi",
+            improved=True,
+            input_path=str(in_p),
+            output_path=str(out_p),
+            baseline_cost=kwargs["baseline_cost"],
+            optimized_cost=290e9,
+            metrics={"selected_variant": "test_opt"},
+        )
+
+    monkeypatch.setattr("vqcc.build_submission.optimize_invsqrt", _failing_invsqrt)
+    monkeypatch.setattr("vqcc.build_submission.optimize_dfthcsos", _ok_dfthcsos)
+    monkeypatch.setattr("vqcc.build_submission.optimize_dqi", _ok_dqi)
+
+    summary = build_and_verify_submission(
+        work_dir=tmp_path,
+        manifest_path=m_path,
+        verifier_runner=runner,
+        salts=("",),
+        run_optimizers=True,
+        total_budget_s=1000.0,
+    )
+    stderr = capsys.readouterr().err
+    assert "[invsqrt] optimizer error:" in stderr
+    assert "synthetic invsqrt explosion" in stderr
+    assert summary["all_salts_pass"] is True
+
+    diag = summary["optimizer_diagnostics"]
+    assert diag["invsqrt"]["status"] == "error"
+    assert "synthetic invsqrt explosion" in diag["invsqrt"]["error"]
+    assert diag["dfthcsos"]["status"] == "no_improvement"
+    assert diag["dqi"]["status"] == "ok"
+    assert diag["dqi"]["improved"] is True
+
+    # Verify proportional budget caps: opt_win = 1000 - 350 - 100 = 550
+    assert seen_kwargs["invsqrt"]["max_seconds"] == pytest.approx(550.0 * 0.30)
+    assert seen_kwargs["dfthcsos"]["max_seconds"] == pytest.approx(550.0 * 0.40)
+    assert seen_kwargs["dqi"]["max_seconds"] == pytest.approx(550.0 * 0.30)
+
+    assert seen_kwargs["invsqrt"]["baseline_cost"] == pytest.approx(60000.0)
+    assert seen_kwargs["dfthcsos"]["baseline_cost"] == pytest.approx(240e6)
+    assert seen_kwargs["dqi"]["baseline_cost"] == pytest.approx(305e9)
+
+    # Verify 4-tuple full_shot_cache sharing across Stage A -> optimizers -> Stage B
+    cache = seen_kwargs["dqi"]["full_shot_cache"]
+    assert any(k[0] == "invsqrt" and k[2] == "" and k[3] is True for k in cache)
+    assert any(k[0] == "dqi" and k[2] == "" and k[3] is True for k in cache)
+    assert any(k[0] == "dfthcsos" and k[2] == "" and k[3] is True for k in cache)
+    # Stage B must NOT re-verify optimized dqi.kmb because _ok_dqi populated cache[("dqi", sha, "", True)]
+    assert not any(t == "dqi" and "optimized/dqi.kmb" in p for t, p, _ in calls)
+
+
+def test_build_submission_skips_optimizers_under_tight_budget_and_caps_reserve(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    m_path, runner, _ = _setup_pipeline_workspace(tmp_path, with_sample=False)
+
+    # total_budget_s=600 -> reserve=210, slack=60 -> remaining_for_opt = 330 before Stage A.
+    # Advance monotonic clock during Stage A by 250s -> opt_win = 80s -> invsqrt/dqi max_seconds = 24s < 30s -> skipped_budget!
+    # dfthcsos gets 0.40 * 80 = 32s >= 30s -> runs!
+    ticks = [0.0]
+
+    def fake_monotonic() -> float:
+        return ticks[0]
+
+    orig_verify_inv = runner.verify_invsqrt
+
+    def slow_verify_inv(*args, **kwargs):
+        res = orig_verify_inv(*args, **kwargs)
+        ticks[0] = 250.0
+        return res
+
+    monkeypatch.setattr("vqcc.build_submission.time.monotonic", fake_monotonic)
+    monkeypatch.setattr(runner, "verify_invsqrt", slow_verify_inv)
+
+    called_tasks: list[str] = []
+    monkeypatch.setattr(
+        "vqcc.build_submission.optimize_invsqrt",
+        lambda *a, **kw: called_tasks.append("invsqrt"),
+    )
+    monkeypatch.setattr(
+        "vqcc.build_submission.optimize_dqi",
+        lambda *a, **kw: called_tasks.append("dqi"),
+    )
+    from vqcc.optimizers import OptimizerResult
+
+    def _run_dft(in_d, out_d, **kw):
+        called_tasks.append("dfthcsos")
+        return OptimizerResult("dfthcsos", False, str(in_d), str(out_d))
+
+    monkeypatch.setattr("vqcc.build_submission.optimize_dfthcsos", _run_dft)
+
+    summary = build_and_verify_submission(
+        work_dir=tmp_path,
+        manifest_path=m_path,
+        verifier_runner=runner,
+        salts=("",),
+        run_optimizers=True,
+        total_budget_s=600.0,
+    )
+    assert called_tasks == ["dfthcsos"]
+    assert summary["optimizer_diagnostics"]["invsqrt"]["status"] == "skipped_budget"
+    assert summary["optimizer_diagnostics"]["dqi"]["status"] == "skipped_budget"
+    assert summary["optimizer_diagnostics"]["dfthcsos"]["status"] == "no_improvement"
+
+    # Also verify large budget (270 min = 16200s) caps reserve at 5400s and slack at 600s -> opt_win=10200s -> caps (2400, 3000, 2400)
+    sub2 = tmp_path / "large_budget"
+    m_path2, runner2, _ = _setup_pipeline_workspace(sub2, with_sample=False)
+    ticks[0] = 0.0
+    monkeypatch.setattr(runner2, "verify_invsqrt", runner2.verify_invsqrt)
+    large_caps: dict[str, float] = {}
+
+    def _cap_inv(in_p, out_p, **kw):
+        large_caps["invsqrt"] = kw["max_seconds"]
+        return OptimizerResult("invsqrt", False, str(in_p), str(out_p))
+
+    def _cap_dft(in_d, out_d, **kw):
+        large_caps["dfthcsos"] = kw["max_seconds"]
+        return OptimizerResult("dfthcsos", False, str(in_d), str(out_d))
+
+    def _cap_dqi(in_p, out_p, **kw):
+        large_caps["dqi"] = kw["max_seconds"]
+        return OptimizerResult("dqi", False, str(in_p), str(out_p))
+
+    monkeypatch.setattr("vqcc.build_submission.optimize_invsqrt", _cap_inv)
+    monkeypatch.setattr("vqcc.build_submission.optimize_dfthcsos", _cap_dft)
+    monkeypatch.setattr("vqcc.build_submission.optimize_dqi", _cap_dqi)
+
+    build_and_verify_submission(
+        work_dir=sub2,
+        manifest_path=m_path2,
+        verifier_runner=runner2,
+        salts=("",),
+        run_optimizers=True,
+        total_budget_s=16200.0,
+    )
+    assert large_caps == {"invsqrt": 2400.0, "dfthcsos": 3000.0, "dqi": 2400.0}

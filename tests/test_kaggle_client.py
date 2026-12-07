@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import io
 import json
 import zipfile
@@ -18,6 +19,7 @@ from vqcc.kaggle_client import (
     KaggleClient,
     _is_retryable_kaggle_error,
     _retry_kaggle_call,
+    main as kaggle_main,
     prepare_bundle_dir,
 )
 
@@ -461,4 +463,286 @@ def test_download_competition_files_skips_existing_and_bundles_comp_dirs(tmp_pat
     assert stats["copied_files"] == 3
     assert (bundle_dir / "downloads" / "competition" / "kickmix" / "kickmix.so").read_bytes() == b"cached-kickmix-so"
     assert (bundle_dir / "downloads" / "competition" / "verifiers" / "dfthcsos" / "FeMoCo76o113e.fcidump").is_file()
+
+
+def test_retry_kaggle_call_defaults_and_explicit_kwargs() -> None:
+    sig = inspect.signature(_retry_kaggle_call)
+    assert sig.parameters["max_attempts"].default == 4
+    assert sig.parameters["base_delay"].default == 3.0
+    assert sig.parameters["max_delay"].default == 30.0
+
+    sleeps_default: list[float] = []
+    attempts_default = 0
+
+    def _always_429() -> None:
+        nonlocal attempts_default
+        attempts_default += 1
+        resp = SimpleNamespace(status_code=429, headers={})
+        raise requests.exceptions.HTTPError("429 Too Many Requests", response=resp)
+
+    with pytest.raises(requests.exceptions.HTTPError):
+        _retry_kaggle_call(_always_429, sleep_fn=sleeps_default.append)
+
+    assert attempts_default == 4
+    assert sleeps_default == [3.0, 6.0, 12.0]
+
+    sleeps_custom: list[float] = []
+    attempts_custom = 0
+
+    def _always_429_custom() -> None:
+        nonlocal attempts_custom
+        attempts_custom += 1
+        resp = SimpleNamespace(status_code=429, headers={})
+        raise requests.exceptions.HTTPError("429 Too Many Requests", response=resp)
+
+    with pytest.raises(requests.exceptions.HTTPError):
+        _retry_kaggle_call(
+            _always_429_custom,
+            sleep_fn=sleeps_custom.append,
+            max_attempts=2,
+            base_delay=1.5,
+            max_delay=10.0,
+        )
+
+    assert attempts_custom == 2
+    assert sleeps_custom == [1.5]
+
+
+def test_download_auxiliary_sources_caps_and_inner_loop_time_budget(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    entries = [
+        {
+            "ref": "top/k1",
+            "data_sources": {
+                "datasets": ["o/d1", "o/d2", "o/d3", "o/d4"],
+                "kernels": ["o/k1", "o/k2", "o/k3", "o/k4"],
+            },
+        }
+    ]
+    dataset_files = {
+        f"o/d{i}": [SimpleNamespace(name=f"f{i}.bin", total_bytes=16)]
+        for i in range(1, 5)
+    }
+    meta_by_ref = {
+        f"o/k{i}": {"title": f"K{i}", "code_file": f"k{i}.ipynb", "competition_sources": [COMPETITION_SLUG]}
+        for i in range(1, 5)
+    }
+    output_pages = {
+        f"o/k{i}": [SimpleNamespace(files=[SimpleNamespace(file_name="a.txt", url=f"https://gcs.example/k{i}/a.txt")], log="", next_page_token="")]
+        for i in range(1, 5)
+    }
+    url_map = {f"https://gcs.example/k{i}/a.txt": b"data" for i in range(1, 5)}
+
+    api = FakeKaggleApi([], meta_by_ref, output_pages, dataset_files=dataset_files)
+    client = KaggleClient(
+        work_dir=tmp_path,
+        api=api,
+        http_session=FakeHTTPSession(url_map),
+        min_free_disk_bytes=1024,
+        sleep_fn=lambda _: None,
+    )
+    res_limits = client.download_auxiliary_sources(
+        entries,
+        output_dir="downloads",
+        max_aux_seconds=180.0,
+        max_aux_kernels=2,
+        max_aux_datasets=2,
+        aux_spacing_s=0.0,
+    )
+    assert [d["status"] for d in res_limits["datasets"]] == ["ok", "ok", "skipped_limit", "skipped_limit"]
+    assert [k["status"] for k in res_limits["kernels"]] == ["ok", "ok", "skipped_limit", "skipped_limit"]
+
+    # Inner dataset `files_list` loop time-budget check
+    now_ds = [100.0]
+    monkeypatch.setattr("vqcc.kaggle_client.time.monotonic", lambda: now_ds[0])
+
+    class _SlowDsApi(FakeKaggleApi):
+        def dataset_download_file(self, dataset: str, file_name: str, path=None, quiet=True, unzip=False):
+            super().dataset_download_file(dataset, file_name, path=path, quiet=quiet, unzip=unzip)
+            if dataset == "o/ds_multi" and file_name == "f1.bin":
+                now_ds[0] = 200.0  # Exceeds max_aux_seconds=10.0 inside files_list loop
+
+    ds_entries = [{"ref": "top/k1", "data_sources": {"datasets": ["o/ds_multi", "o/ds_after"], "kernels": ["o/k_after"]}}]
+    ds_files = {
+        "o/ds_multi": [
+            SimpleNamespace(name="f1.bin", total_bytes=8),
+            SimpleNamespace(name="f2.bin", total_bytes=8),
+            SimpleNamespace(name="f3.bin", total_bytes=8),
+        ],
+        "o/ds_after": [SimpleNamespace(name="g1.bin", total_bytes=8)],
+    }
+    api_ds = _SlowDsApi([], {"o/k_after": meta_by_ref["o/k1"]}, {"o/k_after": output_pages["o/k1"]}, dataset_files=ds_files)
+    client_ds = KaggleClient(
+        work_dir=tmp_path / "ds_case",
+        api=api_ds,
+        http_session=FakeHTTPSession(url_map),
+        min_free_disk_bytes=1024,
+        sleep_fn=lambda _: None,
+    )
+    res_ds_timeout = client_ds.download_auxiliary_sources(
+        ds_entries,
+        output_dir="downloads",
+        max_aux_seconds=10.0,
+        max_aux_kernels=5,
+        max_aux_datasets=5,
+        aux_spacing_s=0.0,
+    )
+    assert res_ds_timeout["datasets"][0]["status"] == "skipped_time_budget"
+    assert len(res_ds_timeout["datasets"][0]["files"]) == 1
+    assert res_ds_timeout["datasets"][1]["status"] == "skipped_time_budget"
+    assert res_ds_timeout["kernels"][0]["status"] == "skipped_time_budget"
+    assert api_ds.downloaded_ds_files == [("o/ds_multi", "f1.bin")]
+
+    # Inner kernel `out_files` loop time-budget check
+    now_ks = [500.0]
+    monkeypatch.setattr("vqcc.kaggle_client.time.monotonic", lambda: now_ks[0])
+
+    class _SlowKernelSession(FakeHTTPSession):
+        def get(self, url: str, stream: bool = True, timeout: int = 300) -> FakeHTTPResponse:
+            resp = super().get(url, stream=stream, timeout=timeout)
+            if url.endswith("/out1.bin"):
+                now_ks[0] = 600.0  # Exceeds max_aux_seconds=10.0 inside out_files loop
+            return resp
+
+    ks_entries = [{"ref": "top/k1", "data_sources": {"datasets": [], "kernels": ["o/k_multi", "o/k_next"]}}]
+    ks_meta = {
+        "o/k_multi": {"title": "KM", "code_file": "km.ipynb", "competition_sources": [COMPETITION_SLUG]},
+        "o/k_next": {"title": "KN", "code_file": "kn.ipynb", "competition_sources": [COMPETITION_SLUG]},
+    }
+    ks_pages = {
+        "o/k_multi": [
+            SimpleNamespace(
+                files=[
+                    SimpleNamespace(file_name="out1.bin", url="https://gcs.example/km/out1.bin"),
+                    SimpleNamespace(file_name="out2.bin", url="https://gcs.example/km/out2.bin"),
+                    SimpleNamespace(file_name="out3.bin", url="https://gcs.example/km/out3.bin"),
+                ],
+                log="",
+                next_page_token="",
+            )
+        ],
+        "o/k_next": [SimpleNamespace(files=[], log="", next_page_token="")],
+    }
+    ks_urls = {
+        "https://gcs.example/km/out1.bin": b"1111",
+        "https://gcs.example/km/out2.bin": b"2222",
+        "https://gcs.example/km/out3.bin": b"3333",
+    }
+    ks_session = _SlowKernelSession(ks_urls)
+    client_ks = KaggleClient(
+        work_dir=tmp_path / "ks_case",
+        api=FakeKaggleApi([], ks_meta, ks_pages),
+        http_session=ks_session,
+        min_free_disk_bytes=1024,
+        sleep_fn=lambda _: None,
+    )
+    res_ks_timeout = client_ks.download_auxiliary_sources(
+        ks_entries,
+        output_dir="downloads",
+        max_aux_seconds=10.0,
+        max_aux_kernels=5,
+        max_aux_datasets=5,
+        aux_spacing_s=0.0,
+    )
+    assert res_ks_timeout["kernels"][0]["status"] == "skipped_time_budget"
+    assert res_ks_timeout["kernels"][0]["file_count"] == 1
+    assert res_ks_timeout["kernels"][1]["status"] == "skipped_time_budget"
+    assert [u for _, u in ks_session.methods_called] == ["https://gcs.example/km/out1.bin"]
+
+
+def test_download_auxiliary_sources_bounded_retries_and_cli_flags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    call_counts = {
+        "dataset_list_files": 0,
+        "dataset_download_file": 0,
+        "kernels_pull": 0,
+        "list_kernel_session_output_page": 0,
+    }
+
+    class _Always429AuxApi(FakeKaggleApi):
+        def dataset_list_files(self, dataset: str, page_token=None, page_size: int = 100):
+            if dataset == "o/ds_list_fail":
+                call_counts["dataset_list_files"] += 1
+                raise requests.exceptions.HTTPError("429", response=SimpleNamespace(status_code=429, headers={}))
+            return super().dataset_list_files(dataset, page_token=page_token, page_size=page_size)
+
+        def dataset_download_file(self, dataset: str, file_name: str, path=None, quiet=True, unzip=False):
+            if dataset == "o/ds_dl_fail":
+                call_counts["dataset_download_file"] += 1
+                raise requests.exceptions.HTTPError("429", response=SimpleNamespace(status_code=429, headers={}))
+            return super().dataset_download_file(dataset, file_name, path=path, quiet=quiet, unzip=unzip)
+
+        def kernels_pull(self, ref: str, path: str, metadata: bool = False, quiet: bool = True):
+            if ref == "o/k_pull_fail":
+                call_counts["kernels_pull"] += 1
+                raise requests.exceptions.HTTPError("429", response=SimpleNamespace(status_code=429, headers={}))
+            return super().kernels_pull(ref, path, metadata=metadata, quiet=quiet)
+
+        def list_kernel_session_output_page(self, owner: str, slug: str, page_token=None, page_size: int = 50):
+            if f"{owner}/{slug}" == "o/k_out_fail":
+                call_counts["list_kernel_session_output_page"] += 1
+                raise requests.exceptions.HTTPError("429", response=SimpleNamespace(status_code=429, headers={}))
+            return super().list_kernel_session_output_page(owner, slug, page_token=page_token, page_size=page_size)
+
+    entries = [
+        {
+            "ref": "top/k1",
+            "data_sources": {
+                "datasets": ["o/ds_list_fail", "o/ds_dl_fail"],
+                "kernels": ["o/k_pull_fail", "o/k_out_fail"],
+            },
+        }
+    ]
+    ds_files = {"o/ds_dl_fail": [SimpleNamespace(name="a.bin", total_bytes=8)]}
+    meta = {
+        "o/k_pull_fail": {"title": "P", "code_file": "p.ipynb", "competition_sources": [COMPETITION_SLUG]},
+        "o/k_out_fail": {"title": "O", "code_file": "o.ipynb", "competition_sources": [COMPETITION_SLUG]},
+    }
+    sleeps: list[float] = []
+    api = _Always429AuxApi([], meta, {}, dataset_files=ds_files)
+    client = KaggleClient(
+        work_dir=tmp_path,
+        api=api,
+        http_session=FakeHTTPSession({}),
+        min_free_disk_bytes=1024,
+        sleep_fn=sleeps.append,
+    )
+    res = client.download_auxiliary_sources(entries, output_dir="downloads", aux_spacing_s=0.0)
+    assert [d["status"] for d in res["datasets"]] == ["error", "error"]
+    assert [k["status"] for k in res["kernels"]] == ["error", "error"]
+    # Each failing aux operation is capped at max_attempts=2 (1 retry sleep of 2.0s each)
+    assert call_counts == {
+        "dataset_list_files": 2,
+        "dataset_download_file": 2,
+        "kernels_pull": 2,
+        "list_kernel_session_output_page": 2,
+    }
+    assert sleeps == [2.0, 2.0, 2.0, 2.0]
+
+    captured: dict = {}
+
+    def _fake_run_download(self, **kwargs):
+        captured.update(kwargs)
+        return {"entries": []}
+
+    monkeypatch.setattr(KaggleClient, "run_download", _fake_run_download)
+    rc = kaggle_main(
+        [
+            "--work-dir",
+            str(tmp_path),
+            "--max-aux-seconds",
+            "45.5",
+            "--max-aux-kernels",
+            "3",
+            "--max-aux-datasets",
+            "4",
+            "--skip-competition",
+        ]
+    )
+    assert rc == 0
+    assert captured["aux_max_seconds"] == pytest.approx(45.5)
+    assert captured["aux_max_kernels"] == 3
+    assert captured["aux_max_datasets"] == 4
 

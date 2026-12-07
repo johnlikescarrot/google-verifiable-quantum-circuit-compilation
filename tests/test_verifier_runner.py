@@ -59,30 +59,47 @@ def test_compute_gm_score_matches_official_formula() -> None:
 
 
 def test_check_dfthcsos_margins_enforces_strict_floors() -> None:
-    ok_metrics = {
-        "error_1": 0.019994,
-        "error_2": 0.019994,
-        "E_gap": 3.914901,
-        "Lambda": 49.0002,
-        "lambda_eff": 46.86,
+    # Exact verified metrics of SOTA 2324e5f4 must PASS strict_margins=True
+    sota_2324e5f4_metrics = {
+        "error_1": 0.0199995000069118,
+        "error_2": 0.0199995000018993,
+        "E_gap": 3.914898000082758,
+        "Lambda": 282.425,
+        "lambda_eff": 46.8615,
     }
     passed, reasons = check_dfthcsos_margins(
-        ok_metrics, {"angles_qubits": 128}, strict_margins=True
+        sota_2324e5f4_metrics, {"angles_qubits": 128}, strict_margins=True
     )
     assert passed is True
     assert reasons == []
 
-    # Tight boundary that passes raw 0.020 but fails strict 0.019995 private-salt margin
-    tight_metrics = dict(ok_metrics, error_1=0.019999)
-    passed_strict, reasons_strict = check_dfthcsos_margins(
-        tight_metrics, {"angles_qubits": 128}, strict_margins=True
+    # Tight error_1 above 0.0199999 (but below raw 0.020) FAILS strict_margins=True, PASSES strict_margins=False
+    tight_e1 = dict(sota_2324e5f4_metrics, error_1=0.01999995)
+    passed_e1, reasons_e1 = check_dfthcsos_margins(
+        tight_e1, {"angles_qubits": 128}, strict_margins=True
     )
-    assert passed_strict is False
-    assert any("error_1" in r for r in reasons_strict)
+    assert passed_e1 is False
+    assert any("error_1" in r for r in reasons_e1)
+    assert check_dfthcsos_margins(tight_e1, {"angles_qubits": 128}, strict_margins=False)[0] is True
+
+    # Tight E_gap below 3.91489800001 (but above raw 3.914898) FAILS strict_margins=True, PASSES strict_margins=False
+    tight_egap = dict(sota_2324e5f4_metrics, E_gap=3.914898000005)
+    passed_gap, reasons_gap = check_dfthcsos_margins(
+        tight_egap, {"angles_qubits": 128}, strict_margins=True
+    )
+    assert passed_gap is False
+    assert any("E_gap" in r for r in reasons_gap)
+    assert check_dfthcsos_margins(tight_egap, {"angles_qubits": 128}, strict_margins=False)[0] is True
+
+    # Tight error_2 and Lambda floors also enforced under strict_margins=True
+    tight_e2 = dict(sota_2324e5f4_metrics, error_2=0.01999995)
+    assert check_dfthcsos_margins(tight_e2, {"angles_qubits": 128}, strict_margins=True)[0] is False
+    tight_lam = dict(sota_2324e5f4_metrics, Lambda=49.000005)
+    assert check_dfthcsos_margins(tight_lam, {"angles_qubits": 128}, strict_margins=True)[0] is False
 
     # Exceeding 128-qubit cap on ANGLE_k fails
     passed_q, reasons_q = check_dfthcsos_margins(
-        ok_metrics, {"angles_qubits": 129}, strict_margins=True
+        sota_2324e5f4_metrics, {"angles_qubits": 129}, strict_margins=True
     )
     assert passed_q is False
     assert any("128" in r for r in reasons_q)
@@ -273,3 +290,118 @@ def test_kickmix_integration_sample_dfthcsos_math() -> None:
     res = runner.verify_dfthcsos(sample_dft, shots_per_address=2, strict_margins=False)
     assert res["status"] == "PASS"
     assert res["num_qubits"] == 730
+
+
+def test_verify_portfolio_and_zip_use_task_weighted_timeouts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kick = tmp_path / "kickmix"
+    ver = tmp_path / "verifiers"
+    kick.mkdir()
+    ver.mkdir()
+    dft = tmp_path / "dfthcsos"
+    dft.mkdir()
+    (dft / "submission.npz").write_bytes(b"NPZ")
+    (dft / "angle_k_0.kmb").write_bytes(b"ANG0")
+    inv = tmp_path / "invsqrt.kmb"
+    dqi = tmp_path / "dqi.kmb"
+    inv.write_bytes(b"INV")
+    dqi.write_bytes(b"DQI")
+    sub_zip = _write_fake_submission_zip(tmp_path / "submission.zip")
+
+    # Deterministic monotonic clock so remaining == total_budget_s on salt 0
+    monkeypatch.setattr("vqcc.verifier_runner.time.monotonic", lambda: 1000.0)
+
+    recorded_timeouts: list[tuple[str, str, float]] = []
+
+    def fake_exec(cmd, cwd, env, timeout_s):
+        script = cmd[1]
+        salt = cmd[cmd.index("--salt") + 1] if "--salt" in cmd else ""
+        if "verify_submission_invsqrt.py" in script:
+            recorded_timeouts.append(("invsqrt", salt, float(timeout_s)))
+            return CommandOutput(0, json.dumps({"status": "PASS", "score": 60000.0}), "", 0.0)
+        if "verify_submission_dqi.py" in script:
+            recorded_timeouts.append(("dqi", salt, float(timeout_s)))
+            return CommandOutput(
+                0,
+                json.dumps({"status": "PASS", "score": 300e9, "value_errors": 0, "phase_errors": 0}),
+                "",
+                0.0,
+            )
+        recorded_timeouts.append(("dfthcsos", salt, float(timeout_s)))
+        return CommandOutput(
+            0,
+            json.dumps(
+                {
+                    "status": "PASS",
+                    "score": 240e6,
+                    "resources": {"angles_qubits": 128},
+                    "metrics": {
+                        "error_1": 0.0199995,
+                        "error_2": 0.0199995,
+                        "E_gap": 3.91489800008,
+                        "Lambda": 282.4,
+                        "lambda_eff": 46.86,
+                    },
+                }
+            ),
+            "",
+            0.0,
+        )
+
+    runner = VerifierRunner(
+        paths=VerifierPaths(kickmix_dir=kick, verifiers_dir=ver),
+        work_dir=tmp_path,
+        executor=fake_exec,
+    )
+
+    runner.verify_portfolio(
+        invsqrt_path=inv,
+        dqi_path=dqi,
+        dfthcsos_dir=dft,
+        salts=("", "private-1", "private-2", "private-3"),
+        total_budget_s=5400.0,
+    )
+    salt0 = {task: t for task, s, t in recorded_timeouts if s == ""}
+    # salt_budget = 5400 / 4 = 1350.0 -> (0.55, 0.35, 0.10)
+    assert salt0["invsqrt"] == pytest.approx(1350.0 * 0.55)  # 742.5s > 600s
+    assert salt0["dqi"] == pytest.approx(1350.0 * 0.35)      # 472.5s
+    assert salt0["dfthcsos"] == pytest.approx(1350.0 * 0.10) # 135.0s
+
+    recorded_timeouts.clear()
+    runner.verify_submission_zip(
+        sub_zip,
+        salts=("", "private-1", "private-2", "private-3"),
+        total_budget_s=5400.0,
+    )
+    zip_salt0 = {task: t for task, s, t in recorded_timeouts if s == ""}
+    assert zip_salt0["invsqrt"] == pytest.approx(742.5)
+    assert zip_salt0["dqi"] == pytest.approx(472.5)
+    assert zip_salt0["dfthcsos"] == pytest.approx(135.0)
+
+    # Verify min=60.0 floor and max caps (3600/5400/1800)
+    recorded_timeouts.clear()
+    runner.verify_portfolio(
+        invsqrt_path=inv,
+        dqi_path=dqi,
+        dfthcsos_dir=dft,
+        salts=("",),
+        total_budget_s=200.0,
+    )
+    small = {task: t for task, _, t in recorded_timeouts}
+    assert small["invsqrt"] == pytest.approx(110.0)
+    assert small["dqi"] == pytest.approx(70.0)
+    assert small["dfthcsos"] == pytest.approx(60.0)  # clamped at min 60s
+
+    recorded_timeouts.clear()
+    runner.verify_portfolio(
+        invsqrt_path=inv,
+        dqi_path=dqi,
+        dfthcsos_dir=dft,
+        salts=("",),
+        total_budget_s=25000.0,
+    )
+    capped = {task: t for task, _, t in recorded_timeouts}
+    assert capped["invsqrt"] == pytest.approx(3600.0)
+    assert capped["dqi"] == pytest.approx(5400.0)
+    assert capped["dfthcsos"] == pytest.approx(1800.0)

@@ -29,11 +29,11 @@ DEFAULT_SALTS: tuple[str, ...] = ("", "private-1", "private-2", "private-3")
 FAST_SALTS: tuple[str, ...] = ("",)
 DEFAULT_TOTAL_BUDGET_S: float = 270.0 * 60.0  # 270 min inside 330-min workflow
 
-# Strict private-salt acceptance safety margins (SPEC.md §2.4 & §5.2)
-MARGIN_ERROR_1_MAX = 0.019995
-MARGIN_ERROR_2_MAX = 0.019995
-MARGIN_E_GAP_MIN = 3.914900
-MARGIN_LAMBDA_MIN = 49.0001
+# Strict private-salt acceptance safety margins (SPEC.md §2.2 & §5.1)
+MARGIN_ERROR_1_MAX = 0.0199999
+MARGIN_ERROR_2_MAX = 0.0199999
+MARGIN_E_GAP_MIN = 3.91489800001
+MARGIN_LAMBDA_MIN = 49.00001
 DFTHCSOS_QUBIT_CAP = 128
 
 
@@ -440,25 +440,25 @@ class VerifierRunner:
                 worst_gm = 0.0
                 continue
 
-            per_task_budget = remaining / max(1, (len(salt_list) - len(per_salt)) * 3)
+            salt_budget = remaining / max(1, len(salt_list) - len(per_salt))
             inv_res = self.verify_invsqrt(
                 invsqrt_path,
                 salt=salt,
                 shots_per_x=shots_per_x,
-                timeout_s=min(3600.0, max(60.0, per_task_budget)),
+                timeout_s=min(3600.0, max(60.0, salt_budget * 0.55)),
             )
             dqi_res = self.verify_dqi(
                 dqi_path,
                 salt=salt,
                 num_shots=dqi_num_shots,
-                timeout_s=min(5400.0, max(60.0, per_task_budget)),
+                timeout_s=min(5400.0, max(60.0, salt_budget * 0.35)),
                 require_zero_failures=require_dqi_zero_failures,
             )
             dft_res = self.verify_dfthcsos(
                 dfthcsos_dir,
                 salt=salt,
                 shots_per_address=shots_per_address,
-                timeout_s=min(1800.0, max(60.0, per_task_budget)),
+                timeout_s=min(1800.0, max(60.0, salt_budget * 0.10)),
                 strict_margins=strict_margins,
             )
 

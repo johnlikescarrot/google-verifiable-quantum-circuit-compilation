@@ -85,9 +85,9 @@ def _is_retryable_kaggle_error(exc: Exception) -> bool:
 def _retry_kaggle_call(
     fn: Callable[[], _T],
     sleep_fn: Callable[[float], None] = time.sleep,
-    max_attempts: int = 6,
-    base_delay: float = 5.0,
-    max_delay: float = 90.0,
+    max_attempts: int = 4,
+    base_delay: float = 3.0,
+    max_delay: float = 30.0,
 ) -> _T:
     """Execute fn with bounded exponential backoff on transient Kaggle API / HTTP errors."""
     attempts = max(1, int(max_attempts))
@@ -383,7 +383,15 @@ class KaggleClient:
         self.api = api
         return api
 
-    def _stream_download(self, url: str, dest_path: Path) -> dict[str, Any]:
+    def _stream_download(
+        self,
+        url: str,
+        dest_path: Path,
+        *,
+        max_attempts: int = 4,
+        base_delay: float = 3.0,
+        max_delay: float = 30.0,
+    ) -> dict[str, Any]:
         """Download via streaming GET (never HEAD), checking Content-Length and deduplicating SHA-256."""
         dest_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -396,7 +404,13 @@ class KaggleClient:
                 raise
             return r
 
-        resp = _retry_kaggle_call(_open_stream, sleep_fn=self._sleep_fn)
+        resp = _retry_kaggle_call(
+            _open_stream,
+            sleep_fn=self._sleep_fn,
+            max_attempts=max_attempts,
+            base_delay=base_delay,
+            max_delay=max_delay,
+        )
 
         content_length_raw = resp.headers.get("Content-Length") or resp.headers.get("content-length")
         expected_bytes = 0
@@ -526,7 +540,15 @@ class KaggleClient:
                 break
         return downloaded
 
-    def _list_kernel_session_output_pages(self, owner: str, slug: str) -> tuple[list[dict[str, str]], str]:
+    def _list_kernel_session_output_pages(
+        self,
+        owner: str,
+        slug: str,
+        *,
+        max_attempts: int = 4,
+        base_delay: float = 3.0,
+        max_delay: float = 30.0,
+    ) -> tuple[list[dict[str, str]], str]:
         """Paginate list_kernel_session_output across all nextPageToken pages."""
         api = self.authenticate()
         all_files: list[dict[str, str]] = []
@@ -540,6 +562,9 @@ class KaggleClient:
                         owner, slug, page_token=tok, page_size=50
                     ),
                     sleep_fn=self._sleep_fn,
+                    max_attempts=max_attempts,
+                    base_delay=base_delay,
+                    max_delay=max_delay,
                 )
             else:
                 from kagglesdk.kernels.types.kernels_api_service import ApiListKernelSessionOutputRequest
@@ -554,7 +579,13 @@ class KaggleClient:
                             req.page_token = tok
                         return kc.kernels.kernels_api_client.list_kernel_session_output(req)
 
-                resp = _retry_kaggle_call(_sdk_list_output, sleep_fn=self._sleep_fn)
+                resp = _retry_kaggle_call(
+                    _sdk_list_output,
+                    sleep_fn=self._sleep_fn,
+                    max_attempts=max_attempts,
+                    base_delay=base_delay,
+                    max_delay=max_delay,
+                )
 
             for item in getattr(resp, "files", None) or []:
                 fname = getattr(item, "file_name", "") or ""
@@ -736,9 +767,14 @@ class KaggleClient:
         self,
         entries: list[dict[str, Any]],
         output_dir: Path | str = "downloads",
+        max_aux_seconds: float = 180.0,
+        max_aux_kernels: int = 12,
+        max_aux_datasets: int = 12,
+        aux_spacing_s: float = 0.2,
     ) -> dict[str, Any]:
         """Download unique dataset_sources and depth-1 kernel_sources within budget guards."""
         api = self.authenticate()
+        aux_t0 = time.monotonic()
         out_root = Path(output_dir)
         if not out_root.is_absolute():
             out_root = self.work_dir / out_root
@@ -760,17 +796,55 @@ class KaggleClient:
                     seen_ks.add(k)
                     unique_kernels.append(k)
 
+        made_api_call = False
+
+        def _budget_exceeded() -> bool:
+            return (time.monotonic() - aux_t0) >= max_aux_seconds
+
+        def _space() -> None:
+            nonlocal made_api_call
+            if made_api_call and aux_spacing_s > 0 and not _budget_exceeded():
+                self._sleep_fn(aux_spacing_s)
+            made_api_call = True
+
         ds_results: list[dict[str, Any]] = []
-        for ds_ref in unique_datasets:
+        for ds_idx, ds_ref in enumerate(unique_datasets):
+            if ds_idx >= max_aux_datasets:
+                ds_results.append(
+                    {
+                        "ref": ds_ref,
+                        "status": "skipped_limit",
+                        "reason": f"exceeded max_aux_datasets={max_aux_datasets}",
+                    }
+                )
+                continue
+            if _budget_exceeded():
+                ds_results.append(
+                    {
+                        "ref": ds_ref,
+                        "status": "skipped_time_budget",
+                        "reason": f"exceeded max_aux_seconds={max_aux_seconds}",
+                    }
+                )
+                continue
+
             ds_dir = out_root / "datasets" / _safe_slug_dir(ds_ref)
             try:
                 files_list: list[tuple[str, int]] = []
                 total_ds_bytes = 0
                 page_token: str | None = None
+                timed_out = False
                 while True:
+                    if _budget_exceeded():
+                        timed_out = True
+                        break
+                    _space()
                     resp = _retry_kaggle_call(
                         lambda dr=ds_ref, tok=page_token: api.dataset_list_files(dr, page_token=tok, page_size=100),
                         sleep_fn=self._sleep_fn,
+                        max_attempts=2,
+                        base_delay=2.0,
+                        max_delay=10.0,
                     )
                     for f in getattr(resp, "files", None) or []:
                         fname = getattr(f, "name", "") or ""
@@ -782,6 +856,16 @@ class KaggleClient:
                     if not page_token:
                         break
 
+                if timed_out:
+                    ds_results.append(
+                        {
+                            "ref": ds_ref,
+                            "status": "skipped_time_budget",
+                            "reason": f"exceeded max_aux_seconds={max_aux_seconds}",
+                        }
+                    )
+                    continue
+
                 ok, reason = self.budget.check_available(ds_dir, total_ds_bytes)
                 if not ok:
                     ds_results.append({"ref": ds_ref, "status": "skipped_budget", "reason": reason, "total_bytes": total_ds_bytes})
@@ -790,30 +874,67 @@ class KaggleClient:
                 ds_dir.mkdir(parents=True, exist_ok=True)
                 downloaded_files: list[str] = []
                 for fname, fbytes in files_list:
+                    if _budget_exceeded():
+                        timed_out = True
+                        break
+                    _space()
                     _retry_kaggle_call(
                         lambda dr=ds_ref, fn=fname, dp=str(ds_dir): api.dataset_download_file(
                             dr, file_name=fn, path=dp, quiet=True, unzip=True
                         ),
                         sleep_fn=self._sleep_fn,
+                        max_attempts=2,
+                        base_delay=2.0,
+                        max_delay=10.0,
                     )
                     target = ds_dir / fname
                     actual = target.stat().st_size if target.exists() else fbytes
                     self.budget.record(actual)
                     downloaded_files.append(_rel_path(target, self.work_dir))
 
-                ds_results.append(
-                    {
-                        "ref": ds_ref,
-                        "status": "ok",
-                        "total_bytes": total_ds_bytes,
-                        "files": downloaded_files,
-                    }
-                )
+                if timed_out:
+                    ds_results.append(
+                        {
+                            "ref": ds_ref,
+                            "status": "skipped_time_budget",
+                            "reason": f"exceeded max_aux_seconds={max_aux_seconds}",
+                            "total_bytes": total_ds_bytes,
+                            "files": downloaded_files,
+                        }
+                    )
+                else:
+                    ds_results.append(
+                        {
+                            "ref": ds_ref,
+                            "status": "ok",
+                            "total_bytes": total_ds_bytes,
+                            "files": downloaded_files,
+                        }
+                    )
             except Exception as exc:
                 ds_results.append({"ref": ds_ref, "status": "error", "error": str(exc)})
 
         ks_results: list[dict[str, Any]] = []
-        for ks_ref in unique_kernels:
+        for ks_idx, ks_ref in enumerate(unique_kernels):
+            if ks_idx >= max_aux_kernels:
+                ks_results.append(
+                    {
+                        "ref": ks_ref,
+                        "status": "skipped_limit",
+                        "reason": f"exceeded max_aux_kernels={max_aux_kernels}",
+                    }
+                )
+                continue
+            if _budget_exceeded():
+                ks_results.append(
+                    {
+                        "ref": ks_ref,
+                        "status": "skipped_time_budget",
+                        "reason": f"exceeded max_aux_seconds={max_aux_seconds}",
+                    }
+                )
+                continue
+
             ks_dir = out_root / "aux_kernels" / _safe_slug_dir(ks_ref)
             ok, reason = self.budget.check_available(ks_dir, 0)
             if not ok:
@@ -821,34 +942,79 @@ class KaggleClient:
                 continue
             try:
                 ks_dir.mkdir(parents=True, exist_ok=True)
+                _space()
                 _retry_kaggle_call(
                     lambda kr=ks_ref, kp=str(ks_dir): api.kernels_pull(kr, path=kp, metadata=True, quiet=True),
                     sleep_fn=self._sleep_fn,
+                    max_attempts=2,
+                    base_delay=2.0,
+                    max_delay=10.0,
                 )
+                if _budget_exceeded():
+                    ks_results.append(
+                        {
+                            "ref": ks_ref,
+                            "status": "skipped_time_budget",
+                            "reason": f"exceeded max_aux_seconds={max_aux_seconds}",
+                            "dir": _rel_path(ks_dir, self.work_dir),
+                        }
+                    )
+                    continue
+
                 owner, slug = _split_ref(ks_ref)
-                out_files, log_text = self._list_kernel_session_output_pages(owner, slug)
+                _space()
+                out_files, log_text = self._list_kernel_session_output_pages(
+                    owner,
+                    slug,
+                    max_attempts=2,
+                    base_delay=2.0,
+                    max_delay=10.0,
+                )
                 if log_text:
                     (ks_dir / f"{slug}.log").write_text(log_text, encoding="utf-8")
                 ks_out_dir = ks_dir / "output"
                 downloaded_ks_files: list[dict[str, Any]] = []
+                timed_out = False
                 for out_item in out_files:
+                    if _budget_exceeded():
+                        timed_out = True
+                        break
                     rel_name = posixpath.normpath(out_item["file_name"].replace("\\", "/")).lstrip("/")
                     if rel_name.startswith("..") or "/../" in f"/{rel_name}":
                         continue
                     dest = (ks_out_dir / rel_name).resolve()
                     if not str(dest).startswith(str(ks_out_dir.resolve())):
                         continue
-                    info = self._stream_download(out_item["url"], dest)
+                    _space()
+                    info = self._stream_download(
+                        out_item["url"],
+                        dest,
+                        max_attempts=2,
+                        base_delay=2.0,
+                        max_delay=10.0,
+                    )
                     info["name"] = rel_name
                     downloaded_ks_files.append(info)
-                ks_results.append(
-                    {
-                        "ref": ks_ref,
-                        "status": "ok",
-                        "file_count": len(downloaded_ks_files),
-                        "dir": _rel_path(ks_dir, self.work_dir),
-                    }
-                )
+
+                if timed_out:
+                    ks_results.append(
+                        {
+                            "ref": ks_ref,
+                            "status": "skipped_time_budget",
+                            "reason": f"exceeded max_aux_seconds={max_aux_seconds}",
+                            "file_count": len(downloaded_ks_files),
+                            "dir": _rel_path(ks_dir, self.work_dir),
+                        }
+                    )
+                else:
+                    ks_results.append(
+                        {
+                            "ref": ks_ref,
+                            "status": "ok",
+                            "file_count": len(downloaded_ks_files),
+                            "dir": _rel_path(ks_dir, self.work_dir),
+                        }
+                    )
             except Exception as exc:
                 ks_results.append({"ref": ks_ref, "status": "error", "error": str(exc)})
 
@@ -861,6 +1027,9 @@ class KaggleClient:
         limit: int = 10,
         download_competition: bool = True,
         download_aux_sources: bool = True,
+        aux_max_seconds: float | None = None,
+        aux_max_kernels: int | None = None,
+        aux_max_datasets: int | None = None,
     ) -> dict[str, Any]:
         """Execute full R1 download pipeline and emit analysis/top10_manifest.json."""
         comp_files: list[dict[str, Any]] = []
@@ -870,7 +1039,14 @@ class KaggleClient:
         entries = self.fetch_top_kernels(output_dir=output_dir, limit=limit)
         aux_sources: dict[str, Any] = {"datasets": [], "kernels": []}
         if download_aux_sources:
-            aux_sources = self.download_auxiliary_sources(entries, output_dir=output_dir)
+            aux_kwargs: dict[str, Any] = {}
+            if aux_max_seconds is not None:
+                aux_kwargs["max_aux_seconds"] = float(aux_max_seconds)
+            if aux_max_kernels is not None:
+                aux_kwargs["max_aux_kernels"] = int(aux_max_kernels)
+            if aux_max_datasets is not None:
+                aux_kwargs["max_aux_datasets"] = int(aux_max_datasets)
+            aux_sources = self.download_auxiliary_sources(entries, output_dir=output_dir, **aux_kwargs)
 
         manifest = {
             "competition": COMPETITION_SLUG,
@@ -1033,6 +1209,9 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional per-file Content-Length cap in MiB (useful for fast local smoke tests)",
     )
+    parser.add_argument("--max-aux-seconds", type=float, default=180.0, help="Wall-clock cap for auxiliary downloads")
+    parser.add_argument("--max-aux-kernels", type=int, default=12, help="Max auxiliary kernels to process")
+    parser.add_argument("--max-aux-datasets", type=int, default=12, help="Max auxiliary datasets to process")
     args = parser.parse_args(argv)
 
     if args.prepare_bundle_dir:
@@ -1053,6 +1232,9 @@ def main(argv: list[str] | None = None) -> int:
         limit=args.limit,
         download_competition=not args.skip_competition,
         download_aux_sources=not args.skip_aux_sources,
+        aux_max_seconds=args.max_aux_seconds,
+        aux_max_kernels=args.max_aux_kernels,
+        aux_max_datasets=args.max_aux_datasets,
     )
     print(f"Downloaded {len(manifest['entries'])} top kernels into {args.output_dir}")
     return 0

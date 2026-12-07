@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import struct
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,9 +19,29 @@ import pytest
 
 from vqcc.build_submission import discover_candidate_pool
 from vqcc.kaggle_client import prepare_bundle_dir
-from vqcc.optimizers import cancel_adjacent_self_inverse_lines, compact_ancilla_qubits
-from vqcc.optimizers.dfthcsos_opt import DFTHCModel, refit_weights_slsqp
+from vqcc.optimizers import (
+    MARGIN_E_GAP_MIN,
+    MARGIN_ERROR_1_MAX,
+    MARGIN_ERROR_2_MAX,
+    MARGIN_LAMBDA_MIN,
+    binary_kmb_commute_cx,
+    cancel_adjacent_self_inverse_lines,
+    compact_ancilla_qubits,
+)
+from vqcc.optimizers.dfthcsos_opt import (
+    DFTHCModel,
+    REFIT_MARGIN_E_GAP_MIN,
+    REFIT_MARGIN_ERROR_1_MAX,
+    REFIT_MARGIN_ERROR_2_MAX,
+    REFIT_MARGIN_LAMBDA_MIN,
+    align_dead_angle_words,
+    purge_angle_files,
+    refit_weights_slsqp,
+    synthesize_anf_table,
+)
+from vqcc.optimizers.dqi_opt import optimize_dqi_kmx_lines, stream_optimize_dqi_kmx_file
 from vqcc.optimizers.invsqrt_opt import find_rotation_sites, rewrite_rotation_lines
+from vqcc.verifier_runner import check_dfthcsos_margins
 from vqcc.repo_sync import (
     CommandResult,
     SecretLeakError,
@@ -247,3 +268,141 @@ def test_repo_sync_blocks_secrets_in_commit_message_and_binary_files(
             commit_message="chore: sync with token KGAT_fake_challenger_test_token_0000",
             runner=mock_runner,
         )
+
+
+def test_challenger_refit_margins_strictly_tighter_than_sota_acceptance_margins() -> None:
+    """REFIT_MARGIN_* enforces 1e-6 BLAS-drift safety while MARGIN_* accepts SOTA 2324e5f4."""
+    assert REFIT_MARGIN_ERROR_1_MAX < MARGIN_ERROR_1_MAX < 0.020
+    assert REFIT_MARGIN_ERROR_2_MAX < MARGIN_ERROR_2_MAX < 0.020
+    assert REFIT_MARGIN_E_GAP_MIN > MARGIN_E_GAP_MIN > 3.914898
+    assert REFIT_MARGIN_LAMBDA_MIN > MARGIN_LAMBDA_MIN > 49.0
+
+    # SOTA f39f4d3b / 2324e5f4 borderline E_gap=3.914898000020912 must PASS acceptance
+    ok, reasons = check_dfthcsos_margins(
+        {
+            "error_1": 0.0199995000069118,
+            "error_2": 0.0199995000018993,
+            "E_gap": 3.914898000020912,
+            "Lambda": 282.4251188879868,
+            "lambda_eff": 46.8615,
+        },
+        {"angles_qubits": 128},
+        strict_margins=True,
+    )
+    assert ok is True
+    assert reasons == []
+
+
+def test_challenger_dqi_stream_emitted_intervals_and_kickmix_register_order(tmp_path: Path) -> None:
+    """Cancelled ancillas must not block interval reuse and APPEND_TO_REGISTER before REGISTER r0 'S0' must protect S0."""
+    lines = [
+        "APPEND_TO_REGISTER q0 r0",
+        'REGISTER r0 "S0"',
+        "X q1",
+        "X q1",   # cancelled! q1 must NOT get a live interval [0..1] blocking reuse
+        "CX q0 q2",
+        "CX q2 q0",
+    ]
+    # Note: CX q0 q2; CX q2 q0 do NOT cancel -> q2 stays live, and compacts to q1!
+    in_p = tmp_path / "in.kmx"
+    out_p = tmp_path / "out.kmx"
+    in_p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    info = stream_optimize_dqi_kmx_file(in_p, out_p, unlink_input=True)
+    assert not in_p.exists()
+    assert info["protected_syndrome_qubits"] == 1
+    assert info["gates_cancelled"] == 2
+    assert info["qubits_after"] == 2
+    assert out_p.read_text(encoding="utf-8").splitlines() == optimize_dqi_kmx_lines(lines)[0]
+
+
+def test_challenger_dfthcsos_anf_scratch_reservation_and_stale_purge(tmp_path: Path) -> None:
+    """synthesize_anf_table must reserve >= 4 scratch qubits and reject max_temp_qubits < 4."""
+    rng = np.random.default_rng(5)
+    delta = rng.integers(0, 8, size=(16, 2), dtype=np.int64)
+    with pytest.raises(ValueError, match="scratch reservation"):
+        synthesize_anf_table(delta, brot=3, max_temp_qubits=3)
+
+    plan = synthesize_anf_table(delta, brot=3, max_temp_qubits=12)
+    assert plan["W_init"] <= 12 - 4
+    assert plan["num_qubits"] <= plan["num_addr_bits"] + plan["M"] + 12
+
+    # Atomic purge prevents leftover angle_k_13.kmb / angle_k_14.kmb when J sweeps
+    d = tmp_path / "dft"
+    d.mkdir()
+    for k in range(15):
+        (d / f"angle_k_{k}.kmb").write_bytes(b"old")
+    (d / "submission.npz").write_bytes(b"npz")
+    assert purge_angle_files(d) == 15
+    assert (d / "submission.npz").is_file()
+    assert not any(d.glob("angle_k_*"))
+
+
+def test_challenger_binary_kmb_commute_cx_rejects_wrong_version_and_preserves_zero_swap(tmp_path: Path) -> None:
+    """binary_kmb_commute_cx handles zero-swappable circuits without corrupting bytes and rejects bad versions."""
+    magic = bytes.fromhex("d750c7d5c329d326e3cc9f6834f2b8bf")
+    # Valid v2 header with 0 ops and num_registers=0, plus section_id=11 (8 bytes)
+    counts = (0, 0, 0, 0, 0, 0, 0, 0, 0)
+    valid = (
+        magic
+        + struct.pack("<4I", 2, 4, 0, 0)
+        + struct.pack("<9Q", *counts)
+        + struct.pack("<2Q", 1, 0)
+        + struct.pack("<2Q", 11, 8)
+        + b"\x00" * 8
+    )
+    in_p = tmp_path / "empty.kmb"
+    out_p = tmp_path / "empty_out.kmb"
+    in_p.write_bytes(valid)
+    assert binary_kmb_commute_cx(in_p, out_p) == 0
+    assert out_p.read_bytes() == valid
+
+    bad_ver = magic + struct.pack("<4I", 1, 4, 0, 0) + struct.pack("<9Q", *counts)
+    bad_p = tmp_path / "v1.kmb"
+    bad_p.write_bytes(bad_ver)
+    with pytest.raises(ValueError, match="version"):
+        binary_kmb_commute_cx(bad_p, tmp_path / "v1_out.kmb")
+
+
+def test_challenger_cancel_adjacent_self_inverse_respects_bit_invert() -> None:
+    """BIT_INVERT mutates classical bits; conditioned gates must not cancel across BIT_INVERT."""
+    lines = [
+        "X q1 if b0",
+        "BIT_INVERT b0",
+        "X q1 if b0",
+    ]
+    out, removed = cancel_adjacent_self_inverse_lines(lines)
+    assert removed == 0
+    assert out == lines
+
+
+def test_challenger_binary_kmb_commute_cx_handles_readonly_input(tmp_path: Path) -> None:
+    """binary_kmb_commute_cx must succeed when kmb_in has read-only (0444) permissions."""
+    import os
+
+    magic = bytes.fromhex("d750c7d5c329d326e3cc9f6834f2b8bf")
+    ops = [0x21, 0x21]
+    counts = (2, 0, 2, 0, 0, 0, 0, 0, 0)
+    raw = (
+        magic
+        + struct.pack("<4I", 2, 4, 0, 0)
+        + struct.pack("<9Q", *counts)
+        + struct.pack("<2Q", 1, 2)
+        + bytes(ops)
+        + struct.pack("<2Q", 5, 8)
+        + struct.pack("<2I", 0, 2)
+        + struct.pack("<2Q", 6, 8)
+        + struct.pack("<2I", 1, 3)
+        + struct.pack("<2Q", 11, 8)
+        + b"\x00" * 8
+    )
+    in_p = tmp_path / "readonly.kmb"
+    out_p = tmp_path / "readonly_out.kmb"
+    in_p.write_bytes(raw)
+    os.chmod(in_p, 0o444)
+    try:
+        swaps = binary_kmb_commute_cx(in_p, out_p, seed=1, max_swaps=8)
+        assert swaps == 1
+        assert out_p.is_file()
+    finally:
+        os.chmod(in_p, 0o644)

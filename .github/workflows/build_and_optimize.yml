@@ -37,6 +37,10 @@ permissions:
   contents: write
   actions: write
 
+concurrency:
+  group: build-and-optimize-${{ (github.event_name == 'push' || github.event_name == 'workflow_run') && 'main-auto' || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   build-and-optimize:
     runs-on: ubuntu-latest
@@ -138,16 +142,29 @@ jobs:
           )
 
           # If top10-bundle was missing/expired OR omitted large dqi.kmb (>450 MB bundle cap),
-          # re-fetch top kernel outputs / datasets directly from Kaggle within disk budget.
+          # re-fetch top kernel outputs directly from Kaggle first (fast, no aux), then bounded aux only if needed.
           if not pool["dqi"] or not pool["invsqrt"] or not pool["dfthcsos"]:
-              print("Backfilling missing candidates directly from Kaggle top-10 kernels & auxiliary sources...")
+              print("Backfilling missing candidates directly from Kaggle top-10 kernels...")
               client.run_download(
                   output_dir="downloads",
-                  manifest_path="analysis/top10_manifest.json",
+                  manifest_path="artifacts/_backfill_manifest.json",
                   limit=10,
                   download_competition=False,
-                  download_aux_sources=True,
+                  download_aux_sources=False,
               )
+              pool_mid = discover_candidate_pool(".", manifest_path="artifacts/_backfill_manifest.json", include_sample_submission=False)
+              if not pool_mid["dqi"] or not pool_mid["invsqrt"] or not pool_mid["dfthcsos"]:
+                  print("Still missing candidates after top-10 kernel backfill; running bounded auxiliary source backfill...")
+                  client.run_download(
+                      output_dir="downloads",
+                      manifest_path="artifacts/_backfill_manifest.json",
+                      limit=10,
+                      download_competition=False,
+                      download_aux_sources=True,
+                      aux_max_seconds=90.0,
+                      aux_max_kernels=3,
+                      aux_max_datasets=3,
+                  )
               pool_after = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json", include_sample_submission=True)
               print("Candidates present after backfill:", {k: len(v) for k, v in pool_after.items()})
           PY
@@ -155,7 +172,7 @@ jobs:
       - name: Run unit & Python 3.13 integration tests
         run: |
           PYTHONPATH=src pytest -v -m "not integration" tests/
-          PYTHONPATH=src pytest -v -m integration tests/
+          PYTHONPATH=src:downloads/competition/verifiers pytest -v -m "integration" tests/
 
       - name: Build, optimize, and multi-salt verify submission.zip
         run: |

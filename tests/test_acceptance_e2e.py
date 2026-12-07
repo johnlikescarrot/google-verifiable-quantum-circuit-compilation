@@ -819,6 +819,43 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         assert conc == {"group": "repo-sync-main", "cancel-in-progress": False}
 
 
+def test_build_and_optimize_workflow_round3_contracts() -> None:
+    """Verify Round 3 concurrency, smart dqi-first backfill, and Python 3.13 integration test wiring."""
+    bo_path = REPO_ROOT / ".github" / "workflows" / "build_and_optimize.yml"
+    bo_raw = bo_path.read_text(encoding="utf-8")
+    bo = yaml.safe_load(bo_raw)
+    assert isinstance(bo, dict)
+    assert scan_text_for_secrets(bo_raw) == []
+
+    # Event-scoped concurrency: workflow_run/push share 'main-auto', workflow_dispatch/schedule stay isolated via run_id
+    conc = bo.get("concurrency")
+    assert conc == {
+        "group": "build-and-optimize-${{ (github.event_name == 'push' || github.event_name == 'workflow_run') && 'main-auto' || github.run_id }}",
+        "cancel-in-progress": True,
+    }
+
+    steps = bo["jobs"]["build-and-optimize"]["steps"]
+    backfill_step = next(
+        s for s in steps if isinstance(s, dict) and s.get("name") == "Download competition binaries & backfill missing SOTA candidates"
+    )
+    bf_run = backfill_step["run"]
+    assert 'if not pool["dqi"] or not pool["invsqrt"] or not pool["dfthcsos"]:' in bf_run
+    assert 'manifest_path="artifacts/_backfill_manifest.json"' in bf_run
+    assert "download_aux_sources=False" in bf_run
+    assert "download_aux_sources=True" in bf_run
+    assert "aux_max_seconds=90.0" in bf_run
+    assert "aux_max_kernels=3" in bf_run
+    assert "aux_max_datasets=3" in bf_run
+    # Backfill must run fast top-10 kernel fetch BEFORE bounded aux fallback
+    assert bf_run.index("download_aux_sources=False") < bf_run.index("download_aux_sources=True")
+
+    test_step = next(
+        s for s in steps if isinstance(s, dict) and s.get("name") == "Run unit & Python 3.13 integration tests"
+    )
+    assert 'PYTHONPATH=src pytest -v -m "not integration" tests/' in test_step["run"]
+    assert 'PYTHONPATH=src:downloads/competition/verifiers pytest -v -m "integration" tests/' in test_step["run"]
+
+
 def test_workspace_state_schema_and_readme_sync_status() -> None:
     """Validate repository state/best_submission.json schema, README SYNC_STATUS, and .gitignore."""
     state_path = REPO_ROOT / "state" / "best_submission.json"

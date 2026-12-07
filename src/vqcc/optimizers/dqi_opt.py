@@ -4,19 +4,26 @@ Targets the quadratic Q^2 * T cost scaling of the Reed-Solomon MBUC decoder:
 1. Enforces the strict zero-Z_POW contract.
 2. Cancels adjacent/commuting self-inverse gates (X, CX, CCX, CCZ, CSWAP, SWAP).
 3. Performs exact live-interval ancilla qubit compaction (`< 900` qubits) protecting
-   all `S0..S{n-1}` syndrome registers and `PUSH_CONDITION`/`POP_CONDITION` scopes.
-4. Supports salt-robust commuting-gate re-draw search (preserving exact circuit
-   semantics while obtaining a 0-failed-shot SHA-256 draw across all private salts).
+   all `S0..S{n-1}` syndrome registers and `PUSH_CONDITION`/`POP_CONDITION` scopes,
+   including disk-backed streaming compaction for ~1 GB / ~132M-line circuits.
+4. Supports salt-robust commuting-gate re-draw search (both `.kmx` and O(1)-RAM
+   `.kmb` v2 columnar `CX` commutation via `binary_kmb_commute_cx`).
 """
 
 from __future__ import annotations
 
+import gc
+import os
 import random
 import shutil
+import time
 from pathlib import Path
 from typing import Any, Sequence
 
 from vqcc.optimizers import (
+    BARRIER_OPS,
+    MEASUREMENT_OPS,
+    SELF_INVERSE_OPS,
     KickmixUnavailableError,
     OptimizerResult,
     cancel_adjacent_self_inverse_lines,
@@ -27,6 +34,11 @@ from vqcc.optimizers import (
     parse_kmx_line,
     sha256_file,
 )
+
+_MIN_STREAM_FREE_BYTES = 6 * 1024**3
+_MIN_STREAM_REMAINING_SECONDS = 1800.0
+_STREAM_FLUSH_OPS = BARRIER_OPS | MEASUREMENT_OPS | frozenset({"BIT_INVERT", "DEBUG_PRINT"})
+_STREAM_UNMAPPED_OPS = frozenset({"REGISTER", "PUSH_CONDITION", "POP_CONDITION", "MARK", "INFO_TAG"})
 
 
 def has_z_pow(lines: Sequence[str]) -> bool:
@@ -39,22 +51,30 @@ def has_z_pow(lines: Sequence[str]) -> bool:
 
 
 def detect_syndrome_qubits(lines: Sequence[str]) -> set[int]:
-    """Identify protected syndrome qubits from REGISTER/APPEND_TO_REGISTER declarations."""
+    """Identify protected syndrome qubits from REGISTER/APPEND_TO_REGISTER declarations.
+
+    Supports both 1-arg (`REGISTER S0` followed by `APPEND_TO_REGISTER q0 S0`) and
+    2-arg kickmix format (`APPEND_TO_REGISTER q0 r0` followed by `REGISTER r0 "S0"`).
+    """
+    reg_names: dict[str, str] = {}
     reg_qubits: dict[str, list[int]] = {}
     current_reg: str | None = None
     for raw in lines:
         op, args, _ = parse_kmx_line(raw)
         if op == "REGISTER" and args:
-            current_reg = args[0]
-            reg_qubits.setdefault(current_reg, [])
+            reg_id = args[0]
+            reg_name = (args[1] if len(args) >= 2 else args[0]).strip('"')
+            current_reg = reg_id
+            reg_names[reg_id] = reg_name
+            reg_qubits.setdefault(reg_id, [])
         elif op == "APPEND_TO_REGISTER" and args:
             target_reg = args[1] if len(args) >= 2 else current_reg
             if target_reg is not None:
                 reg_qubits.setdefault(target_reg, []).extend(extract_qubit_indices([args[0]]))
 
     protected: set[int] = set()
-    for reg_name, qids in reg_qubits.items():
-        if reg_name.startswith("S"):
+    for reg_id, qids in reg_qubits.items():
+        if reg_names.get(reg_id, reg_id).startswith("S"):
             protected.update(qids)
     # Fallback: if no explicit S* REGISTER lines exist, protect any APPEND_TO_REGISTER qubits
     if not protected:
@@ -121,6 +141,418 @@ def optimize_dqi_kmx_lines(lines: Sequence[str]) -> tuple[list[str], dict[str, A
     }
 
 
+def _canon_gate_key(op: str, args: list[str]) -> tuple[str, tuple[str, ...]]:
+    """Lightweight canonical key for self-inverse gate matching without extra allocations."""
+    c_op = "CX" if op == "CNOT" else op
+    n_args = len(args)
+    if n_args == 2 and (c_op == "CZ" or c_op == "SWAP"):
+        a0, a1 = args[0], args[1]
+        return c_op, (a0, a1) if a0 <= a1 else (a1, a0)
+    if n_args == 3:
+        a0, a1, a2 = args[0], args[1], args[2]
+        if c_op == "CCX":
+            return c_op, (a0, a1, a2) if a0 <= a1 else (a1, a0, a2)
+        if c_op == "CSWAP":
+            return c_op, (a0, a1, a2) if a1 <= a2 else (a0, a2, a1)
+        if c_op == "CCZ":
+            return c_op, tuple(sorted(args))
+    return c_op, tuple(args)
+
+
+def stream_optimize_dqi_kmx_file(
+    kmx_in: Path | str,
+    kmx_out: Path | str,
+    *,
+    window_size: int = 64,
+    unlink_input: bool = False,
+) -> dict[str, Any]:
+    """Two-pass disk-backed streaming gate cancellation and ancilla compaction for DQI .kmx files.
+
+    Pass 1 streams `kmx_in` line-by-line using lightweight string splitting, runs
+    bounded-window self-inverse gate cancellation, collects `REGISTER` /
+    `APPEND_TO_REGISTER` declarations (resolving protected `S*` syndrome qubits after
+    Pass 1 completes), and records qubit live intervals + `PUSH_CONDITION` /
+    `POP_CONDITION` scopes only on evicted/emitted lines. Writes surviving lines to a
+    temporary Pass-1 file and unlinks `kmx_in` (when `unlink_input=True`) before Pass 2.
+
+    Pass 2 computes exact greedy interval coloring on non-`S*` ancillas and streams
+    the Pass-1 file line-by-line to `kmx_out` with remapped `q<id>` tokens.
+    """
+    in_p = Path(kmx_in).resolve()
+    out_p = Path(kmx_out).resolve()
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    if not in_p.is_file():
+        raise FileNotFoundError(f"dqi .kmx input not found: {in_p}")
+
+    pass1_path = out_p.with_name(f".{out_p.name}.pass1.kmx.tmp")
+    pass2_tmp = out_p.with_name(f".{out_p.name}.pass2.kmx.tmp")
+
+    reg_names: dict[str, str] = {}
+    reg_qubits: dict[str, list[int]] = {}
+    current_reg: str | None = None
+
+    all_qubits: set[int] = set()
+    cond_stack: list[int] = []
+    block_touches: dict[int, set[int]] = {}
+    first_use: dict[int, int] = {}
+    last_use: dict[int, int] = {}
+
+    emitted_idx = 0
+    lines_in = 0
+    gates_removed = 0
+    q_to_id: dict[str, int] = {}
+
+    # Window entries: (stripped_line, canon_op, canon_args, cond_suffix, qids_tuple, cbits_tuple)
+    window: list[tuple[str, str, tuple[str, ...], str, tuple[int, ...], tuple[str, ...]]] = []
+
+    flush_ops = _STREAM_FLUSH_OPS
+    self_inv_ops = SELF_INVERSE_OPS
+
+    try:
+        with in_p.open("r", encoding="utf-8", buffering=4 * 1024 * 1024) as in_fh, pass1_path.open(
+            "w", encoding="utf-8", buffering=4 * 1024 * 1024
+        ) as pass1_fh:
+            p1_write = pass1_fh.write
+
+            def _emit_line(line_str: str, op_name: str, qids_t: tuple[int, ...]) -> None:
+                nonlocal emitted_idx
+                p1_write(f"{line_str}\n")
+                idx = emitted_idx
+                emitted_idx += 1
+
+                if op_name == "PUSH_CONDITION":
+                    cond_stack.append(idx)
+                    block_touches[idx] = set()
+                    return
+                if op_name == "POP_CONDITION":
+                    if cond_stack:
+                        b_start = cond_stack.pop()
+                        touched = block_touches.pop(b_start, set())
+                        for q in touched:
+                            if q not in first_use or b_start < first_use[q]:
+                                first_use[q] = b_start
+                            if q not in last_use or idx > last_use[q]:
+                                last_use[q] = idx
+                            if cond_stack:
+                                block_touches[cond_stack[-1]].add(q)
+                    return
+                if op_name == "REGISTER" or op_name == "APPEND_TO_REGISTER":
+                    if qids_t:
+                        all_qubits.update(qids_t)
+                    return
+
+                if not qids_t:
+                    return
+                all_qubits.update(qids_t)
+                if cond_stack:
+                    cur_block = block_touches[cond_stack[-1]]
+                    for q in qids_t:
+                        if q not in first_use or idx < first_use[q]:
+                            first_use[q] = idx
+                        if q not in last_use or idx > last_use[q]:
+                            last_use[q] = idx
+                        cur_block.add(q)
+                else:
+                    for q in qids_t:
+                        if q not in first_use:
+                            first_use[q] = idx
+                        last_use[q] = idx
+
+            def _flush_window() -> None:
+                for ev_raw, ev_op, _, _, ev_qids, _ in window:
+                    _emit_line(ev_raw, ev_op, ev_qids)
+                window.clear()
+
+            for raw in in_fh:
+                stripped = raw.strip()
+                if not stripped or stripped[0] == "#":
+                    continue
+                lines_in += 1
+
+                tokens = stripped.split()
+                op = tokens[0]
+
+                if op == "Z_POW":
+                    raise ValueError("Z_POW gates are forbidden in Benchmark II (DQI).")
+
+                if op == "REGISTER":
+                    _flush_window()
+                    if len(tokens) >= 2:
+                        parts = stripped.split(None, 2)
+                        reg_id = parts[1]
+                        reg_name = (parts[2] if len(parts) >= 3 else parts[1]).strip('"')
+                        current_reg = reg_id
+                        reg_names[reg_id] = reg_name
+                        reg_qubits.setdefault(reg_id, [])
+                    _emit_line(stripped, op, ())
+                    continue
+
+                if op == "APPEND_TO_REGISTER":
+                    _flush_window()
+                    qids_reg: tuple[int, ...] = ()
+                    if len(tokens) >= 2:
+                        arg0 = tokens[1]
+                        target_reg = tokens[2] if len(tokens) >= 3 else current_reg
+                        if len(arg0) > 1 and arg0[0] == "q" and arg0[1:].isdigit():
+                            qid = int(arg0[1:])
+                            q_to_id[arg0] = qid
+                            qids_reg = (qid,)
+                            if target_reg is not None:
+                                reg_qubits.setdefault(target_reg, []).append(qid)
+                    _emit_line(stripped, op, qids_reg)
+                    continue
+
+                if " if " in stripped:
+                    if len(tokens) >= 3 and tokens[-2] == "if":
+                        args = tokens[1:-2]
+                        cond = f"if {tokens[-1]}"
+                    elif "if" in tokens[1:]:
+                        if_idx = tokens.index("if", 1)
+                        args = tokens[1:if_idx]
+                        cond = " ".join(tokens[if_idx:])
+                    else:
+                        args = tokens[1:]
+                        cond = ""
+                else:
+                    args = tokens[1:]
+                    cond = ""
+
+                qids_list: list[int] = []
+                cbits_list: list[str] = []
+                for tok in args:
+                    qid_cached = q_to_id.get(tok)
+                    if qid_cached is not None:
+                        qids_list.append(qid_cached)
+                    elif len(tok) > 1:
+                        c0 = tok[0]
+                        if c0 == "q" and tok[1:].isdigit():
+                            qid_val = int(tok[1:])
+                            if len(q_to_id) < 8192:
+                                q_to_id[tok] = qid_val
+                            qids_list.append(qid_val)
+                        elif c0 == "b" and tok[1:].isdigit():
+                            cbits_list.append(tok)
+                if cond:
+                    for tok in cond.split():
+                        if len(tok) > 1 and tok[0] == "b" and tok[1:].isdigit():
+                            cbits_list.append(tok)
+
+                qids_t = tuple(qids_list)
+                cbits_t = tuple(cbits_list)
+
+                if op in flush_ops:
+                    _flush_window()
+                    _emit_line(stripped, op, qids_t)
+                    continue
+
+                if op not in self_inv_ops:
+                    c_op, c_args = op, tuple(args)
+                    window.append((stripped, c_op, c_args, cond, qids_t, cbits_t))
+                    if len(window) > window_size:
+                        ev_raw, ev_op, _, _, ev_qids, _ = window.pop(0)
+                        _emit_line(ev_raw, ev_op, ev_qids)
+                    continue
+
+                # Inline canonical key for common self-inverse gates
+                n_args = len(args)
+                c_op = "CX" if op == "CNOT" else op
+                if n_args == 2 and (c_op == "CZ" or c_op == "SWAP"):
+                    a0, a1 = args[0], args[1]
+                    c_args = (a0, a1) if a0 <= a1 else (a1, a0)
+                elif n_args == 3:
+                    a0, a1, a2 = args[0], args[1], args[2]
+                    if c_op == "CCX":
+                        c_args = (a0, a1, a2) if a0 <= a1 else (a1, a0, a2)
+                    elif c_op == "CSWAP":
+                        c_args = (a0, a1, a2) if a1 <= a2 else (a0, a2, a1)
+                    elif c_op == "CCZ":
+                        c_args = tuple(sorted(args))
+                    else:
+                        c_args = tuple(args)
+                else:
+                    c_args = tuple(args)
+                matched_idx = -1
+                for idx in range(len(window) - 1, -1, -1):
+                    _, p_op, p_args, p_cond, p_qids, p_cbits = window[idx]
+                    if p_op == c_op and p_args == c_args and p_cond == cond:
+                        matched_idx = idx
+                        break
+                    overlap = False
+                    for q in qids_t:
+                        if q in p_qids:
+                            overlap = True
+                            break
+                    if overlap:
+                        break
+                    if cbits_t and p_cbits and p_op not in self_inv_ops:
+                        c_overlap = False
+                        for b in cbits_t:
+                            if b in p_cbits:
+                                c_overlap = True
+                                break
+                        if c_overlap:
+                            break
+
+                if matched_idx >= 0:
+                    window.pop(matched_idx)
+                    gates_removed += 2
+                else:
+                    window.append((stripped, c_op, c_args, cond, qids_t, cbits_t))
+                    if len(window) > window_size:
+                        ev_raw, ev_op, _, _, ev_qids, _ = window.pop(0)
+                        _emit_line(ev_raw, ev_op, ev_qids)
+
+            _flush_window()
+
+            # Flush any unclosed condition blocks defensively
+            end_idx = max(0, emitted_idx - 1)
+            while cond_stack:
+                b_start = cond_stack.pop()
+                for q in block_touches.pop(b_start, set()):
+                    if q not in first_use or b_start < first_use[q]:
+                        first_use[q] = b_start
+                    if q not in last_use or end_idx > last_use[q]:
+                        last_use[q] = end_idx
+
+        # Unlink tmp input immediately after Pass 1 finishes (before Pass 2 begins)
+        if unlink_input:
+            in_p.unlink(missing_ok=True)
+
+        # Resolve protected syndrome qubits AFTER Pass 1 completes
+        protected: set[int] = set()
+        for reg_id, qids in reg_qubits.items():
+            if reg_names.get(reg_id, reg_id).startswith("S"):
+                protected.update(qids)
+        if not protected:
+            for qids in reg_qubits.values():
+                protected.update(qids)
+
+        if not all_qubits:
+            os.replace(pass1_path, out_p)
+            return {
+                "gates_cancelled": gates_removed,
+                "qubits_before": 0,
+                "qubits_after": 0,
+                "protected_syndrome_qubits": len(protected),
+                "lines_in": lines_in,
+                "lines_out": emitted_idx,
+            }
+
+        orig_num_qubits = max(all_qubits) + 1
+        max_protected = max(protected) if protected else -1
+        ancillas = sorted(q for q in all_qubits if q not in protected)
+
+        if not ancillas:
+            os.replace(pass1_path, out_p)
+            return {
+                "gates_cancelled": gates_removed,
+                "qubits_before": orig_num_qubits,
+                "qubits_after": orig_num_qubits,
+                "protected_syndrome_qubits": len(protected),
+                "lines_in": lines_in,
+                "lines_out": emitted_idx,
+            }
+
+        free_low_ids = [i for i in range(max_protected + 1) if i not in protected]
+        next_high_id = max_protected + 1
+        intervals = sorted(
+            [(first_use[q], last_use[q], q) for q in ancillas if q in first_use],
+            key=lambda item: (item[0], item[1], item[2]),
+        )
+
+        slots: list[tuple[int, int]] = []
+        remap: dict[int, int] = {}
+        for start, end, q in intervals:
+            chosen_idx: int | None = None
+            for s_idx, (phys_id, s_end) in enumerate(slots):
+                if s_end < start:
+                    chosen_idx = s_idx
+                    slots[s_idx] = (phys_id, end)
+                    remap[q] = phys_id
+                    break
+            if chosen_idx is None:
+                if free_low_ids:
+                    phys_id = free_low_ids.pop(0)
+                else:
+                    phys_id = next_high_id
+                    next_high_id += 1
+                slots.append((phys_id, end))
+                remap[q] = phys_id
+
+        for q in ancillas:
+            if q not in remap:
+                if free_low_ids:
+                    phys_id = free_low_ids.pop(0)
+                else:
+                    phys_id = next_high_id
+                    next_high_id += 1
+                remap[q] = phys_id
+
+        new_max_q = max([max_protected, *(remap.values())] if (protected or remap) else [0])
+        new_num_qubits = new_max_q + 1
+        if new_num_qubits > orig_num_qubits:
+            os.replace(pass1_path, out_p)
+            return {
+                "gates_cancelled": gates_removed,
+                "qubits_before": orig_num_qubits,
+                "qubits_after": orig_num_qubits,
+                "protected_syndrome_qubits": len(protected),
+                "lines_in": lines_in,
+                "lines_out": emitted_idx,
+            }
+
+        q_str_map = {f"q{q}": f"q{new_q}" for q, new_q in remap.items() if q != new_q}
+        if not q_str_map:
+            os.replace(pass1_path, out_p)
+            return {
+                "gates_cancelled": gates_removed,
+                "qubits_before": orig_num_qubits,
+                "qubits_after": new_num_qubits,
+                "protected_syndrome_qubits": len(protected),
+                "lines_in": lines_in,
+                "lines_out": emitted_idx,
+            }
+
+        # Pass 2: stream pass1_path line-by-line remapping q<id> tokens
+        unmapped_ops = _STREAM_UNMAPPED_OPS
+        with pass1_path.open("r", encoding="utf-8", buffering=4 * 1024 * 1024) as p1_fh, pass2_tmp.open(
+            "w", encoding="utf-8", buffering=4 * 1024 * 1024
+        ) as p2_fh:
+            p2_write = p2_fh.write
+            for raw in p1_fh:
+                line = raw.rstrip("\r\n")
+                if not line:
+                    continue
+                tokens = line.split()
+                if tokens[0] in unmapped_ops:
+                    p2_write(f"{line}\n")
+                    continue
+                changed = False
+                for i in range(1, len(tokens)):
+                    mapped = q_str_map.get(tokens[i])
+                    if mapped is not None:
+                        tokens[i] = mapped
+                        changed = True
+                if changed:
+                    p2_write(" ".join(tokens) + "\n")
+                else:
+                    p2_write(f"{line}\n")
+
+        pass1_path.unlink(missing_ok=True)
+        os.replace(pass2_tmp, out_p)
+        return {
+            "gates_cancelled": gates_removed,
+            "qubits_before": orig_num_qubits,
+            "qubits_after": new_num_qubits,
+            "protected_syndrome_qubits": len(protected),
+            "lines_in": lines_in,
+            "lines_out": emitted_idx,
+        }
+    finally:
+        pass1_path.unlink(missing_ok=True)
+        pass2_tmp.unlink(missing_ok=True)
+
+
 def optimize_dqi(
     input_path: Path | str,
     output_path: Path | str,
@@ -130,13 +562,22 @@ def optimize_dqi(
     verify_salts: Sequence[str] = ("", "private-1", "private-2", "private-3"),
     max_redraws: int = 2,
     max_kmx_bytes_for_rewrite: int = 250 * 1024 * 1024,
+    max_seconds: float | None = None,
+    baseline_cost: float | None = None,
+    full_shot_cache: dict[tuple[str, str, str, bool], dict[str, Any]] | None = None,
 ) -> OptimizerResult:
     """Optimize a DQI circuit (.kmb or .kmx) targeting lower Q^2 * T and 0 failed shots."""
+    t0 = time.monotonic()
     in_p = Path(input_path).resolve()
     out_p = Path(output_path).resolve()
     out_p.parent.mkdir(parents=True, exist_ok=True)
     if not in_p.is_file():
         raise FileNotFoundError(f"dqi input circuit not found: {in_p}")
+
+    def _remaining_s() -> float | None:
+        if max_seconds is None:
+            return None
+        return max_seconds - (time.monotonic() - t0)
 
     # Pure-.kmx path when kickmix is unavailable (unit tests on Python 3.14.2)
     try:
@@ -157,40 +598,215 @@ def optimize_dqi(
             )
         raise
 
-    # Check baseline across salts first when verifier_runner is supplied
-    baseline_worst_cost: float | None = None
-    baseline_passes = False
-    if verifier_runner is not None:
-        base_costs: list[float] = []
-        all_ok = True
+    def _verify_dqi_cached(cand_path: Path, cand_sha: str | None = None) -> tuple[bool, float | None]:
+        if verifier_runner is None:
+            return True, None
+        c_sha = cand_sha or sha256_file(cand_path)
+        costs: list[float] = []
         for salt in verify_salts:
-            res = verifier_runner.verify_dqi(in_p, salt=salt, require_zero_failures=True)
+            cache_key = ("dqi", c_sha, salt, True)
+            if full_shot_cache is not None and cache_key in full_shot_cache:
+                res = full_shot_cache[cache_key]
+            else:
+                res = verifier_runner.verify_dqi(cand_path, salt=salt, require_zero_failures=True)
+                if full_shot_cache is not None:
+                    full_shot_cache[cache_key] = res
             if res["status"] != "PASS" or res["cost"] is None:
-                all_ok = False
-                break
-            base_costs.append(float(res["cost"]))
-        if all_ok and base_costs:
-            baseline_passes = True
-            baseline_worst_cost = max(base_costs)
+                return False, None
+            costs.append(float(res["cost"]))
+        return (bool(costs), max(costs) if costs else None)
 
-    # Large DQI .kmb files (~886 MB - 1 GB) expand to >2 GB in .kmx text; skip text rewrite if oversized.
+    in_sha = sha256_file(in_p)
+
+    # Only run initial baseline salt checks when baseline_cost is None
+    baseline_worst_cost: float | None = float(baseline_cost) if baseline_cost is not None else None
+    baseline_passes = baseline_cost is not None
+    if baseline_cost is None and verifier_runner is not None:
+        baseline_passes, baseline_worst_cost = _verify_dqi_cached(in_p, in_sha)
+    elif baseline_cost is not None and full_shot_cache is not None:
+        cached_costs: list[float] = []
+        all_cached = True
+        for salt in verify_salts:
+            cache_key = ("dqi", in_sha, salt, True)
+            if cache_key not in full_shot_cache:
+                all_cached = False
+                continue
+            cached_res = full_shot_cache[cache_key]
+            if cached_res.get("status") != "PASS" or cached_res.get("cost") is None:
+                baseline_passes = False
+                all_cached = False
+                break
+            cached_costs.append(float(cached_res["cost"]))
+        if all_cached and cached_costs and baseline_passes:
+            baseline_worst_cost = max(cached_costs)
+
+    best_path: Path | None = None
+    best_cost: float | None = baseline_worst_cost
+    best_passes = baseline_passes
+    best_label = "baseline"
+
     in_size = in_p.stat().st_size
     if in_size > max_kmx_bytes_for_rewrite:
-        if in_p.resolve() != out_p.resolve():
+        free_bytes = shutil.disk_usage(out_p.parent).free
+        rem_s = _remaining_s()
+        can_stream_kmx = (free_bytes >= _MIN_STREAM_FREE_BYTES) and (
+            rem_s is None or rem_s >= _MIN_STREAM_REMAINING_SECONDS
+        )
+        metrics: dict[str, Any] = {
+            "input_bytes": in_size,
+            "baseline_all_salts_pass": baseline_passes,
+            "free_disk_bytes": free_bytes,
+            "streaming_kmx_attempted": can_stream_kmx,
+        }
+
+        compacted_reduced_kmb: Path | None = None
+        if can_stream_kmx:
+            tmp_kmx_path = out_p.with_suffix(".stream_in.kmx")
+            pass2_kmx_path = out_p.with_suffix(".stream_out.kmx")
+            cand_compacted_kmb = out_p.with_suffix(".compacted.kmb")
+            try:
+                circ = km.Circuit.from_file(str(in_p), format="auto")
+                if "Z_POW" in circ.operation_statistics():
+                    raise ValueError("Z_POW gates are forbidden in Benchmark II (DQI).")
+                circ.to_file(str(tmp_kmx_path), format="kmx")
+                del circ
+                gc.collect()
+
+                stream_info = stream_optimize_dqi_kmx_file(
+                    tmp_kmx_path,
+                    pass2_kmx_path,
+                    window_size=64,
+                    unlink_input=True,
+                )
+                metrics.update(stream_info)
+
+                circ_out = km.Circuit.from_file(str(pass2_kmx_path), format="kmx")
+                if "Z_POW" in circ_out.operation_statistics():
+                    raise ValueError("Z_POW gates are forbidden in Benchmark II (DQI).")
+                circ_out.to_file(str(cand_compacted_kmb), format="kmb")
+                del circ_out
+                gc.collect()
+
+                comp_sha = sha256_file(cand_compacted_kmb)
+                reduced = (
+                    stream_info.get("gates_cancelled", 0) > 0
+                    or stream_info.get("qubits_after", 0) < stream_info.get("qubits_before", 0)
+                )
+                if comp_sha == in_sha:
+                    cand_compacted_kmb.unlink(missing_ok=True)
+                elif verifier_runner is None:
+                    best_path = cand_compacted_kmb
+                    best_label = "stream_compacted"
+                else:
+                    if reduced or not best_passes:
+                        cand_ok, worst_c = _verify_dqi_cached(cand_compacted_kmb, comp_sha)
+                        if cand_ok and worst_c is not None and (
+                            best_cost is None or not best_passes or worst_c < best_cost - 1e-6
+                        ):
+                            best_path = cand_compacted_kmb
+                            best_cost = worst_c
+                            best_passes = True
+                            best_label = "stream_compacted"
+                        elif reduced:
+                            compacted_reduced_kmb = cand_compacted_kmb
+                        else:
+                            cand_compacted_kmb.unlink(missing_ok=True)
+                    else:
+                        cand_compacted_kmb.unlink(missing_ok=True)
+            except Exception:
+                cand_compacted_kmb.unlink(missing_ok=True)
+                raise
+            finally:
+                tmp_kmx_path.unlink(missing_ok=True)
+                pass2_kmx_path.unlink(missing_ok=True)
+        else:
+            metrics["skipped_rewrite_bytes"] = in_size
+
+        # Fast O(1)-RAM .kmb v2 commuting-CX redraw if baseline failed a salt or streaming was skipped/unaccepted
+        if max_redraws > 0 and (not best_passes or not can_stream_kmx or best_path is None):
+            from vqcc.optimizers import binary_kmb_commute_cx
+
+            redraw_sources: list[Path] = []
+            if compacted_reduced_kmb is not None and compacted_reduced_kmb.suffix.lower() == ".kmb":
+                redraw_sources.append(compacted_reduced_kmb)
+            if in_p.suffix.lower() == ".kmb":
+                redraw_sources.append(in_p)
+
+            redraws_tried = 0
+            for src_idx, src_kmb in enumerate(redraw_sources):
+                for seed in range(1, max_redraws + 1):
+                    rem_now = _remaining_s()
+                    if rem_now is not None and rem_now <= 1.0:
+                        break
+                    cand_tmp = out_p.with_suffix(f".redraw_{src_idx}_{seed}.kmb")
+                    try:
+                        swaps = binary_kmb_commute_cx(src_kmb, cand_tmp, seed=seed, max_swaps=8)
+                    except Exception:
+                        cand_tmp.unlink(missing_ok=True)
+                        continue
+                    if swaps <= 0:
+                        cand_tmp.unlink(missing_ok=True)
+                        continue
+                    redraws_tried += 1
+                    cand_sha = sha256_file(cand_tmp)
+                    if verifier_runner is None:
+                        if cand_sha != in_sha:
+                            if best_path is not None and best_path != compacted_reduced_kmb:
+                                best_path.unlink(missing_ok=True)
+                            best_path = cand_tmp
+                            best_label = f"kmb_redraw_{seed}"
+                            break
+                        cand_tmp.unlink(missing_ok=True)
+                        continue
+
+                    cand_ok, worst_c = _verify_dqi_cached(cand_tmp, cand_sha)
+                    if cand_ok and worst_c is not None and (
+                        best_cost is None or not best_passes or worst_c < best_cost - 1e-6
+                    ):
+                        if best_path is not None and best_path != compacted_reduced_kmb:
+                            best_path.unlink(missing_ok=True)
+                        best_path = cand_tmp
+                        best_cost = worst_c
+                        best_passes = True
+                        best_label = f"kmb_redraw_{seed}"
+                    else:
+                        cand_tmp.unlink(missing_ok=True)
+                if best_path is not None:
+                    break
+            metrics["kmb_redraws_tried"] = redraws_tried
+
+        if compacted_reduced_kmb is not None and compacted_reduced_kmb != best_path:
+            compacted_reduced_kmb.unlink(missing_ok=True)
+
+        improved = best_path is not None
+        if best_path is not None:
+            shutil.move(str(best_path), str(out_p))
+        elif in_p.resolve() != out_p.resolve():
             shutil.copy2(in_p, out_p)
+
+        metrics["selected_variant"] = best_label
+        note = (
+            f"dqi streaming/.kmb optimization complete (variant={best_label})"
+            if improved
+            else "Skipped/unimproved on oversized DQI circuit; preserved baseline."
+        )
         return OptimizerResult(
             task="dqi",
-            improved=False,
+            improved=improved,
             input_path=str(in_p),
             output_path=str(out_p),
             baseline_cost=baseline_worst_cost,
-            optimized_cost=baseline_worst_cost,
-            metrics={"skipped_rewrite_bytes": in_size, "baseline_all_salts_pass": baseline_passes},
-            notes="Skipped full .kmx rewrite on oversized binary DQI circuit to preserve memory budget.",
+            optimized_cost=best_cost,
+            metrics=metrics,
+            notes=note,
         )
 
     circ = km.Circuit.from_file(str(in_p), format="auto")
+    if "Z_POW" in circ.operation_statistics():
+        raise ValueError("Z_POW gates are forbidden in Benchmark II (DQI).")
     orig_lines = circuit_to_kmx_lines(km, circ)
+    del circ
+    gc.collect()
     opt_lines, info = optimize_dqi_kmx_lines(orig_lines)
 
     candidates: list[tuple[str, list[str]]] = [("compacted", opt_lines)]
@@ -201,43 +817,39 @@ def optimize_dqi(
             if swaps > 0:
                 candidates.append((f"redraw_{seed}", redrawn))
 
-    best_path: Path | None = None
-    best_cost: float | None = baseline_worst_cost
-    best_label = "baseline"
-
     for label, cand_lines in candidates:
+        rem_now = _remaining_s()
+        if rem_now is not None and rem_now <= 1.0:
+            break
         cand_tmp = out_p.with_suffix(f".{label}.kmb")
         try:
             cand_circ = km.Circuit("\n".join(cand_lines) + "\n")
+            if "Z_POW" in cand_circ.operation_statistics():
+                raise ValueError("Z_POW gates are forbidden in Benchmark II (DQI).")
             cand_circ.to_file(str(cand_tmp), format="kmb")
+            del cand_circ
+            gc.collect()
         except Exception:
             cand_tmp.unlink(missing_ok=True)
             continue
 
+        cand_sha = sha256_file(cand_tmp)
         if verifier_runner is None:
-            if sha256_file(cand_tmp) != sha256_file(in_p):
+            if cand_sha != in_sha:
                 best_path = cand_tmp
                 best_label = label
                 break
             cand_tmp.unlink(missing_ok=True)
             continue
 
-        cand_costs: list[float] = []
-        cand_ok = True
-        for salt in verify_salts:
-            res = verifier_runner.verify_dqi(cand_tmp, salt=salt, require_zero_failures=True)
-            if res["status"] != "PASS" or res["cost"] is None:
-                cand_ok = False
-                break
-            cand_costs.append(float(res["cost"]))
-
-        if cand_ok and cand_costs:
-            worst_c = max(cand_costs)
-            if best_cost is None or not baseline_passes or worst_c < best_cost - 1e-6:
+        cand_ok, worst_c = _verify_dqi_cached(cand_tmp, cand_sha)
+        if cand_ok and worst_c is not None:
+            if best_cost is None or not best_passes or worst_c < best_cost - 1e-6:
                 if best_path is not None:
                     best_path.unlink(missing_ok=True)
                 best_path = cand_tmp
                 best_cost = worst_c
+                best_passes = True
                 best_label = label
             else:
                 cand_tmp.unlink(missing_ok=True)
@@ -268,4 +880,5 @@ __all__ = [
     "has_z_pow",
     "optimize_dqi",
     "optimize_dqi_kmx_lines",
+    "stream_optimize_dqi_kmx_file",
 ]
