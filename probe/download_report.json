@@ -1,24 +1,290 @@
 {
-  "generated_at_utc": "2026-12-07T14:38:27.351840+00:00",
+  "generated_at_utc": "2026-12-07T14:42:41.095509+00:00",
   "actions": [
     {
-      "action": "publish",
-      "status": "failed",
-      "at": "2026-12-07T14:38:27.866054+00:00",
-      "cmd": "kaggle datasets create -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/probe/kernels --dir-mode zip",
-      "rc": 1,
-      "out": "",
-      "err": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/bin/kaggle\", line 3, in <module>\n    from kaggle.cli import main\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/__init__.py\", line 3, in <module>\n    from kaggle.api.kaggle_api_extended import KaggleApi\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py\", line 266, in <module>\n    from ..models.upload_file import UploadFile\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/models/upload_file.py\", line 22, in <module>\n    import six\nModuleNotFoundError: No module named 'six'\n"
+      "action": "kernels_list",
+      "status": "ok",
+      "at": "2026-12-07T14:42:41.917414+00:00",
+      "count": 40
     },
     {
-      "action": "publish",
-      "status": "failed",
-      "at": "2026-12-07T14:38:28.139782+00:00",
-      "cmd": "kaggle datasets version -p /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/probe/kernels -m update --dir-mode zip",
-      "rc": 1,
-      "out": "",
-      "err": "Traceback (most recent call last):\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/bin/kaggle\", line 3, in <module>\n    from kaggle.cli import main\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/__init__.py\", line 3, in <module>\n    from kaggle.api.kaggle_api_extended import KaggleApi\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py\", line 266, in <module>\n    from ..models.upload_file import UploadFile\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/models/upload_file.py\", line 22, in <module>\n    import six\nModuleNotFoundError: No module named 'six'\n"
+      "action": "api_get",
+      "status": "error",
+      "at": "2026-12-07T14:42:42.453960+00:00",
+      "path": "/kernels/output/kozykappa/vqcc-33-62521-sota-apex-tightness-audit",
+      "params": {},
+      "error": "RuntimeError: HTTP 404 /kernels/output/kozykappa/vqcc-33-62521-sota-apex-tightness-audit: \r\n\r\n<!DOCTYPE html>\r\n<html lang=\"en\">\r\n\r\n<head>\r\n  <title>Kaggle: Your Home for Data Science</title>\r\n  <meta charset=\"utf-8\" />\r\n    <meta name=\"robots\" content=\"index, follow\" />\r\n  <meta name=\"desc"
+    },
+    {
+      "action": "kernel_outputs",
+      "status": "ok",
+      "at": "2026-12-07T14:42:42.662832+00:00",
+      "ref": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit",
+      "path": "/kernels/output",
+      "count": 20
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:48.151781+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission.zip",
+      "bytes": 151346060
+    },
+    {
+      "action": "unpack",
+      "status": "ok",
+      "at": "2026-12-07T14:42:49.545982+00:00",
+      "zip": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10/01_kozykappa__vqcc-33-62521-sota-apex-tightness-audit/output/submission.zip"
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:49.940102+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_0.kmb",
+      "bytes": 408314
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:50.355966+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_1.kmb",
+      "bytes": 406293
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:50.699185+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_10.kmb",
+      "bytes": 327237
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:51.111693+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_11.kmb",
+      "bytes": 457173
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:51.493048+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_12.kmb",
+      "bytes": 341666
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:51.706149+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_13.kmb",
+      "bytes": 326757
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:51.870891+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_14.kmb",
+      "bytes": 326605
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:52.206553+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_2.kmb",
+      "bytes": 337876
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:52.510478+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_3.kmb",
+      "bytes": 330913
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:52.662893+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_4.kmb",
+      "bytes": 334041
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:53.054955+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_5.kmb",
+      "bytes": 414805
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:53.194711+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_6.kmb",
+      "bytes": 341278
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:53.533812+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_7.kmb",
+      "bytes": 416588
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:53.650817+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_8.kmb",
+      "bytes": 338912
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:53.831827+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/angle_k_9.kmb",
+      "bytes": 330782
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:42:54.547603+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dfthcsos/submission.npz",
+      "bytes": 1855560
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:43:29.707406+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/dqi.kmb",
+      "bytes": 1014609960
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:43:30.002428+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:submission/invsqrt.kmb",
+      "bytes": 300783
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:43:30.113166+00:00",
+      "name": "kozykappa/vqcc-33-62521-sota-apex-tightness-audit:tightness_audit.json",
+      "bytes": 533
+    },
+    {
+      "action": "api_get",
+      "status": "error",
+      "at": "2026-12-07T14:43:30.636994+00:00",
+      "path": "/kernels/output/dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction",
+      "params": {},
+      "error": "RuntimeError: HTTP 404 /kernels/output/dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction: \r\n\r\n<!DOCTYPE html>\r\n<html lang=\"en\">\r\n\r\n<head>\r\n  <title>Kaggle: Your Home for Data Science</title>\r\n  <meta charset=\"utf-8\" />\r\n    <meta name=\"robots\" content=\"index, follow\" />\r\n  <meta name=\"desc"
+    },
+    {
+      "action": "kernel_outputs",
+      "status": "ok",
+      "at": "2026-12-07T14:43:30.856980+00:00",
+      "ref": "dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction",
+      "path": "/kernels/output",
+      "count": 2
+    },
+    {
+      "action": "download",
+      "status": "ok",
+      "at": "2026-12-07T14:43:30.963628+00:00",
+      "name": "dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction:000-campaign-proof.json",
+      "bytes": 165
     }
   ],
-  "lists": {}
+  "lists": {
+    "outputs::kozykappa/vqcc-33-62521-sota-apex-tightness-audit": [
+      {
+        "fileName": "submission.zip",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..Umwoxc9KQ81p8yXRzpK-YA.gX5RYQftg8AwpdyCxJJpYMCGa4Kesq1Fq9HZT9aJ4wqxG5KZLU74cYxw3VktRj5SasYPXS6a5L8RSUwn4Auyx7voZLUeV_uGou6ZhKAEZGHbMw2c8fyX2cdwJa5CGzOvwetl1d-qNqxJJVtPRN42uXELShmmgSDDfAy_8lJoJxx-x94fzFcamZqSnvRXsOIIy2GHBAX4eoeSVB8SA1qVOu5K3OUhDaMBHVrb0CerDBdzBMuimdu2fHbCOVEFtTRWdabJRNDmVaoBANSTzD_sOKeCzv8_XJr8xs3jI2pxVSTNhhQm8oiF3xD5BDyab1qSD1nOeQDQX8xEsLRn42GQ0ScS7KS4CPFwEqkdlm20DRxvRcrBJ3UWKWJZwjs0Fivfnozifws8f58QH0i8SkHPB38O2SpDEz2bgMRBzVQ1HoXueXkWKTW9gVw1WFvkTvmnqh3y-bdFruqlOq_IqMW-hZa_8iV9xVO2jmEsr8FJ0NecWe6p-pQOlvkgexmzx_PSssP3DyZ2-KOD308gpeTpPM4CiFW8sDDMfyrzb5JXUORWtA9kA0w7dlyvUPsmd7IM9y2OQMXOCPOAlcu2Mb114CBdxLRCNvl32SxD0AfvCErJh0ukTQ7mgiaou5WRqU2EvNqnaQHuwNUURfMBw7STfw.qan5BFSqTZrPxAz34wTKGg/submission.zip"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_0.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..CXg4xuay15knBH44tgCGVA.ZRZExln-Dd_hoUXKWhb-rCk75ASX-KCAYqNkRSt0sBA8XdZEsGR2XJ10Ta6mJjFGspkMmK1UCfhWx3QjCaLLbpmMaJcvugIv-t7GAz9M8UnU1EvWxj_ohI8A-X3OIinJ0Yc5NOqAVtQGCX6hFzTmcUc-6cHrcAfXpRywV4FsM3pSFcJWheB1NMqmOkx8O9CHhZJsiVqhyZsAQQY6t6FypoVU2luEINkY0aFzAzVSBarygCrgzskxhJxqRe08Bxu50xeZTPW62Z6gI51bSk-85yZF5rZb3PqXnK7b6lB4MvvSyg-pXqzS2kVe5F6Few5MXCPaohPugukEli2GVzjKafzy7ZOXO9N6DPD20qu7S3DvWJuJ1ot0j4AGDBPK8RuP17UKXbfxE-0hlG6i6ARLdJjC53JK-kkGdRPtlPxZayUbmgA-PdZxe7tHyw4ZOItQfRMRKi5JMZD5XhgqN55pZiavFvp4iiKg-vfxPk_Ccx4SMYfSwiJDVY0qku1dYbPNyfLWUggvnL9dActaap0ukbiy9Qw_JIbpgiX0PDQdOBCtc4uxae7UEZsYIiA1Nl_XAQugudMj_2spt9GXyD12QYFLNQ7QUb3HQf8r9vvSeWomL_vwL4hx4SjqR2rArJDH2nEV6V069SA-YbcN4JDaag.rSaHZzSRblmtwIEbEAi6wQ/submission/dfthcsos/angle_k_0.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_1.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..iXvJ9OyZPT-BOCk3uGL2Ug.0VCQskKjJC7SdsEO_VFqj-3e35VEhjJPjHXuB1j8dDQstdQAeSZ1TafTkwsJoc7WGsWtpNUi1URKw3k42PhAtc8zBMCRDUTHxZJQahLBG98b1Mc5BUmUzWbhlCb1h5vDtSq3ERoi-t6ADzPr7RxH2Ypv94ZZLx_t7KlyRaVu383bGLDQZjtKbFAV9K7Fzf7U4DL0AbxpaWEgePCM50g0X4bCKGc9f3Nuw97Rmrf8g2j8MZlZvKomU196yA70rlTQ5PQcdDTPMnvjSGWIsm-UdF7rcLIJVRwBeljW5hhABjpvvfmNu9-3dUax04nxYY0Zqcgesk_1rRbgo8-hF9Dku766CDqrHxYRj5m9HdzpTkTsgrjobyhYMoQ4vk3rvQbnULaPTSiH9-IDYldhLXEyQ0AX77KqrQoIPJFtUFMP68Cgdns0zkhLyVt4sQmLWbS7FjMbpgLfi_JgZoGR-Lr_rLpdoJpiH4ZwcQvfU5KDcxy0m0h2cbbTV4_aVNEoIkfWNuFIYR9XY-vTe040ulB9BHBGcKmeLsy0f_0xwzlxWn7TtmpM2i63TZUmDutPEU6bce0ggh94egoHGkg4DPbCK6rbMtGt_RZMxgcZL0wb2E30U3Piuia89cbD_RfGEgLoiyTkSz0E4I9O3qGqJEHDLw.LQ44R6BFl8ViJF_mfRAECA/submission/dfthcsos/angle_k_1.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_10.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..Hc4dHluWkxCouYA7SOxwsg.yqJjn3FmvQupMp51zi43EfTT2HGgQiOJgHR_ChkWNWooRv3M7lgpVNzJLrLuEygblo_LsRNexW1bJM56jw_9fKng3xGQulcvVt95fCUcJbtvdyQ7KAOZ_jQLRa1_j_gY226eO-uuswxF3fxspEuTL22Y4FxJlAHVf1_OjVXZGQT11rgIIhtlQoqLaZezsHxJH8Dpz0KuDEf0ROoQfIKJXwciJzwkKlCj6CPLYDda3HOAW3awt8uYW2_34T8Da0IIMFbb-0c-xVXlHDlRU9npBv66CH1qO0kzJ7gvh8dW6zjZclrcLODiLLQuFzH6Q8Xbf25U8F5ELgmiaNKhWLCHMRGclv81HQrTl-QxfNqY22DBr79t4I4_8FEeKhNsLT0ksWcXW86zuumtJLd172LFI41uB025Hcskly6p_cONDIeYSnP3qlsTpcymgh5UAaQefwmL2njEWhewX3Ua4pWWKEntCys461MgDdk48u43im7SB-6R1xSkdCko-vqsaEVh1v0RRb4BYKdoSu8OBGyOjERYfDY32obMqQ-CFDqD3RFdLHtsxJTUouo_F3G9lTS6kqU5GQ5ZHkmGmhCvIn-XtpGzwWBHr9Ule7o5W2_COwegwcqZHFIdpIuIBpiXFXizMcZ_wyhy6A5GTQ_dWAkN4w.-lTkiOsrghEpQ3y6rv-lgQ/submission/dfthcsos/angle_k_10.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_11.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..mQuw7YC0MX5L5B4aLrN8vg.Gh6kWGE5uGSARntnNX55Ye8CLRKVmlVU-WYlq_N5ZCcg2sqMAtgUKyxSoff9bIMblDHsGVKHhYFb0N7rppdWUyDLQU1K9SOSO0TDhD8qtaTI1pGScurZ6v7h6-fUUIAhynAn-_TnP783lttUgDqybwzzUeqFFgAs0XkdFh4IRzZv_NZ42WvDnQvYsiYcjkXACXO71z6JvzvZEYp51l2x5dR1K4dSwsxbaFAuMOKfug3eC_-1JsTYtyBDU2RyPtk7GF_q-KQFssdyBU6ic71YC0f2tCkqjzIwKmSQUtbceXdxV5bxJpTyiw3JIKciveZRz_EKvYxFIrqcG58-ypMKkcA7d5nPqcJK88MPVVhP5owJ8Smav8dqJGGdWkHfE_HeKJECU44QCysgZKVehzbq_Rdys9-OKCY_Sv6qCkIQLPTSbe4UyQddhJg3nZrO5a2y-7DdT-MGXpQYzXArTFf1T11zdxYfj2OKsNstf04CqTP2cZq7RKdzvhDU8Qjkt0354K6JK7gVbPg3MSpwgq47s7R7WfoTAIGJ03cQu_hM14OHsFxA4-1enqBkJLezXtptO-46W4wv-TV0tS-kZW9H92tXNBuicoib7iYp-Sgm6gYB_u9AqGHCDIKNq55OtPuD29wvcPpfT-1ItIFKKbKK_w.UqctmuaLBRkKx8QTsNZI0w/submission/dfthcsos/angle_k_11.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_12.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..nJ4SXTVNkDr8r0ZlHuWkHQ.Q8f4mBphpa_R6JTwEax07_K332JacE7RzhHmMMwIYWsuTLPX3hoxeDYaoNG09JwIc_DTK2G3G9OCTGfX3t4rh6bmDLFHrCRgoA4llFnJI73pZMgIsV0cS4HNa1fNcbCHLAx9oBnj9qAQgyrQo19VLTC7EtO1XRYPw1PsAyPlLtwAHjQjWCyi3RCdIoxYjS20xtNRTdOXmjqmpOa1NfmLdwq9MNr7eCCBV4gS6DerRqyancEQFkLBvpceX9sg9CRHKeWT_n4_OEc4mz5tpRZ1Yf4FoQYZWtZ3Ide15nFGRfIRhwLqPCgzx3uLR7BQU_gdDOjMuVtMQkzdUjFYFGQUms9fUNbOz6MAIAgwMfJ9UeK8TPqtr1JzIgWx0G88faaVuhcROd4sTCm8GV5bBEXZ_R72kf-drjS6MRofy8w0INLIvYDtmMUI1tTHInTluB5Q351H0THo0GkF-Bmd4t-qSdIKaea_C9B7oY0TbfN-a-ybSrjgk6vhsSLIVJXMRSTIASWM9GbjsnofiExD8mB_Hditnh1DjM16BdysiDIISQhlLeqm_BNSBFHTYQxtMJ2UQ6VpmgOx5PHGWwq7krLbePed1TBqdwH0Ilz3xdBgjW_giYwCkV00T5tu1gBMyYqsugwMy5tMLgYj7UesHu8pvA.FeqmT5i7zXbZrK3wJ0t97g/submission/dfthcsos/angle_k_12.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_13.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..Y9-Cfzy_UslqvglNClcgKw.EW0rZuESFfIkRncHE73cFuiCvgGkau6VlapMo44WsY5q-eqb9xEfW7PY38tEjLieQDKtG3cqgWEWc-MmYG1k5hP8lK_V0XD2lFYFWycLvYWPCx6bbj1naa6rj_C8iBiixoTR2YWcpoQF61zLLKQyW4hGIIO9siYf7AMVmC5ZlqJ_HE0l3_efbYiK9kcWFOjLS0KM1EWdDxciCKJx6S714MGJfhp955ScT-jg9-Adl5JvhB3aau8U0qgUfQcChwI7X60nfhryqd87R68ghB9yFHtaEFWNnYahJdpd3Nf_Xiht8CdMSUgULdKkY9tAii0-HYL7sBdLXwn_XM73cXab9xD3IKkizb-CSbfB0cyODB5_FDIhlbuJ7OjiicOXEVUBtbWcMF5feD7bckV3o_APKCwJRPqSjjLv3sH4hKe_YKhSS3vvjYYRleTXOSp3wVh94LZKXW_NbDm1MfH7QmhEs_DcnlQpnSkKpcAm9dliar5e9sw_RyCvOo2Py6QbODjG5yAoTTprE7IEkBiT78JkcQMXDZxZqvDXDyTHthZHo1JW8EJI-kcA6Yx9exe3fAjLBHqfOK7w837Oalck_y5s0imTD0tnuX-gzzAZKLJo1OEvt_3Vj8XjxTxBfVOvRPMlRZ8l1bvZW--OTtgUhJ4MVA.aaG4xmeT55mS_RwvSmcpbQ/submission/dfthcsos/angle_k_13.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_14.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..Ax3Xf9scH3mS5rdNXPBjyw.LwsnCJCGvTt5d1Muq5F-yyEFiEP_e98Lsq7OeAi-sQQecxxRzq1e_s0__KDJmBPz1HDFCSD8ubhfOc8a69Gg52cj-en6OOMuhwF83AE85PYw1h0vpw5Oryjd6xxlX7RJGYujxQ64NyeC05_lIe3Fx3CnxijuX7JpMhPwXI17AEWXdn2MeSsjPpvqofD68Ta_ItpM5d3__yEGyDFbiAoW-jJ8haPnp-MWXEnzpF5iOoP8msKDNk6NIpe8QzOaM-v9MOZcbbHpCr_0udLUYbzoTvW_DV6FM2OU72tDKsjDmyztJQPKbd3C1TgVq8mlqa_bhGbrBle8YiyoPD4-su0MZQj6DNVuH_d64IxUskfa-gWqBxmmh2gn6tZdmTLDIDCa8dgx7in7X4r6dacGWLDxYhOfDR1az7n6WjbkB2UWKDxRvPpjD6RZQ84E3-kyIVA24JuBYfvZLM2r8X92WPp2TxpYOl5U0ZdasG28rJWQpzpGd6krGuuVAu2KLdJoWMPV1Szx11Fgh3hLYY7q1NRSq-Ga9yNi25B35VF0vNu7Kz0-lI3JJoYgV-DaqiUA-jDnCZIx6UnGIP6cmCv-RUQ57NhusNPNPRqkhXKWrvKwbF_GUVySdw__jQpLcmEt5UBw0Dl45GcrhFqEBpkc0nT3fQ.6IBSUaGJcbE-xvoOyJn2qw/submission/dfthcsos/angle_k_14.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_2.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..aCOHXbFNmhlec1NsJShMcg.RCuFwIIPU03khASIVZ3xuY57R6XaFvGB2DY-3C6BlLzGliwfjGcCybAGIC3Sgg4t3AMJs_axPblPD-vQ4n12xMav_k7fWZ1LjmtrhyEeakSfaIRLfXpBp7N8q9kH5wC_O4J8PaNnLO4Tw_vRaq6doQuRCMB3eN3uPz-woZYSYR866WNWYRHnhrHOHQI56cgLnjJMOPleNCENTinZ0OHoPOVzAWcTVCbmm_ww3QU5eQZ5MaKTtph3WkQg5L8J12x3J_aVuOfBvMONAsgKK4umvEBMVM3P2XXCMXw3ekPJM278ukqn-Xj80lhNa8gk63x4khlZmTzVSL5eWJHd-1dZkBeRbZuiPIh0JF8tejMaUKZte-SZIWtsRPvT-6S1n0hpQn-O5hk3t4tnHtR1AszUhPTnv0X7PZLhi_-3nk517RxLhiPzbwBjuDmAaLIedzOmr4ChaoVoDa2I9422rQP8G6-4pwR1xzbDFiZ5yP0ZVe-dsfFPQAdUpnHZbDNyLO1uwvHkb_sP9yMsUOHbHLFxathEhIp6ZgfO7Ya_uXYWO7m_Vaw_DoX2igmiqSqRDKONe0Pg85eXwaaSeO0xEE3VCoipDRrJWcZk0XN5MXtxEi780F2I4vDMA0vReDjtBNz9f1JAZLdQY9toq_imuOWUHQ.7thMRlW8v5CReh1PfOGtjg/submission/dfthcsos/angle_k_2.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_3.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..zuu_-PBxF5UC0CayQlg3Dw.ybYOie8JVNe5rMsg-dKCq1ZSPNvJnvAzw25ICHmpz401sgsxCvRtdLVYbNjwR3cS3N3WKgYOlCNigK3SgLJwIgxAvNZi19Tt6bx1HDxHaLCICQANgHW1_CtXjZPhp9sKZDzHpWwGY66JCEnJPn7NRQSNw-752S0vPxEAJZofsQUoEgVJcL_uQBpjWv9MSGYHN8UJO7GGttHV-EnNzPiJfyxVvdRNDTee1H0vGtAMvIQNoymnFsUoRueohC6hdB_B9R1_t6lV0mITcFSJp1XzcHuagvQrFUvyVLBIfv2_jQGaaHMKDePgXTSskdW-iGNvRnKpuN4T3vWsBG575vop-c5AVi7BoyQwAY9WwvpiVkeE5P5R8QTRr7UWPIlcm7LzEQQomG8ox2fNrT-5pWN3zBQLQK6gttbhr6UuyCb6DKlLDLIIdKq4mjEfNuhZAF_N7q9jA2YTzoMuBK18__u9M4CWbvswcfx_NouFOQfGMTB0AjP3q-2Q616cWA_8W5VQZAzmw-xDxCZkyimvnd-vgUw3DwNgyqgkuGF2_OPmNv2SEQSIPE-QLDj1AU_FuMO9EAwSFaXl5DVQ_YORZcVo-z6fyHBUysb8XDjUGwH-H_3otFLWop1OkK9W6QpVfDlIDYvcRpaOJB-IIk9d0VNdgg.mT4FVsMDbEDzUlna9kVR5A/submission/dfthcsos/angle_k_3.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_4.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0.._Qyz-NXnG9cIgHhUwV8-0g.YJisTxISzE_tSC6RAmPHi1JFsQ0_-FZCngjAF1P1XKAItmggyQbti0aH27f5gnq_IC6T3b2XGMDNeBAoc-U-IcmkmlrsBrjP_OHIb2qki9yX7Q_eTjSKs5H894k8LKCH6-HMwTrCYpY9mAZ7QmX2JufjegRB4TDUakt63Zyi3bdt1R5rOOFUNN_IKcdwXZUz84svucsgIwLl8nLGMAtVRi5S7_c8WguvnlOouH25dXo-XGDWgiob4VyI0Iu5Rv2-G3i_W5qhld7hFNuUg7fa0IHJqsy7m8An-wjRQhKkSCERAcHOD_ojd2vcGnzEiU-50bP692uHo9IHwhXGEHxyfmX7hAGQqhj_HHdzdx-FBf18JQNJWj04XSVJH-CIytKOPbyB5tbUHmKypvZ-zds_OB7JNe1Co2A0AS0K81BQC-9HgcZzpGUaGDmGcpZ-dp9UFiGFcutP3gIJSTcBl4YgS_IfwkMk1vaxP-1pW5ly-J8JUFO0vAVMtPSvjbN_gQvnc89aLtFL8qHm11vHzm9Q-FNc0Bm9XbJb_RcH53w7RcA6YqHopkpwl_FhZ11llfCYeRRzK0h1ChgfNv6AvaK79Jeofx1ahJCWPdUDgyiAXLriK-lD6k7hIA02BvlBpML8cIfR9V-inp8La8c-eYYuOg.r-WoAkbkV8u9yE_-riKGFA/submission/dfthcsos/angle_k_4.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_5.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..AinATZnJpmMLkRaeTiYmKA.J_4RJEWNBuDkcIGmasX2qTXUh1a4FADShNXxs2ixVLapyT42Z5KFu9E7pFullSeRRjJDWnU55OqR-MRUg_y0ubAerK7Mk5k3YKr3jNQZ5dypwEPPCEOLIiMj0t6-NeWVNfy9C4tL6B-Tqw114V-QAPy6dxtOIQhZeI5dgdAinkJNBrvzNoTd9oSb7ojT4HV1Xc-hvN81NXf4yhdi0Q707URYhfumXCnV8graHvkWsxr-iAA5OrKfjYaUb3EXoHXK1l_ou7fJPMmgDvfRAp5cqmu2Wz2GkiUYfy8K0OTsdonLvXB3hP6sQ41JoABpadhuEJw8qPBdTAlNPKxc9O3mTj-nj-359rHraZa7UDQ9DB4TBFXZwkmf_UPZU86AMRR6xWfyOU178F0Wk6aHpHzuG-pNVYVKv3MLuluHuEH70-Th7k1iUahYQB71bNcyp4U50ywfIDJgBhTVyZRKxkT6_ndlup04z4zbndkIHzIOab-Ugdd8q7ZcN_Zi-7boEsvABRvALf5rM1ncQhrBAjkwgMOI2rVYJrDOMx0E2BzCoFTzV8F80uXocRCw0vEwm_BnaIEdycTphr64AFZHT343n0doPIdHpVIys2FoZl0tgsSqUiud-w4vKLJP7EflS3Klccu3dmEbpam8W9s5ZRFVlA.KXnzL8lpyYXfPt8Y4RR0-g/submission/dfthcsos/angle_k_5.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_6.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..6FS-OCBmhTlw2mtddhzIOA.Le9uWPQWm4-3JNb9si-yZWv9NgXm7TGUZjG7zn1w6iLnqId_dPtTEfrP1ZQAdwvnPAxOb-B2_lfny9Lt8saiF2kGf9s4nriVXnKR-LSCMAfxQLxN5bPzHZX8ydaW-Vu522U8VKvTH9lUhmkEPyyEkRxnwhENwDy1C41Ccouz6Whs0M4O8qiVPtGKxeZICwNQFP35zwTFOdL02dR6PxmFIYVXxXkz59gmG6u_hW9jbll0PGG1L67a-2RTMjda_DNvB8N6Mxpy52QCss4tPfPlAfmsxQ0ehAoJVPrD7yLsq0a9g8d45sYHFKHVp8RmoJ3dzRR1B22iSU3SoQQx3sgVVDCyRGwtxiFob0Lp9hqYVtneGtSxqlZKyq9bw49JzSHN4_KjA-YOuXRg86X1ywbx3-2tdwhtp3VvxiZi8WpAoDRcrl72ti75xVMrTDAC8V-4q_Z3bs9O0qiVMNEk6BwoBYK3LptBBxdwGbI26KrxbJtB8iNzmgA4Cn0WBeW6TQS-IaJ_GVs1u4vgYlpNQCzT2fdNNWjkFuKaN9_2E7B8gBwOULitvY0ZSsrcI-_c3SJMSXKnnqJqw7QECKUGeGsLMXnGpp0P8FafMeRQStnQX7X9S20ojEksYrerudYeoLI6q9YZaa8XZBkQ-tRRNPK7cA.mkW-1jKoxUrFDJ7bIUelnw/submission/dfthcsos/angle_k_6.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_7.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..d8_HQ1harBAnHFeMU-afbw.i4jt94oGGI_Q34keduYl_Ux2tNmmGviY_JKl3gbWBA6USwP9K-1C7pna3JIWvIsC-FpATuPCm3hE0Puq73wpGFPnNyy-rlnarpcGisDf5itdKWbSwCJiVlECb-AUdAY-BmuzigUxw6Qn3ENAwxLWgejpoYt7woU2400BaftXGvkF2rb6Kk4NIwk-r6xNNv8wE8ZTfXUfNOt_ZnTxft8fV1OiOb6w2UY57tFA1FIaVBLWq8jzt-BbCu6oC2KNe4WXHjBtpOc84V2zK9oWkiAGfFb6gSNPmn-cW6QGIFXSbYLN_Af3h_FJlM8QbWOFnuKWsVmuXnSiITknMZAbVOTVutMvGyiR8K7uo-ZycSgr6f2l_kwc_pM2eDG_gp2J8stItXQnRYfLkKJSzg_xG1Z2CuUSlMY407hwDYFZDrtj6EDhPWnX7exL7JzRHe5Mp-JIv7ArEvH7hGPUFs1xRMu6EV41K8SRLqxqu_paUxn2Zehv2vgXQ3go9CNpvHSWeBHwIJELwCW8JlyEMXSMeeI_Uj5GYm31oxx-CS4lgh0SocTVCMB6ttNXti_wPLUSakIroAdyaxmujotXHAkf5RqeUoooiI5WMlRPydL_ZUZkkJpSgvugia4DxDyOX5SJkp8YXDUQ6Qa-jZtdGbYooO3hyA.kWS8sqaotsDQMMJEtsVWyw/submission/dfthcsos/angle_k_7.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_8.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..qAKeYiFrnPoB6adKZLC98g.WHXq9NLGjDadZ9RK5LY7lbh2KZIPzTsB1Qh-fh97gnRfgb-_sy3yUv4vjxz9VVZ0Y5AbPfomvw6r64kYsIRe0U1JGUVKolQgt6Mvtb1pm5MGGN9Y3qtGSqjNmFEryFKKQRv9sefSrYKczwFR8RLZ0sRA_8CsFz8WgTUPNim5yFHs-TXokZCMM07ayyJdWYAeSvR4WneMnUhAXZdAB6uEan8cg9_TlU88IHF0kMOsykAqjogH825UsRSctT9u49NQV_RfpPBG404KNvm_BD_deN5gOS3TbDL4mQf85lqtdIbtqd7c3shTpPS_1XQ0lm1DZUMtNZ7XSmIWe6dPhF7flEoyPp7inVj8l5OJ7HTUYcjC6QbrPZBjNCRi9V_2Hl5K2l2itMXoaiWQblOoyX9YsmnpPHUCXUGwZQKbioc84jX6geoH2WEvNC4eFHH0QqzgdK5QprQD1rbqyu4KRgsg4ksRUBzlp90sQsIdrCCB2a-hKHSYmObRYrWTDAS9uz4o3nVbare08sSyQjqYme9WLF0O-l5CsKdWjFivkhdM3VjioO-hMAukCCD22FVeAYjgVgZRV6zEPnJwePMjsdHPqVGg8RfZIMNe3ANFQ4gqAURQtgJkYzLwjXuW9GzrMN3261MrswIfO7yOoTzGzlVgNg.VBsX7rnt9U4uEdLmrwaC5Q/submission/dfthcsos/angle_k_8.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/angle_k_9.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..HOsDGZryOkrnod_7204J6A.ZEdCuuHaIMHorAUnOZAkGVybJnViNKf3p73YFv9MajVsohcHKqD7SoO8IRF5cNiNqYBtHv6_pE4HDtyqcXM33z8egGhIVtXPuA45C9hAK833GJLVD13UH4twTL2QupiBYqtYsU6xRcKuydAMZQq2h9ytH0Vr8e3vzs1HBus0S6eEY0D6V-_1p4luP3-GxpxyVJmRyQ4K20XxIEfypDtBpJ_6b4SYckwfoYvGIXDBNj2Inv5_twge8zm6N5KAB3DJLuuqTFQ3GfbszpI0VpAzXXzJGF7BxVzxfwjDqEWPwzpBzYEF2s_LDOGTV_yleHiFChxVqe3FsJyDygRwCcz_X7e_vmFOgw9b5e1ZFNKKNOf4P-z-sraseArcH5W7NPCGP0YJY4XDSvstWOaqKXF5Kt5VJiqFWAQFk3JgLV9YeDF7nvlG5kJsK10_Kdc7gBTUo8i1FR0bIcd2-czzhGtL1CRNfWl3i_ojmFDDdaQqqew5WN-U1KT5pEsDkQtzQKQBkEIz_G5yvexk_Jd1XqYPMbFOOwo-HBzTmOMcnFsexFbIa16NW8S9n7J5wxZnMKHhW9FTTdXP--34O1nKhhXgfFH7Qbr-xNBxS_AUvz1AwRKk8NHo4kic4hOfXlE0wLEAuW5RdbyLcPEs3ciCVktyQw.peHF5SrtqGdopnHTLU1jWQ/submission/dfthcsos/angle_k_9.kmb"
+      },
+      {
+        "fileName": "submission/dfthcsos/submission.npz",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..g9u3ZMdD-JAOOAnX1I6q_Q.fO4zGvgvUiHTsdlXDB9QTwLzgRfcAGk0Nsx6pvaDNLN47r_m4XuJnh1bvrgKsONFwrZ1YPEMdV5BXEfxtSJAkm8OnbRVO3RoY2dX-sXjmEDpRujX6zs0dN2-ALugt7A2jLPk-LHQbB4w9D7G3puLI03WY9TBsRUBpo4kM2eyIvih7kR_PDGWhl4-PnRngTX0OveQaG8KypVG9oxDCq--QfTDgIkdo0q0Dg0w8jSouCoP8od21aQwdGSqF7qWMCGersgYPkJi4qboMshLjFCgdpW4eSTiODevEHq-iqmSs7trML1bVysdWq1iwOLM3AxvLt7jOt8GbanMeO3kqN5J1AzDuz7Cnp4HrOPeRI2Ylc9y8-c8W_WBknhjO9qR9GTz11Yr_m3s95M0VHv9ldDUcoy9qGGyse7TqgrPfyefTngdnxnYx6kpuPJPP6DZkcBW0069oKaaIn4ipCAjZ0PflAVojxCe9euHbqyPnYXSt-SFIENOQGSpghuJyeNHSVD0S3BgaIIJD9pLMFgJm3h0PsBxb54Dw63YR8b6RtL0gbA7mMwMuYG7jrRXR6uJMaLowrFVpHC_0Zev02w-7jOEaw4F-nKLKXsZtiLAbzxgrr0ewuneeIXovzK06LTaABKrwaRD4Z19lL0kdeSU7FcDLQ.iau2ZJfVX_y1eI354k12Fw/submission/dfthcsos/submission.npz"
+      },
+      {
+        "fileName": "submission/dqi.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..anby9VNVBVn-R6QtdtSHdQ.JmfFapToCjonjBXJzKpftAHmx9cIQeVDqdryiCYvvJSkk2gRBn2oSj2iyUpKyLSh7tpAOs1sGR-Cw5qEU1YBYbKMeAkdAmbxzinC4j8lSXg7mfJzz9B7YjO0nRA1fqjBEOv49HbJCrhXh66Cq9spvYnQjT5wIq-bd81bfQx2mp3ehMgGtpZJIKK42SJ72pi8wP84UCuSjhPk9zqO2XIAm4ub4s7jcgDbAsG6a8TwFtEXj2hHp5qaJxb6ZkRKP4kcuDRmC2f1OBtrpJtL0FEvXg9aEEyMNTQdCKWYjtCvh7L7IBrkSBaefiTFiaslWmszuyuMjbHFsZAvePC_WU_Em44G-YJ6wqJcDc_LbaoKOfiaR9Ma3KgL6Z_35dSzWZzGo3tz47yXZrWSe3DrQEvj6dd9v_26EMORffz4ux6_DniHsVh5Jx37awgYgMIPHqhIOh4LtBGexrX3qC2aGJHBHa2ts4Sg6HP99dv8rmDOMlnN8ariUraOLvBQRmqQa0EbAZBSmfpZzYzPPQeYbgteTPXbVHfMP3KD5qjewOiy8jvm75jq2he6OhvwtshfZIGcOWLWvZqgjAeCPYDzlANB6Q0weidG5zaBRNuyVmd26-VP2-mpAa1d88QcJ1pv_UGT5SeYiId_wKRq-hKofDjD2w.e3oixyjFUgLhqLhCnhT9lQ/submission/dqi.kmb"
+      },
+      {
+        "fileName": "submission/invsqrt.kmb",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..2sFJ-XwEEJKsiSF6sTVzBw.cIf4S8alXz12AVlzKFIx5wn8-9zewX1X5FGXAYF-L_dT2oyrFhTbxengwW3QBQwvpKKyikH0Oac5Bx0X8gq1iUc09RJS80zaS3zI6KsWYVpCzs-gwVSc-Wth1D49gtQMW8hOapvOdXSim2NXiUAOvehlE4SRh4Fv56Ur_HK9MOrjjJONkXRzHkeIQIHbfe6PotVJVqOLFgxvJDYqXqF2StUNcdfxF05doS6Tzp02ve12QZBh2HxI5qeCIH328r_OeTcS0MkYukadCiNEOY7Wh00KgXM1T10WFjThuFAcYGPSfGu7KhB_BRVVw5YrwxgQP1s9xeVlbnt4Q_vN-k_sVS1LIpDQ_-O42r9c-Ou57B6SQNVlbzkoLALI6SWB0XP42omF5HUarESDvL-aBGN0OkVxpcUYkccsmUDdHiL2g3LowrLW90s80Tg5F0cojmvQ0zOLyovzJh28odd3E1MSISFAZmYWzeXZKyPpUfnzCom430-VW2TqwuMHibshWEDn84omHWVstHFxJwCKKeRPYtchoiaMM5hI1Hvo_3ETgKaCdC3IFWzYEpFB3M8DyQi228jVlAhRbx3jCWkvVsEeUx8cKHp8JpxRgf-voRfVgo4q6jUwuqi7Ww4uCgnXCETv2ELryONwnYoXH9tvDjnlyA.fHs-SsZjn-I72sGLe_blMA/submission/invsqrt.kmb"
+      },
+      {
+        "fileName": "tightness_audit.json",
+        "url": "https://www.kaggleusercontent.com/kf/379012399/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..bTENDf2okVuTtylcLNohmA.DF6ZNvvkUslo3UyB0q96YYIVf-AikuzRzYiThD5XaMIlKM4darXJQlOVcWMoSLHo8gX9npR5a7eIQJbpiBIzFhrRAGrA4nvBN6v5KU4iL6cswoiSakvScN3RQsNdTxItHa7F0QYXsv47ZfvAQw79dNz6DJJDz0NrXlGyg_gpJ4vWneeNNiTxIObq3KZ58bbZt1qNyxAkAuJQyyy508wvHWqFPpR-1MA9j-fqIk0GKMpFmzV6KYvE6-PEPGuoBRe40DX7XfXVmugi9MJBPUw-Q5uV5XMminV4lZgIQFMMgibnATDczazo8_WZu2e6Q99A7Ja6M6XUS9QbOXSwdTQcbv2NoFJpm80TmSKjyleKBuJqfZnT7OZm32KfuQgeqfqqn5aS7PFG9VevVZ7vnRLpQzeaCpzRUpN9QF-1TFqiNVY783wM9sp1WRVE4DTT02HoOsoUx4Bl2WD3plg081O_1FJ-PfAjVNyHHhD8BQ3sa-2hfTTZ8UyiJlOXJYHpI-cH9kzKQfxXPKKT5DPx0m8e-C1V47kdyEamn3ediGEZQkJoPOcq2SCkPFo0i94kwSR-wY0ZaavkIimmT8Oa0JGSk9LYffXs6WyqCv_C7yG6rDJX_BFb2ZojSd-8vF_xcI9GK3Q9p1u02-BfpZFGuCpFkw.esW5ShRIPFRgQvD-gur1lw/tightness_audit.json"
+      }
+    ],
+    "outputs::dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction": [
+      {
+        "fileName": "000-campaign-proof.json",
+        "url": "https://www.kaggleusercontent.com/kf/379423498/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..XAXHe7TxDBidVuEVv3fpcg.Ud-WbJRCbVyGBn9FPwnren9sPxuPzCs5jqTAM0nh3ob1cwDVg8zxLQgwjb1c0fKh8NkbvJ_xJRlI2YDDRP92sLBjVilfeoA7AsBHzZlZdAtEZ_KbJp3PrgY8_7NwwhDobkUCAITI5alDozt5yYUYWKo7ZRi8Z7IWZdRIdOtT-sor0Z5CM087Ri2TEqCD8T93e6MOhMzdp6MS6DLhrLehKVpjbSo4juJh9elbhzRuywc4urdBlwWCkDS_JoJEYgoFHcFzzRwvum8vHIZOEFytMa6AhwSZnvs8SP-LUM71rOxv_aJZXU79-2OoQpQlbl5wQ-69-7tEovAOxbCrGGNllD-Jfj5TDaSsITVXUf31sJfclatJIkbaaNzelsn4Ck7cm9gcYNi6PIhq_VtWFrXmXQp3X2iZ-8aRS8oTxqzm0iyyw3fSnMPuJIPD7Fbsu5IjAQvf4BnbNw9MTedvFiYN8Al7ke9mDZ5yJ2OZubAzGthHevRA0SuhDoKThPfjflFAKVKaZKmFzLNZzKg0zZlCk2jQuKNCF2y5tV3luTtxouYlHcgTQm08pqOBMmedkdtJtEOoS2C7OEb7XDhRSMkddzoOjHVHo7RbvMx-wD4wJmny82cW8Bs4zqzk2vUW1__kmnF3Ap7Ixh3fv9pgqDIM5-NJcFXVlwX969uq48VIAKM.SmnjHfjEUb-8Czrpm5dmpg/000-campaign-proof.json"
+      },
+      {
+        "fileName": "submission.zip",
+        "url": "https://www.kaggleusercontent.com/kf/379423498/eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..PGO9G3Zveoxxry26q2byxQ.-qpdu43pYas0I8ipKPRKZlRnYqrcCFcG4MfucBE4hgbM09lUdhJwfHB8e_Z8_4r2sfy9r3Nz12fgsjIxR4fttjjto7RP0uisFJte3ukYLLkJYCD6CAJrA58WyTSH6vX7m0oV8BKQLmSk6q-Wqn6KKBPk1qgy3FYGYrF1YBjsvRWfQgdycqwki8eXeWPC0JjHAUNgBmoUZxCJE9fof4SybjDaiZVC61dG9eJNfBHEdf2tfmGM00B-MyhHkvFLBUXr6rIzH-3qG9otbuADsAVa5mgmZ03s5gYahfvaf50_lMUfyRsg0zesxIdiixNQlpnkNJKMbGMcze70BJ-TyXvNm2V897e5Tzjbj_nMrtfpSuKp17lgrExuSWAjpcgrJHdzdXRz9NzOasS1Lf92pnpJlKeQogWDnYwb6DuY04ARO7MqMmsFtuA3JVMuhgseRUhJNKFb_CeOzFb__44Xu1aumkqMUkQeNF4Urhv3Goh7u6-rgQ9K1DZO-J5oHmn-ujvkzOWdEdk8uh6GmleHwMoYdMNI_0hiR2TMwSW8ql7eHZY39IL4ahrkYubidJ0yiqKp6TN2TjYePViFQ1mnAR8PkykI0A3VFu81wV0Z9LQORf1-3EQHkHq6TdwMANbRNgzgUVnkkymuGuns1_mNGCk8jkho1H6VVNvHmDy8-F7rpzM.WEKdssSQYCxqTtirIffJfw/submission.zip"
+      }
+    ]
+  }
 }
