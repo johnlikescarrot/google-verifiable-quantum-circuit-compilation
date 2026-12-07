@@ -54,6 +54,8 @@ Configure the Kaggle Bearer token strictly as a GitHub Actions Repository Secret
 
 ## Verification & Monotonic Submission Guard
 
+Stage B selects among all verified candidate triples by maximizing the minimum geometric-mean score across tested salts (then prefers the best default-salt score). This is more faithful to the portfolio objective than independently minimizing each task's worst-salt cost; the chosen counts and scores are included in the verification summary.
+
 Kaggle evaluates submissions using a private `--salt` seed and enforces a strict limit of **`5` submissions per UTC day**. `src/vqcc/submission_guard.py` prevents wasted quota and score regressions:
 
 1. **Multi-Salt Gate:** Requires `all_salts_pass == true` in `artifacts/verification_summary.json` across `["", "private-1", "private-2", "private-3"]` and verifies `submission.zip` SHA-256 integrity.
