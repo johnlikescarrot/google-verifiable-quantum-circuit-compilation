@@ -41,6 +41,7 @@ from vqcc.optimizers.dfthcsos_opt import (
     build_balanced_tree_edges,
     decode_angle_words,
     encode_u_to_angle_words,
+    collapse_candidates,
     optimize_dfthcsos,
     optimize_orthogonal_gauge,
     predict_dfthcsos_cost,
@@ -379,6 +380,59 @@ def test_optimize_dfthcsos_stages_cleanly_and_handles_verifier_gate(tmp_path: Pa
     # New sweep stages must be present in metrics (skipped without fcidump data)
     assert res.metrics["jsweep"]["status"] in {"skipped", "error"}
     assert res.metrics["brot"]["status"] in {"skipped", "error"}
+    assert res.metrics["collapse"]["status"] in {"skipped", "error"}
+
+
+def test_collapse_candidates_families() -> None:
+    rng = np.random.default_rng(11)
+    w = rng.standard_normal((3, 5, 4)) * 0.2
+    h2 = rng.standard_normal((3, 4))
+    cands = collapse_candidates(w, h2, top_ks=(1, 3), random_fractions=(0.5,))
+    by_name = dict(cands)
+    # scale family includes the exact zero (full collapse) and preserves direction
+    assert np.array_equal(by_name["scale0"], np.zeros_like(h2))
+    assert np.allclose(by_name["scale0.4"], 0.4 * h2)
+    # top-k zeroes exactly k columns of w_B (none already zero)
+    top1 = by_name["top1"]
+    assert int(np.count_nonzero(np.isclose(top1, 0.0))) == 1
+    top3 = by_name["top3"]
+    newly_zero = np.isclose(top3, 0.0) & ~np.isclose(h2, 0.0)
+    assert int(np.sum(newly_zero)) == 3
+    # random directions carry the requested fraction of ||h2||_F
+    rand = by_name["rand0.5_0"]
+    assert float(np.linalg.norm(rand)) == pytest.approx(0.5 * float(np.linalg.norm(h2)), rel=1e-9)
+    # invalid scales rejected
+    with pytest.raises(ValueError):
+        collapse_candidates(w, h2, scales=(1.5,))
+
+
+def test_collapse_error2_is_w_b_invariant() -> None:
+    """error_2 depends only on w_b (X = sum_b w_b u u^T): H2_I never enters."""
+    rng = np.random.default_rng(5)
+    n, r, b, c = 6, 2, 3, 2
+    oei = rng.standard_normal((n, n))
+    oei = 0.5 * (oei + oei.T)
+    tei = 0.1 * rng.standard_normal((n, n, n, n))
+    s_mat = np.eye(n) * 2.0
+    u_all = rng.standard_normal((n + r * b, n))
+    model = DFTHCModel(
+        u_all=u_all,
+        w_shape=(r, b, c),
+        S=s_mat,
+        beta_1=0.5,
+        oei=oei,
+        tei=tei,
+        electrons=3,
+        ecore=-1.0,
+        energy_upper=-0.5,
+    )
+    w = rng.standard_normal((r, b, c)) * 0.3
+    h2 = rng.standard_normal((r, c))
+    base = model.evaluate(w, h2, eps_smooth=0.0)
+    shrunk = model.evaluate(w, 0.1 * h2, eps_smooth=0.0)
+    assert float(shrunk["error_2"]) == pytest.approx(float(base["error_2"]), rel=1e-12, abs=1e-15)
+    # lambda_h2 must strictly drop when |w_B| shrinks toward zero
+    assert float(shrunk["Lambda"]) < float(base["Lambda"])
 
 
 def test_requantize_angle_words_roundtrip_and_range() -> None:
