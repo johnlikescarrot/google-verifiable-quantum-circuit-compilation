@@ -39,9 +39,11 @@ from vqcc.optimizers.dfthcsos_opt import (
     encode_u_to_angle_words,
     optimize_dfthcsos,
     optimize_orthogonal_gauge,
+    predict_dfthcsos_cost,
     purge_angle_files,
     refactorize_dfthcsos_compact,
     refit_weights_slsqp,
+    requantize_angle_words,
     synthesize_anf_table,
 )
 from vqcc.optimizers.dqi_opt import (
@@ -370,6 +372,52 @@ def test_optimize_dfthcsos_stages_cleanly_and_handles_verifier_gate(tmp_path: Pa
     assert (out_dir / "angle_k_0.kmb").is_file()
     assert (out_dir / "submission.npz").is_file()
     assert res.baseline_cost == 244000000.0
+    # New sweep stages must be present in metrics (skipped without fcidump data)
+    assert res.metrics["jsweep"]["status"] in {"skipped", "error"}
+    assert res.metrics["brot"]["status"] in {"skipped", "error"}
+
+
+def test_requantize_angle_words_roundtrip_and_range() -> None:
+    rng = np.random.default_rng(7)
+    n_orb = 9
+    edges = build_balanced_tree_edges(n_orb)
+    vecs = rng.normal(size=(16, n_orb))
+    vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
+    words7 = encode_u_to_angle_words(vecs, edges, 7)
+    assert words7.min() >= 0 and words7.max() < (1 << 7)
+
+    words6 = requantize_angle_words(words7, edges, source_brot=7, target_brot=6)
+    assert words6.shape == words7.shape
+    assert words6.min() >= 0 and words6.max() < (1 << 6)
+    # Identity when the target equals the source precision
+    same = requantize_angle_words(words7, edges, source_brot=7, target_brot=7)
+    assert np.array_equal(same, words7)
+
+    dec7, _ = decode_angle_words(words7, edges, 7)
+    dec6, _ = decode_angle_words(words6, edges, 6)
+    # Re-quantization stays within a coarse half-step of the decoded table
+    assert float(np.max(np.abs(dec7 - dec6))) < 0.15
+
+
+def test_predict_dfthcsos_cost_matches_resource_formula() -> None:
+    # Official-shaped heuristic split: T = angles + heur, Q = pers + max(temp)
+    heuristic = {
+        "persistent_qubits": 83,
+        "temporary_qubits": 287,
+        "toffoli": 6422,
+    }
+    cost = predict_dfthcsos_cost(
+        46.861527858019585,
+        angles_toffoli=6448,
+        angles_qubits=133,
+        angles_selection=11,
+        angles_persistent=35,
+        heuristic=heuristic,
+    )
+    # angles_temp = 133 - 11 - 35 = 87; temp = max(287, 87) = 287
+    # Q = 83 + 35 + 287 = 405; T = 6448 + 6422 = 12870
+    expected = 46.861527858019585 * 12870 * 405
+    assert cost == pytest.approx(expected, rel=1e-12)
 
 
 def _build_synthetic_kmb_v2(
