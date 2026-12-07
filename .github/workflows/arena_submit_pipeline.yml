@@ -127,13 +127,21 @@ jobs:
             --manifest analysis/top10_manifest.json \
             --report analysis/ANALYSIS_REPORT.md || true
 
+      - name: Cache competition binaries (kickmix, verifiers, sample inputs)
+        uses: actions/cache@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
       - name: Fetch competition binaries if missing
+        if: inputs.build_mode == 'optimize'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           python - <<'PY'
           import sys
+          import time
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
@@ -142,11 +150,19 @@ jobs:
           need = need or not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
           need = need or not Path("downloads/competition/sample_submission/invsqrt.kmb").is_file()
           if need:
-              try:
-                  files = client.download_competition_files(output_dir="downloads")
-                  print(f"Downloaded {len(files)} competition files.")
-              except Exception as exc:  # noqa: BLE001 - diagnostics then soft-fail
-                  print(f"::error::competition download failed: {type(exc).__name__}: {exc}")
+              last_exc = None
+              for attempt in (1, 2, 3):
+                  try:
+                      files = client.download_competition_files(output_dir="downloads")
+                      print(f"Downloaded {len(files)} competition files.")
+                      last_exc = None
+                      break
+                  except Exception as exc:
+                      last_exc = exc
+                      print(f"download_competition_files attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                      time.sleep(30 * attempt)
+              if last_exc is not None:
+                  print(f"::error::competition download failed: {type(last_exc).__name__}: {last_exc}")
                   ignored = getattr(client, "_ignored", None)
                   if ignored:
                       print(f"::warning::ignored entries: {ignored}")
@@ -161,6 +177,7 @@ jobs:
           PY
 
       - name: Unpack top-10 submission archives
+        if: inputs.build_mode == 'optimize'
         run: |
           python - <<'PY'
           from pathlib import Path

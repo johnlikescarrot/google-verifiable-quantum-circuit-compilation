@@ -27,6 +27,11 @@ Implements:
    target precision): coarser word registers cut `2*(N-1)*(2*brot-1)` Givens
    Toffolis and `J*brot` persistence; each candidate must re-satisfy
    `REFIT_MARGIN_*` before its families are re-ranked and verified.
+8. `H2_I` one-norm collapse sweep (`collapse_candidates`): `lambda_h2` is
+   quadratic in `(|w_x|_1 + |w_Bx|)` while `error_2` never sees `w_B`, so
+   scaling / top-column / random-direction candidates for `w_B` attack
+   `Lambda` directly; `error_1` and `E_gap` are re-evaluated exactly per
+   candidate and only the feasible `lambda_eff` argmin is verified.
 """
 
 from __future__ import annotations
@@ -947,6 +952,68 @@ def predict_dfthcsos_cost(
     toffoli = float(angles_toffoli) + int(heuristic["toffoli"])
     qubits = persistent + temporary
     return float(lambda_eff) * toffoli * qubits
+
+
+def collapse_candidates(
+    w_best: np.ndarray,
+    h2_best: np.ndarray,
+    *,
+    scales: Sequence[float] = (0.8, 0.6, 0.4, 0.3, 0.2, 0.1, 0.05, 0.02, 0.0),
+    top_ks: Sequence[int] = (1, 2, 4, 8),
+    random_fractions: Sequence[float] = (0.5, 0.2, 0.05),
+    seed: int = 0,
+) -> list[tuple[str, np.ndarray]]:
+    """Candidate `H2_I` (= ``w_B``) arrays for the one-norm collapse sweep.
+
+    ``lambda_h2 = 1/4 sum_x (|w_x|_1 + |w_Bx|)^2`` is quadratic in the residual
+    one-norm, so shrinking ``w_B`` is the direct lambda lever while ``error_2``
+    (which depends only on ``w_b``) stays exactly invariant. Three families,
+    ranked with the exact per-column shares ``e_x^2 = (|w_x|_1 + |w_Bx|)^2``:
+
+    - ``scale{s}`` — shrink the incumbent ``w_B`` along its own direction;
+    - ``top{k}`` — zero the ``k`` columns with the largest ``e_x^2`` share
+      (quadratic concentration: a few columns usually carry most of ``lambda_h2``);
+    - ``rand{frac}_{i}`` — random directions at a fraction of ``||w_B||_F``,
+      which move ``sum W^2`` (hence ``E_gap``) differently than scaling.
+    """
+    w = np.asarray(w_best, dtype=np.float64)
+    h2 = np.asarray(h2_best, dtype=np.float64)
+    if w.ndim != 3 or h2.ndim != 2:
+        raise ValueError(f"bad shapes w={w.shape} h2={h2.shape}")
+    if w.shape[0] != h2.shape[0] or w.shape[2] != h2.shape[1]:
+        raise ValueError(f"w {w.shape} and h2 {h2.shape} disagree on (R, C)")
+    out: list[tuple[str, np.ndarray]] = []
+    for s in scales:
+        s_f = float(s)
+        if not (0.0 <= s_f <= 1.0):
+            raise ValueError("scales must lie in [0, 1]")
+        out.append((f"scale{s_f:g}", h2 * s_f))
+    l1 = np.abs(w).sum(axis=1)  # (R, C)
+    contrib = np.square(l1 + np.abs(h2))
+    flat_order = np.argsort(contrib.ravel())[::-1]
+    r_idx, c_idx = np.unravel_index(flat_order, contrib.shape)
+    for k in top_ks:
+        k_i = int(k)
+        if k_i < 1 or k_i > contrib.size:
+            continue
+        mask = np.zeros_like(h2)
+        mask[r_idx[:k_i], c_idx[:k_i]] = 1.0
+        out.append((f"top{k_i}", h2 * (1.0 - mask)))
+    base_norm = float(np.linalg.norm(h2))
+    for frac in random_fractions:
+        frac_f = float(frac)
+        if frac_f <= 0.0:
+            continue
+        for i in range(2):
+            rng = np.random.default_rng(int(seed) + 1000 * i + int(round(frac_f * 100)))
+            direction = rng.standard_normal(h2.shape)
+            d_norm = float(np.linalg.norm(direction))
+            if d_norm == 0.0:
+                continue
+            out.append(
+                (f"rand{frac_f:g}_{i}", direction * (frac_f * base_norm / d_norm))
+            )
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -2454,6 +2521,7 @@ def optimize_dfthcsos(
     run_anf_compiler: bool = True,
     run_loader_jsweep: bool = True,
     run_brot_sweep: bool = True,
+    run_collapse_sweep: bool = True,
     brot_candidates: Sequence[int] = (6, 5),
     jsweep_js: Sequence[int] = (2, 3, 4, 6, 8),
     max_seconds: float | None = None,
@@ -2497,6 +2565,7 @@ def optimize_dfthcsos(
     anf_info: dict[str, Any] = {"status": "skipped"}
     jsweep_info: dict[str, Any] = {"status": "skipped"}
     brot_info: dict[str, Any] = {"status": "skipped"}
+    collapse_info: dict[str, Any] = {"status": "skipped"}
 
     try:
         # Step 1: Fast .kmx gate cleanup on existing angle_k_* files
@@ -2973,6 +3042,113 @@ def optimize_dfthcsos(
                             )
                     brot_info = {"status": "ok", "candidates": brot_results}
 
+                # Step 2F: H2_I one-norm collapse sweep. lambda_h2 is quadratic
+                # in (|w_x|_1 + |w_Bx|) and error_2 does not see w_B at all, so
+                # shrinking H2_I (= w_B) attacks Lambda directly; error_1 and
+                # E_gap re-derive from the changed h1' and are evaluated exactly
+                # per candidate. Only the gate-feasible lambda_eff argmin (and a
+                # runner-up) is paid for with an official multi-salt verification.
+                if run_collapse_sweep and verifier_runner is not None and (
+                    deadline is None or time.monotonic() < deadline
+                ):
+                    try:
+                        snap_npz_path = best_snapshot_dir / "submission.npz"
+                        if not snap_npz_path.is_file():
+                            collapse_info = {
+                                "status": "skipped",
+                                "reason": "no snapshot npz",
+                            }
+                        else:
+                            with np.load(snap_npz_path, allow_pickle=False) as z_snap:
+                                snap_npz = {k: np.array(z_snap[k]) for k in z_snap.files}
+                            snap_family = load_circuits(best_snapshot_dir)
+                            snap_brot = int(register_layout(snap_family).brot)
+                            snap_words = np.asarray(snap_npz["angle_words"], dtype=np.int64)
+                            snap_edges = np.asarray(snap_npz["tree_edges"], dtype=np.int64)
+                            snap_u = reconstruct_u_vectors(
+                                snap_words / float(1 << (snap_brot - 1)), snap_edges
+                            )
+                            m_col = DFTHCModel.from_verifier_inputs(inputs, snap_u)
+                            w_s = np.asarray(snap_npz["W"], dtype=np.float64)
+                            h2_s = np.asarray(snap_npz["H2_I"], dtype=np.float64)
+                            base_col = m_col.evaluate(w_s, h2_s, eps_smooth=0.0)
+                            col_results: list[dict[str, Any]] = []
+                            ranked_col: list[tuple[float, str, np.ndarray]] = []
+                            for c_name, h2_c in collapse_candidates(w_s, h2_s):
+                                if deadline is not None and time.monotonic() >= deadline:
+                                    break
+                                ev_c = m_col.evaluate(w_s, h2_c, eps_smooth=0.0)
+                                feas_c = (
+                                    bool(ev_c["gap_in_domain"])
+                                    and math.isfinite(float(ev_c["lambda_eff"]))
+                                    and float(ev_c["error_1"]) <= REFIT_MARGIN_ERROR_1_MAX
+                                    and float(ev_c["error_2"]) <= REFIT_MARGIN_ERROR_2_MAX
+                                    and float(ev_c["E_gap"]) >= REFIT_MARGIN_E_GAP_MIN
+                                    and float(ev_c["Lambda"]) >= REFIT_MARGIN_LAMBDA_MIN
+                                )
+                                entry_c = {
+                                    "name": c_name,
+                                    "feasible": feas_c,
+                                    "lambda_eff": float(ev_c["lambda_eff"]),
+                                    "E_gap": float(ev_c["E_gap"]),
+                                    "Lambda": float(ev_c["Lambda"]),
+                                    "error_1": float(ev_c["error_1"]),
+                                    "error_2": float(ev_c["error_2"]),
+                                }
+                                col_results.append(entry_c)
+                                if feas_c and float(ev_c["lambda_eff"]) < float(
+                                    base_col["lambda_eff"]
+                                ):
+                                    ranked_col.append(
+                                        (float(ev_c["lambda_eff"]), c_name, h2_c)
+                                    )
+                            ranked_col.sort(key=lambda item: (item[0], item[1]))
+                            accepted_col: dict[str, Any] = {}
+                            for _, c_name, h2_c in ranked_col[:2]:
+                                if deadline is not None and time.monotonic() >= deadline:
+                                    break
+                                stage = out_d.parent / f"._{out_d.name}_collapse"
+                                if stage.exists():
+                                    shutil.rmtree(stage, ignore_errors=True)
+                                _copy_dfthcsos_dir(best_snapshot_dir, stage)
+                                try:
+                                    cand_npz_c = dict(snap_npz)
+                                    cand_npz_c["H2_I"] = h2_c
+                                    _write_npz_atomic(stage / "submission.npz", cand_npz_c)
+                                    ok_c, cost_c, _ = _verify_all_salts(
+                                        verifier_runner, stage, verify_salts
+                                    )
+                                    accepted_col = {
+                                        "name": c_name,
+                                        "verified": bool(ok_c),
+                                        "cost": cost_c,
+                                    }
+                                    if (
+                                        ok_c
+                                        and cost_c is not None
+                                        and (best_cost is None or cost_c < best_cost - 1e-6)
+                                    ):
+                                        best_cost = cost_c
+                                        _copy_dfthcsos_dir(stage, best_snapshot_dir)
+                                        accepted_col["accepted"] = True
+                                        break
+                                except Exception as exc:
+                                    accepted_col = {
+                                        "name": c_name,
+                                        "status": "error",
+                                        "error": str(exc),
+                                    }
+                                finally:
+                                    shutil.rmtree(stage, ignore_errors=True)
+                            collapse_info = {
+                                "status": "ok",
+                                "base_lambda_eff": float(base_col["lambda_eff"]),
+                                "candidates": col_results,
+                                "accepted": accepted_col,
+                            }
+                    except Exception as exc:
+                        collapse_info = {"status": "error", "error": str(exc)}
+
                 # Step 2D: Joint (U, W, H2_I) 10-bit compact re-factorization + ANF sweep
                 if run_compact_refactor and (deadline is None or (deadline - time.monotonic()) > 20.0):
                     compact_shapes = REFACTORIZATION_GRID
@@ -3091,6 +3267,7 @@ def optimize_dfthcsos(
             "anf": anf_info,
             "jsweep": jsweep_info,
             "brot": brot_info,
+            "collapse": collapse_info,
         },
         notes="dfthcsos optimization complete",
     )
@@ -3103,6 +3280,7 @@ __all__ = [
     "REFIT_MARGIN_E_GAP_MIN",
     "REFIT_MARGIN_LAMBDA_MIN",
     "align_dead_angle_words",
+    "collapse_candidates",
     "build_anf_angle_k_circuit",
     "build_anf_angle_k_family",
     "build_balanced_tree_edges",
