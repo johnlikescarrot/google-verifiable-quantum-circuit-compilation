@@ -122,6 +122,7 @@ jobs:
           tail -20 reports/download_competition.log
           git add -f reports/download_competition.log
           git commit -qm "diag: competition download log [skip ci]" || true
+          git pull --rebase origin "${{ steps.target.outputs.ref }}" || true
           git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
           exit $RC
 
@@ -137,7 +138,9 @@ jobs:
           RC=$?
           set -e
           tail -40 reports/harvest.log
-          git add -f reports/harvest.log; git commit -qm "diag: harvest log [skip ci]" || true; git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
+          git add -f reports/harvest.log; git commit -qm "diag: harvest log [skip ci]" || true
+          git pull --rebase origin "${{ steps.target.outputs.ref }}" || true
+          git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
           if [ $RC -ne 0 ]; then echo "::warning::harvest incomplete"; fi
           python tools/research/research.py discover --candidates downloads --out reports/candidates.json
 
