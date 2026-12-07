@@ -1,0 +1,513 @@
+{
+  "generated_at_utc": "2026-12-07T14:56:49.354432+00:00",
+  "verifier_files": [
+    "probe/verifier_src/dfthcsos/FeMoCo76o113e.fcidump",
+    "probe/verifier_src/dfthcsos/FeMoCo76o113e.fixed_shifts.npz",
+    "probe/verifier_src/dfthcsos/SCORING_README.md",
+    "probe/verifier_src/dfthcsos/__init__.py",
+    "probe/verifier_src/dfthcsos/example_submission/angle_k_reference_circuit.py",
+    "probe/verifier_src/dfthcsos/scoreinfra/__init__.py",
+    "probe/verifier_src/dfthcsos/scoreinfra/circuits.py",
+    "probe/verifier_src/dfthcsos/scoreinfra/costs_prepare.py",
+    "probe/verifier_src/dfthcsos/scoreinfra/dfthc_math.py",
+    "probe/verifier_src/dfthcsos/scoreinfra/reference.py",
+    "probe/verifier_src/dfthcsos/verify.py",
+    "probe/verifier_src/dqi/__init__.py",
+    "probe/verifier_src/dqi/dqi_reference_circuit.py",
+    "probe/verifier_src/dqi/verify_submission_dqi.py",
+    "probe/verifier_src/invsqrt/__init__.py",
+    "probe/verifier_src/invsqrt/nr_reference_circuit.py",
+    "probe/verifier_src/invsqrt/verify_submission_invsqrt.py"
+  ],
+  "kickmix_present": true,
+  "snippets": {
+    "probe/verifier_src/invsqrt/__init__.py": [],
+    "probe/verifier_src/invsqrt/nr_reference_circuit.py": [
+      {
+        "start_line": 1,
+        "text": "\"\"\"Reference Newton-Raphson circuit for Benchmark I (see `verify_submission_invsqrt.py`).\n\nImplements the three-step algorithm of the paper with kickmix arithmetic, for `beta = 1`:\n"
+      },
+      {
+        "start_line": 20,
+        "text": "worst-case relative error over the whole domain.\n\nUsage:\n    python invsqrt/nr_reference_circuit.py nr.kmb [--n-p 10] [--format kmb|kmx]\n\"\"\"\n\nfrom __future__ import annotations"
+      },
+      {
+        "start_line": 44,
+        "text": "    \"\"\"Fractional bit widths of the pipeline's registers.\n\n    The defaults were tuned with `fixed_point_model` for `n_p = 10`: worst case relative\n    error `2.84e-8` (`2^-24` is `5.96e-8`) at ~3.9k Toffolis per direction.\n    \"\"\"\n    delta_bits: int = 14  # Bits of `delta = M - {1, 1.5, 2, 3}` used by the Horner multipliers (M has 2 n_p).\n    coef_bits: int = 17  # Coefficients and Horner intermediates `r1`, `r2`, `y0`."
+      },
+      {
+        "start_line": 350,
+        "text": "\ndef build_nr_circuit(n_p: int, *, prec: Precision = Precision(),\n                     compute_only: bool = False) -> km.Circuit:\n    \"\"\"The reference circuit; `compute_only` stops after step 3 with `y1` named (for tests).\"\"\"\n    if n_p < 1:\n        raise ValueError(f'n_p must be positive, got {n_p}.')\n    width = 2 * n_p + 2"
+      },
+      {
+        "start_line": 393,
+        "text": "          f'(tolerance 2^-24).')\n    circuit = build_nr_circuit(args.n_p, prec=prec)\n    circuit.to_file(args.output, format=args.format)\n    toffolis = circuit.operation_statistics().num_toffoli_like\n    print(f'Wrote {args.output} ({args.format}): {toffolis:,} Toffolis, {circuit.num_qubits} qubits.')\n\n\nif __name__ == '__main__':"
+      }
+    ],
+    "probe/verifier_src/invsqrt/verify_submission_invsqrt.py": [
+      {
+        "start_line": 26,
+        "text": "(merged with `--salt` when given). Shots are simulated across CPU cores in batches of\n`batch_size`.\n\nCost (counted across simulated shots in `km.Simulator`):\n    Toffolis     Mean Toffoli-like (`CCX`, `CCZ`, `CSWAP`) gates executed per shot.\n    Z_POW        Clifford angles are free, T angles cost 1 T, other angles cost\n                 `0.56 log2(1/eps) + 5.3` T each (mixed fallback synthesis,\n                 arXiv:2203.10064), with `eps` the synthesis error in operator norm up\n                 to global phase. That allows a relative phase error of up to `2 eps`"
+      },
+      {
+        "start_line": 36,
+        "text": "                 worst case `n_rot * 2 eps` must fit in the tolerance left over by the\n                 simulated error, `2 pi min_x (tol(x) - |error(x)|)` radians. The\n                 verifier uses the largest `eps` that fits, split evenly.\n    C            Toffolis + T / 4.\n    Q            `circuit.num_qubits`.\n    score        Q * C.\n\nUsage:\n    python invsqrt/verify_submission_invsqrt.py submission.kmb [--shots-per-x N] [--salt STR] [--seed N]"
+      },
+      {
+        "start_line": 62,
+        "text": "\nimport kickmix as km\n\nT_PER_TOFFOLI = 4\nETA = 218  # Electrons in the benchmark system.\nN_P = 10  # Bits per momentum component in the benchmark instance.\nMASK64 = (1 << 64) - 1  # The check works in units of 2^-64 turns, as uint64 (mod 1 turn)."
+      },
+      {
+        "start_line": 111,
+        "text": "\n\n\n# Mathematical and cost helpers.\n\n\ndef reference_values(spec: ProblemSpecInvSqrt, xs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:\n    \"\"\"`target mod 1` and `tol(x)` for each `x` in `xs`.\n\n    Both are uint64 in units of 2^-64 turns, and come exactly from\n    `r = floor(2^65 |beta| / sqrt(x)) = isqrt(floor(2^130 beta^2 / x))`: the target is `r`\n    rounded to nearest at bit 0, the tolerance is floored and capped at 1/2 turn. Costs ~1 us\n    per `x`, so `verify` tabulates all `x` once.\n    \"\"\"\n    p, q = spec.beta.numerator, spec.beta.denominator"
+      },
+      {
+        "start_line": 250,
+        "text": "    circuit_hash = _circuit_sha256(circuit)\n    x_reg, scratch = validate_registers(circuit, spec)\n\n    # Reference values for every x, indexed by x - 1.\n    target, tol = reference_values(spec, np.arange(1, spec.max_x + 1, dtype=np.uint64))\n    if spec.beta and tol[-1] < 1 << 16:\n        raise ValueError('The tolerance is too small for 64-bit phase arithmetic.')\n    base_seed = _initial_seed(circuit_hash, salt) if seed is None else int(seed)"
+      },
+      {
+        "start_line": 299,
+        "text": "        return (\n            min_margin,\n            worst,\n            int(stats.num_toffoli_like),\n            int(stats.num_t_like),\n            int(stats.num_z_pow(min_clifford_hierarchy_level=4)),\n        )"
+      },
+      {
+        "start_line": 313,
+        "text": "    min_margin = min(r[0] for r in results)  # Smallest `tol(x) - |error|` seen, in units of 2^-64 turns.\n    worst = max(r[1] for r in results)  # `(|error| / tol(x), -x)` of the worst shot.\n\n    # Cost. Each rotation may add `2 eps` radians; `n_rot * 2 eps <= 2 pi min_margin`.\n    toffoli_count = sum(r[2] for r in results) / num_shots\n    t_base = sum(r[3] for r in results) / num_shots\n    n_rot = sum(r[4] for r in results) / num_shots\n    eps = math.pi * min_margin / 2**64 / n_rot if n_rot else None\n    if n_rot and not eps > 0:\n        raise AssertionError('No tolerance left for rotation synthesis error.')\n    t_count = t_base + (n_rot * rotation_t_count(eps) if n_rot else 0)\n    toffolis = toffoli_count + t_count / T_PER_TOFFOLI\n    return {\n        'status': 'PASS',\n        'score': circuit.num_qubits * toffolis,\n        'toffoli_equivalent': toffolis,\n        'toffoli_count': toffoli_count,\n        'max_toffoli_count': circuit.operation_statistics().num_toffoli_like,\n        't_count': t_base,\n        'rotation_count': n_rot,\n        'rotation_eps': eps,"
+      }
+    ],
+    "probe/verifier_src/dqi/__init__.py": [],
+    "probe/verifier_src/dqi/dqi_reference_circuit.py": [
+      {
+        "start_line": 19,
+        "text": "   syndrome registers.\n\nUsage (writes a Benchmark II submission for `verify_submission_dqi.py`):\n    python dqi/dqi_reference_circuit.py decoder.kmb [--m 4095] [--n 70] [--degree 12] [--format kmb|kmx]\n\"\"\"\n\nfrom __future__ import annotations"
+      },
+      {
+        "start_line": 217,
+        "text": "    @staticmethod\n    def _counter_controls(builder: km.CircuitBuilder, counter: km.array, is_c3,\n                          is_hc_zero) -> km.array:\n        \"\"\"One-hot decodes `counter == 0..3` gated by `is_hc_zero` using 3 Toffolis.\"\"\"\n        ctrl = builder.alloc_qubits(4)\n        c0, c1, c2, c3 = ctrl\n        builder.init_and(is_hc_zero, km.array([counter[0], is_c3]), km.array([c1, c3]))"
+      },
+      {
+        "start_line": 542,
+        "text": "        is_sigma_zero = builder.alloc_qubits(1)[0]\n        is_error = builder.alloc_bits(1)\n\n        # Fold the Forney prefactor `c_j ** -(m - 2)` (`c_j = primitive ** -j`) into\n        # `omega`'s per-step multipliers so each position's polynomial evaluation is\n        # a plain XOR sum followed by in-place constant multiplications.\n        omega_indices = range(m // 2 + 1, m // 2 + t + 1)"
+      },
+      {
+        "start_line": 615,
+        "text": "    return 3 * (n_syndromes + 1) + 9\n\n\ndef build_reference_circuit(m: int, n: int, degree: int) -> km.Circuit:\n    \"\"\"Builds the standalone reference Reed-Solomon MBUC decoder circuit.\"\"\"\n    builder = km.CircuitBuilder()\n    syndromes = [builder.create_quantum_register(degree, name=f'S{i}') for i in range(n)]\n    error_mbuc = [builder.create_classical_register(degree, name=f'E{j}') for j in range(m)]"
+      },
+      {
+        "start_line": 637,
+        "text": "                        help=\"Output circuit format: 'kmb' (binary, default) or 'kmx' (text).\")\n    args = parser.parse_args()\n\n    circuit = build_reference_circuit(args.m, args.n, args.degree)\n    circuit.to_file(args.output, format=args.format)\n    toffolis = circuit.operation_statistics().num_toffoli_like\n    print(f'Wrote {args.output} ({args.format}): {toffolis:,} Toffolis, {circuit.num_qubits} qubits.')\n\n\nif __name__ == '__main__':"
+      }
+    ],
+    "probe/verifier_src/dqi/verify_submission_dqi.py": [
+      {
+        "start_line": 13,
+        "text": "are not allowed. With `k = value_errors + phase_errors` failed shots out of `N = num_shots`,\nthe one-sided Clopper-Pearson upper bound `eps_plus` at confidence `1 - 2^log2_delta`\n(default `log2_delta = -128`, i.e. `delta = 2^{-128}`) must satisfy `eps_plus < 1/16`,\nand the score is `R(eps_plus) * Q^2 * T` where `R(eps) = ln(2) / -ln(1/2 + 2 * sqrt(eps))`.\n\nTest distribution: each shot draws error weight `k in {0, ..., l}` with probability `w_k^2`,\nwhere `w` is the principal eigenvector of the `(l + 1) x (l + 1)` DQI matrix `A` with"
+      },
+      {
+        "start_line": 24,
+        "text": "Shots are drawn `batch_size` at a time from `numpy.random.default_rng(seed)`, where `seed` is\nderived from the SHA-256 of the circuit's `.kmb` binary representation (merged with `--salt` when\ngiven) unless `--seed` is passed. The same `seed` also seeds `HMR` and `R` outcomes in\n`km.Simulator`, so verification and per-shot operation counts (`T` = mean Toffoli-like gates per\nshot) are deterministic. `num_shots` must be a multiple of `batch_size`.\n\nUsage:"
+      },
+      {
+        "start_line": 127,
+        "text": "    return max(1, (q - math.isqrt(q)) // 2)\n\n\ndef repetition_overhead(eps: float) -> float:\n    \"\"\"Repetition factor `R(eps) = ln(2) / -ln(1/2 + 2 * sqrt(eps))` for `0 <= eps < 1/16`.\"\"\"\n    if not 0.0 <= eps < 1 / 16:\n        raise ValueError(f'Effective error rate eps must be in [0, 1/16), got {eps}.')\n    if eps == 0.0:"
+      },
+      {
+        "start_line": 389,
+        "text": "        val_err = reg_diff.any(axis=0) | junk.any(axis=0)\n        phase_err = (phase_flipped ^ phases) & ~val_err\n        stats = sim.operation_statistics()\n        return int(val_err.sum()), int(phase_err.sum()), int(stats.num_toffoli_like), dict(stats)\n\n    starts = range(0, num_shots, batch_size)\n    seeds = np.random.SeedSequence(base_seed, pool_size=8).generate_state(8 * len(starts), dtype=np.uint64).reshape(-1, 2, 4)"
+      },
+      {
+        "start_line": 412,
+        "text": "            f'(empirical={eps_hat:.4f}, value_errors={value_errors}/{num_shots}, '\n            f'phase_errors={phase_errors}/{num_shots})'\n        )\n    rep_factor = repetition_overhead(eps_plus)\n    toffolis = sum(r[2] for r in results) / num_shots\n    num_qubits = circuit.num_qubits\n    return {\n        'status': 'PASS',\n        'score': rep_factor * (num_qubits ** 2) * toffolis,\n        'm': spec.m,\n        'n': spec.n,\n        'degree': spec.degree,"
+      },
+      {
+        "start_line": 428,
+        "text": "        'empirical_error_rate': eps_hat,\n        'effective_error_rate': eps_plus,\n        'log2_delta': log2_delta,\n        'repetition_factor': rep_factor,\n        'mean_error_weight': float(np.arange(len(weight_probs)) @ weight_probs),\n        'toffoli_count': toffolis,\n        'max_toffoli_count': circuit.operation_statistics().num_toffoli_like,\n        'reaction_depth': circuit.reaction_depth(),\n        'num_ops': len(circuit),\n        'shot_operation_counts': shot_operation_counts,"
+      },
+      {
+        "start_line": 470,
+        "text": "                        help='Explicit RNG seed overriding circuit_sha256 and --salt.')\n    parser.add_argument('--max-workers', type=int, default=DEFAULT_MAX_WORKERS,\n                        help=f'Maximum worker processes (default: {DEFAULT_MAX_WORKERS}, matching 4-core / 30 GB '\n                             f'Kaggle notebooks; each worker needs ~6 GB of RAM for the reference decoder).')\n    args = parser.parse_args()\n\n    r = default_num_accepted_values(args.degree) if args.r is None else args.r"
+      }
+    ],
+    "probe/verifier_src/dfthcsos/SCORING_README.md": [
+      {
+        "start_line": 1,
+        "text": "# `dfthcsos`: the DFTHC-SOS competition verifier\n\nThis package scores submissions to the Qaggle DFTHC-SOS competition. It is the\n`verifier/` directory of the dfthc-sos repository, copied here and reduced to\nthe one system the competition is scored against:\n\n| | |\n| --- | --- |"
+      },
+      {
+        "start_line": 11,
+        "text": "| Provided baseline | `R, B, C = 65, 60, 60` |\n| Fixed symmetry shift | `S, beta_1` of the provided baseline, from [FeMoCo76o113e.fixed_shifts.npz](FeMoCo76o113e.fixed_shifts.npz) (SHA-256 `7b7facf63fe35a9d9d3d00787ffdb700c863fa845fe4724d7f7c54778151cd87`); submitted `H1_I` and `Hsym_lower` are ignored |\n| Strict acceptance thresholds | Raw LCU normalization `Lambda > 49.0` and `E_gap > 3.914898` Ha; equality is rejected |\n| Reference integrals | [FeMoCo76o113e.fcidump](FeMoCo76o113e.fcidump), shipped in this directory (128,128,348 bytes, SHA-256 `e5a48af746fd075026dec9e8f5df2d363802a121e8c53af9a0b984bde695e1bd`) |\n\nThe system constants live in [scoreinfra/reference.py](scoreinfra/reference.py), and\nthe acceptance thresholds in [verify.py](verify.py). The package is\nself-contained: it imports nothing from the `dfthc` training library and needs\nonly **numpy, scipy and kickmix**."
+      },
+      {
+        "start_line": 23,
+        "text": "([Submission files](#submission-files)). There is one entry point:\n\n```text\nverify(circuits, factorization)  ->  {\"status\": \"PASS\", \"score\": lambda_eff * T_total * Q_total, ...}\n```\n\nLower is better; a rejected submission raises (`InvalidCircuits` or\n`AssertionError` with the reason; the command line prints\n`{\"status\": \"FAIL\", \"error\": ...}` and exits 1). The accuracy of the factorization and of the angle words the\ncircuits load (the dfthc-sos Tasks 1 and 2) enters through `lambda_eff` and\nthe rejection gates; they are not scored on their own.\n\n## Contents\n\n`verify.py` is the entry point; the modules it builds on are in `scoreinfra/`.\n`example_submission/` holds the script that writes the example submission's\ncircuits; the example itself is the sample submission, `../../sample_submission/dfthcsos/`.\n\n| File | Contents |\n| --- | --- |\n| [verify.py](verify.py) | `verify(...)` and its command line; the metrics of the loaded words (`evaluate_words`), the accuracy gates, the ANGLES + heuristic costs (`resource_costs`), `evaluate_circuits`, `score_from_metrics` |\n| [scoreinfra/circuits.py](scoreinfra/circuits.py) | Register contract (`register_layout`), `.kmb`/`.kmx` reading, `submission_sha256` and `initial_seed`, `recover_words_from_circuits` (kickmix simulation and checks), `circuit_costs` |\n| [scoreinfra/reference.py](scoreinfra/reference.py) | The FeMoCo76o113e constants, the packaged FCIDUMP and its checksum, FCIDUMP reader, `.npz` factorization loader |\n| [scoreinfra/dfthc_math.py](scoreinfra/dfthc_math.py) | DF-THC metrics (`error_1`, `error_2`, `Lambda`, `E_SOS`, `lambda_eff`) in numpy |\n| [scoreinfra/costs_prepare.py](scoreinfra/costs_prepare.py) | `SpinFreeData_V1` cost model of the outer and inner PREPARE (state preparations) and the Givens rotations: Toffolis and qubits |\n| [FeMoCo76o113e.fcidump](FeMoCo76o113e.fcidump) | The reference integrals (FCIDUMP) |\n| [../../sample_submission/dfthcsos/](../../sample_submission/dfthcsos/) | A complete example submission, the dfthc-sos starter kit's run on the provided baseline factorization: `angle_k_0.kmb` ... `angle_k_9.kmb` (the circuits) and `submission.npz` (the factorization and `tree_edges`). One extra the verifier does not read: the 12-bit `angle_words` in `submission.npz` |\n| [example_submission/angle_k_reference_circuit.py](example_submission/angle_k_reference_circuit.py) | Writes the `ANGLE_k` circuits `angle_k_0.kmx`, `angle_k_1.kmx`, ... (or `.kmb` with `--format kmb`) for the `angle_words` of a `submission.npz` (one ordinary QROM per batch); for the example it rewrites the shipped circuits ([Worked example](#worked-example-the-baseline)) |\n\n## Setup\n\nThe verifier runs in any environment with numpy, scipy and the `kickmix`\nsimulator, such as a Kaggle notebook with the competition data's `kickmix/` folder on `sys.path`.\nRun everything from the `verifiers/` folder. Nothing else has to be installed:\nthe reference FCIDUMP ships in this directory as `FeMoCo76o113e.fcidump`.\nThe verifier always scores against it (there is no option to use another\nfile): it checks the file's SHA-256 and then reads it directly (about 10 s per\ncall).\n"
+      },
+      {
+        "start_line": 92,
+        "text": "verifier checks only the shape). Rows `0 .. 75` are the one-body vectors and\nthe rest the two-body vectors `u_b^(rho)`, in `(rho, b)` order. With the weights of the\nfactorization, these vectors rebuild the one- and two-body integrals that\n`error_1` and `error_2` compare with the reference FCIDUMP, and they give\n`Lambda`, `E_SOS` and `lambda_eff` (see [Scoring](#scoring)).\n\nOther `.npz` entries and other files are ignored: the example also stores the\n`angle_words` its circuits load, but a submission does not need them."
+      },
+      {
+        "start_line": 152,
+        "text": "\nSteps: check the register contract; simulate the family in `kickmix.Simulator`\non every address and recover the words; decode them on the tree and compute\nthe DF-THC metrics; cost the circuits and the heuristic part; apply the\nformula. `verify` returns a JSON-serializable summary (`status`, `score`,\n`lambda_eff`, `toffoli_count`, `num_qubits`, `verified_shots`,\n`submission_sha256`, the `resources` and `metrics` breakdowns, ...), which the\ncommand line prints. Rejections raise `InvalidCircuits` or `AssertionError`\nwith the reason; usage errors (missing files, a factorization of the wrong"
+      },
+      {
+        "start_line": 180,
+        "text": "it secret until submissions are fixed. `verify` reports `submission_sha256`\n(never the salt).\n\nTo see the numbers behind a score, use the pieces `verify` is made of:\n\n```python\nfrom dfthcsos.verify import evaluate_circuits, evaluate_words, load_inputs\n\ninputs = load_inputs(\"factorization.npz\")              # factorization + reference integrals\nevaluate_words(inputs, angle_words, tree_edges, brot)  # error_1, error_2, Lambda, E_SOS, E_gap, lambda_eff\nevaluate_circuits(inputs, \"RUN/\", tree_edges)          # angle_words, brot, metrics, resources, score, submission_sha256\n```\n\n`angle_words` is the `(76 + R*B, 75)` integer table (one-body rows first),"
+      },
+      {
+        "start_line": 202,
+        "text": "\n```bash\nEX=../sample_submission/dfthcsos\npython dfthcsos/verify.py $EX     # about 25 s; prints a JSON summary with \"score\": 3355599588.3155365\n```\n\nThe 12-bit words give `lambda_eff = 49.301369` (the unrounded factorization\nwould give `49.254686`). The 10 circuits have 119 qubits and 3974 Toffolis\neach (79,480 Toffolis across the forward and reverse passes); the heuristic\npart adds 846 + 9461 + 3450 = 13,757 Toffolis, and the shared-workspace qubit\ncount combines 186 persistent qubits with 544 shared temporary qubits (see\n[Scoring](#scoring)), so `T_total = 93237`, `Q_total = 730` and the score is\n`49.301369 * 93237 * 730 = 3.356e9`.\n\nThe threshold correction leaves the baseline metrics and score unchanged:\n\n| Quantity | Acceptance requirement | Baseline |\n| --- | --- | ---: |\n| Raw LCU normalization `Lambda` | `> 49.0` | 308.4559397330944 |\n| SOS gap `E_gap` (Ha) | `> 3.914898` | 3.965477244291833 |\n| Effective normalization `lambda_eff` | Derived score multiplier; no separate floor | 49.30136925057438 |\n| Score | All checks pass | 3355599588.3155365 |\n\n[example_submission/angle_k_reference_circuit.py](example_submission/angle_k_reference_circuit.py)\nrebuilds the circuits from the `angle_words` in `submission.npz` with kickmix\nalone (about 4 s). It writes the same gates as the shipped files (`.kmx`, or\n`.kmb` with `--format kmb`), so the score is the same; only the comment lines\nat the top of each `.kmx` file differ:\n\n```bash\npython dfthcsos/example_submission/angle_k_reference_circuit.py $EX/submission.npz OUT_DIR --brot 12 --batch-size 8\npython dfthcsos/verify.py $EX/submission.npz OUT_DIR --tree-edges $EX/submission.npz\n```\n"
+      },
+      {
+        "start_line": 249,
+        "text": "family streams the batches of row `a` through the word registers; applied in\nreverse it clears them.\n\n**Register contract** ([scoreinfra/circuits.py](scoreinfra/circuits.py); named kickmix registers,\nlittle endian):\n\n- `\"selection\"` holds the address: exactly `ceil(log2(76 + R*B))` qubits."
+      },
+      {
+        "start_line": 263,
+        "text": "  registers.\n- No `Z_POW` instructions (conditioned or not): every phase must be a\n  multiple of pi. The phase check only tells a half turn from no turn, and\n  rotations are not counted as Toffolis.\n\n**What the verifier simulates.** Every address is written into `selection`\nand the family is run forward (reading the words after each circuit) and then"
+      },
+      {
+        "start_line": 276,
+        "text": "violation rejects the submission, as does disagreement between repeated\nangle-word samples. Any construction is allowed as long as\nthe simulated circuits load the submitted words;\n[example_submission/angle_k_reference_circuit.py](example_submission/angle_k_reference_circuit.py)\nbuilds the baseline one, an ordinary QROM (unary iteration over `selection`)\nper batch.\n"
+      },
+      {
+        "start_line": 323,
+        "text": "## Scoring\n\n```text\nscore = lambda_eff * T_total * Q_total                      (lower is better)\n\nlambda_eff = sqrt(E_gap * (2 Lambda - E_gap))               of the words the circuits load\nT_total    = ANGLES Toffolis                                Toffoli-like gates run per shot in kickmix (U_T and U_T^dagger)\n           + outer_state_prep() + inner_state_prep()        heuristic: SpinFreeData_V1 (incl. _dag)\n           + 2 * (N - 1) * (2 * brot - 1)                   heuristic: Givens rotations (U_T and U_T^dagger)\nQ_total    = outer_persistent + inner_persistent            persistent state-prep qubits (SpinFreeData_V1)\n           + J * brot                                       persistent angle-word registers\n           + max(outer_temp, inner_temp, angles_temp)       shared temporary workspace\n```\n\n- **Rejection.** `verify` raises (`score_from_metrics` returns `numpy.inf`)\n  if any `ANGLE_k` circuit uses more\n  than 128 qubits (`QUBIT_CAP`); if `error_1` or `error_2` of the recovered\n  (quantized) words exceeds 20 mHa; if the SOS gap fails\n  `0 < E_gap < 2 * Lambda`; or if raw `Lambda <= 49.0` (`LAMBDA_FLOOR`) or\n  `E_gap <= 3.914898` Ha (`E_GAP_FLOOR`). Both thresholds are strict, and the\n  measured values are not clamped to them. There is no separate `lambda_eff`\n  floor. The 128-qubit limit applies to the ANGLES circuits only\n  (`max_k ANGLE_k.num_qubits <= 128`); the state-preparation qubits are not\n  limited."
+      },
+      {
+        "start_line": 349,
+        "text": "  Frobenius residual against the FCIDUMP integrals, `Lambda` the LCU\n  one-norm, `E_SOS` the SOS energy; `E_gap = E_upper - E_SOS` with\n  `E_upper = -22140.27335` Ha. Only `E_upper` is fixed: `E_SOS`, `E_gap`,\n  `Lambda`, and `lambda_eff` are recomputed for each submission.\n- **ANGLES** is the submitted family. The circuits run once forward in `U_T`\n  and once in reverse in `U_T^dagger`; their Toffolis are counted by the\n  simulator: the mean over all shots of the Toffoli-like gates (`CCX`, `CCZ`,\n  `CSWAP`) executed in both passes, where a gate conditioned on a measured bit\n  counts only on the shots whose bit is set (for the example's QROMs this is\n  `2 * sum_k operation_statistics().num_toffoli_like`, the static bound). In each circuit, `\"selection\"` is the address register from the state\n  preparations, the `J` word registers (`J * brot` qubits) stay live across\n  the Givens rotations, and the remaining workspace qubits return to `|0>`\n  after each circuit (`angles_temp`).\n- **Heuristic** is the rest of one block-encoding pass `O_x` (outer and inner\n  state preparations plus the `N - 1` Givens rotations), costed by\n  `SpinFreeData_V1` in [scoreinfra/costs_prepare.py](scoreinfra/costs_prepare.py)\n  from `R, B, C` (the shape of `w`), `N = 76`, `beta = brot` (the word register\n  width) and the fixed `chi = 10` (keep-value bits). Because the outer state\n  prep, inner state prep and `ANGLE_k` circuits run sequentially, temporary\n  workspace is shared across them (`max` rather than `sum`). For the baseline\n  shape this is 846 + 9461 + 3450 = 13,757 Toffolis, 90 persistent qubits and\n  544 temporary qubits at `brot = 12` (the example); 846 + 9461 + 4650 = 14,957\n  Toffolis, 90 persistent qubits and 1,087 temporary qubits at `brot = 16`.\n\nThe raw normalization threshold applies to `Lambda`, not the spectrum-amplified\nnormalization `lambda_eff` used in the score. At the threshold pair,\n`sqrt(3.914898 * (2 * 49.0 - 3.914898)) = 19.19201859236271`.\nThis is not an independent gate or a global lower bound on `lambda_eff`:\nthe formula decreases toward zero as `E_gap` approaches `2 * Lambda`.\nIt would be a lower bound on the additional restricted domain `E_gap <= Lambda`,\nbut the verifier does not impose that restriction. The Frobenius checks remain"
+      },
+      {
+        "start_line": 382,
+        "text": "\nTwo details of the metric are deliberate and must be kept when editing: the\nFCIDUMP two-electron integrals are stored as **float32** before use, and `S`\nis rounded to float32 (`scoreinfra/reference.py`, `scoreinfra/dfthc_math.py`); both match the\ntraining code the scores were defined with."
+      }
+    ],
+    "probe/verifier_src/dfthcsos/__init__.py": [
+      {
+        "start_line": 1,
+        "text": "\"\"\"Benchmark III: DFTHC-SOS block-encoding cost (``lambda_eff * T_total * Q_total``).\n\nThe verifier of the Qaggle DFTHC-SOS competition: ``dfthcsos.verify.verify``\nscores a submission (kickmix ``ANGLE_k`` circuits plus the factorization they\nwere built from). The package is self-contained: numpy, scipy and kickmix only.\n\"\"\""
+      }
+    ],
+    "probe/verifier_src/dfthcsos/example_submission/angle_k_reference_circuit.py": [
+      {
+        "start_line": 1,
+        "text": "\"\"\"Write the ANGLE_k kickmix circuits for the angle words of a submission.\n\nThe verifier scores ``.kmx`` (or binary ``.kmb``, with ``--format kmb``)\ncircuits. This script writes them, with kickmix alone, from the ``angle_words`` table stored in a ``submission.npz``; it is how\nthe example's circuits ``FeMoCo76o113e/angle_k_*.kmx`` can be rebuilt. From\nthe qaggle repository root::\n\n    EX=dfthcsos/example_submission/FeMoCo76o113e\n    python dfthcsos/example_submission/angle_k_reference_circuit.py $EX/submission.npz OUT_DIR --brot 12 --batch-size 8\n    python dfthcsos/verify.py $EX/submission.npz OUT_DIR --tree-edges $EX/submission.npz\n\n``angle_words`` has one row per vector (``N + R*B`` rows: the ``N`` one-body"
+      },
+      {
+        "start_line": 21,
+        "text": "``delta[k] = batch[k] XOR batch[k-1]`` (see \"What a submission must do\" in\n``dfthcsos/SCORING_README.md``). Each circuit is an ordinary QROM, built the way\nQualtran's ``QROM`` decomposes: an uncontrolled segment-tree unary iteration\nover the ``selection`` register (at most ``N + R*B - 2`` Toffolis and\n``ceil(log2(N + R*B)) - 1`` ancillas, uncomputed by measurement) that XORs the\nwords of each address into the ``word_j`` registers. These are the gates of the\ndfthc-sos starter kit's circuits: for the example, the files equal the starter"
+      },
+      {
+        "start_line": 41,
+        "text": "import numpy as np\nimport numpy.typing as npt\n\n# Development shim: allow `python dfthcsos/example_submission/angle_k_reference_circuit.py` without installing.\n_REPOSITORY_ROOT = str(Path(__file__).resolve().parents[2])\nif _REPOSITORY_ROOT not in sys.path:\n    sys.path.insert(0, _REPOSITORY_ROOT)\n\nfrom dfthcsos.scoreinfra.circuits import (  # noqa: E402\n    SELECTION_REGISTER,\n    circuit_costs,\n    kmb_path,\n    kmx_path,\n    word_register,"
+      },
+      {
+        "start_line": 155,
+        "text": "    format: str = \"kmx\",\n    overwrite: bool = False,\n) -> list[Path]:\n    \"\"\"Write ``angle_k_<k>.kmx`` (or ``.kmb``) files; refuse to overwrite unless asked.\n\n    The verifier reads ``angle_k_0``, ``angle_k_1``, ... up to the first\n    missing file, so the files of an earlier, longer family count as existing"
+      },
+      {
+        "start_line": 222,
+        "text": "    args = parser.parse_args()\n    circuits = build_angle_k_family(load_angle_words(args.angle_words), args.brot, args.batch_size)\n    paths = write_kmx_family(circuits, args.output_directory, format=args.format, overwrite=args.overwrite)\n    for path, costs in zip(paths, circuit_costs(circuits)):\n        print(f\"{path}: {costs['num_qubits']} qubits, max_magic {costs['max_magic']}\")\n\n\nif __name__ == \"__main__\":"
+      }
+    ],
+    "probe/verifier_src/dfthcsos/scoreinfra/__init__.py": [
+      {
+        "start_line": 1,
+        "text": "\"\"\"The building blocks of ``dfthcsos.verify``.\n\n``reference`` (the FeMoCo76o113e constants, the FCIDUMP and ``.npz`` readers),\n``circuits`` (the register contract and the kickmix simulation), ``dfthc_math``\n(the DF-THC metrics) and ``costs_prepare`` (the PREPARE cost model).\n\"\"\""
+      }
+    ],
+    "probe/verifier_src/dfthcsos/scoreinfra/circuits.py": [
+      {
+        "start_line": 22,
+        "text": "* All other qubits are workspace: they start and end in ``|0>``, and no phase\n  may be left behind.\n* No ``Z_POW`` (arbitrary-angle phase) instructions. The phase check only\n  tells a half turn from no turn, and rotations are not counted as Toffolis,\n  so every phase must be a multiple of pi (``Z``, ``CZ``, ``CCZ``, ``NEG``).\n\nEvery circuit must use the same ``selection`` and ``word_j`` registers."
+      },
+      {
+        "start_line": 55,
+        "text": "\nFORMATS = (\"auto\", \"kmb\", \"kmx\")\nSELECTION_REGISTER = \"selection\"\nWORD_REGISTER_PREFIX = \"word_\"\n_WORD_REGISTER_PATTERN = re.compile(rf\"{WORD_REGISTER_PREFIX}(\\d+)\")\n_ANGLE_FILE_PATTERN = re.compile(r\"angle_k_(\\d+)\\.(kmb|kmx)\")\n\n\ndef word_register(j: int) -> str:\n    \"\"\"Name of the register that holds word ``j`` of a batch.\"\"\"\n    return f\"{WORD_REGISTER_PREFIX}{j}\"\n\n\nclass InvalidCircuits(ValueError):"
+      },
+      {
+        "start_line": 362,
+        "text": "\n\n# ---------------------------------------------------------------------------\n# Costs\n# ---------------------------------------------------------------------------\n\n\ndef circuit_costs(circuits: Sequence[km.Circuit]) -> list[dict[str, int]]:\n    \"\"\"Per-circuit ``num_qubits``, ``max_magic`` (static CCX/CCZ bound), reaction depth.\"\"\"\n    return [\n        {\n            \"k\": k,\n            \"num_qubits\": int(circuit.num_qubits),\n            \"max_magic\": int(circuit.operation_statistics().num_toffoli_like),\n            \"reaction_depth\": int(circuit.reaction_depth()),\n            \"num_instructions\": len(circuit),\n        }"
+      },
+      {
+        "start_line": 438,
+        "text": "    shots_per_address: int = SHOTS_PER_ADDRESS,\n    seed: int,\n) -> tuple[npt.NDArray[np.int64], RegisterLayout, float]:\n    \"\"\"Simulate a family on every address; return the words, layout and Toffoli count.\n\n    ``seed`` (a non-negative integer) seeds the simulator's ``HMR`` and ``R``\n    outcomes; ``verify`` passes ``initial_seed(submission_sha256(...), salt)``.\n    The Toffoli count is the mean number of Toffoli-like gates (``CCX``, ``CCZ``,\n    ``CSWAP``; a conditioned gate counts only on the shots whose bit is set)\n    executed per shot over the forward and reverse pass together.\n    Circuits with ``Z_POW`` instructions are rejected before simulating."
+      },
+      {
+        "start_line": 468,
+        "text": "            f\"{num_angles} angles in batches of J={batch_size} need {expected} \"\n            f\"circuits, got {len(circuits)}\"\n        )\n    # Extra address bits would be uncharged workspace in the cost model.\n    selection_bits = (index(num_vectors) - 1).bit_length()\n    if len(layout.selection) != selection_bits:\n        raise InvalidCircuits("
+      },
+      {
+        "start_line": 553,
+        "text": "            reset_between_circuits(batches[k - 1])\n        elif np.any(actual):\n            raise InvalidCircuits(\"the reverse traversal did not clear the word registers\")\n    toffoli = sim.operation_statistics().num_toffoli_like / (num_vectors * repeats)\n    return words[:, :num_angles], layout, toffoli\n\n\n__all__ = ["
+      },
+      {
+        "start_line": 564,
+        "text": "    \"RegisterLayout\",\n    \"SELECTION_REGISTER\",\n    \"SHOTS_PER_ADDRESS\",\n    \"WORD_REGISTER_PREFIX\",\n    \"circuit_costs\",\n    \"initial_seed\",\n    \"kmb_path\",\n    \"kmx_path\","
+      }
+    ],
+    "probe/verifier_src/dfthcsos/scoreinfra/costs_prepare.py": [
+      {
+        "start_line": 1,
+        "text": "\"\"\"State-preparation and Givens-rotation cost model used by the score (Toffoli and qubit counts).\n\nA subset of ``SpinFreeData_V1`` from ``dfthc/spin_free_block_encoding_costs.py``,\ncopied so that the verifier does not import ``dfthc``. Only the methods the\nscore uses are kept: ``outer_state_prep``, ``inner_state_prep``,\n``givens_rotations`` and their ``*_qubit_cost`` counterparts\n(``dfthcsos.verify.heuristic_costs``). Their arithmetic is identical to this\nrepository's copy of ``dfthc`` (this module raises ``ValueError`` where\n``dfthc`` asserts). Changing it changes the score.\n\nBoth differ from the original model, still unchanged in the dfthc-sos\nrepository, in three places:"
+      },
+      {
+        "start_line": 18,
+        "text": "  The original requires ``B > 2**k2_opt``, so it fails when they are equal at\n  the start (e.g. B = 64 at beta = 16) and otherwise skips that block size,\n  overpricing power-of-two B such as 16 and 32.\n* ``inner_state_prep_qubit_cost`` uses the same inner-QROAM word width\n  ``b2 = ceil(log2 B) + chi + 1`` as ``inner_state_prep``. The original drops\n  the ``+ 1`` there, so it priced qubits for a narrower word than Toffolis.\n\"\"\"\n\nfrom __future__ import annotations"
+      },
+      {
+        "start_line": 32,
+        "text": "\n\ndef QR(L: int, M1: int) -> tuple[int, int]:\n    \"\"\"Optimal ``k`` and minimal cost of a QROM over ``L`` values of size ``M1``.\"\"\"\n    k = 0.5 * np.log2(L / M1)\n    if k < 0:\n        k = 0"
+      },
+      {
+        "start_line": 41,
+        "text": "    k_opt = k_int[np.argmin(value(k_int))]  # obtain optimal k\n    val_opt = np.ceil(value(k_opt))  # obtain ceiling of optimal value given k\n    if not (k_opt.is_integer() and val_opt.is_integer()):\n        raise ValueError(f\"QR({L}, {M1}) did not produce integer k and cost\")\n    return int(k_opt), int(val_opt)\n\n\ndef QI(L: int) -> tuple[int, int]:\n    \"\"\"Optimal ``k`` and minimal cost of an inverse QROM over ``L`` values.\"\"\"\n    k = 0.5 * np.log2(L)\n    if k < 0:\n        k = 0"
+      },
+      {
+        "start_line": 55,
+        "text": "    k_opt = k_int[np.argmin(value(k_int))]  # obtain optimal k\n    val_opt = np.ceil(value(k_opt))  # obtain ceiling of optimal value given k\n    if not (k_opt.is_integer() and val_opt.is_integer()):\n        raise ValueError(f\"QI({L}) did not produce integer k and cost\")\n    return int(k_opt), int(val_opt)\n\n\n@dataclass(frozen=True)\nclass SpinFreeData_V1:  # noqa: N801 (name kept from the cost-model source)\n    \"\"\"Outer and inner state-preparation costs of the spin-free block encoding.\n\n    Args:\n        R: rank (number of ``rho``)."
+      },
+      {
+        "start_line": 70,
+        "text": "        N: number of spatial orbitals.\n        chi: bits of precision of the keep values.\n        beta: bits of precision of the rotations (``brot``).\n        optimize_qubits: trade a few Toffolis for fewer temporary qubits.\n    \"\"\"\n\n    R: int"
+      },
+      {
+        "start_line": 83,
+        "text": "\n    def find_qroam_size_to_minimize_global_temp_ancilla(self, b2: int) -> int:\n        \"\"\"QROAM size for the inner preparation whose temporary qubits fit in\n        the rotations' persistent ancilla, so they cost nothing extra.\"\"\"\n        k2_opt = QR(self.R * self.C * self.B, b2)[0]\n        if self.optimize_qubits:\n            for j in range(k2_opt + 1):  # start from zero in case k2_opt is already optimal"
+      },
+      {
+        "start_line": 93,
+        "text": "                    break\n            else:\n                raise ValueError(\n                    \"Could not find k2_opt that lowers temp inner-qroam costs below \"\n                    \"rotation persistent ancilla\"\n                )\n        return k2_opt\n\n    # Toffoli costs.\n\n    def outer_state_prep(self) -> int:\n        \"\"\"Toffolis of the state preparation over the linear combination of T_2.\"\"\"\n        X_o = self.N + self.R * self.C\n        uniform = 4 * math.ceil(math.log2(X_o))\n        uniform_dag = uniform"
+      },
+      {
+        "start_line": 113,
+        "text": "        return uniform + uniform_dag + alias_sampling + alias_sampling_dag\n\n    def inner_state_prep(self) -> int:\n        \"\"\"Toffolis of the inner state preparation.\"\"\"\n        b_k2 = self.chi\n        b2 = math.ceil(math.log2(self.B)) + b_k2 + 1\n        k2_opt = QR(self.R * self.C * self.B, b2)[0]"
+      },
+      {
+        "start_line": 132,
+        "text": "        for_qroam = RC * math.ceil((self.B + 1) / (2**k2_opt)) + (2**k2_opt) * b2\n\n        # QR gives ceil(RC / 2^k) + (2^k - 1) (B + 1), so B is added below.\n        k4_opt, QI_cost = QR(self.R * self.C, self.B + 1)\n        for_qroam_dag = QI_cost + (self.B + 1) + self.N + b2\n        uniform_b = 4 * math.ceil(math.log2(self.B + 1))\n        uniform_b_dag = uniform_b\n        return for_qroam + for_qroam_dag + uniform_b + uniform_b_dag\n\n    def givens_rotations(self) -> int:\n        \"\"\"Toffolis of the ``N - 1`` Givens rotations across the forward and reverse passes.\n\n        Each Givens rotation uses a ``beta``-bit controlled adder into the\n        phase-gradient register, costing ``2 * beta - 1`` Toffolis per pass.\n        \"\"\"\n        return 2 * (self.N - 1) * (2 * self.beta - 1)\n\n    # Qubit costs.\n\n    def outer_state_prep_qubit_cost(self) -> dict[str, int]:\n        X_o = self.N + self.R * self.C\n        b_k1 = self.chi\n        b1 = math.ceil(math.log2(X_o)) + b_k1"
+      },
+      {
+        "start_line": 166,
+        "text": "            \"uniform_persistent\": uniform_persistent,\n        }\n\n    def inner_state_prep_qubit_cost(self) -> dict[str, int]:\n        b_k2 = self.chi\n        b2 = math.ceil(math.log2(self.B)) + b_k2 + 1\n        k2_opt = QR(self.R * self.C * self.B, b2)[0]"
+      }
+    ],
+    "probe/verifier_src/dfthcsos/scoreinfra/dfthc_math.py": [
+      {
+        "start_line": 1,
+        "text": "\"\"\"DFTHC verifier metrics in plain numpy: error_1, error_2, Lambda, E_SOS, lambda_eff.\n\nCopied from ``dfthc/verify_dfthc.py`` and the parts of ``dfthc/verify_angle_k.py``\nand ``dfthc/df_thc_sga.py`` they use, so that the verifier does not import"
+      },
+      {
+        "start_line": 9,
+        "text": "  original is float64 only while ``jax_enable_x64`` is on).\n* ``lambda_h2``: ``df_thc_sga.Compute_df_thc_sga_lambda_H2``.\n* ``symmetric_from_lower``: ``df_thc_sga.H1_from_lower``. It rounds to float32\n  like the original; the score depends on that rounding, so keep it.\n\nParameters follow Qaggle Eq. (36)::\n"
+      },
+      {
+        "start_line": 18,
+        "text": "    S[p, q]              : symmetric particle-number shift, shape (N, N)\n    beta_1               : scalar particle-number shift\n\n``ref`` holds the original FCIDUMP inputs (``dfthcsos.scoreinfra.reference.load_reference``)::\n\n    ref = {\"oei\": oei, \"tei\": tei, \"electrons\": num_electrons, \"ecore\": ecore, ...}\n\n``oei`` has shape (N, N); ``tei`` has shape (N, N, N, N) in chemist order,\n``tei[p, q, r, s] = (pq|rs)``. The one-body coefficient of ``E_pq`` is built"
+      },
+      {
+        "start_line": 33,
+        "text": "integer table has shape (N + R*B, N - 1): raw angle words, ``theta / pi`` with\none integer bit and ``brot - 1`` fractional bits.\n\nBoth entry points return error_1, error_2, Lambda, E_SOS, E_gap, lambda_eff\nand gap_in_domain. Outside ``0 < E_gap < 2 * Lambda`` the errors are kept\nbut ``lambda_eff`` is NaN.\n\"\"\"\n\nfrom __future__ import annotations"
+      },
+      {
+        "start_line": 231,
+        "text": "# ---------------------------------------------------------------------------\n\n\ndef _exact_lambda_eff(\n    eigenvalues: np.ndarray,\n    w_b_rho_c: np.ndarray,\n    W_rho_c: np.ndarray,"
+      },
+      {
+        "start_line": 240,
+        "text": "    electrons: int,\n    energy_upper: float,\n) -> float | None:\n    \"\"\"High-precision ``Decimal`` check for ``lambda_eff`` to detect cancellation.\"\"\"\n    dec = Decimal.from_float\n    rank_r, _, copies_c = w_b_rho_c.shape\n    with localcontext() as ctx:"
+      },
+      {
+        "start_line": 283,
+        "text": "    W_rho_c: npt.ArrayLike,\n    S: npt.ArrayLike,\n    beta_1: float,\n    ref: Mapping[str, Any],\n    *,\n    energy_upper: float,\n) -> dict[str, float | bool]:"
+      },
+      {
+        "start_line": 296,
+        "text": "    w_b_rho_c = np.asarray(w_b_rho_c, dtype=np.float64)\n    W_rho_c = np.asarray(W_rho_c, dtype=np.float64)\n    S = np.asarray(S, dtype=np.float64)\n    oei = np.asarray(ref[\"oei\"], dtype=np.float64)\n    tei = np.asarray(ref[\"tei\"], dtype=np.float64)\n    if oei.ndim != 2 or oei.shape[0] != oei.shape[1]:\n        raise ValueError(\"ref['oei'] must have shape (N, N)\")\n    num_orbitals = oei.shape[0]\n    if tei.shape != (num_orbitals,) * 4:\n        raise ValueError(\"ref['tei'] must have shape (N, N, N, N) in chemist order\")\n    if w_b_rho_c.ndim != 3 or min(w_b_rho_c.shape) < 1:\n        raise ValueError(\"w_b_rho_c must have shape (R, B, C) with positive sizes\")\n    rank_r, bases_b, copies_c = w_b_rho_c.shape"
+      },
+      {
+        "start_line": 328,
+        "text": "    # Converting the raw FCIDUMP Hamiltonian to E_pq E_rs contributes this\n    # one-body contraction of the original, unshifted chemist ERIs.\n    h1_thc = oei - 0.5 * np.einsum(\"prrq->pq\", tei)\n    h1_prime = build_h1_prime(h1_thc, S, beta_1, ref[\"electrons\"], W_rho_c, X_rho_c)\n    eigenvalues = np.linalg.eigvalsh(h1_prime)\n    error_1 = h1_thc_reconstruction_error(\n        one_body_vectors, h1_thc, S, beta_1, ref[\"electrons\"], W_rho_c, X_rho_c\n    )\n    # error_2 = ||sum_rc X_rc tensor X_rc - (S tensor I + I tensor S)/2 - tei||_F.\n    # Subtract the identity terms on their diagonal pairs without allocating"
+      },
+      {
+        "start_line": 351,
+        "text": "    # Eq. (43): every submitted vector has unit norm, so Tr(h1_prime_decoded)\n    # equals sum_j lambda_j even if the vectors are not mutually orthogonal.\n    E_SOS = float(\n        ref[\"ecore\"]\n        - ref[\"electrons\"] * beta_1\n        - (lambda_h1 - np.sum(eigenvalues))\n        - 0.5 * np.sum(W_rho_c**2)\n    )\n    E_gap = float(energy_upper - E_SOS)\n    gap_in_domain = 0.0 < E_gap <= 2.0 * Lambda\n    lambda_eff = (\n        float(np.sqrt(E_gap * (2.0 * Lambda - E_gap)))\n        if gap_in_domain else float(\"nan\")\n    )\n    if gap_in_domain:\n        exact_lambda_eff = _exact_lambda_eff(\n            eigenvalues, w_b_rho_c, W_rho_c, beta_1, ref[\"ecore\"], ref[\"electrons\"], energy_upper\n        )\n        if exact_lambda_eff is None or not math.isclose(\n            lambda_eff, exact_lambda_eff, rel_tol=1e-6\n        ):\n            gap_in_domain = False\n            lambda_eff = float(\"nan\")\n    return {\n        \"error_1\": error_1,\n        \"error_2\": error_2,\n        \"Lambda\": Lambda,\n        \"E_SOS\": E_SOS,\n        \"E_gap\": E_gap,\n        \"lambda_eff\": lambda_eff,\n        \"gap_in_domain\": gap_in_domain,\n    }\n"
+      },
+      {
+        "start_line": 388,
+        "text": "    W_rho_c: npt.ArrayLike,\n    S: npt.ArrayLike,\n    beta_1: float,\n    ref: Mapping[str, Any],\n    *,\n    brot: int,\n    tree_edges: npt.ArrayLike,"
+      },
+      {
+        "start_line": 400,
+        "text": "    happen before this call.\n    \"\"\"\n    words = np.asarray(angle_words)\n    oei = np.asarray(ref[\"oei\"])\n    if oei.ndim != 2 or oei.shape[0] != oei.shape[1]:\n        raise ValueError(\"ref['oei'] must have shape (N, N)\")\n    num_orbitals = oei.shape[0]\n    try:\n        brot = index(brot)"
+      },
+      {
+        "start_line": 429,
+        "text": "\n    u_all = reconstruct_u_vectors(words / (1 << (brot - 1)), edges)\n    return evaluate_dfthc_vectors(\n        u_all, w_b_rho_c, W_rho_c, S, beta_1, ref, energy_upper=energy_upper\n    )\n\n"
+      }
+    ],
+    "probe/verifier_src/dfthcsos/scoreinfra/reference.py": [
+      {
+        "start_line": 1,
+        "text": "\"\"\"Verifier inputs: the FeMoCo76o113e system, its reference integrals and factorizations.\n\nThe competition is scored against one system, FeMoCo76o113e (76 spatial\norbitals, 113 electrons). Its constants live here, and its reference\nintegrals ship with the package as ``FeMoCo76o113e.fcidump`` (128 MB), so\nnothing has to be installed.\n"
+      },
+      {
+        "start_line": 13,
+        "text": "\nFCIDUMP\n-------\nThe verifier always scores against the packaged ``FeMoCo76o113e.fcidump``\n(``PACKAGED_FCIDUMP``); there is no option to use another file.\n``FCIDUMP_SHA256`` is the checksum of that file; ``check_fcidump`` compares a\nfile (by default the packaged one) against it."
+      },
+      {
+        "start_line": 29,
+        "text": "Fixed symmetry shifts\n---------------------\nThe symmetry shift ``(S, beta_1)`` is not an optimization variable: the\nverifier scores every submission with the shift of the provided baseline,\nwhose ``H1_I`` and ``Hsym_lower`` ship as ``FeMoCo76o113e.fixed_shifts.npz``\n(``PACKAGED_FIXED_SHIFTS``, checksum ``FIXED_SHIFTS_SHA256``).\n``load_fixed_shifts`` reads them; the submitted ``H1_I`` and ``Hsym_lower``"
+      },
+      {
+        "start_line": 71,
+        "text": "\n\n# ---------------------------------------------------------------------------\n# The reference FCIDUMP\n# ---------------------------------------------------------------------------\n\n"
+      },
+      {
+        "start_line": 87,
+        "text": "\n\ndef check_fcidump(path: str | Path = PACKAGED_FCIDUMP) -> Path:\n    \"\"\"``path`` (by default the packaged FCIDUMP), after checking it is the reference file.\n\n    Raises ``FileNotFoundError`` if it is missing and ``ValueError`` if its\n    size or SHA-256 differs from ``FCIDUMP_BYTES`` / ``FCIDUMP_SHA256``."
+      },
+      {
+        "start_line": 96,
+        "text": "    if not path.is_file():\n        raise FileNotFoundError(f\"FCIDUMP not found: {path}\")\n    if fcidump_sha256(path) != (FCIDUMP_SHA256, FCIDUMP_BYTES):\n        raise ValueError(f\"{path} is not the {SYSTEM} reference FCIDUMP (sha256 {FCIDUMP_SHA256})\")\n    return path\n\n"
+      },
+      {
+        "start_line": 119,
+        "text": "\n\n# ---------------------------------------------------------------------------\n# Reference integrals\n# ---------------------------------------------------------------------------\n\n"
+      },
+      {
+        "start_line": 159,
+        "text": "    return h2_full\n\n\ndef load_reference(fcidump: str | Path) -> dict[str, Any]:\n    \"\"\"Read an FCIDUMP into the reference used by the verifier.\n\n    Returns ``orbitals`` (N), ``electrons`` (eta), ``ecore``, ``oei`` (N, N),\n    ``tei`` (N, N, N, N) in chemist order and ``h1_thc``"
+      },
+      {
+        "start_line": 168,
+        "text": "\n    Like ``dfthc.load_integrals``, the two-electron integrals are stored as\n    float32 before they are expanded, so ``tei`` holds float32-rounded values\n    (``oei`` is float64). The score depends on this rounding; keep it.\n    \"\"\"\n    path = Path(fcidump)\n    with path.open(\"r\", encoding=\"utf-8\") as stream:"
+      },
+      {
+        "start_line": 316,
+        "text": "    \"check_fcidump\",\n    \"fcidump_sha256\",\n    \"load_factorization\",\n    \"load_reference\",\n]"
+      }
+    ],
+    "probe/verifier_src/dfthcsos/verify.py": [
+      {
+        "start_line": 1,
+        "text": "\"\"\"Score a DFTHC-SOS submission: ANGLE_k kickmix circuits plus the factorization.\n\n``verify(circuits, factorization) -> dict`` scores a FeMoCo76o113e submission:\n``score = lambda_eff * T_total * Q_total`` (lower is better) with a summary of\nthe costs and metrics, or raises if it is rejected. Everything the score\nneeds is in this package; this module builds on ``dfthcsos.scoreinfra``: the\nreference integrals (``scoreinfra.reference``), the circuit simulation\n(``scoreinfra.circuits``), the DF-THC metrics (``scoreinfra.dfthc_math``) and\nthe state-preparation cost model (``scoreinfra.costs_prepare``).\n\nUsage::\n"
+      },
+      {
+        "start_line": 24,
+        "text": "------\n* ``circuits``: a directory with ``angle_k_0.kmx``, ``angle_k_1.kmx``, ... (or\n  ``.kmb``), or the circuit files in order. They must follow the register rules in\n  ``dfthcsos/scoreinfra/circuits.py``; ``brot`` and ``J`` are read from the\n  circuits.\n* ``factorization``: an ``.npz`` with the trainer's ``U``, ``W``, ``H2_I``,\n  ``H1_I`` and ``Hsym_lower`` (``dfthcsos/scoreinfra/reference.py``). It\n  supplies the weights; the circuits only load the angle words. The symmetry\n  shift ``(S, beta_1)`` is fixed to the provided baseline's: the submitted\n  ``H1_I`` and ``Hsym_lower`` are ignored. Optional when"
+      },
+      {
+        "start_line": 39,
+        "text": "  an array or a ``.npy``/``.npz`` file. Optional if the circuits directory\n  contains ``submission.npz`` with ``tree_edges``.\n\nThe reference integrals are not an input: the score always uses the\nFeMoCo76o113e FCIDUMP packaged with ``dfthcsos``, after checking its SHA-256.\nMeasurement outcomes (``HMR`` and ``R``) are seeded with\n``initial_seed(submission_sha256(...), salt)``: the SHA-256 of the whole\nsubmission (circuits, factorization and tree), merged with ``--salt`` when\ngiven, or overridden by ``--seed``.\n\nScore\n-----\n::\n\n    score      = lambda_eff * T_total * Q_total\n    lambda_eff = sqrt(E_gap * (2 Lambda - E_gap))       of the words the circuits load\n    T_total    = ANGLES Toffolis                        mean per shot in kickmix, U_T and U_T^dagger\n               + outer_state_prep + inner_state_prep    Toffolis, SpinFreeData_V1 (incl. _dag)\n               + 2 * (N - 1) * (2 * brot - 1)           Toffolis, Givens rotations (U_T and U_T^dagger)\n    Q_total    = outer_persistent + inner_persistent    persistent state-prep qubits, SpinFreeData_V1\n               + J * brot                               persistent angle-word registers\n               + max(outer_temp, inner_temp, ang_temp)  shared temporary workspace\n\nThe ANGLE_k circuits run sequentially and share their workspace with the outer\nand inner state preparations, so temporary workspace is the maximum across\nstages, not the sum. ``SpinFreeData_V1`` uses ``R, B, C, N``,\n``chi = KEEP_BITS`` and ``beta = brot``. The metrics behind ``lambda_eff``\nare defined in ``evaluate_words``.\n\nRejected (``verify`` raises ``AssertionError`` or ``InvalidCircuits``; the"
+      },
+      {
+        "start_line": 72,
+        "text": "* raw ``Lambda <= 49.0`` or ``E_gap <= 3.914898`` Ha;\n* any ANGLE_k circuit uses more than 128 qubits;\n* the circuits break the register contract or do not load consistent words\n  (``dfthcsos.scoreinfra.circuits.InvalidCircuits``).\n\"\"\"\n\nfrom __future__ import annotations"
+      },
+      {
+        "start_line": 95,
+        "text": "\n# The verifier is self-contained: it imports nothing from dfthc and needs only\n# numpy, scipy and kickmix.\nfrom dfthcsos.scoreinfra.circuits import (  # noqa: E402\n    FORMATS,\n    SHOTS_PER_ADDRESS,\n    InvalidCircuits,"
+      },
+      {
+        "start_line": 105,
+        "text": "    register_layout,\n    submission_sha256,\n)\nfrom dfthcsos.scoreinfra.costs_prepare import SpinFreeData_V1  # noqa: E402\nfrom dfthcsos.scoreinfra.dfthc_math import evaluate_dfthc_angle_words, symmetric_from_lower  # noqa: E402\nfrom dfthcsos.scoreinfra.reference import (  # noqa: E402\n    ORBITALS,\n    SYSTEM,\n    UPPER_ENERGY,\n    check_fcidump,\n    load_factorization,\n    load_fixed_shifts,\n    load_reference,\n)\n\n# Qaggle Eq. (48): 20 mHa Frobenius-norm bound on the two-body residual. The"
+      },
+      {
+        "start_line": 123,
+        "text": "ERROR_1_THRESHOLD = 0.020\n\n# Strict floors on the raw LCU normalization Lambda and the SOS gap.\n# Equality fails; computed values are never clamped. lambda_eff remains the\n# score factor and has no separate acceptance floor. E_GAP_FLOOR is the\n# difference between the supplied active-space DMRG and SOS-SDP energies.\nLAMBDA_FLOOR = 49.0\nE_GAP_FLOOR = 3.914898  # Hartree\n\n# Hard limit on the ANGLE_k circuit width: if any ANGLE_k circuit uses more\n# qubits than this, the score is inf.\nQUBIT_CAP = 128\n\n# Keep-value bits (chi) of the outer and inner alias-sampling state\n# preparations in the heuristic cost model. Fixed by the competition: it is\n# not a verifier option, since a smaller value would lower every score.\nKEEP_BITS = 10\n\n# The file next to a family's .kmx files that build_circuits.py writes; the"
+      },
+      {
+        "start_line": 144,
+        "text": "\n\n# ---------------------------------------------------------------------------\n# Inputs: the factorization and the reference integrals\n# ---------------------------------------------------------------------------\n\n"
+      },
+      {
+        "start_line": 170,
+        "text": "\n@dataclass(frozen=True)\nclass SubmissionInputs:\n    \"\"\"A factorization together with the FeMoCo76o113e reference data.\n\n    ``ref`` is ``dfthcsos.scoreinfra.reference.load_reference`` of the FCIDUMP:\n    ``{orbitals, electrons, ecore, oei, tei, h1_thc}``. ``factorization_file``\n    is the ``.npz`` the arrays came from, or ``None`` for in-memory arrays.\n    \"\"\"\n\n    factorization_file: Path | None\n    params: dict[str, np.ndarray]\n    ref: dict[str, Any]\n    w: np.ndarray\n    W: np.ndarray\n    S: np.ndarray"
+      },
+      {
+        "start_line": 188,
+        "text": "\n    @property\n    def num_orbitals(self) -> int:\n        return int(self.ref[\"orbitals\"])\n\n    @property\n    def num_vectors(self) -> int:"
+      },
+      {
+        "start_line": 203,
+        "text": "    \"\"\"Load a factorization and the FeMoCo76o113e FCIDUMP and E_upper.\n\n    ``factorization`` is an ``.npz`` path or a mapping of arrays\n    (``dfthcsos.scoreinfra.reference.load_factorization``). The integrals are\n    always the packaged reference FCIDUMP; ``check_fcidump`` confirms its size\n    and SHA-256 before it is read, and raises if the file was modified. The\n    symmetry shift is always the baseline's (``load_fixed_shifts``): the\n    submitted ``H1_I`` and ``Hsym_lower`` are replaced before ``S`` and"
+      },
+      {
+        "start_line": 216,
+        "text": "            f\"factorization has {np.shape(params['U'])[-1]} orbitals, {SYSTEM} has {ORBITALS}\"\n        )\n    params.update(load_fixed_shifts())\n    ref = load_reference(check_fcidump())\n    w, W, S, beta_1 = native_inputs(params)\n    return SubmissionInputs(\n        factorization_file=None if isinstance(factorization, Mapping) else Path(factorization),\n        params=params,\n        ref=ref,\n        w=w,\n        W=W,\n        S=S,"
+      },
+      {
+        "start_line": 286,
+        "text": "    * rows ``N .. N+R*B-1``: the two-body vectors ``u_b^(rho)`` in\n      ``(rho, b)`` order.\n\n    The verifier (``dfthcsos.scoreinfra.dfthc_math.evaluate_dfthc_vectors``) combines\n    them with the scalars and tensors ``w`` (R, B, C), ``W`` (R, C), ``S``\n    (N, N) and ``beta_1`` from the factorization (see ``native_inputs``) and\n    the original FCIDUMP integrals ``oei = h^(1)`` and ``tei = (pq|rs)``."
+      },
+      {
+        "start_line": 338,
+        "text": "\n            ecore - eta beta_1 - (sum_j |lambda_j| - sum_j lambda_j) - 1/2 sum_(rho c) W^(rho c)**2\n    ``E_gap``\n        ``E_upper - E_SOS``, where ``E_upper`` is the reference energy\n        ``dfthcsos.scoreinfra.reference.UPPER_ENERGY``. It stands in for the ground-state\n        energy, so this is an estimate; the many-body Hamiltonian is not\n        diagonalized.\n    ``gap_in_domain``\n        ``0 < E_gap < 2 * Lambda``, including the high-precision radicand check.\n    ``lambda_eff``\n        Spectrum-amplified one-norm ``sqrt(E_gap * (2 Lambda - E_gap))``\n        (qaggle.tex Eq. effective-normalization). It is ``nan`` when the gap is\n        out of domain. It is the first factor of the score.\n\n    ``score_from_metrics`` turns these into the score: ``inf`` if\n    ``error_1`` or ``error_2`` exceeds 20 mHa, the gap is out of domain,\n    ``Lambda <= LAMBDA_FLOOR`` or ``E_gap <= E_GAP_FLOOR``, otherwise\n    ``lambda_eff`` times the Toffoli and qubit counts (see ``resource_costs``).\n    \"\"\"\n    return evaluate_dfthc_angle_words(\n        angle_words, inputs.w, inputs.W, inputs.S, inputs.beta_1, inputs.ref,\n        brot=brot, tree_edges=tree_edges, energy_upper=inputs.energy_upper,\n    )\n"
+      },
+      {
+        "start_line": 376,
+        "text": "        metrics[\"error_1\"] <= ERROR_1_THRESHOLD\n        and metrics[\"error_2\"] <= ERROR_2_THRESHOLD\n        and metrics[\"gap_in_domain\"]\n        and np.isfinite(metrics[\"lambda_eff\"])\n        and not _floor_rejection_reasons(metrics)\n    )\n\n\n# ---------------------------------------------------------------------------\n# Costs: T_total and Q_total\n# ---------------------------------------------------------------------------\n\n\ndef angles_costs(circuits: Iterable[Any], toffoli: float) -> dict[str, int | float]:\n    \"\"\"Toffoli and qubit counts of an ANGLE_k family of kickmix circuits.\n\n    ``toffoli`` is the simulator's count from ``recover_words_from_circuits``:\n    the mean number of Toffoli-like gates executed per shot over the forward\n    (``U_T``) and reverse (``U_T^dagger``) pass; ``toffoli_per_pass`` is half of\n    it. ``qubits`` is the maximum over k of ``Circuit.num_qubits`` (workspace\n    included). In the block encoding, ``selection`` is the address register from\n    the state preparations, the ``J`` word registers (``J * brot`` qubits) stay"
+      },
+      {
+        "start_line": 407,
+        "text": "    persistent_qubits = layout.batch_size * layout.brot\n    temporary_qubits = qubits - selection_qubits - persistent_qubits\n    return {\n        \"toffoli_per_pass\": toffoli / 2,\n        \"toffoli\": toffoli,\n        \"qubits\": qubits,\n        \"selection_qubits\": selection_qubits,\n        \"persistent_qubits\": persistent_qubits,"
+      },
+      {
+        "start_line": 416,
+        "text": "    }\n\n\ndef heuristic_costs(\n    num_orbitals: int,\n    rank_r: int,\n    bases_b: int,\n    ensemble_c: int,\n    brot: int,\n) -> dict[str, int]:\n    \"\"\"State-preparation and Givens-rotation costs from ``SpinFreeData_V1``.\n\n    Toffoli counts are ``outer_state_prep()``, ``inner_state_prep()`` and\n    ``givens_rotations()`` (one block-encoding pass ``O_x``: each state prep\n    already includes its uncomputation, and the ``N - 1`` Givens rotations run\n    in ``U_T`` and ``U_T^dagger``). Qubit counts share temporary workspace"
+      },
+      {
+        "start_line": 441,
+        "text": "        chi=KEEP_BITS,\n        beta=int(brot),\n    )\n    outer_qubits = model.outer_state_prep_qubit_cost()\n    inner_qubits = model.inner_state_prep_qubit_cost()\n    outer_persistent = int(outer_qubits[\"persistent\"])\n    outer_temporary = int(outer_qubits[\"temporary\"])\n    inner_persistent = int(inner_qubits[\"persistent\"])\n    inner_temporary = int(inner_qubits[\"temporary\"])\n    costs = {\n        \"outer_state_prep_toffoli\": int(model.outer_state_prep()),\n        \"inner_state_prep_toffoli\": int(model.inner_state_prep()),\n        \"givens_rotations_toffoli\": int(model.givens_rotations()),\n        \"outer_state_prep_persistent_qubits\": outer_persistent,\n        \"outer_state_prep_temporary_qubits\": outer_temporary,\n        \"outer_state_prep_qubits\": outer_persistent + outer_temporary,"
+      },
+      {
+        "start_line": 458,
+        "text": "        \"inner_state_prep_temporary_qubits\": inner_temporary,\n        \"inner_state_prep_qubits\": inner_persistent + inner_temporary,\n    }\n    costs[\"persistent_qubits\"] = outer_persistent + inner_persistent\n    costs[\"temporary_qubits\"] = max(outer_temporary, inner_temporary)\n    costs[\"toffoli\"] = (\n        costs[\"outer_state_prep_toffoli\"]\n        + costs[\"inner_state_prep_toffoli\"]\n        + costs[\"givens_rotations_toffoli\"]\n    )\n    costs[\"qubits\"] = costs[\"persistent_qubits\"] + costs[\"temporary_qubits\"]\n    return costs\n\n\ndef resource_costs(\n    inputs: SubmissionInputs,\n    circuits: Iterable[Any],\n    brot: int,\n    angles_toffoli: float,\n) -> dict[str, int | float | bool]:\n    \"\"\"``T_total`` and ``Q_total`` of the score (see the module docstring).\n\n    ``angles_toffoli`` is the simulator's Toffoli count of the ANGLES family\n    (``recover_words_from_circuits``).\n\n    Returns the ANGLES and heuristic parts, the shared-workspace qubit breakdown\n    (``persistent_qubits`` and ``temporary_qubits``), their totals ``toffoli``\n    and ``qubits``, and ``angles_within_cap`` (``angles_qubits <= QUBIT_CAP``).\n    \"\"\"\n    rank_r, bases_b, ensemble_c = inputs.w.shape\n    angles = angles_costs(circuits, angles_toffoli)\n    heuristic = heuristic_costs(inputs.num_orbitals, rank_r, bases_b, ensemble_c, brot)\n    toffoli = angles[\"toffoli\"] + heuristic[\"toffoli\"]\n    persistent_qubits = heuristic[\"persistent_qubits\"] + angles[\"persistent_qubits\"]\n    temporary_qubits = max(heuristic[\"temporary_qubits\"], angles[\"temporary_qubits\"])\n    qubits = persistent_qubits + temporary_qubits\n    return {\n        \"brot\": int(brot),\n        \"keep_bits\": KEEP_BITS,\n        \"angles_toffoli_per_pass\": angles[\"toffoli_per_pass\"],\n        \"angles_toffoli\": angles[\"toffoli\"],\n        \"angles_qubits\": angles[\"qubits\"],\n        \"angles_selection_qubits\": angles[\"selection_qubits\"],\n        \"angles_persistent_qubits\": angles[\"persistent_qubits\"],"
+      },
+      {
+        "start_line": 507,
+        "text": "        },\n        \"heuristic_persistent_qubits\": heuristic[\"persistent_qubits\"],\n        \"heuristic_temporary_qubits\": heuristic[\"temporary_qubits\"],\n        \"heuristic_toffoli\": heuristic[\"toffoli\"],\n        \"heuristic_qubits\": heuristic[\"qubits\"],\n        \"persistent_qubits\": persistent_qubits,\n        \"temporary_qubits\": temporary_qubits,\n        \"toffoli\": toffoli,\n        \"qubits\": qubits,\n        \"angles_within_cap\": angles[\"qubits\"] <= QUBIT_CAP,\n    }\n\n\n# ---------------------------------------------------------------------------\n# The score\n# ---------------------------------------------------------------------------\n\n\ndef rejection_reason(metrics: Mapping[str, Any], resources: Mapping[str, Any]) -> str | None:\n    \"\"\"Why ``score_from_metrics`` returns ``inf``, or ``None`` if it does not.\"\"\"\n    reasons = []\n    if not metrics[\"error_1\"] <= ERROR_1_THRESHOLD:\n        reasons.append("
+      },
+      {
+        "start_line": 533,
+        "text": "        reasons.append(\n            f\"error_2 = {1e3 * metrics['error_2']:.4f} mHa > {1e3 * ERROR_2_THRESHOLD:g} mHa\"\n        )\n    if not metrics[\"gap_in_domain\"] or not np.isfinite(metrics[\"lambda_eff\"]):\n        reasons.append(\"the SOS gap E_gap lies outside (0, 2 * Lambda) or its calculation is invalid\")\n    reasons.extend(_floor_rejection_reasons(metrics))\n    if int(resources[\"angles_qubits\"]) > QUBIT_CAP:"
+      },
+      {
+        "start_line": 543,
+        "text": "    return \"; \".join(reasons) or None\n\n\ndef score_from_metrics(metrics: Mapping[str, Any], resources: Mapping[str, Any]) -> float:\n    \"\"\"``inf`` if rejected, else ``lambda_eff * toffoli * qubits``.\n\n    Rejected means: an accuracy gate fails (``passes_accuracy``), or the\n    ANGLES circuits use more than ``QUBIT_CAP`` qubits. ``rejection_reason``"
+      },
+      {
+        "start_line": 552,
+        "text": "    \"\"\"\n    if not passes_accuracy(metrics) or int(resources[\"angles_qubits\"]) > QUBIT_CAP:\n        return np.inf\n    return float(metrics[\"lambda_eff\"]) * float(resources[\"toffoli\"]) * int(resources[\"qubits\"])\n\n\ndef evaluate_circuits("
+      },
+      {
+        "start_line": 565,
+        "text": "    seed: int | None = None,\n    salt: str = \"\",\n) -> dict[str, Any]:\n    \"\"\"Simulate an ANGLE_k family, evaluate the words it loads and score it.\n\n    ``circuits`` is anything ``dfthcsos.scoreinfra.circuits.load_circuits`` accepts: a\n    directory holding ``angle_k_0.kmx``, ``angle_k_1.kmx``, ... (or ``.kmb``), a\n    single circuit file, or an ordered sequence of circuit paths or\n    ``kickmix.Circuit`` objects. ``recover_words_from_circuits`` checks the\n    register contract and recovers the words; ``brot`` and ``J`` are the width\n    and the number of the ``word_j`` registers. Raises\n    ``dfthcsos.scoreinfra.circuits.InvalidCircuits`` if the circuits break the contract.\n    The simulator seed is ``seed``, or ``initial_seed(submission_sha256(...), salt)``.\n\n    Returns ``angle_words``, ``brot``, ``batch_size``, ``metrics``,\n    ``resources``, ``score``, ``submission_sha256`` and ``verified_shots``.\n    \"\"\"\n    circuits = load_circuits(circuits, format=format)\n    digest = submission_sha256(circuits, inputs.factorization_file or inputs.params, tree_edges)\n    words, layout, toffoli = recover_words_from_circuits(\n        circuits,\n        num_vectors=inputs.num_vectors,\n        num_angles=inputs.num_orbitals - 1,"
+      },
+      {
+        "start_line": 590,
+        "text": "    )\n    brot = layout.brot\n    metrics = evaluate_words(inputs, words, tree_edges, brot)\n    resources = resource_costs(inputs, circuits, brot, toffoli)\n    return {\n        \"angle_words\": words,\n        \"brot\": brot,\n        \"batch_size\": layout.batch_size,\n        \"metrics\": metrics,\n        \"resources\": resources,\n        \"score\": score_from_metrics(metrics, resources),\n        \"submission_sha256\": digest,\n        \"verified_shots\": inputs.num_vectors * shots_per_address,\n    }"
+      },
+      {
+        "start_line": 613,
+        "text": "    seed: int | None = None,\n    salt: str = \"\",\n) -> dict[str, Any]:\n    \"\"\"Verify and score a submission; return a summary dict or raise if rejected.\n\n    Args:\n        circuits: the Task 3 output: a directory with ``angle_k_*.kmx`` (or"
+      },
+      {
+        "start_line": 631,
+        "text": "        seed: explicit simulator seed, overriding ``submission_sha256`` and ``salt``.\n        salt: merged with ``submission_sha256`` to derive the simulator seed.\n\n    The reference integrals are always the packaged FeMoCo76o113e FCIDUMP.\n\n    Returns:\n        A JSON-serializable dict: ``status`` (``\"PASS\"``), ``score``,\n        ``lambda_eff``, ``toffoli_count``, ``num_qubits``, ``brot``,\n        ``batch_size``, ``num_circuits``, ``reaction_depth``, ``num_ops``,\n        ``verified_shots``, ``submission_sha256``, and the ``resources`` and\n        ``metrics`` breakdowns."
+      },
+      {
+        "start_line": 660,
+        "text": "        raise AssertionError(reason)\n    return {\n        \"status\": \"PASS\",\n        \"score\": float(result[\"score\"]),\n        \"lambda_eff\": result[\"metrics\"][\"lambda_eff\"],\n        \"toffoli_count\": result[\"resources\"][\"toffoli\"],\n        \"num_qubits\": result[\"resources\"][\"qubits\"],\n        \"brot\": result[\"brot\"],\n        \"batch_size\": result[\"batch_size\"],"
+      },
+      {
+        "start_line": 678,
+        "text": "\ndef main() -> None:\n    parser = argparse.ArgumentParser(\n        description=f\"Verify {SYSTEM} ANGLE_k kickmix circuits and print the competition score as JSON.\"\n    )\n    parser.add_argument(\n        \"inputs\", nargs=\"+\", type=Path,"
+      },
+      {
+        "start_line": 724,
+        "text": "    \"QUBIT_CAP\",\n    \"SUBMISSION_FILE\",\n    \"SubmissionInputs\",\n    \"angles_costs\",\n    \"evaluate_circuits\",\n    \"evaluate_words\",\n    \"heuristic_costs\",\n    \"load_inputs\",\n    \"load_tree_edges\",\n    \"main\",\n    \"native_inputs\",\n    \"passes_accuracy\",\n    \"rejection_reason\",\n    \"resource_costs\",\n    \"score_from_metrics\",\n    \"verify\",\n]\n"
+      }
+    ]
+  }
+}
