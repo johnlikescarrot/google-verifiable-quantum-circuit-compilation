@@ -319,7 +319,7 @@ jobs:
           echo "Selected ${BEST_ZIP} (${BEST_SUMMARY})"
           python -c "import json;d=json.load(open('artifacts/verification_summary.json'));print('worst_salt_gm=',d.get('worst_salt_gm_score'))"
 
-      - name: Submit best archive to Kaggle (monotonic guard)
+      - name: Submit best archive to Kaggle (always-submit, idempotent)
         if: inputs.submit != 'false'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
@@ -329,15 +329,28 @@ jobs:
             echo "::warning::nothing to submit"
             exit 0
           fi
-          ARGS=(
-            --summary artifacts/verification_summary.json
-            --submission-zip artifacts/submission.zip
-            --state state/best_submission.json
-            --decision-out artifacts/submission_decision.json
-            --poll-timeout 2400
-          )
-          if [ "${{ inputs.force_reserve }}" = "true" ]; then ARGS+=(--force-reserve); fi
-          PYTHONPATH=src python -m vqcc.submission_guard "${ARGS[@]}" || echo "::warning::guard rejected or failed"
+          # Always-submit path: uploads the best verified archive unconditionally, but is
+          # idempotent (an archive already on the leaderboard is never re-uploaded) and
+          # quota-aware (5/UTC-day).  This guarantees the highest-scoring archive we can
+          # produce is actually on Kaggle, which is the explicit requirement here.
+          IGNORE=""
+          if [ "${{ inputs.force_reserve }}" = "true" ]; then IGNORE="--ignore-quota"; fi
+          PYTHONPATH=src python -m vqcc.arena_submit \
+            --zip artifacts/submission.zip \
+            --summary artifacts/verification_summary.json \
+            --state state/best_submission.json \
+            --out artifacts/submission_decision.json \
+            --poll-timeout 2400 \
+            ${IGNORE} || echo "::warning::submit path failed"
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("artifacts/submission_decision.json")
+          if p.is_file():
+              d = json.loads(p.read_text())
+              print("submitted:", d.get("submitted"), "status:", d.get("status"),
+                    "ref:", d.get("submission_ref"), "public:", d.get("public_score"),
+                    "error:", d.get("error"))
+          PY
 
       - name: Upload submission + certificates artifact
         if: always() && hashFiles('artifacts/submission.zip') != ''

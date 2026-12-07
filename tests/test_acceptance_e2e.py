@@ -865,7 +865,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert bvs["permissions"] == {"contents": "write", "actions": "write"}
     assert "vqcc.harvest" in raw_texts["harvest_top10.yml"]
     assert "vqcc.portfolio_rank" in raw_texts["build_verify_submit.yml"]
-    assert "vqcc.submission_guard" in raw_texts["build_verify_submit.yml"]
+    assert "vqcc.arena_submit" in raw_texts["build_verify_submit.yml"]
 
 
 def test_build_and_optimize_workflow_round3_contracts() -> None:

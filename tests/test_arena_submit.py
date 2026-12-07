@@ -140,3 +140,31 @@ def test_missing_archive_raises(tmp_path: Path):
             state_path=tmp_path / "s.json",
             client=FakeClient(records=[]),
         )
+
+
+def test_already_submitted_archive_is_not_reuploaded(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """Idempotence: re-uploading the identical archive must not burn quota."""
+    zip_path, summary, state, client = _setup(tmp_path)
+    sha12 = arena_submit.compute_file_sha256(zip_path)[:12]
+
+    dup = KaggleSubmissionRecord(
+        ref=59482755,
+        status="complete",
+        public_score=33.6252,
+        private_score=None,
+        date_utc=datetime(2026, 12, 7, 7, 58, tzinfo=timezone.utc),
+        description=f"vqcc worst_salt=33.62502 default=33.62502 sha256={sha12}",
+        error_description=None,
+        file_name="submission.zip",
+    )
+    client = FakeClient(records=[dup])
+    monkeypatch.setattr(
+        arena_submit, "summarize_live_submissions", lambda records, now: (33.6252, 59482755, 0)
+    )
+    out = arena_submit.submit_archive(
+        zip_path=zip_path, summary_path=summary, state_path=state, client=client
+    )
+    assert out["submitted"] is False
+    assert out["status"] == "already_submitted"
+    assert out["submission_ref"] == 59482755
+    assert client.submitted is False

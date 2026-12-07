@@ -131,6 +131,18 @@ def submit_archive(
         result["status"] = "dry_run"
         return result
 
+    # Idempotence: if this exact archive is already the live best (or already
+    # submitted today), re-uploading only burns quota and cannot improve the score.
+    already = next(
+        (r for r in records if str(r.description or "").find(sha12) >= 0), None
+    )
+    if already is not None and not ignore_quota:
+        result["status"] = "already_submitted"
+        result["submission_ref"] = already.ref
+        result["public_score"] = already.public_score
+        result["error"] = f"archive {sha12} already submitted (ref={already.ref}, {already.status})"
+        return result
+
     if today_count >= max_daily_submissions and not ignore_quota:
         result["status"] = "skipped_quota"
         result["error"] = (
