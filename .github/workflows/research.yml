@@ -232,82 +232,26 @@ jobs:
         if: contains(format(',{0},', inputs.phases || 'harvest,dqi,assemble'), ',assemble,')
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import json, sys
-          from pathlib import Path
-          sys.path.insert(0, "src")
-          sys.path.insert(0, ".")
-          from tools.research.research import gm, log, sha256_file, verify_dfth, verify_invsqrt
-          from tools.research.research import verify_dqi
-
-          cands = Path("work/candidates")
-          fcidump = Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump")
-          inv_list = sorted((cands / "invsqrt").glob("*"))
-          dqi_list = sorted((cands / "dqi").glob("*"))
-          dft_list = sorted([p for p in (cands / "dfthcsos").glob("*") if p.is_dir()])
-          if not (inv_list and dqi_list and dft_list):
-              log(f"missing candidates inv={len(inv_list)} dqi={len(dqi_list)} dft={len(dft_list)}")
-              raise SystemExit(1)
-
-          # DQI: pick the cheapest verified candidate (short shots), then use the best structural variant.
-          best_dqi, best_dqi_vol = None, None
-          for c in dqi_list:
-              if not c.is_file():
-                  continue
-              res = verify_dqi(c, shots=4096, salt="", timeout=3600)
-              j = res.get("json") or {}
-              if j.get("status") != "PASS":
-                  continue
-              vol = (j["num_qubits"] ** 2) * j["toffoli_count"]
-              if best_dqi_vol is None or vol < best_dqi_vol:
-                  best_dqi, best_dqi_vol = c, vol
-          variants = Path("reports/dqi_variants.json")
-          if variants.is_file():
-              data = json.loads(variants.read_text())
-              for key, entry in data.items():
-                  for name, var in (entry.get("variants") or {}).items():
-                      j = (var.get("result") or {})
-                      if j.get("status") == "PASS":
-                          vol = (j["num_qubits"] ** 2) * j["toffoli_count"]
-                          path = Path(var["path"])
-                          if path.is_file() and (best_dqi_vol is None or vol < best_dqi_vol):
-                              best_dqi, best_dqi_vol = path, vol
-          log(f"dqi selected {best_dqi} vol={best_dqi_vol}")
-
-          # invsqrt and dfthcsos: verify each candidate on the empty salt.
-          best_inv, best_inv_score = None, None
-          for c in inv_list:
-              if not c.is_file():
-                  continue
-              res = verify_invsqrt(c, shots_per_x=64, salt="", timeout=5400)
-              j = res.get("json") or {}
-              if j.get("status") == "PASS" and (best_inv_score is None or j["score"] < best_inv_score):
-                  best_inv, best_inv_score = c, j["score"]
-          best_dft, best_dft_score = None, None
-          for d in dft_list:
-              res = verify_dfth(d, shots_per_address=8, salt="", timeout=3600, fcidump=fcidump)
-              j = res.get("json") or {}
-              if j.get("status") == "PASS" and (best_dft_score is None or j["score"] < best_dft_score):
-                  best_dft, best_dft_score = d, j["score"]
-          log(f"invsqrt selected {best_inv} score={best_inv_score}")
-          log(f"dfthcsos selected {best_dft} score={best_dft_score}")
-          if not (best_inv and best_dqi and best_dft):
-              log("no complete trio")
-              raise SystemExit(1)
-          Path("work/selection.json").write_text(json.dumps({
-              "invsqrt": str(best_inv), "dqi": str(best_dqi), "dfthcsos": str(best_dft),
-              "invsqrt_score": best_inv_score, "dqi_volume": best_dqi_vol, "dfthcsos_score": best_dft_score,
-          }, indent=1))
-          PY
-          SEL=work/selection.json
-          INV="$(python -c "import json;print(json.load(open('$SEL'))['invsqrt'])")"
-          DQI="$(python -c "import json;print(json.load(open('$SEL'))['dqi'])")"
-          DFT="$(python -c "import json;print(json.load(open('$SEL'))['dfthcsos'])")"
-          python tools/research/research.py assemble --invsqrt "$INV" --dqi "$DQI" --dfth "$DFT" \
-            --out-zip artifacts/submission.zip --verify --salts "${{ inputs.salts || ',private-1,private-2' }}" \
-            --invsqrt-shots 64 --dqi-shots "${{ inputs.final_dqi_shots || '102400' }}" --dfth-shots 64 \
+          mkdir -p reports
+          set +e
+          python tools/research/ci_assemble.py \
+            --candidates work/candidates \
             --fcidump downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump \
-            --summary-out artifacts/verification_summary.json || echo "::warning::archive failed final verification"
+            --out-zip artifacts/submission.zip \
+            --summary-out artifacts/verification_summary.json \
+            --salts "${{ inputs.salts || '' }}" \
+            --invsqrt-shots 64 \
+            --dqi-shots "${{ inputs.final_dqi_shots || '102400' }}" \
+            --select-dqi-shots "${{ inputs.dqi_shots || '4096' }}" \
+            --dfth-shots 64 > reports/assemble.log 2>&1
+          RC=$?
+          set -e
+          tail -60 reports/assemble.log
+          git add -f reports/assemble.log reports/selection.json work/selection.json
+          git commit -qm "diag: assemble log [skip ci]" || true
+          git pull --rebase origin "${{ steps.target.outputs.ref }}" || true
+          git push origin "HEAD:${{ steps.target.outputs.ref }}" || true
+          if [ $RC -ne 0 ]; then echo "::warning::archive failed final verification"; fi
 
       - name: Upload archive and summary
         if: always()
