@@ -51,10 +51,10 @@ def main() -> int:
             continue
         if s.startswith("REGISTER") or s.startswith("APPEND"):
             registers.append(s)
-        op, args, cond = parse_kmx_line(raw)
+        op, tokens, cond = parse_kmx_line(raw)
         if not op or op in {"REGISTER", "APPEND_TO_REGISTER", "DECLARE", "SET", "PUSH_CONDITION", "POP_CONDITION"}:
             continue
-        used.update(extract_qubit_indices(args))
+        used.update(extract_qubit_indices(tokens))
     print(f"distinct qubits touched: {len(used)} max={max(used) if used else -1}")
     for reg in registers[:10]:
         print("  ", reg)
