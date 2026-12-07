@@ -42,6 +42,7 @@ from vqcc.verifier_runner import (
 DEFAULT_DATASET_REF = "manwithacat/vqcc-apache-public-circuits"
 DEFAULT_BASELINE_KERNEL = "kozykappa/vqcc-33-62521-sota-apex-tightness-audit"
 BASELINE_KNOWN_WORST_GM = 33.62502
+BASELINE_CHEMISTRY_QUBITS = 405
 
 METADATA_FILES = (
     "manifest.csv",
@@ -422,6 +423,137 @@ def extract_specs_from_catalogues(
     return [spec] if spec.complete else []
 
 
+def _truthy(value: Any) -> bool:
+    return str(value).strip().lower() in {"1", "true", "yes", "y", "pass", "passed", "ok"}
+
+
+def extract_specs_from_compatibility(
+    angle_rows: Sequence[Mapping[str, Any]],
+    factorization_rows: Sequence[Mapping[str, Any]],
+    compatibility_rows: Sequence[Mapping[str, Any]],
+    block_rows: Sequence[Mapping[str, Any]],
+    *,
+    dataset_ref: str = DEFAULT_DATASET_REF,
+    qubits: int = BASELINE_CHEMISTRY_QUBITS,
+) -> list[AssemblySpec]:
+    """Build mixed assemblies from compatibility results and cheapest table loaders.
+
+    ``word_table_blocks.csv`` identifies the cheapest compiled loader for every
+    ``(table_key, slot_k`` transition.  ``compatibility.csv`` says which
+    factorizations are accurate on that table.  Combining the two yields
+    candidates that no single public family may contain.
+    """
+    parts_by_id: dict[str, Mapping[str, Any]] = {}
+    for row in angle_rows:
+        part_id = _row_get(row, ("part_id", "id", "angle_part_id"))
+        if part_id:
+            parts_by_id[part_id] = row
+
+    factors_by_sha: dict[str, Mapping[str, Any]] = {}
+    for row in factorization_rows:
+        sha = _row_get(row, ("npz_sha256", "sha256", "file_sha256")).lower()
+        if sha:
+            factors_by_sha[sha] = row
+
+    # Pick the cheapest known compiler for each table transition.
+    best_blocks: dict[tuple[str, int], tuple[float, Mapping[str, Any]]] = {}
+    for row in block_rows:
+        table_key = _row_get(row, ("table_key", "table"))
+        raw_slot = _row_get(row, ("angle_loader_k", "slot_k", "k", "slot"))
+        part_id = _row_get(row, ("cheapest_part_id", "part_id", "best_part_id"))
+        if not table_key or not part_id:
+            continue
+        try:
+            slot = int(raw_slot)
+        except (TypeError, ValueError):
+            continue
+        toffolis = _row_float(
+            row,
+            ("cheapest_toffoli", "first_toffoli", "toffoli", "toffoli_per_shot"),
+        )
+        if toffolis is None and part_id in parts_by_id:
+            toffolis = _row_float(
+                parts_by_id[part_id],
+                ("toffoli_per_shot_min", "toffoli_per_shot", "static_toffoli"),
+            )
+        score = toffolis if toffolis is not None else float("inf")
+        key = (table_key, slot)
+        current = best_blocks.get(key)
+        if current is None or score < current[0]:
+            best_blocks[key] = (score, row)
+
+    specs: list[AssemblySpec] = []
+    seen: set[tuple[str, tuple[tuple[int, str], ...]]] = set()
+    for compat in compatibility_rows:
+        if not _truthy(compat.get("pass")) or not _truthy(compat.get("tree_match", "True")):
+            continue
+        table_key = _row_get(compat, ("table_key", "table"))
+        npz_sha = _row_get(compat, ("npz_sha256", "factorization_sha256", "sha256")).lower()
+        factor = factors_by_sha.get(npz_sha)
+        if not table_key or factor is None:
+            continue
+        npz_path = _row_path(factor, dataset_ref)
+        if npz_path is None or not npz_path.lower().endswith(".npz"):
+            continue
+
+        table_blocks = sorted(
+            ((slot, value) for (key, slot), value in best_blocks.items() if key == table_key),
+            key=lambda item: item[0],
+        )
+        if not table_blocks:
+            continue
+        slots = [slot for slot, _ in table_blocks]
+        if slots != list(range(slots[-1] + 1)):
+            continue
+
+        angles: dict[int, PartRef] = {}
+        total_toffoli = 0.0
+        complete = True
+        for slot, (block_cost, block) in table_blocks:
+            part_id = _row_get(block, ("cheapest_part_id", "part_id", "best_part_id"))
+            part = parts_by_id.get(part_id)
+            if part is None:
+                complete = False
+                break
+            path = _row_path(part, dataset_ref)
+            if path is None or _classify_part(path) != ("angle", slot):
+                complete = False
+                break
+            sha = _row_get(part, ("file_sha256", "sha256")).lower() or None
+            angles[slot] = PartRef(path, sha if sha and _SHA256_RE.match(sha) else None)
+            if math.isfinite(block_cost):
+                total_toffoli += block_cost
+        if not complete or not angles:
+            continue
+
+        lambda_eff = _row_float(compat, ("lambda_eff", "lambda"))
+        if lambda_eff is None or lambda_eff <= 0.0 or total_toffoli <= 0.0:
+            continue
+        predicted = lambda_eff * total_toffoli * float(qubits)
+        spec = AssemblySpec(
+            name=f"compat_{npz_sha[:12]}_{table_key[:12]}",
+            npz=PartRef(npz_path, npz_sha),
+            angles=angles,
+            source="compatibility.csv+word_table_blocks.csv",
+            estimated_cost=predicted,
+            metadata={
+                "table_key": table_key,
+                "table_label": _row_get(compat, ("table_label", "stable_label")),
+                "npz_sha256": npz_sha,
+                "lambda_eff": lambda_eff,
+                "total_toffoli": total_toffoli,
+                "qubits": qubits,
+            },
+        )
+        key = (spec.npz.path, tuple((k, spec.angles[k].path) for k in sorted(spec.angles)))
+        if key not in seen:
+            seen.add(key)
+            specs.append(spec)
+
+    specs.sort(key=lambda spec: spec.estimated_cost or float("inf"))
+    return specs
+
+
 def _download_dataset_file(
     client: KaggleClient,
     dataset_ref: str,
@@ -613,8 +745,7 @@ def run_challenger(
                 report["competition_files"] = client.download_competition_files(output_dir=downloads_dir)
 
         report["metadata"] = fetch_metadata(client, dataset_ref, cache_dir)
-        report["csv_headers"] = {}
-        for csv_name in (
+        catalogue_names = (
             "manifest.csv",
             "parts/angle_circuits.csv",
             "parts/factorizations.csv",
@@ -623,20 +754,58 @@ def run_challenger(
             "parts/word_table_blocks.csv",
             "parts/families.csv",
             "parts/events.csv",
-        ):
-            rows = _read_csv(cache_dir / csv_name)
-            report["csv_headers"][csv_name] = list(rows[0]) if rows else []
+        )
+        catalogues = {name: _read_csv(cache_dir / name) for name in catalogue_names}
+        report["csv_headers"] = {
+            name: list(rows[0]) if rows else [] for name, rows in catalogues.items()
+        }
         assembly_path = cache_dir / "parts" / "assembly_best.json"
         assembly_obj = json.loads(assembly_path.read_text(encoding="utf-8"))
         specs = extract_assembly_specs(assembly_obj, dataset_ref=dataset_ref)
         if not specs:
-            specs = extract_specs_from_catalogues(
-                assembly_obj,
-                _read_csv(cache_dir / "parts" / "angle_circuits.csv"),
-                _read_csv(cache_dir / "parts" / "factorizations.csv"),
+            specs.extend(
+                extract_specs_from_catalogues(
+                    assembly_obj,
+                    catalogues["parts/angle_circuits.csv"],
+                    catalogues["parts/factorizations.csv"],
+                    dataset_ref=dataset_ref,
+                )
+            )
+        specs.extend(
+            extract_specs_from_compatibility(
+                catalogues["parts/angle_circuits.csv"],
+                catalogues["parts/factorizations.csv"],
+                catalogues["parts/compatibility.csv"],
+                catalogues["parts/word_table_blocks.csv"],
                 dataset_ref=dataset_ref,
             )
+        )
+        deduped: dict[tuple[str, tuple[tuple[int, str], ...]], AssemblySpec] = {}
+        for spec in specs:
+            if not spec.complete or spec.npz is None:
+                continue
+            key = (
+                spec.npz.path,
+                tuple((k, spec.angles[k].path) for k in sorted(spec.angles)),
+            )
+            deduped.setdefault(key, spec)
+        specs = sorted(
+            deduped.values(),
+            key=lambda spec: spec.estimated_cost or float("inf"),
+        )
         report["assembly_specs"] = [spec.as_dict() for spec in specs]
+        report["candidate_predictions"] = [
+            {
+                "name": spec.name,
+                "source": spec.source,
+                "estimated_cost": spec.estimated_cost,
+                "lambda_eff": spec.metadata.get("lambda_eff"),
+                "total_toffoli": spec.metadata.get("total_toffoli"),
+                "table_key": spec.metadata.get("table_key"),
+                "npz": spec.npz.path if spec.npz else None,
+            }
+            for spec in specs[:20]
+        ]
         if not specs:
             raise ChemistryChallengerError(
                 "Could not resolve a complete chemistry assembly from assembly_best.json or catalogues"
@@ -664,7 +833,13 @@ def run_challenger(
         baseline_cost = float(baseline_result["cost"])
 
         best: dict[str, Any] | None = None
-        for idx, spec in enumerate(specs[: max(1, int(max_candidates))]):
+        verification_specs = [
+            spec
+            for spec in specs
+            if spec.estimated_cost is None or float(spec.estimated_cost) < baseline_cost
+        ]
+        report["verification_spec_count"] = len(verification_specs)
+        for idx, spec in enumerate(verification_specs[: max(1, int(max_candidates))]):
             candidate_root = artifacts / "chemistry_challenger" / "candidates" / f"{idx:02d}_{spec.name}"
             candidate_dir = _stage_assembly(
                 client, dataset_ref, spec, cache_dir, candidate_root

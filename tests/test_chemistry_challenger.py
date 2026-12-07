@@ -13,6 +13,7 @@ from vqcc.chemistry_challenger import (
     _safe_part_path,
     extract_assembly_specs,
     extract_specs_from_catalogues,
+    extract_specs_from_compatibility,
 )
 from vqcc.kaggle_client import BudgetTracker
 
@@ -102,6 +103,62 @@ def test_extract_specs_from_catalogues_matches_sha_tokens() -> None:
     assert specs[0].complete
     assert specs[0].npz is not None and specs[0].npz.path.endswith("aaaaaaaaaaaa.npz")
     assert set(specs[0].angles) == {0, 1}
+
+
+def test_extract_specs_from_compatibility_builds_mixed_assembly() -> None:
+    npz_sha = "a" * 64
+    sha0 = "b" * 64
+    sha1 = "c" * 64
+    angle_rows = [
+        {
+            "part_id": "p0",
+            "file_sha256": sha0,
+            "slot_k": "0",
+            "dataset_path": "circuits/chemistry/f0/angle_k_0.kmb",
+            "toffoli_per_shot_min": "100",
+        },
+        {
+            "part_id": "p1",
+            "file_sha256": sha1,
+            "slot_k": "1",
+            "dataset_path": "circuits/chemistry/f1/angle_k_1.kmb",
+            "toffoli_per_shot_min": "110",
+        },
+    ]
+    factorization_rows = [
+        {"npz_sha256": npz_sha, "dataset_path": "factorizations/aaaaaaaaaaaa.npz"}
+    ]
+    compatibility_rows = [
+        {
+            "npz_sha256": npz_sha,
+            "table_key": "table0",
+            "table_label": "T00",
+            "tree_match": "True",
+            "lambda_eff": "46.8",
+            "pass": "True",
+        },
+        {
+            "npz_sha256": npz_sha,
+            "table_key": "table1",
+            "tree_match": "True",
+            "lambda_eff": "1.0",
+            "pass": "False",
+        },
+    ]
+    block_rows = [
+        {"table_key": "table0", "angle_loader_k": "0", "cheapest_part_id": "p0", "cheapest_toffoli": "100"},
+        {"table_key": "table0", "angle_loader_k": "1", "cheapest_part_id": "p1", "cheapest_toffoli": "110"},
+    ]
+    specs = extract_specs_from_compatibility(
+        angle_rows, factorization_rows, compatibility_rows, block_rows
+    )
+    assert len(specs) == 1
+    spec = specs[0]
+    assert spec.complete
+    assert spec.npz is not None and spec.npz.sha256 == npz_sha
+    assert spec.angles[0].sha256 == sha0
+    assert spec.angles[1].sha256 == sha1
+    assert spec.estimated_cost == pytest.approx(46.8 * 210 * 405)
 
 
 def test_download_dataset_file_uses_single_member_api(tmp_path: Path) -> None:

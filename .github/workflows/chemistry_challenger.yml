@@ -178,6 +178,9 @@ jobs:
           headers = json.dumps(report.get("csv_headers", {}), separators=(",", ":"))
           headers = headers.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
           print(f"::notice title=Chemistry catalogue headers::{headers}")
+          predictions = json.dumps(report.get("candidate_predictions", [])[:10], separators=(",", ":"))
+          predictions = predictions.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::notice title=Chemistry candidate predictions::{predictions}")
           PY
 
       - name: Write job summary
