@@ -856,6 +856,26 @@ def test_build_and_optimize_workflow_round3_contracts() -> None:
     assert 'PYTHONPATH=src pytest -v -m "not integration" tests/' in test_step["run"]
     assert 'PYTHONPATH=src:downloads/competition/verifiers pytest -v -m "integration" tests/' in test_step["run"]
 
+    # A branch dispatch can run the selective challenger without merging it first.
+    dispatch_inputs = bo[True]["workflow_dispatch"]["inputs"]
+    assert dispatch_inputs["challenger_mode"]["type"] == "boolean"
+    checkout_step = next(s for s in steps if isinstance(s, dict) and s.get("name") == "Checkout repository")
+    assert checkout_step["with"]["ref"] == "${{ github.event_name == 'workflow_dispatch' && github.ref || 'main' }}"
+    challenger_step = next(
+        s for s in steps if isinstance(s, dict) and s.get("name") == "Run selective chemistry-parts challenger"
+    )
+    assert challenger_step["if"] == "inputs.challenger_mode"
+    assert "python -m vqcc.chemistry_challenger" in challenger_step["run"]
+    assert "--skip-competition-download" in challenger_step["run"]
+    regular_build_step = next(
+        s for s in steps if isinstance(s, dict) and s.get("name") == "Build, optimize, and multi-salt verify submission.zip"
+    )
+    assert regular_build_step["if"] == "${{ !inputs.challenger_mode }}"
+    require_step = next(
+        s for s in steps if isinstance(s, dict) and s.get("name") == "Require a verified challenger improvement"
+    )
+    assert "refusing to trigger submission" in require_step["run"]
+
 
 def test_workspace_state_schema_and_readme_sync_status() -> None:
     """Validate repository state/best_submission.json schema, README SYNC_STATUS, and .gitignore."""
