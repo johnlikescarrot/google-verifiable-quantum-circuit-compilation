@@ -41,7 +41,7 @@ def gf2_rank(M: np.ndarray) -> int:
 def lab_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
     sys.path.insert(0, str(vpaths.verifiers_dir))
     sys.path.insert(0, str(vpaths.kickmix_dir))
-    from dfthcsos.verify import load_inputs, load_tree_edges
+    from dfthcsos.verify import load_tree_edges
     from dfthcsos.scoreinfra.costs_prepare import SpinFreeData_V1
 
     npz_path = dfth_dir / "submission.npz"
@@ -149,10 +149,9 @@ def lab_dfthcsos(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, An
         }
 
     # Also check outer_sp + inner_sp breakdown from submission.npz
-    inputs = load_inputs(vpaths.verifiers_dir / "dfthcsos" / "FeMoCo76o113e.fcidump")
     w = np.array(z["w"], dtype=np.int64)
     npz_keys = {k: list(np.asarray(z[k]).shape) for k in z.files}
-    sf = SpinFreeData_V1(R=int(w[0]), B=int(w[1]), C=int(w[2]), N=inputs.N, chi=10, beta=brot)
+    sf = SpinFreeData_V1(R=int(w[0]), B=int(w[1]), C=int(w[2]), N=76, chi=10, beta=brot)
     c_outer = sf.outer_state_prep()
     c_inner = sf.inner_state_prep()
 
