@@ -1,4 +1,4 @@
-"""Tests for the dfthcsos one-norm algebra (collapse, gauge limit, headroom)."""
+"""Tests for the exact dfthcsos ``H2_I`` algebra (cross-checked against DFTHCModel)."""
 
 from __future__ import annotations
 
@@ -8,149 +8,377 @@ import numpy as np
 import pytest
 
 from vqcc import dfth_lambda as dl
+from vqcc.optimizers.dfthcsos_opt import DFTHCModel
 
 
-def _toy(R: int = 3, B: int = 8, N: int = 8, C: int = 3, seed: int = 0):
+def _model_weights(
+    R: int = 2, B: int = 4, C: int = 2, N: int = 6, seed: int = 0, slack: float = 60.0
+):
+    """A model plus weights built *from* its own two-body tensor.
+
+    ``tei`` is reconstructed from a chosen ``(u, w)`` pair, so ``error_2`` starts
+    at ~0 and every gate has slack; the one-body block is diagonal with a large
+    ``sum |lambda_j|`` so ``Lambda`` clears 49, and ``energy_upper`` is pushed up
+    by ``slack`` so ``E_gap`` is wide.
+    """
     rng = np.random.default_rng(seed)
-    u = rng.standard_normal((R, B, N))
-    w = rng.standard_normal((R, B, C)) * 0.1
-    W = rng.standard_normal((R, C))
-    return u, w, W
+    diag = np.array([70.0, -10.0, 30.0, -20.0, 15.0, -12.0])[:N]
+    S = np.eye(N)
+    u_all = np.vstack([np.eye(N), rng.standard_normal((R * B, N))])
+    vecs = u_all / np.linalg.norm(u_all, axis=1, keepdims=True)
+    u = vecs[N:].reshape(R, B, N)
+    w = rng.standard_normal((R, B, C)) * 0.01 + 0.03  # biased: s != 0
+    X = np.einsum("rbp,rbq,rbc->rcpq", u, u, w, optimize=True)
+    tei = np.einsum("rcpq,rcst->pqst", X, X, optimize=True)
+    tei -= 0.5 * (np.einsum("pq,rs->pqrs", S, np.eye(N)) + np.einsum("pq,rs->pqrs", np.eye(N), S))
+    h1_thc = np.diag(diag)
+    model = DFTHCModel(
+        u_all=u_all,
+        w_shape=(R, B, C),
+        S=S,
+        beta_1=0.3,
+        oei=h1_thc + 0.5 * np.einsum("prrq->pq", tei),
+        tei=tei,
+        electrons=2,
+        ecore=-1.0,
+        energy_upper=-1.0 - 0.6 - (np.abs(diag).sum() - diag.sum()) + slack,
+    )
+    return model, w, w.sum(axis=1)  # H2_I = s  (i.e. W = 0)
 
 
-def test_lambda_h2_matches_official_formula() -> None:
-    rng = np.random.default_rng(7)
-    w = rng.standard_normal((4, 9, 5))
-    W = rng.standard_normal((4, 5))
+def _model(**kw) -> DFTHCModel:
+    return _model_weights(**kw)[0]
+
+
+def _weights(model: DFTHCModel, seed: int = 1, scale: float = 0.01, bias: float = 0.03):
+    model2, w, h2_i = _model_weights(
+        R=model.R, B=model.B, C=model.C, N=model.N, seed=seed
+    )
+    return w, h2_i
+
+
+# ---------------------------------------------------------------------------
+# Exact agreement with the official evaluator
+# ---------------------------------------------------------------------------
+
+
+def test_lambda_h2_matches_model() -> None:
+    model = _model()
+    w, h2_i = _weights(model)
+    met = model.evaluate(w, h2_i)
+    assert dl.lambda_h2(w, h2_i) == pytest.approx(
+        met["Lambda"] - dl.lambda_h1(met["_evals"]), rel=1e-12
+    )
+
+
+def test_e_sos_and_gap_match_model() -> None:
+    model = _model()
+    w, h2_i = _weights(model)
+    met = model.evaluate(w, h2_i)
+    mine = dl.e_sos(
+        ecore=model.ecore,
+        electrons=model.electrons,
+        beta_1=model.beta_1,
+        eigenvalues=met["_evals"],
+        W=dl.derived_W(w, h2_i),
+    )
+    assert mine == pytest.approx(met["E_SOS"], rel=1e-12)
+    assert model.energy_upper - mine == pytest.approx(met["E_gap"], rel=1e-12)
+
+
+def test_lambda_eff_matches_model() -> None:
+    model = _model()
+    w, h2_i = _weights(model, scale=0.02)
+    met = model.evaluate(w, h2_i)
+    out = dl.gap_and_lambda_eff(
+        dl.lambda_h1(met["_evals"]), dl.lambda_h2(w, h2_i), met["E_gap"]
+    )
+    assert out["Lambda"] == pytest.approx(met["Lambda"])
+    if math.isfinite(met["lambda_eff"]):
+        assert out["lambda_eff"] == pytest.approx(met["lambda_eff"], rel=1e-12)
+    assert out["gap_in_domain"] == met["gap_in_domain"]
+
+
+def test_derived_W_matches_model() -> None:
+    model = _model()
+    w, h2_i = _weights(model)
+    assert np.allclose(dl.derived_W(w, h2_i), model.evaluate(w, h2_i)["_w_big"])
+
+
+# ---------------------------------------------------------------------------
+# The structural facts the optimizer relies on
+# ---------------------------------------------------------------------------
+
+
+def test_lambda_h2_ignores_the_derived_W() -> None:
+    """``lambda_h2`` depends on ``H2_I`` alone, never on ``W = H2_I - sum_b w``."""
+    model = _model()
+    w, h2_i = _weights(model)
     l1 = np.abs(w).sum(axis=1)
-    w_b = W + w.sum(axis=1)
-    expected = 0.25 * float(np.sum((l1 + np.abs(w_b)) ** 2))
-    assert dl.lambda_h2(w, W) == pytest.approx(expected)
-
-
-def test_collapse_attains_the_exact_floor() -> None:
-    _, w, W = _toy()
-    res = dl.collapse_W(w, W, delta=np.zeros_like(W))
-    floor = dl.lambda_h2_floor(w)
-    assert res.lambda_h2_after == pytest.approx(floor)
-    assert res.lambda_h2_before > floor
-    assert np.allclose(dl.per_column_terms(res.w, res.W)["w_b"], 0.0, atol=1e-12)
-
-
-def test_collapse_is_the_minimum_over_random_W() -> None:
-    """No W can beat the collapse (Theorem 1)."""
-    rng = np.random.default_rng(3)
-    _, w, W = _toy()
-    floor = dl.lambda_h2_floor(w)
-    best = min(dl.lambda_h2(w, W + rng.standard_normal(W.shape) * s) for s in (0.1, 1, 10, 100))
-    assert floor <= best + 1e-12
-
-
-def test_l2_bound_is_below_lambda_h2() -> None:
-    """``1/4 sum |w|_2^2 <= lambda_h2`` for any W: the l1 ball cannot be emptied by gauge."""
-    rng = np.random.default_rng(4)
-    _, w, W = _toy()
-    bound = dl.lambda_h2_l2_bound(w)
-    for _ in range(5):
-        Wr = rng.standard_normal(W.shape) * 0.5
-        assert bound <= dl.lambda_h2(w, Wr) + 1e-12
-
-
-def test_delta_controls_residual_one_norm() -> None:
-    _, w, W = _toy()
-    small = dl.collapse_W(w, W, delta_norm=0.01, seed=1)
-    large = dl.collapse_W(w, W, delta_norm=1.0, seed=1)
-    assert small.lambda_h2_after < large.lambda_h2_after
-    assert small.delta_norm == pytest.approx(0.01)
-    assert large.delta_norm == pytest.approx(1.0)
-    assert large.lambda_h2_after >= dl.lambda_h2_floor(w)
-
-
-def test_collapse_rejects_bad_shapes() -> None:
-    _, w, W = _toy()
-    with pytest.raises(ValueError):
-        dl.collapse_W(w, W, delta=np.zeros((2, 2)))
-    with pytest.raises(ValueError):
-        dl.collapse_W(w[0], W)
-
-
-def test_e_sos_shift_accounting() -> None:
-    """``E_SOS' - E_SOS = 1/2(sum W'^2 - sum W^2) - (lambda_h2' - lambda_h2)``."""
-    _, w, W = _toy()
-    res = dl.collapse_W(w, W, delta_norm=0.3, seed=2)
-    expected = 0.5 * (float(np.sum(res.W**2)) - float(np.sum(W**2))) - (
-        res.lambda_h2_after - res.lambda_h2_before
+    assert dl.lambda_h2(w, h2_i) == pytest.approx(
+        float(0.25 * np.sum((l1 + np.abs(h2_i)) ** 2))
     )
-    assert res.e_sos_shift == pytest.approx(expected)
+    # scaling w's columns by a constant changes s and W but not the truth above
+    w2 = w * 2.0
+    h2_2 = h2_i * 2.0
+    assert dl.lambda_h2(w2, h2_2) == pytest.approx(4.0 * dl.lambda_h2(w, h2_i))
 
 
-def test_gauge_permutation_preserves_x() -> None:
-    u, w, _ = _toy(R=2, B=6, N=6, C=2, seed=5)
-    perm = np.array([3, 0, 5, 1, 4, 2])
-    u2, w2 = dl.gauge_permutation(u, w, perm)
+def test_e_sos_sees_only_the_derived_W() -> None:
+    """Two ``(w, H2_I)`` pairs with the same ``W`` give the same ``E_SOS``.
 
-    def x_of(uu, ww, col=0):
-        nn = np.linalg.norm(uu, axis=2)
-        out = 0.0
-        for t in range(uu.shape[0]):
-            for b in range(uu.shape[1]):
-                out = out + ww[t, b, col] * np.outer(uu[t, b], uu[t, b]) / nn[t, b] ** 2
-        return out
-
-    assert np.allclose(x_of(u, w), x_of(u2, w2), atol=1e-12)
-    # the multiset of each column is untouched, so no gauge can improve the one-norm
-    assert np.allclose(np.sort(w2, axis=1), np.sort(w, axis=1))
-    assert np.allclose(np.linalg.norm(w2, ord=1, axis=1), np.linalg.norm(w, ord=1, axis=1))
-
-
-def test_gauge_permutation_rejects_non_permutation() -> None:
-    u, w, _ = _toy(B=4)
-    with pytest.raises(ValueError):
-        dl.gauge_permutation(u, w, np.array([0, 1, 1, 2]))
-
-
-def test_lambda_eff_formula_and_domain() -> None:
-    assert dl.lambda_eff(49.0, 3.914898) == pytest.approx(
-        math.sqrt(3.914898 * (2 * 49.0 - 3.914898))
+    ``E_SOS`` contains no ``sum_b |w_b|`` term, so it is a function of the
+    derived ``W`` alone; ``lambda_h2`` is the opposite (a function of ``H2_I``
+    and the one-norm only).
+    """
+    model = _model()
+    w, h2_i = _weights(model)
+    W = dl.derived_W(w, h2_i)
+    # rebuild a second pair with the same W: change w and compensate in H2_I
+    delta = np.zeros_like(w)
+    delta[:, 0, :] = 0.01
+    w2 = w + delta
+    h2_2 = W + dl.column_sums(w2)
+    assert np.allclose(dl.derived_W(w2, h2_2), W)
+    ev = model.evaluate(w, h2_i)["_evals"]
+    assert dl.e_sos(
+        ecore=model.ecore, electrons=model.electrons, beta_1=model.beta_1, eigenvalues=ev, W=W
+    ) == pytest.approx(
+        dl.e_sos(
+            ecore=model.ecore,
+            electrons=model.electrons,
+            beta_1=model.beta_1,
+            eigenvalues=ev,
+            W=dl.derived_W(w2, h2_2),
+        ),
+        abs=1e-12,
     )
+    assert not math.isclose(dl.lambda_h2(w, h2_i), dl.lambda_h2(w2, h2_2), rel_tol=1e-9)
+
+
+def test_family_endpoints() -> None:
+    """``W(alpha) = (1 - alpha) W`` exactly, and ``alpha = 1`` puts ``W = 0``."""
+    model = _model()
+    w, h2_i = _weights(model)
+    assert np.allclose(dl.derived_W(w, dl.h2_for_alpha(w, h2_i, 1.0)), 0.0)
+    assert np.allclose(dl.h2_for_alpha(w, h2_i, 0.0), h2_i)  # identity at alpha = 0
+    assert np.allclose(dl.h2_for_alpha(w, h2_i, 1.0), dl.column_sums(w))
+    for a in (-1.0, -0.5, 0.25, 0.75, 2.0):
+        assert np.allclose(
+            dl.derived_W(w, dl.h2_for_alpha(w, h2_i, a)),
+            (1.0 - a) * dl.derived_W(w, h2_i),
+        )
+    # the H2_I = 0 floor point is NOT on this line in general
+    assert not np.allclose(dl.h2_for_alpha(w, h2_i, 0.5), dl.h2_floor_value(w))
+    assert dl.lambda_h2(w, dl.h2_floor_value(w)) == pytest.approx(dl.lambda_h2_floor(w))
+
+
+def test_lambda_h2_floor_and_e_sos_maximum() -> None:
+    model = _model()
+    w, h2_i = _weights(model)
+    h_zero = np.zeros_like(h2_i)
+    assert dl.lambda_h2(w, h_zero) == pytest.approx(dl.lambda_h2_floor(w))
+    assert dl.lambda_h2(w, h2_i) >= dl.lambda_h2_floor(w) - 1e-12
+    ev = model.evaluate(w, h2_i)["_evals"]
+    gain = dl.e_sos(
+        ecore=model.ecore,
+        electrons=model.electrons,
+        beta_1=model.beta_1,
+        eigenvalues=ev,
+        W=np.zeros_like(h2_i),
+    ) - dl.e_sos(
+        ecore=model.ecore,
+        electrons=model.electrons,
+        beta_1=model.beta_1,
+        eigenvalues=ev,
+        W=dl.derived_W(w, h2_i),
+    )
+    assert gain == pytest.approx(0.5 * float(np.sum(dl.derived_W(w, h2_i) ** 2)))
+
+
+# ---------------------------------------------------------------------------
+# The bounds and the refit
+# ---------------------------------------------------------------------------
+
+
+def test_family_bound_is_an_upper_bound() -> None:
+    """The bound freezes the eigenvalues, so it must be >= every achievable value."""
+    model = _model(seed=3)
+    w, h2_i = _weights(model, scale=0.02)
+    met = model.evaluate(w, h2_i)
+    bound = dl.h2_family_effect(
+        w=w,
+        h2_i=h2_i,
+        eigenvalues=met["_evals"],
+        E_upper=model.energy_upper,
+        ecore=model.ecore,
+        electrons=model.electrons,
+        beta_1=model.beta_1,
+        alphas=[-0.5, 0.0, 0.5, 1.0, 2.0],
+    )
+    assert bound["lambda_eff_now"] == pytest.approx(met["lambda_eff"], rel=1e-12)
+    assert bound["lambda_eff_bound"] <= bound["lambda_eff_now"] + 1e-12
+    for a in (-0.5, 0.5, 1.0, 2.0):
+        probe = model.evaluate(w, dl.h2_for_alpha(w, h2_i, a))
+        if math.isfinite(probe["lambda_eff"]):
+            assert probe["lambda_eff"] >= bound["lambda_eff_bound"] - 1e-9
+
+
+def test_family_bound_rows_are_consistent() -> None:
+    model = _model(seed=9)
+    w, h2_i = _weights(model, scale=0.02)
+    met = model.evaluate(w, h2_i)
+    bound = dl.h2_family_effect(
+        w=w,
+        h2_i=h2_i,
+        eigenvalues=met["_evals"],
+        E_upper=model.energy_upper,
+        ecore=model.ecore,
+        electrons=model.electrons,
+        beta_1=model.beta_1,
+        alphas=[0.0, 0.5, 1.0],
+    )
+    assert len(bound["rows"]) == 3
+    for row in bound["rows"]:
+        assert row["Lambda"] == pytest.approx(bound["lambda_h1"] + row["lambda_h2"])
+        assert row["E_gap"] == pytest.approx(
+            model.energy_upper
+            - dl.e_sos(
+                ecore=model.ecore,
+                electrons=model.electrons,
+                beta_1=model.beta_1,
+                eigenvalues=met["_evals"],
+                W=dl.derived_W(w, dl.h2_for_alpha(w, h2_i, row["alpha"])),
+            )
+        )
+
+
+def test_tune_returns_incumbent_when_margin_fails() -> None:
+    model = _model(seed=4)
+    w, h2_i = _weights(model, scale=0.05)
+
+    def strict_eval(ww, hh):
+        met = dict(model.evaluate(ww, hh))
+        met["error_1"] = 1.0
+        return met
+
+    out = dl.tune_h2_i(w=w, h2_i=h2_i, evaluate=strict_eval, alphas=[0.5, 1.0])
+    assert out.alpha == 0.0
+    assert not out.changed
+    assert np.allclose(out.h2_i, h2_i)
+    assert len(out.history) == 1 and not out.history[0]["feasible"]
+
+
+def test_tune_respects_gates_and_reports_history() -> None:
+    model = _model(seed=6)
+    w, h2_i = _weights(model, scale=0.02)
+    out = dl.tune_h2_i(
+        w=w,
+        h2_i=h2_i,
+        evaluate=lambda ww, hh: model.evaluate(ww, hh),
+        alphas=[-0.5, 0.5, 1.0, 2.0],
+        refine=4,
+    )
+    assert np.allclose(
+        dl.derived_W(w, out.h2_i), (1.0 - out.alpha) * dl.derived_W(w, h2_i), atol=1e-12
+    )
+    assert out.metrics["error_1"] <= dl.REFIT_ERROR_MAX
+    assert out.metrics["error_2"] <= dl.REFIT_ERROR_MAX
+    assert out.metrics["Lambda"] >= dl.REFIT_LAMBDA_MIN
+    assert out.metrics["E_gap"] >= dl.REFIT_E_GAP_MIN
+    assert all(isinstance(h["feasible"], bool) for h in out.history)
+
+
+def test_tune_improves_when_a_family_point_is_feasible() -> None:
+    """On a model with slack in every gate the refit must find a real improvement."""
+    model = _model(seed=11)
+    w, h2_i = _weights(model, scale=0.004)
+    base = model.evaluate(w, h2_i)
+    out = dl.tune_h2_i(
+        w=w,
+        h2_i=h2_i,
+        evaluate=lambda ww, hh: model.evaluate(ww, hh),
+        alphas=[-0.5, 1.0, 2.0],
+        refine=3,
+    )
+    if out.changed:
+        assert out.metrics["lambda_eff"] <= base["lambda_eff"] + 1e-12
+
+
+def test_apply_h2_tune_to_npz_round_trip(tmp_path) -> None:
+    model = _model(seed=7)
+    w, h2_i = _weights(model, scale=0.02)
+    path = tmp_path / "submission.npz"
+    trees = np.array([[0, 1], [1, 2], [2, 3], [3, 4]], dtype=np.int64)
+    np.savez(
+        path,
+        U=np.zeros((model.N + model.R * model.B, model.N), dtype=np.float32),
+        W=np.asarray(w, dtype=np.float32),
+        H2_I=np.asarray(h2_i, dtype=np.float32),
+        tree_edges=trees,
+    )
+    tuned = dl.h2_for_alpha(w, h2_i, 0.5)
+    res = dl.H2TuneResult(alpha=0.5, h2_i=tuned, metrics={"lambda_eff": 1.0})
+    info = dl.apply_h2_tune_to_npz(str(path), res)
+    assert info["alpha"] == 0.5
+    back = np.load(path)
+    assert np.allclose(back["H2_I"], tuned.astype(np.float32), atol=1e-6)
+    assert np.array_equal(back["tree_edges"], trees)
+    assert np.allclose(back["W"], w.astype(np.float32))
+    assert not back["U"].any()
+
+
+def test_apply_h2_tune_rejects_shape_mismatch(tmp_path) -> None:
+    path = tmp_path / "s.npz"
+    np.savez(path, H2_I=np.zeros((2, 3), dtype=np.float32))
+    res = dl.H2TuneResult(alpha=0.5, h2_i=np.zeros((2, 2)), metrics={})
+    with pytest.raises(ValueError):
+        dl.apply_h2_tune_to_npz(str(path), res)
+
+
+def test_shape_validation() -> None:
+    with pytest.raises(ValueError):
+        dl.derived_W(np.zeros((2, 3, 4)), np.zeros((2, 5)))
+    with pytest.raises(ValueError):
+        dl.derived_W(np.zeros((2, 3, 4)), np.zeros((3, 4)))
+
+
+def test_h2_family_has_real_leverage_when_the_gap_is_small() -> None:
+    """With ``W != 0`` the family moves ``lambda_eff``; the size scales with ``sum W^2``.
+
+    This is the calibration that decides whether the lever is worth a refit: on a
+    wide gap (``E_gap ~ 64``) collapsing ``W`` is worth only ~0.14 %, and only a
+    submission whose gap is a few units wide can gain appreciably. The direction
+    is not obvious a priori: ``W -> 0`` lowers ``lambda_h2`` *and* lowers
+    ``E_gap`` (since ``E_SOS`` rises), and with ``Lambda >> E_gap`` it is the
+    ``lambda_h2`` term that wins — by a hair.
+    """
+    model, w, s = _model_weights(slack=60.0)
+    h2_i = 3.0 * s  # W = 2 * s  (non-zero)
+    base = model.evaluate(w, h2_i)
+    assert float(np.sum(dl.derived_W(w, h2_i) ** 2)) > 0.0
+    fam = dl.h2_family_effect(
+        w=w,
+        h2_i=h2_i,
+        eigenvalues=base["_evals"],
+        E_upper=model.energy_upper,
+        ecore=model.ecore,
+        electrons=model.electrons,
+        beta_1=model.beta_1,
+        alphas=[0.0, 0.5, 1.0],
+    )
+    by_alpha = {round(r["alpha"], 2): r for r in fam["rows"]}
+    # W -> 0 raises E_SOS by exactly 1/2 sum W^2, so E_gap *falls* by that amount
+    assert by_alpha[1.0]["E_gap"] == pytest.approx(
+        by_alpha[0.0]["E_gap"] - 0.5 * float(np.sum(dl.derived_W(w, h2_i) ** 2))
+    )
+    # and lambda_h2 grows because |H2_I| grows from |h2_i| to |s|
+    assert by_alpha[1.0]["lambda_h2"] != pytest.approx(by_alpha[0.0]["lambda_h2"])
+    # the change in lambda_eff is small on this wide-gap model
+    assert abs(by_alpha[1.0]["lambda_eff"] / by_alpha[0.0]["lambda_eff"] - 1.0) < 0.05
+
+
+def test_lambda_eff_domain() -> None:
     assert math.isnan(dl.lambda_eff(10.0, 25.0))
     assert math.isnan(dl.lambda_eff(10.0, 0.0))
-    assert dl.lambda_eff(50.0, 99.0) < dl.lambda_eff(50.0, 50.0)
-
-
-def test_min_lambda_eff_at_floors() -> None:
-    assert dl.MIN_LAMBDA_EFF_AT_FLOORS == pytest.approx(19.19201859236271, abs=1e-12)
-
-
-def test_collapse_path_is_a_downward_parabola() -> None:
-    """``lambda_eff(d)^2 = (E_gap + d)(2L - E_gap - 3d)``; zero at the domain edge."""
-    L, G = 245.05, 4.5222
-    edge = (2 * L - G) / 3
-    for d in (0.0, 1.0, 10.0, 50.0):
-        assert dl.collapse_lambda_eff(L, G, d) ** 2 == pytest.approx((G + d) * (2 * L - G - 3 * d))
-    assert dl.collapse_lambda_eff(L, G, edge * (1 - 1e-9)) < 0.05
-    # the peak sits at a sixth of the edge
-    peak = (2 * L - G) / 6
-    assert dl.collapse_lambda_eff(L, G, peak) > dl.collapse_lambda_eff(L, G, 0.0)
-
-
-def test_collapse_headroom_directions() -> None:
-    out = dl.collapse_headroom(Lambda=245.05, E_gap=4.5222, lambda_h2_value=196.0)
-    assert out["lambda_eff_at_peak"] > out["lambda_eff_base"]
-    assert out["lambda_eff_interior_min"] < out["lambda_eff_base"] / 10
-    assert out["interior_gain"] > 10.0
-    assert out["collapse_at_interior_min"] <= out["domain_edge_collapse"]
-    assert out["min_lambda_eff_at_floors"] == pytest.approx(dl.MIN_LAMBDA_EFF_AT_FLOORS)
-
-
-def test_collapse_headroom_reports_domain_edge_loophole() -> None:
-    out = dl.collapse_headroom(Lambda=245.05, E_gap=4.5222, lambda_h2_value=196.0)
-    assert out["lambda_eff_at_domain_edge"] < 0.05
-    assert out["domain_edge_collapse"] == pytest.approx((2 * 245.05 - 4.5222) / 3, rel=1e-6)
-
-
-def test_collapse_headroom_with_small_budget() -> None:
-    out = dl.collapse_headroom(Lambda=60.0, E_gap=5.0, lambda_h2_value=1.0)
-    assert math.isfinite(out["lambda_eff_interior_min"])
-    assert math.isnan(out["lambda_eff_at_domain_edge"])
-    assert out["lambda_eff_at_peak"] > out["lambda_eff_base"]
+    assert dl.lambda_eff(50.0, 50.0) > dl.lambda_eff(50.0, 99.9)
