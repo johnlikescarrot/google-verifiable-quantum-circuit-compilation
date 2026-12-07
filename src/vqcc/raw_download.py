@@ -267,12 +267,31 @@ def _dataset_files(s: requests.Session, ref: str, rep: Report) -> list[dict[str,
     return []
 
 
+def _api_dataset_files(s: requests.Session, ref: str, rep: Report) -> list[dict[str, Any]]:
+    """Dataset file list via the SDK, which knows the right endpoint per version."""
+    try:
+        import kaggle
+
+        api = kaggle.KaggleApi()
+        api.authenticate()
+        owner, slug = ref.split("/", 1)
+        resp = api.dataset_list_files(owner, slug)
+        files = getattr(resp, "files", None) or []
+        cleaned = [{"name": getattr(f, "name", ""), "size": getattr(f, "total_bytes", 0)}
+                   for f in files]
+        rep.add("api_dataset_files", "ok", ref=ref, count=len(cleaned))
+        return cleaned
+    except Exception as exc:  # noqa: BLE001
+        rep.add("api_dataset_files", "error", ref=ref, error=f"{type(exc).__name__}: {exc}"[:300])
+        return []
+
+
 def cmd_datasets(s: requests.Session, out: Path, rep: Report, refs: list[str]) -> None:
     ds_dir = out / "datasets"
     for ref in refs:
         if not ref or "/" not in ref:
             continue
-        files = _dataset_files(s, ref, rep)
+        files = _dataset_files(s, ref, rep) or _api_dataset_files(s, ref, rep)
         got = []
         for f in files:
             name = f.get("name") or f.get("fileName") or ""
