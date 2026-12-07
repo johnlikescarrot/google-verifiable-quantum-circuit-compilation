@@ -117,12 +117,19 @@ jobs:
             --manifest analysis/top10_manifest.json \
             --report analysis/ANALYSIS_REPORT.md || true
 
+      - name: Cache competition binaries (kickmix, verifiers, sample inputs)
+        uses: actions/cache@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
       - name: Fetch competition binaries if missing
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           python - <<'PY'
+          import time
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
@@ -131,8 +138,19 @@ jobs:
           need = need or not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
           need = need or not Path("downloads/competition/sample_submission/invsqrt.kmb").is_file()
           if need:
-              files = client.download_competition_files(output_dir="downloads")
-              print(f"Downloaded {len(files)} competition files.")
+              last_exc = None
+              for attempt in (1, 2, 3):
+                  try:
+                      files = client.download_competition_files(output_dir="downloads")
+                      print(f"Downloaded {len(files)} competition files.")
+                      last_exc = None
+                      break
+                  except Exception as exc:
+                      last_exc = exc
+                      print(f"download_competition_files attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                      time.sleep(30 * attempt)
+              if last_exc is not None:
+                  raise last_exc
           else:
               print("Competition inputs already present.")
           PY
