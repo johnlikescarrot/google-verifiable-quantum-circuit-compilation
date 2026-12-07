@@ -61,20 +61,63 @@ jobs:
             exit 1
           fi
 
+      - name: Restore competition-binaries cache
+        id: cache_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
       - name: Download competition inputs and top-10 Kaggle entries
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
+          set -o pipefail
           AUX_FLAG=""
           if [ "${{ github.event.inputs.download_aux_sources }}" = "false" ]; then
             AUX_FLAG="--skip-aux-sources"
           fi
-          python -m vqcc.kaggle_client \
-            --work-dir . \
-            --output-dir downloads \
-            --manifest analysis/top10_manifest.json \
-            --limit "${{ github.event.inputs.max_kernels || '10' }}" \
-            ${AUX_FLAG}
+          mkdir -p artifacts
+          # Kaggle intermittently returns 429 on burst downloads; retry the whole
+          # client pass with backoff and tee the trace for on-failure diagnosis.
+          ok=0
+          for attempt in 1 2 3 4; do
+            if python -m vqcc.kaggle_client \
+                --work-dir . \
+                --output-dir downloads \
+                --manifest analysis/top10_manifest.json \
+                --limit "${{ github.event.inputs.max_kernels || '10' }}" \
+                ${AUX_FLAG} 2>&1 | tee artifacts/download_diag.txt; then
+              ok=1
+              break
+            fi
+            last_line=$(tr '\n' ' ' < artifacts/download_diag.txt | tail -c 400)
+            echo "::error::kaggle_client pass ${attempt} failed: ${last_line}"
+            sleep $((45 * attempt))
+          done
+          if [ "${ok}" != "1" ]; then
+            echo "::error::Kaggle download failed after 3 attempts"
+            exit 1
+          fi
+
+      - name: Save competition-binaries cache (always, so partial downloads resume)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
+      - name: Commit download diagnostics to branch on failure
+        if: failure()
+        run: |
+          set -euo pipefail
+          mkdir -p analysis
+          cp artifacts/download_diag.txt analysis/DOWNLOAD_DIAG.txt 2>/dev/null || echo "no diag captured" > analysis/DOWNLOAD_DIAG.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/DOWNLOAD_DIAG.txt
+          git diff --cached --quiet || git commit -m "diag(download): Kaggle download failure trace [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
 
       - name: Analyze top-10 entries and generate report
         run: |

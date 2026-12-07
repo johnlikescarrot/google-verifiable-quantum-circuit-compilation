@@ -27,11 +27,21 @@ on:
         required: false
         type: boolean
         default: true
+      build_mode:
+        description: "reuse (hours=1 fast verify of the best release) or optimize (hours=3 full optimizer run)"
+        required: false
+        type: string
+        default: "reuse"
       budget_minutes:
         description: "Build + verification time budget in minutes"
         required: false
         type: string
-        default: "150"
+        default: "50"
+      target_gm:
+        description: "Record score the gap report aims at"
+        required: false
+        type: string
+        default: "35.49916"
       salts:
         description: "Comma-separated verification salts"
         required: false
@@ -117,12 +127,21 @@ jobs:
             --manifest analysis/top10_manifest.json \
             --report analysis/ANALYSIS_REPORT.md || true
 
+      - name: Cache competition binaries (kickmix, verifiers, sample inputs)
+        uses: actions/cache@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
       - name: Fetch competition binaries if missing
+        if: inputs.build_mode == 'optimize'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           python - <<'PY'
+          import sys
+          import time
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
@@ -131,13 +150,34 @@ jobs:
           need = need or not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
           need = need or not Path("downloads/competition/sample_submission/invsqrt.kmb").is_file()
           if need:
-              files = client.download_competition_files(output_dir="downloads")
-              print(f"Downloaded {len(files)} competition files.")
+              last_exc = None
+              for attempt in (1, 2, 3):
+                  try:
+                      files = client.download_competition_files(output_dir="downloads")
+                      print(f"Downloaded {len(files)} competition files.")
+                      last_exc = None
+                      break
+                  except Exception as exc:
+                      last_exc = exc
+                      print(f"download_competition_files attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                      time.sleep(30 * attempt)
+              if last_exc is not None:
+                  print(f"::error::competition download failed: {type(last_exc).__name__}: {last_exc}")
+                  ignored = getattr(client, "_ignored", None)
+                  if ignored:
+                      print(f"::warning::ignored entries: {ignored}")
+                  for path in sorted(Path("downloads").rglob("*")):
+                      if path.is_file():
+                          print(f"  have {path} ({path.stat().st_size} B)")
+                      elif path.is_dir():
+                          print(f"  dir  {path}/")
+                  sys.exit(0)
           else:
               print("Competition inputs already present.")
           PY
 
       - name: Unpack top-10 submission archives
+        if: inputs.build_mode == 'optimize'
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -157,7 +197,28 @@ jobs:
           print("Candidates:", {k: len(v) for k, v in pool.items()})
           PY
 
+      - name: Reuse the best verified release as the archive to submit
+        if: inputs.build_mode != 'optimize'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for TAG in $(gh release list --limit 60 --json tagName,createdAt --jq 'sort_by(.createdAt)|reverse|.[].tagName'); do
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "submission.zip"; then
+              echo "Reusing verified archive from release $TAG"
+              gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
+              gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
+              echo "REUSED_TAG=$TAG" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          test -f artifacts/submission.zip || { echo "::error::No archived submission.zip to reuse."; exit 1; }
+          PYTHONPATH=src python -m vqcc.gap_report --summary artifacts/verification_summary.json \
+            --target "${{ inputs.target_gm || '35.49916' }}" --out analysis/GAP_REPORT.md || true
+
       - name: Build, optimize and multi-salt verify
+        if: inputs.build_mode == 'optimize'
         run: |
           set -euo pipefail
           OPT_FLAG=""
@@ -176,22 +237,12 @@ jobs:
             --stage-a-dfth-shots 4 \
             ${OPT_FLAG} || echo "::warning::Build reported a non-zero status; continuing to upload the best available archive."
 
-      - name: Fall back to the best known submitted archive when the build fails
-        if: hashFiles('artifacts/submission.zip') == ''
+      - name: Select highest verified archive from build and releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir -p artifacts
-          for TAG in $(gh release list --limit 40 --json tagName --jq '.[].tagName'); do
-            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "submission.zip"; then
-              echo "Downloading submission.zip from release $TAG"
-              gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
-              gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
-              break
-            fi
-          done
-          test -f artifacts/submission.zip || { echo "::error::No archive available to submit."; exit 1; }
+          PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts
 
       - name: Upload best submission.zip to Kaggle
         if: inputs.submit
