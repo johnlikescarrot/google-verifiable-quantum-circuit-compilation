@@ -740,6 +740,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         "build_and_optimize.yml",
         "submit_and_sync.yml",
         "ci.yml",
+        "probe_kaggle.yml",
     }
     actual_files = {p.name for p in wf_dir.glob("*.yml")}
     assert actual_files == expected_files
@@ -763,6 +764,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     bo = parsed["build_and_optimize.yml"]
     ss = parsed["submit_and_sync.yml"]
     ci = parsed["ci.yml"]
+    pk = parsed["probe_kaggle.yml"]
 
     # Exact workflow_run name matching: M1 -> M2 -> M3
     assert dl["name"] == "Download and Analyze Top 10 Kaggle Entries"
@@ -788,7 +790,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert "candidate-${SHA12}" in raw_texts["submit_and_sync.yml"]
 
     # Python 3.13 setup on all kickmix/verifier/pipeline workflows
-    for fname in ("download_top10.yml", "build_and_optimize.yml", "submit_and_sync.yml"):
+    for fname in ("download_top10.yml", "build_and_optimize.yml", "submit_and_sync.yml", "probe_kaggle.yml"):
         jobs = parsed[fname]["jobs"]
         for job_name, job_cfg in jobs.items():
             assert job_cfg["runs-on"] == "ubuntu-latest", f"{fname}:{job_name} must run on ubuntu-latest"
@@ -805,7 +807,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert str(int_py[0]["with"]["python-version"]) == "3.13"
 
     # KAGGLE_API_TOKEN passed strictly via secrets
-    for fname in ("download_top10.yml", "build_and_optimize.yml", "submit_and_sync.yml"):
+    for fname in ("download_top10.yml", "build_and_optimize.yml", "submit_and_sync.yml", "probe_kaggle.yml"):
         assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
 
     # Permissions & concurrency declarations
@@ -813,6 +815,13 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert bo["permissions"] == {"contents": "write", "actions": "write"}
     assert ss["permissions"] == {"contents": "write", "actions": "read"}
     assert ci["permissions"] == {"contents": "read"}
+
+    # The read-only Kaggle probe must never echo or persist the bearer token
+    assert pk["permissions"] == {"contents": "write"}
+    assert "KAGGLE_API_TOKEN" in raw_texts["probe_kaggle.yml"]
+    for line in raw_texts["probe_kaggle.yml"].splitlines():
+        if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
+            raise AssertionError("probe workflow must not echo the KAGGLE_API_TOKEN value")
 
     for commit_wf_name in ("download_top10.yml", "submit_and_sync.yml"):
         conc = parsed[commit_wf_name].get("concurrency")
