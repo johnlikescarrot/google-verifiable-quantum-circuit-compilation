@@ -1,0 +1,620 @@
+# full log for run 47859461786
+pipeline	Set up job	﻿2026-12-07T15:52:54.1904529Z Current runner version: '2.338.2'
+pipeline	Set up job	2026-12-07T15:52:54.1930921Z ##[group]Runner Image Provisioner
+pipeline	Set up job	2026-12-07T15:52:54.1931964Z Hosted Compute Agent
+pipeline	Set up job	2026-12-07T15:52:54.1932569Z Version: 20261111.635
+pipeline	Set up job	2026-12-07T15:52:54.1933602Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+pipeline	Set up job	2026-12-07T15:52:54.1934512Z Build Date: 2026-11-11T01:49:01Z
+pipeline	Set up job	2026-12-07T15:52:54.1935212Z Worker ID: {1fb418b1-acf2-4597-8e9a-2d98b9fee098}
+pipeline	Set up job	2026-12-07T15:52:54.1936010Z Region: westus
+pipeline	Set up job	2026-12-07T15:52:54.1936941Z Cloud: Azure
+pipeline	Set up job	2026-12-07T15:52:54.1937470Z ##[endgroup]
+pipeline	Set up job	2026-12-07T15:52:54.1939433Z ##[group]Operating System
+pipeline	Set up job	2026-12-07T15:52:54.1940140Z Ubuntu
+pipeline	Set up job	2026-12-07T15:52:54.1940794Z 26.04.1
+pipeline	Set up job	2026-12-07T15:52:54.1941308Z LTS
+pipeline	Set up job	2026-12-07T15:52:54.1941805Z ##[endgroup]
+pipeline	Set up job	2026-12-07T15:52:54.1942436Z ##[group]Runner Image
+pipeline	Set up job	2026-12-07T15:52:54.1943065Z Image: ubuntu-26.04
+pipeline	Set up job	2026-12-07T15:52:54.1943770Z Version: 20261129.15.1
+pipeline	Set up job	2026-12-07T15:52:54.1944860Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+pipeline	Set up job	2026-12-07T15:52:54.1946852Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+pipeline	Set up job	2026-12-07T15:52:54.1947905Z ##[endgroup]
+pipeline	Set up job	2026-12-07T15:52:54.1949158Z ##[group]GITHUB_TOKEN Permissions
+pipeline	Set up job	2026-12-07T15:52:54.1951756Z Actions: write
+pipeline	Set up job	2026-12-07T15:52:54.1952591Z Contents: write
+pipeline	Set up job	2026-12-07T15:52:54.1953173Z Metadata: read
+pipeline	Set up job	2026-12-07T15:52:54.1953765Z ##[endgroup]
+pipeline	Set up job	2026-12-07T15:52:54.1956067Z Secret source: Actions
+pipeline	Set up job	2026-12-07T15:52:54.1957217Z Cache mode: write
+pipeline	Set up job	2026-12-07T15:52:54.1958402Z Prepare workflow directory
+pipeline	Set up job	2026-12-07T15:52:54.2312655Z Prepare all required actions
+pipeline	Set up job	2026-12-07T15:52:54.2385984Z Getting action download info
+pipeline	Set up job	2026-12-07T15:52:54.5757376Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+pipeline	Set up job	2026-12-07T15:52:54.6701303Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+pipeline	Set up job	2026-12-07T15:52:54.7314507Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+pipeline	Set up job	2026-12-07T15:52:54.9275914Z Complete job name: pipeline
+pipeline	Checkout	﻿2026-12-07T15:52:55.0250542Z ##[group]Run actions/checkout@v4
+pipeline	Checkout	2026-12-07T15:52:55.0251483Z with:
+pipeline	Checkout	2026-12-07T15:52:55.0251929Z   fetch-depth: 0
+pipeline	Checkout	2026-12-07T15:52:55.0252647Z   repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+pipeline	Checkout	2026-12-07T15:52:55.0256806Z   token: ***
+pipeline	Checkout	2026-12-07T15:52:55.0257260Z   ssh-strict: true
+pipeline	Checkout	2026-12-07T15:52:55.0257708Z   ssh-user: git
+pipeline	Checkout	2026-12-07T15:52:55.0258161Z   persist-credentials: true
+pipeline	Checkout	2026-12-07T15:52:55.0258667Z   clean: true
+pipeline	Checkout	2026-12-07T15:52:55.0259132Z   sparse-checkout-cone-mode: true
+pipeline	Checkout	2026-12-07T15:52:55.0259668Z   fetch-tags: false
+pipeline	Checkout	2026-12-07T15:52:55.0260126Z   show-progress: true
+pipeline	Checkout	2026-12-07T15:52:55.0260586Z   lfs: false
+pipeline	Checkout	2026-12-07T15:52:55.0261012Z   submodules: false
+pipeline	Checkout	2026-12-07T15:52:55.0261479Z   set-safe-directory: true
+pipeline	Checkout	2026-12-07T15:52:55.0262003Z   allow-unsafe-pr-checkout: false
+pipeline	Checkout	2026-12-07T15:52:55.0262819Z ##[endgroup]
+pipeline	Checkout	2026-12-07T15:52:55.3339241Z Syncing repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+pipeline	Checkout	2026-12-07T15:52:55.3342599Z ##[group]Getting Git version info
+pipeline	Checkout	2026-12-07T15:52:55.3344762Z Working directory is '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+pipeline	Checkout	2026-12-07T15:52:55.3347557Z [command]/usr/bin/git version
+pipeline	Checkout	2026-12-07T15:52:55.3358746Z git version 2.56.1
+pipeline	Checkout	2026-12-07T15:52:55.3393336Z ##[endgroup]
+pipeline	Checkout	2026-12-07T15:52:55.3406032Z Temporarily overriding HOME='/home/runner/work/_temp/d623f60c-5392-400b-ba81-b23d1ea3ce54' before making global git config changes
+pipeline	Checkout	2026-12-07T15:52:55.3408941Z Adding repository directory to the temporary git global config as a safe directory
+pipeline	Checkout	2026-12-07T15:52:55.3414653Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+pipeline	Checkout	2026-12-07T15:52:55.3487760Z Deleting the contents of '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+pipeline	Checkout	2026-12-07T15:52:55.3494198Z ##[group]Initializing the repository
+pipeline	Checkout	2026-12-07T15:52:55.3501226Z [command]/usr/bin/git init /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+pipeline	Checkout	2026-12-07T15:52:55.3625924Z hint: Using 'master' as the name for the initial branch. This default branch name
+pipeline	Checkout	2026-12-07T15:52:55.3628019Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+pipeline	Checkout	2026-12-07T15:52:55.3629690Z hint: to use in all of your new repositories, which will suppress this warning,
+pipeline	Checkout	2026-12-07T15:52:55.3630946Z hint: call:
+pipeline	Checkout	2026-12-07T15:52:55.3631618Z hint:
+pipeline	Checkout	2026-12-07T15:52:55.3632520Z hint: 	git config --global init.defaultBranch <name>
+pipeline	Checkout	2026-12-07T15:52:55.3633606Z hint:
+pipeline	Checkout	2026-12-07T15:52:55.3634631Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+pipeline	Checkout	2026-12-07T15:52:55.3636376Z hint: 'development'. The just-created branch can be renamed via this command:
+pipeline	Checkout	2026-12-07T15:52:55.3637674Z hint:
+pipeline	Checkout	2026-12-07T15:52:55.3638420Z hint: 	git branch -m <name>
+pipeline	Checkout	2026-12-07T15:52:55.3639298Z hint:
+pipeline	Checkout	2026-12-07T15:52:55.3640469Z hint: Disable this message with "git config set advice.defaultBranchName false"
+pipeline	Checkout	2026-12-07T15:52:55.3643244Z Initialized empty Git repository in /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/.git/
+pipeline	Checkout	2026-12-07T15:52:55.3667495Z [command]/usr/bin/git remote add origin https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+pipeline	Checkout	2026-12-07T15:52:55.3728812Z ##[endgroup]
+pipeline	Checkout	2026-12-07T15:52:55.3729801Z ##[group]Disabling automatic garbage collection
+pipeline	Checkout	2026-12-07T15:52:55.3734147Z [command]/usr/bin/git config --local gc.auto 0
+pipeline	Checkout	2026-12-07T15:52:55.3771863Z ##[endgroup]
+pipeline	Checkout	2026-12-07T15:52:55.3772810Z ##[group]Setting up auth
+pipeline	Checkout	2026-12-07T15:52:55.3781122Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+pipeline	Checkout	2026-12-07T15:52:55.3830996Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+pipeline	Checkout	2026-12-07T15:52:55.4393060Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+pipeline	Checkout	2026-12-07T15:52:55.4428262Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+pipeline	Checkout	2026-12-07T15:52:55.4718968Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+pipeline	Checkout	2026-12-07T15:52:55.4759119Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+pipeline	Checkout	2026-12-07T15:52:55.5071424Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+pipeline	Checkout	2026-12-07T15:52:55.5120722Z ##[endgroup]
+pipeline	Checkout	2026-12-07T15:52:55.5138022Z ##[group]Fetching the repository
+pipeline	Checkout	2026-12-07T15:52:55.5139435Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+pipeline	Checkout	2026-12-07T15:52:56.3217597Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+pipeline	Checkout	2026-12-07T15:52:56.3220763Z  * [new branch]      arena/1534a7a7-google-verifiable-quantum-circ -> origin/arena/1534a7a7-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3222799Z  * [new branch]      arena/188c1e07-google-verifiable-quantum-circ -> origin/arena/188c1e07-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3225330Z  * [new branch]      arena/209e759e-google-verifiable-quantum-circ -> origin/arena/209e759e-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3228370Z  * [new branch]      arena/31419a2d-google-verifiable-quantum-circ -> origin/arena/31419a2d-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3231493Z  * [new branch]      arena/3c8b6617-google-verifiable-quantum-circ -> origin/arena/3c8b6617-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3233962Z  * [new branch]      arena/53661aeb-google-verifiable-quantum-circ -> origin/arena/53661aeb-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3236485Z  * [new branch]      arena/5ac217cf-dft-brot-jsweep -> origin/arena/5ac217cf-dft-brot-jsweep
+pipeline	Checkout	2026-12-07T15:52:56.3238506Z  * [new branch]      arena/61ee418a-google-verifiable-quantum-circ -> origin/arena/61ee418a-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3240649Z  * [new branch]      arena/686667db-google-verifiable-quantum-circ -> origin/arena/686667db-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3242430Z  * [new branch]      arena/6f66fe5d-google-verifiable-quantum-circ -> origin/arena/6f66fe5d-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3244647Z  * [new branch]      arena/71188850-google-verifiable-quantum-circ -> origin/arena/71188850-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3247199Z  * [new branch]      arena/74f61677-google-verifiable-quantum-circ -> origin/arena/74f61677-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3249488Z  * [new branch]      arena/76b74e5a-google-verifiable-quantum-circ -> origin/arena/76b74e5a-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3252992Z  * [new branch]      arena/9e5982cd-google-verifiable-quantum-circ -> origin/arena/9e5982cd-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3256455Z  * [new branch]      arena/a2f37224-google-verifiable-quantum-circ -> origin/arena/a2f37224-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3259896Z  * [new branch]      arena/c1f0699d-google-verifiable-quantum-circ -> origin/arena/c1f0699d-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3263325Z  * [new branch]      arena/c54d442c-google-verifiable-quantum-circ -> origin/arena/c54d442c-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3266783Z  * [new branch]      arena/c70f89ec-google-verifiable-quantum-circ -> origin/arena/c70f89ec-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3270212Z  * [new branch]      arena/cdc2fad6-google-verifiable-quantum-circ -> origin/arena/cdc2fad6-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3273981Z  * [new branch]      arena/eba84235-google-verifiable-quantum-circ -> origin/arena/eba84235-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3277687Z  * [new branch]      arena/f0cd317d-google-verifiable-quantum-circ -> origin/arena/f0cd317d-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3281016Z  * [new branch]      arena/f92825b0-google-verifiable-quantum-circ -> origin/arena/f92825b0-google-verifiable-quantum-circ
+pipeline	Checkout	2026-12-07T15:52:56.3283691Z  * [new branch]      arena/pr-a-evidence-bridge -> origin/arena/pr-a-evidence-bridge
+pipeline	Checkout	2026-12-07T15:52:56.3285684Z  * [new branch]      arena/pr-b-local-verifier -> origin/arena/pr-b-local-verifier
+pipeline	Checkout	2026-12-07T15:52:56.3378323Z  * [new branch]      main                   -> origin/main
+pipeline	Checkout	2026-12-07T15:52:56.3380380Z  * [new branch]      probe/verifier_src     -> origin/probe/verifier_src
+pipeline	Checkout	2026-12-07T15:52:56.3381492Z  * [new tag]         candidate-38c9c78a3a5d -> candidate-38c9c78a3a5d
+pipeline	Checkout	2026-12-07T15:52:56.3382544Z  * [new tag]         candidate-40861bdd6de0 -> candidate-40861bdd6de0
+pipeline	Checkout	2026-12-07T15:52:56.3398426Z [command]/usr/bin/git branch --list --remote origin/main
+pipeline	Checkout	2026-12-07T15:52:56.3399627Z   origin/main
+pipeline	Checkout	2026-12-07T15:52:56.3400998Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+pipeline	Checkout	2026-12-07T15:52:56.3402326Z 5c6aa6a76aeba83accc6f1208054ee8e479a0aa5
+pipeline	Checkout	2026-12-07T15:52:56.3405320Z ##[endgroup]
+pipeline	Checkout	2026-12-07T15:52:56.3406968Z ##[group]Determining the checkout info
+pipeline	Checkout	2026-12-07T15:52:56.3408745Z ##[endgroup]
+pipeline	Checkout	2026-12-07T15:52:56.3409691Z [command]/usr/bin/git sparse-checkout disable
+pipeline	Checkout	2026-12-07T15:52:56.3414429Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+pipeline	Checkout	2026-12-07T15:52:56.3470761Z ##[group]Checking out the ref
+pipeline	Checkout	2026-12-07T15:52:56.3475206Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+pipeline	Checkout	2026-12-07T15:52:56.4023089Z Switched to a new branch 'main'
+pipeline	Checkout	2026-12-07T15:52:56.4027123Z branch 'main' set up to track 'origin/main'.
+pipeline	Checkout	2026-12-07T15:52:56.4039734Z ##[endgroup]
+pipeline	Checkout	2026-12-07T15:52:56.4095321Z [command]/usr/bin/git log -1 --format=%H
+pipeline	Checkout	2026-12-07T15:52:56.4123956Z 5c6aa6a76aeba83accc6f1208054ee8e479a0aa5
+pipeline	Set up Python 3.13	﻿2026-12-07T15:52:56.4466508Z ##[group]Run actions/setup-python@v5
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.4467397Z with:
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.4467896Z   python-version: 3.13
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.4468484Z   cache: pip
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.4468994Z   check-latest: false
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.4477792Z   token: ***
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.4478339Z   update-environment: true
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.4479032Z   allow-prereleases: false
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.4479701Z   freethreaded: false
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.4480268Z ##[endgroup]
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.5909397Z ##[group]Installed versions
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.6024455Z (node:2411) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.6027768Z (Use `node --trace-deprecation ...` to show where the warning was created)
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.6029218Z Successfully set up CPython (3.13.18)
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.6030583Z ##[endgroup]
+pipeline	Set up Python 3.13	2026-12-07T15:52:56.7365022Z [command]/opt/hostedtoolcache/Python/3.13.18/x64/bin/pip cache dir
+pipeline	Set up Python 3.13	2026-12-07T15:52:58.4959530Z /home/runner/.cache/pip
+pipeline	Set up Python 3.13	2026-12-07T15:52:58.7986129Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+pipeline	Set up Python 3.13	2026-12-07T15:52:58.8142711Z (node:2411) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+pipeline	Set up Python 3.13	2026-12-07T15:53:00.1074458Z Received 16777216 of 60390593 (27.8%), 16.0 MBs/sec
+pipeline	Set up Python 3.13	2026-12-07T15:53:00.4495679Z Received 60390593 of 60390593 (100.0%), 42.9 MBs/sec
+pipeline	Set up Python 3.13	2026-12-07T15:53:00.4497092Z Cache Size: ~58 MB (60390593 B)
+pipeline	Set up Python 3.13	2026-12-07T15:53:00.4629002Z [command]/usr/bin/tar -xf /home/runner/work/_temp/81fcf3ea-8c26-431f-8f8b-f35073c4f345/cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --use-compress-program unzstd
+pipeline	Set up Python 3.13	2026-12-07T15:53:00.5867330Z Cache restored successfully
+pipeline	Set up Python 3.13	2026-12-07T15:53:00.5909641Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+pipeline	Install dependencies	﻿2026-12-07T15:53:00.6092702Z ##[group]Run python -m pip install --upgrade pip
+pipeline	Install dependencies	2026-12-07T15:53:00.6093220Z ^[[36;1mpython -m pip install --upgrade pip^[[0m
+pipeline	Install dependencies	2026-12-07T15:53:00.6093597Z ^[[36;1mpip install -r requirements.txt pytest^[[0m
+pipeline	Install dependencies	2026-12-07T15:53:00.6093929Z ^[[36;1mpip install -e . --no-deps^[[0m
+pipeline	Install dependencies	2026-12-07T15:53:00.6134283Z shell: /usr/bin/bash -e {0}
+pipeline	Install dependencies	2026-12-07T15:53:00.6134578Z env:
+pipeline	Install dependencies	2026-12-07T15:53:00.6134894Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Install dependencies	2026-12-07T15:53:00.6135379Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Install dependencies	2026-12-07T15:53:00.6135828Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Install dependencies	2026-12-07T15:53:00.6136433Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Install dependencies	2026-12-07T15:53:00.6136840Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Install dependencies	2026-12-07T15:53:00.6137236Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Install dependencies	2026-12-07T15:53:00.6137567Z ##[endgroup]
+pipeline	Install dependencies	2026-12-07T15:53:01.8374545Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (26.3)
+pipeline	Install dependencies	2026-12-07T15:53:02.4838516Z Collecting pytest
+pipeline	Install dependencies	2026-12-07T15:53:02.4851523Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.4997386Z Collecting kaggle>=2.2.5 (from -r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:02.5009118Z   Using cached kaggle-2.2.5-py3-none-any.whl.metadata (17 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.5124611Z Collecting six>=1.16.0 (from -r requirements.txt (line 2))
+pipeline	Install dependencies	2026-12-07T15:53:02.5135820Z   Using cached six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.7015350Z Collecting numpy>=2.0.0 (from -r requirements.txt (line 3))
+pipeline	Install dependencies	2026-12-07T15:53:02.7034220Z   Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.7439629Z Collecting pyyaml>=6.0 (from -r requirements.txt (line 4))
+pipeline	Install dependencies	2026-12-07T15:53:02.7452039Z   Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.8563325Z Collecting scipy>=1.14.0 (from -r requirements.txt (line 5))
+pipeline	Install dependencies	2026-12-07T15:53:02.8576111Z   Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.8875083Z Collecting requests>=2.32.0 (from -r requirements.txt (line 6))
+pipeline	Install dependencies	2026-12-07T15:53:02.8886791Z   Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.8985750Z Collecting iniconfig>=2 (from pytest)
+pipeline	Install dependencies	2026-12-07T15:53:02.8996717Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.9112699Z Collecting packaging>=24 (from pytest)
+pipeline	Install dependencies	2026-12-07T15:53:02.9123747Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.9215441Z Collecting pluggy<2,>=1.6 (from pytest)
+pipeline	Install dependencies	2026-12-07T15:53:02.9226662Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.9360125Z Collecting pygments>=2.15 (from pytest)
+pipeline	Install dependencies	2026-12-07T15:53:02.9371064Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.9491507Z Collecting bleach (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:02.9502640Z   Using cached bleach-6.4.0-py3-none-any.whl.metadata (32 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.9651329Z Collecting certifi>=2026.10.19 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:02.9662416Z   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+pipeline	Install dependencies	2026-12-07T15:53:02.9873436Z Collecting jupytext (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.0112126Z   Downloading jupytext-1.19.8-py3-none-any.whl.metadata (15 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.0300460Z Collecting kagglesdk<1.0,>=0.1.38 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.0315144Z   Using cached kagglesdk-0.1.39-py3-none-any.whl.metadata (13 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.1693745Z Collecting protobuf (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.1707001Z   Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+pipeline	Install dependencies	2026-12-07T15:53:03.1803601Z Collecting python-dateutil (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.1814527Z   Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.1949545Z Collecting python-dotenv (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.1960734Z   Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.2090250Z Collecting python-slugify (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.2123322Z   Downloading python_slugify-9.2.1-py3-none-any.whl.metadata (13 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.2402544Z Collecting tqdm (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.2413802Z   Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.2630369Z Collecting urllib3>=1.15.1 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.2641833Z   Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.3873040Z Collecting charset_normalizer<4,>=2 (from requests>=2.32.0->-r requirements.txt (line 6))
+pipeline	Install dependencies	2026-12-07T15:53:03.3886106Z   Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.4021842Z Collecting idna<4,>=2.5 (from requests>=2.32.0->-r requirements.txt (line 6))
+pipeline	Install dependencies	2026-12-07T15:53:03.4033010Z   Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.4162351Z Collecting webencodings (from bleach->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.4173514Z   Using cached webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.4296894Z Collecting markdown-it-py>=1.0 (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.4307919Z   Using cached markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.4420157Z Collecting mdit-py-plugins (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.4431027Z   Using cached mdit_py_plugins-0.7.0-py3-none-any.whl.metadata (2.9 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.4549947Z Collecting nbformat (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.4561008Z   Using cached nbformat-5.11.1-py3-none-any.whl.metadata (3.7 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.4646544Z Collecting mdurl~=0.1 (from markdown-it-py>=1.0->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.4661324Z   Using cached mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.4775737Z Collecting fastjsonschema>=2.15 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.4786829Z   Using cached fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.4988050Z Collecting jsonschema>=2.6 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.4999529Z   Using cached jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.5141974Z Collecting jupyter-core!=5.0.*,>=4.12 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.5152604Z   Using cached jupyter_core-5.9.1-py3-none-any.whl.metadata (1.5 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.5291974Z Collecting traitlets>=5.1 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.5302523Z   Using cached traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.5431691Z Collecting attrs>=22.2.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.5444418Z   Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.5541676Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.5553782Z   Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.5721668Z Collecting referencing>=0.28.4 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.5733601Z   Using cached referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8117599Z Collecting rpds-py>=0.25.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.8132467Z   Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8356642Z Collecting platformdirs>=2.5 (from jupyter-core!=5.0.*,>=4.12->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.8368672Z   Using cached platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8542331Z Collecting tzdata (from python-dateutil->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.8554505Z   Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8661072Z Collecting text-unidecode>=1.3 (from python-slugify->kaggle>=2.2.5->-r requirements.txt (line 1))
+pipeline	Install dependencies	2026-12-07T15:53:03.8671994Z   Using cached text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8714405Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8727365Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8738205Z Using cached kaggle-2.2.5-py3-none-any.whl (140 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8749235Z Using cached kagglesdk-0.1.39-py3-none-any.whl (300 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8760998Z Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8771882Z Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8841151Z Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8854661Z Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+pipeline	Install dependencies	2026-12-07T15:53:03.8998121Z Using cached requests-2.34.2-py3-none-any.whl (73 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9009139Z Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9020403Z Using cached idna-3.21-py3-none-any.whl (69 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9031369Z Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9042624Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9054229Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9065059Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9076351Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9091390Z Using cached bleach-6.4.0-py3-none-any.whl (165 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9139842Z Downloading jupytext-1.19.8-py3-none-any.whl (234 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9211028Z Using cached markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9221975Z Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9232922Z Using cached mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9243763Z Using cached nbformat-5.11.1-py3-none-any.whl (79 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9255063Z Using cached fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9265819Z Using cached jsonschema-4.26.0-py3-none-any.whl (90 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9276801Z Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9287615Z Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9298505Z Using cached jupyter_core-5.9.1-py3-none-any.whl (29 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9309328Z Using cached platformdirs-4.14.9-py3-none-any.whl (94 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9320361Z Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9331326Z Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (370 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9343184Z Using cached traitlets-5.16.1-py3-none-any.whl (86 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9354310Z Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9366410Z Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9377139Z Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9412880Z Downloading python_slugify-9.2.1-py3-none-any.whl (17 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9446432Z Using cached text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9457521Z Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9468525Z Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+pipeline	Install dependencies	2026-12-07T15:53:03.9480648Z Using cached webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+pipeline	Install dependencies	2026-12-07T15:53:04.2139106Z Installing collected packages: text-unidecode, webencodings, urllib3, tzdata, traitlets, tqdm, six, rpds-py, pyyaml, python-slugify, python-dotenv, pygments, protobuf, pluggy, platformdirs, packaging, numpy, mdurl, iniconfig, idna, fastjsonschema, charset_normalizer, certifi, attrs, scipy, requests, referencing, python-dateutil, pytest, markdown-it-py, jupyter-core, bleach, mdit-py-plugins, kagglesdk, jsonschema-specifications, jsonschema, nbformat, jupytext, kaggle
+pipeline	Install dependencies	2026-12-07T15:53:13.3175571Z 
+pipeline	Install dependencies	2026-12-07T15:53:13.3220210Z Successfully installed attrs-26.1.0 bleach-6.4.0 certifi-2026.11.20 charset_normalizer-3.5.3 fastjsonschema-2.22.3 idna-3.21 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 jupyter-core-5.9.1 jupytext-1.19.8 kaggle-2.2.5 kagglesdk-0.1.39 markdown-it-py-4.3.0 mdit-py-plugins-0.7.0 mdurl-0.1.2 nbformat-5.11.1 numpy-2.5.5 packaging-26.4 platformdirs-4.14.9 pluggy-1.7.0 protobuf-7.36.2 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 python-dotenv-1.2.4 python-slugify-9.2.1 pyyaml-6.0.4 referencing-0.37.0 requests-2.34.2 rpds-py-2026.9.1 scipy-1.18.1 six-1.17.0 text-unidecode-1.3 tqdm-4.70.1 traitlets-5.16.1 tzdata-2026.6 urllib3-2.8.0 webencodings-0.6.1
+pipeline	Install dependencies	2026-12-07T15:53:13.7594879Z Obtaining file:///home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+pipeline	Install dependencies	2026-12-07T15:53:13.7610563Z   Installing build dependencies: started
+pipeline	Install dependencies	2026-12-07T15:53:14.4337521Z   Installing build dependencies: finished with status 'done'
+pipeline	Install dependencies	2026-12-07T15:53:14.4343084Z   Checking if build backend supports build_editable: started
+pipeline	Install dependencies	2026-12-07T15:53:14.8277278Z   Checking if build backend supports build_editable: finished with status 'done'
+pipeline	Install dependencies	2026-12-07T15:53:14.8284883Z   Getting requirements to build editable: started
+pipeline	Install dependencies	2026-12-07T15:53:15.1760785Z   Getting requirements to build editable: finished with status 'done'
+pipeline	Install dependencies	2026-12-07T15:53:15.1770944Z   Preparing editable metadata (pyproject.toml): started
+pipeline	Install dependencies	2026-12-07T15:53:15.4135961Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+pipeline	Install dependencies	2026-12-07T15:53:15.4201772Z Building wheels for collected packages: vqcc
+pipeline	Install dependencies	2026-12-07T15:53:15.4211300Z   Building editable for vqcc (pyproject.toml): started
+pipeline	Install dependencies	2026-12-07T15:53:15.6402663Z   Building editable for vqcc (pyproject.toml): finished with status 'done'
+pipeline	Install dependencies	2026-12-07T15:53:15.6410378Z   Created wheel for vqcc: filename=vqcc-0.1.0-0.editable-py3-none-any.whl size=4421 sha256=7f3557569ba9b6b0aff67914e4c1cfb6d98d1dd58373470a9def5ecc88875591
+pipeline	Install dependencies	2026-12-07T15:53:15.6412572Z   Stored in directory: /tmp/pip-ephem-wheel-cache-153n0qe9/wheels/b9/33/38/1260f6c0a5f6522f589f0559665a738eed8397c9c0213ad7e6
+pipeline	Install dependencies	2026-12-07T15:53:15.6434857Z Successfully built vqcc
+pipeline	Install dependencies	2026-12-07T15:53:15.6599693Z Installing collected packages: vqcc
+pipeline	Install dependencies	2026-12-07T15:53:15.6697192Z Successfully installed vqcc-0.1.0
+pipeline	Verify KAGGLE_API_TOKEN	﻿2026-12-07T15:53:15.7311612Z ##[group]Run if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7312066Z ^[[36;1mif [ -z "${KAGGLE_API_TOKEN:-}" ]; then^[[0m
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7312531Z ^[[36;1m  echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."^[[0m
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7312929Z ^[[36;1m  exit 1^[[0m
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7313135Z ^[[36;1mfi^[[0m
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7348027Z shell: /usr/bin/bash -e {0}
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7348295Z env:
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7348594Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7349060Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7349515Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7349905Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7350296Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7350678Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7351372Z   KAGGLE_API_TOKEN: ***
+pipeline	Verify KAGGLE_API_TOKEN	2026-12-07T15:53:15.7351636Z ##[endgroup]
+pipeline	Unit tests	﻿2026-12-07T15:53:15.7435402Z ##[group]Run PYTHONPATH=src pytest -q -m "not integration" tests/
+pipeline	Unit tests	2026-12-07T15:53:15.7435910Z ^[[36;1mPYTHONPATH=src pytest -q -m "not integration" tests/^[[0m
+pipeline	Unit tests	2026-12-07T15:53:15.7466748Z shell: /usr/bin/bash -e {0}
+pipeline	Unit tests	2026-12-07T15:53:15.7467007Z env:
+pipeline	Unit tests	2026-12-07T15:53:15.7467276Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Unit tests	2026-12-07T15:53:15.7467737Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Unit tests	2026-12-07T15:53:15.7468175Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Unit tests	2026-12-07T15:53:15.7468560Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Unit tests	2026-12-07T15:53:15.7468950Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Unit tests	2026-12-07T15:53:15.7469332Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Unit tests	2026-12-07T15:53:15.7469671Z ##[endgroup]
+pipeline	Unit tests	2026-12-07T15:53:46.5564673Z ........................................................................ [ 37%]
+pipeline	Unit tests	2026-12-07T15:53:54.6233697Z ......................................s................................. [ 75%]
+pipeline	Unit tests	2026-12-07T15:53:55.2958907Z ................................................                         [100%]
+pipeline	Unit tests	2026-12-07T15:53:55.2959665Z 191 passed, 1 skipped, 6 deselected in 39.02s
+pipeline	Reuse the best verified release as the archive to submit	﻿2026-12-07T15:53:55.4027569Z ##[group]Run set -euo pipefail
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4027933Z ^[[36;1mset -euo pipefail^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4028195Z ^[[36;1mmkdir -p artifacts^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4028738Z ^[[36;1mfor TAG in $(gh release list --limit 60 --json tagName,createdAt --jq 'sort_by(.createdAt)|reverse|.[].tagName'); do^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4029480Z ^[[36;1m  if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "submission.zip"; then^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4030013Z ^[[36;1m    echo "Reusing verified archive from release $TAG"^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4030470Z ^[[36;1m    gh release download "$TAG" -p "submission.zip" -D artifacts --clobber^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4031048Z ^[[36;1m    gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4031552Z ^[[36;1m    echo "REUSED_TAG=$TAG" >> "$GITHUB_ENV"^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4031838Z ^[[36;1m    break^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4032044Z ^[[36;1m  fi^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4032241Z ^[[36;1mdone^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4032685Z ^[[36;1mtest -f artifacts/submission.zip || { echo "::error::No archived submission.zip to reuse."; exit 1; }^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4033390Z ^[[36;1mPYTHONPATH=src python -m vqcc.gap_report --summary artifacts/verification_summary.json \^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4033947Z ^[[36;1m  --target "35.49916" --out analysis/GAP_REPORT.md || true^[[0m
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4067268Z shell: /usr/bin/bash -e {0}
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4067520Z env:
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4067783Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4068231Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4068662Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4069050Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4069453Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4069837Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4072352Z   GH_TOKEN: ***
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:55.4072574Z ##[endgroup]
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:53:56.8185173Z Reusing verified archive from release candidate-38c9c78a3a5d
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0407192Z # Gap analysis
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0407536Z 
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0408123Z - Current GM: **`33.62502`**  →  target **`35.49916`** (gap `+1.87414`)
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0408870Z - Product of costs must shrink **`1.1767x`** (i.e. `5.28%` on each benchmark)
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0409896Z - All salts pass: `True` · worst-salt GM `33.62501924877879` · zip `38c9c78a3a5d`
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0410474Z 
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0410812Z | Benchmark | Cost | Ratio | Cost budget | Must remove | Primary lever |
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0411526Z | :--- | ---: | ---: | ---: | ---: | :--- |
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0412216Z | `invsqrt` | `60,127.786` | `34.5393` | `56,953.403` | `3,174.4` | toffoli_equivalents |
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0413172Z | `dqi` | `305,026,837,208.251` | `80.1223` | `288,923,266,706.073` | `16,103,570,502.2` | qubits |
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0413940Z | `dfthcsos` | `244,258,787.432` | `13.7379` | `231,363,402.095` | `12,895,385.3` | lambda_eff_times_toffoli |
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0414388Z 
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0414512Z ## Cheapest way to reach each budget
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0414736Z 
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0414834Z ### `invsqrt`
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0415110Z - drop 1.90 qubits (cost is linear in Q; now 36)
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0415619Z - drop 88.2 Toffoli-equivalents of 1433.3 (= 33 rotations removed and/or CCX)
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0415993Z 
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0416091Z ### `dqi`
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0416767Z - Q 900 -> 875.92 satisfies the whole dqi share alone (cost is quadratic in Q)
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0417323Z - T 316116 -> 299427 Toffoli (linear; needs a cheaper decoder)
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0417628Z 
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0417982Z ### `dfthcsos`
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0418538Z - lambda_eff 46.86155 -> 44.38754 with T*Q fixed (error_1=0.01999950000691173, error_2=0.019999500001899456 leave no headroom)
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0419282Z - loader T*Q must fall by 5.28% (fewer CCX per angle word, same words)
+pipeline	Reuse the best verified release as the archive to submit	2026-12-07T15:54:03.0419789Z 
+pipeline	Select highest verified archive from build and releases	﻿2026-12-07T15:54:03.0519855Z ##[group]Run set -euo pipefail
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0520265Z ^[[36;1mset -euo pipefail^[[0m
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0520663Z ^[[36;1mPYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts^[[0m
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0554100Z shell: /usr/bin/bash -e {0}
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0554361Z env:
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0554629Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0555081Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0555530Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0555921Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0556597Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0557013Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0557360Z   REUSED_TAG: candidate-38c9c78a3a5d
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0559816Z   GH_TOKEN: ***
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:03.0560033Z ##[endgroup]
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:05.2584339Z {
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:05.2584872Z   "source": "built",
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:05.2585300Z   "worst_salt_gm_score": 33.62501924877879,
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:05.2585901Z   "submission_zip_sha256": "38c9c78a3a5d6707a50e8d3033d0c948b703c23ba1482b0a5c4e9b4cd06cee56"
+pipeline	Select highest verified archive from build and releases	2026-12-07T15:54:05.2586614Z }
+pipeline	Upload best submission.zip to Kaggle	﻿2026-12-07T15:54:05.2714597Z ##[group]Run set -euo pipefail
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2714952Z ^[[36;1mset -euo pipefail^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2715544Z ^[[36;1mARGS=(--zip artifacts/submission.zip --state state/best_submission.json --out artifacts/submission_result.json --poll-timeout 2400)^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2716541Z ^[[36;1mif [ -f artifacts/verification_summary.json ]; then^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2717086Z ^[[36;1m  ARGS+=(--summary artifacts/verification_summary.json)^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2717436Z ^[[36;1mfi^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2717717Z ^[[36;1mPYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}"^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2750791Z shell: /usr/bin/bash -e {0}
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2751043Z env:
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2751310Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2752009Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2752452Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2752844Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2753269Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2753668Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2754020Z   REUSED_TAG: candidate-38c9c78a3a5d
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2754455Z   KAGGLE_API_TOKEN: ***
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:05.2754675Z ##[endgroup]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:07.2294117Z 
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:07.3424949Z   0%|          | 0.00/144M [00:00<?, ?B/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:07.4532080Z   1%|          | 1.16M/144M [00:00<00:13, 10.7MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:07.5714633Z   7%|▋         | 10.5M/144M [00:00<00:02, 56.3MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:07.6883572Z  13%|█▎        | 18.6M/144M [00:00<00:02, 63.4MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:07.8043770Z  18%|█▊        | 26.5M/144M [00:00<00:01, 66.4MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:07.9076743Z  25%|██▍       | 35.4M/144M [00:00<00:01, 71.5MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:08.0076089Z  30%|███       | 43.7M/144M [00:00<00:01, 75.6MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:08.1105195Z  36%|███▌      | 51.7M/144M [00:00<00:01, 77.9MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:08.2252201Z  41%|████▏     | 59.8M/144M [00:00<00:01, 79.5MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:08.3590242Z  48%|████▊     | 69.0M/144M [00:00<00:00, 81.0MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:08.5034311Z  53%|█████▎    | 76.8M/144M [00:01<00:00, 73.8MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:08.6183859Z  58%|█████▊    | 83.9M/144M [00:01<00:00, 66.1MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:08.7360511Z  63%|██████▎   | 91.5M/144M [00:01<00:00, 67.1MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:08.8411992Z  68%|██████▊   | 98.8M/144M [00:01<00:00, 66.3MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:08.9601902Z  75%|███████▍  | 108M/144M [00:01<00:00, 73.2MB/s] 
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:09.0619189Z  80%|████████  | 116M/144M [00:01<00:00, 71.5MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:09.1785582Z  85%|████████▍ | 123M/144M [00:01<00:00, 71.4MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:09.2785442Z  91%|█████████ | 131M/144M [00:01<00:00, 72.3MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:10.0234971Z  97%|█████████▋| 139M/144M [00:02<00:00, 77.3MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T15:54:10.0235531Z 100%|██████████| 144M/144M [00:02<00:00, 54.2MB/s]
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7723359Z {
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7724058Z   "competition": "google-verifiable-quantum-circuit-compilation",
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7724736Z   "archive": "artifacts/submission.zip",
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7725191Z   "archive_bytes": 151417397,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7725778Z   "sha256": "38c9c78a3a5d6707a50e8d3033d0c948b703c23ba1482b0a5c4e9b4cd06cee56",
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7726920Z   "description": "vqcc worst_salt=33.62501924877879 default=33.62501924877879 sha256=38c9c78a3a5d",
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7727703Z   "local_worst_salt_gm_score": 33.62501924877879,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7728175Z   "today_submissions_before": 1,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7728576Z   "max_daily_submissions": 5,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7728976Z   "live_best_kaggle_score_before": 33.6252,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7729430Z   "live_best_kaggle_ref_before": 59482755,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7729827Z   "dry_run": false,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7730143Z   "submitted": true,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7730469Z   "submission_ref": 59500120,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7730843Z   "status": "COMPLETE",
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7731555Z   "public_score": 33.6252,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7731920Z   "private_score": null,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7732248Z   "error": null,
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7732566Z   "checked_at_utc": "2026-12-07T16:26:01Z",
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7732991Z   "transport": "kaggle_api"
+pipeline	Upload best submission.zip to Kaggle	2026-12-07T16:26:01.7733332Z }
+pipeline	Upload submission artifacts	﻿2026-12-07T16:26:01.8253064Z ##[group]Run actions/upload-artifact@v4
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8253391Z with:
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8253590Z   name: arena-submission
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8254050Z   path: artifacts/submission.zip
+pipeline	Upload submission artifacts	artifacts/verification_summary.json
+pipeline	Upload submission artifacts	artifacts/submission_result.json
+pipeline	Upload submission artifacts	
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8254552Z   if-no-files-found: warn
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8254783Z   retention-days: 5
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8254999Z   compression-level: 6
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8255216Z   overwrite: false
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8255432Z   include-hidden-files: false
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8255664Z env:
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8255919Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8256601Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8257041Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8257434Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8257813Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8258239Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8258590Z   REUSED_TAG: candidate-38c9c78a3a5d
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.8258886Z ##[endgroup]
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.9976716Z (node:3324) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+pipeline	Upload submission artifacts	2026-12-07T16:26:01.9978105Z (Use `node --trace-deprecation ...` to show where the warning was created)
+pipeline	Upload submission artifacts	2026-12-07T16:26:02.0042589Z Multiple search paths detected. Calculating the least common ancestor of all paths
+pipeline	Upload submission artifacts	2026-12-07T16:26:02.0058702Z The least common ancestor is /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/artifacts. This will be the root directory of the artifact
+pipeline	Upload submission artifacts	2026-12-07T16:26:02.0061558Z With the provided path, there will be 3 files uploaded
+pipeline	Upload submission artifacts	2026-12-07T16:26:02.0066970Z Artifact name is valid!
+pipeline	Upload submission artifacts	2026-12-07T16:26:02.0067601Z Root directory input is valid!
+pipeline	Upload submission artifacts	2026-12-07T16:26:02.4074688Z Beginning upload of artifact content to blob storage
+pipeline	Upload submission artifacts	2026-12-07T16:26:02.7021832Z (node:3324) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+pipeline	Upload submission artifacts	2026-12-07T16:26:03.6931597Z Uploaded bytes 8388608
+pipeline	Upload submission artifacts	2026-12-07T16:26:04.0908095Z Uploaded bytes 16777216
+pipeline	Upload submission artifacts	2026-12-07T16:26:04.2011738Z Uploaded bytes 25165824
+pipeline	Upload submission artifacts	2026-12-07T16:26:04.4105487Z Uploaded bytes 33554432
+pipeline	Upload submission artifacts	2026-12-07T16:26:04.6657350Z Uploaded bytes 41943040
+pipeline	Upload submission artifacts	2026-12-07T16:26:04.8124870Z Uploaded bytes 50331648
+pipeline	Upload submission artifacts	2026-12-07T16:26:05.3406823Z Uploaded bytes 58720256
+pipeline	Upload submission artifacts	2026-12-07T16:26:05.3423174Z Uploaded bytes 67108864
+pipeline	Upload submission artifacts	2026-12-07T16:26:05.7032031Z Uploaded bytes 75497472
+pipeline	Upload submission artifacts	2026-12-07T16:26:06.2750129Z Uploaded bytes 83886080
+pipeline	Upload submission artifacts	2026-12-07T16:26:06.3060797Z Uploaded bytes 92274688
+pipeline	Upload submission artifacts	2026-12-07T16:26:06.3608774Z Uploaded bytes 100663296
+pipeline	Upload submission artifacts	2026-12-07T16:26:07.0875573Z Uploaded bytes 109051904
+pipeline	Upload submission artifacts	2026-12-07T16:26:12.1993271Z Uploaded bytes 117440512
+pipeline	Upload submission artifacts	2026-12-07T16:26:17.0558008Z Uploaded bytes 124085364
+pipeline	Upload submission artifacts	2026-12-07T16:26:17.1385423Z Finished uploading artifact content to blob storage!
+pipeline	Upload submission artifacts	2026-12-07T16:26:17.1389424Z SHA256 digest of uploaded artifact zip is 28119c3e592e8f80bbe3dc101be5676e101717d9eede433fc5d58e793c6c4736
+pipeline	Upload submission artifacts	2026-12-07T16:26:17.1392206Z Finalizing artifact upload
+pipeline	Upload submission artifacts	2026-12-07T16:26:17.7742515Z Artifact arena-submission.zip successfully finalized. Artifact ID 16081411764
+pipeline	Upload submission artifacts	2026-12-07T16:26:17.7743862Z Artifact arena-submission has been successfully uploaded! Final size is 124085364 bytes. Artifact ID is 16081411764
+pipeline	Upload submission artifacts	2026-12-07T16:26:17.7750875Z Artifact download URL: https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/47859461786/artifacts/16081411764
+pipeline	Publish candidate Release with submission.zip	﻿2026-12-07T16:26:18.1026640Z ##[group]Run set -euo pipefail
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1027033Z ^[[36;1mset -euo pipefail^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1027403Z ^[[36;1mSHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1028273Z ^[[36;1mGM="$(python -c "import json,sys; p='artifacts/verification_summary.json'; print(json.load(open(p)).get('worst_salt_gm_score','n/a') if __import__('os').path.exists(p) else 'n/a')" || echo n/a)"^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1029601Z ^[[36;1mREF="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('submission_ref') if os.path.exists(p) else None)" || echo None)"^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1030523Z ^[[36;1mTAG="arena-${SHA12}"^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1030798Z ^[[36;1mFILES="artifacts/submission.zip"^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1031293Z ^[[36;1m[ -f artifacts/verification_summary.json ] && FILES="$FILES artifacts/verification_summary.json"^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1031948Z ^[[36;1m[ -f artifacts/submission_result.json ] && FILES="$FILES artifacts/submission_result.json"^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1032523Z ^[[36;1mNOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF}"^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1032934Z ^[[36;1mif gh release view "$TAG" >/dev/null 2>&1; then^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1033290Z ^[[36;1m  gh release upload "$TAG" $FILES --clobber^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1033595Z ^[[36;1melse^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1034040Z ^[[36;1m  gh release create "$TAG" $FILES --title "Arena candidate ${SHA12} (GM ${GM})" --notes "$NOTES" --prerelease^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1034536Z ^[[36;1mfi^[[0m
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1066887Z shell: /usr/bin/bash -e {0}
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1067157Z env:
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1067445Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1067916Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1068357Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1068775Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1069184Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1069619Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1069971Z   REUSED_TAG: candidate-38c9c78a3a5d
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1072871Z   GH_TOKEN: ***
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:18.1073111Z ##[endgroup]
+pipeline	Publish candidate Release with submission.zip	2026-12-07T16:26:30.1290876Z https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/releases/tag/arena-38c9c78a3a5d
+pipeline	Job summary	﻿2026-12-07T16:26:30.1361683Z ##[group]Run python - <<'PY'
+pipeline	Job summary	2026-12-07T16:26:30.1362146Z ^[[36;1mpython - <<'PY'^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1362464Z ^[[36;1mimport json, os^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1362708Z ^[[36;1mfrom pathlib import Path^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1362969Z ^[[36;1m^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1363296Z ^[[36;1mout = os.environ.get("GITHUB_STEP_SUMMARY")^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1363663Z ^[[36;1mif not out:^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1363896Z ^[[36;1m    raise SystemExit(0)^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1364202Z ^[[36;1mlines = ["### Arena submit pipeline"]^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1364621Z ^[[36;1mfor name in ("verification_summary.json", "submission_result.json"):^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1365150Z ^[[36;1m    p = Path("artifacts") / name^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1365446Z ^[[36;1m    if p.is_file():^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1365763Z ^[[36;1m        data = json.loads(p.read_text(encoding="utf-8"))^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1366329Z ^[[36;1m        lines.append(f"#### {name}")^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1366694Z ^[[36;1m        keep = {^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1367096Z ^[[36;1m            k: data.get(k)^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1367423Z ^[[36;1m            for k in (^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1367835Z ^[[36;1m                "all_salts_pass",^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1368144Z ^[[36;1m                "worst_salt_gm_score",^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1368438Z ^[[36;1m                "default_salt",^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1368732Z ^[[36;1m                "submission_zip_sha256",^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1369033Z ^[[36;1m                "submitted",^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1369296Z ^[[36;1m                "status",^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1369567Z ^[[36;1m                "submission_ref",^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1369847Z ^[[36;1m                "public_score",^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1370113Z ^[[36;1m                "sha256",^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1370357Z ^[[36;1m            )^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1370599Z ^[[36;1m            if k in data^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1370850Z ^[[36;1m        }^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1371075Z ^[[36;1m        lines.append("```json")^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1371425Z ^[[36;1m        lines.append(json.dumps(keep, indent=2)[:3000])^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1371766Z ^[[36;1m        lines.append("```")^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1372094Z ^[[36;1mwith Path(out).open("a", encoding="utf-8") as fh:^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1372439Z ^[[36;1m    fh.write("\n".join(lines) + "\n")^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1372722Z ^[[36;1mPY^[[0m
+pipeline	Job summary	2026-12-07T16:26:30.1405092Z shell: /usr/bin/bash -e {0}
+pipeline	Job summary	2026-12-07T16:26:30.1405357Z env:
+pipeline	Job summary	2026-12-07T16:26:30.1405628Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Job summary	2026-12-07T16:26:30.1406085Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Job summary	2026-12-07T16:26:30.1406724Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Job summary	2026-12-07T16:26:30.1407131Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Job summary	2026-12-07T16:26:30.1407524Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Job summary	2026-12-07T16:26:30.1407932Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Job summary	2026-12-07T16:26:30.1408284Z   REUSED_TAG: candidate-38c9c78a3a5d
+pipeline	Job summary	2026-12-07T16:26:30.1408553Z ##[endgroup]
+pipeline	Post Set up Python 3.13	﻿2026-12-07T16:26:30.1826844Z Post job cleanup.
+pipeline	Post Set up Python 3.13	2026-12-07T16:26:30.3037137Z Cache hit occurred on the primary key setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66, not saving cache.
+pipeline	Post Set up Python 3.13	2026-12-07T16:26:30.3038960Z (node:3383) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+pipeline	Post Set up Python 3.13	2026-12-07T16:26:30.3039965Z (Use `node --trace-deprecation ...` to show where the warning was created)
+pipeline	Post Checkout	﻿2026-12-07T16:26:30.3173764Z Post job cleanup.
+pipeline	Post Checkout	2026-12-07T16:26:30.4128494Z [command]/usr/bin/git version
+pipeline	Post Checkout	2026-12-07T16:26:30.4217844Z git version 2.56.1
+pipeline	Post Checkout	2026-12-07T16:26:30.4270242Z Temporarily overriding HOME='/home/runner/work/_temp/d5d8b362-18ef-44e4-8f5b-478c315d0602' before making global git config changes
+pipeline	Post Checkout	2026-12-07T16:26:30.4294003Z Adding repository directory to the temporary git global config as a safe directory
+pipeline	Post Checkout	2026-12-07T16:26:30.4301422Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+pipeline	Post Checkout	2026-12-07T16:26:30.4358469Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+pipeline	Post Checkout	2026-12-07T16:26:30.4392931Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+pipeline	Post Checkout	2026-12-07T16:26:30.4754427Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+pipeline	Post Checkout	2026-12-07T16:26:30.4798109Z http.https://github.com/.extraheader
+pipeline	Post Checkout	2026-12-07T16:26:30.4812003Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+pipeline	Post Checkout	2026-12-07T16:26:30.4871463Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+pipeline	Post Checkout	2026-12-07T16:26:30.5212504Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+pipeline	Post Checkout	2026-12-07T16:26:30.5250718Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+pipeline	Complete job	﻿2026-12-07T16:26:30.5702870Z Cleaning up orphan processes
+pipeline	Complete job	2026-12-07T16:26:30.6217163Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
