@@ -22,6 +22,7 @@ import argparse
 import json
 import math
 import struct
+import sys
 from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -492,8 +493,34 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--json-out", default="analysis/circuit_anatomy.json")
     args = parser.parse_args(argv)
 
-    report = analyze_workspace(args.work_dir)
-    md = render_markdown(report)
+    # The anatomy step must never take the whole workflow down: any failure is
+    # recorded in the report itself so the commit step still publishes it.
+    tb_text = None
+    try:
+        report = analyze_workspace(args.work_dir)
+    except BaseException as exc:  # noqa: BLE001 - record and continue
+        import traceback
+
+        tb_text = traceback.format_exc()
+        print(tb_text, file=sys.stderr)
+        report = {
+            "work_dir": str(args.work_dir),
+            "fatal": f"{type(exc).__name__}: {exc}",
+            "traceback": tb_text,
+            "circuits": {"invsqrt": [], "dqi": [], "dfthcsos": []},
+        }
+    try:
+        md = render_markdown(report)
+    except BaseException as exc:  # noqa: BLE001 - record and continue
+        import traceback
+
+        tb_text = tb_text or traceback.format_exc()
+        print(tb_text, file=sys.stderr)
+        md = (
+            "# Circuit Anatomy Report\n\n"
+            f"render failed: `{type(exc).__name__}: {exc}`\n\n"
+            f"```\n{tb_text}\n```\n"
+        )
 
     root = Path(args.work_dir).resolve()
     report_path = Path(args.report)
@@ -507,6 +534,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     report_path.write_text(md, encoding="utf-8")
     json_path.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
     print(f"Wrote {report_path} and {json_path}")
+    if tb_text is not None:
+        # Exit 0 even after recorded failures: the workflow's commit step only
+        # runs on success, and the traceback is already inside the artifacts.
+        print("anatomy completed with recorded errors", file=sys.stderr)
     return 0
 
 
