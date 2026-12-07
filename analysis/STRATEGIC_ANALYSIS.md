@@ -69,10 +69,18 @@ The 0.36 -> 33.625 journey was entirely structural rewrites. The remaining
    rotations at a cost of <86 extra CCX is a net win (1 CCX = 1 TEQ << 7.15).
    Candidate route: piecewise-quadratic Chebyshev loader with deferred phase
    (the compact builder `build_compact_invsqrt_circuit` is the testbed).
-3. **dfthcsos ANGLE loader T-count (~5% = +1.7% GM).**
-   12,870 Toffoli = 15 loaders x 858. The words are fixed (dead-word aligned);
-   the win must come from a cheaper XOR-oracle family per word at identical
-   content (bilinear-ANF family parameter search, J/sweep wider than (3,4,5)).
+3. **dfthcsos ANGLE loader family (~5-20% = +1.7-7% GM).**
+   12,870 Toffoli = 15 loaders x 858 at `Q_total = 405 = 15 x 27` (the
+   historical reference QROM/tree family at batch width J=5). The verifier
+   cost is `lambda_eff * T_total * Q_total` with **both sums taken over the
+   loader family**, so a family with `n = ceil(75/J)` loaders of width `Q_k`
+   and T-count `T_k` costs `~ n^2 * Q_k * T_k`: the `n^2` factor makes wide
+   batches decisive whenever `n_addr + J*brot + W + 4 <= 128` holds
+   (J up to ~14-15). The Bilinear-ANF compiler already produces exact
+   families at any J; the win is a cheaper XOR-oracle family at identical
+   word content, found by the extended `ANF_J_SWEEP` (15..3) + multi-seed
+   GF(2) basis search, and accepted only if the multi-salt verifier confirms
+   a lower `lambda_eff * T_total * Q_total`.
 
 Combined potential: `1.090 x 1.054 x 1.05` -> GM ≈ **35.79 > 35.49916**.
 
