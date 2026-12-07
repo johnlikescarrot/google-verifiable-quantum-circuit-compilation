@@ -104,7 +104,7 @@ def test_select_portfolio_prefers_consensus_and_support(tmp_path: Path) -> None:
                 _entry(_kmb(base / "dfthcsos" / f"angle_k_{k}.kmb", b"angle"), ref, score, root)
             )
 
-    sel = select_portfolio(assets)
+    sel = select_portfolio(assets, require_archive=False)
     assert sel["ready"] is True
     assert sel["blockers"] == []
     assert sel["invsqrt"]["support"] == 2
@@ -151,8 +151,10 @@ def test_build_zip_from_selection_roundtrips(tmp_path: Path) -> None:
     ]
     for k in range(10):
         assets.append(_entry(_kmb(base / "dfthcsos" / f"angle_k_{k}.kmb"), "a/one", GOOD, root))
-    sel = select_portfolio(assets)
-    out = build_zip_from_selection(sel, root / "artifacts" / "submission.zip")
+    sel = select_portfolio(assets, require_archive=False)
+    out = build_zip_from_selection(
+        sel, root / "artifacts" / "submission.zip", prefer_merged=False
+    )
 
     with zipfile.ZipFile(out) as zf:
         names = set(zf.namelist())
@@ -173,7 +175,7 @@ def test_selection_json_is_serialisable(tmp_path: Path) -> None:
     ]
     for k in range(10):
         assets.append(_entry(_kmb(base / "dfthcsos" / f"angle_k_{k}.kmb"), "a/one", GOOD, root))
-    sel = select_portfolio(assets)
+    sel = select_portfolio(assets, require_archive=False)
     payload = json.loads(json.dumps(sel))
     assert payload["ready"] is True
 
@@ -184,3 +186,94 @@ def test_harvest_budget_guards(tmp_path: Path) -> None:
     assert ok is False
     ok2, _ = budget.allow(tmp_path, 1)
     assert ok2 is True
+
+
+def _write_submission_zip(path: Path, *, inv: bytes = b"inv", dqi: bytes = b"dqi", angles: int = 15) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("invsqrt.kmb", KMB_MAGIC + inv)
+        zf.writestr("dqi.kmb", KMB_MAGIC + dqi)
+        zf.writestr("dfthcsos/submission.npz", b"PK\x03\x04npz")
+        for k in range(angles):
+            zf.writestr(f"dfthcsos/angle_k_{k}.kmb", KMB_MAGIC + bytes([k]))
+    return path
+
+
+def test_describe_archive_validates_components(tmp_path: Path) -> None:
+    from vqcc.harvest import describe_archive
+
+    good = describe_archive(_write_submission_zip(tmp_path / "good.zip"))
+    assert good["valid"] is True
+    assert good["angle_count"] == 15
+    assert good["angles_contiguous"] is True
+
+    bad_path = tmp_path / "bad.zip"
+    with zipfile.ZipFile(bad_path, "w") as zf:
+        zf.writestr("invsqrt.kmb", b"x")
+        zf.writestr("dfthcsos/angle_k_0.kmb", b"x")
+        zf.writestr("dfthcsos/angle_k_2.kmb", b"x")
+    bad = describe_archive(bad_path)
+    assert bad["valid"] is False
+    assert bad["has_dqi"] is False
+    assert bad["angles_contiguous"] is False
+
+
+def test_choose_source_archive_prefers_latest_and_valid(tmp_path: Path) -> None:
+    from vqcc.harvest import choose_source_archive, fingerprint
+
+    root = tmp_path
+    old = _write_submission_zip(root / "downloads/harvest/01_old/submission.zip", inv=b"old")
+    new = _write_submission_zip(root / "downloads/harvest/02_new/submission.zip", inv=b"new")
+    broken = _write_submission_zip(root / "downloads/harvest/03_broken/submission.zip", angles=0)
+
+    assets = []
+    for path, ref, last_run in (
+        (old, "a/old", "2026-12-01T00:00:00Z"),
+        (new, "b/new", "2026-12-07T00:00:00Z"),
+        (broken, "c/broken", "2026-12-08T00:00:00Z"),
+    ):
+        rec = fingerprint(path, rel_name=path.relative_to(root).as_posix())
+        rec.update({"ref": ref, "score": 33.6, "last_run": last_run, "group": str(path.parent)})
+        assets.append(rec)
+
+    picked = choose_source_archive(assets)
+    assert picked is not None
+    assert picked["ref"] == "b/new"
+    assert picked["archive"]["valid"] is True
+
+
+def test_merged_archive_roundtrip_preserves_members(tmp_path: Path) -> None:
+    from vqcc.harvest import build_zip_from_selection, fingerprint, select_portfolio
+
+    root = tmp_path
+    base = root / "downloads/harvest/01_src"
+    src = _write_submission_zip(base / "submission.zip")
+    assets = [fingerprint(src, rel_name="downloads/harvest/01_src/submission.zip")]
+    assets[0].update({"ref": "a/src", "score": 33.6252, "last_run": "2026-12-07T00:00:00Z", "group": str(base)})
+    sel = select_portfolio(assets)
+    assert sel["source_archive"]["ref"] == "a/src"
+    # component-level picks cannot be derived from the archive members alone
+    assert any("invsqrt" in b for b in sel["blockers"])
+    sel["ready"] = True
+
+    out = build_zip_from_selection(sel, root / "artifacts" / "submission.zip")
+    with zipfile.ZipFile(out) as zf:
+        names = {n for n in zf.namelist()}
+    assert "invsqrt.kmb" in names and "dqi.kmb" in names
+    assert "dfthcsos/submission.npz" in names
+    assert sum(1 for n in names if n.startswith("dfthcsos/angle_k_")) == 15
+
+
+def test_latest_run_wins_component_tie_break(tmp_path: Path) -> None:
+    from vqcc.harvest import fingerprint, select_portfolio
+
+    root = tmp_path
+    a = _kmb(root / "downloads/harvest/01_a/invsqrt.kmb", b"old")
+    b = _kmb(root / "downloads/harvest/02_b/invsqrt.kmb", b"new")
+    recs = []
+    for path, last_run in ((a, "2026-12-01T00:00:00Z"), (b, "2026-12-07T00:00:00Z")):
+        rec = fingerprint(path, rel_name=path.relative_to(root).as_posix())
+        rec.update({"ref": "x/y", "score": 33.6, "last_run": last_run, "group": str(path.parent)})
+        recs.append(rec)
+    sel = select_portfolio(recs, require_archive=False)
+    assert sel["invsqrt"]["path"].endswith("02_b/invsqrt.kmb")

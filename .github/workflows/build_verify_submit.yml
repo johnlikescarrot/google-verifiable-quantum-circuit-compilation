@@ -41,6 +41,7 @@ on:
     paths:
       - ".github/workflows/build_verify_submit.yml"
       - "src/vqcc/portfolio_rank.py"
+      - "src/vqcc/study_entries.py"
       - "src/vqcc/harvest.py"
       - "src/vqcc/verifier_runner.py"
       - "src/vqcc/submission_guard.py"
@@ -121,6 +122,18 @@ jobs:
             --limit "${{ inputs.limit || '10' }}" \
             --out-json harvest/harvest_report.json \
             --selection-json harvest/selection.json || true
+
+      - name: Study harvested entries (analysis/TOP10_STUDY.md)
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -f harvest/harvest_report.json ]; then
+            PYTHONPATH=src python -m vqcc.study_entries \
+              --work-dir . \
+              --report harvest/harvest_report.json \
+              --out analysis/TOP10_STUDY.md \
+              --summary harvest/study_summary.json || echo "::warning::study report failed"
+          fi
 
       - name: Build candidate pool and pack harvested consensus archive
         run: |
@@ -303,7 +316,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p analysis
           cp artifacts/rank_report.json analysis/certificate_ranking.json
-          git add analysis/certificate_ranking.json state/best_submission.json || true
+          git add analysis/certificate_ranking.json analysis/TOP10_STUDY.md state/best_submission.json || true
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore(submit): record certificate ranking and submission state [skip ci]"
           for attempt in 1 2 3; do

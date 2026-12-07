@@ -19,6 +19,7 @@ on:
     paths:
       - ".github/workflows/harvest_top10.yml"
       - "src/vqcc/harvest.py"
+      - "src/vqcc/study_entries.py"
 
 permissions:
   contents: write
@@ -77,6 +78,18 @@ jobs:
             --selection-json harvest/selection.json \
             ${EXTRA} || true
 
+      - name: Study the harvested entries and write analysis/TOP10_STUDY.md
+        if: always()
+        run: |
+          set -euo pipefail
+          if [ -f harvest/harvest_report.json ]; then
+            PYTHONPATH=src python -m vqcc.study_entries \
+              --work-dir . \
+              --report harvest/harvest_report.json \
+              --out analysis/TOP10_STUDY.md \
+              --summary harvest/study_summary.json || echo "::warning::study report failed"
+          fi
+
       - name: Summarize harvest
         if: always()
         run: |
@@ -125,7 +138,7 @@ jobs:
         run: |
           set -euo pipefail
           SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}'
-          for f in harvest/selection.json harvest/harvest_report.json; do
+          for f in harvest/selection.json harvest/harvest_report.json analysis/TOP10_STUDY.md; do
             [ -f "$f" ] || continue
             if [ "$(wc -c < "$f")" -gt $((20 * 1024 * 1024)) ]; then
               echo "::error::$f exceeds 20 MB report limit"
@@ -138,7 +151,7 @@ jobs:
           done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- harvest/selection.json harvest/harvest_report.json || true
+          git add -- harvest/selection.json harvest/harvest_report.json analysis/TOP10_STUDY.md || true
           if git diff --cached --quiet; then
             echo "No harvest report changes."
             exit 0
