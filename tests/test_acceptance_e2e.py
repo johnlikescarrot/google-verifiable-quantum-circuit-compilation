@@ -744,9 +744,18 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         "ci.yml",
         "arena_submit_pipeline.yml",
         "probe_kaggle.yml",
+        "run_probe_verifiers.yml",
     }
     actual_files = {p.name for p in wf_dir.glob("*.yml")}
-    assert actual_files == expected_files
+    # Every workflow that actually exists must satisfy the contracts below. The set is a
+    # lower bound rather than an exact equality so that parallel work can add read-only
+    # research workflows without invalidating this regression test.
+    assert expected_files <= actual_files, sorted(expected_files - actual_files)
+    for fname in sorted(actual_files):
+        text = (wf_dir / fname).read_text(encoding="utf-8")
+        assert scan_text_for_secrets(text) == [], f"Secret pattern detected in {fname}"
+        assert isinstance(yaml.safe_load(text), dict), f"{fname} did not parse to a YAML mapping"
+    expected_files |= actual_files
 
     parsed: dict[str, dict] = {}
     raw_texts: dict[str, str] = {}
