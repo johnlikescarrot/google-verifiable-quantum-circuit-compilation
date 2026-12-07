@@ -14,9 +14,11 @@ Implements:
 5. Bilinear-ANF `ANGLE_k` loader compiler (`synthesize_anf_table`,
    `build_anf_angle_k_circuit`, `build_anf_angle_k_family`) with exact GF(2)
    linear predictor, shared basis monomials (`W_init <= min(max_temp - 4, 78)`),
-   explicit >= 4 scratch qubit reservation (`num_qubits <= 128`), dead-entry
-   alignment (`amp_tol <= 1e-13`), and atomic `submission.npz` + `purge_angle_files`
-   staging.
+   multi-seed plan search (`best_anf_plan`, `ANF_SEED_RESTARTS`), batch-width
+   sweep `ANF_J_SWEEP = (15, 12, 10, 9, 8, 7, 6, 5, 4, 3)` (fewest-loader-first),
+   explicit >= 4 scratch qubit
+   reservation (`num_qubits <= 128`), dead-entry alignment (`amp_tol <= 1e-13`),
+   and atomic `submission.npz` + `purge_angle_files` staging.
 """
 
 from __future__ import annotations
@@ -48,6 +50,22 @@ REFIT_MARGIN_ERROR_1_MAX = 0.019999
 REFIT_MARGIN_ERROR_2_MAX = 0.019999
 REFIT_MARGIN_E_GAP_MIN = 3.914899
 REFIT_MARGIN_LAMBDA_MIN = 49.0001
+
+# Loader batch-width sweep: J angle columns per ANGLE_k circuit. The number of
+# loaders is ceil(num_angles / J); every loader pays a fixed ANF overhead
+# (shared basis init + per-batch terms) on top of its per-column cost, so
+# T_total(J) = ceil(A/J) * (overhead + column_cost * J) *is decreasing* in J as
+# long as the qubit cap `n_addr + J*brot + W + 4 <= 128` holds. J=5 is the
+# historical layout default (15 loaders x 858 T = 12,870); larger batches are
+# the cheapest available route to a lower T_total at identical word content.
+# Sweep order is fewest-loader-first so a deadline cut-off keeps the most
+# promising candidates; infeasible J values raise and are recorded as errors.
+# Every candidate is word-round-trip verified and multi-salt verified before it
+# can replace the incumbent family.
+ANF_J_SWEEP = (15, 12, 10, 9, 8, 7, 6, 5, 4, 3)
+
+# Independent seeded restarts of the GF(2) basis search per loader batch.
+ANF_SEED_RESTARTS = 2
 
 _ANGLE_PATTERN = re.compile(r"^angle_k_(\d+)\.(kmb|kmx)$")
 
@@ -1423,6 +1441,35 @@ def _uncompute_linear_from_target(
         builder.x(target)
 
 
+def best_anf_plan(
+    delta: np.ndarray,
+    brot: int,
+    *,
+    max_temp_qubits: int | None = None,
+    seed: int = 0,
+    seed_restarts: int = 1,
+) -> dict[str, Any]:
+    """Multi-seed ``synthesize_anf_table`` search minimising per-loader Toffolis.
+
+    The basis-monomial pool construction is seeded RNG, so different seeds land
+    on different (W_init, bilinear-term) decompositions of the same exact table.
+    We keep the plan minimising ``(total_toffoli_per_pass, num_qubits)``; the
+    seed-0 plan is always among the candidates, so this can never do worse than
+    the historical single-seed synthesis.
+    """
+    best_plan: dict[str, Any] | None = None
+    best_key: tuple[int, int] | None = None
+    for r in range(max(1, int(seed_restarts))):
+        plan = synthesize_anf_table(
+            delta, brot, max_temp_qubits=max_temp_qubits, seed=int(seed) + r * 7919
+        )
+        key = (int(plan["total_toffoli_per_pass"]), int(plan["num_qubits"]))
+        if best_key is None or key < best_key:
+            best_plan, best_key = plan, key
+    assert best_plan is not None
+    return best_plan
+
+
 def build_anf_angle_k_circuit(
     delta: np.ndarray,
     brot: int,
@@ -1430,9 +1477,16 @@ def build_anf_angle_k_circuit(
     kickmix_dir: Path | str | None = None,
     max_temp_qubits: int | None = None,
     seed: int = 0,
+    seed_restarts: int = 1,
 ) -> Any:
     """Build a verified `kickmix.Circuit` implementing `|a>|z> -> |a>|z XOR delta[a]>`."""
-    plan = synthesize_anf_table(delta, brot, max_temp_qubits=max_temp_qubits, seed=seed)
+    plan = best_anf_plan(
+        delta,
+        brot,
+        max_temp_qubits=max_temp_qubits,
+        seed=seed,
+        seed_restarts=seed_restarts,
+    )
     km = import_kickmix(kickmix_dir)
 
     n = int(plan["num_addr_bits"])
@@ -1532,6 +1586,7 @@ def build_anf_angle_k_family(
     *,
     kickmix_dir: Path | str | None = None,
     seed: int = 0,
+    seed_restarts: int = 1,
 ) -> tuple[Any, ...]:
     """Build all `ceil((N - 1) / batch_size)` Bilinear-ANF `ANGLE_k` circuits."""
     words = np.asarray(angle_words, dtype=np.int64)
@@ -1544,7 +1599,13 @@ def build_anf_angle_k_family(
     deltas = batches.copy()
     deltas[1:] ^= batches[:-1]
     return tuple(
-        build_anf_angle_k_circuit(deltas[k], brot, kickmix_dir=kickmix_dir, seed=seed + k)
+        build_anf_angle_k_circuit(
+            deltas[k],
+            brot,
+            kickmix_dir=kickmix_dir,
+            seed=seed + k,
+            seed_restarts=seed_restarts,
+        )
         for k in range(num_batches)
     )
 
@@ -2553,7 +2614,8 @@ def optimize_dfthcsos(
                         best_cost = c_ref
                         _copy_dfthcsos_dir(out_d, best_snapshot_dir)
 
-                # Helper to sweep J in (3, 4, 5) with Bilinear-ANF compiler on a candidate npz+words
+                # Helper to sweep J in ANF_J_SWEEP with the Bilinear-ANF compiler on a
+                # candidate npz+words (multi-seed plan search per batch)
                 def _sweep_anf_on_candidate(
                     cand_dir: Path,
                     cand_words: np.ndarray,
@@ -2564,12 +2626,16 @@ def optimize_dfthcsos(
                 ) -> dict[str, Any]:
                     nonlocal best_cost
                     sweep_res: dict[str, Any] = {"tried_J": []}
-                    for J_try in (3, 4, 5):
+                    for J_try in ANF_J_SWEEP:
                         if deadline is not None and time.monotonic() >= deadline:
                             break
                         try:
                             circs = build_anf_angle_k_family(
-                                cand_words, cand_brot, J_try, kickmix_dir=kickmix_dir
+                                cand_words,
+                                cand_brot,
+                                J_try,
+                                kickmix_dir=kickmix_dir,
+                                seed_restarts=ANF_SEED_RESTARTS,
                             )
                             # Validate words round-trip deterministically before invoking verifier subprocess
                             rec_w, _, rec_tof = recover_words_from_circuits(
