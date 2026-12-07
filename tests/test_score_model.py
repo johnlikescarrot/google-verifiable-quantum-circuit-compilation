@@ -165,3 +165,17 @@ def test_single_levers_cannot_reach_the_record_alone() -> None:
     # One-task multipliers are all far below 1 (14-15% cuts), never near the 5.3% each.
     for task in ("invsqrt", "dqi", "dfthcsos"):
         assert single_task_multiplier(35.49916, task) == pytest.approx(0.84983, abs=1e-5)
+
+
+def test_dqi_failure_curve_is_strictly_worse_per_shot() -> None:
+    from vqcc.score_model import dqi_failure_curve, dqi_zero_failure_margin
+
+    rows = dqi_failure_curve(max_errors=3)
+    assert rows[0]["errors"] == 0
+    assert rows[0]["cost_multiplier"] == pytest.approx(1.0, rel=1e-12)
+    factors = [r["cost_multiplier"] for r in rows]
+    assert factors == sorted(factors)          # monotonically worse
+    assert factors[1] > 1.0                    # one failure already costs
+    # one failed shot costs ~0.15% GM: 33.625 -> 33.574
+    assert rows[1]["gm_if_otherwise_baseline"] == pytest.approx(33.574, abs=2e-3)
+    assert dqi_zero_failure_margin() > 0.005    # R jump, no tolerance band

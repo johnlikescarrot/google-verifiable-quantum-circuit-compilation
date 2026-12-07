@@ -484,6 +484,52 @@ def _eps_for_multiplier(eps_now: float, multiplier: float) -> float:
 # --------------------------------------------------------------------------- #
 # Reporting
 # --------------------------------------------------------------------------- #
+# --------------------------------------------------------------------------- #
+# Draw sensitivity: what a single failed DQI shot costs
+# --------------------------------------------------------------------------- #
+def dqi_failure_curve(
+    num_shots: int = DQI_SHOTS, max_errors: int = 5, log2_delta: float = DEFAULT_LOG2_DELTA
+) -> list[dict[str, Any]]:
+    """Clopper-Pearson factor and GM impact of ``k`` failed DQI shots.
+
+    The DQI verifier draws its error pattern from ``initial_seed(sha256, salt)``,
+    so an archive that failed once on one salt may draw zero failures on another.
+    Because ``cost ~ R(eps_plus)`` and ``GM ~ cost ** (-1/3)``, each failed shot is
+    worth roughly ``R_k / R_0 ** (-1/3)`` of the final score.
+    """
+    r0 = repetition_overhead(clopper_pearson_upper(0, num_shots, log2_delta))
+    base_gm = gm_score(baseline_costs())
+    rows: list[dict[str, Any]] = []
+    for k in range(max_errors + 1):
+        eps = clopper_pearson_upper(k, num_shots, log2_delta)
+        r = repetition_overhead(min(eps, DQI_EPS_PLUS_MAX - 1e-12))
+        rows.append(
+            {
+                "errors": k,
+                "eps_plus": eps,
+                "repetition_factor": r,
+                "cost_multiplier": r / r0,
+                "gm_multiplier": (r / r0) ** (-1.0 / 3.0),
+                "gm_if_otherwise_baseline": base_gm * (r / r0) ** (-1.0 / 3.0),
+            }
+        )
+    return rows
+
+
+def dqi_zero_failure_margin(num_shots: int = DQI_SHOTS) -> float:
+    """How much worse than "no failed shots" a salt draw must be to be safe.
+
+    With the official ``log2_delta = -128`` a *single* failure raises
+    ``eps_plus`` from ``1 - delta^(1/N)`` to ``~1.05e-3``, i.e. ``R`` from
+    ``1.19126`` to ``1.19673``. There is no tolerance band: the archive must be
+    exactly right for every seed, which is why the reducible qubit count (not the
+    error term) is the lever.
+    """
+    r0 = repetition_overhead(clopper_pearson_upper(0, num_shots))
+    r1 = repetition_overhead(clopper_pearson_upper(1, num_shots))
+    return r1 - r0
+
+
 def build_report(targets: Sequence[float] = (35.36103, 35.49916)) -> dict[str, Any]:
     comps = reproduce_baseline()
     costs = {t: c.cost for t, c in comps.items()}
@@ -501,6 +547,7 @@ def build_report(targets: Sequence[float] = (35.36103, 35.49916)) -> dict[str, A
         "marginal_log_derivative": {t: marginal_gm(costs, t) for t in _TASKS},
         "plans": {f"{t:.5f}": plan_for_target(t, costs).as_dict() for t in targets},
         "scenarios": {f"{t:.5f}": scenario_table(t, costs) for t in targets},
+        "dqi_draw_sensitivity": dqi_failure_curve(),
     }
 
 
@@ -580,6 +627,15 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "3. **`dfthcsos` loader.** 12870 Toffoli for 15 angle files at `Q = 405`; the",
         "   weights are pinned against a 0.020 error wall, so the only route is a cheaper",
         "   XOR-oracle family (fewer CCX per angle word) at identical word content.",
+        "",
+        "## 5. Draw sensitivity (why a 0-failure DQI draw is mandatory)",
+        "",
+        "- Each failed DQI shot raises `eps_plus` from `1 - 2^-128^(1/102400)` (the zero-failure",
+        "  bound) and there is **no tolerance band**: one failure already costs ~0.15% GM",
+        "  (`R 1.19126 -> 1.19673`, i.e. `33.625 -> 33.574`).",
+        "- The DQI seed is `initial_seed(sha256(submission), salt)`, so the *expected* value is",
+        "  what carries over to the private board; byte-level re-draws (`0af13d33` vs `3fb3bafb`)",
+        "  only shuffle luck. Chasing a lucky draw is not a lever.",
         "",
         "Everything that is *cheap* has already been taken: the public frontier (33.62521)",
         "and our verified local build (33.62502) differ by `1.7e-4 GM`, and the whole",
