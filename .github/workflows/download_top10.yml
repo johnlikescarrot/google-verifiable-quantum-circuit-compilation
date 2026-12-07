@@ -81,7 +81,7 @@ jobs:
           # Kaggle intermittently returns 429 on burst downloads; retry the whole
           # client pass with backoff and tee the trace for on-failure diagnosis.
           ok=0
-          for attempt in 1 2 3; do
+          for attempt in 1 2 3 4; do
             if python -m vqcc.kaggle_client \
                 --work-dir . \
                 --output-dir downloads \
@@ -91,10 +91,9 @@ jobs:
               ok=1
               break
             fi
-            echo "::error::kaggle_client pass ${attempt} failed (see artifacts/download_diag.txt)"
-            tail -3 artifacts/download_diag.txt || true
-            echo "kaggle_client pass ${attempt} failed; backing off $((30 * attempt))s"
-            sleep $((30 * attempt))
+            last_line=$(tr '\n' ' ' < artifacts/download_diag.txt | tail -c 400)
+            echo "::error::kaggle_client pass ${attempt} failed: ${last_line}"
+            sleep $((45 * attempt))
           done
           if [ "${ok}" != "1" ]; then
             echo "::error::Kaggle download failed after 3 attempts"
