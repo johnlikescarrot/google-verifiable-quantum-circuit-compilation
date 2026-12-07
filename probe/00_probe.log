@@ -1,0 +1,12 @@
+[ok] probe {'path': '/competitions/data/list/google-verifiable-quantum-circuit-compilation', 'params': None, 'bytes': 1200}
+[ok] probe {'path': '/competitions/list', 'params': None, 'bytes': 1200}
+[ok] probe {'path': '/kernels/list', 'params': {'competition': 'google-verifiable-quantum-circuit-compilation', 'sortBy': 'scoreDescending', 'pageSize': 3}, 'bytes': 1200}
+[ok] probe {'path': '/kernels/output', 'params': {'userName': 'goodpjw2008', 'kernelSlug': 'qcc-past-the-one-norm-kink-lb-33-62521'}, 'bytes': 1200}
+[error] api_get {'path': '/kernels/output/goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521', 'params': {}, 'error': 'RuntimeError: HTTP 404 /kernels/output/goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521: \r\n\r\n<!DOCTYPE html>\r\n<html lang="en">\r\n\r\n<head>\r\n  <title>Kaggle: Your Home for Data Science</title>\r\n  <meta charset="utf-8" />\r\n    <meta name="robots" content="index, follow" />\r\n  <meta name="desc'}
+[ok] probe {'path': '/kernels/output/list/goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521', 'params': None, 'bytes': 1200}
+[error] api_get {'path': '/kernels/session/output/goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521', 'params': {}, 'error': 'RuntimeError: HTTP 404 /kernels/session/output/goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521: \r\n\r\n<!DOCTYPE html>\r\n<html lang="en">\r\n\r\n<head>\r\n  <title>Kaggle: Your Home for Data Science</title>\r\n  <meta charset="utf-8" />\r\n    <meta name="robots" content="index, follow" />\r\n  <meta name="desc'}
+[ok] probe {'path': '/datasets/list/aaronflouro/vqcc-33-62172-bundle', 'params': None, 'bytes': 834}
+[ok] probe {'path': '/datasets/list', 'params': {'search': 'vqcc'}, 'bytes': 1200}
+[ok] probe {'path': '/datasets/view/aaronflouro/vqcc-33-62172-bundle', 'params': None, 'bytes': 1200}
+[error] api_get {'path': '/datasets/files/aaronflouro/vqcc-33-62172-bundle', 'params': {}, 'error': 'RuntimeError: HTTP 404 /datasets/files/aaronflouro/vqcc-33-62172-bundle: \r\n\r\n<!DOCTYPE html>\r\n<html lang="en">\r\n\r\n<head>\r\n  <title>Kaggle: Your Home for Data Science</title>\r\n  <meta charset="utf-8" />\r\n    <meta name="robots" content="index, follow" />\r\n  <meta name="desc'}
+[ok] probe {'path': '/competitions/submissions/list/google-verifiable-quantum-circuit-compilation', 'params': None, 'bytes': 1200}
