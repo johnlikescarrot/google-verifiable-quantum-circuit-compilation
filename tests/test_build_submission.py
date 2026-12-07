@@ -198,7 +198,7 @@ def test_build_and_verify_submission_selects_private_salt_robust_candidate(tmp_p
     )
 
     assert summary["all_salts_pass"] is True
-    assert summary["worst_salt_gm_score"] > 35.36103
+    assert summary["worst_salt_gm_score"] > 35.49916
     assert "dqi_robust.kmb" in summary["candidate_provenance"]["dqi"] or (
         (tmp_path / "artifacts" / "submission.zip").is_file()
     )
