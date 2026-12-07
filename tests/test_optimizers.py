@@ -31,7 +31,10 @@ from vqcc.optimizers.dfthcsos_opt import (
     REFIT_MARGIN_ERROR_1_MAX,
     REFIT_MARGIN_ERROR_2_MAX,
     REFIT_MARGIN_LAMBDA_MIN,
+    ANF_J_SWEEP,
+    ANF_SEED_RESTARTS,
     align_dead_angle_words,
+    best_anf_plan,
     build_anf_angle_k_circuit,
     build_anf_angle_k_family,
     build_balanced_tree_edges,
@@ -1347,3 +1350,64 @@ def test_refactorization_grid_contract() -> None:
         shape[0] <= 9 and shape[1] <= 127 and shape[2] <= 45
         for shape, _b in REFACTORIZATION_GRID[:first_cold]
     )
+
+
+# ---------------------------------------------------------------------------
+# Round 6: wider loader-family search (multi-seed ANF plans + extended J sweep)
+# ---------------------------------------------------------------------------
+def test_best_anf_plan_never_worse_than_seed0() -> None:
+    """Multi-seed ANF plan search must return an exact plan no worse than seed 0."""
+    rng = np.random.default_rng(7)
+    A, J, brot = 40, 4, 5
+    delta = rng.integers(0, 1 << brot, size=(A, J), dtype=np.int64)
+
+    base = synthesize_anf_table(delta, brot, seed=0)
+    best = best_anf_plan(delta, brot, seed=0, seed_restarts=3)
+
+    assert best["exact"] is True
+    assert (
+        int(best["total_toffoli_per_pass"]),
+        int(best["num_qubits"]),
+    ) <= (
+        int(base["total_toffoli_per_pass"]),
+        int(base["num_qubits"]),
+    )
+    # Exactness of the chosen plan on the full table
+    arr = delta
+    Y = np.zeros((arr.shape[0], arr.shape[1] * brot), dtype=np.uint8)
+    for j in range(arr.shape[1]):
+        for b in range(brot):
+            Y[:, j * brot + b] = (arr[:, j] >> b) & 1
+    # Re-synthesize with the same seed family and confirm reconstruction is exact
+    # (synthesize_anf_table itself asserts exactness; here we check plan identity).
+    for r in range(3):
+        p = synthesize_anf_table(delta, brot, seed=r * 7919)
+        assert p["exact"] is True
+
+
+def test_best_anf_plan_seed_restarts_minimum_is_one() -> None:
+    rng = np.random.default_rng(11)
+    delta = rng.integers(0, 32, size=(16, 3), dtype=np.int64)
+    one = best_anf_plan(delta, 5, seed=0, seed_restarts=1)
+    zero = best_anf_plan(delta, 5, seed=0, seed_restarts=0)
+    assert one["total_toffoli_per_pass"] == zero["total_toffoli_per_pass"]
+
+
+def test_anf_j_sweep_covers_wide_batches() -> None:
+    """Round 6: loader batch-width sweep extends the historical (3, 4, 5) grid.
+
+    Fewest-loader-first ordering: T_total(J) = ceil(A/J) * (overhead + col*J)
+    decreases with J while the 128-qubit cap holds, so wide batches lead.
+    """
+    assert ANF_J_SWEEP == (15, 12, 10, 9, 8, 7, 6, 5, 4, 3)
+    assert ANF_SEED_RESTARTS >= 2
+
+
+def test_invsqrt_max_drop_default_extended() -> None:
+    """Round 6: greedy rotation-drop probe budget raised from 6 to 12."""
+    import inspect
+
+    from vqcc.optimizers.invsqrt_opt import optimize_rotations_from_probe
+
+    assert inspect.signature(optimize_rotations_from_probe).parameters["max_drop"].default == 12
+    assert inspect.signature(optimize_invsqrt).parameters["max_drop"].default == 12

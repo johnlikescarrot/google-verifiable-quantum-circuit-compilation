@@ -872,7 +872,7 @@ def optimize_rotations_from_probe(
     bits: np.ndarray,
     tol: np.ndarray,
     *,
-    max_drop: int = 6,
+    max_drop: int = 12,
 ) -> tuple[list[str] | None, dict[str, Any]]:
     """Run minimax LP rotation tuning and greedy dropping using pre-probed arrays."""
     sites, has_cond = find_rotation_sites(lines)
@@ -1213,7 +1213,7 @@ def build_compact_invsqrt_circuit(
     optimize_kmx: bool = True,
     verifiers_dir: Path | None = None,
     enable_lp: bool = False,
-    max_drop: int = 6,
+    max_drop: int = 12,
 ) -> tuple[Any, dict[str, Any]]:
     """Build a fresh compact Q<=40 invsqrt circuit via verified kickmix.CircuitBuilder APIs."""
     model = chebyshev_fixed_point_model(keep_bits=keep_bits, streaming=True, check_tol=True)
@@ -1629,7 +1629,7 @@ def optimize_invsqrt_existing(
     work_dir: Path,
     *,
     vdir: Path | None = None,
-    max_drop: int = 6,
+    max_drop: int = 12,
     enable_probe: bool = True,
     probe_fn: Callable[..., tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] | None = None,
     deadline: float | None = None,
@@ -1749,7 +1749,7 @@ def optimize_invsqrt(
     verifier_runner: Any | None = None,
     kickmix_dir: Path | str | None = None,
     verifiers_dir: Path | str | None = None,
-    max_drop: int = 6,
+    max_drop: int = 12,
     enable_probe: bool = True,
     probe_fn: Callable[..., tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] | None = None,
     verify_salts: Sequence[str] = ("",),
