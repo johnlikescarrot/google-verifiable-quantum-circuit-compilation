@@ -1,0 +1,20 @@
+source work/candidates/invsqrt/01_19ac00a3.kmb Q=36 toff=1762 ops=35426
+distinct qubits touched: 36 max=35
+   APPEND_TO_REGISTER q0 r0
+   APPEND_TO_REGISTER q1 r0
+   APPEND_TO_REGISTER q2 r0
+   APPEND_TO_REGISTER q3 r0
+   APPEND_TO_REGISTER q4 r0
+   APPEND_TO_REGISTER q5 r0
+   APPEND_TO_REGISTER q6 r0
+   APPEND_TO_REGISTER q7 r0
+   APPEND_TO_REGISTER q8 r0
+   APPEND_TO_REGISTER q9 r0
+Traceback (most recent call last):
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_invsqrt.py", line 100, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_invsqrt.py", line 62, in main
+    out_dir = Path(args.commit_dir)
+                   ^^^^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'commit_dir'
