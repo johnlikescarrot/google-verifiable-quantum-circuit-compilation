@@ -66,7 +66,9 @@ def run_check(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
 
     # Recover words using official verifier helper!
     circuits = [km.Circuit.from_file(str(dfth_dir / f"angle_k_{k}.kmb"), format="kmb") for k in range(15)]
-    rec_words = recover_words_from_circuits(circuits, num_vectors=A, num_angles=num_angles, brot=brot)
+    rec_words, _, _ = recover_words_from_circuits(
+        circuits, num_vectors=A, num_angles=num_angles, shots_per_address=1, seed=0
+    )
 
     word_diff = rec_words ^ angle_words
     diff_live = int(((word_diff != 0) & (~dead)).sum())
