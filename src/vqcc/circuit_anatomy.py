@@ -190,13 +190,26 @@ def kmb_v2_header_summary(path: Path | str) -> dict[str, Any]:
         ops_hdr = f.read(16)
         pkt_type, pkt_num_ops = struct.unpack("<2Q", ops_hdr)
         if int(pkt_type) != 1 or int(pkt_num_ops) != num_ops:
-            raise ValueError(
-                f"unexpected ops packet in {p}: version={version} num_qubits={num_qubits} "
-                f"num_bits={num_bits} num_registers={num_registers} num_ops={num_ops} "
-                f"pkt_type={int(pkt_type)} pkt_num_ops={int(pkt_num_ops)} "
-                f"ops_hdr_hex={ops_hdr.hex()} file_bytes={p.stat().st_size} "
-                f"section_counts={list(counts)}"
-            )
+            # The fixed header (which carries Q, the score-relevant width) is
+            # trustworthy even when the ops packet layout differs; report both
+            # instead of aborting so large dqi archives still yield Q.
+            return {
+                "file_bytes": p.stat().st_size,
+                "version": version,
+                "num_qubits": num_qubits,
+                "num_bits": num_bits,
+                "num_registers": num_registers,
+                "num_ops": num_ops,
+                "section_counts": list(counts),
+                "ops_packet_mismatch": {
+                    "pkt_type": int(pkt_type),
+                    "pkt_num_ops": int(pkt_num_ops),
+                    "ops_hdr_hex": ops_hdr.hex(),
+                    "head128_hex": (hdr + ops_hdr).hex(),
+                },
+                "opcode_histogram": {},
+                "two_operand_ops": 0,
+            }
 
         hist: Counter[int] = Counter()
         remaining = num_ops
@@ -452,8 +465,11 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 lines.append(f"- `.kmb` v2: Q=`{k['num_qubits']}`, bits=`{k['num_bits']}`, "
                              f"ops=`{k['num_ops']}`, two-operand ops=`{k['two_operand_ops']}`, "
                              f"file=`{k['file_bytes'] / 1e6:.1f} MB`")
+                if k.get("ops_packet_mismatch"):
+                    lines.append(f"- ops packet mismatch: `{k['ops_packet_mismatch']}`")
                 top = list(k["opcode_histogram"].items())[:8]
-                lines.append("- opcode histogram: " + ", ".join(f"`{op}` x{n}" for op, n in top))
+                if top:
+                    lines.append("- opcode histogram: " + ", ".join(f"`{op}` x{n}" for op, n in top))
             if "histogram" in e:
                 h = e["histogram"]
                 lines.append(f"- ops=`{h['total_ops']}`, qubits referenced=`{h['num_qubits_referenced']}`, "
