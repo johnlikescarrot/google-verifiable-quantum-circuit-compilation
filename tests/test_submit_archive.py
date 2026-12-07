@@ -83,3 +83,41 @@ def test_cli_writes_record(zip_file: Path, tmp_path: Path, monkeypatch, capsys):
     assert main(["--zip", str(zip_file), "--out", str(out)]) == 0
     assert json.loads(out.read_text())["status"] == "complete"
     assert "33.62520" in capsys.readouterr().out
+
+
+class _FlakyApi(_FakeApi):
+    def __init__(self, statuses, failures: int):
+        super().__init__(statuses)
+        self.failures = failures
+
+    def competition_submissions(self, competition):  # noqa: ARG002
+        if self.failures > 0:
+            self.failures -= 1
+            raise RuntimeError("HTTP 429 Too Many Requests")
+        return super().competition_submissions(competition)
+
+
+def test_submit_tolerates_transient_poll_errors(zip_file: Path):
+    api = _FlakyApi(["pending", "complete"], failures=2)
+    record = submit(zip_file, "x", api=api, sleep_fn=lambda _s: None, clock=lambda: 0.0)
+    assert record["status"] == "complete"
+    assert record["public_score"] == "33.62520"
+
+
+def test_submit_gives_up_after_repeated_poll_errors(zip_file: Path):
+    api = _FlakyApi(["complete"], failures=99)
+    record = submit(
+        zip_file, "x", api=api, sleep_fn=lambda _s: None, clock=lambda: 0.0, poll_after=True
+    )
+    assert record["status"] == "unknown"
+    assert api.submitted  # the submission itself still happened
+
+
+def test_poll_stops_at_deadline(zip_file: Path):
+    api = _FakeApi(["pending"] * 100)
+    ticks = iter(range(0, 10_000, 100))
+    record = submit(
+        zip_file, "x", api=api, sleep_fn=lambda _s: None,
+        clock=lambda: float(next(ticks)), poll_timeout_s=500.0,
+    )
+    assert record["status"] == "pending"
