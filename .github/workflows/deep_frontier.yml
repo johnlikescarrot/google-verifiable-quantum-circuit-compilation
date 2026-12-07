@@ -19,6 +19,11 @@ on:
         required: false
         default: true
         type: boolean
+  push:
+    branches:
+      - "arena/31419a2d-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/deep_frontier.yml"
 
 permissions:
   contents: write
