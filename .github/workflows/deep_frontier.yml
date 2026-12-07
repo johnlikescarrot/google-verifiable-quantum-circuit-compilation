@@ -1,0 +1,185 @@
+name: Deep Frontier Analysis
+
+# Branch-safe research workflow: downloads the 10 highest-scoring Kaggle code
+# entries (notebooks, output data, execution logs) plus competition inputs,
+# generates the top-10 analysis report and a deep circuit-anatomy report, and
+# commits `analysis/` back to the *dispatched branch* (never to main directly).
+# Uses its own concurrency group so crowded shared groups cannot cancel it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_kernels:
+        description: "Number of top-scoring Kaggle code entries to download"
+        required: false
+        default: "10"
+        type: string
+      download_aux_sources:
+        description: "Download referenced dataset and depth-1 kernel sources"
+        required: false
+        default: true
+        type: boolean
+  push:
+    branches:
+      - "arena/31419a2d-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/deep_frontier.yml"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: deep-frontier-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deep-frontier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN secret
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Download competition inputs and top-10 Kaggle code entries
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          AUX_FLAG=""
+          if [ "${{ github.event.inputs.download_aux_sources }}" = "false" ]; then
+            AUX_FLAG="--skip-aux-sources"
+          fi
+          python -m vqcc.kaggle_client \
+            --work-dir . \
+            --output-dir downloads \
+            --manifest analysis/top10_manifest.json \
+            --limit "${{ github.event.inputs.max_kernels || '10' }}" \
+            ${AUX_FLAG}
+
+      - name: Unpack downloaded submission.zip outputs for anatomy
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient, _safe_unpack_zip
+
+          client = KaggleClient(work_dir=".")
+          n = 0
+          for sub_zip in sorted(Path("downloads").rglob("submission.zip")):
+              target_dir = sub_zip.parent / "_unpacked" / sub_zip.stem
+              if target_dir.exists():
+                  continue
+              try:
+                  extracted = _safe_unpack_zip(
+                      sub_zip,
+                      target_dir,
+                      budget=client.budget,
+                      sha256_blobs=client._sha256_blobs,
+                  )
+                  n += 1
+                  print(f"Unpacked {len(extracted)} files from {sub_zip}")
+              except Exception as exc:
+                  print(f"Warning: failed to unpack {sub_zip}: {exc}")
+          print(f"Unpacked {n} submission.zip archives")
+          PY
+
+      - name: Analyze top-10 entries and generate report
+        run: |
+          python -m vqcc.analyze_entries \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --report analysis/ANALYSIS_REPORT.md
+
+      - name: Generate deep circuit anatomy report
+        run: |
+          python -m vqcc.circuit_anatomy \
+            --work-dir . \
+            --report analysis/CIRCUIT_ANATOMY.md \
+            --json-out analysis/circuit_anatomy.json
+
+      - name: Safety check and commit analysis to dispatched branch
+        run: |
+          set -euo pipefail
+          MAX_BYTES=$((95 * 1024 * 1024))
+          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md" "analysis/CIRCUIT_ANATOMY.md" "analysis/circuit_anatomy.json")
+
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
+
+          for f in "${ALLOWLIST[@]}"; do
+            if [ ! -f "${f}" ]; then
+              echo "::error::Missing expected output file: ${f}"
+              exit 1
+            fi
+            size=$(wc -c < "${f}")
+            if [ "${size}" -gt "${MAX_BYTES}" ]; then
+              echo "::error::File ${f} (${size} bytes) exceeds 95 MB limit."
+              exit 1
+            fi
+            if grep -qE "${SECRET_REGEX}" "${f}"; then
+              echo "::error::Potential secret or token detected in ${f}."
+              exit 1
+            fi
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -- "${ALLOWLIST[@]}"
+          if git diff --cached --quiet; then
+            echo "No analysis changes to commit."
+            exit 0
+          fi
+
+          if git diff --cached | grep -qE "${SECRET_REGEX}"; then
+            echo "::error::Potential secret detected in staged git diff."
+            exit 1
+          fi
+
+          git commit -m "chore(analysis): top-10 harvest + circuit anatomy from Actions [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "Push attempt ${attempt} failed; rebasing..."
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::error::Failed to push analysis commit to ${GITHUB_REF_NAME} after 3 attempts."
+          exit 1
+
+      - name: Upload analysis artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: deep-frontier-analysis
+          path: |
+            analysis/top10_manifest.json
+            analysis/ANALYSIS_REPORT.md
+            analysis/CIRCUIT_ANATOMY.md
+            analysis/circuit_anatomy.json
+          retention-days: 7
+          if-no-files-found: error

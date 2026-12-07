@@ -19,6 +19,14 @@ Implements:
    explicit >= 4 scratch qubit
    reservation (`num_qubits <= 128`), dead-entry alignment (`amp_tol <= 1e-13`),
    and atomic `submission.npz` + `purge_angle_files` staging.
+6. Reference-QROM `J` sweep (`_sweep_reference_family`): for fixed words and
+   weights `lambda_eff`/errors are invariant across `J`, so candidates are ranked
+   by the exact `predict_dfthcsos_cost` mirror of `resource_costs` and only the
+   predicted argmin is paid for with an official multi-salt verification.
+7. `brot` re-quantization sweep (`requantize_angle_words` + gauge/refit at the
+   target precision): coarser word registers cut `2*(N-1)*(2*brot-1)` Givens
+   Toffolis and `J*brot` persistence; each candidate must re-satisfy
+   `REFIT_MARGIN_*` before its families are re-ranked and verified.
 """
 
 from __future__ import annotations
@@ -890,6 +898,55 @@ def align_dead_angle_words(
                 words[r, c] = words[r - 1, c]
                 changed += 1
     return words, changed
+
+
+def requantize_angle_words(
+    angle_words: np.ndarray,
+    tree_edges: np.ndarray,
+    *,
+    source_brot: int,
+    target_brot: int,
+) -> np.ndarray:
+    """Re-encode `angle_words` from `source_brot` to `target_brot` bits.
+
+    Decodes the table at the source precision (exact inverse of the Givens
+    tree) and re-encodes with the same error-compensated reverse sweep as
+    `encode_u_to_angle_words`, so the coarser table absorbs each rotation's
+    residual into later edges instead of truncating independently.
+    """
+    if int(target_brot) == int(source_brot):
+        return np.array(angle_words, dtype=np.int64, copy=True)
+    if not (1 <= int(target_brot) <= 63 and 1 <= int(source_brot) <= 63):
+        raise ValueError("brot must be in [1, 63]")
+    decoded, _ = decode_angle_words(angle_words, tree_edges, int(source_brot))
+    return encode_u_to_angle_words(decoded, tree_edges, int(target_brot))
+
+
+def predict_dfthcsos_cost(
+    lambda_eff: float,
+    *,
+    angles_toffoli: int | float,
+    angles_qubits: int,
+    angles_selection: int,
+    angles_persistent: int,
+    heuristic: Mapping[str, int],
+) -> float:
+    """`lambda_eff * T_total * Q_total` for an ANGLE family + heuristic costs.
+
+    Mirrors `dfthcsos.scoreinfra.costs_prepare.resource_costs` exactly:
+    `T_total = angles_toffoli + heuristic["toffoli"]` (the simulator's mean
+    Toffoli-like count over both passes) and
+    `Q_total = heuristic_persistent + J*brot + max(heuristic_temp, angles_temp)`
+    with `angles_temp = angles_qubits - angles_selection - angles_persistent`.
+    Pure arithmetic so the J/brot sweeps can rank candidates before paying for
+    an official verification.
+    """
+    angles_temp = int(angles_qubits) - int(angles_selection) - int(angles_persistent)
+    persistent = int(heuristic["persistent_qubits"]) + int(angles_persistent)
+    temporary = max(int(heuristic["temporary_qubits"]), angles_temp)
+    toffoli = float(angles_toffoli) + int(heuristic["toffoli"])
+    qubits = persistent + temporary
+    return float(lambda_eff) * toffoli * qubits
 
 
 # ---------------------------------------------------------------------------
@@ -2395,6 +2452,10 @@ def optimize_dfthcsos(
     run_loader_cleanup: bool = True,
     run_compact_refactor: bool = True,
     run_anf_compiler: bool = True,
+    run_loader_jsweep: bool = True,
+    run_brot_sweep: bool = True,
+    brot_candidates: Sequence[int] = (6, 5),
+    jsweep_js: Sequence[int] = (2, 3, 4, 6, 8),
     max_seconds: float | None = None,
     baseline_cost: float | None = None,
 ) -> OptimizerResult:
@@ -2434,6 +2495,8 @@ def optimize_dfthcsos(
     weight_info: dict[str, Any] = {"status": "skipped"}
     compact_info: dict[str, Any] = {"status": "skipped"}
     anf_info: dict[str, Any] = {"status": "skipped"}
+    jsweep_info: dict[str, Any] = {"status": "skipped"}
+    brot_info: dict[str, Any] = {"status": "skipped"}
 
     try:
         # Step 1: Fast .kmx gate cleanup on existing angle_k_* files
@@ -2614,6 +2677,140 @@ def optimize_dfthcsos(
                         best_cost = c_ref
                         _copy_dfthcsos_dir(out_d, best_snapshot_dir)
 
+                # Helper: reference-QROM J sweep ranked by the exact lambda*T*Q
+                # prediction (lambda_eff is fixed for unchanged words, so only
+                # T_total/Q_total move across J) with an official verification
+                # of the predicted argmin only.
+                def _sweep_reference_family(
+                    tag: str,
+                    cand_words: np.ndarray,
+                    cand_brot: int,
+                    cand_lambda: float,
+                    cand_inputs: Any,
+                    cand_npz: dict[str, np.ndarray],
+                    j_values: Sequence[int],
+                    *,
+                    skip_j: int | None = None,
+                ) -> dict[str, Any]:
+                    nonlocal best_cost
+                    from dfthcsos.example_submission.angle_k_reference_circuit import (  # type: ignore
+                        build_angle_k_family,
+                        write_kmx_family,
+                    )
+                    from dfthcsos.scoreinfra.costs_prepare import heuristic_costs  # type: ignore
+
+                    w_shape = tuple(int(x) for x in np.asarray(cand_npz["W"]).shape)
+                    if len(w_shape) != 3:
+                        return {"status": "error", "error": f"bad W shape {w_shape}"}
+                    heur = heuristic_costs(
+                        int(cand_inputs.num_orbitals),
+                        w_shape[0],
+                        w_shape[1],
+                        w_shape[2],
+                        int(cand_brot),
+                    )
+                    tried: list[dict[str, Any]] = []
+                    ranked: list[tuple[float, int]] = []
+                    for j_try in j_values:
+                        if deadline is not None and time.monotonic() >= deadline:
+                            break
+                        if skip_j is not None and int(j_try) == int(skip_j):
+                            continue
+                        try:
+                            circs = build_angle_k_family(cand_words, int(cand_brot), int(j_try))
+                            rec_w, _, rec_tof = recover_words_from_circuits(
+                                circs,
+                                num_vectors=cand_inputs.num_vectors,
+                                num_angles=cand_inputs.num_orbitals - 1,
+                                shots_per_address=4,
+                                seed=1,
+                            )
+                            if not np.array_equal(rec_w, cand_words):
+                                tried.append({"J": int(j_try), "status": "word_mismatch"})
+                                continue
+                            angles_q = max(int(c.num_qubits) for c in circs)
+                            if angles_q > DFTHCSOS_QUBIT_CAP:
+                                tried.append({"J": int(j_try), "status": "over_cap", "qubits": angles_q})
+                                continue
+                            lay = register_layout(circs)
+                            pred = predict_dfthcsos_cost(
+                                cand_lambda,
+                                angles_toffoli=rec_tof,
+                                angles_qubits=angles_q,
+                                angles_selection=len(lay.selection),
+                                angles_persistent=int(lay.batch_size) * int(lay.brot),
+                                heuristic=heur,
+                            )
+                            tried.append(
+                                {
+                                    "J": int(j_try),
+                                    "status": "ranked",
+                                    "pred_cost": pred,
+                                    "toffoli": float(rec_tof),
+                                    "qubits": angles_q,
+                                }
+                            )
+                            ranked.append((pred, int(j_try)))
+                        except Exception as exc:
+                            tried.append({"J": int(j_try), "status": "error", "error": str(exc)})
+                    if not ranked:
+                        return {"status": "no_candidates", "tried": tried}
+                    ranked.sort(key=lambda item: (item[0], item[1]))
+                    best_pred, best_j = ranked[0]
+                    accepted: dict[str, Any] = {"J": best_j, "pred_cost": best_pred}
+                    if verifier_runner is not None:
+                        stage = out_d.parent / f"._{out_d.name}_{tag}_J{best_j}"
+                        if stage.exists():
+                            shutil.rmtree(stage, ignore_errors=True)
+                        stage.mkdir(parents=True, exist_ok=True)
+                        try:
+                            fam = build_angle_k_family(cand_words, int(cand_brot), best_j)
+                            purge_angle_files(stage)
+                            write_kmx_family(fam, stage, format="kmb", overwrite=True)
+                            _write_npz_atomic(stage / "submission.npz", cand_npz)
+                            ok_c, cost_c, _ = _verify_all_salts(verifier_runner, stage, verify_salts)
+                            accepted["verified"] = bool(ok_c)
+                            accepted["cost"] = cost_c
+                            if ok_c and cost_c is not None and best_pred > 0.0:
+                                accepted["pred_ratio"] = float(cost_c) / float(best_pred)
+                            if ok_c and cost_c is not None and (best_cost is None or cost_c < best_cost - 1e-6):
+                                best_cost = cost_c
+                                _copy_dfthcsos_dir(stage, best_snapshot_dir)
+                        except Exception as exc:
+                            accepted["status"] = "error"
+                            accepted["error"] = str(exc)
+                        finally:
+                            shutil.rmtree(stage, ignore_errors=True)
+                    return {"status": "ok", "tried": tried, "accepted": accepted}
+
+                # Step 2C-R: reference-family J sweep on the current best words
+                # (zero risk to lambda_eff / errors: words and weights unchanged).
+                if run_loader_jsweep and verifier_runner is not None and (
+                    deadline is None or time.monotonic() < deadline
+                ):
+                    try:
+                        lam_sweep = float(best_eff)
+                        if math.isfinite(lam_sweep) and lam_sweep > 0.0:
+                            jsweep_npz = dict(npz_dict)
+                            jsweep_npz["W"] = w_best
+                            jsweep_npz["H2_I"] = h2_best
+                            jsweep_npz["tree_edges"] = edges
+                            jsweep_npz["angle_words"] = words
+                            jsweep_info = _sweep_reference_family(
+                                "jsweep",
+                                words,
+                                brot,
+                                lam_sweep,
+                                inputs,
+                                jsweep_npz,
+                                jsweep_js,
+                                skip_j=int(layout.batch_size),
+                            )
+                        else:
+                            jsweep_info = {"status": "skipped", "reason": "no finite lambda_eff"}
+                    except Exception as exc:
+                        jsweep_info = {"status": "error", "error": str(exc)}
+
                 # Helper to sweep J in ANF_J_SWEEP with the Bilinear-ANF compiler on a
                 # candidate npz+words (multi-seed plan search per batch)
                 def _sweep_anf_on_candidate(
@@ -2684,6 +2881,97 @@ def optimize_dfthcsos(
                         )
                     finally:
                         shutil.rmtree(anf_stage, ignore_errors=True)
+
+                # Step 2E: brot re-quantization sweep. Coarser word registers cut
+                # the Givens cost 2*(N-1)*(2*brot-1) (and J*brot persistence);
+                # weights are gauge+refit'ed against REFIT_MARGIN_* at the new
+                # precision, then the reference J-sweep and ANF sweep re-rank
+                # families for the re-quantized table.
+                if run_brot_sweep and (deadline is None or time.monotonic() < deadline):
+                    brot_results: list[dict[str, Any]] = []
+                    u_now = reconstruct_u_vectors(words / float(1 << (brot - 1)), edges)
+                    for target_brot in brot_candidates:
+                        if deadline is not None and time.monotonic() >= deadline:
+                            break
+                        t_brot = int(target_brot)
+                        if not (1 <= t_brot < int(brot)):
+                            continue
+                        try:
+                            cand_words_b = requantize_angle_words(
+                                words, edges, source_brot=int(brot), target_brot=t_brot
+                            )
+                            u_new = reconstruct_u_vectors(
+                                cand_words_b / float(1 << (t_brot - 1)), edges
+                            )
+                            m_new = DFTHCModel.from_verifier_inputs(inputs, u_new)
+                            w_t, h2_t = w_best.copy(), h2_best.copy()
+                            w_g, h2_g, gm_b = optimize_orthogonal_gauge(m_new, w_t, h2_t)
+                            if gm_b.get("gauge_accepted"):
+                                w_t, h2_t = w_g, h2_g
+                            w_r, h2_r, rm_b = refit_weights_slsqp(
+                                m_new, w_t, h2_t, deadline=deadline
+                            )
+                            if rm_b.get("feasible") and math.isfinite(
+                                float(rm_b.get("lambda_eff_after", float("inf")))
+                            ):
+                                w_t, h2_t = w_r, h2_r
+                            ev_b = m_new.evaluate(w_t, h2_t, eps_smooth=0.0)
+                            entry_b: dict[str, Any] = {
+                                "target_brot": t_brot,
+                                "gauge_accepted": bool(gm_b.get("gauge_accepted")),
+                                "refit_feasible": bool(rm_b.get("feasible")),
+                                "error_1": float(ev_b["error_1"]),
+                                "error_2": float(ev_b["error_2"]),
+                                "E_gap": float(ev_b["E_gap"]),
+                                "Lambda": float(ev_b["Lambda"]),
+                                "lambda_eff": float(ev_b["lambda_eff"]),
+                            }
+                            feasible_b = (
+                                bool(ev_b["gap_in_domain"])
+                                and math.isfinite(float(ev_b["lambda_eff"]))
+                                and float(ev_b["error_1"]) <= REFIT_MARGIN_ERROR_1_MAX
+                                and float(ev_b["error_2"]) <= REFIT_MARGIN_ERROR_2_MAX
+                                and float(ev_b["E_gap"]) >= REFIT_MARGIN_E_GAP_MIN
+                                and float(ev_b["Lambda"]) >= REFIT_MARGIN_LAMBDA_MIN
+                            )
+                            entry_b["feasible"] = feasible_b
+                            if not feasible_b or (
+                                deadline is not None and time.monotonic() >= deadline
+                            ):
+                                brot_results.append(entry_b)
+                                continue
+                            lam_b = float(ev_b["lambda_eff"])
+                            cand_npz_b = dict(npz_dict)
+                            cand_npz_b["W"] = w_t
+                            cand_npz_b["H2_I"] = h2_t
+                            cand_npz_b["tree_edges"] = edges
+                            cand_npz_b["angle_words"] = cand_words_b
+                            entry_b["jsweep"] = _sweep_reference_family(
+                                f"brot{t_brot}",
+                                cand_words_b,
+                                t_brot,
+                                lam_b,
+                                inputs,
+                                cand_npz_b,
+                                jsweep_js,
+                            )
+                            b_stage = out_d.parent / f"._{out_d.name}_brot{t_brot}_anf"
+                            if b_stage.exists():
+                                shutil.rmtree(b_stage, ignore_errors=True)
+                            b_stage.mkdir(parents=True, exist_ok=True)
+                            try:
+                                _write_npz_atomic(b_stage / "submission.npz", cand_npz_b)
+                                entry_b["anf"] = _sweep_anf_on_candidate(
+                                    b_stage, cand_words_b, edges, t_brot, inputs, cand_npz_b
+                                )
+                            finally:
+                                shutil.rmtree(b_stage, ignore_errors=True)
+                            brot_results.append(entry_b)
+                        except Exception as exc:
+                            brot_results.append(
+                                {"target_brot": t_brot, "status": "error", "error": str(exc)}
+                            )
+                    brot_info = {"status": "ok", "candidates": brot_results}
 
                 # Step 2D: Joint (U, W, H2_I) 10-bit compact re-factorization + ANF sweep
                 if run_compact_refactor and (deadline is None or (deadline - time.monotonic()) > 20.0):
@@ -2801,6 +3089,8 @@ def optimize_dfthcsos(
             "weights": weight_info,
             "compact": compact_info,
             "anf": anf_info,
+            "jsweep": jsweep_info,
+            "brot": brot_info,
         },
         notes="dfthcsos optimization complete",
     )
@@ -2821,8 +3111,10 @@ __all__ = [
     "list_angle_files",
     "optimize_dfthcsos",
     "optimize_orthogonal_gauge",
+    "predict_dfthcsos_cost",
     "purge_angle_files",
     "refactorize_dfthcsos_compact",
     "refit_weights_slsqp",
+    "requantize_angle_words",
     "synthesize_anf_table",
 ]

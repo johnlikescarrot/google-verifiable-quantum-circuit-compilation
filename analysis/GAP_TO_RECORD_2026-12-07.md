@@ -58,9 +58,11 @@ Concretely, holding the other two tasks fixed, one of these must happen:
 ## 4. Why recombination cannot reach it
 
 The top-10 harvest deduplicates to **one** unique `invsqrt` artefact, **one** unique `dqi`
-artefact and **two** `dfthcsos` families across all ten entries
-(`analysis/ANALYSIS_REPORT.md` §3). Every public notebook above `33.62` ships the same three
-objects, and the two `dfthcsos` families differ by `0.002` GM. A portfolio builder can only
+artefact and **three** `dfthcsos` families across all ten entries
+(`analysis/ANALYSIS_REPORT.md` §3). Every notebook claiming `>= 33.623` ships the same
+three objects (family `738527f3287c`); the two extra families (`556125f9099b`,
+`bebd534847fd`) come only from the `21.37712` and `33.29009` entries, and the
+frontier-adjacent families differ by `0.002` GM. A portfolio builder can only
 select among artefacts; with a single candidate per task, selection is a no-op. The public
 frontier is `33.62521`, i.e. `0.00001` above our archive, and `1.0557x` short of the record.
 
@@ -78,7 +80,7 @@ saturated at the frontier.
 | 2 | `dqi` full ancilla elimination `Q: 900 -> 840` | `-12.96%` cost | `+4.6%` | `dqi` cost is `R(eps_+) * Q^2 * T`; dropping the 60 ancillas is worth more than any `T` reduction of the shipped decoder. Not observed in any public artefact. |
 | 3 | `dfthcsos` joint `(lambda_eff, T, Q)` reduction | `-15%` product | `+5.5%` | Round-5 compact refits `(9,105,45)` / `(8,118,45)` were infeasible (`error_1 ~ 0.09`, `error_2 ~ 0.19` vs `0.020`); a new factorization is needed. |
 | 4 | `invsqrt` rotation-precision relaxation | `n_rot=33`, `eps 2^-30 -> 2^-24` | `+0.5%` | Bounded: the whole rotation term is `<= 182` of `1670` equivalent Toffoli. Measured LP re-tune gain: `4e-6`. |
-| 5 | Portfolio re-selection among public artefacts | `0.002` GM across the two `dfthcsos` families | `+0.002%` | Already performed by `build_submission.py`; this is what produced `33.62502`. |
+| 5 | Portfolio re-selection among public artefacts | `0.002` GM across the frontier `dfthcsos` families | `+0.002%` | Already performed by `build_submission.py`; this is what produced `33.62502`. |
 
 Levers 1-3 are research problems, not pipeline problems: each needs a circuit family that
 does not exist in any public artefact today. Levers 4-5 are already exhausted and their
@@ -94,7 +96,26 @@ combined ceiling is `~0.5%`, i.e. `33.79` at best.
   archive across multiple salts, (b) a completed Kaggle submission, and (c) the leaderboard
   number. None of those three exist for a `> 35.49916` archive today.
 
-## 7. Reproduction
+## 7. Session delta (2026-12-07 14:43–15:05 UTC)
+
+- **Fresh top-10 harvest** (Actions run `47843695807`, manifest commit `ade0833`):
+  10/10 entries carry output; the leaderboard gained `lestep/vqcc-hybrid-v36` (claimed
+  `33.29009`, uses the shared `738527f3287c` dfthcsos family); `invsqrt` and `dqi` still
+  deduplicate to a single artefact each; public frontier unchanged at `33.62521`.
+- **Authenticated probe unchanged** (run `47841868425`, 14:26Z): record `35.49916` (#1),
+  `35.43960` (#2), `35.03188` (#3); our best Kaggle score `33.62520` (ref `59482755`);
+  `1 of 5` daily submission slots used. The `+17.66%` cost-product requirement is unchanged.
+- **Analysis wave merged**: PRs `#1`, `#3`–`#14` landed on `main` (including the closed-form
+  `score_model`, the always-submit `arena_submit_pipeline`, verifier-source probe
+  `run_probe_verifiers.yml`, and the selective `chemistry_challenger`); `#2` closed.
+  PR `#15` adds the complementary `analysis/STRATEGIC_ANALYSIS.md` + `circuit_anatomy`
+  measurements.
+- **Always-submit path exercised**: `arena_submit_pipeline` run `47847008652` dispatched on
+  `arena/f0cd317d-…` (fresh download + optimizers, budget 150 min, salts `,private-1`,
+  `submit=true`) to bypass the monotonic guard and consume a daily slot with the current
+  frontier archive; result pending at time of writing.
+
+## 8. Reproduction
 
 ```bash
 # 1. authenticated state
