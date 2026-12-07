@@ -249,7 +249,7 @@ def test_guard_quota_reservation_rules() -> None:
         _rec(4, now),
     ]
 
-    # Small delta (< 0.005) and <= 35.49916 => blocked by reserve
+    # Small delta (< 0.005) and <= TARGET_GM_SCORE => blocked by reserve
     small_gain = VerificationSummary(
         all_salts_pass=True,
         worst_salt_gm_score=34.002,

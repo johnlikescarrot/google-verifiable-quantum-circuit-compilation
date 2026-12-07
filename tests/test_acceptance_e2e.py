@@ -450,7 +450,7 @@ def test_e2e_m2_to_m3_guard_enforces_monotonic_salts_sha_and_quota(tmp_path: Pat
     manifest_path.parent.mkdir(parents=True)
     manifest_path.write_text(json.dumps({"entries": []}), encoding="utf-8")
 
-    # Build initial high-scoring submission (> 35.49916)
+    # Build initial high-scoring submission (> TARGET_GM_SCORE)
     runner_1 = VerifierRunner(
         paths=VerifierPaths(kickmix_dir=kickmix_dir, verifiers_dir=verifiers_dir),
         work_dir=m2_root,
@@ -738,13 +738,19 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     core_files = {
         "download_top10.yml",
         "build_and_optimize.yml",
+        "chemistry_challenger.yml",
         "submit_and_sync.yml",
+        "harvest_top10.yml",
+        "build_verify_submit.yml",
         "ci.yml",
+        "arena_submit_pipeline.yml",
+        "probe_kaggle.yml",
+        "run_probe_verifiers.yml",
     }
     actual_files = {p.name for p in wf_dir.glob("*.yml")}
     # Core pipeline workflows are mandatory; additional research workflows are
     # allowed but every workflow must parse and pass the secret scan below.
-    assert core_files <= actual_files
+    assert core_files <= actual_files, sorted(core_files - actual_files)
 
     parsed: dict[str, dict] = {}
     raw_texts: dict[str, str] = {}
@@ -765,6 +771,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     bo = parsed["build_and_optimize.yml"]
     ss = parsed["submit_and_sync.yml"]
     ci = parsed["ci.yml"]
+    pk = parsed["probe_kaggle.yml"]
 
     # Exact workflow_run name matching: M1 -> M2 -> M3
     assert dl["name"] == "Download and Analyze Top 10 Kaggle Entries"
@@ -789,8 +796,26 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert "candidate-${SHA12}" in raw_texts["build_and_optimize.yml"]
     assert "candidate-${SHA12}" in raw_texts["submit_and_sync.yml"]
 
+    # Arena always-submit pipeline: explicit dispatch, uploads, no secret interpolation of the token
+    ar = parsed["arena_submit_pipeline.yml"]
+    assert ar["name"] == "Arena Submit Pipeline"
+    ar_on = _on_block(ar)
+    assert "workflow_dispatch" in ar_on and "workflow_run" not in ar_on
+    ar_raw = raw_texts["arena_submit_pipeline.yml"]
+    assert "python -m vqcc.arena_submit" in ar_raw
+    assert "name: arena-submission" in ar_raw
+    assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in ar_raw
+    assert 'python-version: "3.13"' in ar_raw
+
     # Python 3.13 setup on all kickmix/verifier/pipeline workflows
-    for fname in ("download_top10.yml", "build_and_optimize.yml", "submit_and_sync.yml"):
+    for fname in (
+        "download_top10.yml",
+        "build_and_optimize.yml",
+        "chemistry_challenger.yml",
+        "submit_and_sync.yml",
+        "arena_submit_pipeline.yml",
+        "probe_kaggle.yml",
+    ):
         jobs = parsed[fname]["jobs"]
         for job_name, job_cfg in jobs.items():
             assert job_cfg["runs-on"] == "ubuntu-latest", f"{fname}:{job_name} must run on ubuntu-latest"
@@ -807,7 +832,13 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert str(int_py[0]["with"]["python-version"]) == "3.13"
 
     # KAGGLE_API_TOKEN passed strictly via secrets
-    for fname in ("download_top10.yml", "build_and_optimize.yml", "submit_and_sync.yml"):
+    for fname in (
+        "download_top10.yml",
+        "build_and_optimize.yml",
+        "chemistry_challenger.yml",
+        "submit_and_sync.yml",
+        "probe_kaggle.yml",
+    ):
         assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
 
     # Permissions & concurrency declarations
@@ -816,9 +847,36 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert ss["permissions"] == {"contents": "write", "actions": "read"}
     assert ci["permissions"] == {"contents": "read"}
 
+    # The read-only Kaggle probe must never echo or persist the bearer token
+    assert pk["permissions"] == {"contents": "write"}
+    assert "KAGGLE_API_TOKEN" in raw_texts["probe_kaggle.yml"]
+    for line in raw_texts["probe_kaggle.yml"].splitlines():
+        if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
+            raise AssertionError("probe workflow must not echo the KAGGLE_API_TOKEN value")
+
     for commit_wf_name in ("download_top10.yml", "submit_and_sync.yml"):
         conc = parsed[commit_wf_name].get("concurrency")
         assert conc == {"group": "repo-sync-main", "cancel-in-progress": False}
+
+    # Harvest + build/verify/submit workflows: Python 3.13, secret indirection, permissions
+    harvest = parsed["harvest_top10.yml"]
+    bvs = parsed["build_verify_submit.yml"]
+    for fname, wf in (("harvest_top10.yml", harvest), ("build_verify_submit.yml", bvs)):
+        for job_name, job_cfg in wf["jobs"].items():
+            assert job_cfg["runs-on"] == "ubuntu-latest", f"{fname}:{job_name} must run on ubuntu-latest"
+            py_steps = [
+                s for s in job_cfg["steps"] if str(s.get("uses", "")).startswith("actions/setup-python@")
+            ]
+            assert py_steps, f"{fname}:{job_name} missing actions/setup-python"
+            assert str(py_steps[0]["with"]["python-version"]) == "3.13"
+        assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
+        # never interpolate the secret into a run: line
+        assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
+    assert harvest["permissions"] == {"contents": "write", "actions": "write"}
+    assert bvs["permissions"] == {"contents": "write", "actions": "write"}
+    assert "vqcc.harvest" in raw_texts["harvest_top10.yml"]
+    assert "vqcc.portfolio_rank" in raw_texts["build_verify_submit.yml"]
+    assert "vqcc.submission_guard" in raw_texts["build_verify_submit.yml"]
 
 
 def test_build_and_optimize_workflow_round3_contracts() -> None:
@@ -856,6 +914,26 @@ def test_build_and_optimize_workflow_round3_contracts() -> None:
     )
     assert 'PYTHONPATH=src pytest -v -m "not integration" tests/' in test_step["run"]
     assert 'PYTHONPATH=src:downloads/competition/verifiers pytest -v -m "integration" tests/' in test_step["run"]
+
+    # A branch dispatch can run the selective challenger without merging it first.
+    dispatch_inputs = bo[True]["workflow_dispatch"]["inputs"]
+    assert dispatch_inputs["challenger_mode"]["type"] == "boolean"
+    checkout_step = next(s for s in steps if isinstance(s, dict) and s.get("name") == "Checkout repository")
+    assert checkout_step["with"]["ref"] == "${{ github.event_name == 'workflow_dispatch' && github.ref_name || 'main' }}"
+    challenger_step = next(
+        s for s in steps if isinstance(s, dict) and s.get("name") == "Run selective chemistry-parts challenger"
+    )
+    assert challenger_step["if"] == "inputs.challenger_mode"
+    assert "python -m vqcc.chemistry_challenger" in challenger_step["run"]
+    assert "--skip-competition-download" in challenger_step["run"]
+    regular_build_step = next(
+        s for s in steps if isinstance(s, dict) and s.get("name") == "Build, optimize, and multi-salt verify submission.zip"
+    )
+    assert regular_build_step["if"] == "${{ !inputs.challenger_mode }}"
+    require_step = next(
+        s for s in steps if isinstance(s, dict) and s.get("name") == "Require a verified challenger improvement"
+    )
+    assert "refusing to trigger submission" in require_step["run"]
 
 
 def test_workspace_state_schema_and_readme_sync_status() -> None:

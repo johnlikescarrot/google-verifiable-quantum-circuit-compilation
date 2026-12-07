@@ -49,10 +49,13 @@ Configure the Kaggle Bearer token strictly as a GitHub Actions Repository Secret
 | :--- | :--- | :--- |
 | `download_top10.yml` | `workflow_dispatch` / schedule | Downloads competition inputs, top-10 notebooks/outputs/logs (with `nextPageToken` pagination & SHA-256 deduplication), generates `analysis/top10_manifest.json` and `analysis/ANALYSIS_REPORT.md`, uploads `< 450 MB` `top10-bundle` artifact, and commits `analysis/` with `[skip ci]`. |
 | `build_and_optimize.yml` | `workflow_run` (`download_top10`) / `workflow_dispatch` | Runs targeted optimizers for `invsqrt`, `dqi`, and `dfthcsos`, verifies candidates across multiple salts (`""`, `private-1`, `private-2`, `private-3`), packages `artifacts/submission.zip`, and emits `artifacts/verification_summary.json`. |
+| `chemistry_challenger.yml` | `workflow_dispatch` | Selectively downloads chemistry metadata and only the referenced public parts, verifies candidate assemblies with the official verifier, and submits only an exact archive that passes every salt and beats the baseline. |
 | `submit_and_sync.yml` | `workflow_run` (`Build and Optimize Submission`) / `workflow_dispatch` | Downloads `verification-summary` and `submission.zip` (artifact or Release), runs `vqcc.submission_guard`, submits to Kaggle only on strict monotonic improvement, polls until `COMPLETE`/`ERROR`, uploads `submission.zip` to GitHub Release `submission-<sha12>`, and commits `state/best_submission.json` + `README.md` with `[skip ci]`. |
 | `ci.yml` | `push` / `pull_request` (`main`) | Runs mocked unit tests across Python `3.13` and `3.14`, plus Python `3.13` integration tests when competition binaries are present. |
 
 ## Verification & Monotonic Submission Guard
+
+Stage B selects among all verified candidate triples by maximizing the minimum geometric-mean score across tested salts (then prefers the best default-salt score). This is more faithful to the portfolio objective than independently minimizing each task's worst-salt cost; the chosen counts and scores are included in the verification summary.
 
 Kaggle evaluates submissions using a private `--salt` seed and enforces a strict limit of **`5` submissions per UTC day**. `src/vqcc/submission_guard.py` prevents wasted quota and score regressions:
 
