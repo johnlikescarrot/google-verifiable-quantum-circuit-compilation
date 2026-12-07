@@ -133,6 +133,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
+          import sys
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
@@ -141,8 +142,20 @@ jobs:
           need = need or not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
           need = need or not Path("downloads/competition/sample_submission/invsqrt.kmb").is_file()
           if need:
-              files = client.download_competition_files(output_dir="downloads")
-              print(f"Downloaded {len(files)} competition files.")
+              try:
+                  files = client.download_competition_files(output_dir="downloads")
+                  print(f"Downloaded {len(files)} competition files.")
+              except Exception as exc:  # noqa: BLE001 - diagnostics then soft-fail
+                  print(f"::error::competition download failed: {type(exc).__name__}: {exc}")
+                  ignored = getattr(client, "_ignored", None)
+                  if ignored:
+                      print(f"::warning::ignored entries: {ignored}")
+                  for path in sorted(Path("downloads").rglob("*")):
+                      if path.is_file():
+                          print(f"  have {path} ({path.stat().st_size} B)")
+                      elif path.is_dir():
+                          print(f"  dir  {path}/")
+                  sys.exit(0)
           else:
               print("Competition inputs already present.")
           PY
