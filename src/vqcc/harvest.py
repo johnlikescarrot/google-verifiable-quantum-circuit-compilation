@@ -214,14 +214,14 @@ def select_portfolio(
     assets = normalise_assets(entries)
 
     def _ok(rec: Mapping[str, Any]) -> bool:
-        sniff = rec.get("sniff")
         if not require_magic:
             return True
+        sniff = rec.get("sniff")
+        if not isinstance(sniff, Mapping):
+            return True  # not sniffed yet: accepted, verified later by the real verifier
         if rec.get("kind") == KIND_DFT_NPZ:
-            return bool(isinstance(sniff, Mapping) and sniff.get("arrays"))
-        if isinstance(sniff, Mapping):
-            return bool(sniff.get("kmb_v2_magic", True))
-        return True
+            return bool(sniff.get("arrays") or "error" not in sniff)
+        return bool(sniff.get("kmb_v2_magic", True))
 
     by_kind: dict[str, dict[str, dict[str, Any]]] = {}
     for rec in assets:
@@ -255,17 +255,25 @@ def select_portfolio(
             if float(angle_rec.get("score") or 0.0) > float(cur.get("score") or 0.0):
                 cur.update({"score": angle_rec["score"], "ref": angle_rec.get("ref"), "path": angle_rec.get("path")})
             continue
-        if kind not in (KIND_INVSQRT, KIND_DQI, KIND_DFT_NPZ):
+        if kind not in (KIND_INVSQRT, KIND_DQI, KIND_DFT_NPZ, KIND_ZIP):
             continue
         bucket = by_kind.setdefault(kind, {})
         sha = str(rec["sha256"])
         cur = bucket.get(sha)
         if cur is None:
-            bucket[sha] = {
+            entry_rec = {
                 **rec,
                 "support": 1,
                 "refs": [rec["ref"]] if rec.get("ref") else [],
             }
+            if kind == KIND_ZIP:
+                path = Path(str(rec.get("path") or ""))
+                info = describe_archive(path) if path.is_file() else {"readable": False, "valid": False}
+                info["completeness"] = sum(
+                    1 for key in ("has_invsqrt", "has_dqi", "has_npz") if info.get(key)
+                ) + (1 if info.get("angle_count") else 0)
+                entry_rec["archive"] = info
+            bucket[sha] = entry_rec
         else:
             cur["support"] = int(cur.get("support") or 0) + 1
             if rec.get("ref") and rec["ref"] not in cur["refs"]:
@@ -346,6 +354,9 @@ def select_portfolio(
     if best_group is None:
         blockers.append(f"no contiguous angle_k_* family with >= {min_angle_files} files")
 
+    archive_pool_index = {
+        str(r.get("sha256")): r for r in by_kind.get(KIND_ZIP, {}).values()
+    }
     source_archive = choose_source_archive(assets)
 
     # Structural evidence: a complete archive proves its own component set, so a
@@ -395,7 +406,64 @@ def select_portfolio(
         },
         "asset_count": len(assets),
         "ready": not blockers,
+        "archive_pool": sorted(
+            (
+                {
+                    "sha256": r.get("sha256"),
+                    "ref": r.get("ref"),
+                    "path": r.get("path"),
+                    "support": r.get("support"),
+                    "last_run": r.get("last_run"),
+                    "archive": r.get("archive"),
+                }
+                for r in archive_pool_index.values()
+            ),
+            key=lambda d: (
+                -int((d.get("archive") or {}).get("completeness") or 0),
+                -int(d.get("support") or 0),
+            ),
+        ),
     }
+
+
+def enrich_archive_records(
+    report: Mapping[str, Any],
+    work_dir: Path | str = ".",
+) -> list[dict[str, Any]]:
+    """Re-attach real paths + structural descriptions to archive asset records.
+
+    ``harvest/selection.json`` committed to git only holds hashes (binaries stay
+    out of git), so a later job must map each record back to its runner-local
+    file, and re-``describe_archive`` it to know which members exist.
+    """
+    root = Path(work_dir).resolve()
+    assets = normalise_assets(report.get("assets") or [])
+    refreshed: list[dict[str, Any]] = []
+    for rec in assets:
+        path = rec.get("path")
+        candidate = Path(str(path)) if path else None
+        if candidate is not None and not candidate.is_absolute():
+            candidate = root / candidate
+        if candidate is not None and candidate.is_file():
+            fresh = dict(rec)
+            fresh["path"] = str(candidate)
+            if fresh.get("kind") == KIND_ZIP:
+                fresh["archive"] = describe_archive(candidate)
+            refreshed.append(fresh)
+            continue
+        # fall back to the harvest layout: downloads/harvest/<rank>_<owner>__<slug>/<name>
+        ref = str(rec.get("ref") or "")
+        rank = rec.get("rank")
+        name = str(rec.get("name") or "")
+        if ref and rank is not None and name:
+            guess = root / "downloads" / "harvest" / f"{int(rank):02d}_{ref.replace('/', '__')}" / name
+            if guess.is_file():
+                fresh = dict(rec)
+                fresh["path"] = str(guess)
+                if fresh.get("kind") == KIND_ZIP:
+                    fresh["archive"] = describe_archive(guess)
+                refreshed.append(fresh)
+    return refreshed
 
 
 def zip_members(zip_path: Path | str) -> dict[str, zipfile.ZipInfo]:
@@ -470,7 +538,7 @@ def describe_archive(zip_path: Path | str) -> dict[str, Any]:
     try:
         members = zip_members(zip_path)
     except Exception as exc:  # pragma: no cover - corrupt archive
-        return {"valid": False, "error": f"{type(exc).__name__}: {exc}"}
+        return {"valid": False, "readable": False, "error": f"{type(exc).__name__}: {exc}"}
     names = set(normalise_members(members))
     angles = sorted(
         int(m.group(1)) for m in (_ANGLE_RE.search(n) for n in names) if m is not None
@@ -482,7 +550,9 @@ def describe_archive(zip_path: Path | str) -> dict[str, Any]:
     valid = has_inv and has_dqi and has_npz and contiguous
     return {
         "valid": valid,
+        "readable": True,
         "members": len(members),
+        "member_sample": sorted(names)[:12],
         "has_invsqrt": has_inv,
         "has_dqi": has_dqi,
         "has_npz": has_npz,
@@ -584,7 +654,15 @@ def choose_source_archive(entries: Iterable[Mapping[str, Any]]) -> dict[str, Any
             continue
         seen.add(sha)
         info = describe_archive(Path(str(rec.get("path") or "")))
-        if not info.get("valid"):
+        if not info.get("readable", True):
+            continue
+        found = sum(
+            1
+            for key in ("has_invsqrt", "has_dqi", "has_npz")
+            if info.get(key)
+        ) + (1 if info.get("angle_count") else 0)
+        info["completeness"] = found
+        if found == 0:
             continue
         rec = {**rec, "archive": info}
         rec["support"] = int(rec.get("support") or 1)
@@ -593,12 +671,13 @@ def choose_source_archive(entries: Iterable[Mapping[str, Any]]) -> dict[str, Any
     if not candidates:
         return None
 
-    def key(rec: dict[str, Any]) -> tuple[int, int, int, str]:
-        # Consensus first: an archive several kernels publish is the one the
-        # leaderboard has actually scored.  Recency breaks ties.
+    def key(rec: dict[str, Any]) -> tuple[int, int, int, int, str]:
+        # Complete archives first, then consensus support (an archive several
+        # kernels publish is the one the leaderboard has scored), then recency.
         return (
+            1 if (rec.get("archive") or {}).get("valid") else 0,
+            int((rec.get("archive") or {}).get("completeness") or 0),
             int(rec.get("support") or 0),
-            1 if rec.get("latest") else 0,
             int((rec.get("archive") or {}).get("angle_count") or 0),
             str(rec.get("last_run") or ""),
         )
@@ -910,6 +989,7 @@ def harvest_outputs(
             sha = str(info.get("sha256") or sha256_file(dest))
             record = {
                 "name": rel,
+                "kind": classify_asset(rel),
                 "path": _rel(dest, root),
                 "sha256": sha,
                 "size_bytes": size,
@@ -919,6 +999,8 @@ def harvest_outputs(
                 "group": _rel(dest.parent, root),
                 "last_run": row.get("last_run_time"),
             }
+            if record["kind"] in (KIND_INVSQRT, KIND_DQI, KIND_DFT_ANGLE):
+                record["sniff"] = sniff_kmb(dest)
             entry["downloaded"].append(record)
             b.files.append(record)
             report["assets"].append(record)
@@ -1034,6 +1116,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=10)
     parser.add_argument("--out-json", default="harvest/harvest_report.json")
     parser.add_argument("--assets-json", default=None)
+    parser.add_argument("--report", default="harvest/harvest_report.json")
+    parser.add_argument("--selection-out", default="harvest/selection_rebuilt.json")
     parser.add_argument("--selection-json", default="harvest/selection.json")
     parser.add_argument("--out-zip", default="artifacts/submission.zip")
     parser.add_argument("--no-download", action="store_true")
@@ -1071,12 +1155,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(summarize_report(report))
         return 0 if report["selection"]["ready"] else 1
 
-    # mode == zip
-    sel_path = Path(args.assets_json or args.selection_json)
-    if not sel_path.is_absolute():
-        sel_path = root / sel_path
-    payload = json.loads(sel_path.read_text(encoding="utf-8"))
-    selection = payload.get("selection", payload) if isinstance(payload, dict) else payload
+    # mode == zip: rebuild the selection from the freshly mirrored runner files
+    selection: dict[str, Any] = {}
+    report_path = Path(args.report if getattr(args, "report", None) else args.assets_json or args.selection_json)
+    if not report_path.is_absolute():
+        report_path = root / report_path
+    if report_path.is_file() and report_path.name != "selection.json":
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        assets = enrich_archive_records(report, root)
+        if assets:
+            selection = select_portfolio(assets)
+            out_sel = Path(args.selection_out)
+            if not out_sel.is_absolute():
+                out_sel = root / out_sel
+            _write_json(out_sel, selection)
+            print(f"Rebuilt selection from {report_path} -> {out_sel}")
+
+    if not selection:
+        sel_path = Path(args.assets_json or args.selection_json)
+        if not sel_path.is_absolute():
+            sel_path = root / sel_path
+        payload = json.loads(sel_path.read_text(encoding="utf-8"))
+        selection = payload.get("selection", payload) if isinstance(payload, dict) else payload
+
     if not selection.get("ready", True):
         print(f"Refusing to build: selection blockers {selection.get('blockers')}", file=sys.stderr)
         return 1

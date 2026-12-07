@@ -342,3 +342,54 @@ def test_nested_submission_prefix_is_normalised_on_staging(tmp_path: Path) -> No
     assert "dfthcsos/submission.npz" in names
     assert not any(n.startswith("submission/") for n in names)
     assert sum(1 for n in names if n.startswith("dfthcsos/angle_k_")) == 15
+
+
+def test_enrich_archive_records_reattaches_paths(tmp_path: Path) -> None:
+    from vqcc.harvest import enrich_archive_records
+
+    root = tmp_path
+    base = root / "downloads" / "harvest" / "01_x__y"
+    src = _write_submission_zip(base / "submission.zip")
+    report = {
+        "assets": [
+            {
+                "name": "submission.zip",
+                "kind": "submission_zip",
+                # committed selections carry runner-relative paths (possibly stale)
+                "path": "downloads/harvest/01_x__y/submission.zip",
+                "sha256": "deadbeef",
+                "size_bytes": src.stat().st_size,
+                "ref": "x/y",
+                "rank": 1,
+                "score": 33.6,
+                "last_run": "2026-12-07T00:00:00Z",
+                "group": "downloads/harvest/01_x__y",
+            }
+        ]
+    }
+    refreshed = enrich_archive_records(report, root)
+    assert len(refreshed) == 1
+    assert refreshed[0]["archive"]["valid"] is True
+    assert Path(refreshed[0]["path"]).is_file()
+
+
+def test_archive_pool_exposes_partial_archives(tmp_path: Path) -> None:
+    from vqcc.harvest import fingerprint, select_portfolio
+
+    root = tmp_path
+    base = root / "downloads/harvest/01_partial"
+    archive = base / "submission.zip"
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("submission/dfthcsos/submission.npz", b"PK\x03\x04npz")
+        for k in range(15):
+            zf.writestr(f"submission/dfthcsos/angle_k_{k}.kmb", KMB_MAGIC + bytes([k]))
+    rec = fingerprint(archive, rel_name=archive.relative_to(root).as_posix())
+    rec.update({"ref": "a/partial", "score": 33.0, "last_run": "x", "group": str(base)})
+
+    sel = select_portfolio([rec], require_archive=False)
+    assert sel["archive_pool"], "partial archives must be listed for reuse"
+    assert sel["archive_pool"][0]["archive"]["has_npz"] is True
+    assert sel["archive_pool"][0]["archive"]["has_invsqrt"] is False
+    # the npz inside the archive is still usable evidence
+    assert sel["dfthcsos_npz"]["member"] == "submission/dfthcsos/submission.npz"

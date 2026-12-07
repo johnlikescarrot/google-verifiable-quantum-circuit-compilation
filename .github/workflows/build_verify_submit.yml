@@ -159,30 +159,41 @@ jobs:
               --summary harvest/study_summary.json || echo "::warning::study report failed"
           fi
 
-      - name: Build candidate pool and pack harvested consensus archive
+      - name: Pack the best harvested portfolio as submission.zip
         run: |
           set -euo pipefail
           mkdir -p artifacts/certificates/harvest
-          PYTHONPATH=src python - <<'PY'
-          import json, shutil
-          from pathlib import Path
-          from vqcc.harvest import build_zip_from_selection, select_portfolio
-
-          sel_path = Path("harvest/selection.json")
-          if not sel_path.is_file():
-              print("::warning::no harvest selection; skipping consensus archive")
-              raise SystemExit(0)
-          payload = json.loads(sel_path.read_text())
-          selection = payload.get("selection", payload)
-          print("selection ready:", selection.get("ready"), "blockers:", selection.get("blockers"))
-          if not selection.get("ready"):
-              raise SystemExit(0)
-          out = build_zip_from_selection(
-              selection,
-              "artifacts/harvest/submission.zip",
-              staging_dir="artifacts/_harvest_stage",
-          )
-          print("packed", out, out.stat().st_size)
+          if [ ! -f harvest/harvest_report.json ]; then
+            echo "::warning::no harvest report; skipping consensus archive"
+            exit 0
+          fi
+          # authority: rebuild the selection from the runner-local files (the committed
+          # selection.json only carries hashes, binaries live on the runner)
+          PYTHONPATH=src python -m vqcc.harvest \
+            --work-dir . --mode zip \
+            --report harvest/harvest_report.json \
+            --selection-out harvest/selection_rebuilt.json \
+            --out-zip artifacts/harvest/submission.zip \
+            || echo "::warning::rebuild-from-report failed; falling back to committed selection"
+          if [ ! -f artifacts/harvest/submission.zip ]; then
+            PYTHONPATH=src python -m vqcc.harvest \
+              --work-dir . --mode zip \
+              --assets-json harvest/selection.json \
+              --out-zip artifacts/harvest/submission.zip \
+              || echo "::warning::no packable archive this run"
+          fi
+          ls -l artifacts/harvest/submission.zip 2>/dev/null || true
+          python - <<'PY'
+          import json, pathlib
+          for name in ("harvest/selection_rebuilt.json", "harvest/selection.json"):
+              p = pathlib.Path(name)
+              if not p.is_file():
+                  continue
+              sel = json.loads(p.read_text())
+              sel = sel.get("selection", sel)
+              print(name, "ready=", sel.get("ready"), "blockers=", sel.get("blockers"))
+              print("  source_archive:", (sel.get("source_archive") or {}).get("ref"),
+                    (sel.get("source_archive") or {}).get("archive"))
           PY
 
       - name: Verify harvested consensus archive (multi-salt, official verifiers)
