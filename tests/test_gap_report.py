@@ -115,3 +115,48 @@ def test_markdown_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
 def test_missing_costs_raise(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         analyse({"default_salt": {}, "per_salt": {}}, target_gm=35.0)
+
+
+def test_dqi_workspace_peak_surfaces_from_optimizer_diagnostics() -> None:
+    """Peak live-ancilla metrics from the DQI stream optimizer must reach the report.
+
+    The stream optimizer records the exact live-ancilla floor for the current
+    gate order; the gap report is what lands in the run log, so it has to carry
+    the numbers (peak, line, generations, span) or nobody can read them.
+    """
+    summary = dict(SUMMARY)
+    summary["optimizer_diagnostics"] = {
+        "dqi": {
+            "status": "ok",
+            "improved": False,
+            "metrics": {
+                "peak_live_ancillas": 60,
+                "peak_live_at_line": 118_442_109,
+                "peak_live_ancilla_ids": list(range(60)),
+                "ancilla_interval_span_max": 4_196_301,
+                "ancilla_generations": 60,
+                "protected_syndrome_qubits": 840,
+                "qubits_before": 900,
+                "qubits_after": 900,
+            },
+        }
+    }
+    report = analyse(summary, target_gm=35.49916)
+    ws = report["dqi_workspace_peak"]
+    assert ws is not None
+    assert ws["peak_live_ancillas"] == 60
+    assert ws["protected_syndrome_qubits"] == 840
+    dqi = next(t for t in report["tasks"] if t["task"] == "dqi")
+    joined = " ".join(dqi["alternatives"])
+    assert "workspace peak = 60 live ancillas" in joined
+    assert "Q cannot fall below 900" in joined  # 840 protected + 60 peak
+
+    md = render_markdown(report)
+    assert "DQI workspace: peak live ancillas **`60`**" in md
+    assert "`840`" in md
+
+    # Without diagnostics the report stays clean (older summaries).
+    plain = analyse(SUMMARY, target_gm=35.49916)
+    assert plain["dqi_workspace_peak"] is None
+    plain_dqi = next(t for t in plain["tasks"] if t["task"] == "dqi")
+    assert "workspace peak" not in " ".join(plain_dqi["alternatives"])
