@@ -134,11 +134,14 @@ jobs:
           run-id: ${{ steps.resolve_run.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Cache competition binaries (kickmix, verifiers, sample inputs)
-        uses: actions/cache@v4
+      - name: Restore competition binaries cache (kickmix, verifiers, sample inputs)
+        id: comp-cache-restore
+        uses: actions/cache/restore@v4
         with:
           path: downloads/competition
           key: competition-binaries-v1
+          restore-keys: |
+            competition-binaries-
 
       - name: Download competition binaries for chemistry challenger
         if: inputs.challenger_mode
@@ -169,19 +172,28 @@ jobs:
           kickmix_so = Path("downloads/competition/kickmix/kickmix.so")
           femoco_fcidump = Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump")
           if not kickmix_so.is_file() or not femoco_fcidump.is_file():
+              # Essentials first (~135 MB): everything the build + local
+              # verifiers need. Resumable per file across cached runs.
               last_exc = None
-              for attempt in (1, 2, 3):
+              for attempt in (1, 2, 3, 4):
                   try:
-                      comp_files = client.download_competition_files(output_dir="downloads")
-                      print(f"Downloaded {len(comp_files)} competition files.")
+                      ess = client.download_competition_essentials(output_dir="downloads")
+                      print(f"Downloaded/verified {len(ess)} essential competition files.")
                       last_exc = None
                       break
                   except Exception as exc:
                       last_exc = exc
-                      print(f"download_competition_files attempt {attempt} failed: {type(exc).__name__}: {exc}")
-                      time.sleep(30 * attempt)
+                      print(f"download_competition_essentials attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                      time.sleep(45 * attempt)
               if last_exc is not None:
                   raise last_exc
+              # Full bundle (sample_submission fallbacks etc.) is best effort:
+              # builds survive Kaggle 429s on the optional ~2 GB tail.
+              try:
+                  comp_files = client.download_competition_files(output_dir="downloads")
+                  print(f"Downloaded {len(comp_files)} competition files.")
+              except Exception as exc:
+                  print(f"::warning::Full competition download failed (non-fatal): {type(exc).__name__}: {exc}")
           else:
               print("Competition binaries and verifiers already present; skipping Kaggle competition download.")
 
@@ -246,6 +258,13 @@ jobs:
           git add -f analysis/DOWNLOAD_DIAG.txt
           git diff --cached --quiet || git commit -m "diag(build): download/backfill failure trace [skip ci]"
           git push origin "HEAD:${GITHUB_REF_NAME}" || true
+
+      - name: Save competition binaries cache (even on failure — resumable)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
 
       - name: Run selective chemistry-parts challenger
         if: inputs.challenger_mode

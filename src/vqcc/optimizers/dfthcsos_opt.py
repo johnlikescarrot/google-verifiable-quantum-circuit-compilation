@@ -15,7 +15,8 @@ Implements:
    `build_anf_angle_k_circuit`, `build_anf_angle_k_family`) with exact GF(2)
    linear predictor, shared basis monomials (`W_init <= min(max_temp - 4, 78)`),
    multi-seed plan search (`best_anf_plan`, `ANF_SEED_RESTARTS`), batch-width
-   sweep `ANF_J_SWEEP = (15, 12, 10, 9, 8, 7, 6, 5, 4, 3)` (fewest-loader-first),
+   sweep `ANF_J_SWEEP = (1, 2, 3, 4, 5, 6, 7, 8)` (narrow-first per the
+   documented mean-loader-T + batch-persistent-qubit metric semantics),
    explicit >= 4 scratch qubit
    reservation (`num_qubits <= 128`), dead-entry alignment (`amp_tol <= 1e-13`),
    and atomic `submission.npz` + `purge_angle_files` staging.
@@ -64,18 +65,15 @@ REFIT_MARGIN_ERROR_2_MAX = 0.019999
 REFIT_MARGIN_E_GAP_MIN = 3.914899
 REFIT_MARGIN_LAMBDA_MIN = 49.0001
 
-# Loader batch-width sweep: J angle columns per ANGLE_k circuit. The number of
-# loaders is ceil(num_angles / J); every loader pays a fixed ANF overhead
-# (shared basis init + per-batch terms) on top of its per-column cost, so
-# T_total(J) = ceil(A/J) * (overhead + column_cost * J) *is decreasing* in J as
-# long as the qubit cap `n_addr + J*brot + W + 4 <= 128` holds. J=5 is the
-# historical layout default (15 loaders x 858 T = 12,870); larger batches are
-# the cheapest available route to a lower T_total at identical word content.
-# Sweep order is fewest-loader-first so a deadline cut-off keeps the most
-# promising candidates; infeasible J values raise and are recorded as errors.
-# Every candidate is word-round-trip verified and multi-salt verified before it
-# can replace the incumbent family.
-ANF_J_SWEEP = (15, 12, 10, 9, 8, 7, 6, 5, 4, 3)
+# Loader batch-width sweep: J angle columns per ANGLE_k circuit. Documented
+# metric semantics (analysis/METRIC_INTERNALS_2026-12-07.md): `angles_toffoli`
+# is the MEAN per-shot loader Toffolis over the ANGLE_k family, and
+# `Q_total` includes `angles_persistent = batch_size * brot` plus the family's
+# max temporary qubits. Both score factors therefore shrink with SMALLER J,
+# so the sweep leads narrow-first; every candidate is word-round-trip verified
+# and multi-salt verified before it can replace the incumbent family, and
+# infeasible J values raise and are recorded as errors.
+ANF_J_SWEEP = (1, 2, 3, 4, 5, 6, 7, 8)
 
 # Independent seeded restarts of the GF(2) basis search per loader batch.
 ANF_SEED_RESTARTS = 2

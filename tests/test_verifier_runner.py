@@ -287,6 +287,17 @@ def test_kickmix_integration_sample_dfthcsos_math() -> None:
     sample_dft = Path("downloads/competition/sample_submission/dfthcsos")
     if not sample_dft.is_dir():
         pytest.skip("sample_submission/dfthcsos not present")
+    # The competition download can land partial sample data under Kaggle API
+    # rate limits; only exercise the math wiring on a complete family.
+    angle_files = sorted(sample_dft.glob("angle_k_*.kmb"))
+    contiguous = (
+        len(angle_files) > 0
+        and [p.name for p in angle_files]
+        == [f"angle_k_{i}.kmb" for i in range(len(angle_files))]
+        and all(p.stat().st_size > 0 for p in angle_files)
+    )
+    if not contiguous or not (sample_dft / "submission.npz").is_file():
+        pytest.skip("sample_submission/dfthcsos incomplete (partial competition download)")
     res = runner.verify_dfthcsos(sample_dft, shots_per_address=2, strict_margins=False)
     assert res["status"] == "PASS"
     assert res["num_qubits"] == 730

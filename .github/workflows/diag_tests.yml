@@ -1,0 +1,66 @@
+name: Diag Tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "arena/**"
+
+concurrency:
+  group: diag-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  diag-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Restore competition binaries cache
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+          restore-keys: |
+            competition-binaries-
+
+      - name: Download essential competition binaries (if cache empty)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ ! -f downloads/competition/kickmix/kickmix.so ]; then
+            python -c "from vqcc.kaggle_client import KaggleClient; c=KaggleClient(work_dir='.'); print(len(c.download_competition_essentials(output_dir='downloads')))"
+          else
+            echo "cache warm"
+          fi
+
+      - name: Run full test suite with diagnostics
+        run: |
+          mkdir -p artifacts
+          set -o pipefail
+          python -m pytest -q tests/ 2>&1 | tee artifacts/test_diag.txt
+
+      - name: Commit test diagnostics on failure
+        if: failure()
+        run: |
+          set -euo pipefail
+          mkdir -p analysis
+          cp artifacts/test_diag.txt analysis/TEST_DIAG.txt 2>/dev/null || echo "no test diag captured" > analysis/TEST_DIAG.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/TEST_DIAG.txt
+          git diff --cached --quiet || git commit -m "diag(tests): failing test trace [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true

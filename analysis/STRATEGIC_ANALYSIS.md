@@ -69,10 +69,20 @@ The 0.36 -> 33.625 journey was entirely structural rewrites. The remaining
    rotations at a cost of <86 extra CCX is a net win (1 CCX = 1 TEQ << 7.15).
    Candidate route: piecewise-quadratic Chebyshev loader with deferred phase
    (the compact builder `build_compact_invsqrt_circuit` is the testbed).
-3. **dfthcsos ANGLE loader T-count (~5% = +1.7% GM).**
-   12,870 Toffoli = 15 loaders x 858. The words are fixed (dead-word aligned);
-   the win must come from a cheaper XOR-oracle family per word at identical
-   content (bilinear-ANF family parameter search, J/sweep wider than (3,4,5)).
+3. **dfthcsos ANGLE loader family (~2-10% = +0.7-3.5% GM).**
+   The verifier cost is `lambda_eff * T_total * Q_total` where, per the
+   documented semantics (analysis/METRIC_INTERNALS_2026-12-07.md),
+   `angles_toffoli` is the **mean per-shot loader Toffolis** over the
+   ANGLE_k family (forward + reverse passes) and `Q_total` carries
+   `angles_persistent = batch_size * brot` plus the family's max temporary
+   qubits on top of the outer/inner state-prep widths. **Both score factors
+   shrink with SMALLER batches J**, so the sweep leads narrow-first
+   (`ANF_J_SWEEP = (1..8)`) at identical word content; every candidate is
+   word-round-trip verified and multi-salt verified before it can replace
+   the incumbent family, and the documented `T_total`/`Q_total` formulas
+   give the pre-verify prediction (`dfth_cost.py`). The Bilinear-ANF
+   compiler produces exact families at any J with multi-seed GF(2) basis
+   search (`best_anf_plan`) minimising per-loader Toffolis.
 
 Combined potential: `1.090 x 1.054 x 1.05` -> GM ≈ **35.79 > 35.49916**.
 

@@ -746,3 +746,44 @@ def test_download_auxiliary_sources_bounded_retries_and_cli_flags(
     assert captured["aux_max_kernels"] == 3
     assert captured["aux_max_datasets"] == 4
 
+
+def test_download_competition_essentials_covers_build_dependencies() -> None:
+    """Essentials must include kickmix + every verifier file the build reads."""
+    from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES
+
+    names = set(COMPETITION_ESSENTIAL_FILES)
+    assert "kickmix/kickmix.so" in names
+    assert "verifiers/dfthcsos/verify.py" in names
+    assert "verifiers/dfthcsos/FeMoCo76o113e.fcidump" in names
+    assert "verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz" in names
+    assert "verifiers/dqi/verify_submission_dqi.py" in names
+    assert "verifiers/invsqrt/verify_submission_invsqrt.py" in names
+    # Sample submissions are fallback candidates only and are deliberately
+    # excluded so the essentials download stays well under 200 MB.
+    assert not any(n.startswith("sample_submission/") for n in names)
+
+
+def test_download_competition_essentials_skips_existing_files(
+    tmp_path: Path,
+) -> None:
+    """Re-running with a warm cache must not re-download existing files."""
+    from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES
+
+    api = FakeKaggleApi(kernels=[], metadata_by_ref={}, output_pages_by_ref={})
+    client = KaggleClient(work_dir=tmp_path, api=api, min_free_disk_bytes=1024)
+    got = client.download_competition_essentials(
+        output_dir="downloads", names=COMPETITION_ESSENTIAL_FILES[:3]
+    )
+    assert [g["name"] for g in got] == list(COMPETITION_ESSENTIAL_FILES[:3])
+    assert api.downloaded_comp_files == list(COMPETITION_ESSENTIAL_FILES[:3])
+    for g in got:
+        assert (tmp_path / g["local_path"]).is_file()
+
+    # Second call: nothing re-downloaded.
+    again = client.download_competition_essentials(
+        output_dir="downloads", names=COMPETITION_ESSENTIAL_FILES[:3]
+    )
+    assert api.downloaded_comp_files == list(COMPETITION_ESSENTIAL_FILES[:3])
+    assert [g["name"] for g in again] == list(COMPETITION_ESSENTIAL_FILES[:3])
+
+
