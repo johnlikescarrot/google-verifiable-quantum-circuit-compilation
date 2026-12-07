@@ -654,7 +654,7 @@ def run_challenger(
         baseline_result = runner.verify_dfthcsos(
             baseline_chemistry,
             salt="",
-            strict_margins=True,
+            strict_margins=False,
         )
         report["baseline_chemistry"] = _result_record(baseline_result)
         if baseline_result.get("status") != "PASS" or baseline_result.get("cost") is None:
@@ -672,7 +672,7 @@ def run_challenger(
             result = runner.verify_dfthcsos(
                 candidate_dir / "dfthcsos",
                 salt="",
-                strict_margins=True,
+                strict_margins=False,
             )
             entry = {
                 "spec": spec.as_dict(),

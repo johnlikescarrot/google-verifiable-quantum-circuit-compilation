@@ -361,9 +361,12 @@ jobs:
               "improved": report.get("improved"),
               "conclusion": report.get("conclusion"),
               "error": report.get("error"),
-              "baseline": report.get("baseline_chemistry"),
+              "baseline": {
+                  "status": (report.get("baseline_chemistry") or {}).get("status"),
+                  "cost": (report.get("baseline_chemistry") or {}).get("cost"),
+                  "error": (report.get("baseline_chemistry") or {}).get("error"),
+              },
               "metadata": {k: v.get("status") for k, v in report.get("metadata", {}).items()},
-              "csv_headers": report.get("csv_headers", {}),
               "assemblies": [
                   {
                       "name": item.get("name"),
@@ -386,6 +389,9 @@ jobs:
           message = json.dumps(compact, separators=(",", ":"))
           message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
           print(f"::notice title=Chemistry challenger report::{message}")
+          headers = json.dumps(report.get("csv_headers", {}), separators=(",", ":"))
+          headers = headers.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::notice title=Chemistry catalogue headers::{headers}")
           PY
 
       - name: Require a verified challenger improvement
