@@ -35,16 +35,6 @@ on:
         type: boolean
   schedule:
     - cron: "17 */6 * * *"
-  push:
-    branches:
-      - "arena/71188850-google-verifiable-quantum-circ"
-    paths:
-      - ".github/workflows/build_verify_submit.yml"
-      - "src/vqcc/portfolio_rank.py"
-      - "src/vqcc/study_entries.py"
-      - "src/vqcc/harvest.py"
-      - "src/vqcc/verifier_runner.py"
-      - "src/vqcc/submission_guard.py"
 
 permissions:
   contents: write

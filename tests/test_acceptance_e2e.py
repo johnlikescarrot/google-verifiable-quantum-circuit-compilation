@@ -864,6 +864,11 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert harvest["permissions"] == {"contents": "write", "actions": "write"}
     assert bvs["permissions"] == {"contents": "write", "actions": "write"}
     assert "vqcc.harvest" in raw_texts["harvest_top10.yml"]
+    # both new workflows must be manual/schedule only so that PR merges and
+    # artifact-sync commits never queue heavyweight jobs (or push to main)
+    for fname in ("harvest_top10.yml", "build_verify_submit.yml"):
+        triggers = set(_on_block(parsed[fname]))
+        assert triggers == {"workflow_dispatch", "schedule"}, fname
     assert "vqcc.portfolio_rank" in raw_texts["build_verify_submit.yml"]
     assert "vqcc.arena_submit" in raw_texts["build_verify_submit.yml"]
 

@@ -13,13 +13,8 @@ on:
         required: false
         default: "true"
         type: boolean
-  push:
-    branches:
-      - "arena/71188850-google-verifiable-quantum-circ"
-    paths:
-      - ".github/workflows/harvest_top10.yml"
-      - "src/vqcc/harvest.py"
-      - "src/vqcc/study_entries.py"
+  schedule:
+    - cron: "23 3 * * *"
 
 permissions:
   contents: write
