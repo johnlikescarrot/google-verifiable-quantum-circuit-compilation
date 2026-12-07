@@ -117,6 +117,15 @@ def analyse(
     mult = plan.per_task_cost_multiplier
     gaps: list[TaskGap] = []
 
+    # Peak-workspace metrics recorded by the DQI stream optimizer (when present):
+    # the exact live-ancilla floor for the circuit's current gate order.
+    _dqi_metrics = ((summary.get("optimizer_diagnostics") or {}).get("dqi") or {}).get("metrics") or {}
+    workspace_peak = (
+        _dqi_metrics
+        if isinstance(_dqi_metrics, Mapping) and _dqi_metrics.get("peak_live_ancillas") is not None
+        else None
+    )
+
     for task in _TASKS:
         cost = costs[task]
         measured = _task_measured(summary, task, salt)
@@ -162,6 +171,17 @@ def analyse(
                     f"R {r_now:.5f} -> {r_now * mult:.5f} is impossible: the zero-failure floor is "
                     f"{r_floor:.5f}"
                 )
+            if workspace_peak:
+                peak = int(workspace_peak["peak_live_ancillas"])
+                floor = int(workspace_peak.get("protected_syndrome_qubits") or 0) + peak
+                alts.append(
+                    f"workspace peak = {peak} live ancillas at line "
+                    f"{workspace_peak['peak_live_at_line']} under the current gate order: "
+                    f"Q cannot fall below {floor} (protected + peak) without re-scheduling "
+                    f"gates, only renumbering — longest span "
+                    f"{workspace_peak.get('ancilla_interval_span_max')} lines across "
+                    f"{workspace_peak.get('ancilla_generations')} generations"
+                )
         else:
             lam = measured.get("lambda_eff")
             lam_s = f"{float(lam):.5f}" if lam else "?"
@@ -202,6 +222,7 @@ def analyse(
         "all_salts_pass": bool(summary.get("all_salts_pass", False)),
         "submission_zip_sha256": summary.get("submission_zip_sha256"),
         "worst_salt_gm_score": summary.get("worst_salt_gm_score"),
+        "dqi_workspace_peak": dict(workspace_peak) if workspace_peak else None,
     }
 
 
@@ -216,6 +237,16 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         f"- All salts pass: `{report['all_salts_pass']}` · "
         f"worst-salt GM `{report['worst_salt_gm_score']}` · "
         f"zip `{str(report.get('submission_zip_sha256'))[:12]}`",
+    ]
+    ws = report.get("dqi_workspace_peak")
+    if ws:
+        lines.append(
+            f"- DQI workspace: peak live ancillas **`{ws['peak_live_ancillas']}`** at line "
+            f"`{ws['peak_live_at_line']}` (protected `{ws.get('protected_syndrome_qubits')}`, "
+            f"`{ws.get('ancilla_generations')}` generations, longest span "
+            f"`{ws.get('ancilla_interval_span_max')}` lines)"
+        )
+    lines += [
         "",
         "| Benchmark | Cost | Ratio | Cost budget | Must remove | Primary lever |",
         "| :--- | ---: | ---: | ---: | ---: | :--- |",
