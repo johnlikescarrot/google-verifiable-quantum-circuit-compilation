@@ -144,3 +144,24 @@ def test_report_and_markdown_are_consistent() -> None:
     assert "1.1630x" in md
     comps = reproduce_baseline()
     assert all(c.cost > 0 for c in comps.values())
+
+
+def test_single_levers_cannot_reach_the_record_alone() -> None:
+    """Documents the headline finding: no single exhausted lever reaches 35.49916."""
+    costs = baseline_costs()
+    from vqcc.score_model import single_task_multiplier
+
+    # dqi at Q=864 (36 fewer ancillas) is the best structural single move we can name.
+    q_ratio = (864.0 / 900.0) ** 2
+    dqi_only = gm_score(dict(costs, dqi=costs["dqi"] * q_ratio))
+    assert dqi_only < 35.49916
+    assert dqi_only / gm_score(costs) - 1.0 == pytest.approx(0.0279, abs=5e-4)
+
+    # Even a 15% invsqrt cut lands just short (35.4968 < 35.49916): the record needs a
+    # 15.02% single-task cut or two structural moves combined.
+    inv_only = gm_score(dict(costs, invsqrt=costs["invsqrt"] * 0.85))
+    assert inv_only < 35.49916 < gm_score(dict(costs, invsqrt=costs["invsqrt"] * 0.8498))
+
+    # One-task multipliers are all far below 1 (14-15% cuts), never near the 5.3% each.
+    for task in ("invsqrt", "dqi", "dfthcsos"):
+        assert single_task_multiplier(35.49916, task) == pytest.approx(0.84983, abs=1e-5)

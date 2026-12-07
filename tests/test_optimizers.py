@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import inspect
 import shutil
 import struct
@@ -1321,6 +1322,57 @@ def test_kickmix_integration_anf_multitarget_zero_qprod_fanout() -> None:
             out_vals |= out_bits[b].astype(np.int64) << b
         expected = delta[:, 0] ^ z_init_val
         assert np.array_equal(out_vals, expected)
+
+
+def test_invsqrt_drop_search_superset_beats_prefix_order() -> None:
+    """A droppable rotation hidden behind a smaller-but-required one.
+
+    The prefix routine only tries ``{smallest}``, ``{smallest, second}``, ... so a
+    rotation that must stay blocks everything behind it. ``search_drop_sets``
+    evaluates every subset it needs and must find the strictly cheaper single drop.
+    """
+    from vqcc.optimizers.invsqrt_opt import rotation_t_cost, search_drop_sets
+
+    n_x = 64
+    bits = np.zeros((2, n_x), dtype=np.uint8)
+    bits[0, :] = 1                        # rotation 0: 2^22 units on the lower half
+    bits[1, 32:] = 1                      # rotation 1: smaller, but only on x >= 32
+    tol = np.full(n_x, 1.0e13, dtype=np.float64)
+    theta = (float(2.0**22), float(2.0**18))
+    err = theta[0] * bits[0] + theta[1] * bits[1]
+    alphas = [Fraction(int(t), 2**63) for t in theta]
+
+    m0 = float((tol - np.abs(err)).min())
+    sol = search_drop_sets(err, bits, tol, alphas, max_drop=2, lp_budget=24, beam=4)
+    assert sol is not None
+    # rotation 1 is the second-smallest angle, so a prefix order never reaches it
+    assert 1 in sol["drop"]
+    assert sol["rot_t"] < rotation_t_cost(2, m0)
+    keep = sol["active"]
+    assert rotation_t_cost(len(keep), sol["margin"]) == pytest.approx(sol["rot_t"])
+
+
+def test_invsqrt_drop_search_matches_verifier_cost_model() -> None:
+    rng = np.random.default_rng(5)
+    k_rot, n_x = 12, 200
+    tol = np.full(n_x, 5.0e7, dtype=np.float64)
+    theta_u = np.array(
+        [float(rng.integers(1, 4)) * 2.0 ** int(rng.integers(6, 13)) for _ in range(k_rot)]
+    )
+    bits = (rng.random((k_rot, n_x)) < 0.6).astype(np.uint8)
+    err = sum(theta_u[k] * bits[k] for k in range(k_rot))
+    alphas = [Fraction(int(t), 2**63) for t in theta_u]
+
+    from vqcc.optimizers.invsqrt_opt import search_drop_sets
+
+    sol = search_drop_sets(err, bits, tol, alphas, max_drop=4, lp_budget=60, beam=4)
+    assert sol is not None
+    keep = sol["active"]
+    assert len(keep) >= k_rot - 4
+    # independent re-derivation of the verifier's cost model from the returned margin
+    eps = math.pi * sol["margin"] / (2.0**64 * len(keep))
+    expected = len(keep) * (0.56 * math.log2(1.0 / eps) + 5.3)
+    assert sol["rot_t"] == pytest.approx(expected, rel=1e-12)
 
 
 def test_refactorization_grid_contract() -> None:
