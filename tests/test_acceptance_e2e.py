@@ -735,18 +735,20 @@ def test_e2e_m3_repo_sync_size_secret_and_readme_with_real_git(tmp_path: Path) -
 def test_workflows_yaml_wiring_and_security_contracts() -> None:
     """Verify YAML validity, workflow_run chain, Python 3.13, secrets, permissions, and concurrency."""
     wf_dir = REPO_ROOT / ".github" / "workflows"
-    expected_files = {
+    core_files = {
         "download_top10.yml",
         "build_and_optimize.yml",
         "submit_and_sync.yml",
         "ci.yml",
     }
     actual_files = {p.name for p in wf_dir.glob("*.yml")}
-    assert actual_files == expected_files
+    # Core pipeline workflows are mandatory; additional research workflows are
+    # allowed but every workflow must parse and pass the secret scan below.
+    assert core_files <= actual_files
 
     parsed: dict[str, dict] = {}
     raw_texts: dict[str, str] = {}
-    for fname in sorted(expected_files):
+    for fname in sorted(actual_files):
         text = (wf_dir / fname).read_text(encoding="utf-8")
         raw_texts[fname] = text
         data = yaml.safe_load(text)
