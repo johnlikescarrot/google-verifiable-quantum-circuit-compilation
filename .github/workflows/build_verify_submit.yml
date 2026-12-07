@@ -137,18 +137,6 @@ jobs:
               --summary harvest/study_summary.json || echo "::warning::study report failed"
           fi
 
-      - name: Study harvested entries (analysis/TOP10_STUDY.md)
-        if: always()
-        run: |
-          set -euo pipefail
-          if [ -f harvest/harvest_report.json ]; then
-            PYTHONPATH=src python -m vqcc.study_entries \
-              --work-dir . \
-              --report harvest/harvest_report.json \
-              --out analysis/TOP10_STUDY.md \
-              --summary harvest/study_summary.json || echo "::warning::study report failed"
-          fi
-
       - name: Pack the best harvested portfolio as submission.zip
         run: |
           set -euo pipefail
@@ -223,6 +211,60 @@ jobs:
             --salts "${{ inputs.salts || ',private-1,private-2,private-3' }}" \
             ${OPT_FLAG} || echo "::warning::pipeline build failed or timed out"
 
+      - name: Promote the best verified candidate Release if this run produced none
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -s artifacts/best_zip.txt ]; then
+            echo "this run produced a verified archive: $(tail -1 artifacts/best_zip.txt)"
+            exit 0
+          fi
+          mkdir -p artifacts/releases
+          gh release list --limit 40 --json tagName \
+            --jq '.[]|select(.tagName|startswith("candidate-"))|.tagName' > artifacts/releases/tags.txt || true
+          : > artifacts/releases/ranked.tsv
+          while read -r TAG; do
+            [ -n "${TAG}" ] || continue
+            DIR="artifacts/releases/${TAG}"
+            mkdir -p "${DIR}"
+            if gh release download "${TAG}" -p verification_summary.json -D "${DIR}" --clobber 2>/dev/null; then
+              python - "${DIR}/verification_summary.json" "${TAG}" >> artifacts/releases/ranked.tsv <<'PY'
+          import json, sys
+          try:
+              d = json.load(open(sys.argv[1]))
+          except Exception:
+              raise SystemExit(0)
+          worst = float(d.get("worst_salt_gm_score") or 0.0)
+          all_pass = 1 if d.get("all_salts_pass") else 0
+          print(f"{worst:.5f}\t{all_pass}\t{sys.argv[2]}")
+          PY
+            fi
+          done < artifacts/releases/tags.txt
+          if [ ! -s artifacts/releases/ranked.tsv ]; then
+            echo "::warning::no candidate Release carries a verification summary"
+            exit 0
+          fi
+          BEST="$(sort -k1,1nr -k2,2nr artifacts/releases/ranked.tsv | head -1)"
+          WORST="$(echo "${BEST}" | cut -f1)"
+          PASS="$(echo "${BEST}" | cut -f2)"
+          TAG="$(echo "${BEST}" | cut -f3)"
+          echo "best known candidate: ${TAG} worst_salt=${WORST} all_pass=${PASS}"
+          if [ "${PASS}" != "1" ]; then
+            echo "::warning::best known candidate did not pass all salts; not submitting"
+            exit 0
+          fi
+          DEST="artifacts/certificates/${TAG}"
+          mkdir -p "${DEST}"
+          gh release download "${TAG}" -p submission.zip -p verification_summary.json -D "${DEST}" --clobber
+          [ -f "${DEST}/submission.zip" ] || { echo "::warning::no submission.zip in ${TAG}"; exit 0; }
+          PYTHONPATH=src python -m vqcc.portfolio_rank \
+            --cert-dir artifacts/certificates \
+            --out artifacts/rank_report.json \
+            --print-best-zip > artifacts/best_zip.txt || true
+          echo "promoted: $(tail -1 artifacts/best_zip.txt 2>/dev/null || echo none)"
+
       - name: Rank certificates and select best archive
         run: |
           set -euo pipefail
@@ -249,35 +291,6 @@ jobs:
               )
           step_summary.write_text("\n".join(lines) + "\n")
           PY
-
-      - name: Fallback - always have the best known verified archive
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [ -s artifacts/best_zip.txt ]; then
-            echo "best archive present: $(tail -1 artifacts/best_zip.txt)"
-            exit 0
-          fi
-          echo "::notice::no verified build this run; promoting the best known candidate Release"
-          TAG="$(gh release list --limit 20 --json tagName,createdAt \
-                  --jq '[.[]|select(.tagName|startswith("candidate-"))]|sort_by(.createdAt)|last|.tagName' || true)"
-          if [ -z "${TAG:-}" ] || [ "${TAG}" = "null" ]; then
-            echo "::warning::no candidate Release exists; nothing to fall back to"
-            exit 0
-          fi
-          mkdir -p artifacts/fallback
-          gh release download "${TAG}" -p submission.zip -p verification_summary.json -D artifacts/fallback --clobber
-          if [ -f artifacts/fallback/submission.zip ] && [ -f artifacts/fallback/verification_summary.json ]; then
-            mkdir -p artifacts/certificates/fallback
-            mv artifacts/fallback/submission.zip artifacts/certificates/fallback/submission.zip
-            mv artifacts/fallback/verification_summary.json artifacts/certificates/fallback/verification_summary.json
-            PYTHONPATH=src python -m vqcc.portfolio_rank \
-              --cert-dir artifacts/certificates \
-              --out artifacts/rank_report.json \
-              --print-best-zip > artifacts/best_zip.txt || true
-            echo "::notice::fallback archive from ${TAG}: $(tail -1 artifacts/best_zip.txt 2>/dev/null || echo none)"
-          fi
 
       - name: Stage best archive for submission
         run: |
