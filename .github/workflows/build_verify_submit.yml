@@ -224,46 +224,24 @@ jobs:
           mkdir -p artifacts/releases
           gh release list --limit 40 --json tagName \
             --jq '.[]|select(.tagName|startswith("candidate-"))|.tagName' > artifacts/releases/tags.txt || true
-          : > artifacts/releases/ranked.tsv
           while read -r TAG; do
             [ -n "${TAG}" ] || continue
-            DIR="artifacts/releases/${TAG}"
-            mkdir -p "${DIR}"
-            if gh release download "${TAG}" -p verification_summary.json -D "${DIR}" --clobber 2>/dev/null; then
-              python - "${DIR}/verification_summary.json" "${TAG}" >> artifacts/releases/ranked.tsv <<'PY'
-          import json, sys
-          try:
-              d = json.load(open(sys.argv[1]))
-          except Exception:
-              raise SystemExit(0)
-          worst = float(d.get("worst_salt_gm_score") or 0.0)
-          all_pass = 1 if d.get("all_salts_pass") else 0
-          print(f"{worst:.5f}\t{all_pass}\t{sys.argv[2]}")
-          PY
-            fi
+            gh release download "${TAG}" -p verification_summary.json \
+              -D "artifacts/releases/${TAG}" --clobber 2>/dev/null || true
           done < artifacts/releases/tags.txt
-          if [ ! -s artifacts/releases/ranked.tsv ]; then
-            echo "::warning::no candidate Release carries a verification summary"
-            exit 0
-          fi
-          BEST="$(sort -k1,1nr -k2,2nr artifacts/releases/ranked.tsv | head -1)"
-          WORST="$(echo "${BEST}" | cut -f1)"
-          PASS="$(echo "${BEST}" | cut -f2)"
-          TAG="$(echo "${BEST}" | cut -f3)"
-          echo "best known candidate: ${TAG} worst_salt=${WORST} all_pass=${PASS}"
-          if [ "${PASS}" != "1" ]; then
-            echo "::warning::best known candidate did not pass all salts; not submitting"
-            exit 0
-          fi
-          DEST="artifacts/certificates/${TAG}"
-          mkdir -p "${DEST}"
-          gh release download "${TAG}" -p submission.zip -p verification_summary.json -D "${DEST}" --clobber
-          [ -f "${DEST}/submission.zip" ] || { echo "::warning::no submission.zip in ${TAG}"; exit 0; }
-          PYTHONPATH=src python -m vqcc.portfolio_rank \
+          PYTHONPATH=src python -m vqcc.promote \
+            --release-dir artifacts/releases \
             --cert-dir artifacts/certificates \
-            --out artifacts/rank_report.json \
-            --print-best-zip > artifacts/best_zip.txt || true
-          echo "promoted: $(tail -1 artifacts/best_zip.txt 2>/dev/null || echo none)"
+            --out artifacts/promote.json || { echo "::warning::nothing to promote"; exit 0; }
+          TAG="$(python -c "import json;print(json.load(open('artifacts/promote.json'))['promoted_tag'])")"
+          gh release download "${TAG}" -p submission.zip \
+            -D "artifacts/releases/${TAG}" --clobber
+          PYTHONPATH=src python -m vqcc.promote \
+            --release-dir artifacts/releases \
+            --cert-dir artifacts/certificates \
+            --out artifacts/promote.json --print-zip > artifacts/promote_zip.txt
+          tail -1 artifacts/promote_zip.txt > artifacts/best_zip.txt
+          echo "promoted $(cat artifacts/best_zip.txt)"
 
       - name: Rank certificates and select best archive
         run: |
