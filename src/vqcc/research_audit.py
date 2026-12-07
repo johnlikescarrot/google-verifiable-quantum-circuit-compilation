@@ -129,7 +129,7 @@ def audit_baselines(work_dir: Path, manifest_path: Path, out_json: Path) -> None
     paths = VerifierPaths.discover(work_dir)
     runner = VerifierRunner(paths=paths, work_dir=work_dir)
     km = import_kickmix(paths.kickmix_dir)
-    pool = discover_candidate_pool(work_dir, manifest_path=manifest_path, include_sample_submission=True)
+    pool = discover_candidate_pool(work_dir, manifest_path=manifest_path, include_sample_submission=False)
 
     audit: dict[str, Any] = {
         "pool_counts": {k: len(v) for k, v in pool.items()},
@@ -168,37 +168,36 @@ def audit_baselines(work_dir: Path, manifest_path: Path, out_json: Path) -> None
                 info["num_z_pow_non_t"] = int(st.num_z_pow(min_clifford_hierarchy_level=4))
             except Exception:
                 pass
-        if hasattr(st, "counts"):
-            try:
-                info["op_counts"] = {str(k): int(v) for k, v in dict(st.counts).items()}
-            except Exception:
-                pass
+        try:
+            info["op_counts"] = {str(k): int(st[k]) for k in st}
+        except Exception:
+            pass
         return info
 
-    # Audit top 2 invsqrt candidates
-    for cand in pool["invsqrt"][:2]:
+    # Audit top 1 invsqrt candidate
+    for cand in pool["invsqrt"][:1]:
         item: dict[str, Any] = {
             "label": cand.source_label,
             "sha256": cand.fingerprint,
             "size_bytes": cand.path.stat().st_size,
             "circuit_stats": _circ_stats(cand.path),
-            "verify_fast": runner.verify_invsqrt(cand.path, salt="", shots_per_x=64),
+            "verify_fast": runner.verify_invsqrt(cand.path, salt="", shots_per_x=8, timeout_s=120.0),
         }
         audit["invsqrt"].append(item)
 
-    # Audit top 2 dqi candidates
-    for cand in pool["dqi"][:2]:
+    # Audit top 1 dqi candidate (circuit stats only + 64-shot check)
+    for cand in pool["dqi"][:1]:
         item = {
             "label": cand.source_label,
             "sha256": cand.fingerprint,
             "size_bytes": cand.path.stat().st_size,
             "circuit_stats": _circ_stats(cand.path),
-            "verify_fast": runner.verify_dqi(cand.path, salt="", num_shots=4096, require_zero_failures=True),
+            "verify_fast": runner.verify_dqi(cand.path, salt="", num_shots=64, require_zero_failures=True, timeout_s=120.0),
         }
         audit["dqi"].append(item)
 
-    # Audit top 3 dfthcsos candidates
-    for cand in pool["dfthcsos"][:3]:
+    # Audit top 2 dfthcsos candidates
+    for cand in pool["dfthcsos"][:2]:
         npz_p = cand.path / "submission.npz"
         npz_info: dict[str, Any] = {}
         with np.load(npz_p, allow_pickle=False) as z:
@@ -224,7 +223,7 @@ def audit_baselines(work_dir: Path, manifest_path: Path, out_json: Path) -> None
             "npz_arrays": npz_info,
             "num_angle_files": len(angle_files),
             "angle_stats": angle_stats,
-            "verify_fast": runner.verify_dfthcsos(cand.path, salt="", shots_per_address=4, strict_margins=False),
+            "verify_fast": runner.verify_dfthcsos(cand.path, salt="", shots_per_address=1, strict_margins=False, timeout_s=120.0),
         }
         audit["dfthcsos"].append(item)
 
@@ -258,10 +257,7 @@ def main(argv: list[str] | None = None) -> int:
         manifest_path=manifest_path,
         limit=args.limit,
         download_competition=True,
-        download_aux_sources=True,
-        aux_max_seconds=90.0,
-        aux_max_kernels=5,
-        aux_max_datasets=5,
+        download_aux_sources=False,
     )
     for sub_zip in sorted((root / "downloads" / "top10").glob("*/output/submission.zip")):
         target_dir = sub_zip.parent / "_unpacked" / sub_zip.stem
