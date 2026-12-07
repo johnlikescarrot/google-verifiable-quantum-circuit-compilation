@@ -249,6 +249,35 @@ jobs:
           step_summary.write_text("\n".join(lines) + "\n")
           PY
 
+      - name: Fallback - always have the best known verified archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -s artifacts/best_zip.txt ]; then
+            echo "best archive present: $(tail -1 artifacts/best_zip.txt)"
+            exit 0
+          fi
+          echo "::notice::no verified build this run; promoting the best known candidate Release"
+          TAG="$(gh release list --limit 20 --json tagName,createdAt \
+                  --jq '[.[]|select(.tagName|startswith("candidate-"))]|sort_by(.createdAt)|last|.tagName' || true)"
+          if [ -z "${TAG:-}" ] || [ "${TAG}" = "null" ]; then
+            echo "::warning::no candidate Release exists; nothing to fall back to"
+            exit 0
+          fi
+          mkdir -p artifacts/fallback
+          gh release download "${TAG}" -p submission.zip -p verification_summary.json -D artifacts/fallback --clobber
+          if [ -f artifacts/fallback/submission.zip ] && [ -f artifacts/fallback/verification_summary.json ]; then
+            mkdir -p artifacts/certificates/fallback
+            mv artifacts/fallback/submission.zip artifacts/certificates/fallback/submission.zip
+            mv artifacts/fallback/verification_summary.json artifacts/certificates/fallback/verification_summary.json
+            PYTHONPATH=src python -m vqcc.portfolio_rank \
+              --cert-dir artifacts/certificates \
+              --out artifacts/rank_report.json \
+              --print-best-zip > artifacts/best_zip.txt || true
+            echo "::notice::fallback archive from ${TAG}: $(tail -1 artifacts/best_zip.txt 2>/dev/null || echo none)"
+          fi
+
       - name: Stage best archive for submission
         run: |
           set -euo pipefail
@@ -270,7 +299,7 @@ jobs:
             fi
           fi
           if [ -z "${BEST_ZIP}" ] || [ ! -f "${BEST_ZIP}" ] || [ -z "${BEST_SUMMARY}" ]; then
-            echo "::warning::no verified best archive available; submission step will be skipped"
+            echo "::warning::no verified best archive available for this run"
             rm -f artifacts/submission.zip artifacts/verification_summary.json
             exit 0
           fi

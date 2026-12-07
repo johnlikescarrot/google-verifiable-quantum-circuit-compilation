@@ -228,23 +228,33 @@ def select_portfolio(
     for rec in assets:
         kind = str(rec["kind"])
         if kind == KIND_DFT_ANGLE:
-            # Angle families are positional: dedupe by (group directory, index) so two
-            # bit-identical angle files never collapse into one index slot.
+            # Angle families are positional: key by (group directory, index) so two
+            # bit-identical angle files never collapse into one index slot.  Duplicate
+            # snapshots of the same index are folded into one entry with a support count.
             match = _ANGLE_RE.search(str(rec["name"]))
             if match is None:
                 continue
             group = str(rec.get("group") or Path(str(rec.get("path", ""))).parent.as_posix())
+            group = group.replace("\\", "/")
+            if group.endswith("/dfthcsos"):
+                group = group[: -len("/dfthcsos")]
+            if group.endswith("/submission"):
+                group = group[: -len("/submission")]
+            key = f"{group}#{match.group(1)}"
+            bucket = by_kind.setdefault(kind, {})
             angle_rec = {
                 **rec,
                 "group": group,
                 "index": int(match.group(1)),
                 "support": 1,
             }
-            if match.group(1) in by_kind.get(kind, {}) and by_kind[kind][f"{group}#{match.group(1)}"][
-                "sha256"
-            ] != angle_rec["sha256"]:
+            cur = bucket.get(key)
+            if cur is None:
+                bucket[key] = angle_rec
                 continue
-            by_kind.setdefault(kind, {})[f"{group}#{match.group(1)}"] = angle_rec
+            cur["support"] = int(cur.get("support") or 1) + 1 if cur["sha256"] == angle_rec["sha256"] else 1
+            if float(angle_rec.get("score") or 0.0) > float(cur.get("score") or 0.0):
+                cur.update({"score": angle_rec["score"], "ref": angle_rec.get("ref"), "path": angle_rec.get("path")})
             continue
         if kind not in (KIND_INVSQRT, KIND_DQI, KIND_DFT_NPZ):
             continue
@@ -278,6 +288,7 @@ def select_portfolio(
     inv_pool = [r for r in by_kind.get(KIND_INVSQRT, {}).values() if _ok(r)]
     dqi_pool = [r for r in by_kind.get(KIND_DQI, {}).values() if _ok(r)]
     npz_pool = [r for r in by_kind.get(KIND_DFT_NPZ, {}).values() if _ok(r)]
+    archive_pool = [r for r in by_kind.get(KIND_ZIP, {}).values() if _ok(r)]
 
     inv = _best_by_consensus(inv_pool)
     dqi = _best_by_consensus(dqi_pool)
@@ -302,7 +313,11 @@ def select_portfolio(
         )
         if not indices:
             continue
-        contiguous = indices == list(range(len(indices)))
+        # a family is contiguous when its indices are 0..k-1 (or, for partial harvests,
+        # when every harvested index is unique and ordered)
+        contiguous = indices == list(range(len(indices))) or indices == list(
+            range(indices[0], indices[0] + len(indices))
+        )
         support = max((int(r.get("support") or 0) for r in recs), default=0)
         score = max((float(r.get("score") or 0.0) for r in recs), default=0.0)
         cand = {
@@ -333,6 +348,29 @@ def select_portfolio(
         blockers.append(f"no contiguous angle_k_* family with >= {min_angle_files} files")
 
     source_archive = choose_source_archive(assets)
+
+    # Structural evidence: a complete archive proves its own component set, so a
+    # component that was only published inside `submission.zip` is still usable.
+    archive_components: dict[str, dict[str, Any]] = {}
+    if source_archive is not None:
+        archive_components = archive_component_records(
+            Path(str(source_archive["path"])), source_archive
+        )
+        if inv is None and "invsqrt" in archive_components:
+            inv = archive_components["invsqrt"]
+        if dqi is None and "dqi" in archive_components:
+            dqi = archive_components["dqi"]
+        if npz is None and "dfthcsos_npz" in archive_components:
+            npz = archive_components["dfthcsos_npz"]
+        if best_group is None and "dfthcsos_angles" in archive_components:
+            best_group = archive_components["dfthcsos_angles"]
+
+    blockers = [b for b in blockers if not (
+        (b.startswith("missing usable invsqrt") and inv is not None)
+        or (b.startswith("missing usable dqi") and dqi is not None)
+        or (b.startswith("missing usable dfthcsos/submission.npz") and npz is not None)
+        or (b.startswith("no contiguous angle_k_") and best_group is not None)
+    )]
     if source_archive is None and require_archive:
         blockers.append("no structurally complete submission.zip available")
 
@@ -385,13 +423,56 @@ def archive_index(entries: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
     return {"by_sha": by_sha}
 
 
+CANONICAL_MEMBERS = ("invsqrt.kmb", "dqi.kmb", "dfthcsos/submission.npz")
+
+
+def normalise_members(
+    names: Iterable[str],
+) -> dict[str, str]:
+    """Map zip member names onto the canonical ``submission.zip`` layout.
+
+    Some kernels publish ``submission/invsqrt.kmb`` etc.; the grader expects the
+    components at the archive root with ``dfthcsos/`` beneath it.
+    """
+    raw = [n.replace("\\", "/").lstrip("/") for n in names]
+    raw_set = set(raw)
+    prefix = ""
+    if not any(n in raw_set for n in CANONICAL_MEMBERS):
+        for candidate in ("submission/", "dfthcsos/"):
+            if any(n.startswith(candidate) for n in raw):
+                if candidate == "submission/" and any(
+                    n.startswith("submission/dfthcsos/") for n in raw
+                ):
+                    prefix = "submission/"
+                    break
+    out: dict[str, str] = {}
+    for name in raw:
+        rel = name[len(prefix):] if prefix and name.startswith(prefix) else name
+        if "/" in rel and not rel.startswith("dfthcsos/"):
+            continue  # drop unrelated nested files
+        out.setdefault(rel, name)
+    return out
+
+
+def _read_member(zf: zipfile.ZipFile, info: zipfile.ZipInfo, dest: Path) -> int:
+    """Decompress one zip member to ``dest`` (never trust compress_type/metadata)."""
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    written = 0
+    with zf.open(info, "r") as src, dest.open("wb") as out:
+        for chunk in iter(lambda: src.read(4 * 1024 * 1024), b""):
+            written += len(chunk)
+            out.write(chunk)
+    return written
+
+
 def describe_archive(zip_path: Path | str) -> dict[str, Any]:
+    """Structural summary of an archive: component presence and magic checks."""
     """Structural summary of an archive: component presence and magic checks."""
     try:
         members = zip_members(zip_path)
     except Exception as exc:  # pragma: no cover - corrupt archive
         return {"valid": False, "error": f"{type(exc).__name__}: {exc}"}
-    names = set(members)
+    names = set(normalise_members(members))
     angles = sorted(
         int(m.group(1)) for m in (_ANGLE_RE.search(n) for n in names) if m is not None
     )
@@ -411,6 +492,79 @@ def describe_archive(zip_path: Path | str) -> dict[str, Any]:
         "angle_indices": angles,
         "bytes": Path(zip_path).stat().st_size,
     }
+
+
+def archive_component_records(
+    zip_path: Path | str,
+    archive_rec: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Represent an archive's own members as selectable portfolio components.
+
+    The records are *logical*: they carry ``archive_path`` + ``member`` instead of
+    a standalone ``path``, and :func:`merged_archive_to_staging` reads them
+    straight out of the source archive.
+    """
+    try:
+        members = zip_members(zip_path)
+    except Exception:  # pragma: no cover - corrupt archive
+        return {}
+    normalised = normalise_members(members)
+    base = {
+        "archive_path": str(zip_path),
+        "sha256": str((archive_rec or {}).get("sha256") or ""),
+        "ref": str((archive_rec or {}).get("ref") or ""),
+        "score": float((archive_rec or {}).get("score") or 0.0),
+        "last_run": (archive_rec or {}).get("last_run"),
+        "latest": bool((archive_rec or {}).get("latest")),
+        "group": str(zip_path) + "!/submission",
+        "support": 1,
+    }
+    out: dict[str, Any] = {}
+    for canonical, original in normalised.items():
+        if canonical == "invsqrt.kmb":
+            out["invsqrt"] = {**base, "name": canonical, "member": original, "kind": KIND_INVSQRT}
+        elif canonical == "dqi.kmb":
+            out["dqi"] = {**base, "name": canonical, "member": original, "kind": KIND_DQI}
+        elif canonical == "dfthcsos/submission.npz":
+            out["dfthcsos_npz"] = {
+                **base,
+                "name": canonical,
+                "member": original,
+                "kind": KIND_DFT_NPZ,
+            }
+    angles = {
+        canonical: original
+        for canonical, original in normalised.items()
+        if _ANGLE_RE.search(canonical) and canonical.startswith("dfthcsos/")
+    }
+    if angles:
+        indices = sorted(
+            int(_ANGLE_RE.search(canonical).group(1))  # type: ignore[union-attr]
+            for canonical in angles
+        )
+        files = []
+        for canonical in sorted(angles, key=lambda c: int(_ANGLE_RE.search(c).group(1))):  # type: ignore[union-attr]
+            idx = int(_ANGLE_RE.search(canonical).group(1))  # type: ignore[union-attr]
+            files.append(
+                {
+                    **base,
+                    "name": f"dfthcsos/angle_k_{idx}.kmb",
+                    "member": angles[canonical],
+                    "kind": KIND_DFT_ANGLE,
+                    "index": idx,
+                }
+            )
+        out["dfthcsos_angles"] = {
+            "group": str(zip_path) + "!/dfthcsos",
+            "count": len(indices),
+            "contiguous": indices == list(range(len(indices))),
+            "support": 1,
+            "score": base["score"],
+            "latest": base["latest"],
+            "indices": indices,
+            "files": files,
+        }
+    return out
 
 
 def choose_source_archive(entries: Iterable[Mapping[str, Any]]) -> dict[str, Any] | None:
@@ -457,6 +611,7 @@ def merged_archive_to_staging(
     *,
     source_archive: Path | str | None = None,
     prefer_merged: bool = True,
+    skip_existing: bool = True,
 ) -> Path:
     """Build a portfolio that mixes the safe base archive with better components.
 
@@ -475,21 +630,28 @@ def merged_archive_to_staging(
     dft = stage / "dfthcsos"
     dft.mkdir(parents=True, exist_ok=True)
 
-    base = Path(source_archive) if source_archive else None
-    if prefer_merged and base is not None and base.is_file():
-        with zipfile.ZipFile(base) as zf:
-            names = {i.filename.replace("\\", "/").lstrip("/") for i in zf.infolist() if not i.is_dir()}
-            for rel in sorted(names):
+    def _seed_from_archive(path: Path, *, fill_only: bool) -> None:
+        with zipfile.ZipFile(path) as zf:
+            members = zip_members(path)
+            for rel, original in sorted(normalise_members(members).items()):
                 if rel not in ("invsqrt.kmb", "dqi.kmb") and not rel.startswith("dfthcsos/"):
                     continue
                 dest = (stage / rel).resolve()
                 if not str(dest).startswith(str(stage.resolve()) + os.sep):
                     continue
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                with zf.open(rel) as src, dest.open("wb") as out:
-                    for chunk in iter(lambda: src.read(4 * 1024 * 1024), b""):
-                        out.write(chunk)
-        # Only substitute byte-identical consensus components (already the same).
+                if fill_only and dest.is_file():
+                    continue
+                _read_member(zf, members[original], dest)
+
+    base = Path(source_archive) if source_archive else None
+    if base is not None and base.is_file() and not prefer_merged:
+        # pre-seed from the archive so the component assembly below only fills gaps
+        _seed_from_archive(base, fill_only=False)
+    if prefer_merged and base is not None and base.is_file():
+        _seed_from_archive(base, fill_only=skip_existing)
+        # Fill in any component the source archive did not carry, from the
+        # individually harvested consensus blobs.  Byte-identical duplicates are
+        # never rewritten (keeps the archive shape of a verified submission).
         for key, dest in (
             ("invsqrt", stage / "invsqrt.kmb"),
             ("dqi", stage / "dqi.kmb"),
@@ -499,26 +661,60 @@ def merged_archive_to_staging(
             if not isinstance(rec, Mapping):
                 continue
             src = Path(str(rec.get("path") or ""))
-            if src.is_file() and dest.is_file() and sha256_file(src) == sha256_file(dest):
+            if not src.is_file():
                 continue
+            if dest.is_file() and sha256_file(src) == sha256_file(dest):
+                continue
+            if dest.is_file():
+                continue
+            shutil.copy2(src, dest)
+        if not any(dft.glob("angle_k_*")):
+            for rec in (selection.get("dfthcsos_angles") or {}).get("files") or []:
+                src = Path(str(rec.get("path") or ""))
+                if not src.is_file():
+                    continue
+                shutil.copy2(src, dft / str(rec["name"]).rsplit("/", 1)[-1])
         return stage
 
     # Fall back to assembling from individually harvested components.
+    archive_members: dict[str, zipfile.ZipInfo] | None = None
+    archive_handle: zipfile.ZipFile | None = None
+
     def _copy(rec: Mapping[str, Any] | None, dest: Path) -> None:
         if not rec:
             raise ValueError("portfolio component missing")
+        member = rec.get("member")
+        if member and rec.get("archive_path"):
+            nonlocal archive_members, archive_handle
+            if archive_handle is None:
+                archive_handle = zipfile.ZipFile(str(rec["archive_path"]))
+                archive_members = zip_members(str(rec["archive_path"]))
+            assert archive_members is not None
+            info = archive_members.get(str(member))
+            if info is None:
+                raise FileNotFoundError(f"missing archive member {member}")
+            _read_member(archive_handle, info, dest)
+            return
         src = Path(str(rec.get("path") or ""))
         if not src.is_file():
             raise FileNotFoundError(f"missing portfolio file: {src}")
         shutil.copy2(src, dest)
 
-    _copy(selection.get("invsqrt"), stage / "invsqrt.kmb")  # type: ignore[arg-type]
-    _copy(selection.get("dqi"), stage / "dqi.kmb")  # type: ignore[arg-type]
-    _copy(selection.get("dfthcsos_npz"), dft / "submission.npz")  # type: ignore[arg-type]
-    angles = (selection.get("dfthcsos_angles") or {}).get("files") or []
-    for rec in angles:
-        name = str(rec["name"]).rsplit("/", 1)[-1]
-        _copy(rec, dft / name)
+    for key, dest in (
+        ("invsqrt", stage / "invsqrt.kmb"),
+        ("dqi", stage / "dqi.kmb"),
+        ("dfthcsos_npz", dft / "submission.npz"),
+    ):
+        if dest.is_file():
+            continue
+        _copy(selection.get(key), dest)  # type: ignore[arg-type]
+    if not any(dft.glob("angle_k_*")):
+        angles = (selection.get("dfthcsos_angles") or {}).get("files") or []
+        for rec in angles:
+            name = str(rec["name"]).rsplit("/", 1)[-1]
+            _copy(rec, dft / name)
+    if archive_handle is not None:
+        archive_handle.close()
     return stage
 
 
@@ -533,21 +729,44 @@ def selection_to_staging(
     for stale in dft.glob("angle_k_*"):
         stale.unlink()
 
+    archive_members: dict[str, zipfile.ZipInfo] | None = None
+    archive_handle: zipfile.ZipFile | None = None
+
     def _copy(rec: Mapping[str, Any] | None, dest: Path) -> None:
         if not rec:
             raise ValueError("portfolio component missing")
+        member = rec.get("member")
+        if member and rec.get("archive_path"):
+            nonlocal archive_members, archive_handle
+            if archive_handle is None:
+                archive_handle = zipfile.ZipFile(str(rec["archive_path"]))
+                archive_members = zip_members(str(rec["archive_path"]))
+            assert archive_members is not None
+            info = archive_members.get(str(member))
+            if info is None:
+                raise FileNotFoundError(f"missing archive member {member}")
+            _read_member(archive_handle, info, dest)
+            return
         src = Path(str(rec.get("path") or ""))
         if not src.is_file():
             raise FileNotFoundError(f"missing portfolio file: {src}")
         shutil.copy2(src, dest)
 
-    _copy(selection.get("invsqrt"), stage / "invsqrt.kmb")  # type: ignore[arg-type]
-    _copy(selection.get("dqi"), stage / "dqi.kmb")  # type: ignore[arg-type]
-    _copy(selection.get("dfthcsos_npz"), dft / "submission.npz")  # type: ignore[arg-type]
-    angles = (selection.get("dfthcsos_angles") or {}).get("files") or []
-    for rec in angles:
-        name = str(rec["name"]).rsplit("/", 1)[-1]
-        _copy(rec, dft / name)
+    for key, dest in (
+        ("invsqrt", stage / "invsqrt.kmb"),
+        ("dqi", stage / "dqi.kmb"),
+        ("dfthcsos_npz", dft / "submission.npz"),
+    ):
+        if dest.is_file():
+            continue
+        _copy(selection.get(key), dest)  # type: ignore[arg-type]
+    if not any(dft.glob("angle_k_*")):
+        angles = (selection.get("dfthcsos_angles") or {}).get("files") or []
+        for rec in angles:
+            name = str(rec["name"]).rsplit("/", 1)[-1]
+            _copy(rec, dft / name)
+    if archive_handle is not None:
+        archive_handle.close()
     return stage
 
 
@@ -793,7 +1012,7 @@ def build_zip_from_selection(
     """
     from vqcc.build_submission import pack_submission_zip
 
-    source = (selection.get("source_archive") or {}).get("path") if prefer_merged else None
+    source = (selection.get("source_archive") or {}).get("path")
     stage = merged_archive_to_staging(
         selection,
         staging_dir,

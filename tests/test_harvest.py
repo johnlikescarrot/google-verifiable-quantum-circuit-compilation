@@ -188,9 +188,17 @@ def test_harvest_budget_guards(tmp_path: Path) -> None:
     assert ok2 is True
 
 
-def _write_submission_zip(path: Path, *, inv: bytes = b"inv", dqi: bytes = b"dqi", angles: int = 15) -> Path:
+def _write_submission_zip(
+    path: Path,
+    *,
+    inv: bytes = b"inv",
+    dqi: bytes = b"dqi",
+    angles: int = 15,
+    compress: bool = False,
+) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(path, "w") as zf:
+    mode = zipfile.ZIP_DEFLATED if compress else zipfile.ZIP_STORED
+    with zipfile.ZipFile(path, "w", compression=mode) as zf:
         zf.writestr("invsqrt.kmb", KMB_MAGIC + inv)
         zf.writestr("dqi.kmb", KMB_MAGIC + dqi)
         zf.writestr("dfthcsos/submission.npz", b"PK\x03\x04npz")
@@ -251,10 +259,11 @@ def test_merged_archive_roundtrip_preserves_members(tmp_path: Path) -> None:
     assets = [fingerprint(src, rel_name="downloads/harvest/01_src/submission.zip")]
     assets[0].update({"ref": "a/src", "score": 33.6252, "last_run": "2026-12-07T00:00:00Z", "group": str(base)})
     sel = select_portfolio(assets)
+    # an archive that carries every component is itself sufficient evidence
     assert sel["source_archive"]["ref"] == "a/src"
-    # component-level picks cannot be derived from the archive members alone
-    assert any("invsqrt" in b for b in sel["blockers"])
-    sel["ready"] = True
+    assert sel["ready"] is True
+    assert sel["invsqrt"]["member"] == "invsqrt.kmb"
+    assert sel["dfthcsos_angles"]["count"] == 15
 
     out = build_zip_from_selection(sel, root / "artifacts" / "submission.zip")
     with zipfile.ZipFile(out) as zf:
@@ -277,3 +286,51 @@ def test_latest_run_wins_component_tie_break(tmp_path: Path) -> None:
         recs.append(rec)
     sel = select_portfolio(recs, require_archive=False)
     assert sel["invsqrt"]["path"].endswith("02_b/invsqrt.kmb")
+
+
+def test_deflated_source_archive_is_decompressed_on_staging(tmp_path: Path) -> None:
+    from vqcc.harvest import build_zip_from_selection, describe_archive, fingerprint, select_portfolio
+
+    root = tmp_path
+    base = root / "downloads/harvest/01_src"
+    src = _write_submission_zip(base / "submission.zip", compress=True, angles=15)
+    # sanity: the reference archive style (deflated) is still structurally valid
+    assert describe_archive(src)["valid"] is True
+    rec = fingerprint(src, rel_name="downloads/harvest/01_src/submission.zip")
+    rec.update({"ref": "a/src", "score": 33.6252, "last_run": "2026-12-07T00:00:00Z", "group": str(base)})
+    sel = select_portfolio([rec])
+    out = build_zip_from_selection(sel, root / "artifacts" / "submission.zip")
+    with zipfile.ZipFile(out) as zf:
+        assert zf.read("invsqrt.kmb") == KMB_MAGIC + b"inv"
+        assert zf.testzip() is None
+
+
+def test_nested_submission_prefix_is_normalised_on_staging(tmp_path: Path) -> None:
+    """Kernels that publish `submission/invsqrt.kmb` must still stage to the root layout."""
+    from vqcc.harvest import build_zip_from_selection, fingerprint, select_portfolio
+
+    root = tmp_path
+    base = root / "downloads/harvest/01_src"
+    archive = base / "submission.zip"
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(archive, "w") as zf:
+        zf.writestr("submission/invsqrt.kmb", KMB_MAGIC + b"inv")
+        zf.writestr("submission/dqi.kmb", KMB_MAGIC + b"dqi")
+        zf.writestr("submission/dfthcsos/submission.npz", b"PK\x03\x04npz")
+        for k in range(15):
+            zf.writestr(f"submission/dfthcsos/angle_k_{k}.kmb", KMB_MAGIC + bytes([k]))
+
+    rec = fingerprint(archive, rel_name=archive.relative_to(root).as_posix())
+    rec.update({"ref": "a/src", "score": 33.6252, "last_run": "2026-12-07T00:00:00Z", "group": str(base)})
+    sel = select_portfolio([rec])
+    assert sel["ready"] is True
+    assert sel["source_archive"]["archive"]["has_invsqrt"] is True
+
+    out = build_zip_from_selection(sel, root / "artifacts" / "submission.zip")
+    with zipfile.ZipFile(out) as zf:
+        names = set(zf.namelist())
+        assert zf.read("invsqrt.kmb") == KMB_MAGIC + b"inv"
+    assert "invsqrt.kmb" in names and "dqi.kmb" in names
+    assert "dfthcsos/submission.npz" in names
+    assert not any(n.startswith("submission/") for n in names)
+    assert sum(1 for n in names if n.startswith("dfthcsos/angle_k_")) == 15
