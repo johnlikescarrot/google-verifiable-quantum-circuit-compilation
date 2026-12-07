@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 from collections import Counter
 from pathlib import Path
@@ -58,7 +59,13 @@ def summarize_verifiers(verifiers_dir: Path, kickmix_dir: Path | None = None) ->
     return out
 
 
-def _circuit_stats(circ_path: Path, kickmix_dir: Path) -> dict[str, Any]:
+def _circuit_stats(
+    circ_path: Path,
+    kickmix_dir: Path,
+    *,
+    stream_large: bool = False,
+    capture_samples: bool = False,
+) -> dict[str, Any]:
     import sys
 
     if str(kickmix_dir) not in sys.path:
@@ -121,30 +128,39 @@ def _circuit_stats(circ_path: Path, kickmix_dir: Path) -> dict[str, Any]:
     # Probe kickmix.Circuit API attributes & iteration capability
     circ_api = [m for m in dir(circ) if not m.startswith("_")]
 
-    # Stream kmx lines for small/medium circuits, or iterate circuit if iterable
+    # Stream kmx lines for small/medium circuits, or optionally large circuits via /tmp
     op_counts: Counter[str] = Counter()
     z_pow_angles: Counter[str] = Counter()
     z_pow_sites: list[dict[str, Any]] = []
     bucket_ccx = [0] * 10
     bucket_hmr = [0] * 10
     bucket_push = [0] * 10
+    bucket_r = [0] * 10
     qubit_ccx_hits: Counter[int] = Counter()
+    sample_slices: dict[str, list[str]] = {}
     total_ops = 0
     try:
         sz = circ_path.stat().st_size
-        if sz <= 80 * 1024 * 1024:
-            kmx_tmp = circ_path.with_suffix(".anatomy.tmp.kmx")
+        raw_map = stats_dict.get("raw") if isinstance(stats_dict.get("raw"), dict) else {}
+        est_lines = sum(int(v) for v in raw_map.values()) if raw_map else 0
+        use_tmp_stream = sz <= 80 * 1024 * 1024 or (stream_large and sz <= 2 * 1024**3)
+        if use_tmp_stream:
+            import tempfile
+            tmp_dir = Path(tempfile.gettempdir())
+            kmx_tmp = tmp_dir / f"{circ_path.stem}.{os.getpid()}.anatomy.tmp.kmx"
             try:
                 circ.to_file(str(kmx_tmp), format="kmx")
-                n_lines = 0
-                with kmx_tmp.open("r", encoding="utf-8", errors="replace") as fh:
-                    for line in fh:
-                        s = line.strip()
-                        if not s or s[0] == "#":
-                            continue
-                        n_lines += 1
-                bucket_sz = max(1, (n_lines + 9) // 10)
+                if est_lines <= 0:
+                    with kmx_tmp.open("r", encoding="utf-8", errors="replace") as fh:
+                        for line in fh:
+                            s = line.strip()
+                            if s and s[0] != "#":
+                                est_lines += 1
+                bucket_sz = max(1, (est_lines + 9) // 10)
                 idx = 0
+                capture_points = [0, max(0, est_lines // 10), max(0, est_lines // 2), max(0, (9 * est_lines) // 10)]
+                if sz <= 80 * 1024 * 1024 and est_lines > 11000:
+                    capture_points.append(10590)
                 with kmx_tmp.open("r", encoding="utf-8", errors="replace") as fh:
                     for line in fh:
                         s = line.strip()
@@ -165,37 +181,34 @@ def _circuit_stats(circ_path: Path, kickmix_dir: Path) -> dict[str, Any]:
                             bucket_hmr[b_idx] += 1
                         elif op == "PUSH_CONDITION":
                             bucket_push[b_idx] += 1
+                        elif op == "R":
+                            bucket_r[b_idx] += 1
                         if op == "Z_POW" and len(toks) >= 3:
                             z_pow_angles[toks[2]] += 1
                             if len(z_pow_sites) < 80:
                                 z_pow_sites.append({"idx": idx, "q": toks[1], "ht": toks[2]})
+                        if capture_samples:
+                            for cp in capture_points:
+                                if cp <= idx < cp + 35:
+                                    sample_slices.setdefault(str(cp), []).append(s)
                         idx += 1
             finally:
                 kmx_tmp.unlink(missing_ok=True)
-        else:
-            # Large circuit (e.g., dqi 1GB): probe in-memory iteration if supported
-            try:
-                n_total = len(circ)
-                bucket_sz = max(1, (n_total + 9) // 10)
-                for idx, inst in enumerate(circ):
-                    s = str(inst).strip()
-                    toks = s.split()
-                    if not toks:
-                        continue
-                    op = toks[0]
-                    op_counts[op] += 1
-                    b_idx = min(9, idx // bucket_sz)
-                    if op in ("CCX", "CCZ", "CSWAP"):
-                        bucket_ccx[b_idx] += 1
-                    elif op == "HMR":
-                        bucket_hmr[b_idx] += 1
-                    elif op == "PUSH_CONDITION":
-                        bucket_push[b_idx] += 1
-                    total_ops += 1
-            except Exception as iter_exc:
-                stats_dict["iter_err"] = str(iter_exc)
     except Exception as exc:
         stats_dict["stream_err"] = str(exc)
+
+    if len(qubit_ccx_hits) <= 80:
+        q_hits_out: dict[str, Any] = {str(k): v for k, v in sorted(qubit_ccx_hits.items())}
+    else:
+        syn_hits = [qubit_ccx_hits[q] for q in range(840)]
+        anc_hits = {str(q): qubit_ccx_hits[q] for q in sorted(qubit_ccx_hits) if q >= 840}
+        q_hits_out = {
+            "q0_839_nonzero": sum(1 for v in syn_hits if v > 0),
+            "q0_839_sum": sum(syn_hits),
+            "q0_839_min": min(syn_hits) if syn_hits else 0,
+            "q0_839_max": max(syn_hits) if syn_hits else 0,
+            "q840_plus": anc_hits,
+        }
 
     return {
         "path": str(circ_path),
@@ -211,10 +224,12 @@ def _circuit_stats(circ_path: Path, kickmix_dir: Path) -> dict[str, Any]:
         "bucket_ccx_deciles": bucket_ccx,
         "bucket_hmr_deciles": bucket_hmr,
         "bucket_push_deciles": bucket_push,
-        "qubit_ccx_hits": dict(sorted(qubit_ccx_hits.items())),
+        "bucket_r_deciles": bucket_r,
+        "qubit_ccx_hits": q_hits_out,
         "z_pow_unique_angles": len(z_pow_angles),
         "z_pow_top_angles": dict(z_pow_angles.most_common(20)),
         "z_pow_sites": z_pow_sites,
+        "sample_slices": sample_slices,
     }
 
 
@@ -246,18 +261,20 @@ def _dfthcsos_stats(dft_dir: Path, kickmix_dir: Path) -> dict[str, Any]:
     )
     for af in angle_files:
         try:
-            st = _circuit_stats(af, kickmix_dir)
-            info["angles"].append(
-                {
-                    "name": af.name,
-                    "size_bytes": st["size_bytes"],
-                    "num_qubits": st["num_qubits"],
-                    "num_bits": st["num_bits"],
-                    "registers": st["registers"],
-                    "op_counts": st["op_counts"],
-                    "operation_statistics": st["operation_statistics"],
-                }
-            )
+            want_samples = af.stem in {"angle_k_0", "angle_k_2"}
+            st = _circuit_stats(af, kickmix_dir, capture_samples=want_samples)
+            entry_ang = {
+                "name": af.name,
+                "size_bytes": st["size_bytes"],
+                "num_qubits": st["num_qubits"],
+                "num_bits": st["num_bits"],
+                "registers": st["registers"],
+                "op_counts": st["op_counts"],
+                "operation_statistics": st["operation_statistics"],
+            }
+            if want_samples:
+                entry_ang["sample_slices"] = st.get("sample_slices", {})
+            info["angles"].append(entry_ang)
         except Exception as exc:
             info["angles"].append({"name": af.name, "error": str(exc)})
 
@@ -336,18 +353,18 @@ def build_anatomy(work_dir: Path | str = ".", manifest_path: Path | str = "analy
         report["kickmix_api_err"] = str(exc)
 
     pool = discover_candidate_pool(root, manifest_path=manifest_path, include_sample_submission=True)
-    for cand in pool["invsqrt"][:3]:
+    for idx, cand in enumerate(pool["invsqrt"][:3]):
         try:
-            st = _circuit_stats(cand.path, kickmix_dir)
+            st = _circuit_stats(cand.path, kickmix_dir, capture_samples=(idx == 0))
             st["source"] = cand.source_label
             st["sha256"] = cand.fingerprint[:12]
             report["candidates"]["invsqrt"].append(st)
         except Exception as exc:
             report["candidates"]["invsqrt"].append({"source": cand.source_label, "error": str(exc)})
 
-    for cand in pool["dqi"][:3]:
+    for idx, cand in enumerate(pool["dqi"][:3]):
         try:
-            st = _circuit_stats(cand.path, kickmix_dir)
+            st = _circuit_stats(cand.path, kickmix_dir, stream_large=(idx == 0), capture_samples=(idx == 0))
             st["source"] = cand.source_label
             st["sha256"] = cand.fingerprint[:12]
             report["candidates"]["dqi"].append(st)
