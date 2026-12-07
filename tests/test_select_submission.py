@@ -77,3 +77,18 @@ def test_invalid_build_can_fall_back_to_verified_release(tmp_path):
     (artifacts / "submission.zip").write_bytes(b"wrong")
     candidate(release, 33, b"valid")
     assert select_best(artifacts, Releases({"r": release}))["source"] == "r"
+
+
+def test_release_listing_paginates_without_slurp(monkeypatch):
+    from vqcc.select_submission import GitHubReleases
+    calls = []
+
+    def check_output(args, *, text):
+        calls.append(args)
+        return json.dumps([{"tag_name": str(i)} for i in range(100)] if len(calls) == 1 else [{"tag_name": "last"}])
+
+    monkeypatch.setattr("vqcc.select_submission.subprocess.check_output", check_output)
+    items = GitHubReleases().list()
+    assert len(items) == 101 and items[-1]["tag_name"] == "last"
+    assert calls[-1][-1].endswith("page=2")
+    assert "--slurp" not in calls[0]
