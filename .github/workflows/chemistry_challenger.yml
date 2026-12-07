@@ -143,7 +143,33 @@ jobs:
           import json
           from pathlib import Path
           report = json.loads(Path("artifacts/chemistry_challenger_report.json").read_text(encoding="utf-8"))
-          message = json.dumps(report, separators=(",", ":"))
+          compact = {
+              "improved": report.get("improved"),
+              "conclusion": report.get("conclusion"),
+              "error": report.get("error"),
+              "baseline": report.get("baseline_chemistry"),
+              "metadata": {k: v.get("status") for k, v in report.get("metadata", {}).items()},
+              "csv_headers": report.get("csv_headers", {}),
+              "assemblies": [
+                  {
+                      "name": item.get("name"),
+                      "complete": item.get("complete"),
+                      "estimated_cost": item.get("estimated_cost"),
+                      "npz": (item.get("npz") or {}).get("path"),
+                      "angle_count": len(item.get("angles") or {}),
+                  }
+                  for item in report.get("assembly_specs", [])
+              ],
+              "candidates": [
+                  {
+                      "status": (item.get("verification") or {}).get("status"),
+                      "cost": (item.get("verification") or {}).get("cost"),
+                      "error": (item.get("verification") or {}).get("error"),
+                  }
+                  for item in report.get("candidates", [])
+              ],
+          }
+          message = json.dumps(compact, separators=(",", ":"))
           message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
           print(f"::notice title=Chemistry challenger report::{message}")
           PY

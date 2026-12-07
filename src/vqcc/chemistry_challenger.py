@@ -613,6 +613,19 @@ def run_challenger(
                 report["competition_files"] = client.download_competition_files(output_dir=downloads_dir)
 
         report["metadata"] = fetch_metadata(client, dataset_ref, cache_dir)
+        report["csv_headers"] = {}
+        for csv_name in (
+            "manifest.csv",
+            "parts/angle_circuits.csv",
+            "parts/factorizations.csv",
+            "parts/compatibility.csv",
+            "parts/word_tables.csv",
+            "parts/word_table_blocks.csv",
+            "parts/families.csv",
+            "parts/events.csv",
+        ):
+            rows = _read_csv(cache_dir / csv_name)
+            report["csv_headers"][csv_name] = list(rows[0]) if rows else []
         assembly_path = cache_dir / "parts" / "assembly_best.json"
         assembly_obj = json.loads(assembly_path.read_text(encoding="utf-8"))
         specs = extract_assembly_specs(assembly_obj, dataset_ref=dataset_ref)
