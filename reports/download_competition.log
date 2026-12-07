@@ -1,10 +1,10 @@
 Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_download.py", line 34, in <module>
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_download.py", line 40, in <module>
     raise SystemExit(main())
                      ~~~~^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_download.py", line 14, in main
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_download.py", line 20, in main
     files = client.download_competition_files(output_dir="downloads")
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 519, in download_competition_files
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 525, in download_competition_files
     _retry_kaggle_call(
     ~~~~~~~~~~~~~~~~~~^
         lambda fn=file_name: api.competition_download_file(
@@ -16,7 +16,7 @@ Traceback (most recent call last):
     ^
   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 96, in _retry_kaggle_call
     return fn()
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 520, in <lambda>
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 526, in <lambda>
     lambda fn=file_name: api.competition_download_file(
                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
         COMPETITION_SLUG,
@@ -41,12 +41,12 @@ Traceback (most recent call last):
 requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile
 competition download failed (RC=1); waiting 300s for the Kaggle rate limit
 Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_download.py", line 34, in <module>
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_download.py", line 40, in <module>
     raise SystemExit(main())
                      ~~~~^^
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_download.py", line 14, in main
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_download.py", line 20, in main
     files = client.download_competition_files(output_dir="downloads")
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 519, in download_competition_files
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 525, in download_competition_files
     _retry_kaggle_call(
     ~~~~~~~~~~~~~~~~~~^
         lambda fn=file_name: api.competition_download_file(
@@ -58,7 +58,7 @@ Traceback (most recent call last):
     ^
   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 96, in _retry_kaggle_call
     return fn()
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 520, in <lambda>
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 526, in <lambda>
     lambda fn=file_name: api.competition_download_file(
                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
         COMPETITION_SLUG,
