@@ -178,14 +178,24 @@ def kmb_v2_header_summary(path: Path | str) -> dict[str, Any]:
     with p.open("rb") as f:
         hdr = f.read(0x68)
         if len(hdr) != 0x68 or hdr[:16] != _KMB_V2_MAGIC:
-            raise ValueError(f"not a .kmb v2 file: {p}")
+            raise ValueError(
+                f"not a .kmb v2 file: {p}: got {len(hdr)} header bytes, "
+                f"magic={hdr[:16].hex() if hdr else '<empty>'} "
+                f"(expected {_KMB_V2_MAGIC.hex()}), head32={hdr[:32].hex() if hdr else ''}"
+            )
         version, num_qubits, num_bits, num_registers = struct.unpack_from("<4I", hdr, 0x10)
         counts = struct.unpack_from("<9Q", hdr, 0x20)
         num_ops = int(counts[0])
         ops_hdr = f.read(16)
         pkt_type, pkt_num_ops = struct.unpack("<2Q", ops_hdr)
         if int(pkt_type) != 1 or int(pkt_num_ops) != num_ops:
-            raise ValueError(f"unexpected ops packet in {p}")
+            raise ValueError(
+                f"unexpected ops packet in {p}: version={version} num_qubits={num_qubits} "
+                f"num_bits={num_bits} num_registers={num_registers} num_ops={num_ops} "
+                f"pkt_type={int(pkt_type)} pkt_num_ops={int(pkt_num_ops)} "
+                f"ops_hdr_hex={ops_hdr.hex()} file_bytes={p.stat().st_size} "
+                f"section_counts={list(counts)}"
+            )
 
         hist: Counter[int] = Counter()
         remaining = num_ops
