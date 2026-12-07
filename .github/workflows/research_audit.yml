@@ -1,0 +1,99 @@
+name: Research Audit (Branch-Safe)
+
+on:
+  push:
+    branches:
+      - "arena/61ee418a-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/research_audit.yml"
+      - "src/vqcc/research_audit.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: research-audit-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN secret
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN is missing."
+            exit 1
+          fi
+
+      - name: Run research audit (download top10 + verifiers + baseline stats)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          PYTHONPATH=src python -m vqcc.research_audit --work-dir . --limit 10
+
+      - name: Safety check and commit research artifacts to branch
+        run: |
+          set -euo pipefail
+          MAX_BYTES=$((95 * 1024 * 1024))
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
+
+          for f in research/verifiers_source.txt research/top10_notebooks_summary.md research/baseline_circuits_audit.json analysis/top10_manifest.json analysis/ANALYSIS_REPORT.md; do
+            if [ ! -f "${f}" ]; then
+              echo "::error::Missing expected output file: ${f}"
+              exit 1
+            fi
+            size=$(wc -c < "${f}")
+            if [ "${size}" -gt "${MAX_BYTES}" ]; then
+              echo "::error::File ${f} (${size} bytes) exceeds 95 MB limit."
+              exit 1
+            fi
+            if grep -qE "${SECRET_REGEX}" "${f}"; then
+              echo "::error::Potential secret detected in ${f}."
+              exit 1
+            fi
+          done
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- research/ analysis/top10_manifest.json analysis/ANALYSIS_REPORT.md
+          if git diff --cached --quiet; then
+            echo "No research changes."
+            exit 0
+          fi
+          if git diff --cached | grep -qE "${SECRET_REGEX}"; then
+            echo "::error::Potential secret detected in staged diff."
+            exit 1
+          fi
+          PYTHONPATH=src python -c "from pathlib import Path; from vqcc.repo_sync import verify_staged_safe; verify_staged_safe(Path('.'))"
+          git commit -m "chore(research): dump top10 notebooks, verifiers, and baseline circuit audit [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::error::Failed to push research artifacts."
+          exit 1
