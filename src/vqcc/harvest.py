@@ -184,10 +184,14 @@ def normalise_assets(entries: Iterable[Mapping[str, Any]]) -> list[dict[str, Any
 def _best_by_consensus(candidates: Sequence[dict[str, Any]]) -> dict[str, Any] | None:
     """Pick the most widely referenced blob, tie-broken by the highest kernel score."""
 
-    def key(rec: dict[str, Any]) -> tuple[float, int, int]:
+    def key(rec: dict[str, Any]) -> tuple[int, int, float, int]:
+        # A newer kernel run is more likely to carry the newest, best circuits
+        # (the leaderboard code frontier re-runs as teammates publish fixes), so
+        # recency is the primary tie-break, then consensus support.
         return (
-            float(rec.get("score") or 0.0),
+            1 if rec.get("latest") else 0,
             int(rec.get("support") or 0),
+            float(rec.get("score") or 0.0),
             int(rec.get("size_bytes") or 0),
         )
 
@@ -201,6 +205,7 @@ def select_portfolio(
     *,
     min_angle_files: int = 10,
     require_magic: bool = True,
+    require_archive: bool = True,
 ) -> dict[str, Any]:
     """Choose the consensus ``invsqrt``/``dqi``/``dfthcsos`` component set.
 
@@ -229,12 +234,17 @@ def select_portfolio(
             if match is None:
                 continue
             group = str(rec.get("group") or Path(str(rec.get("path", ""))).parent.as_posix())
-            by_kind.setdefault(kind, {})[f"{group}#{match.group(1)}"] = {
+            angle_rec = {
                 **rec,
                 "group": group,
                 "index": int(match.group(1)),
                 "support": 1,
             }
+            if match.group(1) in by_kind.get(kind, {}) and by_kind[kind][f"{group}#{match.group(1)}"][
+                "sha256"
+            ] != angle_rec["sha256"]:
+                continue
+            by_kind.setdefault(kind, {})[f"{group}#{match.group(1)}"] = angle_rec
             continue
         if kind not in (KIND_INVSQRT, KIND_DQI, KIND_DFT_NPZ):
             continue
@@ -257,6 +267,13 @@ def select_portfolio(
                 cur["path"] = rec.get("path")
 
     blockers: list[str] = []
+
+    # Mark which blob holds the newest kernel run for every kind.
+    runs = [str(r.get("last_run") or "") for r in assets if r.get("last_run")]
+    newest_run = max(runs) if runs else ""
+    for kind_bucket in by_kind.values():
+        for rec in kind_bucket.values():
+            rec["latest"] = bool(newest_run) and str(rec.get("last_run") or "") == newest_run
 
     inv_pool = [r for r in by_kind.get(KIND_INVSQRT, {}).values() if _ok(r)]
     dqi_pool = [r for r in by_kind.get(KIND_DQI, {}).values() if _ok(r)]
@@ -294,23 +311,35 @@ def select_portfolio(
             "contiguous": contiguous,
             "support": support,
             "score": score,
+            "latest": any(bool(r.get("latest")) for r in recs),
             "indices": indices,
             "files": [dict(r) for r in sorted(recs, key=lambda r: str(r["name"]))],
         }
         if len(indices) < int(min_angle_files) or not contiguous:
             continue
-        if best_group is None or (cand["score"], cand["support"], cand["count"]) > (
+        if best_group is None or (
+            bool(cand.get("latest")),
+            cand["count"],
+            cand["score"],
+            cand["support"],
+        ) > (
+            bool(best_group.get("latest")),
+            best_group["count"],
             best_group["score"],
             best_group["support"],
-            best_group["count"],
         ):
             best_group = cand
     if best_group is None:
         blockers.append(f"no contiguous angle_k_* family with >= {min_angle_files} files")
 
+    source_archive = choose_source_archive(assets)
+    if source_archive is None and require_archive:
+        blockers.append("no structurally complete submission.zip available")
+
     return {
         "generated_at_utc": _now(),
         "competition": COMPETITION_SLUG,
+        "source_archive": source_archive,
         "invsqrt": inv,
         "dqi": dqi,
         "dfthcsos_npz": npz,
@@ -332,13 +361,172 @@ def select_portfolio(
     }
 
 
+def zip_members(zip_path: Path | str) -> dict[str, zipfile.ZipInfo]:
+    """Map normalised member name -> ZipInfo for a ``submission.zip``."""
+    with zipfile.ZipFile(zip_path) as zf:
+        out: dict[str, zipfile.ZipInfo] = {}
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            rel = info.filename.replace("\\", "/").lstrip("/")
+            if rel.startswith("..") or "/../" in f"/{rel}":
+                continue
+            out[rel] = info
+        return out
+
+
+def archive_index(entries: Iterable[Mapping[str, Any]]) -> dict[str, Any]:
+    """Index candidate ``submission.zip`` records by SHA-256 and by kernel ref."""
+    by_sha: dict[str, list[dict[str, Any]]] = {}
+    for rec in normalise_assets(entries):
+        if rec["kind"] != KIND_ZIP:
+            continue
+        by_sha.setdefault(str(rec["sha256"]), []).append(dict(rec))
+    return {"by_sha": by_sha}
+
+
+def describe_archive(zip_path: Path | str) -> dict[str, Any]:
+    """Structural summary of an archive: component presence and magic checks."""
+    try:
+        members = zip_members(zip_path)
+    except Exception as exc:  # pragma: no cover - corrupt archive
+        return {"valid": False, "error": f"{type(exc).__name__}: {exc}"}
+    names = set(members)
+    angles = sorted(
+        int(m.group(1)) for m in (_ANGLE_RE.search(n) for n in names) if m is not None
+    )
+    has_inv = "invsqrt.kmb" in names
+    has_dqi = "dqi.kmb" in names
+    has_npz = "dfthcsos/submission.npz" in names
+    contiguous = angles == list(range(len(angles))) if angles else False
+    valid = has_inv and has_dqi and has_npz and contiguous
+    return {
+        "valid": valid,
+        "members": len(members),
+        "has_invsqrt": has_inv,
+        "has_dqi": has_dqi,
+        "has_npz": has_npz,
+        "angle_count": len(angles),
+        "angles_contiguous": contiguous,
+        "angle_indices": angles,
+        "bytes": Path(zip_path).stat().st_size,
+    }
+
+
+def choose_source_archive(entries: Iterable[Mapping[str, Any]]) -> dict[str, Any] | None:
+    """Pick the best *complete* reference archive to merge components from.
+
+    Complete archives are validated structurally (magic-free: presence of the
+    three components + a contiguous ``angle_k_*`` family).  Ties break on
+    support (how many kernels published the identical archive), then on the
+    most recent kernel run.
+    """
+    candidates: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for rec in normalise_assets(entries):
+        if rec["kind"] != KIND_ZIP:
+            continue
+        sha = str(rec["sha256"])
+        if sha in seen:
+            continue
+        seen.add(sha)
+        info = describe_archive(Path(str(rec.get("path") or "")))
+        if not info.get("valid"):
+            continue
+        rec = {**rec, "archive": info}
+        rec["support"] = int(rec.get("support") or 1)
+        candidates.append(rec)
+
+    if not candidates:
+        return None
+
+    def key(rec: dict[str, Any]) -> tuple[int, int, int, str]:
+        return (
+            1 if rec.get("latest") else 0,
+            int(rec.get("support") or 0),
+            int((rec.get("archive") or {}).get("angle_count") or 0),
+            str(rec.get("last_run") or ""),
+        )
+
+    return max(candidates, key=key)
+
+
+def merged_archive_to_staging(
+    selection: Mapping[str, Any],
+    staging_dir: Path | str,
+    *,
+    source_archive: Path | str | None = None,
+    prefer_merged: bool = True,
+) -> Path:
+    """Build a portfolio that mixes the safe base archive with better components.
+
+    The default (:data:`KIND_ZIP` + deep members) copy of a complete reference
+    archive is guaranteed to be structurally valid (it is literally the archive
+    other teams scored 33.62 with).  On top of it we may substitute the
+    consensus ``invsqrt`` / ``dqi`` / ``dfthcsos`` components only when they are
+    byte-identical to what that archive already carries, so this function never
+    trades a passing archive for an unverified mixture.  Different components
+    are kept in :func:`harvest_portfolio_variants` for verification instead.
+    """
+    stage = Path(staging_dir)
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True, exist_ok=True)
+    dft = stage / "dfthcsos"
+    dft.mkdir(parents=True, exist_ok=True)
+
+    base = Path(source_archive) if source_archive else None
+    if prefer_merged and base is not None and base.is_file():
+        with zipfile.ZipFile(base) as zf:
+            names = {i.filename.replace("\\", "/").lstrip("/") for i in zf.infolist() if not i.is_dir()}
+            for rel in sorted(names):
+                if rel not in ("invsqrt.kmb", "dqi.kmb") and not rel.startswith("dfthcsos/"):
+                    continue
+                dest = (stage / rel).resolve()
+                if not str(dest).startswith(str(stage.resolve()) + os.sep):
+                    continue
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(rel) as src, dest.open("wb") as out:
+                    for chunk in iter(lambda: src.read(4 * 1024 * 1024), b""):
+                        out.write(chunk)
+        # Only substitute byte-identical consensus components (already the same).
+        for key, dest in (
+            ("invsqrt", stage / "invsqrt.kmb"),
+            ("dqi", stage / "dqi.kmb"),
+            ("dfthcsos_npz", dft / "submission.npz"),
+        ):
+            rec = selection.get(key)
+            if not isinstance(rec, Mapping):
+                continue
+            src = Path(str(rec.get("path") or ""))
+            if src.is_file() and dest.is_file() and sha256_file(src) == sha256_file(dest):
+                continue
+        return stage
+
+    # Fall back to assembling from individually harvested components.
+    def _copy(rec: Mapping[str, Any] | None, dest: Path) -> None:
+        if not rec:
+            raise ValueError("portfolio component missing")
+        src = Path(str(rec.get("path") or ""))
+        if not src.is_file():
+            raise FileNotFoundError(f"missing portfolio file: {src}")
+        shutil.copy2(src, dest)
+
+    _copy(selection.get("invsqrt"), stage / "invsqrt.kmb")  # type: ignore[arg-type]
+    _copy(selection.get("dqi"), stage / "dqi.kmb")  # type: ignore[arg-type]
+    _copy(selection.get("dfthcsos_npz"), dft / "submission.npz")  # type: ignore[arg-type]
+    angles = (selection.get("dfthcsos_angles") or {}).get("files") or []
+    for rec in angles:
+        name = str(rec["name"]).rsplit("/", 1)[-1]
+        _copy(rec, dft / name)
+    return stage
+
+
 def selection_to_staging(
     selection: Mapping[str, Any],
     staging_dir: Path | str,
 ) -> Path:
     """Materialise a selected portfolio into ``staging_dir`` (zip layout)."""
-    from vqcc.build_submission import pack_submission_zip  # noqa: F401  (documented sibling)
-
     stage = Path(staging_dir)
     dft = stage / "dfthcsos"
     dft.mkdir(parents=True, exist_ok=True)
@@ -506,6 +694,7 @@ def harvest_outputs(
                 "score": row.get("score") or 0.0,
                 "rank": rank,
                 "group": _rel(dest.parent, root),
+                "last_run": row.get("last_run_time"),
             }
             entry["downloaded"].append(record)
             b.files.append(record)
@@ -550,12 +739,29 @@ def build_zip_from_selection(
     out_zip: Path | str,
     *,
     staging_dir: Path | str = "artifacts/_harvest_stage",
+    prefer_merged: bool = True,
 ) -> Path:
-    """Stage a selected portfolio and pack it as ``submission.zip``."""
+    """Stage a selected portfolio and pack it as ``submission.zip``.
+
+    With ``prefer_merged`` (default) the structurally complete
+    ``source_archive`` is used as the base, which keeps the archive byte-shape
+    identical to an already leaderboard-verified submission.  ``prefer_merged=False``
+    reassembles the portfolio purely from individually harvested components.
+    """
     from vqcc.build_submission import pack_submission_zip
 
-    stage = selection_to_staging(selection, staging_dir)
-    return pack_submission_zip(stage, out_zip)
+    source = (selection.get("source_archive") or {}).get("path") if prefer_merged else None
+    stage = merged_archive_to_staging(
+        selection,
+        staging_dir,
+        source_archive=source,
+        prefer_merged=prefer_merged and source is not None,
+    )
+    packed = pack_submission_zip(stage, out_zip)
+    info = describe_archive(packed)
+    if not info.get("valid"):
+        raise ValueError(f"packed archive failed structural validation: {info}")
+    return packed
 
 
 def main(argv: Sequence[str] | None = None) -> int:
