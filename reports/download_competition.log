@@ -39,7 +39,7 @@ Traceback (most recent call last):
   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
     raise HTTPError(http_error_msg, response=self)
 requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile
-competition download failed (RC=1); waiting 300s for the Kaggle rate limit and retrying once
+competition download failed (RC=1); waiting 300s for the Kaggle rate limit
 Traceback (most recent call last):
   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/tools/research/ci_download.py", line 34, in <module>
     raise SystemExit(main())
