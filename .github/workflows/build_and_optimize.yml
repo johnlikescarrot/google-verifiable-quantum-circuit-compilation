@@ -37,7 +37,6 @@ on:
       - "src/vqcc/optimizers/**"
       - "src/vqcc/build_submission.py"
       - "src/vqcc/verifier_runner.py"
-      - ".github/workflows/build_and_optimize.yml"
       - "tests/**"
 
 permissions:
@@ -52,13 +51,13 @@ jobs:
   build-and-optimize:
     runs-on: ubuntu-latest
     timeout-minutes: 330
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref_name || 'main' }}
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -219,7 +218,7 @@ jobs:
           cat analysis/GAP_REPORT.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - name: Prune prior verification-summary and submission-bundle artifacts
-        if: always() && hashFiles('artifacts/verification_summary.json') != ''
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('artifacts/verification_summary.json') != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

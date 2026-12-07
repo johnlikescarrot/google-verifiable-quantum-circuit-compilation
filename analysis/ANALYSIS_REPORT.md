@@ -4,8 +4,8 @@
 - **Analyzed (UTC):** `2026-12-07T04:51:44.164254+00:00`
 - **Entries Analyzed:** `10`
 - **Best Public Claimed Score:** `33.62521`
-- **Target Private SOTA Score:** `> 35.36103`
-- **Required Product Cost-Ratio Multiplier:** `1.1630x` (**`+16.30%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
+- **Target Private SOTA Score:** `> 35.49916`
+- **Required Product Cost-Ratio Multiplier:** `1.1767x` (**`+17.67%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
 
 ---
 
@@ -154,7 +154,7 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ---
 
-## 5. Bottlenecks, Private-Salt Risk & Optimization Strategy (`> 35.36103`)
+## 5. Bottlenecks, Private-Salt Risk & Optimization Strategy (`> 35.49916`)
 
 ### 5.1 Benchmark Bottlenecks
 1. **`invsqrt` (Benchmark I):** Current public frontier sits near `~60,128` (`Q=37`, ratio `~34.54`).
@@ -173,4 +173,4 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
   - `error_1 <= 0.019995` and `error_2 <= 0.019995` (strictly below `0.020` Ha)
   - `E_gap >= 3.914900` Ha (strictly above `3.914898` Ha)
   - `Lambda >= 49.0001` (strictly above `49.0`)
-  - `dqi` `0` failed shots across all tested salts (`worst_salt_gm_score > 35.36103`).
+  - `dqi` `0` failed shots across all tested salts (`worst_salt_gm_score > 35.49916`).
