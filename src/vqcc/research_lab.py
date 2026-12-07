@@ -1,5 +1,7 @@
-"""Fast Experiment Lab #7:
-Check Y_rec vs angle_words / delta_k across k=0..14 AND test k=0 interleaved basis + C_P structure!
+"""Fast Experiment Lab #8:
+1) Measure rank([Phi, R2, p_1..p_k]) - rank([Phi, p_1..p_k]) along k=0..117 in angle_k_9
+2) Check if bit-0 of delta_k in 738527f3 was perturbed on dead entries or naturally in span(Phi)
+3) Check brot=6 error_1, error_2 on 738527f3's factorization (U, W, H2_I, Hsym_lower)
 """
 
 from __future__ import annotations
@@ -36,10 +38,10 @@ def gf2_rank(M: np.ndarray) -> int:
     return r
 
 
-def run_check(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
+def run_exp(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
     sys.path.insert(0, str(vpaths.verifiers_dir))
     sys.path.insert(0, str(vpaths.kickmix_dir))
-    from dfthcsos.verify import load_tree_edges
+    from dfthcsos.verify import load_tree_edges, load_inputs
     from dfthcsos.scoreinfra.circuits import recover_words_from_circuits
     from vqcc.optimizers.dfthcsos_opt import _gf2_solve_packed
 
@@ -50,82 +52,75 @@ def run_check(dfth_dir: Path, vpaths: VerifierPaths, km: Any) -> dict[str, Any]:
     brot = max(1, int(angle_words.max()).bit_length())
     tree_edges = load_tree_edges(None, dfth_dir)
 
-    # Compute dead entries
-    vec = np.zeros((A, num_angles + 1), dtype=np.float64)
-    vec[:, 0] = 1.0
-    amp = np.zeros((A, num_angles), dtype=np.float64)
-    scale = float(1 << (brot - 1))
-    for idx, (p, c) in enumerate(tree_edges):
-        amp[:, idx] = np.abs(vec[:, p])
-        ang = np.pi * angle_words[:, idx] / scale
-        pv, cv = vec[:, p].copy(), vec[:, c].copy()
-        co, si = np.cos(ang), np.sin(ang)
-        vec[:, p] = co * pv - si * cv
-        vec[:, c] = si * pv + co * cv
-    dead = amp < 1e-13
+    # Dissect angle_k_9
+    c9 = km.Circuit.from_file(str(dfth_dir / "angle_k_9.kmb"), format="kmb")
+    ops = [ln for ln in str(c9).splitlines() if ln and not ln.startswith(("APPEND_TO_REGISTER", "REGISTER"))]
 
-    # Recover words using official verifier helper!
-    circuits = [km.Circuit.from_file(str(dfth_dir / f"angle_k_{k}.kmb"), format="kmb") for k in range(15)]
-    rec_words, _, _ = recover_words_from_circuits(
-        circuits, num_vectors=A, num_angles=num_angles, shots_per_address=1, seed=0
-    )
-
-    word_diff = rec_words ^ angle_words
-    diff_live = int(((word_diff != 0) & (~dead)).sum())
-    diff_dead = int(((word_diff != 0) & dead).sum())
-
-    # Check per-k algebra with rec_words delta AND angle_words delta!
-    per_k = []
-    for k in range(15):
-        # delta computed by circuit k is rec_words[:, 5k:5k+5] ^ rec_words[:, 5k-5:5k] (if k>0)
-        if k == 0:
-            dk_rec = rec_words[:, 0:5]
-            dk_orig = angle_words[:, 0:5]
-        else:
-            dk_rec = rec_words[:, 5*k:5*(k+1)] ^ rec_words[:, 5*(k-1):5*k]
-            dk_orig = angle_words[:, 5*k:5*(k+1)] ^ angle_words[:, 5*(k-1):5*k]
-
-        Y_rec = np.stack([(dk_rec >> b) & 1 for b in range(brot)], axis=-1).reshape(A, 35)
-        Y_orig = np.stack([(dk_orig >> b) & 1 for b in range(brot)], axis=-1).reshape(A, 35)
-
-        addr = np.arange(A, dtype=np.int64)
-        X = np.stack([((addr >> i) & 1).astype(np.uint8) for i in range(11)], axis=1)
-        X_aug = np.concatenate([np.ones((A, 1), dtype=np.uint8), X], axis=1)
-        _, _, R1_rec = _gf2_solve_packed(X_aug, Y_rec)
-        _, _, R1_orig = _gf2_solve_packed(X_aug, Y_orig)
-
-        per_k.append({
-            "k": k,
-            "rk_Y_orig": gf2_rank(Y_orig),
-            "rk_Y_rec": gf2_rank(Y_rec),
-            "rk_R1_orig": gf2_rank(R1_orig),
-            "rk_R1_rec": gf2_rank(R1_rec),
-            "dead_in_k": int(dead[:, 5*k:5*(k+1)].sum()),
-            "changed_words_in_k": int((word_diff[:, 5*k:5*(k+1)] != 0).sum()),
-        })
-
-    # Inspect exact ops of angle_k_9 around CCX #0..#5 (after basis!) to see if anything else changed,
-    # AND check angle_k_0 basis vs out CCX interleaving!
-    c0_ops = [ln for ln in str(circuits[0]).splitlines() if ln and not ln.startswith(("APPEND_TO_REGISTER", "REGISTER"))]
-    c0_events = []
-    for i, ln in enumerate(c0_ops):
-        if ln.startswith(("CCX ", "HMR ")):
-            p = ln.split()
-            if ln.startswith("CCX "):
-                tgt = int(p[3][1:])
-                kind = "B" if tgt >= 46 else "O"
+    state = np.zeros((A, 128), dtype=np.uint8)
+    addr = np.arange(A, dtype=np.int64)
+    for qi in range(11):
+        state[:, qi] = ((addr >> qi) & 1).astype(np.uint8)
+    basis_vecs = [np.ones(A, dtype=np.uint8)] + [state[:, qi].copy() for qi in range(11)]
+    prods = []
+    in_out = False
+    for ln in ops:
+        p = ln.split()
+        op = p[0]
+        if op == "CCX":
+            c0, c1, tgt = int(p[1][1:]), int(p[2][1:]), int(p[3][1:])
+            if tgt >= 46 and not in_out:
+                state[:, tgt] ^= (state[:, c0] & state[:, c1])
+                basis_vecs.append(state[:, tgt].copy())
+            elif tgt < 46:
+                in_out = True
+                prod = state[:, c0] & state[:, c1]
+                prods.append(prod.copy())
+                state[:, tgt] ^= prod
             else:
-                tgt = int(p[1][1:])
-                kind = "H"
-            c0_events.append(f"{kind}{tgt}")
+                state[:, tgt] ^= (state[:, c0] & state[:, c1])
+        elif op == "X":
+            state[:, int(p[1][1:])] ^= 1
+        elif op == "CX":
+            state[:, int(p[2][1:])] ^= state[:, int(p[1][1:])]
+        elif op == "HMR":
+            state[:, int(p[1][1:])] = 0
+
+    Phi = np.stack(basis_vecs, axis=1)
+    P = np.stack(prods, axis=1)
+    Y_rec = state[:, 11:46].copy()
+
+    # Check rank trajectory of Y_rec mod (Phi, P[:, :k])
+    traj = []
+    for k in [0, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 100, 105, 110, 112, 114, 115, 116, 117]:
+        cur = np.concatenate([Phi, P[:, :k]], axis=1)
+        rk_cur = gf2_rank(cur)
+        rk_with_Y = gf2_rank(np.concatenate([cur, Y_rec], axis=1))
+        traj.append({"k": k, "rk_Phi_Pk": rk_cur, "rem_dim_Y": rk_with_Y - rk_cur})
+
+    # Also check Y_rec vs delta_orig (angle_words[:, 45:50] ^ angle_words[:, 40:45]) bit-by-bit
+    dk_orig = angle_words[:, 45:50] ^ angle_words[:, 40:45]
+    Y_orig = np.stack([(dk_orig >> b) & 1 for b in range(brot)], axis=-1).reshape(A, 35)
+    col_diff = (Y_rec ^ Y_orig).sum(axis=0).tolist()
+    _, _, R2_orig = _gf2_solve_packed(Phi, Y_orig)
+    rk_R2_orig = gf2_rank(R2_orig)
+
+    # Check brot=6 quantization error on 738527f3's factorization
+    from dfthcsos.verify import evaluate_words
+    inputs = load_inputs(npz_path)
+    brot6_res = {}
+    # angle_words are unsigned [0, 2^7); signed = where(aw >= 64, aw - 128, aw)
+    aw_signed = np.where(angle_words >= (1 << (brot - 1)), angle_words - (1 << brot), angle_words)
+    for br in (6, 7):
+        div = 1 << (brot - br)
+        aw_q = np.rint(aw_signed / float(div)).astype(np.int64) & ((1 << br) - 1)
+        m = evaluate_words(inputs, aw_q, tree_edges, br)
+        brot6_res[f"brot={br}"] = {k: (float(v) if isinstance(v, (float, np.floating)) else v) for k, v in m.items()}
 
     return {
-        "rec_vs_orig_diff_live_words": diff_live,
-        "rec_vs_orig_diff_dead_words": diff_dead,
-        "per_k": per_k,
-        "c0_event_stream_len": len(c0_events),
-        "c0_events_compressed_sample": c0_events[:120],
-        "c0_events_mid": c0_events[120:260],
+        "traj": traj,
+        "col_diff_Y_rec_vs_Y_orig": col_diff,
+        "rk_R2_orig": rk_R2_orig,
+        "brot6_check": brot6_res,
     }
 
 
@@ -135,7 +130,7 @@ def run_lab(work_dir: Path) -> dict[str, Any]:
         vpaths = VerifierPaths.discover(work_dir)
         sys.path.insert(0, str(vpaths.kickmix_dir))
         import kickmix as km
-        out["res"] = run_check(work_dir / "downloads" / "release_candidate" / "dfthcsos", vpaths, km)
+        out["res"] = run_exp(work_dir / "downloads" / "release_candidate" / "dfthcsos", vpaths, km)
     except Exception:
         out["err"] = traceback.format_exc()
     return out
