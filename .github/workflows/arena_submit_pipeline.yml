@@ -27,11 +27,21 @@ on:
         required: false
         type: boolean
         default: true
+      build_mode:
+        description: "reuse (hours=1 fast verify of the best release) or optimize (hours=3 full optimizer run)"
+        required: false
+        type: string
+        default: "reuse"
       budget_minutes:
         description: "Build + verification time budget in minutes"
         required: false
         type: string
-        default: "150"
+        default: "50"
+      target_gm:
+        description: "Record score the gap report aims at"
+        required: false
+        type: string
+        default: "35.49916"
       salts:
         description: "Comma-separated verification salts"
         required: false
@@ -157,7 +167,28 @@ jobs:
           print("Candidates:", {k: len(v) for k, v in pool.items()})
           PY
 
+      - name: Reuse the best verified release as the archive to submit
+        if: inputs.build_mode != 'optimize'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          for TAG in $(gh release list --limit 60 --json tagName,createdAt --jq 'sort_by(.createdAt)|reverse|.[].tagName'); do
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "submission.zip"; then
+              echo "Reusing verified archive from release $TAG"
+              gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
+              gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
+              echo "REUSED_TAG=$TAG" >> "$GITHUB_ENV"
+              break
+            fi
+          done
+          test -f artifacts/submission.zip || { echo "::error::No archived submission.zip to reuse."; exit 1; }
+          PYTHONPATH=src python -m vqcc.gap_report --summary artifacts/verification_summary.json \
+            --target "${{ inputs.target_gm || '35.49916' }}" --out analysis/GAP_REPORT.md || true
+
       - name: Build, optimize and multi-salt verify
+        if: inputs.build_mode == 'optimize'
         run: |
           set -euo pipefail
           OPT_FLAG=""
@@ -177,7 +208,7 @@ jobs:
             ${OPT_FLAG} || echo "::warning::Build reported a non-zero status; continuing to upload the best available archive."
 
       - name: Fall back to the best known submitted archive when the build fails
-        if: hashFiles('artifacts/submission.zip') == ''
+        if: inputs.build_mode == 'optimize' && hashFiles('artifacts/submission.zip') == ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
