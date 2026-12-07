@@ -91,6 +91,70 @@ def download_file(s: requests.Session, url: str, dest: Path, rep: Report, name: 
         return False
 
 
+def cmd_list_attempts(s: requests.Session, rep: Report) -> None:
+    comp = "google-verifiable-quantum-circuit-compilation"
+    for path, params in (
+        (f"/competitions/data/list/{comp}", {}),
+        (f"/competitions/files/{comp}", {}),
+        (f"/competitions/view/{comp}", {}),
+        (f"/competitions/list", {}),
+        ("/kernels/list", {"competition": comp, "sortBy": "scoreDescending", "pageSize": 20}),
+    ):
+        data = try_jget(s, path, rep, **params)
+        if data is None:
+            continue
+        rep.add("list_preview", "ok", path=path, preview=json.dumps(data)[:1500])
+
+
+def command_candidates(rep: Report) -> list[str]:
+    comp = "google-verifiable-quantum-circuit-compilation"
+    base = [
+        f"/competitions/data/download-all/{comp}",
+        f"/competitions/data/download/{comp}/verifiers.zip",
+        f"/competitions/data/download/{comp}/verifiers.tar.gz",
+        f"/competitions/data/download/{comp}/verifiers/verifiers.zip",
+        f"/competitions/data/download/{comp}/verifiers/dfthcsos/verify.py",
+        f"/competitions/data/download/{comp}/kickmix.zip",
+        f"/competitions/data/download/{comp}/kickmix/kickmix.so",
+        f"/competitions/data/download-all/{comp}/verifiers.zip",
+    ]
+    return base
+
+
+def cmd_competition_probe(s: requests.Session, out: Path, rep: Report) -> None:
+    for url_path in command_candidates(rep):
+        dest = out / "probes" / url_path.replace("/", "_").lstrip("_")
+        download_file(s, f"{BASE}{url_path}", dest, rep, url_path)
+
+
+
+def _sdk_list_outputs(ref: str, rep: Report) -> list[dict[str, Any]]:
+    """List kernel output files through the official Kaggle SDK."""
+    from kaggle.api.kaggle_api_extended import KaggleApi
+
+    owner, slug = ref.split("/", 1)
+    api = KaggleApi()
+    api.authenticate()
+    files: list[dict[str, Any]] = []
+    token = None
+    for _ in range(20):
+        resp = api.list_kernel_session_output_page(owner, slug, page_token=token, page_size=50)
+        for item in getattr(resp, "files", None) or []:
+            fname = getattr(item, "file_name", "") or ""
+            url = getattr(item, "url", "") or ""
+            if fname and url:
+                files.append({"fileName": fname, "url": url})
+        token = getattr(resp, "next_page_token", None) or None
+        if not token:
+            break
+    rep.add("sdk_outputs", "ok", ref=ref, count=len(files))
+    return files
+
+
+def download_url(s: requests.Session, url: str, dest: Path, rep: Report, name: str) -> bool:
+    return download_file(s, url, dest, rep, name)
+
+
 def cmd_competition(s: requests.Session, out: Path, rep: Report) -> list[dict[str, Any]]:
     comp = "google-verifiable-quantum-circuit-compilation"
     files = None
@@ -109,8 +173,12 @@ def cmd_competition(s: requests.Session, out: Path, rep: Report) -> list[dict[st
     comp_dir = out / "competition"
     results = []
     for f in files:
-        name = f.get("name") or f.get("ref") or ""
-        size = int(f.get("totalBytes") or 0)
+        if isinstance(f, str):
+            name, size = f, 0
+        else:
+            name = f.get("name") or f.get("ref") or ""
+            size = size if isinstance(f, dict) else 0
+        size = int((f.get("totalBytes") or 0) if isinstance(f, dict) else 0)
         target = comp_dir / name
         url = f"{BASE}/competitions/data/download/{comp}/{name}"
         ok = download_file(s, url, target, rep, name)
@@ -147,27 +215,30 @@ def cmd_kernel_outputs(s: requests.Session, out: Path, rep: Report, limit: int) 
                 (slug_dir / "kernel_source.py").write_text(src, encoding="utf-8")
         # 2. output file list
         outs: list[dict[str, Any]] = []
-        page_token = ""
-        while True:
-            params = {"pageSize": 50}
-            if page_token:
-                params["pageToken"] = page_token
-            page = try_jget(s, f"/kernels/output/filelist/{ref}", rep, **params)
-            if not page or isinstance(page, list) and not page:
-                if isinstance(page, list):
-                    outs.extend(page)
-                break
-            files_part = page.get("files") if isinstance(page, dict) else page
-            outs.extend(files_part or [])
-            page_token = (page.get("nextPageToken") if isinstance(page, dict) else "") or ""
-            if not page_token:
-                break
+        try:
+            outs = _sdk_list_outputs(ref, rep)
+        except Exception as exc:  # noqa: BLE001
+            rep.add("sdk_outputs", "error", ref=ref, error=f"{type(exc).__name__}: {exc}"[:300])
+        if not outs:
+            page_token = ""
+            while True:
+                params = {"pageSize": 50}
+                if page_token:
+                    params["pageToken"] = page_token
+                page = try_jget(s, f"/kernels/output/filelist/{ref}", rep, **params)
+                if not page:
+                    break
+                files_part = page.get("files") if isinstance(page, dict) else page
+                outs.extend(files_part or [])
+                page_token = (page.get("nextPageToken") if isinstance(page, dict) else "") or ""
+                if not page_token:
+                    break
         for f in outs:
             rel = (f.get("fileName") or "").lstrip("/")
             if not rel:
                 continue
             dest = slug_dir / "output" / rel
-            url = f"{BASE}/kernels/output/download/{ref}/{rel}"
+            url = f.get("url") or f"{BASE}/kernels/output/download/{ref}/{rel}"
             download_file(s, url, dest, rep, f"{ref}:{rel}")
         entries.append({"rank": rank, "ref": ref, "title": k.get("title"),
                         "score": k.get("score"), "outputs": len(outs)})
@@ -199,11 +270,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--competition", action="store_true")
     p.add_argument("--kernels", action="store_true")
     p.add_argument("--unpack", action="store_true")
+    p.add_argument("--list-attempts", action="store_true")
+    p.add_argument("--probe-competition", action="store_true")
     args = p.parse_args(argv)
 
     out = Path(args.out).resolve()
     rep = Report(Path(args.report))
     s = session()
+    if args.list_attempts:
+        cmd_list_attempts(s, rep)
+    if args.probe_competition:
+        cmd_competition_probe(s, out, rep)
     if args.competition:
         res = cmd_competition(s, out, rep)
         rep.add("competition_summary", "ok", files=len(res),
