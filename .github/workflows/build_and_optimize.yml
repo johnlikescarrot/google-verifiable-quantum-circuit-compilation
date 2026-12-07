@@ -36,6 +36,26 @@ on:
         required: false
         type: string
         default: ",private-1,private-2,private-3"
+      challenger_mode:
+        description: "Run the selective public chemistry-parts challenger instead of the regular portfolio build"
+        required: false
+        type: boolean
+        default: false
+      challenger_dataset_ref:
+        description: "Kaggle dataset containing public chemistry parts"
+        required: false
+        type: string
+        default: "manwithacat/vqcc-apache-public-circuits"
+      challenger_baseline_kernel:
+        description: "Pinned public-frontier kernel supplying invsqrt and DQI"
+        required: false
+        type: string
+        default: "kozykappa/vqcc-33-62521-sota-apex-tightness-audit"
+      challenger_max_candidates:
+        description: "Maximum resolved chemistry assemblies to verify"
+        required: false
+        type: string
+        default: "4"
   push:
     branches: [main]
     paths:
@@ -88,6 +108,7 @@ jobs:
           fi
 
       - name: Resolve top10 source workflow run ID
+        if: ${{ !inputs.challenger_mode }}
         id: resolve_run
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -104,7 +125,7 @@ jobs:
           echo "run_id=${RUN_ID}" >> "$GITHUB_OUTPUT"
 
       - name: Download top10-bundle artifact (if available)
-        if: steps.resolve_run.outputs.run_id != ''
+        if: ${{ !inputs.challenger_mode && steps.resolve_run.outputs.run_id != '' }}
         uses: actions/download-artifact@v4
         continue-on-error: true
         with:
@@ -113,7 +134,20 @@ jobs:
           run-id: ${{ steps.resolve_run.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Download competition binaries for chemistry challenger
+        if: inputs.challenger_mode
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          from vqcc.kaggle_client import KaggleClient
+          client = KaggleClient(work_dir=".")
+          files = client.download_competition_files(output_dir="downloads")
+          print(f"Downloaded {len(files)} competition files.")
+          PY
+
       - name: Download competition binaries & backfill missing SOTA candidates
+        if: ${{ !inputs.challenger_mode }}
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -180,12 +214,26 @@ jobs:
               print("Candidates present after backfill:", {k: len(v) for k, v in pool_after.items()})
           PY
 
+      - name: Run selective chemistry-parts challenger
+        if: inputs.challenger_mode
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m vqcc.chemistry_challenger \
+            --work-dir . \
+            --dataset-ref "${{ inputs.challenger_dataset_ref || 'manwithacat/vqcc-apache-public-circuits' }}" \
+            --baseline-kernel "${{ inputs.challenger_baseline_kernel || 'kozykappa/vqcc-33-62521-sota-apex-tightness-audit' }}" \
+            --salts "${{ inputs.salts || ',private-1,private-2,private-3' }}" \
+            --max-candidates "${{ inputs.challenger_max_candidates || '4' }}" \
+            --skip-competition-download
+
       - name: Run unit & Python 3.13 integration tests
         run: |
           PYTHONPATH=src pytest -v -m "not integration" tests/
           PYTHONPATH=src:downloads/competition/verifiers pytest -v -m "integration" tests/
 
       - name: Build, optimize, and multi-salt verify submission.zip
+        if: ${{ !inputs.challenger_mode }}
         run: |
           set -euo pipefail
           OPT_FLAG=""
@@ -248,6 +296,16 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+      - name: Upload chemistry-challenger evidence
+        if: always() && inputs.challenger_mode
+        uses: actions/upload-artifact@v4
+        with:
+          name: chemistry-challenger-evidence
+          path: |
+            artifacts/chemistry_challenger_report.json
+            artifacts/chemistry_challenger_result.json
+          retention-days: 7
+          if-no-files-found: warn
       - name: Upload submission-bundle artifact (non-main research rounds)
         if: always() && github.ref != 'refs/heads/main' && hashFiles('artifacts/submission.zip') != ''
         uses: actions/upload-artifact@v4
@@ -312,6 +370,90 @@ jobs:
                   handle.write("\n".join(lines) + "\n")
           PY
 
+      - name: Write chemistry-challenger job summary
+        if: always() && inputs.challenger_mode && hashFiles('artifacts/chemistry_challenger_report.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          path = Path("artifacts/chemistry_challenger_report.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          lines = [
+              "### Chemistry Parts Challenger",
+              f"- **Improved:** `{data.get('improved')}`",
+              f"- **Conclusion:** `{data.get('conclusion') or data.get('error') or 'unknown'}`",
+              f"- **Resolved Assemblies:** `{len(data.get('assembly_specs', []))}`",
+              f"- **Verified Candidates:** `{len(data.get('candidates', []))}`",
+              f"- **Final Worst-Salt GM:** `{data.get('final_worst_salt_gm_score')}`",
+          ]
+          summary_env = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary_env:
+              with Path(summary_env).open("a", encoding="utf-8") as handle:
+                  handle.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Annotate chemistry-challenger report
+        if: always() && inputs.challenger_mode && hashFiles('artifacts/chemistry_challenger_report.json') != ''
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/chemistry_challenger_report.json").read_text(encoding="utf-8"))
+          compact = {
+              "improved": report.get("improved"),
+              "conclusion": report.get("conclusion"),
+              "error": report.get("error"),
+              "baseline": {
+                  "status": (report.get("baseline_chemistry") or {}).get("status"),
+                  "cost": (report.get("baseline_chemistry") or {}).get("cost"),
+                  "error": (report.get("baseline_chemistry") or {}).get("error"),
+              },
+              "metadata": {k: v.get("status") for k, v in report.get("metadata", {}).items()},
+              "assemblies": [
+                  {
+                      "name": item.get("name"),
+                      "complete": item.get("complete"),
+                      "estimated_cost": item.get("estimated_cost"),
+                      "npz": (item.get("npz") or {}).get("path"),
+                      "angle_count": len(item.get("angles") or {}),
+                  }
+                  for item in report.get("assembly_specs", [])
+              ],
+              "candidates": [
+                  {
+                      "status": (item.get("verification") or {}).get("status"),
+                      "cost": (item.get("verification") or {}).get("cost"),
+                      "error": (item.get("verification") or {}).get("error"),
+                  }
+                  for item in report.get("candidates", [])
+              ],
+          }
+          message = json.dumps(compact, separators=(",", ":"))
+          message = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::notice title=Chemistry challenger report::{message}")
+          headers = json.dumps(report.get("csv_headers", {}), separators=(",", ":"))
+          headers = headers.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::notice title=Chemistry catalogue headers::{headers}")
+          predictions = json.dumps(report.get("candidate_predictions", [])[:10], separators=(",", ":"))
+          predictions = predictions.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          print(f"::notice title=Chemistry candidate predictions::{predictions}")
+          PY
+
+      - name: Require a verified challenger improvement
+        if: always() && inputs.challenger_mode
+        run: |
+          set -euo pipefail
+          if [ ! -f artifacts/chemistry_challenger_result.json ]; then
+            echo "::error::Challenger did not produce a result; refusing to trigger submission."
+            exit 1
+          fi
+          IMPROVED="$(python -c "import json; print(json.load(open('artifacts/chemistry_challenger_result.json'))['improved'])")"
+          if [ "${IMPROVED}" != "True" ]; then
+            echo "::error::No fully verified chemistry improvement was found; submission skipped."
+            exit 1
+          fi
+          echo "Verified challenger improvement found; the normal submission workflow may proceed."
       - name: Commit round report to branch (non-main runs)
         if: always() && github.ref != 'refs/heads/main' && hashFiles('artifacts/verification_summary.json') != ''
         run: |
