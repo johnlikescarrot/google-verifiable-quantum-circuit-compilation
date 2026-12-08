@@ -781,8 +781,12 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert ss["name"] == "Submit Best Archive and Sync Repo"
 
     bo_on = _on_block(bo)
-    assert bo_on["workflow_run"]["workflows"] == [dl["name"]]
-    assert "completed" in bo_on["workflow_run"]["types"]
+    # The M1 -> M2 hand-off is by explicit dispatch, not `workflow_run`: the job
+    # condition only admits `workflow_dispatch`/`push`, so a `workflow_run`
+    # trigger produced nothing but "skipped" runs. The workflow still resolves the
+    # newest successful M1 run by name, which is the contract that matters.
+    assert "workflow_run" not in bo_on
+    assert "workflow_dispatch" in bo_on
     assert f'--workflow "{dl["name"]}"' in raw_texts["build_and_optimize.yml"]
 
     ss_on = _on_block(ss)
