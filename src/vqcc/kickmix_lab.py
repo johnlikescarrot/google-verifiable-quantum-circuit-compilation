@@ -141,7 +141,11 @@ def probe_circuits(km: Any) -> list[dict[str, Any]]:
     record("conditioned_ccx", _conditioned)
 
     # Methods that might do measurement / reset: try each with plausible args.
-    for method in ("hmr", "measure", "measure_and_reset", "reset", "r", "init_zero", "bit_store"):
+    for method in (
+        "hmr", "measure", "measure_and_reset", "reset", "r", "init_zero", "bit_store",
+        "reset_qubit", "z_measure", "measure_into", "store", "measure_bit", "hmr_qubit",
+        "clean", "uncompute_by_measurement", "read", "bind",
+    ):
         if not hasattr(km.CircuitBuilder, method):
             results.append({"probe": f"method_{method}", "error": "absent"})
             continue
@@ -199,9 +203,15 @@ def main(argv: Sequence[str] | None = None) -> int:
             obj = getattr(km, attr, None)
             report[attr] = describe_object(obj) if obj is not None else {"status": "absent"}
         report["probes"] = probe_circuits(km)
+        report["hmr_semantics"] = hmr_semantics(km)
     except Exception as exc:  # noqa: BLE001
         report["error"] = f"{type(exc).__name__}: {exc}"
         report["traceback"] = traceback.format_exc()[-3000:]
+
+    lines_hmr = ["", "## HMR / measurement semantics", ""]
+    for rec in report.get("hmr_semantics") or []:
+        lines_hmr.append(f"- `{json.dumps(rec)[:400]}`")
+    lines_hmr.append("")
 
     json_out = work_dir / args.json_out
     json_out.parent.mkdir(parents=True, exist_ok=True)
@@ -241,6 +251,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             doc = (rec.get("doc") or "").replace("\n", " ")[:160]
             lines.append("- " + " ".join(bits) + (f" — {doc}" if doc else ""))
         lines.append("")
+    lines.extend(lines_hmr)
     md_out = work_dir / args.md_out
     md_out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"wrote {json_out} and {md_out}")
@@ -249,3 +260,47 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def hmr_semantics(km: Any) -> list[dict[str, Any]]:
+    """Check whether measuring a dirty basis-state ancilla is free and phase-safe."""
+    out: list[dict[str, Any]] = []
+    candidates = [m for m in ("hmr", "measure", "r", "reset", "measure_and_reset", "del_and")
+                  if hasattr(km.CircuitBuilder, m)]
+    out.append({"available": candidates})
+    if not candidates:
+        return out
+    import numpy as _np  # noqa: PLC0415
+
+    for method in candidates:
+        for dest in ("none", "bit"):
+            rec: dict[str, Any] = {"method": method, "dest": dest}
+            try:
+                builder = km.CircuitBuilder()
+                q = builder.alloc_qubits(4)
+                bits = builder.alloc_bits(1)
+                builder.x(q[0])
+                builder.x(q[1])
+                builder.ccx(q[0], q[1], q[2])  # q2 = 1 (dirty basis state)
+                if dest == "bit":
+                    getattr(builder, method)(q[2], bits[0])
+                else:
+                    getattr(builder, method)(q[2])
+                circuit = builder.finish_circuit()
+                rec["num_qubits"] = int(circuit.num_qubits)
+                rec["num_bits"] = int(getattr(circuit, "num_bits", -1))
+                rec["statistics"] = _stats(circuit)
+                sim = km.Simulator(batch_size=4, debug_print=False, counting_operations=True, seed=7)
+                sim.use_same_registers_as(circuit)
+                sim.do(circuit)
+                rec["q2_after"] = [int(v) for v in _np.asarray(sim.read_across_shots(km.array([q[2]])))[0]]
+                try:
+                    rec["phase_flipped"] = [int(v) for v in _np.asarray(sim.read_phase_flipped_across_shots())]
+                except Exception as exc:  # noqa: BLE001
+                    rec["phase_error"] = f"{type(exc).__name__}: {exc}"
+                rec["ok"] = True
+            except Exception as exc:  # noqa: BLE001
+                rec["ok"] = False
+                rec["error"] = f"{type(exc).__name__}: {exc}"
+            out.append(rec)
+    return out
