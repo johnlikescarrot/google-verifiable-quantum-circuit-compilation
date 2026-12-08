@@ -16,6 +16,14 @@ name: Arena Solve
 # Every step writes a small JSON report so the run is auditable from the repo.
 
 on:
+  # Branch pushes let this workflow run before it is merged to `main` (GitHub only
+  # registers `workflow_dispatch` for workflow files present on the default branch).
+  push:
+    branches:
+      - "arena/b7637629-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/arena_solve.yml"
+      - "src/vqcc/portfolio_search.py"
   workflow_dispatch:
     inputs:
       kernels:
