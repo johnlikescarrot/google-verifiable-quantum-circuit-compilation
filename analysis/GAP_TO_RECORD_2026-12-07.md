@@ -151,3 +151,60 @@ PYTHONPATH=src python -m vqcc.score_model --target 35.49916
 gh workflow run build_and_optimize.yml --ref <branch> -f budget_minutes=120 \
   -f run_optimizers=true -f source_run_id=<latest download run>
 ```
+
+## 9. Research-pipeline cross-check (2026-12-07 22:26 UTC)
+
+Read-only review of the concurrent Research Pipeline on `arena/209e759e`
+(`reports/measure.log`, `reports/invsqrt_analysis.json`, runs `47910878056` /
+`47913515746`). Findings that bound the levers above:
+
+- **`invsqrt` structural scan is not a new lever.** The raw top-10 artefact
+  (`19ac00a3…`, `Q=36`, 1,762 toffoli-like) still carries 702 dead branches /
+  6,254 cancellable gates, but the shipped archive already ran the same passes
+  (§6b: 2 gates cancelled, `4.06e-6` gain). The scan re-measures the harvest
+  input, not our output; shipped verifier `T=1,433.25` stands. Lever 1 remains
+  synthesis-only.
+- **`dqi` raw stats confirm the shipped deltas are tiny.** Harvested top-10 dqi
+  (`0af13d33…`): `Q=900`, 318,962 toffoli-like, 132,046,043 ops, reaction depth
+  40,915; shipped verifier `T=316,116` is only −0.9 % below the raw file — the
+  optimizer's cancellation budget is spent. Any further `T` cut needs a
+  different decoder compilation, not more cancellation.
+- **`dfthcsos` cost-model sweep does not beat the shipped portfolio.** The sweep
+  ranks by volume `T×Q` against a *model* "current" `(R9,B127,C45,β11)`
+  `V=10,470,636` (model `Q=822`) — which is not the shipped config (β7, exact
+  `T=12,870 × Q=405 → V=5,212,350`). Sweep best `(R5,B129,C45,β8)` has
+  `V=5,980,414`, i.e. **1.147× the shipped volume**; to beat shipped cost
+  `2.4426e8` it would need `λ_eff < 40.84` (ours `46.8615`), which the sweep
+  never evaluates. No `dfthcsos` lever demonstrated; the phase's baseline is
+  misaligned with the archive and should be re-anchored on `β7` before any
+  conclusion is drawn from its `1.75×` "improvement" ratio.
+- **Pipeline failure signature (for triage):** the `Measure exact component
+  costs` step exits 128 when `git add -f reports/dfth_costs.json` runs and the
+  sweep never wrote that file (`dfth_costs.main` prints JSON to stdout but only
+  writes the file when passed an out path `ci_measure.py` does not supply).
+  `measure.log` still carries the full sweep payload, so the data is usable
+  despite the red step.
+- **`dqi` peak = 60 confirmed (branch round `47904874968`, report
+  `analysis/rounds/build-47904874968.json`).** The stream optimizer ran
+  (`streaming_kmx_attempted=true`, 90 GB free, 132,100,188 → 131,992,298 lines,
+  107,890 gates cancelled, 6 redraws) and produced `qubits_after=900` against
+  `protected_syndrome_qubits=840` — i.e. **peak live ancillas = 60, zero
+  renumbering headroom**. Lever 2 is therefore strictly a *gate re-scheduling*
+  problem (shrink the simultaneous-live window of the 60 workspace qubits, or
+  place workspace into idle syndrome windows); no compaction/renumbering pass
+  can move `Q` below 900 as the gates stand. The cancelled 107,890 lines were
+  Clifford-only (verifier `T` unchanged at 316,116) and the round selected
+  `baseline` for `dqi`.
+- **Branch round `47904874968` outcome (2026-12-07 22:25 UTC):** all four salts
+  PASS, worst-salt GM `33.625033` — a `+1.3e-5` delta over the local floor
+  `33.62502`, produced solely by the `invsqrt` optimizer's rotation-margin
+  re-tune (baseline `60127.7864` → `60127.7686`, artefact `74b018f7`, gain
+  `4.06e-6` — noise, not a lever). `dfthcsos`: `no_improvement` again (gauge
+  rejected, refit infeasible, jsweep "no finite lambda_eff"). Kaggle best stays
+  `33.62520`, so a `33.625033` main build must NOT be submitted —
+  `submission_guard` compares against synced Kaggle state, not the local floor.
+- **Pending datum:** main build `47905282137` (build step started 20:03 UTC)
+  runs the same post-PR#47 code and should reproduce `33.625033`; its
+  `submit_and_sync` will fire on completion (workflow_run, main, success) and is
+  expected to be rejected by the guard (`33.625033 < 33.62520`). Watch for that
+  rejection — it must not consume the last daily quota slot.

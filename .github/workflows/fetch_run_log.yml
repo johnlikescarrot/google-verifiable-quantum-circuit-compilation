@@ -1,15 +1,19 @@
 name: Fetch Run Log
 
-# Read-only diagnostic bridge: pull a failed run's log (blocked to the local
-# sandbox on results-receiver.actions.githubusercontent.com) through the
-# Actions runner and commit it to the `diag/run-logs` branch so humans and
-# agents can read it with plain git.
+# Read-only diagnostic bridge: pull a run's log (blocked to the local sandbox
+# on results-receiver.actions.githubusercontent.com) through the Actions
+# runner and commit it to the `diag/run-logs` branch so humans and agents can
+# read it with plain git.
+#
+# The commit step bases itself on the REMOTE tip of diag/run-logs (never on
+# main) so the push is a fast-forward by construction, and it always pushes a
+# *.meta.txt diagnosis alongside the log so a silent no-op is impossible.
 
 on:
   workflow_dispatch:
     inputs:
       run_id:
-        description: "GitHub Actions run ID whose failed-job log should be fetched"
+        description: "GitHub Actions run ID whose job log should be fetched"
         required: true
         type: string
 
@@ -30,7 +34,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Fetch failed-job log for run
+      - name: Fetch job log for run
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RUN_ID: ${{ inputs.run_id }}
@@ -39,19 +43,20 @@ jobs:
           mkdir -p analysis
           out="analysis/RUN_LOG_${RUN_ID}.txt"
           {
-            echo "# failed-job log for run ${RUN_ID}"
+            echo "# job log for run ${RUN_ID}"
             gh run view "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --json databaseId,name,status,conclusion,headBranch,event --jq '"\(.databaseId) \(.name) \(.status)/\(.conclusion // "-") \(.headBranch) \(.event)"'
             echo
             gh run view "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --log-failed || echo "(log-failed fetch failed)"
           } > "${out}" 2>&1 || true
           # Successful runs have no failed steps: fall back to the full log.
+          # Append (>>) — never truncate what we already captured.
           if ! grep -qP '\t' "${out}" 2>/dev/null; then
             {
               echo "# full log for run ${RUN_ID}"
               gh run view "${RUN_ID}" --repo "${GITHUB_REPOSITORY}" --log || echo "(full log fetch failed)"
-            } > "${out}" 2>&1 || true
+            } >> "${out}" 2>&1 || true
           fi
-          wc -l "${out}"
+          wc -lc "${out}"
 
       - name: Commit log to diag/run-logs branch
         env:
@@ -60,18 +65,34 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git checkout -B diag/run-logs
-          git add -f "analysis/RUN_LOG_${RUN_ID}.txt"
-          git diff --cached --quiet && echo "no log captured" && exit 0
+          # Base on the REMOTE tip so the push below is a fast-forward.
+          git fetch origin diag/run-logs
+          git checkout -B diag/run-logs origin/diag/run-logs
+          meta="analysis/RUN_LOG_${RUN_ID}.meta.txt"
+          {
+            echo "run_id=${RUN_ID}"
+            echo "head=$(git rev-parse HEAD)"
+            echo "pwd=$(pwd)"
+            echo "--- git status --porcelain ---"
+            git status --porcelain || true
+            echo "--- analysis/RUN_LOG_${RUN_ID}.txt ---"
+            wc -lc "analysis/RUN_LOG_${RUN_ID}.txt" 2>&1 || echo "LOG FILE MISSING"
+          } > "${meta}"
+          git add -f "analysis/RUN_LOG_${RUN_ID}.txt" "${meta}"
+          if git diff --cached --quiet; then
+            echo "::warning::nothing staged even meta changed?!"
+            cat "${meta}"
+            exit 1
+          fi
           git commit -m "diag(run): log for run ${RUN_ID} [skip ci]"
-          for i in 1 2 3 4 5; do
+          for i in 1 2 3; do
             if git push origin HEAD:diag/run-logs; then
               echo "pushed diag/run-logs"
               exit 0
             fi
             echo "push attempt ${i} failed; rebasing onto remote"
-            git pull --rebase origin diag/run-logs || true
-            sleep 5
+            git fetch origin diag/run-logs
+            git rebase origin/diag/run-logs
           done
-          echo "::error::could not push diag/run-logs after 5 attempts"
+          echo "::error::could not push diag/run-logs after 3 attempts"
           exit 1
