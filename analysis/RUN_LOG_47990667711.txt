@@ -1,0 +1,77 @@
+# job log for run 47990667711
+47990667711 DF-THC Feasibility (factorization vs the 0.020 wall) completed/failure main workflow_dispatch
+
+feasibility	Download the incumbent dfthcsos archive from the best Release	﻿2026-12-08T05:03:06.7899883Z ##[group]Run set -euo pipefail
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7900295Z ^[[36;1mset -euo pipefail^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7900892Z ^[[36;1mmkdir -p artifacts/releases^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7901189Z ^[[36;1mi=0^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7901546Z ^[[36;1mfor TAG in $(gh release list --limit 60 --json tagName --jq '.[].tagName'); do^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7902153Z ^[[36;1m  assets="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)"^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7902682Z ^[[36;1m  echo "$assets" | grep -qx "submission.zip" || continue^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7903040Z ^[[36;1m  i=$((i + 1))^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7903307Z ^[[36;1m  mkdir -p "artifacts/releases/$i"^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7903842Z ^[[36;1m  if gh release download "$TAG" -p submission.zip -D "artifacts/releases/$i" --clobber 2>/dev/null; then^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7904388Z ^[[36;1m    echo "$TAG" > "artifacts/releases/$i/TAG"^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7904696Z ^[[36;1m  else^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7904947Z ^[[36;1m    rm -rf "artifacts/releases/$i"^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7905259Z ^[[36;1m  fi^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7905476Z ^[[36;1m  if [ "$i" -ge 4 ]; then^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7905733Z ^[[36;1m    break^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7905942Z ^[[36;1m  fi^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7906141Z ^[[36;1mdone^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7906350Z ^[[36;1mpython - <<'PY'^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7906611Z ^[[36;1mimport json, shutil, zipfile^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7906902Z ^[[36;1mfrom pathlib import Path^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7907167Z ^[[36;1m^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7907373Z ^[[36;1mroot = Path("artifacts")^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7907635Z ^[[36;1mbest = None^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7907908Z ^[[36;1mfor d in sorted((root / "releases").glob("*")):^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7908243Z ^[[36;1m    z = d / "submission.zip"^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7908526Z ^[[36;1m    if not z.is_file():^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7908785Z ^[[36;1m        continue^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7909021Z ^[[36;1m    try:^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7909267Z ^[[36;1m        with zipfile.ZipFile(z) as zf:^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7909593Z ^[[36;1m            names = zf.namelist()^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7910062Z ^[[36;1m        ok = any(n.startswith("dfthcsos/") for n in names) and "submission.npz" not in str(names)^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7910717Z ^[[36;1m    except Exception:^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7911086Z ^[[36;1m        ok = False^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7911336Z ^[[36;1m    if not ok:^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7911570Z ^[[36;1m        continue^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7911843Z ^[[36;1m    tag = (d / "TAG").read_text().strip()^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7912147Z ^[[36;1m    gm = 0.0^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7912366Z ^[[36;1m    try:^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7912685Z ^[[36;1m        gm = float(tag.split("-")[-1], 16)  # ordering only; not a score^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7913069Z ^[[36;1m    except Exception:^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7913325Z ^[[36;1m        gm = 0.0^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7913611Z ^[[36;1m    if best is None or z.stat().st_size > best[0]:^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7914153Z ^[[36;1m        best = (z.stat().st_size, z, tag)^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7914453Z ^[[36;1mif best is None:^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7914794Z ^[[36;1m    cands = [str(p) for p in sorted(root.rglob("submission.zip"))]^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7915227Z ^[[36;1m    Path("artifacts/release_pick.txt").write_text(^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7915631Z ^[[36;1m        "NO CANDIDATE\ncandidates:\n" + "\n".join(cands) + "\n"^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7915982Z ^[[36;1m    )^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7916374Z ^[[36;1m    raise SystemExit("no release archive with a dfthcsos/ tree")^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7916805Z ^[[36;1mtarget = root / "incumbent"^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7917083Z ^[[36;1mif target.exists():^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7917346Z ^[[36;1m    shutil.rmtree(target)^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7917625Z ^[[36;1mtarget.mkdir(parents=True)^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7917931Z ^[[36;1mwith zipfile.ZipFile(best[1]) as zf:^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7918243Z ^[[36;1m    zf.extractall(target)^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7918738Z ^[[36;1mprint(f"incumbent from {best[2]}: sizes {[ (p.name, p.stat().st_size) for p in sorted(target.glob('*')) ]}")^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7919531Z ^[[36;1mPath("artifacts/incumbent_tag.txt").write_text(best[2] + "\n")^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7919969Z ^[[36;1mPath("artifacts/release_pick.txt").write_text(^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7920357Z ^[[36;1m    f"picked {best[2]} ({best[1].stat().st_size} bytes)\n"^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7920952Z ^[[36;1m)^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7921157Z ^[[36;1mPY^[[0m
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7955542Z shell: /usr/bin/bash -e {0}
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7955825Z env:
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7956116Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7956582Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7957048Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7957447Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7957851Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7958261Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7961273Z   GH_TOKEN: ***
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:06.7961511Z ##[endgroup]
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:19.5834559Z no release archive with a dfthcsos/ tree
+feasibility	Download the incumbent dfthcsos archive from the best Release	2026-12-08T05:03:19.5898350Z ##[error]Process completed with exit code 1.
