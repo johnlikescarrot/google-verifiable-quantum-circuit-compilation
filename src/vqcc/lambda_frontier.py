@@ -484,6 +484,20 @@ def column_one_norm_budget(model: LambdaModel) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # Reference integrals (only available with the competition bundle)
 # --------------------------------------------------------------------------- #
+def _ensure_bundle_paths(vdir: Path) -> None:
+    """Put ``verifiers/`` and ``kickmix/`` on ``sys.path`` (the verifier's own layout).
+
+    ``dfthcsos.verify`` imports ``dfthcsos.scoreinfra.circuits``, which imports
+    ``kickmix`` — the compiled extension ships as ``verifiers/../kickmix/kickmix.so``
+    in the competition bundle, so both directories are required.
+    """
+    import sys
+
+    for cand in (vdir, vdir.parent / "kickmix", vdir / "kickmix"):
+        if cand.is_dir() and str(cand) not in sys.path:
+            sys.path.insert(0, str(cand))
+
+
 def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
     """Load the reference integrals the `dfthcsos` verifier scores against.
 
@@ -504,8 +518,7 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
         raise FileNotFoundError(f"reference integrals not present: {fcidump}")
     import sys
 
-    if str(vdir) not in sys.path:
-        sys.path.insert(0, str(vdir))
+    _ensure_bundle_paths(vdir)
     from dfthcsos import verify as _verify  # type: ignore
 
     out: dict[str, Any] = {}
@@ -534,10 +547,7 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
 def load_inputs_object(submission_dir: Path | str, verifiers_dir: Path | str) -> dict[str, Any]:
     """The verifier's own :class:`SubmissionInputs` for a directory, as plain data."""
     vdir = Path(verifiers_dir)
-    import sys
-
-    if str(vdir) not in sys.path:
-        sys.path.insert(0, str(vdir))
+    _ensure_bundle_paths(vdir)
     from dfthcsos.verify import load_inputs, load_tree_edges  # type: ignore
 
     d = Path(submission_dir)

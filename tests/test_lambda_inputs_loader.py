@@ -136,3 +136,33 @@ def test_relative_only_search_never_claims_absolute_gates(tmp_path: Path) -> Non
     assert report["lambda_h2_ladder"]
     assert report["best_lambda_h2"] <= report["base"]["lambda_h2"]
     assert "best" not in report or report.get("best") is None
+
+
+def test_ensure_bundle_paths_adds_kickmix_sibling(tmp_path: Path) -> None:
+    """`dfthcsos.verify` imports kickmix, which ships as a sibling of verifiers/."""
+    from vqcc.lambda_frontier import _ensure_bundle_paths
+
+    vdir = tmp_path / "verifiers"
+    (vdir / "dfthcsos").mkdir(parents=True)
+    (tmp_path / "kickmix").mkdir()
+    before = list(sys.path)
+    try:
+        _ensure_bundle_paths(vdir)
+        assert str(vdir) in sys.path
+        assert str(tmp_path / "kickmix") in sys.path
+    finally:
+        sys.path[:] = before
+
+
+def test_ensure_bundle_paths_is_idempotent(tmp_path: Path) -> None:
+    from vqcc.lambda_frontier import _ensure_bundle_paths
+
+    vdir = tmp_path / "verifiers"
+    vdir.mkdir()
+    before = list(sys.path)
+    try:
+        _ensure_bundle_paths(vdir)
+        _ensure_bundle_paths(vdir)
+        assert sys.path.count(str(vdir)) == 1
+    finally:
+        sys.path[:] = before
