@@ -1,0 +1,106 @@
+{
+  "target_gm": 35.60678,
+  "frontier_gm": 33.625009864976406,
+  "required_cost_product_multiplier": 1.187437725154664,
+  "lambda_split": {
+    "Lambda": 282.424,
+    "lambda_h1": 211.459,
+    "lambda_h2": 70.965,
+    "lambda_h1_share": 0.7487288615698383,
+    "Lambda_above_floor_x": 5.7637551020408155
+  },
+  "collapse_only": {
+    "lambda_h2": 0.0,
+    "Lambda": 211.459,
+    "gm": 35.30030590771521,
+    "beats_target": false,
+    "shortfall_gm": 0.3064740922847875
+  },
+  "lambda_h1_requirement": {
+    "lambda_h1_needed": 129.90484501208107,
+    "cut_fraction": 0.3856736057009582
+  },
+  "lever_table": [
+    {
+      "lambda_h1": 211.459,
+      "Lambda": 282.424,
+      "lambda_eff": 46.86145408705961,
+      "dfthcsos_cost": 244258300.21068516,
+      "gm": 33.62504160602923,
+      "beats_target": false
+    },
+    {
+      "lambda_h1": 205.0,
+      "Lambda": 275.96500000000003,
+      "lambda_eff": 46.31871357010681,
+      "dfthcsos_cost": 241429346.67714623,
+      "gm": 33.75586599769502,
+      "beats_target": false
+    },
+    {
+      "lambda_h1": 200.0,
+      "Lambda": 270.96500000000003,
+      "lambda_eff": 45.894163537312636,
+      "dfthcsos_cost": 239216443.31371152,
+      "gm": 33.859634379787465,
+      "beats_target": false
+    },
+    {
+      "lambda_h1": 195.0,
+      "Lambda": 265.96500000000003,
+      "lambda_eff": 45.46564930570767,
+      "dfthcsos_cost": 236982877.15860537,
+      "gm": 33.96567772660969,
+      "beats_target": false
+    },
+    {
+      "lambda_h1": 190.0,
+      "Lambda": 260.96500000000003,
+      "lambda_eff": 45.03305771085943,
+      "dfthcsos_cost": 234728058.35919815,
+      "gm": 34.074090439768796,
+      "beats_target": false
+    },
+    {
+      "lambda_h1": 180.0,
+      "Lambda": 250.965,
+      "lambda_eff": 44.15516194953423,
+      "dfthcsos_cost": 230152158.38765478,
+      "gm": 34.298431241880756,
+      "beats_target": false
+    },
+    {
+      "lambda_h1": 170.0,
+      "Lambda": 240.965,
+      "lambda_eff": 43.25945407410496,
+      "dfthcsos_cost": 225483415.44316098,
+      "gm": 34.53353782430156,
+      "beats_target": false
+    },
+    {
+      "lambda_h1": 160.0,
+      "Lambda": 230.965,
+      "lambda_eff": 42.3448037755472,
+      "dfthcsos_cost": 220715937.95947346,
+      "gm": 34.780410936042244,
+      "beats_target": false
+    },
+    {
+      "lambda_h1": 150.0,
+      "Lambda": 220.965,
+      "lambda_eff": 41.40995588973256,
+      "dfthcsos_cost": 215843183.58184752,
+      "gm": 35.040193401761776,
+      "beats_target": false
+    },
+    {
+      "lambda_h1": 140.0,
+      "Lambda": 210.965,
+      "lambda_eff": 40.45351019120091,
+      "dfthcsos_cost": 210857853.84510607,
+      "gm": 35.314197911684836,
+      "beats_target": false
+    }
+  ],
+  "note": "lambda_h1 = sum_j |eig(h1')| is a function of the rotation panel U, not only of (W, H2_I). An orthogonal re-gauge U -> U O leaves every u_b u_b^T invariant, so Lambda, E_gap and error_1 are bit-identical and only error_2 moves; the rotation budget that error_2 absorbs is exactly the two-body slack available to a non-orthogonal re-split of the pair space."
+}
