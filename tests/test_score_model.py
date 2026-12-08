@@ -30,6 +30,13 @@ from vqcc.score_model import (
 )
 
 
+def test_configured_objective_is_included_in_default_plan() -> None:
+    assert TARGET_GM_SCORE == pytest.approx(35.60678)
+    report = build_report()
+    assert "35.60678" in report["plans"]
+    assert report["plans"]["35.60678"]["target_gm"] == pytest.approx(35.60678)
+
+
 def test_rotation_t_count_matches_official_linear_model() -> None:
     assert rotation_t_count(1.0) == pytest.approx(5.3, abs=1e-12)
     assert rotation_t_count(2.0**-10) == pytest.approx(0.56 * 10 + 5.3, abs=1e-12)
@@ -149,6 +156,13 @@ def test_report_and_markdown_are_consistent() -> None:
     assert TARGET_GM_SCORE == pytest.approx(35.60678)
     comps = reproduce_baseline()
     assert all(c.cost > 0 for c in comps.values())
+
+
+def test_current_record_mark_is_the_default_report_target() -> None:
+    assert TARGET_GM_SCORE == 35.60678
+    report = build_report()
+    assert "35.60678" in report["plans"]
+    assert "35.60678" in render_markdown(report)
 
 
 def test_single_levers_cannot_reach_the_record_alone() -> None:

@@ -166,3 +166,39 @@ def test_render_markdown_handles_kickmix_fallback_kmb():
     md = render_markdown(report)
     assert "`.kmb` (kickmix)" in md
     assert "`36`" in md
+
+
+def test_render_markdown_tolerates_header_only_kmb() -> None:
+    """A .kmb whose ops packet does not parse still reports Q from the fixed header.
+
+    ``kmb_v2_header_summary`` returns a header-only dict (no ``num_bits``,
+    ``num_ops`` or ``opcode_histogram``) on an ops-packet mismatch. That is
+    exactly the shape of the 1 GB dqi archives, and the renderer must not raise.
+    """
+    report = {
+        "circuits": {
+            "invsqrt": [
+                {
+                    "file": "invsqrt.kmb",
+                    "identity": "sha:deadbeef",
+                    "kmb": {
+                        "file_bytes": 1014609960,
+                        "num_qubits": 900,
+                        "num_ops": 132000000,
+                        "ops_packet_mismatch": {"pkt_type": 999},
+                    },
+                }
+            ],
+            "dqi": [],
+            "dfthcsos": [],
+        },
+        "baseline_measured": {},
+        "baseline_official_cost": {},
+        "baseline_ratios": {},
+        "baseline_gm": 33.625,
+        "plan_35_49916": {"required_product_gain": 1.1767},
+    }
+    md = render_markdown(report)
+    assert "Q=`900`" in md
+    assert "ops=`132000000`" in md
+    assert "ops packet mismatch" in md

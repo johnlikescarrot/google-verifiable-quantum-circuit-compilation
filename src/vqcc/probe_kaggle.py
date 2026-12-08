@@ -14,9 +14,10 @@ import argparse
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import requests
 
@@ -35,16 +36,65 @@ def _session() -> requests.Session:
     return s
 
 
-def _get(sess: requests.Session, path: str, **params: Any) -> Any:
-    url = f"{BASE}{path}"
-    resp = sess.get(url, params=params or None, timeout=TIMEOUT)
-    if resp.status_code >= 400:
-        return {"__error__": f"HTTP {resp.status_code}", "__url__": path,
-                "__body__": resp.text[:500]}
+#: Status codes worth retrying: Kaggle rate-limits per endpoint, and the probe
+#: hits three endpoints in a row (a 2026-12-08 run lost both the submission list
+#: and the code frontier to 429s that a short backoff would have ridden out).
+RETRYABLE_STATUS = frozenset({408, 425, 429, 500, 502, 503, 504})
+MAX_ATTEMPTS = 5
+BASE_DELAY_S = 4.0
+MAX_DELAY_S = 90.0
+PACING_S = 1.5
+
+
+def _retry_after_seconds(resp: requests.Response) -> float | None:
+    headers = getattr(resp, "headers", None) or {}
+    raw = headers.get("Retry-After") or headers.get("retry-after")
+    if raw is None:
+        return None
     try:
-        return resp.json()
+        val = float(str(raw).strip())
     except ValueError:
-        return {"__error__": "non-json", "__url__": path, "__body__": resp.text[:500]}
+        return None
+    return val if val > 0 else None
+
+
+def _get(
+    sess: requests.Session,
+    path: str,
+    *,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    max_attempts: int = MAX_ATTEMPTS,
+    **params: Any,
+) -> Any:
+    """GET one Kaggle endpoint with bounded, Retry-After-aware backoff on 429/5xx."""
+    url = f"{BASE}{path}"
+    last: dict[str, Any] = {"__error__": "no attempt made", "__url__": path}
+    for attempt in range(1, max(1, int(max_attempts)) + 1):
+        resp = sess.get(url, params=params or None, timeout=TIMEOUT)
+        if resp.status_code < 400:
+            try:
+                return resp.json()
+            except ValueError:
+                return {"__error__": "non-json", "__url__": path, "__body__": resp.text[:500]}
+        last = {
+            "__error__": f"HTTP {resp.status_code}",
+            "__url__": path,
+            "__body__": resp.text[:500],
+        }
+        if resp.status_code not in RETRYABLE_STATUS or attempt >= max_attempts:
+            last["__attempts__"] = attempt
+            return last
+        delay = min(MAX_DELAY_S, BASE_DELAY_S * (2 ** (attempt - 1)))
+        retry_after = _retry_after_seconds(resp)
+        if retry_after is not None:
+            delay = min(MAX_DELAY_S, max(delay, retry_after))
+        print(f"  {path}: HTTP {resp.status_code}, retrying in {delay:.0f}s (attempt {attempt})")
+        sleep_fn(delay)
+    last["__attempts__"] = max_attempts
+    return last
+
+
+
 
 
 def probe_leaderboard(sess: requests.Session, top: int = 60) -> dict[str, Any]:
@@ -235,18 +285,28 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default="probe/kaggle_state.json")
     p.add_argument("--top", type=int, default=60)
     p.add_argument("--work-dir", default=".")
+    p.add_argument("--max-attempts", type=int, default=MAX_ATTEMPTS)
+    p.add_argument("--pacing", type=float, default=PACING_S)
     args = p.parse_args(argv)
 
     sess = _session()
+
+    # Space the endpoints out: Kaggle rate-limits per caller, and an earlier run of
+    # this probe lost two of three endpoints to back-to-back 429s.
+    def _probe(probe: Callable[..., dict[str, Any]], **kw: Any) -> dict[str, Any]:
+        time.sleep(max(0.0, args.pacing))
+        return probe(sess, **kw)
+
     report = {
         "competition": COMPETITION_SLUG,
         "competition_id": COMPETITION_ID,
         "probed_at_utc": datetime.now(timezone.utc).isoformat(),
-        "meta": probe_competition_meta(sess),
-        "leaderboard": probe_leaderboard(sess, args.top),
-        "my_submissions": probe_my_submissions(sess),
-        "code_frontier": probe_code_frontier(sess),
-        "code_entries": probe_competition_kernels(sess),
+        "max_attempts": args.max_attempts,
+        "meta": _probe(probe_competition_meta),
+        "leaderboard": _probe(probe_leaderboard, top=args.top),
+        "my_submissions": _probe(probe_my_submissions),
+        "code_frontier": _probe(probe_code_frontier),
+        "code_entries": _probe(probe_competition_kernels),
         "disk": probe_disk(args.work_dir),
     }
 
