@@ -123,21 +123,57 @@ def test_workspace_scan_and_markdown_roundtrip(tmp_path: Path):
     assert report["circuits"]["dqi"], "dqi circuit should be discovered"
     assert report["circuits"]["dfthcsos"], "dfthcsos dir should be discovered"
     assert report["baseline_gm"] > 30.0
-    assert report["plan_35_49916"]["required_product_gain"] > 1.1
+    assert report["plan_35_49916"]["required_product_gain"] > 1.1  # retained historical comparator
+    assert report["plan_current_target"]["target_gm"] == 35.60678
+    assert report["plan_current_target"]["required_product_gain"] > report["plan_35_49916"]["required_product_gain"]
 
     md = render_markdown(report)
     assert "# Circuit Anatomy Report" in md
+    assert "Latest observed record target:** `35.60678`" in md
     assert "invsqrt" in md and "dqi" in md and "dfthcsos" in md
     # JSON serialization must not explode
     json.dumps(report, default=str)
 
 
-def test_render_markdown_tolerates_header_only_kmb() -> None:
-    """A .kmb with an ops-packet mismatch reports the fixed header only.
+def test_render_markdown_handles_kickmix_fallback_kmb():
+    """Regression: a legacy .kmb censused via kickmix has no num_bits/num_ops keys.
 
-    The previous renderer indexed ``k['num_bits']`` unconditionally and crashed
-    with ``KeyError`` on exactly this shape, which is what happened for the
-    1 GB dqi archives in ``analysis/CIRCUIT_ANATOMY.md``.
+    The previously committed analysis/CIRCUIT_ANATOMY.md was a
+    ``KeyError: 'num_bits'`` traceback because the renderer assumed the v2 header
+    shape for every ``kmb`` entry.
+    """
+    report = {
+        "baseline_gm": 33.625019,
+        "baseline_ratios": {"invsqrt": 34.54, "dqi": 80.12, "dfthcsos": 13.74},
+        "plan_35_49916": {"required_product_gain": 1.1766, "per_task_cost_multiplier": 0.9473},
+        "single_task_multipliers_35_49916": {"invsqrt": 0.8499},
+        "circuits": {
+            "invsqrt": [
+                {
+                    "path": "downloads/top10/01/invsqrt.kmb",
+                    "kmb": {
+                        "file_bytes": 300783,
+                        "num_qubits": 36,
+                        "via": "kickmix_fallback",
+                        "operation_statistics": {"num_ccx": 1433},
+                    },
+                }
+            ],
+            "dqi": [],
+            "dfthcsos": [],
+        },
+    }
+    md = render_markdown(report)
+    assert "`.kmb` (kickmix)" in md
+    assert "`36`" in md
+
+
+def test_render_markdown_tolerates_header_only_kmb() -> None:
+    """A .kmb whose ops packet does not parse still reports Q from the fixed header.
+
+    ``kmb_v2_header_summary`` returns a header-only dict (no ``num_bits``,
+    ``num_ops`` or ``opcode_histogram``) on an ops-packet mismatch. That is
+    exactly the shape of the 1 GB dqi archives, and the renderer must not raise.
     """
     report = {
         "circuits": {

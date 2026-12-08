@@ -33,10 +33,10 @@ on:
         type: string
         default: "0.0"
       target_gm:
-        description: "Record GM the gap report aims at (default 35.49916)"
+        description: "Record GM the gap report aims at (latest observed 35.60678)"
         required: false
         type: string
-        default: "35.49916"
+        default: "35.60678"
       allow_release:
         description: "Allow candidate Release publishing from a non-main branch (branch-scoped research rounds)"
         required: false
@@ -329,7 +329,7 @@ jobs:
         if: always() && hashFiles('artifacts/verification_summary.json') != ''
         run: |
           set -euo pipefail
-          TARGET="${{ inputs.target_gm || '35.49916' }}"
+          TARGET="${{ inputs.target_gm || '35.60678' }}"
           mkdir -p analysis
           PYTHONPATH=src python -m vqcc.gap_report \
             --summary artifacts/verification_summary.json \
