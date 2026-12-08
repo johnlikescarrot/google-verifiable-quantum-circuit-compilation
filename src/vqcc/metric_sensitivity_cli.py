@@ -81,7 +81,9 @@ def load_inputs(verifiers_dir: Path, submission_dir: Path) -> dict[str, Any]:
         inputs = verify.load_inputs(str(dfdir), str(submission_dir))
     ref = inputs.ref
     w = np.asarray(inputs.w, dtype=np.float64)
-    h2 = np.asarray(inputs.h2_i, dtype=np.float64)
+    # `SubmissionInputs` carries U/W/S/beta_1/UPPER_ENERGY but *not* H2_I: the
+    # verifier reads that straight from the archive (it is never re-derived).
+    h2 = _read_h2(npz_path if npz_path.is_file() else submission_dir / "submission.npz")
     return {
         "verify": verify,
         "inputs": inputs,
@@ -95,6 +97,17 @@ def load_inputs(verifiers_dir: Path, submission_dir: Path) -> dict[str, Any]:
         "electrons": int(ref["electrons"]),
         "ecore": float(ref["ecore"]),
     }
+
+
+_H2_KEYS = ("H2_I", "H2I", "H2", "h2_i")
+
+
+def _read_h2(npz_path: Path) -> np.ndarray:
+    with np.load(npz_path, allow_pickle=False) as z:
+        for key in _H2_KEYS:
+            if key in z.files:
+                return np.asarray(z[key], dtype=np.float64)
+        raise KeyError(f"{npz_path} has no H2_I-like array; keys are {sorted(z.files)}")
 
 
 def build_model(data: dict[str, Any]) -> tuple[Any, np.ndarray]:
