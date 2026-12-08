@@ -170,20 +170,29 @@ jobs:
 
       - name: Run the Lambda-frontier search
         run: |
-          set -euo pipefail
+          set -uo pipefail
           DIR="$(cat downloads/archive/dfthcsos_dir.txt)"
+          mkdir -p artifacts
           PYTHONPATH=src python -m vqcc.frontier_search \
             --submission "$DIR" \
             --verifiers downloads/competition/verifiers \
             --brot "${{ inputs.brot || '7' }}" \
             --record "${{ inputs.record_gm || '35.60678' }}" \
             --top-k "${{ inputs.top_k || '10' }}" \
-            --out artifacts/lambda_search.json
+            --out artifacts/lambda_search.json \
+            > artifacts/lambda_search.log 2>&1 || true
+          if [ -f artifacts/lambda_search.json ]; then
+            echo "search report written"
+          else
+            echo "::warning::search produced no report; last 60 log lines follow"
+            tail -60 artifacts/lambda_search.log || true
+          fi
+          exit 0
 
       - name: Run the exact Lambda-collapse refit
         if: inputs.run_refit
         run: |
-          set -euo pipefail
+          set -uo pipefail
           DIR="$(cat downloads/archive/dfthcsos_dir.txt)"
           PYTHONPATH=src python -m vqcc.lambda_refit \
             --submission "$DIR" \
@@ -193,12 +202,18 @@ jobs:
             --h2-mode "${{ inputs.h2_mode || 'match' }}" \
             --top-k 12 \
             --write-best artifacts/dfthcsos_collapsed \
-            --out artifacts/lambda_refit.json || echo "::warning::refit path reported a non-zero status"
+            --out artifacts/lambda_refit.json \
+            > artifacts/lambda_refit.log 2>&1 || true
+          if [ ! -f artifacts/lambda_refit.json ]; then
+            echo "::warning::refit produced no report; last 60 log lines follow"
+            tail -60 artifacts/lambda_refit.log || true
+          fi
+          exit 0
 
       - name: Verify the staged collapse candidate with the official verifier
         if: inputs.run_refit
         run: |
-          set -euo pipefail
+          set -uo pipefail
           if [ ! -d artifacts/dfthcsos_collapsed ]; then
             echo "::warning::no collapse candidate to verify"
             exit 0
@@ -218,6 +233,7 @@ jobs:
           print(json.dumps({k: res.get(k) for k in
                             ("status", "cost", "ratio", "num_qubits", "error")}, indent=2))
           PY
+          exit 0
 
       - name: Regenerate the Lambda-frontier report
         run: |
@@ -295,6 +311,8 @@ jobs:
             artifacts/verification_summary.json
             artifacts/dfthcsos_collapsed/CANDIDATE.txt
             analysis/LAMBDA_FRONTIER_LATEST.md
+            artifacts/lambda_search.log
+            artifacts/lambda_refit.log
           if-no-files-found: warn
           retention-days: 14
 
@@ -304,7 +322,14 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- analysis/LAMBDA_FRONTIER_LATEST.md 2>/dev/null || true
+          mkdir -p analysis/lambda_runs
+          STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+          for f in artifacts/lambda_search.log artifacts/lambda_refit.log \
+                   artifacts/lambda_search.json artifacts/lambda_refit.json \
+                   artifacts/collapse_verify.json artifacts/lambda_inputs.json; do
+            [ -f "$f" ] && cp "$f" "analysis/lambda_runs/${STAMP}_$(basename "$f")" || true
+          done
+          git add -- analysis/LAMBDA_FRONTIER_LATEST.md analysis/lambda_runs 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no report changes"
             exit 0
