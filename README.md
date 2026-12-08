@@ -80,6 +80,38 @@ To also download the best Release assets (`submission.zip` and `verification_sum
 PYTHONPATH=src python -m vqcc.repo_sync --pull-local --download-release
 ```
 
+
+## Truthful score ledger (`ledger` / `verified_archives`)
+
+Scores in this repository come from three different places, and they are not interchangeable:
+
+| Source | Meaning |
+| :--- | :--- |
+| Kaggle `publicScore` of a `COMPLETE` submission | a real leaderboard number |
+| `worst_salt_gm_score` in a release `verification_summary.json` | the local multi-salt verifier's estimate |
+| `claimed_score` in `analysis/top10_manifest.json` | heuristic text extraction from notebook titles/logs |
+
+`src/vqcc/ledger.py` reconciles the first (from `probe/kaggle_state.json`) with
+`state/best_submission.json` and the list of *verified* Releases produced by
+`src/vqcc/verified_archives.py` (a Release counts only when it carries both
+`submission.zip` and a passing `verification_summary.json`, and the zip re-hashes to
+the summary's `submission_zip_sha256`). The result is committed as
+`analysis/SCORE_LEDGER.json` + `analysis/SCORE_LEDGER.md`, where every claim is tagged
+`verified`, `unverified` or `local_only`.
+
+Two workflows drive it:
+
+| Workflow | Trigger | Purpose |
+| :--- | :--- | :--- |
+| `truth_refresh.yml` | schedule (6 h) / dispatch | probe Kaggle -> audit Releases -> rebuild the ledger -> commit. Never submits. |
+| `submit_best_archive.yml` | dispatch | build-or-reuse the best verified archive, run the safety gate (multi-salt pass, SHA-256 pin, `invsqrt.kmb` + `dqi.kmb` present), upload with `arena_submit`, refresh the ledger, publish the Release. **Dry run unless `submit=true`.** |
+
+```bash
+# rebuild the ledger locally (needs a probe report and a verified list)
+PYTHONPATH=src python -m vqcc.ledger --probe probe/kaggle_state.json \
+  --state state/best_submission.json --verified-json artifacts/verified_archives.json
+```
+
 ## Local Testing
 
 Run the full mocked unit test suite on Python 3.13 or 3.14:
