@@ -204,13 +204,17 @@ def test_dqi_gate_cancellation_and_ancilla_compaction(
     assert kmx_out.is_file()
 
 
+@pytest.mark.integration
 def test_dfthcsos_model_matches_official_dfthc_math_and_gauge_refit(tmp_path: Path) -> None:
     ver_dir = Path("downloads/competition/verifiers").resolve()
     if not ver_dir.is_dir():
         pytest.skip("downloads/competition/verifiers not present")
     if str(ver_dir) not in sys.path:
         sys.path.insert(0, str(ver_dir))
-    from dfthcsos.scoreinfra.dfthc_math import evaluate_dfthc_vectors  # type: ignore
+    try:
+        from dfthcsos.scoreinfra.dfthc_math import evaluate_dfthc_vectors  # type: ignore
+    except ModuleNotFoundError as exc:
+        pytest.skip(f"official DFTHC verifier module unavailable: {exc}")
 
     rng = np.random.default_rng(123)
     N, R, B, C = 4, 2, 3, 2

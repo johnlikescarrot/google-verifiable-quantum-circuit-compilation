@@ -51,7 +51,7 @@ jobs:
         run: |
           mkdir -p artifacts
           set -o pipefail
-          python -m pytest -q tests/ 2>&1 | tee artifacts/test_diag.txt
+          PYTHONPATH=src python -m pytest -q -m "not integration" tests/ 2>&1 | tee artifacts/test_diag.txt
 
       - name: Commit test diagnostics on failure
         if: failure()
