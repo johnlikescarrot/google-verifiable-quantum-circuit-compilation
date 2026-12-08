@@ -138,3 +138,28 @@ def test_collect_components_includes_sample_submission(tmp_path: Path) -> None:
     assert len(pools["invsqrt"]) == 1
     assert next(iter(pools["invsqrt"].values())).source == "sample_submission"
     assert len(pools["dfthcsos"]) == 1
+
+
+def test_extract_zip_subset_keeps_only_portfolio_members(tmp_path: Path) -> None:
+    import zipfile
+
+    from vqcc.portfolio_search import _extract_zip_subset
+
+    zpath = tmp_path / "submission.zip"
+    with zipfile.ZipFile(zpath, "w") as zf:
+        zf.writestr("invsqrt.kmb", KMB_MAGIC + b"i")
+        zf.writestr("dqi.kmb", KMB_MAGIC + b"d")
+        zf.writestr("dfthcsos/submission.npz", b"npzbytes")
+        zf.writestr("dfthcsos/angle_k_0.kmb", KMB_MAGIC + b"a0")
+        zf.writestr("dfthcsos/angle_k_1.kmb", KMB_MAGIC + b"a1")
+        zf.writestr("other/big.kmb", KMB_MAGIC + b"x")
+        zf.writestr("notes.txt", b"hello")
+    dest = tmp_path / "out"
+    dest.mkdir()
+    n = _extract_zip_subset(zpath, dest)
+    assert n == 5
+    assert (dest / "invsqrt.kmb").is_file()
+    assert (dest / "dqi.kmb").is_file()
+    assert len(list((dest / "dfthcsos").glob("angle_k_*.kmb"))) == 2
+    assert not (dest / "notes.txt").exists()
+    assert not (dest / "other").exists()

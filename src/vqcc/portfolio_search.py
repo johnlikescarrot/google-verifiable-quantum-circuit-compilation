@@ -152,8 +152,15 @@ def collect_components(
                 _add("dfthcsos", fp, path.parent, kernel, score, kernel)
                 pools["dfthcsos"][fp].files = angles
         elif kind == "submission_zip" and path.is_file():
-            # the downloader may leave a nested unpacked copy; fall back to it
+            # The harvest keeps the kernel's own submission.zip and does not unpack it, so
+            # pull the three components straight out of the archive into a private tree.
             unpacked = path.parent / "_unpacked" / path.stem
+            if not unpacked.is_dir():
+                try:
+                    unpacked.mkdir(parents=True, exist_ok=True)
+                    _extract_zip_subset(path, unpacked)
+                except Exception as exc:  # pragma: no cover - corrupt zip
+                    print(f"::warning::could not unpack {path}: {type(exc).__name__}: {exc}")
             if unpacked.is_dir():
                 _add_tree(unpacked, kernel, score, _add)
 
@@ -163,6 +170,10 @@ def collect_components(
                 continue
             for p in sorted(base.rglob("*")):
                 if not p.is_file():
+                    continue
+                # skip the derived extraction tree: those members were already added
+                # with their kernel provenance from the submission.zip branch above
+                if "_unpacked" in p.parts:
                     continue
                 name = p.name.lower()
                 if name.startswith("invsqrt") and name.endswith((".kmb", ".kmx")):
@@ -187,6 +198,43 @@ def collect_components(
             pools["dfthcsos"][fp].files = angles
 
     return pools
+
+
+_MEMBER_KEEP = ("invsqrt.kmb", "dqi.kmb", "submission.npz")
+
+
+def _extract_zip_subset(zip_path: Path, dest: Path) -> int:
+    """Extract only the portfolio members of a kernel ``submission.zip``.
+
+    ``invsqrt.kmb`` / ``dqi.kmb`` may sit at the root or under one directory;
+    ``dfthcsos/submission.npz`` pulls in its whole ``dfthcsos/`` sibling family so the
+    angle circuits stay together.  Returns the number of extracted members.
+    """
+    import zipfile
+
+    count = 0
+    with zipfile.ZipFile(zip_path, "r") as zf:
+        names = [n for n in zf.namelist() if not n.endswith("/")]
+        dfth_dirs = {n.rsplit("/", 1)[0] for n in names if n.rsplit("/", 1)[-1] == "submission.npz"}
+        for name in names:
+            base = name.rsplit("/", 1)[-1]
+            parent = name.rsplit("/", 1)[0] if "/" in name else ""
+            keep = base in _MEMBER_KEEP[:2]
+            if not keep and parent in dfth_dirs:
+                keep = True
+            if not keep:
+                continue
+            rel = Path(name.replace("\\", "/").lstrip("/"))
+            if rel.is_absolute() or ".." in rel.parts:
+                continue
+            target = dest / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with zf.open(name) as src, target.open("wb") as out:
+                import shutil as _sh
+
+                _sh.copyfileobj(src, out, length=1024 * 1024)
+            count += 1
+    return count
 
 
 def _add_tree(root: Path, kernel: str, score: float, add) -> None:  # type: ignore[no-untyped-def]
