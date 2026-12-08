@@ -1,0 +1,306 @@
+name: Arena Solve
+
+# End-to-end, quota-aware solve loop for the Kaggle competition
+# `google-verifiable-quantum-circuit-compilation`.
+#
+#   1. read-only probe of the leaderboard, own submissions and the code frontier
+#   2. harvest the N highest-scoring public kernels' output artifacts
+#      (submission.zip -> unpacked invsqrt.kmb / dqi.kmb / dfthcsos/)
+#   3. dedupe every artifact by SHA-256 and build the complete cross-product
+#      portfolio space (invsqrt x dqi x dfthcsos)
+#   4. multi-salt verify each portfolio with the OFFICIAL verifiers, parse the
+#      real per-task costs, and compute the exact competition GM
+#   5. pack + submit the best archive with a strict
+#      "best local GM > best Kaggle GM" guard and a daily-quota guard
+#
+# Every step writes a small JSON report so the run is auditable from the repo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernels:
+        description: "How many top public kernels to harvest"
+        required: false
+        default: "25"
+        type: string
+      max_portfolios:
+        description: "Maximum portfolios to verify"
+        required: false
+        default: "40"
+        type: string
+      salts:
+        description: "Comma-separated verification salts (first one is the ranking salt)"
+        required: false
+        default: ",private-1"
+        type: string
+      stage_a_shots_x:
+        description: "invsqrt shots-per-x for verification (multiple of 64)"
+        required: false
+        default: "64"
+        type: string
+      stage_a_dqi_shots:
+        description: "dqi shots for verification (multiple of 256)"
+        required: false
+        default: "8192"
+        type: string
+      submit:
+        description: "Submit the best archive to Kaggle"
+        required: false
+        default: true
+        type: boolean
+      force:
+        description: "Ignore the monotonic and quota guards (still rates-limited by Kaggle)"
+        required: false
+        default: false
+        type: boolean
+      budget_minutes:
+        description: "Wall-clock budget for harvest + verification"
+        required: false
+        default: "220"
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: arena-solve
+  cancel-in-progress: false
+
+jobs:
+  solve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Guard KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Restore competition binaries cache
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+          restore-keys: |
+            competition-binaries-
+
+      - name: Read-only Kaggle probe
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p probe artifacts
+          python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 60 || \
+            echo "::warning::probe failed"
+
+      - name: Download competition essentials (kickmix + verifier sources)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
+          need = need or not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file()
+          if not need:
+              print("competition essentials already cached")
+              raise SystemExit(0)
+          c = KaggleClient(work_dir=".")
+          files = c.download_competition_essentials(output_dir="downloads")
+          print(f"downloaded {len(files)} competition files")
+          PY
+
+      - name: Save competition binaries cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
+      - name: Harvest top public kernel outputs
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python -m vqcc.harvest \
+            --work-dir . \
+            --mode assets \
+            --limit "${{ inputs.kernels || '25' }}" \
+            --out-json harvest/harvest_report.json \
+            --selection-json harvest/selection.json || true
+
+      - name: Harvest summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("harvest/harvest_report.json")
+          if not p.is_file():
+              print("::warning::harvest report missing")
+              raise SystemExit(0)
+          d = json.loads(p.read_text())
+          print(f"kernels listed: {d.get('kernels_listed')} assets: {len(d.get('assets') or [])}")
+          for e in (d.get("entries") or [])[:30]:
+              print(f" - rank {e.get('rank'):>2} {e.get('ref')} files={e.get('files_listed')} dl={len(e.get('downloaded') or [])}")
+          PY
+
+      - name: Verify all portfolios and select the best
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python -m vqcc.portfolio_search \
+            --work-dir . \
+            --report harvest/harvest_report.json \
+            --out artifacts/portfolio_search.json \
+            --stage-dir artifacts/_chosen_stage \
+            --out-zip artifacts/submission.zip \
+            --summary-out artifacts/verification_summary.json \
+            --max-portfolios "${{ inputs.max_portfolios || '40' }}" \
+            --salts "${{ inputs.salts || ',private-1' }}" \
+            --stage-a-shots-x "${{ inputs.stage_a_shots_x || '64' }}" \
+            --stage-a-dqi-shots "${{ inputs.stage_a_dqi_shots || '8192' }}" \
+            --stage-a-dfth-shots 4 \
+            --budget-minutes "${{ inputs.budget_minutes || '220' }}"
+
+      - name: Portfolio search summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("artifacts/portfolio_search.json")
+          if not p.is_file():
+              print("::warning::portfolio search report missing")
+              raise SystemExit(0)
+          d = json.loads(p.read_text())
+          print("best:", json.dumps(d.get("best"), indent=2)[:2000])
+          print("unique components:", d.get("unique_components"))
+          for row in (d.get("ranked") or [])[:20]:
+              print(f" {row.get('gm'):.5f}  inv={row.get('invsqrt_sha','')[:10]} dqi={row.get('dqi_sha','')[:10]} dft={row.get('dfthcsos_sha','')[:10]} costs={row.get('costs')}")
+          PY
+
+      - name: Submit best archive (guarded)
+        if: inputs.submit
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          ARGS=(--zip artifacts/submission.zip
+                --state state/best_submission.json
+                --out artifacts/submission_result.json
+                --poll-timeout 2700
+                --summary artifacts/verification_summary.json)
+          if [ "${{ inputs.force }}" = "true" ]; then
+            ARGS+=(--ignore-quota)
+          fi
+          python -m vqcc.arena_submit "${ARGS[@]}" || {
+            echo "::warning::arena_submit reported a non-zero status"
+            exit 0
+          }
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-solve
+          path: |
+            artifacts/submission.zip
+            artifacts/verification_summary.json
+            artifacts/submission_result.json
+            artifacts/portfolio_search.json
+            harvest/harvest_report.json
+            harvest/selection.json
+            probe/kaggle_state.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Publish release with submission.zip
+        if: always() && hashFiles('artifacts/submission.zip') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"
+          GM="$(python -c "import json,os; p='artifacts/verification_summary.json'; print(json.load(open(p)).get('worst_salt_gm_score','n/a') if os.path.exists(p) else 'n/a')" || echo n/a)"
+          REF="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('submission_ref') if os.path.exists(p) else None)" || echo None)"
+          SCORE="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('public_score') if os.path.exists(p) else None)" || echo None)"
+          TAG="solve-${SHA12}"
+          NOTES="sha256=${SHA12} local_worst_salt_gm=${GM} kaggle_ref=${REF} kaggle_public=${SCORE}"
+          FILES="artifacts/submission.zip"
+          for f in artifacts/verification_summary.json artifacts/portfolio_search.json artifacts/submission_result.json; do
+            [ -f "$f" ] && FILES="$FILES $f"
+          done
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES --title "Solve candidate ${SHA12} (local GM ${GM}, kaggle ${SCORE})" --notes "$NOTES" --prerelease
+          fi
+
+      - name: Commit small reports
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- probe/kaggle_state.json harvest/selection.json analysis/PORTFOLIO_SEARCH.md state/best_submission.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no report changes"
+            exit 0
+          fi
+          git commit -m "chore(solve): portfolio search + kaggle state [skip ci]"
+          for i in 1 2 3; do
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::could not push reports"
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import os
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not out:
+              raise SystemExit(0)
+          lines = ["### Arena solve"]
+          for name in ("artifacts/portfolio_search.json", "artifacts/verification_summary.json", "artifacts/submission_result.json"):
+              p = Path(name)
+              if not p.is_file():
+                  continue
+              data = json.loads(p.read_text())
+              lines.append(f"#### {name}")
+              lines.append("```json")
+              lines.append(json.dumps(data, indent=2)[:4000])
+              lines.append("```")
+          with Path(out).open("a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + "\n")
+          PY

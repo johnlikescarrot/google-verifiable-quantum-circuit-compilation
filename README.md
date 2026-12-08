@@ -94,7 +94,7 @@ PYTHONPATH=src pytest -v -m "not integration" tests/
 | Metric | Value |
 | :--- | :--- |
 | Competition | `google-verifiable-quantum-circuit-compilation` |
-| Target GM Score | `> 35.49916` |
+| Target GM Score | `> 35.60678` |
 | Best Verified Kaggle Score | `33.6252` (ref `59500120`, COMPLETE) |
 | Best Local Worst-Salt GM | `33.62501925` |
 | Best Local Default-Salt GM | `33.62501925` |
