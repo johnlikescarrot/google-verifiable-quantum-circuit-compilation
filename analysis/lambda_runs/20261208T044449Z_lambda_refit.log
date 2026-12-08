@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_refit.py", line 495, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_refit.py", line 451, in main
+    ref = load_reference_integrals(args.verifiers)
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_frontier.py", line 502, in load_reference_integrals
+    raise FileNotFoundError(f"verifier sources not present under {vdir / 'dfthcsos'}")
+FileNotFoundError: verifier sources not present under downloads/competition/verifiers/dfthcsos
