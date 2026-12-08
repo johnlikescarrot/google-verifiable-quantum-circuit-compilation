@@ -318,6 +318,11 @@ jobs:
 
       - name: Build, optimize, and multi-salt verify submission.zip
         if: ${{ !inputs.challenger_mode }}
+        env:
+          # Needed by `vqcc.build_submission`'s release seeding: if the Kaggle
+          # harvest was rate-limited (HTTP 429) the candidate pool would otherwise
+          # fall back to `sample_submission` and score GM 14.11 instead of 33.63.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           OPT_FLAG=""
