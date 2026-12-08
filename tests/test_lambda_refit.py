@@ -306,3 +306,61 @@ def test_frontier_metrics_are_internally_consistent() -> None:
     assert lambda_eff_at(m["Lambda"], m["E_gap"]) == pytest.approx(m["lambda_eff"], rel=1e-9)
     assert lambda_total_for(m["lambda_eff"], m["E_gap"]) == pytest.approx(m["Lambda"], rel=1e-9)
     assert m["E_gap"] == pytest.approx(3.914898, abs=1e-12)
+
+
+# --------------------------------------------------------------------------- #
+# The measured closing of the H2_I direction (run 47985312029)
+# --------------------------------------------------------------------------- #
+def test_lambda_eff_is_monotone_along_the_measured_h2i_direction() -> None:
+    """The measured H2_I -> 0 direction only ever gets worse.
+
+    On the real archive (run 47985312029) the move gives
+    `dLambda = -138.000`, `dE_gap = +276.001` (a 1:-2 ratio specific to this
+    archive's weights).  Sampling the segment shows `lambda_eff` is a **hump**:
+    it peaks near t=0.5 (eff ~201) and comes back to 50.01 at the collapse
+    point, but never returns to 46.86.  The frontier is therefore the global
+    minimum of `lambda_eff` along this line even though the line is not
+    monotone, and there is no Lambda-collapse lever here.
+    """
+    from vqcc.frontier_search import FRONTIER_METRICS as m
+    from vqcc.lambda_frontier import lambda_eff_at
+
+    lam1, eg1 = 144.42457789166832, 279.91550829954724
+    d_lam = lam1 - m["Lambda"]
+    d_eg = eg1 - m["E_gap"]
+    assert d_lam == pytest.approx(-138.00030514977362, rel=1e-9)
+    assert d_eg == pytest.approx(276.00061029954725, rel=1e-9)
+
+    ts = (0, .1, .25, .5, .75, .9, 1)
+    effs = [lambda_eff_at(m["Lambda"] + t * d_lam, m["E_gap"] + t * d_eg) for t in ts]
+    assert effs[0] == pytest.approx(m["lambda_eff"], rel=1e-12)
+    assert min(effs) == pytest.approx(effs[0], rel=1e-12), "frontier must be the minimum"
+    assert max(effs) == pytest.approx(effs[3], rel=1e-9), "hump peaks at the midpoint"
+    assert effs[-1] == pytest.approx(50.0067, abs=1e-3)
+    assert effs[-1] > m["lambda_eff"]
+
+
+def test_collapse_point_ratio_is_measured_not_assumed() -> None:
+    """Pin the measured 1:-2 ratio and guard it against being read as an identity.
+
+    `lambda_h2` (one-norm form) and `-1/2 sum W_x^2` are different functionals,
+    so the ratio is an empirical property of *this* archive.  If the archive
+    changes, this test should fail loudly rather than let a stale ratio steer
+    the campaign.
+    """
+    from vqcc.frontier_search import FRONTIER_METRICS as m
+
+    ratio = (279.91550829954724 - m["E_gap"]) / (144.42457789166832 - m["Lambda"])
+    assert ratio == pytest.approx(-2.0, rel=1e-9)
+
+
+def test_proxy_reports_a_regression_honestly() -> None:
+    """The proxy must never label a cost-increasing move as an improvement."""
+    from vqcc.frontier_search import FRONTIER_METRICS as m
+    from vqcc.lambda_frontier import FRONTIER_COSTS, FRONTIER_T_TOTAL, FRONTIER_Q_TOTAL, gm_score
+
+    costs = dict(FRONTIER_COSTS)
+    costs["dfthcsos"] = 50.00666431980723 * FRONTIER_T_TOTAL * FRONTIER_Q_TOTAL
+    assert gm_score(costs) == pytest.approx(32.905, abs=1e-3)
+    assert gm_score(costs) < gm_score(FRONTIER_COSTS)
+    assert m["lambda_eff"] == pytest.approx(46.861527858019585)

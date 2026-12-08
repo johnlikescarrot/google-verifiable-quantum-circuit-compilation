@@ -100,3 +100,66 @@ Decision rule:
 
 PR **#71** on this branch is green on CI and contains everything above. The
 branch is the session branch; every commit is already pushed.
+
+---
+
+# UPDATE 06:20Z — the `H2_I` direction is CLOSED by measurement
+
+## What changed since the table above
+
+The Kaggle file API stayed 429-throttled (`verify.py` never entered the cache;
+only the FCIDUMP `128,128,348 B` and `kickmix.so` did), so the bundle-backed
+search never ran. Instead the workflow now runs an **archive-only proxy search**
+immediately after unpacking the release — no FCIDUMP, no `kickmix`, no Kaggle
+quota — and it *did* run (run `20261208T053700Z`, report at
+`analysis/lambda_runs/20261208T053700Z_lambda_proxy.json`).
+
+## The result, and it is a negative one
+
+`H2_I -> 0` on the real frontier archive:
+
+| | `Lambda` | `E_gap` | `lambda_eff` | GM |
+| :--- | ---: | ---: | ---: | ---: |
+| frontier | `282.42` | `3.9149` | `46.8615` | `33.618` |
+| `H2_I -> 0` | `144.42` | `279.92` | `50.0067` | `32.905` |
+
+`Lambda` collapses `-48.9 %` — `56` units below the `200.87` the record needs —
+**but the score gets worse.** `E_gap` rises by 276 Ha, and `lambda_eff` rises
+with it. Walking the segment in between, `lambda_eff` is a hump peaking at
+`201` (t=0.5); it bottoms out at the incumbent and never returns.
+
+> **The frontier archive is the global minimum of `lambda_eff` on the whole
+> `H2_I` line.** There is no `Lambda`-collapse lever.
+
+## Decision rule: **do not open the collapse branch**
+
+The rule in the original checkpoint was: *open if `best_lambda <= 200.87`*.
+`best_lambda` **is** `144.42`, so the letter of the rule says open. **The rule is
+wrong and is hereby retired**: it gated on `Lambda` alone, and `Lambda` is not
+the score-bearing quantity. The correct gate is `lambda_eff < 46.8615`, which no
+`H2_I`-only candidate reaches. Sections 8.1–8.6 of
+`analysis/LAMBDA_REFIT_2026-12-08.md` carry the derivation and the measured
+segment; `tests/test_lambda_refit.py` pins the ratio (`-2.000`) and the hump.
+
+## Consequence for the record target
+
+`35.60678` remains **unreached and unreachable from the `dfthcsos` `H2_I` knob.**
+The only `dfthcsos` lever left is a joint `(U, W, H2_I)` refactorization that
+moves `W`, because only `W` enters `lambda_h1` as well as `lambda_h2` and
+`E_gap`. That needs the reference integrals, which live behind the 429.
+
+| Path | Needs | Status |
+| :--- | :--- | :--- |
+| `H2_I` collapse | nothing | **closed (measured, worse)** |
+| `W` refit (`refactorize_dfthcsos_compact`) | reference integrals | open, venue is `build_and_optimize.yml` |
+| other families (`dqi`, `invsqrt`, `brot`) | own verifiers | unchanged from §1 |
+
+## No submission
+
+Nothing in this update beats `33.62502`, so no daily slot was spent. The
+standing rule (submit the highest-scoring archive) is unaffected: there is no
+new archive to submit.
+
+## Suite
+
+`398 passed, 7 deselected` (`PYTHONPATH=src pytest -q -m "not integration" tests/`).
