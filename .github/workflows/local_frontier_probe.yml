@@ -46,7 +46,7 @@ jobs:
           from vqcc.kaggle_client import KaggleClient
 
           client = KaggleClient(work_dir=".")
-          need = not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
+          need = not Path("downloads/competition/verifiers/dfthcsos/scoreinfra/dfthc_math.py").is_file()
           if need:
               for attempt in (1, 2, 3, 4):
                   try:
@@ -67,6 +67,8 @@ jobs:
                   print(f"unpacked {n} files -> {target}")
               except Exception as exc:
                   print(f"warning: {sub_zip}: {exc}")
+          if not Path("downloads/competition/verifiers/dfthcsos/scoreinfra/dfthc_math.py").is_file():
+              raise SystemExit("::error::competition verifier sources still missing after download")
           if not list(Path("downloads/top10").glob("*/output/submission.zip")):
               print("no local top-10 outputs; fetching them from Kaggle")
               client.run_download(
