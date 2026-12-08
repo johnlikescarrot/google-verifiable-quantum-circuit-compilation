@@ -787,3 +787,80 @@ def test_download_competition_essentials_skips_existing_files(
     assert [g["name"] for g in again] == list(COMPETITION_ESSENTIAL_FILES[:3])
 
 
+
+
+class _RateLimitedApi(FakeKaggleApi):
+    """Fake API whose output-listing endpoint always answers HTTP 429."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.listing_attempts = 0
+
+    def list_kernel_session_output_page(self, owner: str, slug: str, page_token=None, page_size: int = 50):
+        self.listing_attempts += 1
+        response = SimpleNamespace(status_code=429, headers={"Retry-After": "0.01"})
+        raise requests.exceptions.HTTPError("429 Client Error: Too Many Requests", response=response)
+
+
+def test_fetch_top_kernels_degrades_on_persistent_429_instead_of_aborting(tmp_path: Path) -> None:
+    """A per-kernel HTTP 429 must not discard the whole harvest manifest.
+
+    Regression: overlapping harvest runs hit Kaggle's ListKernelSessionOutput
+    quota, the old 4x/30s retry budget raised, and the entire download step
+    failed with exit code 1 (see analysis/RUN_LOG_*.txt for 2026-12-08).
+    """
+    ref = "u1/k-rate-limited"
+    meta = {
+        "title": "Rate limited 33.62520",
+        "code_file": "k-rate-limited.ipynb",
+        "competition_sources": [COMPETITION_SLUG],
+        "dataset_sources": [],
+        "kernel_sources": [],
+        "model_sources": [],
+    }
+    api = _RateLimitedApi(
+        kernels=[
+            SimpleNamespace(
+                ref=ref,
+                title="Rate limited 33.62520",
+                author="u1",
+                last_run_time=datetime(2026, 12, 8, tzinfo=timezone.utc),
+                total_votes=3,
+            )
+        ],
+        metadata_by_ref={ref: meta},
+        output_pages_by_ref={},
+    )
+    client = KaggleClient(
+        work_dir=tmp_path,
+        api=api,
+        min_free_disk_bytes=1024,
+        sleep_fn=lambda _seconds: None,
+    )
+
+    entries = client.fetch_top_kernels(output_dir="downloads", limit=1)
+
+    assert len(entries) == 1
+    entry = entries[0]
+    assert entry["ref"] == ref
+    # Kernel source + metadata survive even though outputs could not be listed.
+    assert entry["notebook_path"] is not None
+    assert (tmp_path / entry["notebook_path"]).is_file()
+    assert entry["output_status"] == "listing_error"
+    assert entry["output_error"] and "429" in entry["output_error"]
+    # Patient budget: the old default gave up after 4 attempts.
+    assert api.listing_attempts >= 5
+
+
+def test_output_listing_retry_budget_is_patient() -> None:
+    """Defaults must outlast a multi-agent 429 storm (~minutes, not ~20s)."""
+    sig = inspect.signature(KaggleClient._list_kernel_session_output_pages)
+    params = sig.parameters
+    attempts = params["max_attempts"].default
+    base_delay = params["base_delay"].default
+    max_delay = params["max_delay"].default
+    assert attempts >= 8
+    assert base_delay >= 8.0
+    assert max_delay >= 90.0
+    worst_case = sum(min(max_delay, base_delay * (2 ** i)) for i in range(attempts - 1))
+    assert worst_case >= 300.0

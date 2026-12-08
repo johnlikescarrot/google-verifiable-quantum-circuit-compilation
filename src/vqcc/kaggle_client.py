@@ -627,10 +627,22 @@ class KaggleClient:
         owner: str,
         slug: str,
         *,
-        max_attempts: int = 4,
-        base_delay: float = 3.0,
-        max_delay: float = 30.0,
+        max_attempts: int = 9,
+        base_delay: float = 10.0,
+        max_delay: float = 120.0,
     ) -> tuple[list[dict[str, str]], str]:
+        """Paginate list_kernel_session_output across all nextPageToken pages.
+
+        Kaggle enforces a per-account/per-minute quota on
+        ``kernels.KernelsApiService/ListKernelSessionOutput`` and answers HTTP
+        429 when several harvest runs overlap.  A short 4x/30s budget (the old
+        default) burned through ~21s and killed the whole download, so the
+        defaults here are deliberately patient: 9 attempts with exponential
+        backoff capped at 120s, plus any ``Retry-After`` value the server
+        sends.  Callers that only need a best-effort listing may still catch
+        the exception -- ``fetch_top_kernels`` degrades per kernel instead of
+        aborting the entire manifest.
+        """
         """Paginate list_kernel_session_output across all nextPageToken pages."""
         api = self.authenticate()
         all_files: list[dict[str, str]] = []
@@ -689,8 +701,14 @@ class KaggleClient:
         output_dir: Path | str = "downloads",
         limit: int = 10,
         page_size: int = 40,
+        inter_kernel_delay_s: float = 5.0,
     ) -> list[dict[str, Any]]:
-        """Fetch top-N competition kernels matching excludeNonAccessedDatasources=true."""
+        """Fetch top-N competition kernels matching excludeNonAccessedDatasources=true.
+
+        ``inter_kernel_delay_s`` spaces consecutive kernels so a single harvest
+        stays under Kaggle's ListKernelSessionOutput quota; concurrent runs from
+        other branches otherwise collide on HTTP 429.
+        """
         api = self.authenticate()
         out_root = Path(output_dir)
         if not out_root.is_absolute():
@@ -750,7 +768,17 @@ class KaggleClient:
                     )
                     notebook_path = candidates_nb[0] if candidates_nb else entry_dir / f"{slug}.ipynb"
 
-                output_files_raw, log_text = self._list_kernel_session_output_pages(owner, slug)
+                output_files_raw: list[dict[str, str]] = []
+                log_text = ""
+                output_error: str | None = None
+                try:
+                    output_files_raw, log_text = self._list_kernel_session_output_pages(owner, slug)
+                except Exception as exc:  # e.g. persistent HTTP 429 across the retry budget
+                    # Never let one kernel's rate limit discard the whole harvest:
+                    # the notebook + metadata are already on disk and the entry
+                    # stays in the manifest with an explicit error marker.
+                    output_error = str(exc)
+                    print(f"[kaggle_client] warning: output listing failed for {ref}: {exc}")
                 log_path: Path | None = None
                 if log_text:
                     log_path = entry_dir / f"{slug}.log"
@@ -803,6 +831,8 @@ class KaggleClient:
                     downloaded_outputs.append(info)
 
                 output_status = "ok" if (downloaded_outputs or log_text) else "empty_output"
+                if output_error is not None:
+                    output_status = "listing_error"
                 nb_text = _read_notebook_text(notebook_path if notebook_path.exists() else None)
                 title = getattr(item, "title", None) or meta.get("title") or ref
                 last_run = getattr(item, "last_run_time", None)
@@ -826,6 +856,7 @@ class KaggleClient:
                         "total_votes": int(getattr(item, "total_votes", 0) or 0),
                         "claimed_score": claimed_score,
                         "output_status": output_status,
+                        "output_error": output_error,
                         "notebook_path": _rel_path(notebook_path, self.work_dir) if notebook_path.exists() else None,
                         "metadata_path": _rel_path(entry_dir / "kernel-metadata.json", self.work_dir),
                         "log_path": _rel_path(log_path, self.work_dir) if log_path else None,
@@ -839,6 +870,8 @@ class KaggleClient:
                         "extracted_candidates": extracted_candidates,
                     }
                 )
+                if inter_kernel_delay_s > 0 and len(entries) < limit:
+                    self._sleep_fn(float(inter_kernel_delay_s))
         finally:
             if staging_dir.exists():
                 shutil.rmtree(staging_dir, ignore_errors=True)
