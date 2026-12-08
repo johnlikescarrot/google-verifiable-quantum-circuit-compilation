@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any, Sequence
 
 from vqcc import COMPETITION_SLUG, MAX_DAILY_SUBMISSIONS
+from vqcc.verifier_runner import DEFAULT_SALTS
 from vqcc.submission_guard import (
     KaggleSubmissionClient,
     compute_file_sha256,
@@ -89,6 +90,29 @@ def submit_archive(
     summary: dict[str, Any] = {}
     if summary_path is not None and Path(summary_path).is_file():
         summary = _read_json(Path(summary_path))
+    if not dry_run:
+        if not summary:
+            raise ArenaSubmitError(
+                "A full Stage B verification_summary.json is required before upload"
+            )
+        tested_salts = summary.get("salts_tested")
+        if (
+            summary.get("stage") != "B"
+            or summary.get("all_salts_pass") is not True
+            or not isinstance(tested_salts, list)
+            or len(tested_salts) != len(DEFAULT_SALTS)
+            or any(not isinstance(salt, str) for salt in tested_salts)
+            or set(tested_salts) != set(DEFAULT_SALTS)
+        ):
+            raise ArenaSubmitError(
+                "Submission rejected: summary must show all four required Stage B salts "
+                f"{list(DEFAULT_SALTS)!r} passing"
+            )
+        summary_sha = summary.get("submission_zip_sha256")
+        if not isinstance(summary_sha, str) or summary_sha.lower() != sha256:
+            raise ArenaSubmitError(
+                "Submission rejected: verification summary SHA-256 does not match submission.zip"
+            )
     worst = summary.get("worst_salt_gm_score")
     default_gm = (summary.get("default_salt") or {}).get("gm_score")
     local_gm = worst if isinstance(worst, (int, float)) else None
@@ -217,7 +241,12 @@ def submit_archive(
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Always-submit Kaggle uploader for a verified archive")
     p.add_argument("--zip", type=Path, required=True, help="submission.zip to upload")
-    p.add_argument("--summary", type=Path, default=None, help="verification_summary.json (optional)")
+    p.add_argument(
+        "--summary",
+        type=Path,
+        default=None,
+        help="Stage B verification_summary.json for this exact ZIP (required unless --dry-run)",
+    )
     p.add_argument("--state", type=Path, default=Path("state/best_submission.json"))
     p.add_argument("--competition", default=COMPETITION_SLUG)
     p.add_argument("--description", default=None, help="Kaggle submission message")

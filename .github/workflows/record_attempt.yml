@@ -1,0 +1,377 @@
+name: Record Attempt (isolated)
+
+# Single-purpose, branch-schedulable record attempt with its OWN concurrency group.
+#
+# Why this exists: `arena_submit_pipeline.yml` uses the shared group
+# `arena-submit-pipeline`, so every dispatch from any arena/* branch supersedes the
+# others and most runs end as `cancelled` before they start (observed 2026-12-08:
+# 47982335169 cancelled after 2 min). This workflow uses a per-ref group so a run
+# dispatched from one branch always survives, and it does the whole job in order:
+#
+#   1. download the 10 highest-scoring Kaggle code entries (notebooks, output data,
+#      logs) + the competition inputs (kickmix, verifiers, FeMoCo integral file)
+#   2. unpack every submission.zip output and deduplicate the candidate pool
+#   3. build / optimize / multi-salt verify the portfolio with the official verifiers
+#   4. fall back to the best verified Release archive if the build cannot beat it
+#   5. ALWAYS upload the selected archive to Kaggle and poll to a terminal status
+#   6. publish submission.zip + verification summary as a Release and an artifact
+#
+# Nothing secret is echoed: the token only ever lives in the KAGGLE_API_TOKEN env var.
+
+on:
+  workflow_dispatch:
+    inputs:
+      download_top10:
+        description: "Re-download the top-10 code entries and competition inputs first"
+        required: false
+        type: boolean
+        default: true
+      run_optimizers:
+        description: "Run the task optimizers before verification"
+        required: false
+        type: boolean
+        default: true
+      budget_minutes:
+        description: "Build + verification budget in minutes"
+        required: false
+        type: string
+        default: "180"
+      target_gm:
+        description: "Record score the gap report aims at"
+        required: false
+        type: string
+        default: "35.60678"
+      salts:
+        description: "Comma-separated verification salts"
+        required: false
+        type: string
+        default: ",private-1,private-2,private-3"
+      submit:
+        description: "Upload the selected archive to Kaggle"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: record-attempt-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: PYTHONPATH=src pytest -q -m "not integration" tests/
+
+      - name: Restore competition-binaries cache
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
+      - name: Download competition inputs and the top-10 Kaggle code entries
+        if: inputs.download_top10
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          mkdir -p artifacts
+          ok=0
+          for attempt in 1 2 3 4; do
+            if python -m vqcc.kaggle_client \
+                --work-dir . \
+                --output-dir downloads \
+                --manifest analysis/top10_manifest.json \
+                --limit 10 \
+                --skip-aux-sources 2>&1 | tee artifacts/download_diag.txt; then
+              ok=1
+              break
+            fi
+            last_line=$(tr '\n' ' ' < artifacts/download_diag.txt | tail -c 400)
+            echo "::warning::kaggle_client pass ${attempt} failed: ${last_line}"
+            sleep $((45 * attempt))
+          done
+          if [ "${ok}" != "1" ]; then
+            echo "::error::Kaggle download failed after 4 attempts"
+            exit 1
+          fi
+
+      - name: Save competition-binaries cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1-${{ github.run_id }}
+
+      - name: Analyze the top-10 entries
+        run: |
+          python -m vqcc.analyze_entries \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --report analysis/ANALYSIS_REPORT.md || true
+          python -m vqcc.circuit_anatomy \
+            --work-dir . \
+            --report analysis/CIRCUIT_ANATOMY.md \
+            --json-out analysis/circuit_anatomy.json || true
+
+      - name: Ensure competition binaries are present
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
+          need = need or not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
+          if not need:
+              print("Competition inputs already present.")
+              raise SystemExit(0)
+
+          client = KaggleClient(work_dir=".")
+          last = None
+          for attempt in (1, 2, 3):
+              try:
+                  files = client.download_competition_files(output_dir="downloads")
+                  print(f"Downloaded {len(files)} competition files.")
+                  last = None
+                  break
+              except Exception as exc:  # noqa: BLE001 - reported, then retried
+                  last = exc
+                  print(f"competition download attempt {attempt} failed: {type(exc).__name__}: {exc}")
+          if last is not None:
+              print(f"::error::competition download failed: {type(last).__name__}: {last}")
+              for path in sorted(Path("downloads").rglob("*")):
+                  if path.is_file():
+                      print(f"  have {path} ({path.stat().st_size} B)")
+              sys.exit(1)
+          PY
+
+      - name: Unpack top-10 submission archives and inspect the candidate pool
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.build_submission import discover_candidate_pool
+          from vqcc.kaggle_client import _safe_unpack_zip
+
+          for sub_zip in sorted(Path("downloads/top10").glob("*/output/submission.zip")):
+              target = sub_zip.parent / "_unpacked" / sub_zip.stem
+              if target.exists():
+                  continue
+              try:
+                  n = _safe_unpack_zip(sub_zip, target)
+                  print(f"Unpacked {n} entries from {sub_zip}")
+              except Exception as exc:  # noqa: BLE001
+                  print(f"Warning: {sub_zip}: {exc}")
+
+          pool = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json")
+          summary = {k: [str(i.path) for i in v] for k, v in pool.items()}
+          print("Candidates:", {k: len(v) for k, v in summary.items()})
+          for task, paths in summary.items():
+              for p in paths:
+                  print(f"  {task}: {p}")
+          Path("artifacts").mkdir(exist_ok=True)
+          Path("artifacts/candidate_pool.txt").write_text(
+              "\n".join(f"{t}\t{p}" for t, ps in summary.items() for p in ps) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Build, optimize and multi-salt verify the portfolio
+        run: |
+          set -euo pipefail
+          OPT_FLAG=""
+          if [ "${{ inputs.run_optimizers }}" = "false" ]; then
+            OPT_FLAG="--no-optimize"
+          fi
+          PYTHONPATH=src python -m vqcc.build_submission \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --out-zip artifacts/submission.zip \
+            --summary-out artifacts/verification_summary.json \
+            --budget-minutes "${{ inputs.budget_minutes }}" \
+            --salts "${{ inputs.salts }}" \
+            --stage-a-shots-x 64 \
+            --stage-a-dqi-shots 4096 \
+            --stage-a-dfth-shots 4 \
+            ${OPT_FLAG} || echo "::warning::Build reported a non-zero status; continuing with the best available archive."
+
+      - name: Select the highest verified archive (build vs every Release)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts || {
+            echo "::warning::Selection failed; falling back to the newest Release archive."
+            for TAG in $(gh release list --limit 60 --json tagName,createdAt --jq 'sort_by(.createdAt)|reverse|.[].tagName'); do
+              if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "submission.zip"; then
+                gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
+                gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
+                echo "FALLBACK_TAG=$TAG" >> "$GITHUB_ENV"
+                break
+              fi
+            done
+          }
+          test -f artifacts/submission.zip || { echo "::error::No submission.zip available."; exit 1; }
+          sha256sum artifacts/submission.zip
+
+      - name: Gap report against the record target
+        run: |
+          PYTHONPATH=src python -m vqcc.gap_report --summary artifacts/verification_summary.json \
+            --target "${{ inputs.target_gm }}" --out analysis/GAP_REPORT.md || true
+          PYTHONPATH=src python -m vqcc.score_model --target "${{ inputs.target_gm }}" \
+            --out "analysis/OPTIMIZATION_PLAN_${{ inputs.target_gm }}.md" || true
+
+      - name: Upload the selected archive to Kaggle and poll to terminal
+        if: inputs.submit
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          ARGS=(--zip artifacts/submission.zip --state state/best_submission.json
+                --out artifacts/submission_result.json --poll-timeout 2400)
+          if [ -f artifacts/verification_summary.json ]; then
+            ARGS+=(--summary artifacts/verification_summary.json)
+          fi
+          PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}"
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: record-attempt
+          path: |
+            artifacts/submission.zip
+            artifacts/verification_summary.json
+            artifacts/submission_result.json
+            artifacts/candidate_pool.txt
+            analysis/ANALYSIS_REPORT.md
+            analysis/CIRCUIT_ANATOMY.md
+            analysis/GAP_REPORT.md
+          if-no-files-found: warn
+          retention-days: 5
+
+      - name: Publish a Release carrying submission.zip + verification summary
+        if: hashFiles('artifacts/submission.zip') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"
+          GM="$(python - <<'PY'
+          import json, os
+          p = "artifacts/verification_summary.json"
+          print(json.load(open(p)).get("worst_salt_gm_score", "n/a") if os.path.exists(p) else "n/a")
+          PY
+          )"
+          REF="$(python - <<'PY'
+          import json, os
+          p = "artifacts/submission_result.json"
+          print(json.load(open(p)).get("submission_ref") if os.path.exists(p) else "")
+          PY
+          )"
+          TAG="record-${SHA12}"
+          FILES=(artifacts/submission.zip)
+          [ -f artifacts/verification_summary.json ] && FILES+=(artifacts/verification_summary.json)
+          [ -f artifacts/submission_result.json ] && FILES+=(artifacts/submission_result.json)
+          NOTES="sha256=${SHA12} worst_salt_gm=${GM} target=${{ inputs.target_gm }} kaggle_ref=${REF}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+          else
+            gh release create "$TAG" "${FILES[@]}" --title "Record attempt ${SHA12} (GM ${GM})" --notes "$NOTES" --prerelease
+          fi
+
+      - name: Commit the measured state back to this branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          FILES=()
+          for f in state/best_submission.json analysis/GAP_REPORT.md analysis/ANALYSIS_REPORT.md; do
+            [ -f "$f" ] && FILES+=("$f")
+          done
+          [ "${#FILES[@]}" -eq 0 ] && { echo "Nothing to commit."; exit 0; }
+          git add -- "${FILES[@]}"
+          git diff --cached --quiet && { echo "No state changes."; exit 0; }
+          git commit -m "chore(record): measured state after record attempt [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::state commit could not be pushed"
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not out:
+              raise SystemExit(0)
+          lines = ["### Record attempt"]
+          for name in ("verification_summary.json", "submission_result.json"):
+              p = Path("artifacts") / name
+              if p.is_file():
+                  data = json.loads(p.read_text(encoding="utf-8"))
+                  keep = {
+                      k: data.get(k)
+                      for k in (
+                          "all_salts_pass",
+                          "worst_salt_gm_score",
+                          "default_salt",
+                          "submission_zip_sha256",
+                          "submitted",
+                          "status",
+                          "submission_ref",
+                          "public_score",
+                          "reason",
+                      )
+                      if k in data
+                  }
+                  lines.append(f"#### {name}")
+                  lines.append("```json")
+                  lines.append(json.dumps(keep, indent=2)[:3000])
+                  lines.append("```")
+          Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY
