@@ -33,6 +33,37 @@
   "circuits": {
     "invsqrt": [
       {
+        "file": "downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/invsqrt.kmb",
+        "identity": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+        "kmb": {
+          "file_bytes": 300783,
+          "version": 2,
+          "num_qubits": 36,
+          "num_bits": 2142,
+          "num_registers": 1,
+          "num_ops": 35426,
+          "section_counts": [
+            35426,
+            1762,
+            21491,
+            8207,
+            2861,
+            6719,
+            46,
+            0,
+            0
+          ],
+          "ops_packet_mismatch": {
+            "pkt_type": 0,
+            "pkt_num_ops": 97,
+            "ops_hdr_hex": "00000000000000006100000000000000",
+            "head128_hex": "d750c7d5c329d326e3cc9f6834f2b8bf02000000240000005e08000001000000628a000000000000e206000000000000f3530000000000000f200000000000002d0b0000000000003f1a0000000000002e000000000000000000000000000000000000000000000000000000000000006100000000000000"
+          },
+          "opcode_histogram": {},
+          "two_operand_ops": 0
+        }
+      },
+      {
         "file": "downloads/competition/sample_submission/invsqrt.kmb",
         "identity": "e2bf8eb64350a4460a271fc7f1d591ef125b1e276377e9a0f64b96ab3ca321e1",
         "kmb": {
@@ -65,6 +96,37 @@
       }
     ],
     "dqi": [
+      {
+        "file": "downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dqi.kmb",
+        "identity": "size:1014609960",
+        "kmb": {
+          "file_bytes": 1014609960,
+          "version": 2,
+          "num_qubits": 900,
+          "num_bits": 691866,
+          "num_registers": 4165,
+          "num_ops": 132046043,
+          "section_counts": [
+            132046043,
+            318962,
+            41187478,
+            727900,
+            67317902,
+            69183402,
+            0,
+            0,
+            0
+          ],
+          "ops_packet_mismatch": {
+            "pkt_type": 0,
+            "pkt_num_ops": 58,
+            "ops_hdr_hex": "00000000000000003a00000000000000",
+            "head128_hex": "d750c7d5c329d326e3cc9f6834f2b8bf02000000840300009a8e0a0045100000dbdcde0700000000f2dd04000000000096787402000000005c1b0b00000000008e30030400000000aaa71f040000000000000000000000000000000000000000000000000000000000000000000000003a00000000000000"
+          },
+          "opcode_histogram": {},
+          "two_operand_ops": 0
+        }
+      },
       {
         "file": "downloads/competition/sample_submission/dqi.kmb",
         "identity": "size:886118180",
@@ -99,51 +161,40 @@
     ],
     "dfthcsos": [
       {
-        "path": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/competition/sample_submission/dfthcsos",
-        "npz_sha256": "14d5cc25eb3bf82a",
+        "path": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos",
+        "npz_sha256": "c31683db370d3449",
         "arrays": {
-          "tree_edges": {
-            "shape": [
-              75,
-              2
-            ],
-            "dtype": "int64",
-            "min": 0.0,
-            "max": 75.0,
-            "nnz": 143
-          },
-          "angle_words": {
-            "shape": [
-              3976,
-              75
-            ],
-            "dtype": "int64"
-          },
           "U": {
             "shape": [
-              65,
-              60,
+              9,
+              127,
               76
             ],
-            "dtype": "float32"
+            "dtype": "float64",
+            "min": -0.9963907196450745,
+            "max": 0.9951905233865023,
+            "nnz": 82352
           },
           "W": {
             "shape": [
-              65,
-              60,
-              60
+              9,
+              127,
+              45
             ],
-            "dtype": "float32"
+            "dtype": "float64",
+            "min": -0.3063009390428316,
+            "max": 0.27717508750060044,
+            "nnz": 51435
           },
           "H2_I": {
             "shape": [
-              65,
-              60
+              9,
+              45
             ],
-            "dtype": "float32",
-            "min": -1.9710681438446045,
-            "max": 1.6807196140289307,
-            "nnz": 3900
+            "dtype": "float64",
+            "min": -1.83201223843416,
+            "max": 1.0210726618186432,
+            "nnz": 405
           },
           "H1_I": {
             "shape": [],
@@ -160,18 +211,43 @@
             "min": -0.14349080622196198,
             "max": 0.007831507362425327,
             "nnz": 2926
+          },
+          "tree_edges": {
+            "shape": [
+              75,
+              2
+            ],
+            "dtype": "int64",
+            "min": 0.0,
+            "max": 75.0,
+            "nnz": 143
+          },
+          "angle_words": {
+            "shape": [
+              1219,
+              75
+            ],
+            "dtype": "int64",
+            "min": 0.0,
+            "max": 127.0,
+            "nnz": 87740
           }
         },
         "angle_words": {
-          "count": 3976,
+          "count": 1219,
           "num_angle_columns": 75,
-          "max_value": 4095,
-          "value_bits": 12,
-          "density_ones": 0.999131455399061
+          "max_value": 127,
+          "value_bits": 7,
+          "density_ones": 0.959693738036642
         },
         "angle_files": [
           "angle_k_0.kmb",
           "angle_k_1.kmb",
+          "angle_k_10.kmb",
+          "angle_k_11.kmb",
+          "angle_k_12.kmb",
+          "angle_k_13.kmb",
+          "angle_k_14.kmb",
           "angle_k_2.kmb",
           "angle_k_3.kmb",
           "angle_k_4.kmb",
@@ -181,7 +257,304 @@
           "angle_k_8.kmb",
           "angle_k_9.kmb"
         ],
-        "angle_file_bytes": 18397577
+        "angle_file_bytes": 5439240
+      },
+      {
+        "path": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/c9acd09670a8/dfthcsos",
+        "npz_sha256": "27ee56ef73830f65",
+        "arrays": {
+          "U": {
+            "shape": [
+              9,
+              127,
+              76
+            ],
+            "dtype": "float64",
+            "min": -0.9963907196450745,
+            "max": 0.9951905233865023,
+            "nnz": 82352
+          },
+          "W": {
+            "shape": [
+              9,
+              127,
+              45
+            ],
+            "dtype": "float64",
+            "min": -0.3063011741061162,
+            "max": 0.27717517583103457,
+            "nnz": 40411
+          },
+          "H2_I": {
+            "shape": [
+              9,
+              45
+            ],
+            "dtype": "float64",
+            "min": -1.832012138396435,
+            "max": 1.0210726636512875,
+            "nnz": 401
+          },
+          "H1_I": {
+            "shape": [],
+            "dtype": "float32",
+            "min": 1.4956111907958984,
+            "max": 1.4956111907958984,
+            "nnz": 1
+          },
+          "Hsym_lower": {
+            "shape": [
+              2926
+            ],
+            "dtype": "float32",
+            "min": -0.14349080622196198,
+            "max": 0.007831507362425327,
+            "nnz": 2926
+          },
+          "tree_edges": {
+            "shape": [
+              75,
+              2
+            ],
+            "dtype": "int64",
+            "min": 0.0,
+            "max": 75.0,
+            "nnz": 143
+          },
+          "angle_words": {
+            "shape": [
+              1219,
+              75
+            ],
+            "dtype": "int64",
+            "min": 0.0,
+            "max": 127.0,
+            "nnz": 87740
+          }
+        },
+        "angle_words": {
+          "count": 1219,
+          "num_angle_columns": 75,
+          "max_value": 127,
+          "value_bits": 7,
+          "density_ones": 0.959693738036642
+        },
+        "angle_files": [
+          "angle_k_0.kmb",
+          "angle_k_1.kmb",
+          "angle_k_10.kmb",
+          "angle_k_11.kmb",
+          "angle_k_12.kmb",
+          "angle_k_13.kmb",
+          "angle_k_14.kmb",
+          "angle_k_2.kmb",
+          "angle_k_3.kmb",
+          "angle_k_4.kmb",
+          "angle_k_5.kmb",
+          "angle_k_6.kmb",
+          "angle_k_7.kmb",
+          "angle_k_8.kmb",
+          "angle_k_9.kmb"
+        ],
+        "angle_file_bytes": 4459797
+      },
+      {
+        "path": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos",
+        "npz_sha256": "91b65cdf2beee3c2",
+        "arrays": {
+          "U": {
+            "shape": [
+              9,
+              127,
+              76
+            ],
+            "dtype": "float64",
+            "min": -0.9963907196450745,
+            "max": 0.9951905233865023,
+            "nnz": 82352
+          },
+          "W": {
+            "shape": [
+              9,
+              127,
+              45
+            ],
+            "dtype": "float64",
+            "min": -0.3076111603968112,
+            "max": 0.27721204212336015,
+            "nnz": 49581
+          },
+          "H2_I": {
+            "shape": [
+              9,
+              45
+            ],
+            "dtype": "float64",
+            "min": -1.8346487814971586,
+            "max": 1.0216263380768749,
+            "nnz": 405
+          },
+          "H1_I": {
+            "shape": [],
+            "dtype": "float32",
+            "min": 1.4956111907958984,
+            "max": 1.4956111907958984,
+            "nnz": 1
+          },
+          "Hsym_lower": {
+            "shape": [
+              2926
+            ],
+            "dtype": "float32",
+            "min": -0.14349080622196198,
+            "max": 0.007831507362425327,
+            "nnz": 2926
+          },
+          "tree_edges": {
+            "shape": [
+              75,
+              2
+            ],
+            "dtype": "int64",
+            "min": 0.0,
+            "max": 75.0,
+            "nnz": 143
+          },
+          "angle_words": {
+            "shape": [
+              1219,
+              75
+            ],
+            "dtype": "int64",
+            "min": 0.0,
+            "max": 127.0,
+            "nnz": 87740
+          }
+        },
+        "angle_words": {
+          "count": 1219,
+          "num_angle_columns": 75,
+          "max_value": 127,
+          "value_bits": 7,
+          "density_ones": 0.959693738036642
+        },
+        "angle_files": [
+          "angle_k_0.kmb",
+          "angle_k_1.kmb",
+          "angle_k_10.kmb",
+          "angle_k_11.kmb",
+          "angle_k_12.kmb",
+          "angle_k_13.kmb",
+          "angle_k_14.kmb",
+          "angle_k_2.kmb",
+          "angle_k_3.kmb",
+          "angle_k_4.kmb",
+          "angle_k_5.kmb",
+          "angle_k_6.kmb",
+          "angle_k_7.kmb",
+          "angle_k_8.kmb",
+          "angle_k_9.kmb"
+        ],
+        "angle_file_bytes": 5404971
+      },
+      {
+        "path": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10/02_kozykappa__vqcc-33-62521-sota-apex-tightness-audit/output/_unpacked/submission/dfthcsos",
+        "npz_sha256": "738527f3287ca96d",
+        "arrays": {
+          "U": {
+            "shape": [
+              9,
+              127,
+              76
+            ],
+            "dtype": "float64",
+            "min": -0.9963907196450745,
+            "max": 0.9951905233865023,
+            "nnz": 82352
+          },
+          "W": {
+            "shape": [
+              9,
+              127,
+              45
+            ],
+            "dtype": "float64",
+            "min": -0.3063009390438933,
+            "max": 0.2771750875011089,
+            "nnz": 40384
+          },
+          "H2_I": {
+            "shape": [
+              9,
+              45
+            ],
+            "dtype": "float64",
+            "min": -1.8320122384347866,
+            "max": 1.021072661819163,
+            "nnz": 401
+          },
+          "H1_I": {
+            "shape": [],
+            "dtype": "float32",
+            "min": 1.4956111907958984,
+            "max": 1.4956111907958984,
+            "nnz": 1
+          },
+          "Hsym_lower": {
+            "shape": [
+              2926
+            ],
+            "dtype": "float32",
+            "min": -0.14349080622196198,
+            "max": 0.007831507362425327,
+            "nnz": 2926
+          },
+          "tree_edges": {
+            "shape": [
+              75,
+              2
+            ],
+            "dtype": "int64",
+            "min": 0.0,
+            "max": 75.0,
+            "nnz": 143
+          },
+          "angle_words": {
+            "shape": [
+              1219,
+              75
+            ],
+            "dtype": "int64",
+            "min": 0.0,
+            "max": 127.0,
+            "nnz": 87740
+          }
+        },
+        "angle_words": {
+          "count": 1219,
+          "num_angle_columns": 75,
+          "max_value": 127,
+          "value_bits": 7,
+          "density_ones": 0.959693738036642
+        },
+        "angle_files": [
+          "angle_k_0.kmb",
+          "angle_k_1.kmb",
+          "angle_k_10.kmb",
+          "angle_k_11.kmb",
+          "angle_k_12.kmb",
+          "angle_k_13.kmb",
+          "angle_k_14.kmb",
+          "angle_k_2.kmb",
+          "angle_k_3.kmb",
+          "angle_k_4.kmb",
+          "angle_k_5.kmb",
+          "angle_k_6.kmb",
+          "angle_k_7.kmb",
+          "angle_k_8.kmb",
+          "angle_k_9.kmb"
+        ],
+        "angle_file_bytes": 5439240
       }
     ]
   },
