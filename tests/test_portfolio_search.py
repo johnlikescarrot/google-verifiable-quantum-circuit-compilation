@@ -163,3 +163,69 @@ def test_extract_zip_subset_keeps_only_portfolio_members(tmp_path: Path) -> None
     assert len(list((dest / "dfthcsos").glob("angle_k_*.kmb"))) == 2
     assert not (dest / "notes.txt").exists()
     assert not (dest / "other").exists()
+
+
+def test_official_basis_cost_rescales_reduced_shot_dqi() -> None:
+    """A reduced-shot DQI cost is not on the leaderboard's scale.
+
+    Regression: the solve loop verified dqi at 8 192 shots, where a zero-failure
+    draw gives eps_plus=1.077e-2 and R=2.0038 instead of the official R=1.1913.
+    Every reported GM was therefore ~28 % too low and looked like a regression.
+    """
+    from vqcc.portfolio_search import OFFICIAL_DQI_SHOTS, official_basis_cost
+
+    reduced = 513088418705.3836  # measured at 8 192 shots, zero failures
+    rescaled = official_basis_cost("dqi", reduced, shots=8192)
+    assert rescaled is not None
+    assert abs(rescaled - 305025567974.378) < 1e3
+    assert rescaled < reduced * 0.6
+
+    # already official: untouched
+    assert official_basis_cost("dqi", reduced, shots=OFFICIAL_DQI_SHOTS) == reduced
+    # a draw with failures cannot be rescaled
+    assert official_basis_cost("dqi", reduced, shots=8192, failed_shots=1) == reduced
+    # other tasks are passed through
+    assert official_basis_cost("invsqrt", 60127.75, shots=8192) == 60127.75
+    assert official_basis_cost("dqi", None, shots=8192) is None
+
+
+def test_official_basis_cost_reproduces_the_known_frontier_gm() -> None:
+    """Rescaling must recover the score Kaggle actually returned for this archive."""
+    from vqcc.portfolio_search import official_basis_cost
+    from vqcc.verifier_runner import compute_gm_score
+
+    measured = {
+        "invsqrt": 60127.75116088894,
+        "dqi": 513088418705.3836,   # at 8 192 shots
+        "dfthcsos": 244258787.43249878,
+    }
+    raw = compute_gm_score(measured)
+    fixed = dict(measured, dqi=official_basis_cost("dqi", measured["dqi"], shots=8192))
+    assert abs(raw - 28.2734) < 0.01          # what the buggy run reported
+    assert abs(compute_gm_score(fixed) - 33.6251) < 0.01   # what Kaggle scored
+
+
+def test_dfthcsos_model_prices_brot(): 
+    """brot cuts T_total and Q_total at once; model must rank brot=3 best.
+
+    `scoreinfra/costs_prepare.py` charges `2(N-1)(2*brot-1)` Givens Toffolis,
+    `J*brot` persistent word qubits (J = ceil(75/brot)) and an inner-prep QROM whose
+    `k2_opt` branch changes with brot, so coarser words are strictly cheaper in the
+    model even though U/W/H2_I (and hence every accuracy metric) are unchanged.
+    """
+    import numpy as np
+
+    from vqcc.portfolio_search import _dfthcsos_official_cost
+
+    d = Path(__import__("tempfile").mkdtemp())
+    np.savez(d / "submission.npz", U=np.zeros((9, 127, 7)), W=np.zeros((9, 45, 45)))
+    (d / "angle_k_0.kmb").write_bytes(b"x")
+    costs = {
+        b: _dfthcsos_official_cost(d, lambda_eff=46.86, brot=b)[0] for b in (7, 6, 5, 4, 3)
+    }
+    assert all(v is not None for v in costs.values())
+    assert costs[6] < costs[7]
+    assert costs[4] < costs[6]
+    assert costs[3] < costs[4]
+    # the QROM branch at brot=3 is worth far more than the Givens term alone
+    assert costs[3] < 0.85 * costs[4]

@@ -43,6 +43,7 @@ from typing import Any, Mapping, Sequence
 from vqcc import REF_COST
 from vqcc.build_submission import pack_submission_zip
 from vqcc.harvest import classify_asset, sha256_file
+from vqcc.score_model import clopper_pearson_upper, repetition_overhead
 from vqcc.verifier_runner import (
     DEFAULT_SALTS,
     VerifierPaths,
@@ -51,6 +52,42 @@ from vqcc.verifier_runner import (
 )
 
 TASKS: tuple[str, str, str] = ("invsqrt", "dqi", "dfthcsos")
+
+#: Shots the *official* DQI verifier simulates.  The repetition factor
+#: ``R(eps_plus)`` is a function of the shot count, so a cost measured at a
+#: reduced shot count is **not** on the leaderboard's scale.
+OFFICIAL_DQI_SHOTS = 102400
+
+
+def official_basis_cost(
+    task: str,
+    cost: float | None,
+    *,
+    shots: int | None,
+    failed_shots: int = 0,
+) -> float | None:
+    """Rescale a cost measured at reduced shots onto the official shot basis.
+
+    ``dqi`` costs ``R(eps_plus) * Q^2 * T`` and ``eps_plus`` is the one-sided
+    Clopper-Pearson bound for the *observed* shots: at 8 192 shots a zero-failure
+    draw yields ``eps_plus = 1.077e-2`` and ``R = 2.0038``, versus
+    ``eps_plus = 8.66e-4`` and ``R = 1.1913`` at the official 102 400. Comparing a
+    reduced-shot cost against ``REF_COST["dqi"]`` therefore understates the score by
+    up to 41 %.  For a zero-failure draw both costs use the zero-failure bound, so the
+    ratio of the two ``R`` values is an exact conversion factor.  A draw with failures
+    cannot be rescaled (the failure rate belongs to the draw, not the circuit), so it is
+    returned unchanged and must be re-measured at full shots before it is trusted.
+    """
+    if cost is None or task != "dqi" or shots is None:
+        return cost
+    if int(shots) <= 0 or int(shots) == OFFICIAL_DQI_SHOTS:
+        return cost
+    if failed_shots:
+        return cost
+    factor = repetition_overhead(
+        clopper_pearson_upper(0, OFFICIAL_DQI_SHOTS)
+    ) / repetition_overhead(clopper_pearson_upper(0, int(shots)))
+    return float(cost) * float(factor)
 
 
 def _now() -> str:
@@ -272,6 +309,52 @@ def stage_components(
     return stage_dir
 
 
+def _dfthcsos_official_cost(
+    directory: Path,
+    *,
+    lambda_eff: float,
+    brot: int,
+    angle_toffoli_per_pass: float | None = None,
+) -> tuple[float | None, dict[str, Any]]:
+    """Exact ``lambda_eff * T_total * Q_total`` on the official cost model.
+
+    ``scoreinfra/costs_prepare.py`` prices ``T_total`` as the *mean* loader Toffoli
+    count over both passes plus a state-prep/Givens heuristic, and ``Q_total`` as
+    persistent registers (including ``J*brot`` word registers) plus the largest
+    temporary register.  Both therefore depend on ``brot`` in two places, and the
+    inner-prep term is piecewise (``k2_opt`` can jump one power of two).  Estimating
+    the change from the Givens term alone is off by an order of magnitude, so the
+    exact model is evaluated here instead.
+    """
+    import numpy as np
+
+    from vqcc.dfth_cost import total_costs
+
+    if not any(directory.glob("angle_k_*")):
+        return None, {"error": "no angle files"}
+    try:
+        with np.load(directory / "submission.npz", allow_pickle=False) as data:
+            u = np.asarray(data["U"])
+            w = np.asarray(data["W"])
+        r_dim, b_dim, u_brot = (int(v) for v in u.shape)
+        c_dim = int(w.shape[2])
+    except Exception as exc:  # pragma: no cover
+        return None, {"error": f"{type(exc).__name__}: {exc}"}
+    if angle_toffoli_per_pass is None:
+        angle_toffoli_per_pass = 3224.0
+    info = total_costs(
+        R=r_dim,
+        B=b_dim,
+        C=c_dim,
+        brot=brot,
+        angle_toffoli_per_pass=float(angle_toffoli_per_pass),
+        angle_qubits=128,
+        selection_qubits=10,
+    )
+    info["source_brot"] = u_brot
+    return float(lambda_eff) * float(info["T_total"]) * float(info["Q_total"]), info
+
+
 def _brot_sweep(
     *,
     root: Path,
@@ -283,7 +366,15 @@ def _brot_sweep(
     budget_s: float,
     work_dir: Path,
 ) -> None:
-    """Add re-quantised dfthcsos families (coarser `brot`) to the component pool."""
+    """Add re-quantised dfthcsos families (coarser ``brot``) to the component pool.
+
+    ``dqi``/``invsqrt`` costs are fixed by their circuits, but ``dfthcsos`` is priced
+    through a heuristic that counts the rotation word width twice: ``brot`` sets both
+    ``2*(N-1)*(2*brot-1)`` Givens Toffolis and ``J*brot`` persistent word qubits, and
+    it also selects the inner-prep QROM branch (``k2_opt``).  Re-quantising the angle
+    table to a coarser word therefore changes the *score* without touching
+    ``U/W/H2_I``, i.e. without moving ``error_1``, ``error_2``, ``E_gap`` or ``Lambda``.
+    """
     try:
         import numpy as np
 
@@ -298,8 +389,7 @@ def _brot_sweep(
         return
 
     t0 = time.monotonic()
-    existing = list(pools["dfthcsos"].items())
-    for key, comp in existing:
+    for key, comp in list(pools["dfthcsos"].items()):
         if time.monotonic() - t0 > budget_s:
             print("::warning::brot sweep stopped at its time budget")
             return
@@ -314,13 +404,35 @@ def _brot_sweep(
         words = payload.get("angle_words")
         if tree_edges is None or words is None:
             continue
-        # `U` has shape (R, B, brot): its third axis IS the source word width.
         src_brot = int(np.asarray(payload["U"]).shape[2])
-        if src_brot <= 0:
-            continue
+        try:
+            _verified = runner.verify_dfthcsos(
+                comp.path, salt=salt, shots_per_address=shots_per_address, strict_margins=True
+            )
+        except Exception:  # pragma: no cover
+            _verified = {}
+        # Rank the targets by the exact official cost model before paying for a verify,
+        # using the incumbent's real lambda_eff and measured per-pass loader Toffoli.
+        lam = float(_verified.get("lambda_eff") or 46.86)
+        per_pass = _verified.get("angles_toffoli_per_pass")
+        ranked: list[tuple[float, int]] = []
         for target in sorted({int(t) for t in targets}):
-            if target >= src_brot or time.monotonic() - t0 > budget_s:
+            if target >= src_brot or target < 1:
                 continue
+            f, _info = _dfthcsos_official_cost(
+                comp.path,
+                lambda_eff=lam,
+                brot=target,
+                angle_toffoli_per_pass=None if per_pass is None else float(per_pass) / 2.0,
+            )
+            if f is not None:
+                ranked.append((f, target))
+        ranked.sort()
+        print(f"[dfthcsos brot] {key[:12]} src_brot={src_brot} model ranking: "
+              + ", ".join(f"brot={t}:{c:.4e}" for c, t in ranked))
+        for _predicted, target in ranked:
+            if time.monotonic() - t0 > budget_s:
+                return
             dest = work_dir / f"{key[:12]}_brot{target}"
             try:
                 if dest.exists():
@@ -354,11 +466,15 @@ def _brot_sweep(
             if res.get("status") != "PASS" or res.get("cost") is None:
                 continue
             new_key = f"{key[:12]}-brot{target}"
-            comp_new = Component(
-                task="dfthcsos", key=new_key, path=dest, source=f"requant:{comp.source}",
-                kernels=set(comp.kernels), score_hint=comp.score_hint, files=angles,
+            pools["dfthcsos"][new_key] = Component(
+                task="dfthcsos",
+                key=new_key,
+                path=dest,
+                source=f"requant:{comp.source}",
+                kernels=set(comp.kernels),
+                score_hint=comp.score_hint,
+                files=angles,
             )
-            pools["dfthcsos"][new_key] = comp_new
 
 
 def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestration
@@ -491,6 +607,16 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             return 1
 
     # ---- Stage 2: rank the cross-product by exact GM (separable per task) ----
+    def _basis(task: str, res: Mapping[str, Any]) -> float | None:
+        if task == "dqi":
+            return official_basis_cost(
+                "dqi",
+                res.get("cost"),
+                shots=args.stage_a_dqi_shots,
+                failed_shots=int(res.get("failed_shots") or 0),
+            )
+        return float(res["cost"]) if res.get("cost") is not None else None
+
     combos: list[tuple[float, str, str, str]] = []
     for ik, ires in passed["invsqrt"].items():
         for dk, dres in passed["dqi"].items():
@@ -498,7 +624,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
                 gm = compute_gm_score(
                     {
                         "invsqrt": float(ires["cost"]),
-                        "dqi": float(dres["cost"]),
+                        "dqi": float(_basis("dqi", dres)),
                         "dfthcsos": float(fres["cost"]),
                     }
                 )
@@ -512,8 +638,14 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             "dfthcsos_sha": fk,
             "costs": {
                 "invsqrt": float(passed["invsqrt"][ik]["cost"]),
-                "dqi": float(passed["dqi"][dk]["cost"]),
+                "dqi": float(_basis("dqi", passed["dqi"][dk])),
                 "dfthcsos": float(passed["dfthcsos"][fk]["cost"]),
+            },
+            "measured_dqi_cost_at_stage_a_shots": float(passed["dqi"][dk]["cost"]),
+            "cost_basis": {
+                "dqi": f"official ({OFFICIAL_DQI_SHOTS} shots; rescaled from {args.stage_a_dqi_shots})",
+                "invsqrt": f"shots_per_x={args.stage_a_shots_x}",
+                "dfthcsos": f"shots_per_address={args.stage_a_dfth_shots}",
             },
         }
         for gm, ik, dk, fk in combos[: int(args.max_portfolios)]
@@ -546,7 +678,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
                 compute_gm_score(
                     {
                         "invsqrt": float(inv_res["cost"]),
-                        "dqi": float(dqi_res["cost"]),
+                        "dqi": float(_basis("dqi", dqi_res)),
                         "dfthcsos": float(dft_res["cost"]),
                     }
                 )

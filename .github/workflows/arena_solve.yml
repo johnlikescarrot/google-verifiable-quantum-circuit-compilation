@@ -49,7 +49,7 @@ on:
       stage_a_dqi_shots:
         description: "dqi shots for verification (multiple of 256)"
         required: false
-        default: "8192"
+        default: "102400"
         type: string
       submit:
         description: "Submit the best archive to Kaggle"
@@ -69,7 +69,7 @@ on:
       brot_sweep:
         description: "Comma-separated dfthcsos brot re-quantisation targets ('' disables)"
         required: false
-        default: "6,5,4"
+        default: "6,5,4,3"
         type: string
 
 permissions:
@@ -198,10 +198,10 @@ jobs:
             --max-portfolios "${{ inputs.max_portfolios || '40' }}" \
             --salts "${{ inputs.salts || ',private-1' }}" \
             --stage-a-shots-x "${{ inputs.stage_a_shots_x || '64' }}" \
-            --stage-a-dqi-shots "${{ inputs.stage_a_dqi_shots || '8192' }}" \
+            --stage-a-dqi-shots "${{ inputs.stage_a_dqi_shots || '102400' }}" \
             --stage-a-dfth-shots 4 \
             --budget-minutes "${{ inputs.budget_minutes || '220' }}" \
-            --brot-sweep "${{ inputs.brot_sweep || '6,5,4' }}"
+            --brot-sweep "${{ inputs.brot_sweep || '6,5,4,3' }}"
 
       - name: Portfolio search summary
         if: always()
@@ -226,6 +226,33 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
+          # Never burn a daily slot on an archive that is already on the public board
+          # with the same score: the account is shared with other sessions and has a
+          # hard 5-per-UTC-day budget.
+          python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          summary = Path("artifacts/verification_summary.json")
+          probe = Path("probe/kaggle_state.json")
+          local = None
+          if summary.is_file():
+              local = json.loads(summary.read_text()).get("worst_salt_gm_score")
+          best = None
+          if probe.is_file():
+              best = (json.loads(probe.read_text()).get("my_submissions") or {}).get("best_public_score")
+          print(f"local worst-salt GM={local} live best public={best}")
+          if local is not None and best is not None and float(local) <= float(best) + 1e-6:
+              print("::notice::archive does not beat the live best public score; skipping upload")
+              Path("artifacts/submission_result.json").write_text(json.dumps({
+                  "submitted": False, "status": "skipped_no_improvement",
+                  "local_worst_salt_gm_score": local, "live_best_public_score": best,
+              }, indent=2) + "\n")
+              sys.exit(0)
+          PY
+          if [ -f artifacts/submission_result.json ] && grep -q skipped_no_improvement artifacts/submission_result.json; then
+            echo "skipped: no improvement"
+            exit 0
+          fi
           ARGS=(--zip artifacts/submission.zip
                 --state state/best_submission.json
                 --out artifacts/submission_result.json
