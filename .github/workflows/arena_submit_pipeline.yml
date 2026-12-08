@@ -38,10 +38,10 @@ on:
         type: string
         default: "50"
       target_gm:
-        description: "Record score the gap report aims at"
+        description: "Record score the gap report aims at (latest observed 35.60678)"
         required: false
         type: string
-        default: "35.49916"
+        default: "35.60678"
       salts:
         description: "Comma-separated verification salts"
         required: false
@@ -215,7 +215,7 @@ jobs:
           done
           test -f artifacts/submission.zip || { echo "::error::No archived submission.zip to reuse."; exit 1; }
           PYTHONPATH=src python -m vqcc.gap_report --summary artifacts/verification_summary.json \
-            --target "${{ inputs.target_gm || '35.49916' }}" --out analysis/GAP_REPORT.md || true
+            --target "${{ inputs.target_gm || '35.60678' }}" --out analysis/GAP_REPORT.md || true
 
       - name: Build, optimize and multi-salt verify
         if: inputs.build_mode == 'optimize'
