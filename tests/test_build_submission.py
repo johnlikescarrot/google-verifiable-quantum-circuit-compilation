@@ -9,12 +9,14 @@ from pathlib import Path
 import pytest
 
 from vqcc import TARGET_GM_SCORE
+from vqcc import build_submission as bsm
 from vqcc.build_submission import (
     CandidateItem,
     _select_best_joint_portfolio,
     build_and_verify_submission,
     discover_candidate_pool,
     pack_submission_zip,
+    seed_pool_from_releases,
     stage_submission_dir,
 )
 from vqcc.submission_guard import VerificationSummary
@@ -773,3 +775,209 @@ def test_monotonic_gate_publishes_improvement(tmp_path, monkeypatch) -> None:
     assert summary["monotonic_gate"]["passed"] is True
     assert summary["published"] is True
     assert zip_path.exists()
+
+
+# --------------------------------------------------------------------------- #
+# Candidate seeding from verified Release archives
+# --------------------------------------------------------------------------- #
+def _make_submission_zip(path: Path, *, extra_member: str | None = None) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("invsqrt.kmb", b"INV")
+        zf.writestr("dqi.kmb", b"DQI")
+        zf.writestr("dfthcsos/submission.npz", b"NPZ")
+        for k in range(2):
+            zf.writestr(f"dfthcsos/angle_k_{k}.kmb", b"ANG")
+        if extra_member:
+            zf.writestr(extra_member, b"x")
+    return path
+
+
+def test_unpack_verified_archive_extracts_only_submission_members(tmp_path: Path) -> None:
+    z = _make_submission_zip(tmp_path / "submission.zip", extra_member="notes/readme.txt")
+    members = bsm.unpack_verified_archive(z, tmp_path / "out")
+    assert members["invsqrt"].endswith("invsqrt.kmb")
+    assert members["dqi"].endswith("dqi.kmb")
+    assert members["dfthcsos_npz"].endswith("submission.npz")
+    assert sorted(k for k in members if k.startswith("angle:")) == [
+        "angle:angle_k_0.kmb",
+        "angle:angle_k_1.kmb",
+    ]
+    assert not (tmp_path / "out" / "notes").exists()
+
+
+def test_unpack_verified_archive_rejects_path_traversal(tmp_path: Path) -> None:
+    z = tmp_path / "submission.zip"
+    with zipfile.ZipFile(z, "w") as zf:
+        zf.writestr("invsqrt.kmb", b"INV")
+        zf.writestr("../../escape.kmb", b"BAD")
+    with pytest.raises(bsm.BuildSubmissionError):
+        bsm.unpack_verified_archive(z, tmp_path / "out")
+    assert not (tmp_path.parent / "escape.kmb").exists()
+
+
+def test_unpack_verified_archive_rejects_incomplete_archive(tmp_path: Path) -> None:
+    z = tmp_path / "submission.zip"
+    with zipfile.ZipFile(z, "w") as zf:
+        zf.writestr("invsqrt.kmb", b"INV")
+    with pytest.raises(bsm.BuildSubmissionError):
+        bsm.unpack_verified_archive(z, tmp_path / "out")
+
+
+def test_seed_pool_from_releases_extracts_and_ranks(tmp_path: Path) -> None:
+    """The seed path must survive a missing/broken release and use the good ones."""
+    good = _make_submission_zip(tmp_path / "src" / "good.zip")
+    released: list[str] = []
+
+    def lister():
+        return [
+            {"tag_name": "bad", "draft": False, "assets": [{"name": "submission.zip"}]},
+            {"tag_name": "no-summary", "draft": False, "assets": [{"name": "other.zip"}]},
+            {"tag_name": "good", "draft": False, "assets": [{"name": "submission.zip"}]},
+        ]
+
+    def downloader(tag, asset, directory):
+        if tag == "bad":
+            raise RuntimeError("HTTP 404")
+        directory.mkdir(parents=True, exist_ok=True)
+        target = directory / asset
+        target.write_bytes(good.read_bytes())
+        released.append(tag)
+        return target
+
+    seeded = bsm.seed_pool_from_releases(
+        tmp_path,
+        max_archives=3,
+        release_lister=lister,
+        release_downloader=downloader,
+    )
+    assert [s.tag for s in seeded] == ["good"]
+    assert released == ["good"]
+    assert len(seeded[0].sha256) == 64
+    pool = discover_candidate_pool(
+        tmp_path,
+        manifest_path=tmp_path / "missing.json",
+        extra_dirs=[str(seeded[0].directory)],
+        include_sample_submission=False,
+    )
+    assert pool["invsqrt"] and pool["dqi"] and pool["dfthcsos"]
+
+
+def test_seed_pool_from_releases_stops_at_max_archives(tmp_path: Path) -> None:
+    good = _make_submission_zip(tmp_path / "src" / "good.zip")
+
+    def lister():
+        return [
+            {"tag_name": f"t{i}", "draft": False, "assets": [{"name": "submission.zip"}]}
+            for i in range(5)
+        ]
+
+    def downloader(tag, asset, directory):
+        directory.mkdir(parents=True, exist_ok=True)
+        target = directory / asset
+        target.write_bytes(good.read_bytes())
+        return target
+
+    seeded = bsm.seed_pool_from_releases(
+        tmp_path, max_archives=2, release_lister=lister, release_downloader=downloader
+    )
+    assert [s.tag for s in seeded] == ["t0", "t1"]
+
+
+def test_build_seeds_pool_from_releases_when_a_task_is_missing(tmp_path, monkeypatch) -> None:
+    """A rate-limited harvest must degrade to re-verifying the incumbent.
+
+    Run 47983647596 lost the `dfthcsos` candidate to HTTP 429 on the Kaggle
+    harvest and fell back to `sample_submission`, scoring GM 14.11 instead of
+    33.63. With release seeding on, the missing task must be filled from the
+    verified Release instead of the sample submission.
+    """
+    from vqcc import build_submission as bs
+
+    good = _make_submission_zip(tmp_path / "src" / "good.zip")
+    zip_path = tmp_path / "artifacts" / "submission.zip"
+    zip_path.parent.mkdir(parents=True)
+    zip_path.write_bytes(b"PK-fake")
+
+    seen_extra: list[list[str]] = []
+
+    def _fake_discover(root, *, manifest_path="m", extra_dirs=(), include_sample_submission=True):
+        seen_extra.append([str(d) for d in extra_dirs])
+        pool = {
+            "invsqrt": [bs.CandidateItem("invsqrt", tmp_path / "i.kmb", "downloads/top10:x", "a" * 64)],
+            "dqi": [bs.CandidateItem("dqi", tmp_path / "d.kmb", "downloads/top10:x", "b" * 64)],
+            "dfthcsos": [],
+        }
+        if extra_dirs:
+            pool["dfthcsos"] = [
+                bs.CandidateItem("dfthcsos", tmp_path / "dft", "extra:seeded", "c" * 64)
+            ]
+        if include_sample_submission:
+            pool["dfthcsos"].append(
+                bs.CandidateItem("dfthcsos", tmp_path / "sample", "sample_submission", "d" * 64)
+            )
+        return pool
+
+    monkeypatch.setattr(bs, "discover_candidate_pool", _fake_discover)
+    monkeypatch.setattr(bs.VerifierRunner, "verify_submission_zip", lambda self, p, **k: _fake_summary(33.63))
+    monkeypatch.setattr(bs.VerifierRunner, "verify_invsqrt", lambda *a, **k: {"status": "PASS", "cost": 60127.7})
+    monkeypatch.setattr(bs.VerifierRunner, "verify_dqi", lambda *a, **k: {"status": "PASS", "cost": 3.05e11})
+    monkeypatch.setattr(bs.VerifierRunner, "verify_dfthcsos", lambda *a, **k: {"status": "PASS", "cost": 2.44e8})
+    monkeypatch.setattr(bs, "stage_submission_dir", lambda *a, **k: tmp_path)
+    monkeypatch.setattr(bs, "pack_submission_zip", lambda stage, out: zip_path)
+
+    def _downloader(tag, asset, directory):
+        directory.mkdir(parents=True, exist_ok=True)
+        target = directory / asset
+        target.write_bytes(good.read_bytes())
+        return target
+
+    summary = bs.build_and_verify_submission(
+        work_dir=tmp_path,
+        out_zip=zip_path,
+        summary_out=tmp_path / "artifacts" / "verification_summary.json",
+        run_optimizers=False,
+        seed_releases=True,
+        release_lister=lambda: [
+            {"tag_name": "candidate-x", "draft": False, "assets": [{"name": "submission.zip"}]}
+        ],
+        release_downloader=_downloader,
+    )
+    assert any(seen_extra), "the seeded directory must be added to the pool scan"
+    assert any("seeded_releases" in d for d in seen_extra[-1])
+    assert summary["published"] is True
+
+
+def test_build_skips_seeding_when_disabled(tmp_path, monkeypatch) -> None:
+    from vqcc import build_submission as bs
+
+    zip_path = tmp_path / "artifacts" / "submission.zip"
+    zip_path.parent.mkdir(parents=True)
+    zip_path.write_bytes(b"PK-fake")
+    called: list[int] = []
+
+    def _fake_discover(root, *, manifest_path="m", extra_dirs=(), include_sample_submission=True):
+        called.append(len(extra_dirs))
+        return {
+            "invsqrt": [bs.CandidateItem("invsqrt", tmp_path / "i.kmb", "t", "a" * 64)],
+            "dqi": [bs.CandidateItem("dqi", tmp_path / "d.kmb", "t", "b" * 64)],
+            "dfthcsos": [bs.CandidateItem("dfthcsos", tmp_path / "dft", "t", "c" * 64)],
+        }
+
+    monkeypatch.setattr(bs, "discover_candidate_pool", _fake_discover)
+    monkeypatch.setattr(bs.VerifierRunner, "verify_submission_zip", lambda self, p, **k: _fake_summary(33.63))
+    monkeypatch.setattr(bs.VerifierRunner, "verify_invsqrt", lambda *a, **k: {"status": "PASS", "cost": 60127.7})
+    monkeypatch.setattr(bs.VerifierRunner, "verify_dqi", lambda *a, **k: {"status": "PASS", "cost": 3.05e11})
+    monkeypatch.setattr(bs.VerifierRunner, "verify_dfthcsos", lambda *a, **k: {"status": "PASS", "cost": 2.44e8})
+    monkeypatch.setattr(bs, "stage_submission_dir", lambda *a, **k: tmp_path)
+    monkeypatch.setattr(bs, "pack_submission_zip", lambda stage, out: zip_path)
+
+    bs.build_and_verify_submission(
+        work_dir=tmp_path,
+        out_zip=zip_path,
+        summary_out=tmp_path / "artifacts" / "verification_summary.json",
+        run_optimizers=False,
+        seed_releases=False,
+        release_lister=lambda: (_ for _ in ()).throw(AssertionError("must not list releases")),
+    )
+    assert called and called[0] == 0
