@@ -1,0 +1,404 @@
+name: Apex Submit (branch-scoped, single job)
+
+# One dispatch = the complete companion request, in a single job so that a
+# crowded runner queue (many parallel arena sessions share the repo) cannot
+# cancel half of a multi-workflow chain:
+#
+#   1. read-only Kaggle probe  -> leaderboard, our submissions, code frontier
+#   2. download competition inputs + the 10 highest-scoring code entries
+#      (notebooks, outputs, logs) with 429-tolerant backoff
+#   3. build / optimize / multi-salt verify the portfolio
+#   4. select the highest locally verified archive (build output, then the
+#      newest Releases as a fallback)
+#   5. ALWAYS upload it to Kaggle and poll to a terminal status
+#   6. publish submission.zip as an artifact + Release, commit state/ + probe/
+#
+# Everything that is allowed to fail degrades instead of aborting, because an
+# archive that is never uploaded is worth exactly zero.
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "reuse = upload the best verified Release as-is; optimize = full build"
+        required: false
+        type: string
+        default: "reuse"
+      download_top10:
+        description: "Re-harvest the top-10 Kaggle code entries first"
+        required: false
+        type: boolean
+        default: false
+      download_aux_sources:
+        description: "Also download referenced public datasets and depth-1 kernel sources"
+        required: false
+        type: boolean
+        default: true
+      budget_minutes:
+        description: "Build + verification budget in minutes"
+        required: false
+        type: string
+        default: "180"
+      salts:
+        description: "Stage-B verification salts"
+        required: false
+        type: string
+        default: ",private-1,private-2,private-3"
+      submit:
+        description: "Upload the selected archive to Kaggle"
+        required: false
+        type: boolean
+        default: true
+      probe_only:
+        description: "Only probe Kaggle and commit the state snapshot"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: apex-submit-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  apex:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Unit tests
+        run: PYTHONPATH=src pytest -q -m "not integration" tests/
+
+      - name: Probe Kaggle (read-only)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set +e
+          python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 100
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::probe exited ${rc}; continuing with the previous snapshot."
+          fi
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("probe/kaggle_state.json")
+          if not p.is_file():
+              print("no probe snapshot")
+              raise SystemExit(0)
+          d = json.loads(p.read_text())
+          lb = (d.get("leaderboard") or {}).get("top") or []
+          print("leaderboard:")
+          for row in lb[:15]:
+              print(f"  {row.get('score')}  {row.get('team')}")
+          ms = d.get("my_submissions") or {}
+          print(f"my submissions={ms.get('count')} today={ms.get('today_count')} limit=5")
+          for it in (ms.get("items") or [])[:8]:
+              print(f"  {it.get('ref')} {it.get('date')} {it.get('status')} {it.get('publicScore')} {it.get('description','')[:70]}")
+          PY
+
+      - name: Commit probe snapshot
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- probe/kaggle_state.json 2>/dev/null || true
+          git diff --cached --quiet && { echo "no probe change"; exit 0; }
+          git commit -m "chore(probe): Kaggle state snapshot [skip ci]"
+          for i in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
+            if git push origin "HEAD:${GITHUB_REF_NAME}" 2>/dev/null || git push origin "HEAD:${GITHUB_REF_NAME}" 2>/dev/null; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::could not push probe snapshot"
+
+      - name: Harvest top-10 Kaggle code entries
+        if: ${{ inputs.download_top10 && !inputs.probe_only }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set +e
+          ARGS=(--work-dir . --output-dir downloads --manifest analysis/top10_manifest.json --limit 10)
+          if [ "${{ inputs.download_aux_sources }}" != "true" ]; then
+            ARGS+=(--skip-aux-sources)
+          fi
+          python -m vqcc.kaggle_client "${ARGS[@]}"
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::harvest exited ${rc}; using partial/cached data."
+          fi
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("analysis/top10_manifest.json")
+          if not p.is_file():
+              print("no manifest")
+              raise SystemExit(0)
+          m = json.loads(p.read_text())
+          entries = m.get("entries") or []
+          print(f"entries={len(entries)} skipped={len(m.get('skipped') or [])}")
+          for e in entries:
+              print(f"  #{e.get('rank')} {e.get('ref')} claim={e.get('claimed_score')} outputs={len(e.get('output_files') or [])}")
+          PY
+
+      - name: Restore competition binaries
+        if: ${{ !inputs.probe_only }}
+        uses: actions/cache@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
+      - name: Fetch competition essentials if the cache is cold
+        if: ${{ !inputs.probe_only }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set +e
+          python - <<'PY'
+          import time
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          c = KaggleClient(work_dir=".")
+          if Path("downloads/competition/kickmix/kickmix.so").is_file():
+              print("cache warm")
+              raise SystemExit(0)
+          for attempt in (1, 2, 3, 4):
+              try:
+                  files = c.download_competition_essentials(output_dir="downloads")
+                  print(f"downloaded/verified {len(files)} essentials")
+                  break
+              except Exception as exc:
+                  print(f"attempt {attempt}: {type(exc).__name__}: {exc}")
+                  time.sleep(45 * attempt)
+          PY
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::competition essentials unavailable; build will fall back to a Release archive."
+          fi
+
+      - name: Unpack harvested submission archives
+        if: ${{ inputs.download_top10 && !inputs.probe_only }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import _safe_unpack_zip
+
+          n = 0
+          for sub_zip in sorted(Path("downloads").rglob("submission.zip")):
+              target = sub_zip.parent / "_unpacked" / sub_zip.stem
+              if target.exists():
+                  continue
+              try:
+                  files = _safe_unpack_zip(sub_zip, target)
+                  n += 1
+                  print(f"unpacked {len(files)} files from {sub_zip}")
+              except Exception as exc:
+                  print(f"warning: {sub_zip}: {exc}")
+          print(f"unpacked {n} archives")
+          PY
+
+      - name: Build, optimize and multi-salt verify
+        if: ${{ inputs.mode == 'optimize' && !inputs.probe_only }}
+        run: |
+          set +e
+          PYTHONPATH=src python -m vqcc.build_submission \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --out-zip artifacts/submission.zip \
+            --summary-out artifacts/verification_summary.json \
+            --budget-minutes "${{ inputs.budget_minutes }}" \
+            --salts "${{ inputs.salts }}" \
+            --stage-a-shots-x 64 \
+            --stage-a-dqi-shots 4096 \
+            --stage-a-dfth-shots 4
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::build exited ${rc}; falling back to the best Release archive."
+          fi
+
+      - name: Select the highest verified archive
+        if: ${{ !inputs.probe_only }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          if [ -s artifacts/submission.zip ] && [ -s artifacts/verification_summary.json ]; then
+            echo "using the freshly built archive"
+            exit 0
+          fi
+          # Release fallback, ranked by the parsed worst-salt GM (never by tag).
+          PYTHONPATH=src python -m vqcc.release_picker \
+            --repo "${GITHUB_REPOSITORY}" \
+            --dest artifacts \
+            --json-out artifacts/selected_release.json
+
+      - name: Gap report against the record
+        if: ${{ !inputs.probe_only }}
+        run: |
+          PYTHONPATH=src python -m vqcc.gap_report \
+            --summary artifacts/verification_summary.json \
+            --target 35.60678 \
+            --out analysis/GAP_REPORT.md || true
+          sha256sum artifacts/submission.zip
+
+      - name: Upload the archive to Kaggle
+        if: ${{ inputs.submit && !inputs.probe_only }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          ARGS=(--zip artifacts/submission.zip
+                --state state/best_submission.json
+                --out artifacts/submission_result.json
+                --poll-timeout 2400)
+          if [ -s artifacts/verification_summary.json ]; then
+            ARGS+=(--summary artifacts/verification_summary.json)
+          fi
+          PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}" || {
+            echo "::warning::upload returned non-zero; see artifacts/submission_result.json"
+          }
+          cat artifacts/submission_result.json 2>/dev/null || true
+
+      - name: Reconcile the recorded score with Kaggle's live history
+        if: always()
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set +e
+          PYTHONPATH=src python -m vqcc.reconcile_state \
+            --state state/best_submission.json \
+            --out artifacts/reconcile_result.json \
+            --extra-poll --poll-timeout 300
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::reconcile exited ${rc}; state left as recorded."
+          fi
+          cat artifacts/reconcile_result.json 2>/dev/null || true
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: apex-submission-${{ github.run_id }}
+          path: |
+            artifacts/submission.zip
+            artifacts/verification_summary.json
+            artifacts/submission_result.json
+            artifacts/reconcile_result.json
+            probe/kaggle_state.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Publish a Release for the archive
+        if: ${{ !inputs.probe_only && hashFiles('artifacts/submission.zip') != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"
+          GM="$(python -c "import json,os;p='artifacts/verification_summary.json';print(json.load(open(p)).get('worst_salt_gm_score','n/a') if os.path.exists(p) else 'n/a')" || echo n/a)"
+          REF="$(python -c "import json,os;p='artifacts/submission_result.json';print(json.load(open(p)).get('submission_ref') if os.path.exists(p) else None)" || echo None)"
+          SCORE="$(python -c "import json,os;p='artifacts/submission_result.json';print(json.load(open(p)).get('public_score') if os.path.exists(p) else None)" || echo None)"
+          TAG="apex-${SHA12}"
+          FILES="artifacts/submission.zip"
+          [ -s artifacts/verification_summary.json ] && FILES="$FILES artifacts/verification_summary.json"
+          [ -s artifacts/submission_result.json ] && FILES="$FILES artifacts/submission_result.json"
+          NOTES="sha256=${SHA12}
+          local_worst_salt_gm=${GM}
+          kaggle_ref=${REF}
+          kaggle_public_score=${SCORE}
+          record_target=35.60678
+          record_achieved=$([ "${SCORE}" != "None" ] && python -c "import sys;raise SystemExit(0 if float(sys.argv[1])>35.60678 else 1)" "${SCORE}" && echo YES || echo NO)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES --title "Apex ${SHA12} (GM ${GM}, Kaggle ${SCORE})" --notes "$NOTES" --prerelease
+          fi
+
+      - name: Commit state and analysis back to this branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- state/best_submission.json analysis/GAP_REPORT.md probe/kaggle_state.json 2>/dev/null || true
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "chore(state): apex submit result [skip ci]"
+          for i in 1 2 3 4; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::could not push state commit"
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not out:
+              raise SystemExit(0)
+          lines = ["### Apex submit"]
+          for name in ("verification_summary.json", "submission_result.json"):
+              p = Path("artifacts") / name
+              if not p.is_file():
+                  continue
+              data = json.loads(p.read_text(encoding="utf-8"))
+              keep = {k: data.get(k) for k in (
+                  "all_salts_pass", "worst_salt_gm_score", "default_salt",
+                  "submission_zip_sha256", "submitted", "status",
+                  "submission_ref", "public_score", "sha256", "error",
+              ) if k in data}
+              lines += [f"#### {name}", "```json", json.dumps(keep, indent=2)[:2500], "```"]
+          p = Path("probe/kaggle_state.json")
+          if p.is_file():
+              d = json.loads(p.read_text(encoding="utf-8"))
+              top = ((d.get("leaderboard") or {}).get("top") or [{}])[0]
+              lines.append(f"leaderboard #1: `{top.get('score')}` ({top.get('team')})")
+          Path(out).open("a", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY

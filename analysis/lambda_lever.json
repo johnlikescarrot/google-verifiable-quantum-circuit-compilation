@@ -1,0 +1,33 @@
+{
+  "generated_at_utc": "2026-12-08T04:23:49.973529+00:00",
+  "target_gm": 35.60678,
+  "lambda_arithmetic": {
+    "target_gm": 35.60678,
+    "incumbent_gm": 33.625009864976406,
+    "required_product_gain": 1.187437725154664,
+    "needed_lambda_eff": 39.46440884040118,
+    "needed_lambda": 200.86934467676278,
+    "frontier_lambda": 282.42488304144194,
+    "needed_lambda_reduction_pct": 28.87689550807463,
+    "lambda_floor": 49.0,
+    "lambda_eff_at_floor": 19.19201859236271,
+    "headroom_factor": 5.763773123294733
+  },
+  "lambda_only_ceiling": {
+    "current_lambda_eff": 46.861527858019585,
+    "lambda_eff_at_floor": 19.19201859236271,
+    "dfthcsos_ratio_gain": 2.44171959465836,
+    "new_dfthcsos_ratio": 33.544039471699996,
+    "gm_at_floor": 45.27874176508378,
+    "record_reachable_on_this_benchmark_alone": true
+  },
+  "error2_sensitivity": {
+    "gram_offdiag_rms": 0.11470642797362364,
+    "sign_flip_relative_change_max": 0.4599588193773772,
+    "sign_flip_relative_change_median": 0.433205499930284,
+    "gate_headroom_relative": 5.00000006675716e-09,
+    "note": "A relative change far above gate_headroom_relative means the incumbent cannot be perturbed into a lower-Lambda point at all: the fit has to be re-solved from scratch at a smaller residual."
+  },
+  "record_needs_full_headroom": false,
+  "conclusion": "Lambda carries 5.76x headroom and a -28.9% cut is exactly sufficient for 35.60678, so the lever is numerically sufficient but NOT reachable by perturbing the incumbent: the frontier's error_2 is pinned within 5e-7 relative of its gate while sign/scale recombinations of w move the residual by tens of percent. The campaign must therefore re-solve the factorisation (new Gram/word family at the same (R,B,C), brot and qubit count) to a residual several times smaller than the incumbent's, which is a synthesis problem, not a refit."
+}

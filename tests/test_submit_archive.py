@@ -121,3 +121,55 @@ def test_poll_stops_at_deadline(zip_file: Path):
         clock=lambda: float(next(ticks)), poll_timeout_s=500.0,
     )
     assert record["status"] == "pending"
+
+
+class _EnumStatus:
+    """Mimics kaggle>=2.x ``SubmissionStatus.COMPLETE``: an enum member, not str."""
+
+    name = "COMPLETE"
+    value = "complete"
+
+    def __str__(self) -> str:  # pragma: no cover - exercised via json failure path
+        return "SubmissionStatus.COMPLETE"
+
+
+class _EnumStatusApi(_FakeApi):
+    def competition_submissions(self, competition):  # noqa: ARG002
+        return [
+            {
+                "ref": 59500120,
+                "description": self.message,
+                "status": _EnumStatus(),
+                "publicScore": 33.6252,
+                "privateScore": None,
+                "errorDescription": None,
+            }
+        ]
+
+
+def test_submit_record_is_json_safe_when_status_is_an_enum(tmp_path: Path) -> None:
+    """Regression: run 47986089611 wrote a record with a ``SubmissionStatus`` enum.
+
+    The upload had already been accepted, but ``json.dumps(record)`` raised
+    ``TypeError: Object of type SubmissionStatus is not JSON serializable`` and the
+    round record (ref + score) was lost. ``submit_archive`` must always persist a
+    plain-string status.
+    """
+    zip_path = tmp_path / "submission.zip"
+    zip_path.write_bytes(b"PK\x03\x04fake-archive")
+    api = _EnumStatusApi([])
+
+    record = submit(
+        zip_path,
+        "enum status round",
+        api=api,
+        poll_interval_s=0.0,
+        poll_timeout_s=30.0,
+        sleep_fn=lambda _s: None,
+    )
+
+    assert record["status"] == "complete"
+    assert record["ref"] == 59500120
+    assert record["public_score"] == 33.6252
+    # The whole record must round-trip through json without a default hook.
+    assert json.loads(json.dumps(record))["status"] == "complete"

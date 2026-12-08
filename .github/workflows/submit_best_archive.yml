@@ -1,0 +1,341 @@
+name: Submit Best Archive (gated + recorded)
+
+# Submits the best *verified* submission.zip to Kaggle and records the result in
+# the same commit as the archive's evidence.
+#
+# Compared with `arena_submit_pipeline.yml`, this workflow adds the evidence checks
+# and score-ledger refresh a record claim needs (while still submitting by default):
+#
+#   1. the archive must be byte-pinned by a verification summary whose SHA-256
+#      matches the zip (vqcc.verified_archives), otherwise nothing is uploaded;
+#   2. submission is the default per the repository's always-submit policy; pass
+#      `submit=false` only when an explicit dry-run is wanted;
+#   3. the probe -> submission -> ledger sequence runs in one job, so the
+#      committed `analysis/SCORE_LEDGER.md` always describes the submission that
+#      this job made.
+#
+# Nothing here prunes history: the submission result is committed under
+# `analysis/rounds/` and the chosen archive is attached to a `arena-<sha12>`
+# Release, exactly like the existing pipelines.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Where the archive comes from: `release` (best verified Release) or `build` (run the builder first)"
+        required: false
+        default: "release"
+        type: choice
+        options: [release, build]
+      release_tag:
+        description: "Optional explicit Release tag (empty = best verified archive)"
+        required: false
+        default: ""
+        type: string
+      submit:
+        description: "Upload to Kaggle (true by default; set false only for an explicit dry run)"
+        required: false
+        default: "true"
+        type: boolean
+      build_budget_minutes:
+        description: "Build + verification budget when source=build"
+        required: false
+        default: "150"
+        type: string
+      salts:
+        description: "Stage B salts when source=build"
+        required: false
+        default: ",private-1,private-2,private-3"
+        type: string
+      target_gm:
+        description: "Record target the ledger reports against"
+        required: false
+        default: "35.60678"
+        type: string
+      poll_timeout_minutes:
+        description: "How long to poll Kaggle for the final score"
+        required: false
+        default: "45"
+        type: string
+  push:
+    branches:
+      - "arena/205cca08-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/submit_best_archive.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: submit-best-archive-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 320
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Guard KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Unit tests (fast gate)
+        run: PYTHONPATH=src pytest -q -m "not integration" tests/
+
+      - name: Build a fresh candidate (source=build)
+        if: inputs.source == 'build'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python -m vqcc.kaggle_client \
+            --work-dir . --output-dir downloads \
+            --manifest analysis/top10_manifest.json --limit 10 --skip-aux-sources \
+            2>&1 | tee artifacts/download.log || echo "::warning::download step failed; will fall back to Releases"
+          PYTHONPATH=src python -m vqcc.build_submission \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --out-zip artifacts/submission.zip \
+            --summary-out artifacts/verification_summary.json \
+            --budget-minutes "${{ inputs.build_budget_minutes || '150' }}" \
+            --salts "${{ inputs.salts || ',private-1,private-2,private-3' }}" \
+            2>&1 | tee artifacts/build.log || echo "::warning::build failed; falling back to Releases"
+
+      - name: Select the archive to submit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          EXPLICIT="${{ inputs.release_tag }}"
+          if [ -n "${EXPLICIT}" ] && [ "${{ inputs.source }}" != "build" ]; then
+            echo "Using explicitly requested release ${EXPLICIT}"
+            gh release download "${EXPLICIT}" -p submission.zip -D artifacts --clobber
+            gh release download "${EXPLICIT}" -p verification_summary.json -D artifacts --clobber
+          elif [ -f artifacts/submission.zip ] && [ -f artifacts/verification_summary.json ]; then
+            echo "Using the archive built in this run."
+          else
+            echo "Selecting the best verified Release via vqcc.select_submission."
+            PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts \
+              2>&1 | tee artifacts/select.log
+          fi
+          test -f artifacts/submission.zip || { echo "::error::No archive to submit."; exit 1; }
+          test -f artifacts/verification_summary.json || { echo "::error::No verification summary for the archive."; exit 1; }
+
+      - name: Safety gate (archive pinned by a passing multi-salt summary)
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python - <<'PY'
+          import json, pathlib, sys, zipfile
+          from vqcc.verified_archives import sha256_file
+
+          zip_path = pathlib.Path("artifacts/submission.zip")
+          summary_path = pathlib.Path("artifacts/verification_summary.json")
+          summary = json.loads(summary_path.read_text())
+          failures = []
+
+          if summary.get("all_salts_pass") is not True:
+              failures.append("summary does not report all_salts_pass=true")
+          score = summary.get("worst_salt_gm_score")
+          if not isinstance(score, (int, float)) or score <= 0:
+              failures.append(f"implausible worst_salt_gm_score: {score!r}")
+          expected = str(summary.get("submission_zip_sha256") or "").lower()
+          actual = sha256_file(zip_path)
+          if expected != actual:
+              failures.append(f"sha256 mismatch: summary {expected[:12]} vs zip {actual[:12]}")
+
+          with zipfile.ZipFile(zip_path) as zf:
+              names = set(zf.namelist())
+          required = {"invsqrt.kmb", "dqi.kmb"}
+          missing = sorted(required - names)
+          if missing:
+              failures.append(f"archive is missing {missing}")
+
+          print(json.dumps({
+              "sha256": actual,
+              "sha12": actual[:12],
+              "worst_salt_gm_score": score,
+              "all_salts_pass": summary.get("all_salts_pass"),
+              "salts": summary.get("salts"),
+              "entries": sorted(n for n in names if n.count('/') <= 1)[:40],
+          }, indent=2))
+
+          if failures:
+              for item in failures:
+                  print(f"::error::{item}")
+              sys.exit(1)
+          PY
+
+      - name: Submit (or dry-run) and poll for the score
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          ARGS=(
+            --zip artifacts/submission.zip
+            --summary artifacts/verification_summary.json
+            --state state/best_submission.json
+            --out artifacts/submission_result.json
+            --poll-timeout "$(( ${{ inputs.poll_timeout_minutes || '45' }} * 60 ))"
+          )
+          # Only an explicit `submit=true` dispatch may spend a daily slot.  On a `push`
+          # trigger the context carries no inputs, so `${{ inputs.submit }}` expands to ""
+          # -- treating that as "true" would have turned a documentation push into a live
+          # upload.  Anything other than the exact string "true" is a dry run.
+          SUBMIT_REQUESTED="${{ inputs.submit }}"
+          if [ "${SUBMIT_REQUESTED}" != "true" ]; then
+            ARGS+=(--dry-run)
+            echo "::notice::dry run (inputs.submit='${SUBMIT_REQUESTED}'); no Kaggle quota will be consumed"
+          fi
+          set +e
+          PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}" 2>&1 | tee artifacts/submit.log
+          STATUS="${PIPESTATUS[0]}"
+          set -e
+          if [ "${STATUS}" != "0" ]; then
+            echo "::error::arena_submit exited ${STATUS} (see artifacts/submit.log)"
+            exit "${STATUS}"
+          fi
+
+      - name: Refresh the score ledger
+        if: always()
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KAGGLE_API_TOKEN:-}" ]; then
+            PYTHONPATH=src python -m vqcc.probe_kaggle --out probe/kaggle_state.json \
+              --top 60 --work-dir . || echo "::warning::probe failed"
+          fi
+          PYTHONPATH=src python -m vqcc.verified_archives --dir artifacts/release-audit \
+            --out artifacts/verified_archives.json --no-zip-check || echo "::warning::audit failed"
+          PYTHONPATH=src python -m vqcc.ledger \
+            --probe probe/kaggle_state.json \
+            --state state/best_submission.json \
+            --verified-json artifacts/verified_archives.json \
+            --target-gm "${{ inputs.target_gm || '35.60678' }}" \
+            --out-json analysis/SCORE_LEDGER.json \
+            --out-md analysis/SCORE_LEDGER.md || echo "::warning::ledger failed"
+
+      - name: Publish the archive as a Release
+        if: hashFiles('artifacts/submission.zip') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"
+          GM="$(python -c "import json;print(json.load(open('artifacts/verification_summary.json')).get('worst_salt_gm_score'))")"
+          REF="$(python -c "import json,os;p='artifacts/submission_result.json';print((json.load(open(p)).get('submission_ref') if os.path.exists(p) else None))")"
+          TAG="arena-${SHA12}"
+          SUBMIT_REQUESTED="${{ inputs.submit }}"
+          SUBMIT_REQUESTED="${SUBMIT_REQUESTED:-true}"
+          FILES="artifacts/submission.zip artifacts/verification_summary.json"
+          [ -f artifacts/submission_result.json ] && FILES="$FILES artifacts/submission_result.json"
+          NOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF} source=${{ inputs.source }} submit=${SUBMIT_REQUESTED}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES --title "Arena candidate ${SHA12} (GM ${GM})" --notes "$NOTES" --prerelease
+          fi
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: submit-run
+          path: |
+            artifacts/submission_result.json
+            artifacts/verification_summary.json
+            artifacts/verified_archives.json
+            artifacts/submit.log
+            analysis/SCORE_LEDGER.json
+            analysis/SCORE_LEDGER.md
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Commit state, ledger and the submission record
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/rounds
+          if [ -f artifacts/submission_result.json ]; then
+            cp artifacts/submission_result.json "analysis/rounds/submission-${GITHUB_RUN_ID}.json"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in state/best_submission.json probe/kaggle_state.json \
+                   analysis/SCORE_LEDGER.json analysis/SCORE_LEDGER.md \
+                   "analysis/rounds/submission-${GITHUB_RUN_ID}.json"; do
+            [ -f "$f" ] && git add -- "$f"
+          done
+          if git diff --cached --quiet; then
+            echo "No state changes to commit."
+            exit 0
+          fi
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}'
+          if git diff --cached | grep -qE "${SECRET_REGEX}"; then
+            echo "::error::Potential secret in staged diff; refusing to commit."
+            exit 1
+          fi
+          git commit -m "chore(submit): record run ${GITHUB_RUN_ID} + refresh ledger [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            echo "push attempt ${attempt} failed; rebasing"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::warning::Could not push the submission record."
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not out:
+              raise SystemExit(0)
+          lines = ["### Submit best archive"]
+          for name in ("submission_result.json",):
+              p = pathlib.Path("artifacts") / name
+              if p.is_file():
+                  d = json.loads(p.read_text())
+                  keep = {k: d.get(k) for k in ("submitted", "dry_run", "status", "submission_ref",
+                                                "public_score", "sha256", "local_worst_salt_gm_score",
+                                                "today_submissions_before", "error") if k in d}
+                  lines += ["```json", json.dumps(keep, indent=2), "```"]
+          ledger = pathlib.Path("analysis/SCORE_LEDGER.json")
+          if ledger.is_file():
+              d = json.loads(ledger.read_text())
+              c = d.get("best_claim") or {}
+              lines.append(f"Ledger best claim: `{c.get('score')}` (`{c.get('kind')}`), "
+                           f"target `{d.get('target_gm')}`, achieved `{d.get('target_achieved')}`.")
+          pathlib.Path(out).open("a", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY

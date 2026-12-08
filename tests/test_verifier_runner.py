@@ -298,6 +298,9 @@ def test_kickmix_integration_sample_dfthcsos_math() -> None:
     )
     if not contiguous or not (sample_dft / "submission.npz").is_file():
         pytest.skip("sample_submission/dfthcsos incomplete (partial competition download)")
+    ver_root = Path("downloads/competition/verifiers")
+    if not (ver_root / "dfthcsos" / "scoreinfra").is_dir():
+        pytest.skip("dfthcsos scoreinfra sources not present in the cached bundle")
     res = runner.verify_dfthcsos(sample_dft, shots_per_address=2, strict_margins=False)
     assert res["status"] == "PASS"
     assert res["num_qubits"] == 730

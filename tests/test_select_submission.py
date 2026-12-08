@@ -3,8 +3,6 @@ import hashlib
 import json
 from pathlib import Path
 
-import pytest
-
 from vqcc.select_submission import select_best
 
 
@@ -12,7 +10,10 @@ def candidate(directory: Path, score: float, payload: bytes = b"archive"):
     directory.mkdir(parents=True, exist_ok=True)
     (directory / "submission.zip").write_bytes(payload)
     (directory / "verification_summary.json").write_text(json.dumps({
-        "all_salts_pass": True, "worst_salt_gm_score": score,
+        "stage": "B",
+        "all_salts_pass": True,
+        "salts_tested": ["", "private-1", "private-2", "private-3"],
+        "worst_salt_gm_score": score,
         "submission_zip_sha256": hashlib.sha256(payload).hexdigest(),
         "submission_zip_bytes": len(payload),
     }))
@@ -52,22 +53,38 @@ def test_tie_keeps_existing_verified_build(tmp_path):
     assert (artifacts / "submission.zip").read_bytes() == b"built"
 
 
-def test_missing_release_summary_fails_closed(tmp_path):
+def test_release_without_summary_is_skipped(tmp_path):
     artifacts, release = tmp_path / "build", tmp_path / "release"
-    candidate(artifacts, 34)
+    candidate(artifacts, 34, b"built")
     candidate(release, 35)
     (release / "verification_summary.json").unlink()
-    with pytest.raises(ValueError, match="without verification summary"):
-        select_best(artifacts, Releases({"r": release}))
+    result = select_best(artifacts, Releases({"unverified": release}))
+    assert result["source"] == "built"
+    assert (artifacts / "submission.zip").read_bytes() == b"built"
 
 
-def test_corrupt_selected_release_does_not_replace_build(tmp_path):
+def test_release_with_incomplete_stage_b_salts_is_skipped(tmp_path):
+    artifacts, high, low = tmp_path / "build", tmp_path / "high", tmp_path / "low"
+    candidate(artifacts, 30, b"built")
+    candidate(high, 35, b"partial")
+    summary_path = high / "verification_summary.json"
+    data = json.loads(summary_path.read_text())
+    data["salts_tested"] = ["", "private-1"]
+    summary_path.write_text(json.dumps(data))
+    candidate(low, 34, b"full-salt")
+
+    result = select_best(artifacts, Releases({"partial-salts": high, "full-salts": low}))
+    assert result["source"] == "full-salts"
+    assert (artifacts / "submission.zip").read_bytes() == b"full-salt"
+
+
+def test_corrupt_high_score_release_falls_back_without_replacing_build(tmp_path):
     artifacts, release = tmp_path / "build", tmp_path / "release"
     candidate(artifacts, 34, b"built")
     candidate(release, 35, b"valid")
     (release / "submission.zip").write_bytes(b"wrong")
-    with pytest.raises(Exception, match="SHA-256"):
-        select_best(artifacts, Releases({"r": release}))
+    result = select_best(artifacts, Releases({"r": release}))
+    assert result["source"] == "built"
     assert (artifacts / "submission.zip").read_bytes() == b"built"
 
 

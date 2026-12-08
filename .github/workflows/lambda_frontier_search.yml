@@ -1,0 +1,361 @@
+name: Lambda Frontier Search
+
+# Purpose-built workflow for the one `dfthcsos` lever that needs no circuit
+# change: the LCU one-norm `Lambda`, which sits at 282.42 against an acceptance
+# floor of 49.0 (see analysis/LAMBDA_FRONTIER_2026-12-08.md).
+#
+# It downloads the best verified archive from GitHub Releases, unpacks the
+# `dfthcsos` member, fetches the competition bundle (kickmix + verifiers +
+# FCIDUMP), and runs `vqcc.frontier_search` offline-against-the-bundle:
+#
+#   stage 1  H2_I family screen      -- exact, O(R*C) each, no eigen-decomposition
+#   stage 2  exact (Lambda, E_gap, error_1, error_2) on the survivors
+#   stage 3  report the feasible Lambda frontier + Leaderboard gain
+#
+# It never submits to Kaggle. A candidate only becomes a submission after the
+# official multi-salt verifier passes it, in `build_and_optimize.yml`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag holding submission.zip (blank = newest with an archive)"
+        required: false
+        type: string
+        default: ""
+      record_gm:
+        description: "Record score the search aims at"
+        required: false
+        type: string
+        default: "35.60678"
+      top_k:
+        description: "Survivors to re-derive exactly"
+        required: false
+        type: string
+        default: "10"
+      brot:
+        description: "Word precision of the archive's ANGLE family"
+        required: false
+        type: string
+        default: "7"
+      run_refit:
+        description: "Also run the exact Lambda-collapse refit and stage its best candidate"
+        required: false
+        type: boolean
+        default: true
+      h2_mode:
+        description: "How H2_I follows a W shrink: match | colsum | hold"
+        required: false
+        type: string
+        default: "match"
+      submit:
+        description: "Upload the multi-salt verified Lambda-refit archive to Kaggle"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: lambda-frontier-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Unit tests
+        run: PYTHONPATH=src pytest -q -m "not integration" tests/
+
+      - name: Fetch the best archive and unpack its dfthcsos member
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p downloads/archive artifacts
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            for CAND in $(gh release list --limit 60 --json tagName,createdAt \
+                 --jq 'sort_by(.createdAt)|reverse|.[].tagName'); do
+              if gh release view "$CAND" --json assets --jq '.assets[].name' \
+                   | grep -qx "verification_summary.json"; then
+                TAG="$CAND"; break
+              fi
+            done
+          fi
+          echo "selected release: ${TAG:-<none>}"
+          test -n "$TAG" || { echo "::error::no release with a verification summary"; exit 1; }
+          gh release download "$TAG" -p "submission.zip" -D downloads/archive --clobber
+          gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner unpack downloads/archive/submission.zip \
+            || exit 1
+
+      - name: Cache competition bundle
+        uses: actions/cache@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
+      - name: Fetch competition bundle (kickmix + verifiers + FCIDUMP)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -uo pipefail
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner bundle \
+            > artifacts/bundle.log 2>&1 || true
+          cat artifacts/bundle.log || true
+          test -f downloads/competition/verifiers/dfthcsos/verify.py || \
+            echo "::warning::verifier sources still missing; the search will degrade to relative mode"
+          # Record what the runner can actually see, so a cache miss is visible in
+          # git rather than only in an unreadable Actions log.
+          PYTHONPATH=src python - <<'PYEOF' > artifacts/bundle_state.txt 2>&1 || true
+          import json
+          from pathlib import Path
+          from vqcc.tools.lambda_search_runner import describe_bundle
+          print(json.dumps(describe_bundle(), indent=2))
+          for p in ("downloads/competition", "downloads/competition/verifiers"):
+              q = Path(p)
+              print(p, "exists" if q.exists() else "MISSING",
+                    len(list(q.rglob("*"))) if q.exists() else 0)
+          PYEOF
+          cat artifacts/bundle_state.txt || true
+
+      - name: Run the Lambda-frontier search
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner search \
+            > artifacts/lambda_search.log 2>&1 || true
+          if [ -f artifacts/lambda_search.json ]; then
+            echo "search report written"
+          else
+            echo "::warning::search produced no report; last 60 log lines follow"
+            tail -60 artifacts/lambda_search.log || true
+          fi
+          exit 0
+
+      - name: Run the exact Lambda-collapse refit
+        if: inputs.run_refit
+        run: |
+          set -uo pipefail
+          DIR="$(cat downloads/archive/dfthcsos_dir.txt)"
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner refit \
+            > artifacts/lambda_refit.log 2>&1 || true
+          if [ ! -f artifacts/lambda_refit.json ]; then
+            echo "::warning::refit produced no report; last 60 log lines follow"
+            tail -60 artifacts/lambda_refit.log || true
+          fi
+          exit 0
+
+      - name: Verify the staged collapse candidate with the official verifier
+        if: inputs.run_refit
+        run: |
+          set -uo pipefail
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner verify \
+            > artifacts/collapse_verify.log 2>&1 || true
+          cat artifacts/collapse_verify.log || true
+          exit 0
+
+      - name: Assemble and multi-salt verify a Lambda-refit submission
+        id: assemble
+        if: inputs.run_refit
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          if [ ! -d artifacts/dfthcsos_collapsed ]; then
+            echo "::notice::no refit candidate was written; nothing to assemble"
+            echo "assembled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          PYTHONPATH=src python -m vqcc.lambda_candidate \
+            --archive downloads/archive/submission.zip \
+            --refit-dfthcsos artifacts/dfthcsos_collapsed \
+            --out-zip artifacts/lambda_submission.zip \
+            --summary-out artifacts/lambda_verification_summary.json \
+            --work-dir artifacts/lambda_candidate \
+            --salts ",private-1,private-2,private-3" \
+            --budget-minutes 150 > artifacts/lambda_candidate.log 2>&1 || true
+          if [ -f artifacts/lambda_verification_summary.json ]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          d = json.loads(Path("artifacts/lambda_verification_summary.json").read_text())
+          ok = bool(d.get("all_salts_pass"))
+          print(json.dumps({"all_salts_pass": ok, "status": d.get("status"),
+                            "worst_salt_gm_score": d.get("worst_salt_gm_score")}, indent=2))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"assembled={'true' if ok else 'false'}\n")
+              fh.write(f"worst_salt_gm={d.get('worst_salt_gm_score') or 0.0}\n")
+          PY
+          else
+            echo "::warning::no candidate summary; last 40 log lines follow"
+            tail -40 artifacts/lambda_candidate.log || true
+            echo "assembled=false" >> "$GITHUB_OUTPUT"
+          fi
+          exit 0
+
+      - name: Upload the assembled archive to Kaggle when it is a new best
+        if: inputs.run_refit && inputs.submit && steps.assemble.outputs.assembled == 'true'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -uo pipefail
+          PYTHONPATH=src python - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+
+          state = json.loads(Path("state/best_submission.json").read_text())
+          best = float(state.get("best_local_worst_salt_gm_score") or 0.0)
+          summary = json.loads(Path("artifacts/lambda_verification_summary.json").read_text())
+          worst = float(summary.get("worst_salt_gm_score") or 0.0)
+          print(f"candidate worst-salt GM {worst} vs recorded best {best}")
+          if worst <= best:
+              print("::notice::candidate does not beat the recorded best; not spending a Kaggle slot")
+              raise SystemExit(0)
+          cmd = [
+              sys.executable, "-m", "vqcc.arena_submit",
+              "--zip", "artifacts/lambda_submission.zip",
+              "--state", "state/best_submission.json",
+              "--out", "artifacts/lambda_submission_result.json",
+              "--summary", "artifacts/lambda_verification_summary.json",
+              "--poll-timeout", "2400",
+          ]
+          env = dict(os.environ, PYTHONPATH="src")
+          proc = subprocess.run(cmd, env=env, check=False)
+          res = Path("artifacts/lambda_submission_result.json")
+          if res.is_file():
+              print(res.read_text())
+          raise SystemExit(proc.returncode)
+          PY
+
+      - name: Regenerate the Lambda-frontier report
+        run: |
+          PYTHONPATH=src python -m vqcc.lambda_frontier \
+            --record "${{ inputs.record_gm || '35.60678' }}" \
+            --markdown --out analysis/LAMBDA_FRONTIER_LATEST.md
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not out:
+              raise SystemExit(0)
+          lines = ["### Lambda-frontier search", ""]
+          p = Path("artifacts/lambda_search.json")
+          if p.is_file():
+              d = json.loads(p.read_text())
+              base = d.get("base") or {}
+              lines += [
+                  f"- base `Lambda` = `{base.get('Lambda')}` "
+                  f"(`error_1` = `{base.get('error_1')}`, `E_gap` = `{base.get('E_gap')}`)",
+                  f"- feasible candidates: `{len(d.get('feasible') or [])}` of "
+                  f"`{len(d.get('exact_checked') or [])}` checked",
+              ]
+              best = d.get("best")
+              if best:
+                  lines += [
+                      f"- **best feasible** `{best.get('label')}`: `Lambda` = `{best.get('Lambda')}`,",
+                      f"  `lambda_eff` = `{best.get('lambda_eff')}`, "
+                      f"`error_1` = `{best.get('error_1')}`, `E_gap` = `{best.get('E_gap')}`,",
+                      f"  GM gain = `x{d.get('best_gain')}`, beats record: `{d.get('best_beats_record')}`",
+                  ]
+              else:
+                  lines.append("- **no feasible `H2_I` candidate** — the `H2_I` share of "
+                               "`Lambda` is not enough on its own; a `W` shrink is required.")
+              need = d.get("record_needs") or {}
+              if need:
+                  lines.append(f"- record needs `Lambda` <= `{need.get('Lambda')}`")
+          r = Path("artifacts/lambda_refit.json")
+          if r.is_file():
+              d = json.loads(r.read_text())
+              col = d.get("collapse") or {}
+              lines += ["", "#### Lambda-collapse refit", "",
+                        f"- best `Lambda` = `{col.get('best_lambda')}`, "
+                        f"gain = `x{col.get('best_gain')}`"]
+              sh = d.get("shrink") or {}
+              if sh.get("first_passing_t") is not None:
+                  lines.append(f"- shrink path first passing `t` = `{sh['first_passing_t']}`")
+          v = Path("artifacts/collapse_verify.json")
+          if v.is_file():
+              d = json.loads(v.read_text())
+              lines += ["", "#### Official verifier on the staged candidate", "",
+                        f"- status `{d.get('status')}`, cost `{d.get('cost')}`, "
+                        f"ratio `{d.get('ratio')}`"]
+          else:
+              lines.append("- search did not produce a report")
+          Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines))
+          PY
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-frontier
+          path: |
+            artifacts/lambda_search.json
+            artifacts/lambda_inputs.json
+            artifacts/lambda_refit.json
+            artifacts/collapse_verify.json
+            artifacts/verification_summary.json
+            artifacts/dfthcsos_collapsed/CANDIDATE.txt
+            artifacts/lambda_submission.zip
+            artifacts/lambda_verification_summary.json
+            artifacts/lambda_submission_result.json
+            artifacts/lambda_candidate.log
+            analysis/LAMBDA_FRONTIER_LATEST.md
+            artifacts/lambda_search.log
+            artifacts/lambda_refit.log
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit the report to this branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p analysis/lambda_runs
+          STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+          for f in artifacts/lambda_search.log artifacts/lambda_refit.log \
+                   artifacts/lambda_search.json artifacts/lambda_refit.json \
+                   artifacts/bundle.log artifacts/bundle_state.txt \
+                   artifacts/collapse_verify.json artifacts/lambda_inputs.json; do
+            [ -f "$f" ] && cp "$f" "analysis/lambda_runs/${STAMP}_$(basename "$f")" || true
+          done
+          git add -- analysis/LAMBDA_FRONTIER_LATEST.md analysis/lambda_runs 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no report changes"
+            exit 0
+          fi
+          git commit -m "chore(lambda): frontier search report [skip ci]"
+          for attempt in 1 2 3; do
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::warning::could not push the report"
