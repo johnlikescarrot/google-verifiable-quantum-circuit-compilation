@@ -460,3 +460,62 @@ def load_bundle_reference(verifiers_dir: Path | str) -> dict[str, Any]:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+# --------------------------------------------------------------------------- #
+# Proxy reference: the frontier's reported metrics, used as the offset anchor
+# --------------------------------------------------------------------------- #
+#: The frontier archive's own reported metrics (Actions run 47801417125 and the
+#: four-salt verification summary). Reproducing them is the test of the proxy.
+FRONTIER_METRICS: dict[str, float] = {
+    "error_1": 0.0199999999,
+    "error_2": 0.0199999999,
+    "Lambda": 282.42488304144194,
+    # E_gap sits at its acceptance floor on the frontier: the reported pair
+    # (Lambda 282.4248, lambda_eff 46.86153) is exactly the floor-E_gap solution
+    # of lambda_eff^2 = E_gap (2 Lambda - E_gap): 3.914898 -> 46.86153.
+    "E_gap": 3.914898,
+    "lambda_eff": 46.861527858019585,
+    "T_total": 12870.0,
+    "Q_total": 405.0,
+}
+
+
+def apply_proxy_shift(model: "LambdaModel", w: np.ndarray, h2: np.ndarray) -> dict[str, Any]:
+    """Evaluate the *exact* metric shifts a candidate induces, relative to the frontier.
+
+    Without the reference integrals the absolute ``h1'`` cannot be built, but every
+    quantity this campaign needs is a **difference**:
+
+    * ``lambda_h2`` is closed form in ``(W, H2_I)`` — exact;
+    * ``E_gap`` moves only through ``-1/2 sum_x W_x^2`` with
+      ``W_x = H2_I,x - sum_b w_bx`` — exact;
+    * ``sum_j lambda_j`` (the eigenvalue sum of ``h1'``) moves only through the
+      ``h1'`` shift, which the model's own Gram blocks give.
+
+    Adding those differences to :data:`FRONTIER_METRICS` puts a candidate on the
+    verifier's absolute scale.  ``lambda_h1`` itself needs the full spectrum, so
+    callers must treat the proxy's ``lambda_h1`` (and ``error_1``) as estimates and
+    confirm with the official verifier before any submission.
+    """
+    w = np.asarray(w, dtype=np.float64)
+    h2 = np.asarray(h2, dtype=np.float64)
+    w0 = model.w
+    h2_0 = model.h2_i
+    s0 = w0.sum(axis=1)
+    s1 = w.sum(axis=1)
+    w20 = float(np.sum((h2_0 - s0) ** 2))
+    w21 = float(np.sum((h2 - s1) ** 2))
+    lam_h2 = model.lambda_h2(w, h2)
+    delta_lambda_h2 = lam_h2 - model.lambda_h2()
+    delta_e_gap = -0.5 * (w21 - w20)
+    base = FRONTIER_METRICS
+    return {
+        "lambda_h2_exact": lam_h2,
+        "delta_lambda_h2_exact": delta_lambda_h2,
+        "delta_e_gap_exact": delta_e_gap,
+        "E_gap": base["E_gap"] + delta_e_gap,
+        "Lambda_estimate": base["Lambda"] + delta_lambda_h2,
+        "lambda_eff_estimate": lambda_eff_at(
+            base["Lambda"] + delta_lambda_h2, base["E_gap"] + delta_e_gap
+        ),
+        "proxy_scale": True,
+    }
