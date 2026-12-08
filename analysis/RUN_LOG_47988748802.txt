@@ -1,0 +1,471 @@
+# job log for run 47988748802
+47988748802 Build and Optimize Submission completed/failure arena/0feae576-google-verifiable-quantum-circ workflow_dispatch
+
+build-and-optimize	Run unit & Python 3.13 integration tests	﻿2026-12-08T04:57:33.9008998Z ##[group]Run PYTHONPATH=src pytest -v -m "not integration" tests/
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9009500Z ^[[36;1mPYTHONPATH=src pytest -v -m "not integration" tests/^[[0m
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9010059Z ^[[36;1mPYTHONPATH=src:downloads/competition/verifiers pytest -v -m "integration" tests/^[[0m
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9038359Z shell: /usr/bin/bash -e {0}
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9038515Z env:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9038875Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9039167Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9039425Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9039653Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9039885Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9040125Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:33.9040321Z ##[endgroup]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:34.0671502Z ============================= test session starts ==============================
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:34.0672280Z platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:34.0672791Z cachedir: .pytest_cache
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:34.0673332Z rootdir: /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:34.0673942Z configfile: pyproject.toml
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:34.0674499Z plugins: platformdirs-4.14.9
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:35.3978333Z collecting ... collected 362 items / 7 deselected / 355 selected
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:35.3978912Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.4272538Z tests/test_acceptance_e2e.py::test_e2e_m1_to_m2_manifest_bundle_build_and_summary PASSED [  0%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.4416042Z tests/test_acceptance_e2e.py::test_e2e_m2_to_m3_guard_enforces_monotonic_salts_sha_and_quota PASSED [  0%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.5125806Z tests/test_acceptance_e2e.py::test_e2e_m3_repo_sync_size_secret_and_readme_with_real_git PASSED [  0%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6206196Z tests/test_acceptance_e2e.py::test_workflows_yaml_wiring_and_security_contracts PASSED [  1%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6321406Z tests/test_acceptance_e2e.py::test_build_and_optimize_workflow_round3_contracts PASSED [  1%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6327626Z tests/test_acceptance_e2e.py::test_workspace_state_schema_and_readme_sync_status PASSED [  1%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6438336Z tests/test_acceptance_e2e.py::test_round5_submit_and_sync_workflow_timeout_and_reconciliation_e2e PASSED [  1%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6467688Z tests/test_analyze_entries.py::test_analyze_manifest_and_generate_report PASSED [  2%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6476674Z tests/test_arena_submit.py::test_dry_run_does_not_submit PASSED          [  2%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6488531Z tests/test_arena_submit.py::test_upload_rejects_incomplete_salt_suite PASSED [  2%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6497034Z tests/test_arena_submit.py::test_upload_rejects_summary_for_different_archive PASSED [  3%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6504874Z tests/test_arena_submit.py::test_upload_requires_verification_summary PASSED [  3%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6513727Z tests/test_arena_submit.py::test_quota_guard_blocks_when_full PASSED     [  3%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6524416Z tests/test_arena_submit.py::test_successful_submit_records_state PASSED  [  3%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6533041Z tests/test_arena_submit.py::test_submit_failure_is_reported PASSED       [  4%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6542902Z tests/test_arena_submit.py::test_poll_failure_is_reported PASSED         [  4%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6548323Z tests/test_arena_submit.py::test_missing_archive_raises PASSED           [  4%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6562263Z tests/test_arena_submit.py::test_lower_candidate_does_not_replace_best_sha PASSED [  5%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6583261Z tests/test_build_submission.py::test_discover_candidate_pool_deduplicates_properly PASSED [  5%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6587159Z tests/test_build_submission.py::test_joint_portfolio_selection_optimizes_worst_salt_gm PASSED [  5%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6608228Z tests/test_build_submission.py::test_stage_purges_stale_angles_and_packs_valid_zip PASSED [  5%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6672071Z tests/test_build_submission.py::test_build_and_verify_submission_selects_private_salt_robust_candidate PASSED [  6%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6685030Z tests/test_build_submission.py::test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix PASSED [  6%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6803288Z tests/test_build_submission.py::test_build_submission_validates_stage_a_shot_multiples_and_workflow_flag PASSED [  6%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6890388Z tests/test_build_submission.py::test_build_submission_fast_stage_a_skips_sample_submission_when_top10_passes PASSED [  7%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.6945980Z tests/test_build_submission.py::test_build_submission_logs_optimizer_errors_and_shares_budget_and_cache PASSED [  7%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.7027249Z tests/test_build_submission.py::test_build_submission_skips_optimizers_under_tight_budget_and_caps_reserve PASSED [  7%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.7115056Z tests/test_build_submission.py::test_build_submission_subsampled_stage_a_passes_none_baseline_cost PASSED [  7%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.7127671Z tests/test_build_submission.py::test_monotonic_gate_rejects_regressed_archive PASSED [  8%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:57:45.7139380Z tests/test_build_submission.py::test_monotonic_gate_publishes_improvement PASSED [  8%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.7760287Z tests/test_challenger_regressions.py::test_dfthcsos_refit_weights_runs_within_memory_on_real_femoco_dims PASSED [  8%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.7799542Z tests/test_challenger_regressions.py::test_prepare_bundle_dir_preserves_distinct_dfthcsos_candidates_with_shared_npz PASSED [  9%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.7827662Z tests/test_challenger_regressions.py::test_cancel_adjacent_self_inverse_respects_bit_store0_and_bit_store1 PASSED [  9%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.7828585Z tests/test_challenger_regressions.py::test_cancel_adjacent_self_inverse_handles_cnot_alias_and_symmetric_swap PASSED [  9%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.7829624Z tests/test_challenger_regressions.py::test_compact_ancilla_qubits_does_not_increase_qubits_with_offset_protected_register PASSED [  9%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.7830517Z tests/test_challenger_regressions.py::test_invsqrt_rewrite_rotation_lines_handles_non_dyadic_z_pow_angles PASSED [ 10%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.7831296Z tests/test_challenger_regressions.py::test_submission_guard_rejects_nonfinite_and_mismatched_bytes_summary PASSED [ 10%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8101934Z tests/test_challenger_regressions.py::test_repo_sync_blocks_secrets_in_commit_message_and_binary_files PASSED [ 10%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8119404Z tests/test_challenger_regressions.py::test_challenger_refit_margins_strictly_tighter_than_sota_acceptance_margins PASSED [ 10%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8149489Z tests/test_challenger_regressions.py::test_challenger_dqi_stream_emitted_intervals_and_kickmix_register_order PASSED [ 11%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8179331Z tests/test_challenger_regressions.py::test_challenger_dfthcsos_anf_scratch_reservation_and_stale_purge PASSED [ 11%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8209345Z tests/test_challenger_regressions.py::test_challenger_binary_kmb_commute_cx_rejects_wrong_version_and_preserves_zero_swap PASSED [ 11%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8210256Z tests/test_challenger_regressions.py::test_challenger_cancel_adjacent_self_inverse_respects_bit_invert PASSED [ 12%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8211030Z tests/test_challenger_regressions.py::test_challenger_binary_kmb_commute_cx_handles_readonly_input PASSED [ 12%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8211788Z tests/test_challenger_regressions.py::test_round5_dqi_stream_reset_aware_pass2_tracks_cond_depth_lockstep PASSED [ 12%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8234420Z tests/test_challenger_regressions.py::test_round5_dqi_verify_tests_default_salt_first_and_respects_redraw_time_margin PASSED [ 12%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8269343Z tests/test_challenger_regressions.py::test_round5_invsqrt_strategy1b_threshold_boundary_65000 PASSED [ 13%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8299367Z tests/test_challenger_regressions.py::test_round5_dfthcsos_anf_linearly_dependent_gf2_columns_exact_and_zero_qprod PASSED [ 13%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8319339Z tests/test_challenger_regressions.py::test_round5_dqi_stream_unreferenced_non_syndrome_register_ancilla_no_keyerror PASSED [ 13%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8329279Z tests/test_chemistry_challenger.py::test_safe_part_path_normalizes_kaggle_prefix_and_rejects_traversal PASSED [ 14%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8359233Z tests/test_chemistry_challenger.py::test_extract_assembly_specs_from_destination_mapping PASSED [ 14%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8379276Z tests/test_chemistry_challenger.py::test_extract_assembly_specs_from_nested_loader_list PASSED [ 14%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8409291Z tests/test_chemistry_challenger.py::test_extract_specs_from_catalogues_matches_sha_tokens PASSED [ 14%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8419201Z tests/test_chemistry_challenger.py::test_extract_specs_from_compatibility_builds_mixed_assembly PASSED [ 15%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8439239Z tests/test_chemistry_challenger.py::test_download_dataset_file_uses_single_member_api PASSED [ 15%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8469197Z tests/test_chemistry_challenger.py::test_assembly_spec_requires_contiguous_angle_indices PASSED [ 15%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8479204Z tests/test_circuit_anatomy.py::test_kmx_gate_histogram_counts_ops_and_qubits PASSED [ 16%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8509213Z tests/test_circuit_anatomy.py::test_live_interval_peak_with_protected_syndrome PASSED [ 16%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8529252Z tests/test_circuit_anatomy.py::test_rotation_summary_classifies_sites PASSED [ 16%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8559295Z tests/test_circuit_anatomy.py::test_kmb_v2_header_summary_streams_opcode_histogram PASSED [ 16%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8569198Z tests/test_circuit_anatomy.py::test_analyze_dfthcsos_dir_reads_npz_and_angles PASSED [ 17%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8599182Z tests/test_circuit_anatomy.py::test_workspace_scan_and_markdown_roundtrip PASSED [ 17%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8619293Z tests/test_circuit_anatomy.py::test_render_markdown_handles_kickmix_fallback_kmb PASSED [ 17%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8629117Z tests/test_circuit_anatomy.py::test_render_markdown_tolerates_header_only_kmb PASSED [ 18%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8659112Z tests/test_compact_probe.py::test_static_cost_matches_official_formula PASSED [ 18%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8679286Z tests/test_compact_probe.py::test_gm_scaling_is_inverse_cube_root PASSED [ 18%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8709277Z tests/test_compact_probe.py::test_build_one_records_static_cost_and_writes_artifact PASSED [ 18%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8719129Z tests/test_compact_probe.py::test_build_one_reports_infeasible_precision PASSED [ 19%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8739401Z tests/test_compact_probe.py::test_verify_candidate_requires_every_salt_to_pass PASSED [ 19%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8740061Z tests/test_compact_probe.py::test_probe_ranks_by_static_cost_and_flags_frontier_beat PASSED [ 19%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8740675Z tests/test_compact_probe.py::test_probe_respects_time_budget PASSED      [ 20%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8741194Z tests/test_dfth_cost.py::test_qr_qi_match_reference_values PASSED        [ 20%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8741725Z tests/test_dfth_cost.py::test_baseline_shape_matches_published_geometry PASSED [ 20%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8742340Z tests/test_dfth_cost.py::test_frontier_shape_reproduces_measured_heuristic_costs PASSED [ 20%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8742900Z tests/test_dfth_cost.py::test_word_registers_padding PASSED              [ 21%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8743470Z tests/test_dfth_cost.py::test_total_costs_frontier_reproduces_T_total_and_Q_total PASSED [ 21%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8744088Z tests/test_dfth_cost.py::test_total_costs_uses_measured_angle_qubits_when_given PASSED [ 21%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8744655Z tests/test_dfth_cost.py::test_score_ratio PASSED                         [ 21%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8745161Z tests/test_dfth_cost.py::test_search_returns_sorted_feasible_candidates PASSED [ 22%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8745712Z tests/test_dfth_cost.py::test_smaller_brot_trades_word_registers_for_givens PASSED [ 22%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8746256Z tests/test_dfth_cost.py::test_math_consistency_of_hand_computed_sum PASSED [ 22%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8746770Z tests/test_dfth_lambda.py::test_lambda_h2_matches_model PASSED           [ 23%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8747533Z tests/test_dfth_lambda.py::test_e_sos_and_gap_match_model PASSED         [ 23%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8748033Z tests/test_dfth_lambda.py::test_lambda_eff_matches_model PASSED          [ 23%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8748533Z tests/test_dfth_lambda.py::test_derived_W_matches_model PASSED           [ 23%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8749185Z tests/test_dfth_lambda.py::test_lambda_h2_ignores_the_derived_W PASSED   [ 24%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8749701Z tests/test_dfth_lambda.py::test_e_sos_sees_only_the_derived_W PASSED     [ 24%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8750184Z tests/test_dfth_lambda.py::test_family_endpoints PASSED                  [ 24%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8750693Z tests/test_dfth_lambda.py::test_lambda_h2_floor_and_e_sos_maximum PASSED [ 25%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8751189Z tests/test_dfth_lambda.py::test_family_bound_is_an_upper_bound PASSED    [ 25%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8751689Z tests/test_dfth_lambda.py::test_family_bound_rows_are_consistent PASSED  [ 25%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8752228Z tests/test_dfth_lambda.py::test_tune_returns_incumbent_when_margin_fails PASSED [ 25%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8752789Z tests/test_dfth_lambda.py::test_tune_respects_gates_and_reports_history PASSED [ 26%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8753374Z tests/test_dfth_lambda.py::test_tune_improves_when_a_family_point_is_feasible PASSED [ 26%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8754181Z tests/test_dfth_lambda.py::test_apply_h2_tune_to_npz_round_trip PASSED   [ 26%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8754896Z tests/test_dfth_lambda.py::test_apply_h2_tune_rejects_shape_mismatch PASSED [ 27%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8755420Z tests/test_dfth_lambda.py::test_shape_validation PASSED                  [ 27%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8755962Z tests/test_dfth_lambda.py::test_h2_family_has_real_leverage_when_the_gap_is_small PASSED [ 27%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8756507Z tests/test_dfth_lambda.py::test_lambda_eff_domain PASSED                 [ 27%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8757038Z tests/test_evidence.py::test_extract_observations_reads_every_salt_and_task PASSED [ 28%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8757600Z tests/test_evidence.py::test_failed_task_is_never_selected_as_best PASSED [ 28%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8758109Z tests/test_evidence.py::test_measured_gm_matches_score_model PASSED      [ 28%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8758806Z tests/test_evidence.py::test_lever_budget_is_derived_from_measured_baseline PASSED [ 29%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8759404Z tests/test_evidence.py::test_render_markdown_reports_nulls_instead_of_estimates PASSED [ 29%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8759983Z tests/test_evidence.py::test_cost_spread_counts_distinct_draws PASSED    [ 29%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8760566Z tests/test_evidence.py::test_regression_detection_flags_a_10x_worse_published_archive PASSED [ 29%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8761222Z tests/test_evidence.py::test_manifest_provenance_does_not_repeat_the_declared_filter PASSED [ 30%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8767908Z tests/test_finalize_submission.py::test_sha256_file PASSED               [ 30%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8775699Z tests/test_finalize_submission.py::test_apply_summary_accepts_matching_archive PASSED [ 30%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8783854Z tests/test_finalize_submission.py::test_apply_summary_rejects_mismatched_archive PASSED [ 30%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8791267Z tests/test_finalize_submission.py::test_apply_summary_without_all_salts_pass_is_not_verified PASSED [ 31%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8794673Z tests/test_finalize_submission.py::test_parse_release_body_reads_the_published_record PASSED [ 31%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8797662Z tests/test_finalize_submission.py::test_parse_release_body_ignores_free_text PASSED [ 31%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8803726Z tests/test_finalize_submission.py::test_rank_prefers_verified_then_gm PASSED [ 32%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8807110Z tests/test_finalize_submission.py::test_decide_skips_when_nothing_beats_the_recorded_score PASSED [ 32%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8810576Z tests/test_finalize_submission.py::test_decide_refuses_a_sub_rounding_band_shortfall PASSED [ 32%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8813679Z tests/test_finalize_submission.py::test_decide_uploads_a_real_improvement PASSED [ 32%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8816820Z tests/test_finalize_submission.py::test_decide_refuses_an_unverified_archive PASSED [ 33%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8820189Z tests/test_finalize_submission.py::test_decide_refuses_a_regression PASSED [ 33%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8823367Z tests/test_finalize_submission.py::test_decide_allow_equal_overrides_the_no_gain_guard PASSED [ 33%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8826412Z tests/test_finalize_submission.py::test_decide_uploads_when_nothing_is_recorded_yet PASSED [ 34%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8829835Z tests/test_finalize_submission.py::test_apply_state_history_promotes_a_kaggle_confirmed_archive PASSED [ 34%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8832814Z tests/test_finalize_submission.py::test_apply_state_history_ignores_non_complete_rows PASSED [ 34%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8844295Z tests/test_finalize_submission.py::test_materialise_stages_local_archive_and_summary PASSED [ 34%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8852887Z tests/test_finalize_submission.py::test_materialise_rejects_a_digest_mismatch PASSED [ 35%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8867544Z tests/test_finalize_submission.py::test_main_returns_3_when_there_is_nothing_to_do PASSED [ 35%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8886351Z tests/test_finalize_submission.py::test_main_stages_the_winner PASSED    [ 35%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8890125Z tests/test_frontier_probe.py::test_lambda_eff_gradients_match_finite_differences PASSED [ 36%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8893038Z tests/test_frontier_probe.py::test_lambda_eff_is_maximised_in_gap_at_gap_equals_lambda PASSED [ 36%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8896157Z tests/test_frontier_probe.py::test_frontier_lambda_is_far_above_its_floor PASSED [ 36%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8899237Z tests/test_frontier_probe.py::test_required_lambda_for_round_trips PASSED [ 36%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8902219Z tests/test_frontier_probe.py::test_required_gap_roots_round_trip PASSED  [ 37%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8905278Z tests/test_frontier_probe.py::test_targets_for_gm_reproduce_the_incumbent_score PASSED [ 37%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8908536Z tests/test_frontier_probe.py::test_record_needs_lambda_under_201 PASSED  [ 37%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8912816Z tests/test_gap_report.py::test_analyse_reproduces_current_gm_and_gap PASSED [ 38%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8916336Z tests/test_gap_report.py::test_dqi_primary_lever_is_qubits_and_marks_R_exhausted PASSED [ 38%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8919830Z tests/test_gap_report.py::test_invsqrt_reports_teq_and_qubit_alternatives PASSED [ 38%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8923228Z tests/test_gap_report.py::test_summary_without_default_salt_falls_back_to_per_salt PASSED [ 38%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8938586Z tests/test_gap_report.py::test_markdown_and_cli PASSED                   [ 39%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8950842Z tests/test_gap_report.py::test_cli_default_tracks_latest_record_target PASSED [ 39%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8956615Z tests/test_gap_report.py::test_missing_costs_raise PASSED                [ 39%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8961361Z tests/test_gap_report.py::test_dqi_workspace_peak_surfaces_from_optimizer_diagnostics PASSED [ 40%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8964383Z tests/test_harvest.py::test_classify_asset_kinds PASSED                  [ 40%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8967199Z tests/test_harvest.py::test_is_interesting_filters_binary_noise PASSED   [ 40%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.8974211Z tests/test_harvest.py::test_sniff_kmb_detects_magic PASSED               [ 40%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.9001761Z tests/test_harvest.py::test_sniff_npz_lists_arrays PASSED                [ 41%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.9102853Z tests/test_harvest.py::test_select_portfolio_prefers_consensus_and_support PASSED [ 41%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.9153321Z tests/test_harvest.py::test_select_portfolio_flags_missing_invsqrt PASSED [ 41%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.9205005Z tests/test_harvest.py::test_select_portfolio_rejects_non_contiguous_angles PASSED [ 41%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.9394947Z tests/test_harvest.py::test_build_zip_from_selection_roundtrips PASSED   [ 42%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.9448885Z tests/test_harvest.py::test_selection_json_is_serialisable PASSED        [ 42%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.9455552Z tests/test_harvest.py::test_harvest_budget_guards PASSED                 [ 42%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:00.9463777Z tests/test_kaggle_client.py::test_authenticate_requires_kaggle_api_token PASSED [ 43%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:11.7606596Z tests/test_kaggle_client.py::test_fetch_top_kernels_filters_paginates_dedups_and_unpacks PASSED [ 43%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:11.7613217Z tests/test_kaggle_client.py::test_budget_tracker_enforces_total_and_disk_guards PASSED [ 43%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7669804Z tests/test_kaggle_client.py::test_duplicate_submission_zip_skips_unpack_and_tracks_budget PASSED [ 43%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7690559Z tests/test_kaggle_client.py::test_http_429_retry_backoff_and_retry_after PASSED [ 44%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7714432Z tests/test_kaggle_client.py::test_download_competition_files_skips_existing_and_bundles_comp_dirs PASSED [ 44%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7731086Z tests/test_kaggle_client.py::test_prepare_bundle_includes_referenced_dataset_and_kernel_sources PASSED [ 44%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7734825Z tests/test_kaggle_client.py::test_retry_kaggle_call_defaults_and_explicit_kwargs PASSED [ 45%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7762932Z tests/test_kaggle_client.py::test_download_auxiliary_sources_caps_and_inner_loop_time_budget PASSED [ 45%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7777892Z tests/test_kaggle_client.py::test_download_auxiliary_sources_bounded_retries_and_cli_flags PASSED [ 45%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7781066Z tests/test_kaggle_client.py::test_download_competition_essentials_covers_build_dependencies PASSED [ 45%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7793861Z tests/test_kaggle_client.py::test_download_competition_essentials_skips_existing_files PASSED [ 46%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7810572Z tests/test_kaggle_client.py::test_fetch_top_kernels_survives_persistent_429_on_one_kernel PASSED [ 46%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7823322Z tests/test_kaggle_client.py::test_fetch_top_kernels_degrades_on_persistent_429_instead_of_aborting PASSED [ 46%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7826822Z tests/test_kaggle_client.py::test_output_listing_retry_budget_is_patient PASSED [ 47%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7830291Z tests/test_lambda_frontier.py::test_frontier_gm_matches_measured_archive PASSED [ 47%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7833254Z tests/test_lambda_frontier.py::test_required_multiplier_matches_record_arithmetic PASSED [ 47%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7836159Z tests/test_lambda_frontier.py::test_lambda_eff_round_trip PASSED         [ 47%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7838992Z tests/test_lambda_frontier.py::test_lambda_at_floor_matches_decomposition PASSED [ 48%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7841820Z tests/test_lambda_frontier.py::test_frontier_lambda_eff_reproduced PASSED [ 48%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7845782Z tests/test_lambda_frontier.py::test_record_breaking_lambda_is_about_200 PASSED [ 48%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7848620Z tests/test_lambda_frontier.py::test_record_breaking_lambda_infeasible_signal PASSED [ 49%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7851573Z tests/test_lambda_frontier.py::test_lambda_lever_table_monotone PASSED   [ 49%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7854238Z tests/test_lambda_frontier.py::test_gate_margins_signs PASSED            [ 49%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7867275Z tests/test_lambda_frontier.py::test_h2_family_leaves_error_2_invariant PASSED [ 49%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7872587Z tests/test_lambda_frontier.py::test_sum_w2_identity_holds PASSED         [ 50%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7926555Z tests/test_lambda_frontier.py::test_screen_h2_matches_exact_lambda_and_e_gap PASSED [ 50%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7934824Z tests/test_lambda_frontier.py::test_lambda_h2_is_monotone_in_h2_scale PASSED [ 50%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7937985Z tests/test_lambda_frontier.py::test_gate_margins_uses_official_walls PASSED [ 50%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7955796Z tests/test_lambda_inputs_loader.py::test_load_reference_uses_bundle_entry_point PASSED [ 51%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7963770Z tests/test_lambda_inputs_loader.py::test_load_reference_reports_missing_bundle PASSED [ 51%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7972279Z tests/test_lambda_inputs_loader.py::test_load_reference_reports_missing_fcidump PASSED [ 51%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.7989703Z tests/test_lambda_inputs_loader.py::test_load_inputs_object_uses_bundle_entry_point PASSED [ 52%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8005082Z tests/test_lambda_inputs_loader.py::test_load_inputs_object_requires_npz PASSED [ 52%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8015904Z tests/test_lambda_inputs_loader.py::test_relative_only_search_never_claims_absolute_gates PASSED [ 52%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8019279Z tests/test_lambda_lever.py::test_frontier_lambda_is_consistent_with_measured_score_factor PASSED [ 52%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8022450Z tests/test_lambda_lever.py::test_record_needs_a_28_9_percent_lambda_cut PASSED [ 53%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8025472Z tests/test_lambda_lever.py::test_lambda_only_ceiling_would_comfortably_beat_the_record PASSED [ 53%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8096068Z tests/test_lambda_lever.py::test_error2_sensitivity_is_far_above_the_available_headroom PASSED [ 53%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8566733Z tests/test_lambda_lever.py::test_verdict_is_internally_consistent PASSED [ 54%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8578929Z tests/test_lambda_refit.py::test_error_2_invariant_under_h2 PASSED       [ 54%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8585253Z tests/test_lambda_refit.py::test_lambda_decomposes PASSED                [ 54%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8591676Z tests/test_lambda_refit.py::test_lambda_h2_zero_at_h2_zero_and_colsum PASSED [ 54%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8597726Z tests/test_lambda_refit.py::test_collapse_floor_is_lambda_h1_of_the_zero_table PASSED [ 55%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8600867Z tests/test_lambda_refit.py::test_gate_predicate_is_strict_official PASSED [ 55%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8628450Z tests/test_lambda_refit.py::test_collapse_only_screens_and_never_claims_free_lunch PASSED [ 55%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8637321Z tests/test_lambda_refit.py::test_shrink_path_monotone_in_lambda PASSED   [ 56%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8640375Z tests/test_lambda_refit.py::test_first_passing_t_picks_largest_t PASSED  [ 56%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8643385Z tests/test_lambda_refit.py::test_frontier_split_matches_published_lambda PASSED [ 56%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8646281Z tests/test_lambda_refit.py::test_collapse_ceiling_arithmetic PASSED      [ 56%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8696160Z tests/test_lambda_refit.py::test_write_candidate_round_trip PASSED       [ 57%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8731044Z tests/test_lambda_refit.py::test_write_candidate_rejects_shape_mismatch PASSED [ 57%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8750334Z tests/test_lambda_refit.py::test_cli_shrink_mode_without_reference PASSED [ 57%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8754115Z tests/test_lambda_refit.py::test_json_default_handles_numpy PASSED       [ 58%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8757193Z tests/test_ledger.py::test_parse_score_handles_kaggle_strings_and_blanks PASSED [ 58%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8760523Z tests/test_ledger.py::test_is_sha256_rejects_prefixes_and_uppercase PASSED [ 58%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8763532Z tests/test_ledger.py::test_best_probe_submission_ignores_pending_and_errored_rows PASSED [ 58%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8766267Z tests/test_ledger.py::test_best_probe_submission_breaks_ties_on_newer_ref PASSED [ 59%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8769989Z tests/test_ledger.py::test_sha_marker_is_extracted_from_description PASSED [ 59%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8772779Z tests/test_ledger.py::test_reconcile_prefers_live_probe_on_tie PASSED    [ 59%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8775965Z tests/test_ledger.py::test_reconcile_marks_unverified_when_no_release_pins_the_bytes PASSED [ 60%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8778635Z tests/test_ledger.py::test_reconcile_keeps_higher_state_score_over_lower_probe PASSED [ 60%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8781463Z tests/test_ledger.py::test_reconcile_returns_none_without_any_score PASSED [ 60%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8784139Z tests/test_ledger.py::test_local_only_verdict_is_never_verified PASSED   [ 60%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8787484Z tests/test_ledger.py::test_target_achieved_requires_verified_claim_above_target PASSED [ 61%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8790360Z tests/test_ledger.py::test_target_defaults_to_leaderboard_top PASSED     [ 61%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8793234Z tests/test_ledger.py::test_gap_arithmetic_matches_geometric_mean_identity PASSED [ 61%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8795897Z tests/test_ledger.py::test_gap_is_none_for_local_only_claims PASSED      [ 61%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8798746Z tests/test_ledger.py::test_archive_ledger_orders_by_score_and_marks_verified PASSED [ 62%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8802151Z tests/test_ledger.py::test_render_markdown_states_target_not_achieved_and_flags_local_numbers PASSED [ 62%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8815613Z tests/test_ledger.py::test_cli_writes_json_and_markdown PASSED           [ 62%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8824206Z tests/test_ledger.py::test_cli_fails_closed_without_a_probe_report PASSED [ 63%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8827283Z tests/test_metric_sensitivity.py::test_lambda_eff_matches_reference_formula PASSED [ 63%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8830071Z tests/test_metric_sensitivity.py::test_lambda_eff_domain PASSED          [ 63%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.8833377Z tests/test_metric_sensitivity.py::test_derivatives_match_finite_differences PASSED [ 63%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9116423Z tests/test_metric_sensitivity.py::test_past_vertex_sign PASSED           [ 64%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9121797Z tests/test_metric_sensitivity.py::test_lambda_h2_matches_dfth_lambda PASSED [ 64%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9125619Z tests/test_metric_sensitivity.py::test_gap_from_components_matches_dfth_lambda PASSED [ 64%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9146483Z tests/test_metric_sensitivity.py::test_h2_zero_scan_reports_the_floor_point PASSED [ 65%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9151430Z tests/test_metric_sensitivity.py::test_beta1_scan_gap_is_monotone_above_the_spectrum PASSED [ 65%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9155035Z tests/test_metric_sensitivity.py::test_beta1_scan_lambda_h1_is_piecewise_linear_with_a_kink PASSED [ 65%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9187583Z tests/test_metric_sensitivity.py::test_analyse_round_trip_on_synthetic_archive PASSED [ 65%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9220967Z tests/test_optimizers.py::test_invsqrt_minimax_lp_widens_margin_and_drops_redundant_rotation PASSED [ 66%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9282134Z tests/test_optimizers.py::test_invsqrt_optimize_rotations_from_probe_and_kmx_cleanup PASSED [ 66%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9293257Z tests/test_optimizers.py::test_dqi_gate_cancellation_and_ancilla_compaction PASSED [ 66%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9316248Z tests/test_optimizers.py::test_optimize_dfthcsos_stages_cleanly_and_handles_verifier_gate PASSED [ 67%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9322795Z tests/test_optimizers.py::test_collapse_candidates_families PASSED       [ 67%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9331004Z tests/test_optimizers.py::test_collapse_error2_is_w_b_invariant PASSED   [ 67%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9338810Z tests/test_optimizers.py::test_requantize_angle_words_roundtrip_and_range PASSED [ 67%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9342007Z tests/test_optimizers.py::test_predict_dfthcsos_cost_matches_resource_formula PASSED [ 68%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:21.9356480Z tests/test_optimizers.py::test_binary_kmb_commute_cx_parses_v2_header_sec11_and_zero_regs PASSED [ 68%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:24.8176600Z tests/test_optimizers.py::test_chebyshev_fixed_point_model_streaming_and_horner PASSED [ 68%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:24.8184750Z tests/test_optimizers.py::test_invsqrt_dead_branch_zpow_pruning_and_folding PASSED [ 69%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:25.3229783Z tests/test_optimizers.py::test_anf_synthesizer_exactness_scratch_and_femoco_scale PASSED [ 69%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:25.3259305Z tests/test_optimizers.py::test_stream_optimize_dqi_kmx_file_formats_emitted_intervals_and_guards PASSED [ 69%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:25.9619987Z tests/test_optimizers.py::test_round5_dfthcsos_w_rc_and_candidate_init2_and_zero_qprod_anf PASSED [ 69%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:25.9649624Z tests/test_optimizers.py::test_round5_dqi_reset_aware_streaming_and_redraw_gate PASSED [ 70%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:25.9679448Z tests/test_optimizers.py::test_stream_optimize_dqi_reports_peak_live_ancillas PASSED [ 70%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:25.9709314Z tests/test_optimizers.py::test_round5_invsqrt_strategy1b_skips_when_baseline_below_65000 PASSED [ 70%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.0039607Z tests/test_optimizers.py::test_best_anf_plan_never_worse_than_seed0 PASSED [ 70%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.0068971Z tests/test_optimizers.py::test_best_anf_plan_seed_restarts_minimum_is_one PASSED [ 71%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.0098931Z tests/test_optimizers.py::test_anf_j_sweep_covers_narrow_batches PASSED  [ 71%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.0128933Z tests/test_optimizers.py::test_invsqrt_max_drop_default_extended PASSED  [ 71%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.0158966Z tests/test_optimizers.py::test_invsqrt_drop_search_superset_beats_prefix_order PASSED [ 72%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1678618Z tests/test_optimizers.py::test_invsqrt_drop_search_matches_verifier_cost_model PASSED [ 72%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1683367Z tests/test_optimizers.py::test_refactorization_grid_contract PASSED      [ 72%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1693855Z tests/test_portfolio_rank.py::test_summary_metrics_matches_geometric_mean PASSED [ 72%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1703180Z tests/test_portfolio_rank.py::test_failed_summary_ranks_zero PASSED      [ 73%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1715322Z tests/test_portfolio_rank.py::test_rank_prefers_passing_and_higher_gm PASSED [ 73%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1726006Z tests/test_portfolio_rank.py::test_default_rank_requires_zip_on_disk PASSED [ 73%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1738104Z tests/test_portfolio_rank.py::test_discover_and_write_rank_report PASSED [ 74%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1746041Z tests/test_portfolio_rank.py::test_scoreboard_row_shape PASSED           [ 74%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1749995Z tests/test_probe_kaggle.py::test_session_requires_token PASSED           [ 74%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1753957Z tests/test_probe_kaggle.py::test_session_sets_bearer_header PASSED       [ 74%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1757236Z tests/test_probe_kaggle.py::test_probe_leaderboard_truncates_and_shapes PASSED [ 75%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1761059Z tests/test_probe_kaggle.py::test_probe_my_submissions_counts_today PASSED [ 75%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1763984Z tests/test_probe_kaggle.py::test_probe_code_frontier_sends_sort_params PASSED [ 75%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:26.1766706Z tests/test_probe_kaggle.py::test_http_error_is_reported_not_raised PASSED [ 76%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:33.6879490Z tests/test_probe_kaggle.py::test_main_writes_report PASSED               [ 76%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:33.6882894Z tests/test_probe_kaggle.py::test_probe_competition_kernels_paginates_and_stops_on_short_page PASSED [ 76%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:58:33.6885963Z tests/test_probe_kaggle.py::test_probe_competition_kernels_stops_at_max_pages PASSED [ 76%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.6905634Z tests/test_probe_kaggle.py::test_probe_competition_kernels_records_errors_without_raising PASSED [ 77%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.6909050Z tests/test_probe_kaggle.py::test_probe_competition_meta_falls_back_to_the_second_endpoint PASSED [ 77%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.6912295Z tests/test_probe_kaggle.py::test_probe_competition_meta_reports_when_nothing_answers PASSED [ 77%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.6923295Z tests/test_probe_kaggle.py::test_probe_disk_reports_sizes_and_free_space PASSED [ 78%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.6928297Z tests/test_probe_kaggle.py::test_get_retries_429_then_succeeds PASSED    [ 78%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.6932818Z tests/test_probe_kaggle.py::test_get_honours_retry_after_and_gives_up_bounded PASSED [ 78%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.6936546Z tests/test_probe_kaggle.py::test_get_does_not_retry_client_errors PASSED [ 78%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.6939964Z tests/test_repo_sync.py::test_secret_scanner_detects_tokens_without_false_positives PASSED [ 79%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.7397222Z tests/test_repo_sync.py::test_verify_staged_safe_rejects_secrets_and_oversized_files PASSED [ 79%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.7406486Z tests/test_repo_sync.py::test_update_readme_status_is_idempotent PASSED  [ 79%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.7418556Z tests/test_repo_sync.py::test_upload_submission_release_creates_and_clobbers PASSED [ 80%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.8471631Z tests/test_repo_sync.py::test_sync_repo_to_remote_commits_skip_ci_and_retries_rebase PASSED [ 80%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9240180Z tests/test_repo_sync.py::test_pull_local_sync_pulls_ff_only_and_syncs_release PASSED [ 80%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9635291Z tests/test_repo_sync.py::test_verify_staged_safe_catches_secret_in_nul_binary_file PASSED [ 80%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9927209Z tests/test_repo_sync.py::test_sync_repo_to_remote_rejects_secret_in_commit_message PASSED [ 81%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9936110Z tests/test_score_model.py::test_configured_objective_is_included_in_default_plan PASSED [ 81%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9940080Z tests/test_score_model.py::test_rotation_t_count_matches_official_linear_model PASSED [ 81%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9943405Z tests/test_score_model.py::test_invsqrt_cost_reproduces_official_verifier_to_1e_8 PASSED [ 81%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9946148Z tests/test_score_model.py::test_invsqrt_requires_eps_source_when_rotations_present PASSED [ 82%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9952558Z tests/test_score_model.py::test_clopper_pearson_zero_error_closed_form_and_bracket PASSED [ 82%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9955860Z tests/test_score_model.py::test_repetition_overhead_matches_measured_dqi_factor PASSED [ 82%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9959218Z tests/test_score_model.py::test_dqi_cost_reproduces_official_verifier_exactly PASSED [ 83%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9962776Z tests/test_score_model.py::test_dfthcsos_cost_and_gm_reproduce_verified_build PASSED [ 83%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9966225Z tests/test_score_model.py::test_marginal_gain_is_one_third_for_every_benchmark PASSED [ 83%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9970620Z tests/test_score_model.py::test_plan_for_target_matches_analysis_report_multiplier PASSED [ 83%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9974631Z tests/test_score_model.py::test_scenarios_are_actionable_and_reach_the_target PASSED [ 84%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9983862Z tests/test_score_model.py::test_report_and_markdown_are_consistent PASSED [ 84%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9992278Z tests/test_score_model.py::test_current_record_mark_is_the_default_report_target PASSED [ 84%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:33.9996245Z tests/test_score_model.py::test_single_levers_cannot_reach_the_record_alone PASSED [ 85%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0002597Z tests/test_score_model.py::test_dqi_failure_curve_is_strictly_worse_per_shot PASSED [ 85%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0025617Z tests/test_select_submission.py::test_release_with_highest_score_not_newest_is_selected PASSED [ 85%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0038065Z tests/test_select_submission.py::test_tie_keeps_existing_verified_build PASSED [ 85%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0048618Z tests/test_select_submission.py::test_release_without_summary_is_skipped PASSED [ 86%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0068008Z tests/test_select_submission.py::test_release_with_incomplete_stage_b_salts_is_skipped PASSED [ 86%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0082908Z tests/test_select_submission.py::test_corrupt_high_score_release_falls_back_without_replacing_build PASSED [ 86%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0099647Z tests/test_select_submission.py::test_invalid_build_can_fall_back_to_verified_release PASSED [ 87%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0107456Z tests/test_select_submission.py::test_release_listing_paginates_without_slurp PASSED [ 87%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0223140Z tests/test_source_integrity.py::test_no_merge_conflict_markers_in_python_sources PASSED [ 87%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0227291Z tests/test_source_integrity.py::test_direct_submit_pipeline_defaults_to_full_salt_suite PASSED [ 87%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0231680Z tests/test_source_integrity.py::test_best_archive_workflow_submits_by_default_and_uses_requested_target PASSED [ 88%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0236014Z tests/test_source_integrity.py::test_apex_submit_uses_current_record_target_and_submits_by_default PASSED [ 88%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0240023Z tests/test_submission_guard.py::test_client_requires_kaggle_api_token PASSED [ 88%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0820007Z tests/test_submission_guard.py::test_client_rest_bearer_fallback_without_username PASSED [ 89%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0832200Z tests/test_submission_guard.py::test_verification_summary_validates_sha_and_per_salt PASSED [ 89%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0838795Z tests/test_submission_guard.py::test_guard_rejects_failed_duplicate_and_non_monotonic PASSED [ 89%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0842775Z tests/test_submission_guard.py::test_guard_quota_reservation_rules PASSED [ 89%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0857231Z tests/test_submission_guard.py::test_run_submission_guard_submits_polls_and_updates_state PASSED [ 90%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0867995Z tests/test_submission_guard.py::test_run_submission_guard_fails_loudly_on_kaggle_error PASSED [ 90%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0879021Z tests/test_submission_guard.py::test_run_submission_guard_fails_on_missing_history_and_timeout PASSED [ 90%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0892603Z tests/test_submission_guard.py::test_parse_optional_float_rejects_non_finite_and_summary_checks_bytes PASSED [ 90%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0931882Z tests/test_submission_guard.py::test_client_submit_file_falls_back_on_empty_ref_or_failure_message PASSED [ 91%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0951584Z tests/test_submission_guard.py::test_client_retries_on_http_429_and_succeeds PASSED [ 91%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0957854Z tests/test_submission_guard.py::test_round5_default_poll_timeout_is_2400 PASSED [ 91%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0961488Z tests/test_submission_guard.py::test_round5_find_matching_live_record_filters_and_prioritizes PASSED [ 92%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0974989Z tests/test_submission_guard.py::test_round5_reconciles_matching_complete_live_record_without_submitting PASSED [ 92%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.0990564Z tests/test_submission_guard.py::test_round5_reconciles_pending_live_record_and_guards_lower_completed_score PASSED [ 92%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1001412Z tests/test_submission_guard.py::test_round5_cancelled_or_failed_live_record_triggers_fresh_submit PASSED [ 92%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1009148Z tests/test_submit_archive.py::test_submit_records_score_and_sha PASSED   [ 93%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1015896Z tests/test_submit_archive.py::test_submit_reports_error_status PASSED    [ 93%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1021850Z tests/test_submit_archive.py::test_submit_requires_existing_zip PASSED   [ 93%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1033292Z tests/test_submit_archive.py::test_cli_writes_record PASSED              [ 94%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1040144Z tests/test_submit_archive.py::test_submit_tolerates_transient_poll_errors PASSED [ 94%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1046505Z tests/test_submit_archive.py::test_submit_gives_up_after_repeated_poll_errors PASSED [ 94%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1053396Z tests/test_submit_archive.py::test_poll_stops_at_deadline PASSED         [ 94%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1059648Z tests/test_verified_archives.py::test_sha256_file_matches_hashlib PASSED [ 95%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1062737Z tests/test_verified_archives.py::test_is_candidate_tag_only_accepts_known_prefixes PASSED [ 95%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1071423Z tests/test_verified_archives.py::test_audit_accepts_a_byte_matching_archive PASSED [ 95%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1079337Z tests/test_verified_archives.py::test_audit_rejects_a_summary_whose_hash_does_not_match_the_zip PASSED [ 96%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1086386Z tests/test_verified_archives.py::test_audit_rejects_summaries_that_did_not_pass_every_salt PASSED [ 96%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1092159Z tests/test_verified_archives.py::test_audit_reports_archives_without_summaries PASSED [ 96%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1097550Z tests/test_verified_archives.py::test_audit_ignores_drafts_and_non_candidate_tags PASSED [ 96%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1103426Z tests/test_verified_archives.py::test_audit_survives_a_broken_release_download PASSED [ 97%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1109083Z tests/test_verified_archives.py::test_audit_metadata_only_does_not_download PASSED [ 97%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1118279Z tests/test_verified_archives.py::test_audit_ranks_verified_archives_by_score PASSED [ 97%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1132054Z tests/test_verified_archives.py::test_summary_from_asset_rejects_blank_scores_and_non_dicts PASSED [ 98%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1135338Z tests/test_verifier_runner.py::test_extract_verifier_json_handles_noisy_logs PASSED [ 98%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1139057Z tests/test_verifier_runner.py::test_compute_gm_score_matches_official_formula PASSED [ 98%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1142414Z tests/test_verifier_runner.py::test_check_dfthcsos_margins_enforces_strict_floors PASSED [ 98%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1173879Z tests/test_verifier_runner.py::test_verifier_runner_cli_flags_pythonpath_cwd_and_summary PASSED [ 99%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1182182Z tests/test_verifier_runner.py::test_verifier_runner_rejects_dqi_nonzero_failed_shots PASSED [ 99%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1189933Z tests/test_verifier_runner.py::test_verifier_runner_handles_zero_budget_exhaustion_without_keyerror PASSED [ 99%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1972737Z tests/test_verifier_runner.py::test_verify_portfolio_and_zip_use_task_weighted_timeouts PASSED [100%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1973190Z [vqcc-conftest] python=3.13 verifiers_dir=True dfthcsos_scoreinfra=False kickmix.so=True
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1973397Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1973403Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.1973517Z ================ 355 passed, 7 deselected in 120.07s (0:02:00) =================
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.4446804Z ============================= test session starts ==============================
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.4447549Z platform linux -- Python 3.13.18, pytest-9.2.0, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.13.18/x64/bin/python
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.4448047Z cachedir: .pytest_cache
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.4448588Z rootdir: /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.4449400Z configfile: pyproject.toml
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.4449660Z plugins: platformdirs-4.14.9
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.8333180Z collecting ... collected 362 items / 355 deselected / 7 selected
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.8333480Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.8834734Z tests/test_optimizers.py::test_dfthcsos_model_matches_official_dfthc_math_and_gauge_refit FAILED [ 14%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.8855449Z tests/test_optimizers.py::test_kickmix_unavailable_raises_or_runs PASSED [ 28%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9075771Z tests/test_optimizers.py::test_kickmix_integration_build_compact_invsqrt_circuit FAILED [ 42%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9261373Z tests/test_optimizers.py::test_kickmix_integration_anf_angle_k_circuit_roundtrip FAILED [ 57%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9286055Z tests/test_optimizers.py::test_kickmix_integration_stream_dqi_and_binary_kmb_commute_cx PASSED [ 71%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9329558Z tests/test_optimizers.py::test_kickmix_integration_anf_multitarget_zero_qprod_fanout PASSED [ 85%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9767628Z tests/test_verifier_runner.py::test_kickmix_integration_sample_dfthcsos_math SKIPPED [100%]
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9768226Z [vqcc-conftest] python=3.13 verifiers_dir=True dfthcsos_scoreinfra=False kickmix.so=True
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9768564Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9768812Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9768935Z =================================== FAILURES ===================================
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9769317Z _______ test_dfthcsos_model_matches_official_dfthc_math_and_gauge_refit ________
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9769597Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9769862Z tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-1/test_dfthcsos_model_matches_of0')
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9770065Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9770139Z     @pytest.mark.integration
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9770429Z     def test_dfthcsos_model_matches_official_dfthc_math_and_gauge_refit(tmp_path: Path) -> None:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9770728Z         ver_dir = Path("downloads/competition/verifiers").resolve()
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9770934Z         if not ver_dir.is_dir():
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9771478Z             pytest.skip("downloads/competition/verifiers not present")
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9771697Z         if str(ver_dir) not in sys.path:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9771876Z             sys.path.insert(0, str(ver_dir))
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9772132Z >       from dfthcsos.scoreinfra.dfthc_math import evaluate_dfthc_vectors  # type: ignore
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9772398Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9772630Z E       ModuleNotFoundError: No module named 'dfthcsos.scoreinfra'
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9772781Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9772865Z tests/test_optimizers.py:214: ModuleNotFoundError
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9773112Z ____________ test_kickmix_integration_build_compact_invsqrt_circuit ____________
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9773276Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9773343Z     @pytest.mark.integration
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9773545Z     def test_kickmix_integration_build_compact_invsqrt_circuit() -> None:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9773776Z         from vqcc.optimizers import import_kickmix
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9773944Z     
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9774059Z         try:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9774215Z             km = import_kickmix("downloads/competition/kickmix")
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9774819Z         except KickmixUnavailableError:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9775009Z             pytest.skip("kickmix.so requires Python 3.13")
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9775184Z     
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9775340Z         ver_dir = Path("downloads/competition/verifiers").resolve()
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9775542Z         if not ver_dir.is_dir():
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9775719Z             pytest.skip("competition verifiers not present")
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9775912Z         if str(ver_dir) not in sys.path:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9776092Z             sys.path.insert(0, str(ver_dir))
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9776307Z >       from invsqrt.verify_submission_invsqrt import (  # type: ignore
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9776523Z             ProblemSpecInvSqrt,
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9776669Z             from_bits,
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9776811Z             half_turns_to_units,
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9776959Z             reference_values,
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9777107Z             to_bits,
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9777240Z             validate_registers,
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9777384Z         )
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9777533Z E       ModuleNotFoundError: No module named 'invsqrt'
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9777664Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9777740Z tests/test_optimizers.py:899: ModuleNotFoundError
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9777984Z ____________ test_kickmix_integration_anf_angle_k_circuit_roundtrip ____________
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9778151Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9778210Z     @pytest.mark.integration
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9778414Z     def test_kickmix_integration_anf_angle_k_circuit_roundtrip() -> None:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9779045Z         from vqcc.optimizers import import_kickmix
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9779312Z     
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9779476Z         try:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9779717Z             km = import_kickmix("downloads/competition/kickmix")
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9779947Z         except KickmixUnavailableError:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9780134Z             pytest.skip("kickmix.so requires Python 3.13")
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9780311Z     
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9780463Z         ver_dir = Path("downloads/competition/verifiers").resolve()
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9780668Z         if not ver_dir.is_dir():
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9780848Z             pytest.skip("competition verifiers not present")
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9781044Z         if str(ver_dir) not in sys.path:
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9781213Z             sys.path.insert(0, str(ver_dir))
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9781465Z >       from dfthcsos.scoreinfra.circuits import recover_words_from_circuits  # type: ignore
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9781737Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9781965Z E       ModuleNotFoundError: No module named 'dfthcsos.scoreinfra'
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9782110Z 
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9782189Z tests/test_optimizers.py:947: ModuleNotFoundError
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9782401Z =========================== short test summary info ============================
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9782812Z FAILED tests/test_optimizers.py::test_dfthcsos_model_matches_official_dfthc_math_and_gauge_refit - ModuleNotFoundError: No module named 'dfthcsos.scoreinfra'
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9783353Z FAILED tests/test_optimizers.py::test_kickmix_integration_build_compact_invsqrt_circuit - ModuleNotFoundError: No module named 'invsqrt'
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9783868Z FAILED tests/test_optimizers.py::test_kickmix_integration_anf_angle_k_circuit_roundtrip - ModuleNotFoundError: No module named 'dfthcsos.scoreinfra'
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:34.9784274Z ============ 3 failed, 3 passed, 1 skipped, 355 deselected in 0.50s ============
+build-and-optimize	Run unit & Python 3.13 integration tests	2026-12-08T04:59:35.0584851Z ##[error]Process completed with exit code 1.
