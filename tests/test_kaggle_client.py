@@ -787,3 +787,53 @@ def test_download_competition_essentials_skips_existing_files(
     assert [g["name"] for g in again] == list(COMPETITION_ESSENTIAL_FILES[:3])
 
 
+def test_fetch_top_kernels_survives_persistent_429_on_one_kernel(tmp_path: Path) -> None:
+    """A kernel that stays rate-limited must be skipped, not abort the harvest."""
+
+    class _PartlyRateLimited(FakeKaggleApi):
+        def __init__(self, *args, **kwargs) -> None:
+            super().__init__(*args, **kwargs)
+            self.pull_attempts: dict[str, int] = {}
+
+        def kernels_pull(self, ref: str, path: str, metadata: bool = False, quiet: bool = True):
+            self.pull_attempts[ref] = self.pull_attempts.get(ref, 0) + 1
+            if ref == "u1/blocked":
+                resp = SimpleNamespace(status_code=429, headers={})
+                raise requests.exceptions.HTTPError("429 Client Error: Too Many Requests", response=resp)
+            return super().kernels_pull(ref, path, metadata=metadata, quiet=quiet)
+
+    kernels = [
+        SimpleNamespace(ref="u1/blocked", title="Blocked", author="u1", last_run_time=None, total_votes=1),
+        SimpleNamespace(ref="u1/k1", title="K1", author="u1", last_run_time=None, total_votes=5),
+    ]
+    meta = {
+        "u1/blocked": {"title": "Blocked", "code_file": "b.ipynb", "competition_sources": [COMPETITION_SLUG]},
+        "u1/k1": {"title": "K1", "code_file": "k1.ipynb", "competition_sources": [COMPETITION_SLUG]},
+    }
+    pages = {
+        "u1/k1": [
+            SimpleNamespace(
+                files=[SimpleNamespace(file_name="invsqrt.kmb", url="https://gcs.example/inv.kmb")],
+                log="ok",
+                next_page_token="",
+            )
+        ]
+    }
+    api = _PartlyRateLimited(kernels, meta, pages)
+    session = FakeHTTPSession({"https://gcs.example/inv.kmb": b"INV_DATA"})
+    client = KaggleClient(
+        work_dir=tmp_path,
+        api=api,
+        http_session=session,
+        min_free_disk_bytes=1024,
+        sleep_fn=lambda _s: None,
+    )
+
+    entries = client.fetch_top_kernels(output_dir="downloads", limit=2)
+
+    assert [e["ref"] for e in entries] == ["u1/k1"]
+    assert entries[0]["rank"] == 1
+    assert api.pull_attempts["u1/blocked"] == 7
+    assert client.last_skipped_kernels
+    assert client.last_skipped_kernels[0]["ref"] == "u1/blocked"
+    assert client.last_skipped_kernels[0]["reason"] == "kernels_pull_failed"
