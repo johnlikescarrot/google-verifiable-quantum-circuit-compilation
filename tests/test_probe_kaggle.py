@@ -113,3 +113,94 @@ def test_main_writes_report(tmp_path: Path, monkeypatch):
     assert report["competition"] == "google-verifiable-quantum-circuit-compilation"
     assert report["leaderboard"]["top"][0]["score"] == "35.49916"
     assert "probed_at_utc" in report
+
+
+def test_get_retries_429_then_succeeds(monkeypatch) -> None:
+    """A 429 must be retried, not recorded as a terminal error.
+
+    The 2026-12-08 probe lost both the submission list and the code frontier to
+    back-to-back 429s, so the retry behaviour is part of the contract.
+    """
+    from vqcc import probe_kaggle as pk
+
+    class _Resp:
+        def __init__(self, code, payload=None, headers=None):
+            self.status_code = code
+            self._payload = payload or {}
+            self.headers = headers or {}
+            self.text = json.dumps(self._payload)[:500]
+
+        def json(self):
+            return self._payload
+
+    class _Sess:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, *a, **kw):
+            self.calls += 1
+            if self.calls < 3:
+                return _Resp(429, {"message": "TooManyRequests"})
+            return _Resp(200, {"ok": True})
+
+    sess = _Sess()
+    slept: list[float] = []
+    out = pk._get(sess, "/kernels/list", sleep_fn=slept.append)
+    assert out == {"ok": True}
+    assert sess.calls == 3
+    assert len(slept) == 2 and all(d > 0 for d in slept)
+
+
+def test_get_honours_retry_after_and_gives_up_bounded(monkeypatch) -> None:
+    from vqcc import probe_kaggle as pk
+
+    class _Resp:
+        def __init__(self, code, headers=None):
+            self.status_code = code
+            self.headers = headers or {}
+            self.text = "rate limited"
+
+        def json(self):
+            return {}
+
+    class _Sess:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, *a, **kw):
+            self.calls += 1
+            return _Resp(429, {"Retry-After": "45"})
+
+    sess = _Sess()
+    slept: list[float] = []
+    out = pk._get(sess, "/competitions/submissions/list/x", sleep_fn=slept.append, max_attempts=3)
+    assert out["__error__"] == "HTTP 429"
+    assert out["__attempts__"] == 3
+    assert sess.calls == 3
+    assert slept == [45.0, 45.0]  # Retry-After dominates the exponential backoff
+
+
+def test_get_does_not_retry_client_errors() -> None:
+    from vqcc import probe_kaggle as pk
+
+    class _Resp:
+        status_code = 403
+        headers: dict = {}
+        text = "forbidden"
+
+        def json(self):
+            return {}
+
+    class _Sess:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, *a, **kw):
+            self.calls += 1
+            return _Resp()
+
+    sess = _Sess()
+    slept: list[float] = []
+    out = pk._get(sess, "/x", sleep_fn=slept.append, max_attempts=5)
+    assert out["__error__"] == "HTTP 403"
+    assert sess.calls == 1 and slept == []
