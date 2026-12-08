@@ -60,8 +60,8 @@ jobs:
           pip install -r requirements.txt pytest
           pip install -e . --no-deps
 
-      - name: Unit tests (gauge algebra)
-        run: PYTHONPATH=src pytest -q tests/test_lambda_gauge.py
+      - name: Unit tests (gauge + refit algebra)
+        run: PYTHONPATH=src pytest -q tests/test_lambda_gauge.py tests/test_razor_refit.py
 
       - name: Restore competition-binaries cache
         uses: actions/cache@v4
@@ -129,7 +129,8 @@ jobs:
             PYTHONPATH=src python -m vqcc.lambda_gauge \
               --target-gm "${{ inputs.target_gm }}" \
               --candidate "${CAND}" \
-              --verifiers downloads/competition/verifiers
+              --verifiers downloads/competition/verifiers \
+              || PYTHONPATH=src python -m vqcc.lambda_gauge --target-gm "${{ inputs.target_gm }}"
           fi
 
       - name: Screen the H2_I / W trade-off with the official model
@@ -225,6 +226,20 @@ jobs:
           print("best feasible:", None if best is None else (best["label"], best["lambda_eff"]))
           PY
 
+      - name: Razor-edge W refit direction search (exact gates)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          CAND="$(ls -d downloads/archive/unpacked/dfthcsos 2>/dev/null || true)"
+          [ -z "${CAND}" ] && { echo "no dfthcsos member"; exit 0; }
+          PYTHONPATH=src python -m vqcc.razor_refit \
+            --candidate "${CAND}" \
+            --verifiers downloads/competition/verifiers \
+            --max-directions 24 \
+            --time-budget 1500 \
+            --out analysis/RAZOR_REFIT.md \
+            --json-out analysis/razor_refit.json
+
       - name: Commit the measurement
         if: always()
         run: |
@@ -232,7 +247,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           FILES=()
-          for f in analysis/LAMBDA_GAUGE.md analysis/lambda_gauge.json analysis/lambda_gauge_scan.json; do
+          for f in analysis/LAMBDA_GAUGE.md analysis/lambda_gauge.json analysis/lambda_gauge_scan.json analysis/RAZOR_REFIT.md analysis/razor_refit.json; do
             [ -f "$f" ] && FILES+=("$f")
           done
           [ "${#FILES[@]}" -eq 0 ] && { echo "nothing measured"; exit 0; }
@@ -256,6 +271,8 @@ jobs:
             analysis/LAMBDA_GAUGE.md
             analysis/lambda_gauge.json
             analysis/lambda_gauge_scan.json
+            analysis/RAZOR_REFIT.md
+            analysis/razor_refit.json
             artifacts/verification_summary.json
           if-no-files-found: warn
           retention-days: 7
