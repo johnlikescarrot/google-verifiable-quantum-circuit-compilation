@@ -253,14 +253,21 @@ jobs:
           [ "${#FILES[@]}" -eq 0 ] && { echo "nothing measured"; exit 0; }
           git add -- "${FILES[@]}"
           git diff --cached --quiet && { echo "no changes"; exit 0; }
-          git commit -m "probe(lambda): U-gauge rotation budget and lambda split [skip ci]"
-          for attempt in 1 2 3; do
-            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+          git commit -m "probe(lambda): U-gauge rotation budget, H2_I screen, razor refit [skip ci]"
+          # Concurrent bot runs rewrite probe/state files on this branch; keep OUR
+          # measurement files in every rebase (`-X theirs` on the rebased commit) and
+          # retry, so a measurement is never silently dropped.
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && \
+               git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "measurement committed on attempt ${attempt}"
               exit 0
             fi
-            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git rebase --abort 2>/dev/null || true
+            sleep $((10 * attempt))
           done
-          echo "::warning::measurement commit could not be pushed"
+          echo "::error::measurement commit could not be pushed after 5 attempts"
+          exit 1
 
       - name: Upload the measurement
         if: always()
@@ -287,7 +294,11 @@ jobs:
           out = os.environ.get("GITHUB_STEP_SUMMARY")
           if not out:
               raise SystemExit(0)
-          p = Path("analysis/LAMBDA_GAUGE.md")
-          body = p.read_text(encoding="utf-8") if p.is_file() else "_no measurement produced_"
-          Path(out).write_text(body[:12000], encoding="utf-8")
+          parts = []
+          for name in ("analysis/LAMBDA_GAUGE.md", "analysis/RAZOR_REFIT.md"):
+              p = Path(name)
+              if p.is_file():
+                  parts.append(p.read_text(encoding="utf-8"))
+          body = "\n\n".join(parts) if parts else "_no measurement produced_"
+          Path(out).write_text(body[:20000], encoding="utf-8")
           PY
