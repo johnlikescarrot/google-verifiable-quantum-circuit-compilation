@@ -465,6 +465,26 @@ def test_download_competition_files_skips_existing_and_bundles_comp_dirs(tmp_pat
     assert (bundle_dir / "downloads" / "competition" / "verifiers" / "dfthcsos" / "FeMoCo76o113e.fcidump").is_file()
 
 
+def test_prepare_bundle_includes_referenced_dataset_and_kernel_sources(tmp_path: Path) -> None:
+    manifest = tmp_path / "analysis" / "top10_manifest.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(json.dumps({"entries": []}), encoding="utf-8")
+
+    dataset_input = tmp_path / "downloads" / "datasets" / "owner__dataset" / "input.csv"
+    dataset_input.parent.mkdir(parents=True)
+    dataset_input.write_text("x,y\n1,2\n", encoding="utf-8")
+    kernel_source = tmp_path / "downloads" / "kernels" / "owner__source" / "analysis.py"
+    kernel_source.parent.mkdir(parents=True)
+    kernel_source.write_text("print('source')\n", encoding="utf-8")
+
+    bundle = tmp_path / "artifacts" / "top10_bundle"
+    stats = prepare_bundle_dir(tmp_path, manifest, bundle, max_bytes=1024)
+
+    assert stats["copied_files"] == 2
+    assert (bundle / "downloads" / "datasets" / "owner__dataset" / "input.csv").read_text() == "x,y\n1,2\n"
+    assert (bundle / "downloads" / "kernels" / "owner__source" / "analysis.py").is_file()
+
+
 def test_retry_kaggle_call_defaults_and_explicit_kwargs() -> None:
     sig = inspect.signature(_retry_kaggle_call)
     assert sig.parameters["max_attempts"].default == 4

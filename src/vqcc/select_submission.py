@@ -1,9 +1,9 @@
-"""Select the highest locally verified archive before an unconditional upload.
+"""Select the highest fully verified archive before an unconditional upload.
 
 Scores from different salt sets are estimates, not Kaggle leaderboard scores.
-Every release containing a submission must provide a readable verification summary;
-fail closed if its score cannot be determined rather than silently selecting a
-possibly inferior archive. The chosen archive is checked against its summary.
+Only Stage-B summaries covering the exact required salt set are eligible.
+Incomplete or corrupt releases are skipped, and a selected ZIP must match its
+summary SHA-256 before it can replace the current local candidate.
 """
 from __future__ import annotations
 
@@ -17,12 +17,22 @@ from pathlib import Path
 from typing import Any
 
 from vqcc.submission_guard import VerificationSummary
+from vqcc.verifier_runner import DEFAULT_SALTS
 
 
 def verified_summary(path: Path, archive: Path | None = None) -> VerificationSummary:
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or data.get("all_salts_pass") is not True:
         raise ValueError(f"{path}: verification did not pass all salts")
+    tested_salts = data.get("salts_tested")
+    if (
+        data.get("stage") != "B"
+        or not isinstance(tested_salts, list)
+        or len(tested_salts) != len(DEFAULT_SALTS)
+        or any(not isinstance(salt, str) for salt in tested_salts)
+        or set(tested_salts) != set(DEFAULT_SALTS)
+    ):
+        raise ValueError(f"{path}: summary must cover all Stage B salts {list(DEFAULT_SALTS)!r}")
     digest = data.get("submission_zip_sha256")
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
         raise ValueError(f"{path}: missing or invalid submission SHA-256")
@@ -61,10 +71,12 @@ class GitHubReleases:
 
 
 def select_best(artifacts: Path, releases: Any | None = None) -> dict[str, Any]:
-    """Rank the built candidate and all non-draft releases by verified worst-salt GM.
+    """Select the highest-score archive that passes the exact upload gate.
 
-    Verify both hash and byte size before replacing any local files. A tie keeps
-    the already-built candidate. Failure to inspect a release aborts selection.
+    A candidate must pass all four Stage-B salts and its ZIP must match the
+    summary SHA-256. Incomplete or corrupt Releases are skipped; a tie keeps the
+    built candidate. The selected Release ZIP is verified before local files are
+    replaced, and a failed integrity check falls through to the next candidate.
     """
     releases = releases or GitHubReleases()
     artifacts.mkdir(parents=True, exist_ok=True)
@@ -80,35 +92,58 @@ def select_best(artifacts: Path, releases: Any | None = None) -> dict[str, Any]:
 
     with tempfile.TemporaryDirectory(prefix="vqcc-select-") as tmp:
         directory = Path(tmp)
+        release_candidates: list[tuple[float, str, Path, VerificationSummary]] = []
         for release in releases.list():
             if release.get("draft"):
                 continue
             names = {a.get("name") for a in release.get("assets", [])}
-            if "submission.zip" not in names:
+            if not {"submission.zip", "verification_summary.json"} <= names:
                 continue
-            tag = release["tag_name"]
-            if "verification_summary.json" not in names:
-                raise ValueError(f"{tag}: archive exists without verification summary")
-            # Every archive's summary must be readable to establish the maximum.
+            tag = release.get("tag_name")
+            if not isinstance(tag, str) or not tag:
+                continue
+            # Summary downloads are small. Keep each under a unique path while
+            # the client downloads later candidates to the same temporary dir.
             release_summary = releases.download(tag, "verification_summary.json", directory)
-            candidate = verified_summary(release_summary)
-            if best is None or candidate.worst_salt_gm_score > best[0]:
-                # Save the matching summary, since the next download overwrites it.
-                selected_summary = directory / "selected-summary.json"
-                shutil.copyfile(release_summary, selected_summary)
-                best = (candidate.worst_salt_gm_score, tag, candidate)
-        if best is None:
-            raise ValueError("No verified submission archive is available")
-        score, tag, candidate = best
-        if tag is not None:
+            try:
+                candidate = verified_summary(release_summary)
+            except (ValueError, TypeError, json.JSONDecodeError) as exc:
+                print(f"Release {tag} is not eligible: {exc}")
+                continue
+            summary_copy = directory / f"summary-{len(release_candidates)}.json"
+            shutil.copyfile(release_summary, summary_copy)
+            release_candidates.append(
+                (candidate.worst_salt_gm_score, tag, summary_copy, candidate)
+            )
+
+        for score, tag, selected_summary, candidate in sorted(
+            release_candidates, key=lambda item: item[0], reverse=True
+        ):
+            if best is not None and score <= best[0]:
+                break
+            # Verify candidates in descending score order so a corrupt highest
+            # Release cannot block a lower valid archive (or the built candidate).
             release_zip = releases.download(tag, "submission.zip", directory)
-            selected_summary = directory / "selected-summary.json"
-            verified_summary(selected_summary, release_zip)
-            # Do not touch the built candidate until the selected release is verified.
+            try:
+                verified_summary(selected_summary, release_zip)
+            except Exception as exc:
+                print(f"Release {tag} failed archive integrity checks: {exc}")
+                continue
             shutil.copyfile(release_zip, archive)
             shutil.copyfile(selected_summary, summary_path)
-        return {"source": tag or "built", "worst_salt_gm_score": score,
-                "submission_zip_sha256": candidate.submission_zip_sha256}
+            return {
+                "source": tag,
+                "worst_salt_gm_score": score,
+                "submission_zip_sha256": candidate.submission_zip_sha256,
+            }
+
+        if best is None:
+            raise ValueError("No fully verified submission archive is available")
+        return {
+            "source": "built",
+            "worst_salt_gm_score": best[0],
+            "submission_zip_sha256": best[2].submission_zip_sha256,
+        }
 
 
 def main() -> None:
