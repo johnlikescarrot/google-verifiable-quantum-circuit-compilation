@@ -462,24 +462,23 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 continue
             if "kmb" in e:
                 k = e["kmb"]
-                # Two census shapes exist: the streamed `.kmb` v2 header (carries
-                # num_bits/num_ops/two_operand_ops) and the kickmix fallback used
-                # for legacy files (only Q + operation_statistics). Render both
-                # instead of assuming the v2 keys are present.
-                if k.get("via") == "kickmix_fallback" or "num_bits" not in k:
-                    stats = k.get("operation_statistics", {})
-                    lines.append(f"- `.kmb` (kickmix fallback): Q=`{k.get('num_qubits')}`, "
-                                 f"file=`{k['file_bytes'] / 1e6:.1f} MB`")
-                    if stats:
-                        lines.append("- operation statistics: "
-                                     + ", ".join(f"`{name}`={val}" for name, val in stats.items()))
+                file_mb = float(k.get("file_bytes", 0) or 0) / 1e6
+                if "operation_statistics" in k:
+                    # kickmix fallback shape (small legacy .kmb): no v2 header fields.
+                    stats = k.get("operation_statistics") or {}
+                    lines.append(f"- `.kmb` (kickmix): Q=`{k.get('num_qubits', '?')}`, "
+                                 f"instructions=`{stats.get('num_instructions', '?')}`, "
+                                 f"toffoli-like=`{stats.get('num_toffoli_like', '?')}`, "
+                                 f"file=`{file_mb:.1f} MB`")
                 else:
-                    lines.append(f"- `.kmb` v2: Q=`{k['num_qubits']}`, bits=`{k['num_bits']}`, "
-                                 f"ops=`{k['num_ops']}`, two-operand ops=`{k['two_operand_ops']}`, "
-                                 f"file=`{k['file_bytes'] / 1e6:.1f} MB`")
+                    lines.append(f"- `.kmb` v2: Q=`{k.get('num_qubits', '?')}`, "
+                                 f"bits=`{k.get('num_bits', '?')}`, "
+                                 f"ops=`{k.get('num_ops', '?')}`, "
+                                 f"two-operand ops=`{k.get('two_operand_ops', '?')}`, "
+                                 f"file=`{file_mb:.1f} MB`")
                     if k.get("ops_packet_mismatch"):
                         lines.append(f"- ops packet mismatch: `{k['ops_packet_mismatch']}`")
-                    top = list(k.get("opcode_histogram", {}).items())[:8]
+                    top = list((k.get("opcode_histogram") or {}).items())[:8]
                     if top:
                         lines.append("- opcode histogram: " + ", ".join(f"`{op}` x{n}" for op, n in top))
             if "histogram" in e:

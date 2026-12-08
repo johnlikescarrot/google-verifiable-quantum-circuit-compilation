@@ -113,3 +113,74 @@ def test_main_writes_report(tmp_path: Path, monkeypatch):
     assert report["competition"] == "google-verifiable-quantum-circuit-compilation"
     assert report["leaderboard"]["top"][0]["score"] == "35.49916"
     assert "probed_at_utc" in report
+
+
+def test_probe_competition_kernels_paginates_and_stops_on_short_page():
+    """A short page ends pagination; a full page asks for the next one."""
+    full = [{"ref": f"o/k{i}", "title": "t", "score": None} for i in range(3)]
+    short = [{"ref": "o/last", "title": "t2", "score": 33.6}]
+
+    class _Paged(_Session):
+        def get(self, url, params=None, timeout=None):
+            path = url.replace(probe_kaggle.BASE, "")
+            self.calls.append((path, params))
+            return _Resp(full if params.get("page") == 1 else short)
+
+    sess = _Paged({})
+    out = probe_kaggle.probe_competition_kernels(sess, page_size=3, max_pages=5)
+    assert out["count"] == 4
+    assert [p["page"] for _, p in sess.calls] == [1, 2]
+    assert out["items"][-1]["ref"] == "o/last"
+    assert out["errors"] == []
+
+
+def test_probe_competition_kernels_stops_at_max_pages():
+    page = [{"ref": "o/k", "title": "t"} for _ in range(2)]
+
+    class _Always(_Session):
+        def get(self, url, params=None, timeout=None):
+            self.calls.append((url, params))
+            return _Resp(page)
+
+    sess = _Always({})
+    out = probe_kaggle.probe_competition_kernels(sess, page_size=2, max_pages=3)
+    assert len(sess.calls) == 3
+    assert out["count"] == 6
+
+
+def test_probe_competition_kernels_records_errors_without_raising():
+    sess = _Session({"/kernels/list": _Resp({}, status_code=429, text="slow down")})
+    out = probe_kaggle.probe_competition_kernels(sess)
+    assert out["count"] == 0
+    assert out["errors"][0]["__error__"] == "HTTP 429"
+
+
+def test_probe_competition_meta_falls_back_to_the_second_endpoint():
+    sess = _Session(
+        {
+            "/competitions/list": _Resp({}, status_code=403, text="forbidden"),
+            "/competitions/google-verifiable-quantum-circuit-compilation": {
+                "ref": "google-verifiable-quantum-circuit-compilation",
+                "title": "VQCC",
+                "deadline": "2027-01-13T00:00:00Z",
+            },
+        }
+    )
+    meta = probe_kaggle.probe_competition_meta(sess)
+    assert meta["title"] == "VQCC"
+    assert meta["deadline"].startswith("2027-01-13")
+
+
+def test_probe_competition_meta_reports_when_nothing_answers():
+    sess = _Session({})
+    meta = probe_kaggle.probe_competition_meta(sess)
+    assert meta["source"] is None
+    assert "no competition metadata endpoint answered" in meta["note"]
+
+
+def test_probe_disk_reports_sizes_and_free_space(tmp_path: Path):
+    (tmp_path / "downloads" / "top10").mkdir(parents=True)
+    (tmp_path / "downloads" / "top10" / "blob").write_bytes(b"x" * 11)
+    info = probe_kaggle.probe_disk(str(tmp_path))
+    assert info["dir_bytes"]["downloads/top10"] == 11
+    assert info["free_bytes"] > 0
