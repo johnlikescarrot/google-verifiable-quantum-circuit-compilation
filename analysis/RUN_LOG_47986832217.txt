@@ -1,0 +1,821 @@
+# job log for run 47986832217
+47986832217 Arena Solve completed/success arena/b7637629-google-verifiable-quantum-circ push
+
+# full log for run 47986832217
+solve	Set up job	﻿2026-12-08T04:32:21.5074384Z Current runner version: '2.338.2'
+solve	Set up job	2026-12-08T04:32:21.5095167Z ##[group]Runner Image Provisioner
+solve	Set up job	2026-12-08T04:32:21.5095875Z Hosted Compute Agent
+solve	Set up job	2026-12-08T04:32:21.5096320Z Version: 20261111.635
+solve	Set up job	2026-12-08T04:32:21.5096793Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+solve	Set up job	2026-12-08T04:32:21.5097351Z Build Date: 2026-11-11T01:49:01Z
+solve	Set up job	2026-12-08T04:32:21.5097821Z Worker ID: {328bff1f-8691-4230-ae54-25a879071ff8}
+solve	Set up job	2026-12-08T04:32:21.5098341Z Region: centralus
+solve	Set up job	2026-12-08T04:32:21.5098733Z Cloud: Azure
+solve	Set up job	2026-12-08T04:32:21.5099498Z ##[endgroup]
+solve	Set up job	2026-12-08T04:32:21.5100489Z ##[group]Operating System
+solve	Set up job	2026-12-08T04:32:21.5100914Z Ubuntu
+solve	Set up job	2026-12-08T04:32:21.5101335Z 26.04.1
+solve	Set up job	2026-12-08T04:32:21.5101701Z LTS
+solve	Set up job	2026-12-08T04:32:21.5102055Z ##[endgroup]
+solve	Set up job	2026-12-08T04:32:21.5102532Z ##[group]Runner Image
+solve	Set up job	2026-12-08T04:32:21.5103005Z Image: ubuntu-26.04
+solve	Set up job	2026-12-08T04:32:21.5103451Z Version: 20261129.15.1
+solve	Set up job	2026-12-08T04:32:21.5104168Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+solve	Set up job	2026-12-08T04:32:21.5105396Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+solve	Set up job	2026-12-08T04:32:21.5106039Z ##[endgroup]
+solve	Set up job	2026-12-08T04:32:21.5106901Z ##[group]GITHUB_TOKEN Permissions
+solve	Set up job	2026-12-08T04:32:21.5108247Z Actions: write
+solve	Set up job	2026-12-08T04:32:21.5108756Z Contents: write
+solve	Set up job	2026-12-08T04:32:21.5109459Z Metadata: read
+solve	Set up job	2026-12-08T04:32:21.5109881Z ##[endgroup]
+solve	Set up job	2026-12-08T04:32:21.5111445Z Secret source: Actions
+solve	Set up job	2026-12-08T04:32:21.5112179Z Cache mode: write
+solve	Set up job	2026-12-08T04:32:21.5112691Z Prepare workflow directory
+solve	Set up job	2026-12-08T04:32:21.5364220Z Prepare all required actions
+solve	Set up job	2026-12-08T04:32:21.5417384Z Getting action download info
+solve	Set up job	2026-12-08T04:32:21.7920132Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+solve	Set up job	2026-12-08T04:32:21.8676631Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+solve	Set up job	2026-12-08T04:32:21.9308538Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+solve	Set up job	2026-12-08T04:32:22.0302503Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+solve	Set up job	2026-12-08T04:32:22.2133998Z Complete job name: solve
+solve	Checkout	﻿2026-12-08T04:32:22.2776698Z ##[group]Run actions/checkout@v4
+solve	Checkout	2026-12-08T04:32:22.2777233Z with:
+solve	Checkout	2026-12-08T04:32:22.2777508Z   fetch-depth: 0
+solve	Checkout	2026-12-08T04:32:22.2777944Z   repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+solve	Checkout	2026-12-08T04:32:22.2780529Z   token: ***
+solve	Checkout	2026-12-08T04:32:22.2780806Z   ssh-strict: true
+solve	Checkout	2026-12-08T04:32:22.2781084Z   ssh-user: git
+solve	Checkout	2026-12-08T04:32:22.2781373Z   persist-credentials: true
+solve	Checkout	2026-12-08T04:32:22.2781690Z   clean: true
+solve	Checkout	2026-12-08T04:32:22.2781981Z   sparse-checkout-cone-mode: true
+solve	Checkout	2026-12-08T04:32:22.2782315Z   fetch-tags: false
+solve	Checkout	2026-12-08T04:32:22.2782602Z   show-progress: true
+solve	Checkout	2026-12-08T04:32:22.2782896Z   lfs: false
+solve	Checkout	2026-12-08T04:32:22.2783165Z   submodules: false
+solve	Checkout	2026-12-08T04:32:22.2783464Z   set-safe-directory: true
+solve	Checkout	2026-12-08T04:32:22.2783810Z   allow-unsafe-pr-checkout: false
+solve	Checkout	2026-12-08T04:32:22.2784235Z ##[endgroup]
+solve	Checkout	2026-12-08T04:32:22.5216958Z Syncing repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+solve	Checkout	2026-12-08T04:32:22.5219590Z ##[group]Getting Git version info
+solve	Checkout	2026-12-08T04:32:22.5221093Z Working directory is '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+solve	Checkout	2026-12-08T04:32:22.5222890Z [command]/usr/bin/git version
+solve	Checkout	2026-12-08T04:32:22.5223490Z git version 2.56.1
+solve	Checkout	2026-12-08T04:32:22.5225265Z ##[endgroup]
+solve	Checkout	2026-12-08T04:32:22.5229543Z Temporarily overriding HOME='/home/runner/work/_temp/5c36c490-b824-45fc-b2df-d564f2401860' before making global git config changes
+solve	Checkout	2026-12-08T04:32:22.5231136Z Adding repository directory to the temporary git global config as a safe directory
+solve	Checkout	2026-12-08T04:32:22.5233034Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+solve	Checkout	2026-12-08T04:32:22.5236324Z Deleting the contents of '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+solve	Checkout	2026-12-08T04:32:22.5238066Z ##[group]Initializing the repository
+solve	Checkout	2026-12-08T04:32:22.5239763Z [command]/usr/bin/git init /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+solve	Checkout	2026-12-08T04:32:22.5333754Z hint: Using 'master' as the name for the initial branch. This default branch name
+solve	Checkout	2026-12-08T04:32:22.5335002Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+solve	Checkout	2026-12-08T04:32:22.5336066Z hint: to use in all of your new repositories, which will suppress this warning,
+solve	Checkout	2026-12-08T04:32:22.5336977Z hint: call:
+solve	Checkout	2026-12-08T04:32:22.5337434Z hint:
+solve	Checkout	2026-12-08T04:32:22.5338012Z hint: 	git config --global init.defaultBranch <name>
+solve	Checkout	2026-12-08T04:32:22.5338693Z hint:
+solve	Checkout	2026-12-08T04:32:22.5339450Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+solve	Checkout	2026-12-08T04:32:22.5340551Z hint: 'development'. The just-created branch can be renamed via this command:
+solve	Checkout	2026-12-08T04:32:22.5341409Z hint:
+solve	Checkout	2026-12-08T04:32:22.5341886Z hint: 	git branch -m <name>
+solve	Checkout	2026-12-08T04:32:22.5342427Z hint:
+solve	Checkout	2026-12-08T04:32:22.5343161Z hint: Disable this message with "git config set advice.defaultBranchName false"
+solve	Checkout	2026-12-08T04:32:22.5349432Z Initialized empty Git repository in /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/.git/
+solve	Checkout	2026-12-08T04:32:22.5360259Z [command]/usr/bin/git remote add origin https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+solve	Checkout	2026-12-08T04:32:22.5418060Z ##[endgroup]
+solve	Checkout	2026-12-08T04:32:22.5419202Z ##[group]Disabling automatic garbage collection
+solve	Checkout	2026-12-08T04:32:22.5421143Z [command]/usr/bin/git config --local gc.auto 0
+solve	Checkout	2026-12-08T04:32:22.5491407Z ##[endgroup]
+solve	Checkout	2026-12-08T04:32:22.5492486Z ##[group]Setting up auth
+solve	Checkout	2026-12-08T04:32:22.5501812Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+solve	Checkout	2026-12-08T04:32:22.5561125Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+solve	Checkout	2026-12-08T04:32:22.6098117Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+solve	Checkout	2026-12-08T04:32:22.6130920Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+solve	Checkout	2026-12-08T04:32:22.6389350Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+solve	Checkout	2026-12-08T04:32:22.6424588Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+solve	Checkout	2026-12-08T04:32:22.6687455Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+solve	Checkout	2026-12-08T04:32:22.6726417Z ##[endgroup]
+solve	Checkout	2026-12-08T04:32:22.6727111Z ##[group]Fetching the repository
+solve	Checkout	2026-12-08T04:32:22.6733933Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+solve	Checkout	2026-12-08T04:32:23.3973027Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+solve	Checkout	2026-12-08T04:32:23.3974159Z  * [new branch]      arena/0252b5bf-google-verifiable-quantum-circ -> origin/arena/0252b5bf-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3974885Z  * [new branch]      arena/0c003e38-google-verifiable-quantum-circ -> origin/arena/0c003e38-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3975570Z  * [new branch]      arena/0feae576-google-verifiable-quantum-circ -> origin/arena/0feae576-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3976248Z  * [new branch]      arena/122eb94e-google-verifiable-quantum-circ -> origin/arena/122eb94e-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3977347Z  * [new branch]      arena/1534a7a7-google-verifiable-quantum-circ -> origin/arena/1534a7a7-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3978008Z  * [new branch]      arena/188c1e07-google-verifiable-quantum-circ -> origin/arena/188c1e07-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3978722Z  * [new branch]      arena/205cca08-google-verifiable-quantum-circ -> origin/arena/205cca08-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3979900Z  * [new branch]      arena/209e759e-google-verifiable-quantum-circ -> origin/arena/209e759e-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3981084Z  * [new branch]      arena/278b671d-google-verifiable-quantum-circ -> origin/arena/278b671d-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3981911Z  * [new branch]      arena/31419a2d-google-verifiable-quantum-circ -> origin/arena/31419a2d-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3982700Z  * [new branch]      arena/3c8b6617-google-verifiable-quantum-circ -> origin/arena/3c8b6617-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3983592Z  * [new branch]      arena/413f92a3-google-verifiable-quantum-circ -> origin/arena/413f92a3-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3984548Z  * [new branch]      arena/495b1170-google-verifiable-quantum-circ -> origin/arena/495b1170-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3985442Z  * [new branch]      arena/53661aeb-google-verifiable-quantum-circ -> origin/arena/53661aeb-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3986375Z  * [new branch]      arena/53a3918d-google-verifiable-quantum-circ -> origin/arena/53a3918d-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3987126Z  * [new branch]      arena/58371121-google-verifiable-quantum-circ -> origin/arena/58371121-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3987840Z  * [new branch]      arena/583d9b73-google-verifiable-quantum-circ -> origin/arena/583d9b73-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3988459Z  * [new branch]      arena/5ac217cf-dft-brot-jsweep -> origin/arena/5ac217cf-dft-brot-jsweep
+solve	Checkout	2026-12-08T04:32:23.3989171Z  * [new branch]      arena/5ac217cf-dft-collapse -> origin/arena/5ac217cf-dft-collapse
+solve	Checkout	2026-12-08T04:32:23.3989678Z  * [new branch]      arena/5ac217cf-fetch-run-log -> origin/arena/5ac217cf-fetch-run-log
+solve	Checkout	2026-12-08T04:32:23.3990551Z  * [new branch]      arena/60aa2250-google-verifiable-quantum-circ -> origin/arena/60aa2250-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3991375Z  * [new branch]      arena/61ee418a-google-verifiable-quantum-circ -> origin/arena/61ee418a-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3992361Z  * [new branch]      arena/686667db-google-verifiable-quantum-circ -> origin/arena/686667db-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3993168Z  * [new branch]      arena/6b10af05-google-verifiable-quantum-circ -> origin/arena/6b10af05-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3993978Z  * [new branch]      arena/6b2337c3-google-verifiable-quantum-circ -> origin/arena/6b2337c3-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3994809Z  * [new branch]      arena/6ee37fea-google-verifiable-quantum-circ -> origin/arena/6ee37fea-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3995622Z  * [new branch]      arena/6f66fe5d-google-verifiable-quantum-circ -> origin/arena/6f66fe5d-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3996453Z  * [new branch]      arena/71188850-google-verifiable-quantum-circ -> origin/arena/71188850-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3997393Z  * [new branch]      arena/74f61677-google-verifiable-quantum-circ -> origin/arena/74f61677-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3998331Z  * [new branch]      arena/76b74e5a-google-verifiable-quantum-circ -> origin/arena/76b74e5a-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.3999298Z  * [new branch]      arena/80777b57-google-verifiable-quantum-circ -> origin/arena/80777b57-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4000098Z  * [new branch]      arena/87f1c5d7-google-verifiable-quantum-circ -> origin/arena/87f1c5d7-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4001018Z  * [new branch]      arena/8d3f05fb-google-verifiable-quantum-circ -> origin/arena/8d3f05fb-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4001842Z  * [new branch]      arena/8d954ee2-google-verifiable-quantum-circ -> origin/arena/8d954ee2-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4002640Z  * [new branch]      arena/8ef60a14-google-verifiable-quantum-circ -> origin/arena/8ef60a14-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4003454Z  * [new branch]      arena/9e5982cd-google-verifiable-quantum-circ -> origin/arena/9e5982cd-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4004249Z  * [new branch]      arena/a252a518-google-verifiable-quantum-circ -> origin/arena/a252a518-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4005041Z  * [new branch]      arena/a2f37224-google-verifiable-quantum-circ -> origin/arena/a2f37224-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4005830Z  * [new branch]      arena/b0603048-google-verifiable-quantum-circ -> origin/arena/b0603048-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4006616Z  * [new branch]      arena/b49434f3-google-verifiable-quantum-circ -> origin/arena/b49434f3-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4007438Z  * [new branch]      arena/b7637629-google-verifiable-quantum-circ -> origin/arena/b7637629-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4008267Z  * [new branch]      arena/bad14830-google-verifiable-quantum-circ -> origin/arena/bad14830-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4009181Z  * [new branch]      arena/c049f388-google-verifiable-quantum-circ -> origin/arena/c049f388-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4009983Z  * [new branch]      arena/c141ffa7-google-verifiable-quantum-circ -> origin/arena/c141ffa7-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4010769Z  * [new branch]      arena/c1f0699d-google-verifiable-quantum-circ -> origin/arena/c1f0699d-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4011552Z  * [new branch]      arena/c4a505fe-google-verifiable-quantum-circ -> origin/arena/c4a505fe-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4012317Z  * [new branch]      arena/c54d442c-google-verifiable-quantum-circ -> origin/arena/c54d442c-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4013212Z  * [new branch]      arena/c70f89ec-google-verifiable-quantum-circ -> origin/arena/c70f89ec-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4013987Z  * [new branch]      arena/cdc2fad6-google-verifiable-quantum-circ -> origin/arena/cdc2fad6-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4014754Z  * [new branch]      arena/eba84235-google-verifiable-quantum-circ -> origin/arena/eba84235-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4015517Z  * [new branch]      arena/ee51261f-google-verifiable-quantum-circ -> origin/arena/ee51261f-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4016273Z  * [new branch]      arena/f0cd317d-google-verifiable-quantum-circ -> origin/arena/f0cd317d-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4017317Z  * [new branch]      arena/f92825b0-google-verifiable-quantum-circ -> origin/arena/f92825b0-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4018481Z  * [new branch]      arena/ff182afe-google-verifiable-quantum-circ -> origin/arena/ff182afe-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4019614Z  * [new branch]      arena/pr-a-evidence-bridge -> origin/arena/pr-a-evidence-bridge
+solve	Checkout	2026-12-08T04:32:23.4020426Z  * [new branch]      arena/pr-b-local-verifier -> origin/arena/pr-b-local-verifier
+solve	Checkout	2026-12-08T04:32:23.4021164Z  * [new branch]      arena/probe-fix-6b10af05 -> origin/arena/probe-fix-6b10af05
+solve	Checkout	2026-12-08T04:32:23.4021849Z  * [new branch]      diag/run-logs          -> origin/diag/run-logs
+solve	Checkout	2026-12-08T04:32:23.4022341Z  * [new branch]      main                   -> origin/main
+solve	Checkout	2026-12-08T04:32:23.4022830Z  * [new branch]      probe/verifier_src     -> origin/probe/verifier_src
+solve	Checkout	2026-12-08T04:32:23.4023479Z  * [new tag]         arena-38c9c78a3a5d     -> arena-38c9c78a3a5d
+solve	Checkout	2026-12-08T04:32:23.4024034Z  * [new tag]         arena-40861bdd6de0     -> arena-40861bdd6de0
+solve	Checkout	2026-12-08T04:32:23.4024555Z  * [new tag]         arena-dec6310efcbc     -> arena-dec6310efcbc
+solve	Checkout	2026-12-08T04:32:23.4025349Z  * [new tag]         candidate-38c9c78a3a5d -> candidate-38c9c78a3a5d
+solve	Checkout	2026-12-08T04:32:23.4026189Z  * [new tag]         candidate-40861bdd6de0 -> candidate-40861bdd6de0
+solve	Checkout	2026-12-08T04:32:23.4026722Z  * [new tag]         candidate-638e1a28eec2 -> candidate-638e1a28eec2
+solve	Checkout	2026-12-08T04:32:23.4027200Z  * [new tag]         candidate-73b2fb191fd2 -> candidate-73b2fb191fd2
+solve	Checkout	2026-12-08T04:32:23.4027672Z  * [new tag]         candidate-8744fbde8247 -> candidate-8744fbde8247
+solve	Checkout	2026-12-08T04:32:23.4028140Z  * [new tag]         candidate-dec6310efcbc -> candidate-dec6310efcbc
+solve	Checkout	2026-12-08T04:32:23.4028603Z  * [new tag]         solve-449b5f74cdd3     -> solve-449b5f74cdd3
+solve	Checkout	2026-12-08T04:32:23.4030163Z [command]/usr/bin/git branch --list --remote origin/arena/b7637629-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4030719Z   origin/arena/b7637629-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4031843Z [command]/usr/bin/git rev-parse refs/remotes/origin/arena/b7637629-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4047613Z 85af5989d74d7a807b5c07672d8535a4899e3f04
+solve	Checkout	2026-12-08T04:32:23.4056632Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +84cb7e41f02f8d517e75fd05899600ca0a4b3159:refs/remotes/origin/arena/b7637629-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4137477Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+solve	Checkout	2026-12-08T04:32:23.4138667Z  + 85af598...84cb7e4 84cb7e41f02f8d517e75fd05899600ca0a4b3159 -> origin/arena/b7637629-google-verifiable-quantum-circ  (forced update)
+solve	Checkout	2026-12-08T04:32:23.4142805Z ##[endgroup]
+solve	Checkout	2026-12-08T04:32:23.4143521Z ##[group]Determining the checkout info
+solve	Checkout	2026-12-08T04:32:23.4144226Z ##[endgroup]
+solve	Checkout	2026-12-08T04:32:23.4146669Z [command]/usr/bin/git sparse-checkout disable
+solve	Checkout	2026-12-08T04:32:23.4188017Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+solve	Checkout	2026-12-08T04:32:23.4214881Z ##[group]Checking out the ref
+solve	Checkout	2026-12-08T04:32:23.4217588Z [command]/usr/bin/git checkout --progress --force -B arena/b7637629-google-verifiable-quantum-circ refs/remotes/origin/arena/b7637629-google-verifiable-quantum-circ
+solve	Checkout	2026-12-08T04:32:23.4734803Z Switched to a new branch 'arena/b7637629-google-verifiable-quantum-circ'
+solve	Checkout	2026-12-08T04:32:23.4739142Z branch 'arena/b7637629-google-verifiable-quantum-circ' set up to track 'origin/arena/b7637629-google-verifiable-quantum-circ'.
+solve	Checkout	2026-12-08T04:32:23.4751401Z ##[endgroup]
+solve	Checkout	2026-12-08T04:32:23.4799409Z [command]/usr/bin/git log -1 --format=%H
+solve	Checkout	2026-12-08T04:32:23.4824874Z 84cb7e41f02f8d517e75fd05899600ca0a4b3159
+solve	Set up Python 3.13	﻿2026-12-08T04:32:23.5060956Z ##[group]Run actions/setup-python@v5
+solve	Set up Python 3.13	2026-12-08T04:32:23.5061297Z with:
+solve	Set up Python 3.13	2026-12-08T04:32:23.5061570Z   python-version: 3.13
+solve	Set up Python 3.13	2026-12-08T04:32:23.5061875Z   cache: pip
+solve	Set up Python 3.13	2026-12-08T04:32:23.5062137Z   check-latest: false
+solve	Set up Python 3.13	2026-12-08T04:32:23.5064162Z   token: ***
+solve	Set up Python 3.13	2026-12-08T04:32:23.5064437Z   update-environment: true
+solve	Set up Python 3.13	2026-12-08T04:32:23.5064751Z   allow-prereleases: false
+solve	Set up Python 3.13	2026-12-08T04:32:23.5065048Z   freethreaded: false
+solve	Set up Python 3.13	2026-12-08T04:32:23.5065322Z ##[endgroup]
+solve	Set up Python 3.13	2026-12-08T04:32:23.6065054Z ##[group]Installed versions
+solve	Set up Python 3.13	2026-12-08T04:32:23.6203111Z (node:2189) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+solve	Set up Python 3.13	2026-12-08T04:32:23.6204261Z (Use `node --trace-deprecation ...` to show where the warning was created)
+solve	Set up Python 3.13	2026-12-08T04:32:23.6204945Z Successfully set up CPython (3.13.18)
+solve	Set up Python 3.13	2026-12-08T04:32:23.6205768Z ##[endgroup]
+solve	Set up Python 3.13	2026-12-08T04:32:23.7097294Z [command]/opt/hostedtoolcache/Python/3.13.18/x64/bin/pip cache dir
+solve	Set up Python 3.13	2026-12-08T04:32:25.1586923Z /home/runner/.cache/pip
+solve	Set up Python 3.13	2026-12-08T04:32:25.3373238Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+solve	Set up Python 3.13	2026-12-08T04:32:25.3455258Z (node:2189) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+solve	Set up Python 3.13	2026-12-08T04:32:26.2027998Z Received 60390593 of 60390593 (100.0%), 83.6 MBs/sec
+solve	Set up Python 3.13	2026-12-08T04:32:26.2028449Z Cache Size: ~58 MB (60390593 B)
+solve	Set up Python 3.13	2026-12-08T04:32:26.2055585Z [command]/usr/bin/tar -xf /home/runner/work/_temp/961d1592-d425-49cf-b23f-951fba0ecb74/cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --use-compress-program unzstd
+solve	Set up Python 3.13	2026-12-08T04:32:26.3067538Z Cache restored successfully
+solve	Set up Python 3.13	2026-12-08T04:32:26.3105453Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+solve	Install dependencies	﻿2026-12-08T04:32:26.3341621Z ##[group]Run python -m pip install --upgrade pip
+solve	Install dependencies	2026-12-08T04:32:26.3341998Z ^[[36;1mpython -m pip install --upgrade pip^[[0m
+solve	Install dependencies	2026-12-08T04:32:26.3342225Z ^[[36;1mpip install -r requirements.txt^[[0m
+solve	Install dependencies	2026-12-08T04:32:26.3342424Z ^[[36;1mpip install -e . --no-deps^[[0m
+solve	Install dependencies	2026-12-08T04:32:26.3378800Z shell: /usr/bin/bash -e {0}
+solve	Install dependencies	2026-12-08T04:32:26.3379220Z env:
+solve	Install dependencies	2026-12-08T04:32:26.3379417Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Install dependencies	2026-12-08T04:32:26.3379720Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Install dependencies	2026-12-08T04:32:26.3380011Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Install dependencies	2026-12-08T04:32:26.3380267Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Install dependencies	2026-12-08T04:32:26.3380515Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Install dependencies	2026-12-08T04:32:26.3380776Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Install dependencies	2026-12-08T04:32:26.3380989Z ##[endgroup]
+solve	Install dependencies	2026-12-08T04:32:27.2784686Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (26.3)
+solve	Install dependencies	2026-12-08T04:32:27.8852031Z Collecting kaggle>=2.2.5 (from -r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:27.8864227Z   Using cached kaggle-2.2.5-py3-none-any.whl.metadata (17 kB)
+solve	Install dependencies	2026-12-08T04:32:27.9088714Z Collecting six>=1.16.0 (from -r requirements.txt (line 2))
+solve	Install dependencies	2026-12-08T04:32:27.9097674Z   Using cached six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+solve	Install dependencies	2026-12-08T04:32:28.0347450Z Collecting numpy>=2.0.0 (from -r requirements.txt (line 3))
+solve	Install dependencies	2026-12-08T04:32:28.0358213Z   Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+solve	Install dependencies	2026-12-08T04:32:28.0692534Z Collecting pyyaml>=6.0 (from -r requirements.txt (line 4))
+solve	Install dependencies	2026-12-08T04:32:28.0701609Z   Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+solve	Install dependencies	2026-12-08T04:32:28.1497468Z Collecting scipy>=1.14.0 (from -r requirements.txt (line 5))
+solve	Install dependencies	2026-12-08T04:32:28.1509773Z   Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+solve	Install dependencies	2026-12-08T04:32:28.1892158Z Collecting requests>=2.32.0 (from -r requirements.txt (line 6))
+solve	Install dependencies	2026-12-08T04:32:28.1902064Z   Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+solve	Install dependencies	2026-12-08T04:32:28.2216754Z Collecting pytest>=8.0.0 (from -r requirements.txt (line 7))
+solve	Install dependencies	2026-12-08T04:32:28.2226834Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+solve	Install dependencies	2026-12-08T04:32:28.2474892Z Collecting bleach (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.2484582Z   Using cached bleach-6.4.0-py3-none-any.whl.metadata (32 kB)
+solve	Install dependencies	2026-12-08T04:32:28.2728579Z Collecting certifi>=2026.10.19 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.2737630Z   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+solve	Install dependencies	2026-12-08T04:32:28.3424134Z Collecting jupytext (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.3912872Z   Downloading jupytext-1.19.8-py3-none-any.whl.metadata (15 kB)
+solve	Install dependencies	2026-12-08T04:32:28.4280061Z Collecting kagglesdk<1.0,>=0.1.38 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.4289076Z   Using cached kagglesdk-0.1.39-py3-none-any.whl.metadata (13 kB)
+solve	Install dependencies	2026-12-08T04:32:28.4566654Z Collecting packaging (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.4575480Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+solve	Install dependencies	2026-12-08T04:32:28.5484561Z Collecting protobuf (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.5495384Z   Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+solve	Install dependencies	2026-12-08T04:32:28.5695599Z Collecting python-dateutil (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.5703846Z   Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+solve	Install dependencies	2026-12-08T04:32:28.5955728Z Collecting python-dotenv (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.5966660Z   Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+solve	Install dependencies	2026-12-08T04:32:28.6218497Z Collecting python-slugify (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.6347429Z   Downloading python_slugify-9.2.1-py3-none-any.whl.metadata (13 kB)
+solve	Install dependencies	2026-12-08T04:32:28.6713698Z Collecting tqdm (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.6723148Z   Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+solve	Install dependencies	2026-12-08T04:32:28.7013044Z Collecting urllib3>=1.15.1 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.7021964Z   Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+solve	Install dependencies	2026-12-08T04:32:28.7875801Z Collecting charset_normalizer<4,>=2 (from requests>=2.32.0->-r requirements.txt (line 6))
+solve	Install dependencies	2026-12-08T04:32:28.7886883Z   Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+solve	Install dependencies	2026-12-08T04:32:28.8116358Z Collecting idna<4,>=2.5 (from requests>=2.32.0->-r requirements.txt (line 6))
+solve	Install dependencies	2026-12-08T04:32:28.8124950Z   Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+solve	Install dependencies	2026-12-08T04:32:28.8347214Z Collecting iniconfig>=2 (from pytest>=8.0.0->-r requirements.txt (line 7))
+solve	Install dependencies	2026-12-08T04:32:28.8355322Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+solve	Install dependencies	2026-12-08T04:32:28.8558840Z Collecting pluggy<2,>=1.6 (from pytest>=8.0.0->-r requirements.txt (line 7))
+solve	Install dependencies	2026-12-08T04:32:28.8567236Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+solve	Install dependencies	2026-12-08T04:32:28.8792456Z Collecting pygments>=2.15 (from pytest>=8.0.0->-r requirements.txt (line 7))
+solve	Install dependencies	2026-12-08T04:32:28.8801382Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+solve	Install dependencies	2026-12-08T04:32:28.9003921Z Collecting webencodings (from bleach->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.9012318Z   Using cached webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+solve	Install dependencies	2026-12-08T04:32:28.9243774Z Collecting markdown-it-py>=1.0 (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.9252866Z   Using cached markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+solve	Install dependencies	2026-12-08T04:32:28.9464074Z Collecting mdit-py-plugins (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.9473664Z   Using cached mdit_py_plugins-0.7.0-py3-none-any.whl.metadata (2.9 kB)
+solve	Install dependencies	2026-12-08T04:32:28.9698712Z Collecting nbformat (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.9707583Z   Using cached nbformat-5.11.1-py3-none-any.whl.metadata (3.7 kB)
+solve	Install dependencies	2026-12-08T04:32:28.9910235Z Collecting mdurl~=0.1 (from markdown-it-py>=1.0->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:28.9917882Z   Using cached mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+solve	Install dependencies	2026-12-08T04:32:29.0130192Z Collecting fastjsonschema>=2.15 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.0139095Z   Using cached fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
+solve	Install dependencies	2026-12-08T04:32:29.0387065Z Collecting jsonschema>=2.6 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.0395658Z   Using cached jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+solve	Install dependencies	2026-12-08T04:32:29.0661481Z Collecting jupyter-core!=5.0.*,>=4.12 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.0671461Z   Using cached jupyter_core-5.9.1-py3-none-any.whl.metadata (1.5 kB)
+solve	Install dependencies	2026-12-08T04:32:29.0932536Z Collecting traitlets>=5.1 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.0941320Z   Using cached traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+solve	Install dependencies	2026-12-08T04:32:29.1167267Z Collecting attrs>=22.2.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.1175533Z   Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+solve	Install dependencies	2026-12-08T04:32:29.1379855Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.1387888Z   Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+solve	Install dependencies	2026-12-08T04:32:29.1623286Z Collecting referencing>=0.28.4 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.1631748Z   Using cached referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+solve	Install dependencies	2026-12-08T04:32:29.3230683Z Collecting rpds-py>=0.25.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.3242666Z   Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+solve	Install dependencies	2026-12-08T04:32:29.3521529Z Collecting platformdirs>=2.5 (from jupyter-core!=5.0.*,>=4.12->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.3531214Z   Using cached platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
+solve	Install dependencies	2026-12-08T04:32:29.3775992Z Collecting tzdata (from python-dateutil->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.3785294Z   Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+solve	Install dependencies	2026-12-08T04:32:29.3980875Z Collecting text-unidecode>=1.3 (from python-slugify->kaggle>=2.2.5->-r requirements.txt (line 1))
+solve	Install dependencies	2026-12-08T04:32:29.3990140Z   Using cached text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4024162Z Using cached kaggle-2.2.5-py3-none-any.whl (140 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4033161Z Using cached kagglesdk-0.1.39-py3-none-any.whl (300 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4042011Z Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4049558Z Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+solve	Install dependencies	2026-12-08T04:32:29.4102335Z Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4112345Z Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+solve	Install dependencies	2026-12-08T04:32:29.4217825Z Using cached requests-2.34.2-py3-none-any.whl (73 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4227956Z Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4237170Z Using cached idna-3.21-py3-none-any.whl (69 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4245505Z Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4253376Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4261979Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4269225Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4276742Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4283928Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4291384Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+solve	Install dependencies	2026-12-08T04:32:29.4301836Z Using cached bleach-6.4.0-py3-none-any.whl (165 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4450188Z Downloading jupytext-1.19.8-py3-none-any.whl (234 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4762094Z Using cached markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4770285Z Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4777809Z Using cached mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4785832Z Using cached nbformat-5.11.1-py3-none-any.whl (79 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4793940Z Using cached fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4801579Z Using cached jsonschema-4.26.0-py3-none-any.whl (90 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4809172Z Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4816637Z Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4823975Z Using cached jupyter_core-5.9.1-py3-none-any.whl (29 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4831684Z Using cached platformdirs-4.14.9-py3-none-any.whl (94 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4839161Z Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4846431Z Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (370 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4854859Z Using cached traitlets-5.16.1-py3-none-any.whl (86 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4862547Z Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4871101Z Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+solve	Install dependencies	2026-12-08T04:32:29.4877942Z Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+solve	Install dependencies	2026-12-08T04:32:29.5007806Z Downloading python_slugify-9.2.1-py3-none-any.whl (17 kB)
+solve	Install dependencies	2026-12-08T04:32:29.5035539Z Using cached text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+solve	Install dependencies	2026-12-08T04:32:29.5043187Z Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+solve	Install dependencies	2026-12-08T04:32:29.5050593Z Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+solve	Install dependencies	2026-12-08T04:32:29.5058557Z Using cached webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+solve	Install dependencies	2026-12-08T04:32:29.6841683Z Installing collected packages: text-unidecode, webencodings, urllib3, tzdata, traitlets, tqdm, six, rpds-py, pyyaml, python-slugify, python-dotenv, pygments, protobuf, pluggy, platformdirs, packaging, numpy, mdurl, iniconfig, idna, fastjsonschema, charset_normalizer, certifi, attrs, scipy, requests, referencing, python-dateutil, pytest, markdown-it-py, jupyter-core, bleach, mdit-py-plugins, kagglesdk, jsonschema-specifications, jsonschema, nbformat, jupytext, kaggle
+solve	Install dependencies	2026-12-08T04:32:36.9029045Z 
+solve	Install dependencies	2026-12-08T04:32:36.9057654Z Successfully installed attrs-26.1.0 bleach-6.4.0 certifi-2026.11.20 charset_normalizer-3.5.3 fastjsonschema-2.22.3 idna-3.21 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 jupyter-core-5.9.1 jupytext-1.19.8 kaggle-2.2.5 kagglesdk-0.1.39 markdown-it-py-4.3.0 mdit-py-plugins-0.7.0 mdurl-0.1.2 nbformat-5.11.1 numpy-2.5.5 packaging-26.4 platformdirs-4.14.9 pluggy-1.7.0 protobuf-7.36.2 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 python-dotenv-1.2.4 python-slugify-9.2.1 pyyaml-6.0.4 referencing-0.37.0 requests-2.34.2 rpds-py-2026.9.1 scipy-1.18.1 six-1.17.0 text-unidecode-1.3 tqdm-4.70.1 traitlets-5.16.1 tzdata-2026.6 urllib3-2.8.0 webencodings-0.6.1
+solve	Install dependencies	2026-12-08T04:32:37.2743589Z Obtaining file:///home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+solve	Install dependencies	2026-12-08T04:32:37.2757289Z   Installing build dependencies: started
+solve	Install dependencies	2026-12-08T04:32:37.8427681Z   Installing build dependencies: finished with status 'done'
+solve	Install dependencies	2026-12-08T04:32:37.8433607Z   Checking if build backend supports build_editable: started
+solve	Install dependencies	2026-12-08T04:32:38.2080744Z   Checking if build backend supports build_editable: finished with status 'done'
+solve	Install dependencies	2026-12-08T04:32:38.2087795Z   Getting requirements to build editable: started
+solve	Install dependencies	2026-12-08T04:32:38.4665979Z   Getting requirements to build editable: finished with status 'done'
+solve	Install dependencies	2026-12-08T04:32:38.4674238Z   Preparing editable metadata (pyproject.toml): started
+solve	Install dependencies	2026-12-08T04:32:38.6137006Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+solve	Install dependencies	2026-12-08T04:32:38.6185441Z Building wheels for collected packages: vqcc
+solve	Install dependencies	2026-12-08T04:32:38.6214181Z   Building editable for vqcc (pyproject.toml): started
+solve	Install dependencies	2026-12-08T04:32:38.8116752Z   Building editable for vqcc (pyproject.toml): finished with status 'done'
+solve	Install dependencies	2026-12-08T04:32:38.8122155Z   Created wheel for vqcc: filename=vqcc-0.1.0-0.editable-py3-none-any.whl size=4452 sha256=15c185d7c3f7a94f73f5e6ed8959c8da0fbf4f116d5782871fcafff7d490f05e
+solve	Install dependencies	2026-12-08T04:32:38.8123086Z   Stored in directory: /tmp/pip-ephem-wheel-cache-pf91_wzq/wheels/b9/33/38/1260f6c0a5f6522f589f0559665a738eed8397c9c0213ad7e6
+solve	Install dependencies	2026-12-08T04:32:38.8142221Z Successfully built vqcc
+solve	Install dependencies	2026-12-08T04:32:38.8294847Z Installing collected packages: vqcc
+solve	Install dependencies	2026-12-08T04:32:38.8513232Z Successfully installed vqcc-0.1.0
+solve	Guard KAGGLE_API_TOKEN	﻿2026-12-08T04:32:38.9686623Z ##[group]Run if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9686928Z ^[[36;1mif [ -z "${KAGGLE_API_TOKEN:-}" ]; then^[[0m
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9687206Z ^[[36;1m  echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."^[[0m
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9687456Z ^[[36;1m  exit 1^[[0m
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9687590Z ^[[36;1mfi^[[0m
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9720195Z shell: /usr/bin/bash -e {0}
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9720378Z env:
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9720565Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9720853Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9721133Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9721390Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9721639Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9721894Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9722308Z   KAGGLE_API_TOKEN: ***
+solve	Guard KAGGLE_API_TOKEN	2026-12-08T04:32:38.9722507Z ##[endgroup]
+solve	Restore competition binaries cache	﻿2026-12-08T04:32:38.9882995Z ##[group]Run actions/cache/restore@v4
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9883182Z with:
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9883333Z   path: downloads/competition
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9883517Z   key: competition-binaries-v1
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9883704Z   restore-keys: competition-binaries-
+solve	Restore competition binaries cache	
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9883901Z   enableCrossOsArchive: false
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9884085Z   fail-on-cache-miss: false
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9884245Z   lookup-only: false
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9884394Z env:
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9884568Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9884847Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9885123Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9885370Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9885624Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9885876Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Restore competition binaries cache	2026-12-08T04:32:38.9886121Z ##[endgroup]
+solve	Restore competition binaries cache	2026-12-08T04:32:39.0705474Z (node:2335) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+solve	Restore competition binaries cache	2026-12-08T04:32:39.0765880Z (Use `node --trace-deprecation ...` to show where the warning was created)
+solve	Restore competition binaries cache	2026-12-08T04:32:39.2219768Z Cache hit for: competition-binaries-v1
+solve	Restore competition binaries cache	2026-12-08T04:32:39.2305147Z (node:2335) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+solve	Restore competition binaries cache	2026-12-08T04:32:40.0824157Z Received 61541683 of 61541683 (100.0%), 86.1 MBs/sec
+solve	Restore competition binaries cache	2026-12-08T04:32:40.0825873Z Cache Size: ~59 MB (61541683 B)
+solve	Restore competition binaries cache	2026-12-08T04:32:40.0877928Z [command]/usr/bin/tar -xf /home/runner/work/_temp/072e5349-b064-4083-bf97-2e92de53e9db/cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --use-compress-program unzstd
+solve	Restore competition binaries cache	2026-12-08T04:32:41.1265988Z Cache restored successfully
+solve	Restore competition binaries cache	2026-12-08T04:32:41.1447718Z Cache restored from key: competition-binaries-v1
+solve	Read-only Kaggle probe	﻿2026-12-08T04:32:41.1620479Z ##[group]Run set -euo pipefail
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1620734Z ^[[36;1mset -euo pipefail^[[0m
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1620915Z ^[[36;1mmkdir -p probe artifacts^[[0m
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1621320Z ^[[36;1mpython -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 60 || \^[[0m
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1621600Z ^[[36;1m  echo "::warning::probe failed"^[[0m
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1652151Z shell: /usr/bin/bash -e {0}
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1652327Z env:
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1652517Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1652798Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1653078Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1653328Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1653606Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1653861Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1654236Z   KAGGLE_API_TOKEN: ***
+solve	Read-only Kaggle probe	2026-12-08T04:32:41.1654437Z ##[endgroup]
+solve	Read-only Kaggle probe	2026-12-08T04:32:42.1204334Z leaderboard top: 35.60678
+solve	Read-only Kaggle probe	2026-12-08T04:32:42.1204740Z my submissions: 15 (today 5)
+solve	Download competition essentials (kickmix + verifier sources)	﻿2026-12-08T04:32:42.1430151Z ##[group]Run set -euo pipefail
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1430540Z ^[[36;1mset -euo pipefail^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1430809Z ^[[36;1mpython - <<'PY'^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1431085Z ^[[36;1mfrom pathlib import Path^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1431434Z ^[[36;1mfrom vqcc.kaggle_client import KaggleClient^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1431765Z ^[[36;1m^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1432103Z ^[[36;1mneed = not Path("downloads/competition/kickmix/kickmix.so").is_file()^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1432720Z ^[[36;1mneed = need or not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file()^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1433186Z ^[[36;1mif not need:^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1433499Z ^[[36;1m    print("competition essentials already cached")^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1433847Z ^[[36;1m    raise SystemExit(0)^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1434141Z ^[[36;1mc = KaggleClient(work_dir=".")^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1434542Z ^[[36;1mfiles = c.download_competition_essentials(output_dir="downloads")^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1435021Z ^[[36;1mprint(f"downloaded {len(files)} competition files")^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1435418Z ^[[36;1mPY^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1478407Z shell: /usr/bin/bash -e {0}
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1478712Z env:
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1479220Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1479690Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1480146Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1480548Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1480966Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1481378Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1481934Z   KAGGLE_API_TOKEN: ***
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.1482191Z ##[endgroup]
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-08T04:32:42.2478643Z competition essentials already cached
+solve	Save competition binaries cache	﻿2026-12-08T04:32:42.2741488Z ##[group]Run actions/cache/save@v4
+solve	Save competition binaries cache	2026-12-08T04:32:42.2741690Z with:
+solve	Save competition binaries cache	2026-12-08T04:32:42.2741842Z   path: downloads/competition
+solve	Save competition binaries cache	2026-12-08T04:32:42.2742039Z   key: competition-binaries-v1
+solve	Save competition binaries cache	2026-12-08T04:32:42.2742225Z   enableCrossOsArchive: false
+solve	Save competition binaries cache	2026-12-08T04:32:42.2742386Z env:
+solve	Save competition binaries cache	2026-12-08T04:32:42.2742561Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Save competition binaries cache	2026-12-08T04:32:42.2742853Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Save competition binaries cache	2026-12-08T04:32:42.2743130Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Save competition binaries cache	2026-12-08T04:32:42.2743389Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Save competition binaries cache	2026-12-08T04:32:42.2743647Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Save competition binaries cache	2026-12-08T04:32:42.2743913Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Save competition binaries cache	2026-12-08T04:32:42.2744130Z ##[endgroup]
+solve	Save competition binaries cache	2026-12-08T04:32:42.3574534Z (node:2358) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+solve	Save competition binaries cache	2026-12-08T04:32:42.3575152Z (Use `node --trace-deprecation ...` to show where the warning was created)
+solve	Save competition binaries cache	2026-12-08T04:32:42.3705827Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --files-from manifest.txt --use-compress-program zstdmt
+solve	Save competition binaries cache	2026-12-08T04:32:43.2340703Z Failed to save: Unable to reserve cache with key competition-binaries-v1, another job may be creating this cache.
+solve	Save competition binaries cache	2026-12-08T04:32:43.2411055Z ##[warning]Cache save failed.
+solve	Harvest top public kernel outputs	﻿2026-12-08T04:32:43.2505146Z ##[group]Run set -euo pipefail
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2505389Z ^[[36;1mset -euo pipefail^[[0m
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2505648Z ^[[36;1mpython -m vqcc.harvest \^[[0m
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2505908Z ^[[36;1m  --work-dir . \^[[0m
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2506150Z ^[[36;1m  --mode assets \^[[0m
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2506523Z ^[[36;1m  --limit "25" \^[[0m
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2506828Z ^[[36;1m  --out-json harvest/harvest_report.json \^[[0m
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2507213Z ^[[36;1m  --selection-json harvest/selection.json || true^[[0m
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2537593Z shell: /usr/bin/bash -e {0}
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2537892Z env:
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2538215Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2538575Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2539167Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2539559Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2539885Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2540341Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2554008Z   KAGGLE_API_TOKEN: ***
+solve	Harvest top public kernel outputs	2026-12-08T04:32:43.2554251Z ##[endgroup]
+solve	Harvest top public kernel outputs	2026-12-08T04:48:26.0736641Z Harvested 247 assets from 25 kernels; selection ready=True blockers=[]
+solve	Harvest summary	﻿2026-12-08T04:48:26.1311781Z ##[group]Run python - <<'PY'
+solve	Harvest summary	2026-12-08T04:48:26.1312036Z ^[[36;1mpython - <<'PY'^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1312284Z ^[[36;1mimport json^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1312441Z ^[[36;1mfrom pathlib import Path^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1312662Z ^[[36;1mp = Path("harvest/harvest_report.json")^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1312872Z ^[[36;1mif not p.is_file():^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1313154Z ^[[36;1m    print("::warning::harvest report missing")^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1313368Z ^[[36;1m    raise SystemExit(0)^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1313551Z ^[[36;1md = json.loads(p.read_text())^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1313932Z ^[[36;1mprint(f"kernels listed: {d.get('kernels_listed')} assets: {len(d.get('assets') or [])}")^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1314238Z ^[[36;1mfor e in (d.get("entries") or [])[:30]:^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1314658Z ^[[36;1m    print(f" - rank {e.get('rank'):>2} {e.get('ref')} files={e.get('files_listed')} dl={len(e.get('downloaded') or [])}")^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1314973Z ^[[36;1mPY^[[0m
+solve	Harvest summary	2026-12-08T04:48:26.1346985Z shell: /usr/bin/bash -e {0}
+solve	Harvest summary	2026-12-08T04:48:26.1347226Z env:
+solve	Harvest summary	2026-12-08T04:48:26.1347419Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Harvest summary	2026-12-08T04:48:26.1347702Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Harvest summary	2026-12-08T04:48:26.1347984Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Harvest summary	2026-12-08T04:48:26.1348236Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Harvest summary	2026-12-08T04:48:26.1348484Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Harvest summary	2026-12-08T04:48:26.1348744Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Harvest summary	2026-12-08T04:48:26.1349153Z ##[endgroup]
+solve	Harvest summary	2026-12-08T04:48:26.1590081Z kernels listed: 50 assets: 247
+solve	Harvest summary	2026-12-08T04:48:26.1590446Z  - rank  1 prvsiyan/verifier-guided-quantum-circuit-optimization files=87 dl=79
+solve	Harvest summary	2026-12-08T04:48:26.1590837Z  - rank  2 kozykappa/vqcc-33-62521-sota-apex-tightness-audit files=20 dl=20
+solve	Harvest summary	2026-12-08T04:48:26.1591214Z  - rank  3 dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction files=2 dl=2
+solve	Harvest summary	2026-12-08T04:48:26.1591608Z  - rank  4 areebbb/qai-trim-the-loader-tune-the-circuit-33-62521 files=10 dl=4
+solve	Harvest summary	2026-12-08T04:48:26.1591977Z  - rank  5 alexchilton/33-63-lb-which-circuits-survive-private-salt files=1 dl=1
+solve	Harvest summary	2026-12-08T04:48:26.1592562Z  - rank  6 ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex files=20 dl=19
+solve	Harvest summary	2026-12-08T04:48:26.1592923Z  - rank  7 mzishran/google-quantum-ai-short-loader-and-exact-refit files=4 dl=3
+solve	Harvest summary	2026-12-08T04:48:26.1593300Z  - rank  8 mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader files=4 dl=3
+solve	Harvest summary	2026-12-08T04:48:26.1593709Z  - rank  9 ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1594038Z  - rank 10 lestep/vqcc-hybrid-v36 files=97 dl=95
+solve	Harvest summary	2026-12-08T04:48:26.1594323Z  - rank 11 goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521 files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1594658Z  - rank 12 mandavisingh/vqcc-33-62521-credited-apex-archive files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1594982Z  - rank 13 qiuqiuh/qcc-33-62521-verified-frontier-portfolio files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1595287Z  - rank 14 mos3santos/quantum-ai-vqcc-33-623 files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1595548Z  - rank 15 mos3santos/quantum-ai-vqcc-33-62520 files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1595817Z  - rank 16 mos3santos/google-quantum-ai-test2 files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1596074Z  - rank 17 avazaku/gauge-prox-sign-copy-qrom files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1596339Z  - rank 18 zhurunda/vqcc-verified-sota-portfolio files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1596632Z  - rank 19 atakanaldemir/qcc-cost-surface-and-phase-checks files=5 dl=4
+solve	Harvest summary	2026-12-08T04:48:26.1596969Z  - rank 20 evgendvorkin/google-quantum-ai-deep-eda-with-analogies files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1597308Z  - rank 21 maoxin123/qcc-33-625-3-224-ccx-chemistry-loader files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1597634Z  - rank 22 manwithacat/the-real-150k-was-the-friends-we-made files=49 dl=14
+solve	Harvest summary	2026-12-08T04:48:26.1597928Z  - rank 23 jazivxt/quantum-ready-payments files=4 dl=3
+solve	Harvest summary	2026-12-08T04:48:26.1598237Z  - rank 24 shoryakumarmishra/vqcc-rebuild-areebbb-33-62347-credited files=0 dl=0
+solve	Harvest summary	2026-12-08T04:48:26.1598747Z  - rank 25 kozykappa/vqcc-33-62344-where-the-frontier-is-tight files=0 dl=0
+solve	Verify all portfolios and select the best	﻿2026-12-08T04:48:26.1650543Z ##[group]Run set -euo pipefail
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1650781Z ^[[36;1mset -euo pipefail^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1650971Z ^[[36;1mpython -m vqcc.portfolio_search \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1651164Z ^[[36;1m  --work-dir . \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1651356Z ^[[36;1m  --report harvest/harvest_report.json \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1651587Z ^[[36;1m  --out artifacts/portfolio_search.json \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1651807Z ^[[36;1m  --stage-dir artifacts/_chosen_stage \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1652027Z ^[[36;1m  --out-zip artifacts/submission.zip \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1652263Z ^[[36;1m  --summary-out artifacts/verification_summary.json \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1652493Z ^[[36;1m  --max-portfolios "40" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1652672Z ^[[36;1m  --salts ",private-1" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1652854Z ^[[36;1m  --stage-a-shots-x "64" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1653033Z ^[[36;1m  --stage-a-dqi-shots "8192" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1653220Z ^[[36;1m  --stage-a-dfth-shots 4 \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1653394Z ^[[36;1m  --budget-minutes "220" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1653600Z ^[[36;1m  --brot-sweep "6,5,4"^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1682454Z shell: /usr/bin/bash -e {0}
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1682628Z env:
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1682812Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1683100Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1683380Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1683641Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1683892Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1684149Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1684534Z   KAGGLE_API_TOKEN: ***
+solve	Verify all portfolios and select the best	2026-12-08T04:48:26.1684698Z ##[endgroup]
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7499402Z unique components: {'invsqrt': 3, 'dqi': 4, 'dfthcsos': 6}
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7501552Z ##[warning]brot4: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7502903Z ##[warning]brot5: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7506948Z ##[warning]brot6: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7508070Z ##[warning]brot4: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7509333Z ##[warning]brot5: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7510464Z ##[warning]brot6: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7516019Z ##[warning]brot4: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7517273Z ##[warning]brot5: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7518546Z ##[warning]brot6: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7519888Z ##[warning]brot4: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7521125Z ##[warning]brot5: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7522305Z ##[warning]brot6: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7523039Z ##[warning]brot4: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7523786Z ##[warning]brot5: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7524616Z ##[warning]brot6: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7525646Z ##[warning]brot4: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7526419Z ##[warning]brot5: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7527279Z ##[warning]brot6: re-quantised family produced no angle files
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7527899Z [invsqrt] 19ac00a3612d PASS cost=60127.786384860774 err=
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7528139Z [invsqrt] e8c461d39803 PASS cost=2022483.3220464978 err=
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7528369Z [invsqrt] 67651dbed775 PASS cost=60127.792133408024 err=
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7528595Z [dqi] 3fb3bafb43fe PASS cost=513090101848.92426 err=
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7528815Z [dqi] 0af13d330e75 PASS cost=513097651129.111 err=
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7529275Z [dqi] 6f292c66cf0b PASS cost=513088418705.3836 err=
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7529612Z [dqi] 57537566e6b8 PASS cost=513067360885.64905 err=
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7530301Z [dfthcsos] 27ee56ef7383 PASS cost=244258684.8030597 err=error_1=0.0199999999599992 exceeds margin limit 0.0199999; error_2=0.019999999961711066 exceeds margin limit 0.0199999
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7530962Z [dfthcsos] c31683db370d PASS cost=244258684.73209146 err=error_1=0.01999999996999988 exceeds margin limit 0.0199999; error_2=0.019999999969999953 exceeds margin limit 0.0199999
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7531613Z [dfthcsos] 91b65cdf2bee PASS cost=244309440.86447397 err=error_1=0.019999999960000157 exceeds margin limit 0.0199999; error_2=0.019999999961070578 exceeds margin limit 0.0199999
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7532258Z [dfthcsos] 738527f3287c PASS cost=244258684.73074841 err=error_1=0.019999999960002852 exceeds margin limit 0.0199999; error_2=0.019999999962316405 exceeds margin limit 0.0199999
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7533265Z [dfthcsos] 556125f9099b PASS cost=244258684.73075742 err=error_1=0.01999999999250117 exceeds margin limit 0.0199999; error_2=0.019999999992500052 exceeds margin limit 0.0199999
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7534338Z [dfthcsos] 738527f3287c PASS cost=244258684.73074841 err=error_1=0.019999999960002852 exceeds margin limit 0.0199999; error_2=0.019999999962316405 exceeds margin limit 0.0199999
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7535107Z ranked 72 portfolios; best GM on salt '' = 28.27378
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7535552Z   verify 19ac00a3/57537566/738527f3 worst=28.27354 pass=True
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7536410Z packed /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/artifacts/submission.zip (150670284 bytes) sha256=656b555c0cd8
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7537616Z zip contents: ['dfthcsos/angle_k_0.kmb', 'dfthcsos/angle_k_1.kmb', 'dfthcsos/angle_k_10.kmb', 'dfthcsos/angle_k_11.kmb', 'dfthcsos/angle_k_12.kmb', 'dfthcsos/angle_k_13.kmb'] ...
+solve	Verify all portfolios and select the best	2026-12-08T05:14:23.7538313Z best worst-salt GM = 28.27354
+solve	Portfolio search summary	﻿2026-12-08T05:14:23.7984308Z ##[group]Run python - <<'PY'
+solve	Portfolio search summary	2026-12-08T05:14:23.7984567Z ^[[36;1mpython - <<'PY'^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7984864Z ^[[36;1mimport json^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7985025Z ^[[36;1mfrom pathlib import Path^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7985239Z ^[[36;1mp = Path("artifacts/portfolio_search.json")^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7985452Z ^[[36;1mif not p.is_file():^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7985669Z ^[[36;1m    print("::warning::portfolio search report missing")^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7985903Z ^[[36;1m    raise SystemExit(0)^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7986086Z ^[[36;1md = json.loads(p.read_text())^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7986329Z ^[[36;1mprint("best:", json.dumps(d.get("best"), indent=2)[:2000])^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7986604Z ^[[36;1mprint("unique components:", d.get("unique_components"))^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7986851Z ^[[36;1mfor row in (d.get("ranked") or [])[:20]:^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7987256Z ^[[36;1m    print(f" {row.get('gm'):.5f}  inv={row.get('invsqrt_sha','')[:10]} dqi={row.get('dqi_sha','')[:10]} dft={row.get('dfthcsos_sha','')[:10]} costs={row.get('costs')}")^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.7987668Z ^[[36;1mPY^[[0m
+solve	Portfolio search summary	2026-12-08T05:14:23.8069659Z shell: /usr/bin/bash -e {0}
+solve	Portfolio search summary	2026-12-08T05:14:23.8069857Z env:
+solve	Portfolio search summary	2026-12-08T05:14:23.8070058Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Portfolio search summary	2026-12-08T05:14:23.8070357Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Portfolio search summary	2026-12-08T05:14:23.8070646Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Portfolio search summary	2026-12-08T05:14:23.8070900Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Portfolio search summary	2026-12-08T05:14:23.8071158Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Portfolio search summary	2026-12-08T05:14:23.8071416Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Portfolio search summary	2026-12-08T05:14:23.8071640Z ##[endgroup]
+solve	Portfolio search summary	2026-12-08T05:14:23.8298019Z best: {
+solve	Portfolio search summary	2026-12-08T05:14:23.8298299Z   "gm": 28.27354091194789,
+solve	Portfolio search summary	2026-12-08T05:14:23.8298563Z   "all_salts_pass": true,
+solve	Portfolio search summary	2026-12-08T05:14:23.8299017Z   "invsqrt_sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+solve	Portfolio search summary	2026-12-08T05:14:23.8299429Z   "dqi_sha256": "57537566e6b86a5217632d77c1840798c93be430b8ff8a487b06dd46c2752d21",
+solve	Portfolio search summary	2026-12-08T05:14:23.8301920Z   "dfthcsos_fingerprint": "738527f3287ca96d8083c56514931e71eed9496be7dadbdc3b400f6dbb3ca137:f5edd89038c4a6a7871c1fe86ff33242e147ad1b2a840758e503f27c6c7de7ea:0022d6b17fa7d8d0189194926e2d602ae2a14f4ce13fe41086969822d878b0b5:e6b62ad9444b7f0a16e2e76d1f79961ed1b8a78ab8c4ff5fc85902bffa5e3107:6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1:15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2:7807ab5702bc1f41444e355cebcd41abf7a28ac7f5ae3d1213775f5b2ccb2373:29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a:b7724a543b5c462f8287d6fa9e1ec2e77ddd0806ef341aaeb15bb1b556e3a4cf:7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b:9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176:4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2:f4c95d1e12579ebdb119443da1ee36926d0018529904300965176cd47302d38d:21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e:88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15:0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
+solve	Portfolio search summary	2026-12-08T05:14:23.8304444Z   "costs": {
+solve	Portfolio search summary	2026-12-08T05:14:23.8304589Z     "invsqrt": 60127.786384860774,
+solve	Portfolio search summary	2026-12-08T05:14:23.8304803Z     "dqi": 513067360885.64905,
+solve	Portfolio search summary	2026-12-08T05:14:23.8304971Z     "dfthcsos": 244258684.73074841
+solve	Portfolio search summary	2026-12-08T05:14:23.8305137Z   },
+solve	Portfolio search summary	2026-12-08T05:14:23.8305388Z   "submission_zip_sha256": "656b555c0cd87cdb6b8f737bc112f4aaec832f3ea4cd2801f4c0777896e3d841"
+solve	Portfolio search summary	2026-12-08T05:14:23.8305679Z }
+solve	Portfolio search summary	2026-12-08T05:14:23.8305861Z unique components: {'invsqrt': 3, 'dqi': 4, 'dfthcsos': 6}
+solve	Portfolio search summary	2026-12-08T05:14:23.8306277Z  28.27378  inv=19ac00a361 dqi=57537566e6 dft=738527f328 costs={'invsqrt': 60127.786384860774, 'dqi': 513067360885.64905, 'dfthcsos': 244258684.73074841}
+solve	Upload artifacts	﻿2026-12-08T05:14:23.8404162Z ##[group]Run actions/upload-artifact@v4
+solve	Upload artifacts	2026-12-08T05:14:23.8404370Z with:
+solve	Upload artifacts	2026-12-08T05:14:23.8404506Z   name: arena-solve
+solve	Upload artifacts	2026-12-08T05:14:23.8405007Z   path: artifacts/submission.zip
+solve	Upload artifacts	artifacts/verification_summary.json
+solve	Upload artifacts	artifacts/submission_result.json
+solve	Upload artifacts	artifacts/portfolio_search.json
+solve	Upload artifacts	harvest/harvest_report.json
+solve	Upload artifacts	harvest/selection.json
+solve	Upload artifacts	probe/kaggle_state.json
+solve	Upload artifacts	
+solve	Upload artifacts	2026-12-08T05:14:23.8405684Z   if-no-files-found: warn
+solve	Upload artifacts	2026-12-08T05:14:23.8405849Z   retention-days: 7
+solve	Upload artifacts	2026-12-08T05:14:23.8405994Z   compression-level: 6
+solve	Upload artifacts	2026-12-08T05:14:23.8406153Z   overwrite: false
+solve	Upload artifacts	2026-12-08T05:14:23.8406306Z   include-hidden-files: false
+solve	Upload artifacts	2026-12-08T05:14:23.8406470Z env:
+solve	Upload artifacts	2026-12-08T05:14:23.8406645Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Upload artifacts	2026-12-08T05:14:23.8406926Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Upload artifacts	2026-12-08T05:14:23.8407210Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Upload artifacts	2026-12-08T05:14:23.8407460Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Upload artifacts	2026-12-08T05:14:23.8407754Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Upload artifacts	2026-12-08T05:14:23.8408012Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Upload artifacts	2026-12-08T05:14:23.8408224Z ##[endgroup]
+solve	Upload artifacts	2026-12-08T05:14:23.9699637Z (node:3093) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+solve	Upload artifacts	2026-12-08T05:14:23.9706775Z (Use `node --trace-deprecation ...` to show where the warning was created)
+solve	Upload artifacts	2026-12-08T05:14:23.9807687Z Multiple search paths detected. Calculating the least common ancestor of all paths
+solve	Upload artifacts	2026-12-08T05:14:23.9809408Z The least common ancestor is /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation. This will be the root directory of the artifact
+solve	Upload artifacts	2026-12-08T05:14:23.9810093Z With the provided path, there will be 6 files uploaded
+solve	Upload artifacts	2026-12-08T05:14:23.9810416Z Artifact name is valid!
+solve	Upload artifacts	2026-12-08T05:14:23.9810630Z Root directory input is valid!
+solve	Upload artifacts	2026-12-08T05:14:24.2655740Z Beginning upload of artifact content to blob storage
+solve	Upload artifacts	2026-12-08T05:14:24.4977705Z (node:3093) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+solve	Upload artifacts	2026-12-08T05:14:24.9845805Z Uploaded bytes 8388608
+solve	Upload artifacts	2026-12-08T05:14:25.1647138Z Uploaded bytes 16777216
+solve	Upload artifacts	2026-12-08T05:14:25.3541258Z Uploaded bytes 25165824
+solve	Upload artifacts	2026-12-08T05:14:25.5083206Z Uploaded bytes 33554432
+solve	Upload artifacts	2026-12-08T05:14:25.6121875Z Uploaded bytes 41943040
+solve	Upload artifacts	2026-12-08T05:14:25.8287747Z Uploaded bytes 50331648
+solve	Upload artifacts	2026-12-08T05:14:26.1651299Z Uploaded bytes 58720256
+solve	Upload artifacts	2026-12-08T05:14:26.4205414Z Uploaded bytes 67108864
+solve	Upload artifacts	2026-12-08T05:14:26.6537299Z Uploaded bytes 75497472
+solve	Upload artifacts	2026-12-08T05:14:26.9598362Z Uploaded bytes 83886080
+solve	Upload artifacts	2026-12-08T05:14:27.1106372Z Uploaded bytes 92274688
+solve	Upload artifacts	2026-12-08T05:14:27.2728825Z Uploaded bytes 100663296
+solve	Upload artifacts	2026-12-08T05:14:27.5121764Z Uploaded bytes 109051904
+solve	Upload artifacts	2026-12-08T05:14:27.7800022Z Uploaded bytes 117440512
+solve	Upload artifacts	2026-12-08T05:14:27.9311717Z Uploaded bytes 123403212
+solve	Upload artifacts	2026-12-08T05:14:27.9775023Z Finished uploading artifact content to blob storage!
+solve	Upload artifacts	2026-12-08T05:14:27.9777390Z SHA256 digest of uploaded artifact zip is 83b088050de5d8c8e0dcf3d03387d5450605f2f6591881dd5cfa09a31fa8e5ff
+solve	Upload artifacts	2026-12-08T05:14:27.9779320Z Finalizing artifact upload
+solve	Upload artifacts	2026-12-08T05:14:28.3084682Z Artifact arena-solve.zip successfully finalized. Artifact ID 16138116250
+solve	Upload artifacts	2026-12-08T05:14:28.3085428Z Artifact arena-solve has been successfully uploaded! Final size is 123403212 bytes. Artifact ID is 16138116250
+solve	Upload artifacts	2026-12-08T05:14:28.3091082Z Artifact download URL: https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/47986832217/artifacts/16138116250
+solve	Publish release with submission.zip	﻿2026-12-08T05:14:28.5540891Z ##[group]Run set -euo pipefail
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5541166Z ^[[36;1mset -euo pipefail^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5541397Z ^[[36;1mSHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5541934Z ^[[36;1mGM="$(python -c "import json,os; p='artifacts/verification_summary.json'; print(json.load(open(p)).get('worst_salt_gm_score','n/a') if os.path.exists(p) else 'n/a')" || echo n/a)"^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5542800Z ^[[36;1mREF="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('submission_ref') if os.path.exists(p) else None)" || echo None)"^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5543468Z ^[[36;1mSCORE="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('public_score') if os.path.exists(p) else None)" || echo None)"^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5543908Z ^[[36;1mTAG="solve-${SHA12}"^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5544199Z ^[[36;1mNOTES="sha256=${SHA12} local_worst_salt_gm=${GM} kaggle_ref=${REF} kaggle_public=${SCORE}"^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5544538Z ^[[36;1mFILES="artifacts/submission.zip"^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5544907Z ^[[36;1mfor f in artifacts/verification_summary.json artifacts/portfolio_search.json artifacts/submission_result.json; do^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5545274Z ^[[36;1m  [ -f "$f" ] && FILES="$FILES $f"^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5545468Z ^[[36;1mdone^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5545661Z ^[[36;1mif gh release view "$TAG" >/dev/null 2>&1; then^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5545913Z ^[[36;1m  gh release upload "$TAG" $FILES --clobber^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5546118Z ^[[36;1melse^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5546440Z ^[[36;1m  gh release create "$TAG" $FILES --title "Solve candidate ${SHA12} (local GM ${GM}, kaggle ${SCORE})" --notes "$NOTES" --prerelease^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5546794Z ^[[36;1mfi^[[0m
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5577582Z shell: /usr/bin/bash -e {0}
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5577778Z env:
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5577971Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5578267Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5578562Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5578823Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5579172Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5579435Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5581382Z   GH_TOKEN: ***
+solve	Publish release with submission.zip	2026-12-08T05:14:28.5581547Z ##[endgroup]
+solve	Publish release with submission.zip	2026-12-08T05:14:36.2080181Z https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/releases/tag/solve-656b555c0cd8
+solve	Commit small reports	﻿2026-12-08T05:14:36.2361706Z ##[group]Run set -euo pipefail
+solve	Commit small reports	2026-12-08T05:14:36.2361971Z ^[[36;1mset -euo pipefail^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2362169Z ^[[36;1mgit config user.name "github-actions[bot]"^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2362468Z ^[[36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2362944Z ^[[36;1mgit add -- probe/kaggle_state.json harvest/selection.json analysis/PORTFOLIO_SEARCH.md state/best_submission.json 2>/dev/null || true^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2363341Z ^[[36;1mif git diff --cached --quiet; then^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2363545Z ^[[36;1m  echo "no report changes"^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2363717Z ^[[36;1m  exit 0^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2363857Z ^[[36;1mfi^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2364070Z ^[[36;1mgit commit -m "chore(solve): portfolio search + kaggle state [skip ci]"^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2364341Z ^[[36;1mfor i in 1 2 3; do^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2364546Z ^[[36;1m  git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2364805Z ^[[36;1m  git pull --rebase origin "${GITHUB_REF_NAME}" || true^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2365047Z ^[[36;1mdone^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2365208Z ^[[36;1mecho "::warning::could not push reports"^[[0m
+solve	Commit small reports	2026-12-08T05:14:36.2395238Z shell: /usr/bin/bash -e {0}
+solve	Commit small reports	2026-12-08T05:14:36.2395414Z env:
+solve	Commit small reports	2026-12-08T05:14:36.2395600Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Commit small reports	2026-12-08T05:14:36.2395882Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Commit small reports	2026-12-08T05:14:36.2396164Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Commit small reports	2026-12-08T05:14:36.2396414Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Commit small reports	2026-12-08T05:14:36.2396667Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Commit small reports	2026-12-08T05:14:36.2396927Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Commit small reports	2026-12-08T05:14:36.2397293Z ##[endgroup]
+solve	Commit small reports	2026-12-08T05:14:37.6693678Z [arena/b7637629-google-verifiable-quantum-circ 7c28dc2] chore(solve): portfolio search + kaggle state [skip ci]
+solve	Commit small reports	2026-12-08T05:14:37.6694151Z  3 files changed, 640 insertions(+), 185 deletions(-)
+solve	Commit small reports	2026-12-08T05:14:37.6694454Z  create mode 100644 analysis/PORTFOLIO_SEARCH.md
+solve	Commit small reports	2026-12-08T05:14:38.1919672Z To https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+solve	Commit small reports	2026-12-08T05:14:38.1920171Z  ! [rejected]        HEAD -> arena/b7637629-google-verifiable-quantum-circ (non-fast-forward)
+solve	Commit small reports	2026-12-08T05:14:38.1920636Z error: failed to push some refs to 'https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation'
+solve	Commit small reports	2026-12-08T05:14:38.1948283Z hint: Updates were rejected because the tip of your current branch is behind
+solve	Commit small reports	2026-12-08T05:14:38.1948629Z hint: its remote counterpart. If you want to integrate the remote changes,
+solve	Commit small reports	2026-12-08T05:14:38.1949018Z hint: use 'git pull' before pushing again.
+solve	Commit small reports	2026-12-08T05:14:38.1949312Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+solve	Commit small reports	2026-12-08T05:14:38.1979170Z error: cannot pull with rebase: You have unstaged changes.
+solve	Commit small reports	2026-12-08T05:14:38.1981306Z error: Please commit or stash them.
+solve	Commit small reports	2026-12-08T05:14:38.4892491Z To https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+solve	Commit small reports	2026-12-08T05:14:38.4893222Z  ! [rejected]        HEAD -> arena/b7637629-google-verifiable-quantum-circ (non-fast-forward)
+solve	Commit small reports	2026-12-08T05:14:38.4893904Z error: failed to push some refs to 'https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation'
+solve	Commit small reports	2026-12-08T05:14:38.4921671Z hint: Updates were rejected because the tip of your current branch is behind
+solve	Commit small reports	2026-12-08T05:14:38.4922185Z hint: its remote counterpart. If you want to integrate the remote changes,
+solve	Commit small reports	2026-12-08T05:14:38.4922570Z hint: use 'git pull' before pushing again.
+solve	Commit small reports	2026-12-08T05:14:38.4922941Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+solve	Commit small reports	2026-12-08T05:14:38.4945867Z error: cannot pull with rebase: You have unstaged changes.
+solve	Commit small reports	2026-12-08T05:14:38.4947890Z error: Please commit or stash them.
+solve	Commit small reports	2026-12-08T05:14:38.7686574Z To https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+solve	Commit small reports	2026-12-08T05:14:38.7687747Z  ! [rejected]        HEAD -> arena/b7637629-google-verifiable-quantum-circ (non-fast-forward)
+solve	Commit small reports	2026-12-08T05:14:38.7688442Z error: failed to push some refs to 'https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation'
+solve	Commit small reports	2026-12-08T05:14:38.7715419Z hint: Updates were rejected because the tip of your current branch is behind
+solve	Commit small reports	2026-12-08T05:14:38.7715908Z hint: its remote counterpart. If you want to integrate the remote changes,
+solve	Commit small reports	2026-12-08T05:14:38.7716287Z hint: use 'git pull' before pushing again.
+solve	Commit small reports	2026-12-08T05:14:38.7716670Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+solve	Commit small reports	2026-12-08T05:14:38.7740092Z error: cannot pull with rebase: You have unstaged changes.
+solve	Commit small reports	2026-12-08T05:14:38.7742161Z error: Please commit or stash them.
+solve	Commit small reports	2026-12-08T05:14:38.7745895Z ##[warning]could not push reports
+solve	Job summary	﻿2026-12-08T05:14:38.8403842Z ##[group]Run python - <<'PY'
+solve	Job summary	2026-12-08T05:14:38.8404230Z ^[[36;1mpython - <<'PY'^[[0m
+solve	Job summary	2026-12-08T05:14:38.8404503Z ^[[36;1mimport json^[[0m
+solve	Job summary	2026-12-08T05:14:38.8404762Z ^[[36;1mfrom pathlib import Path^[[0m
+solve	Job summary	2026-12-08T05:14:38.8405058Z ^[[36;1mimport os^[[0m
+solve	Job summary	2026-12-08T05:14:38.8405358Z ^[[36;1mout = os.environ.get("GITHUB_STEP_SUMMARY")^[[0m
+solve	Job summary	2026-12-08T05:14:38.8405696Z ^[[36;1mif not out:^[[0m
+solve	Job summary	2026-12-08T05:14:38.8405951Z ^[[36;1m    raise SystemExit(0)^[[0m
+solve	Job summary	2026-12-08T05:14:38.8406247Z ^[[36;1mlines = ["### Arena solve"]^[[0m
+solve	Job summary	2026-12-08T05:14:38.8423695Z ^[[36;1mfor name in ("artifacts/portfolio_search.json", "artifacts/verification_summary.json", "artifacts/submission_result.json"):^[[0m
+solve	Job summary	2026-12-08T05:14:38.8424302Z ^[[36;1m    p = Path(name)^[[0m
+solve	Job summary	2026-12-08T05:14:38.8424584Z ^[[36;1m    if not p.is_file():^[[0m
+solve	Job summary	2026-12-08T05:14:38.8424875Z ^[[36;1m        continue^[[0m
+solve	Job summary	2026-12-08T05:14:38.8425162Z ^[[36;1m    data = json.loads(p.read_text())^[[0m
+solve	Job summary	2026-12-08T05:14:38.8425777Z ^[[36;1m    lines.append(f"#### {name}")^[[0m
+solve	Job summary	2026-12-08T05:14:38.8426152Z ^[[36;1m    lines.append("```json")^[[0m
+solve	Job summary	2026-12-08T05:14:38.8426508Z ^[[36;1m    lines.append(json.dumps(data, indent=2)[:4000])^[[0m
+solve	Job summary	2026-12-08T05:14:38.8426864Z ^[[36;1m    lines.append("```")^[[0m
+solve	Job summary	2026-12-08T05:14:38.8427214Z ^[[36;1mwith Path(out).open("a", encoding="utf-8") as fh:^[[0m
+solve	Job summary	2026-12-08T05:14:38.8427583Z ^[[36;1m    fh.write("\n".join(lines) + "\n")^[[0m
+solve	Job summary	2026-12-08T05:14:38.8427918Z ^[[36;1mPY^[[0m
+solve	Job summary	2026-12-08T05:14:38.8459206Z shell: /usr/bin/bash -e {0}
+solve	Job summary	2026-12-08T05:14:38.8459383Z env:
+solve	Job summary	2026-12-08T05:14:38.8459572Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Job summary	2026-12-08T05:14:38.8459868Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Job summary	2026-12-08T05:14:38.8460159Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Job summary	2026-12-08T05:14:38.8460414Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Job summary	2026-12-08T05:14:38.8460682Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Job summary	2026-12-08T05:14:38.8460946Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Job summary	2026-12-08T05:14:38.8461167Z ##[endgroup]
+solve	Post Set up Python 3.13	﻿2026-12-08T05:14:38.9490764Z Post job cleanup.
+solve	Post Set up Python 3.13	2026-12-08T05:14:39.0932208Z Cache hit occurred on the primary key setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66, not saving cache.
+solve	Post Set up Python 3.13	2026-12-08T05:14:39.0933455Z (node:3174) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+solve	Post Set up Python 3.13	2026-12-08T05:14:39.0934167Z (Use `node --trace-deprecation ...` to show where the warning was created)
+solve	Post Checkout	﻿2026-12-08T05:14:39.1497031Z Post job cleanup.
+solve	Post Checkout	2026-12-08T05:14:39.2647752Z [command]/usr/bin/git version
+solve	Post Checkout	2026-12-08T05:14:39.2689302Z git version 2.56.1
+solve	Post Checkout	2026-12-08T05:14:39.2718499Z Temporarily overriding HOME='/home/runner/work/_temp/df61e944-4e1c-4d7a-b6ea-4d39fc82bb6a' before making global git config changes
+solve	Post Checkout	2026-12-08T05:14:39.2719640Z Adding repository directory to the temporary git global config as a safe directory
+solve	Post Checkout	2026-12-08T05:14:39.2723319Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+solve	Post Checkout	2026-12-08T05:14:39.2855790Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+solve	Post Checkout	2026-12-08T05:14:39.2893768Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+solve	Post Checkout	2026-12-08T05:14:39.3810894Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+solve	Post Checkout	2026-12-08T05:14:39.3840181Z http.https://github.com/.extraheader
+solve	Post Checkout	2026-12-08T05:14:39.3848809Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+solve	Post Checkout	2026-12-08T05:14:39.3892246Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+solve	Post Checkout	2026-12-08T05:14:39.4158457Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+solve	Post Checkout	2026-12-08T05:14:39.4191588Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+solve	Complete job	﻿2026-12-08T05:14:39.4587560Z Cleaning up orphan processes
+solve	Complete job	2026-12-08T05:14:39.8808589Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/cache/save@v4, actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
