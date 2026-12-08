@@ -1,0 +1,41 @@
+# job log for run 47997457289
+47997457289 Arena Submit Pipeline completed/failure arena/c141ffa7-google-verifiable-quantum-circ workflow_dispatch
+
+pipeline	Upload best submission.zip to Kaggle	﻿2026-12-08T08:33:50.3257479Z ##[group]Run set -euo pipefail
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3257705Z ^[[36;1mset -euo pipefail^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3258039Z ^[[36;1mARGS=(--zip artifacts/submission.zip --state state/best_submission.json --out artifacts/submission_result.json --poll-timeout 2400)^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3258422Z ^[[36;1mif [ -f artifacts/verification_summary.json ]; then^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3258656Z ^[[36;1m  ARGS+=(--summary artifacts/verification_summary.json)^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3258853Z ^[[36;1mfi^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3259023Z ^[[36;1mPYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}"^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3293279Z shell: /usr/bin/bash -e {0}
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3293526Z env:
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3293843Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3294337Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3294619Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3294846Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3295108Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3295339Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3295716Z   KAGGLE_API_TOKEN: ***
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:50.3295862Z ##[endgroup]
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1958385Z {
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1958908Z   "competition": "google-verifiable-quantum-circuit-compilation",
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1959309Z   "archive": "artifacts/submission.zip",
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1959584Z   "archive_bytes": 151417397,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1959973Z   "sha256": "dec6310efcbca2b7f4505b71d1caff08d3e0703b9a760afa1a1ca8c0c1833cd0",
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1960562Z   "description": "vqcc worst_salt=33.62501924877879 default=33.62501924877879 sha256=dec6310efcbc",
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1960927Z   "local_worst_salt_gm_score": 33.62501924877879,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1961117Z   "today_submissions_before": 5,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1961283Z   "max_daily_submissions": 5,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1961449Z   "live_best_kaggle_score_before": 33.6252,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1961647Z   "live_best_kaggle_ref_before": 59526548,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1962016Z   "dry_run": false,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1962151Z   "submitted": false,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1962301Z   "submission_ref": null,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1962454Z   "status": "skipped_quota",
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1962612Z   "public_score": null,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1962755Z   "private_score": null,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1962923Z   "error": "5/5 submissions already used today (UTC)",
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1963125Z   "checked_at_utc": "2026-12-08T08:33:50Z"
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.1963504Z }
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T08:33:51.2381404Z ##[error]Process completed with exit code 1.
