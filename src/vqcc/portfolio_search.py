@@ -508,6 +508,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
     )
     args = ap.parse_args(list(argv) if argv is not None else None)
 
+    root = Path(args.work_dir).resolve()
     t0 = time.monotonic()
     budget_s = float(args.budget_minutes) * 60.0
     if args.realtime_log:
@@ -519,7 +520,9 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             _log_path = root / _log_path
         _log_path.parent.mkdir(parents=True, exist_ok=True)
         _log_path.write_text(f"# portfolio_search {_now()}\n", encoding="utf-8")
-        _print = print
+        import builtins
+
+        _print = builtins.print
 
         def print(*a: Any, **k: Any) -> None:  # noqa: A001 - deliberate shadow
             _print(*a, **k)
@@ -527,7 +530,6 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             if text.startswith("SOLVE ") or "::" in text:
                 with _log_path.open("a", encoding="utf-8") as fh:
                     fh.write(text + "\n")
-    root = Path(args.work_dir).resolve()
     report_path = Path(args.report)
     if not report_path.is_absolute():
         report_path = root / report_path
