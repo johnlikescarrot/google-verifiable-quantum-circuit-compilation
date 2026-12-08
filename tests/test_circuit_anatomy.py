@@ -161,6 +161,5 @@ def test_render_markdown_handles_kickmix_fallback_kmb():
         },
     }
     md = render_markdown(report)
-    assert "kickmix fallback" in md
-    assert "num_ccx" in md
+    assert "`.kmb` (kickmix)" in md
     assert "`36`" in md
