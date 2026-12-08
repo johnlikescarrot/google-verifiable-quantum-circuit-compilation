@@ -364,3 +364,48 @@ def test_proxy_reports_a_regression_honestly() -> None:
     assert gm_score(costs) == pytest.approx(32.905, abs=1e-3)
     assert gm_score(costs) < gm_score(FRONTIER_COSTS)
     assert m["lambda_eff"] == pytest.approx(46.861527858019585)
+
+
+def test_lam_h1_is_the_only_shared_lever() -> None:
+    """`lam_h1` enters BOTH score inputs with the same sign; `H2_I` enters neither directly.
+
+    From `LambdaModel.evaluate`:
+        Lambda = lam_h1 + lambda_h2
+        E_gap  = UPPER - ecore + N*beta1 + (lam_h1 - sum_evals) + 1/2 sum hw^2
+    so a lam_h1 decrement lowers Lambda and E_gap together, while H2_I only
+    reaches lambda_h2 (one-norm) and hw (two-norm) in opposition.  This is why
+    the surviving lever is a W refit and not an H2_I sweep -- see
+    analysis/W_JOINT_LEVER_2026-12-08.md.
+    """
+    from vqcc.frontier_search import FRONTIER_METRICS as m
+    from vqcc.lambda_frontier import lambda_eff_at, lambda_total_for
+
+    # E_gap is AT its acceptance floor, so it cannot be lowered at all: a move
+    # that drags E_gap down with Lambda is INFEASIBLE, not helpful.
+    assert m["E_gap"] == pytest.approx(3.914898, abs=1e-12)
+    assert lambda_eff_at(m["Lambda"] - 10.0, m["E_gap"] - 10.0) != lambda_eff_at(
+        m["Lambda"], m["E_gap"]
+    )
+    assert math.isnan(lambda_eff_at(m["Lambda"] - 10.0, m["E_gap"] - 10.0))
+
+    # the feasible direction is Lambda down with E_gap held at the floor
+    assert lambda_eff_at(m["Lambda"] - 40.0, m["E_gap"]) < m["lambda_eff"]
+
+    # and raising E_gap at fixed Lambda is a LOSS, which is why the H2_I
+    # collapse (which raises E_gap 276 Ha) loses so badly
+    assert lambda_eff_at(m["Lambda"], m["E_gap"] + 5.0) > m["lambda_eff"]
+
+    # an H2_I-only move cannot do this: measured, it inverts the coupling
+    lam_h2_only, e_h2_only = 144.42457789166832, 279.91550829954724
+    assert lambda_eff_at(lam_h2_only, e_h2_only) > m["lambda_eff"]
+
+    # The 35.60678 crossing, at the E_gap floor: Lambda = 200.87 reproduces the
+    # record to the sixth decimal.  (Note lambda_eff there is 39.4645 -- a
+    # separate quantity; the earlier 40.6276 figure conflated the two scalings.)
+    from vqcc.lambda_frontier import FRONTIER_COSTS, gm_score
+
+    eff = lambda_eff_at(200.87, 3.914898)
+    assert eff == pytest.approx(39.4645, abs=1e-4)
+    assert gm_score({**FRONTIER_COSTS, "dfthcsos": eff * 12870 * 405}) == pytest.approx(
+        35.60678, abs=1e-5
+    )
