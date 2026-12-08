@@ -485,28 +485,78 @@ def column_one_norm_budget(model: LambdaModel) -> dict[str, Any]:
 # Reference integrals (only available with the competition bundle)
 # --------------------------------------------------------------------------- #
 def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
-    """Load `oei`/`tei`/`S`/`ecore`/`electrons`/`beta_1`/`energy_upper` from the bundle.
+    """Load the reference integrals the `dfthcsos` verifier scores against.
 
-    Mirrors ``dfthcsos.verify.load_inputs`` + ``scoreinfra`` wiring.  Raises
+    Uses the official entry points only (``dfthcsos.verify.load_inputs`` and
+    ``load_reference``), then reconstructs ``u`` from the archive's own words so
+    the model is the *scored* table rather than a numerical copy of ``U``.
+
+    Returns a dict with any of ``oei``, ``tei``, ``S``, ``ecore``, ``electrons``,
+    ``beta_1``, ``energy_upper``, ``U`` and ``tree_edges``.  Raises
     ``FileNotFoundError`` when the bundle (and therefore the 45 MB FCIDUMP) is
     absent, which is the normal case in a code-only checkout.
     """
     vdir = Path(verifiers_dir)
     fcidump = vdir / "dfthcsos" / "FeMoCo76o113e.fcidump"
-    shifts = vdir / "dfthcsos" / "FeMoCo76o113e.fixed_shifts.npz"
+    if not (vdir / "dfthcsos" / "verify.py").is_file():
+        raise FileNotFoundError(f"verifier sources not present under {vdir / 'dfthcsos'}")
     if not fcidump.is_file():
         raise FileNotFoundError(f"reference integrals not present: {fcidump}")
     import sys
 
     if str(vdir) not in sys.path:
         sys.path.insert(0, str(vdir))
-    from dfthcsos.scoreinfra import integrals as _integrals  # type: ignore
+    from dfthcsos import verify as _verify  # type: ignore
 
-    loaded = _integrals.load_fcidump(str(fcidump))
-    out = dict(loaded) if isinstance(loaded, dict) else {"integral": loaded}
-    if shifts.is_file():
-        with np.load(shifts, allow_pickle=False) as z:
-            out["fixed_shifts"] = {k: np.array(z[k]) for k in z.files}
+    out: dict[str, Any] = {}
+    ref_fn = getattr(_verify, "load_reference", None)
+    if not callable(ref_fn):
+        raise RuntimeError("dfthcsos.verify.load_reference is unavailable in this bundle")
+    ref = ref_fn()
+    # `ReferenceIntegrals` is bundle-defined; accept dataclass, mapping or attrs.
+    def _get(name: str) -> Any:
+        if isinstance(ref, dict):
+            return ref.get(name)
+        return getattr(ref, name, None)
+
+    for key in ("oei", "tei", "S", "ecore", "electrons", "beta_1", "energy_upper"):
+        val = _get(key)
+        if val is not None:
+            out[key] = np.asarray(val) if key in ("oei", "tei", "S") else val
+    for alias, key in (("S", "s_overlap"), ("s", "s_overlap")):
+        val = _get(alias)
+        if val is not None:
+            out["S"] = np.asarray(val)
+            break
+    return out
+
+
+def load_inputs_object(submission_dir: Path | str, verifiers_dir: Path | str) -> dict[str, Any]:
+    """The verifier's own :class:`SubmissionInputs` for a directory, as plain data."""
+    vdir = Path(verifiers_dir)
+    import sys
+
+    if str(vdir) not in sys.path:
+        sys.path.insert(0, str(vdir))
+    from dfthcsos.verify import load_inputs, load_tree_edges  # type: ignore
+
+    d = Path(submission_dir)
+    npz_path = d / "submission.npz"
+    if not npz_path.is_file():
+        raise FileNotFoundError(f"missing {npz_path}")
+    inputs = load_inputs(npz_path)
+    edges = load_tree_edges(None, d)
+    out: dict[str, Any] = {"tree_edges": np.asarray(edges)}
+    for key in ("U", "W", "H2_I", "energy_upper", "beta_1", "num_vectors", "num_orbitals"):
+        val = getattr(inputs, key, None)
+        if val is not None:
+            out[key] = val
+    w = getattr(inputs, "w", None)
+    if w is not None and "W" not in out:
+        out["W"] = w
+    h2 = getattr(inputs, "h2_i", None)
+    if h2 is not None and "H2_I" not in out:
+        out["H2_I"] = h2
     return out
 
 
