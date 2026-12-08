@@ -128,9 +128,9 @@ def _is_retryable_kaggle_error(exc: Exception) -> bool:
 def _retry_kaggle_call(
     fn: Callable[[], _T],
     sleep_fn: Callable[[float], None] = time.sleep,
-    max_attempts: int = 4,
-    base_delay: float = 3.0,
-    max_delay: float = 30.0,
+    max_attempts: int = 8,
+    base_delay: float = 5.0,
+    max_delay: float = 60.0,
 ) -> _T:
     """Execute fn with bounded exponential backoff on transient Kaggle API / HTTP errors."""
     attempts = max(1, int(max_attempts))

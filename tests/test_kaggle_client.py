@@ -487,9 +487,9 @@ def test_prepare_bundle_includes_referenced_dataset_and_kernel_sources(tmp_path:
 
 def test_retry_kaggle_call_defaults_and_explicit_kwargs() -> None:
     sig = inspect.signature(_retry_kaggle_call)
-    assert sig.parameters["max_attempts"].default == 4
-    assert sig.parameters["base_delay"].default == 3.0
-    assert sig.parameters["max_delay"].default == 30.0
+    assert sig.parameters["max_attempts"].default == 8
+    assert sig.parameters["base_delay"].default == 5.0
+    assert sig.parameters["max_delay"].default == 60.0
 
     sleeps_default: list[float] = []
     attempts_default = 0
@@ -503,8 +503,8 @@ def test_retry_kaggle_call_defaults_and_explicit_kwargs() -> None:
     with pytest.raises(requests.exceptions.HTTPError):
         _retry_kaggle_call(_always_429, sleep_fn=sleeps_default.append)
 
-    assert attempts_default == 4
-    assert sleeps_default == [3.0, 6.0, 12.0]
+    assert attempts_default == 8
+    assert sleeps_default == [5.0, 10.0, 20.0, 40.0, 60.0, 60.0, 60.0]
 
     sleeps_custom: list[float] = []
     attempts_custom = 0
