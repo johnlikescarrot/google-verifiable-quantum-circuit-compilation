@@ -1,0 +1,242 @@
+name: Lambda Frontier Search
+
+# Purpose-built workflow for the one `dfthcsos` lever that needs no circuit
+# change: the LCU one-norm `Lambda`, which sits at 282.42 against an acceptance
+# floor of 49.0 (see analysis/LAMBDA_FRONTIER_2026-12-08.md).
+#
+# It downloads the best verified archive from GitHub Releases, unpacks the
+# `dfthcsos` member, fetches the competition bundle (kickmix + verifiers +
+# FCIDUMP), and runs `vqcc.frontier_search` offline-against-the-bundle:
+#
+#   stage 1  H2_I family screen      -- exact, O(R*C) each, no eigen-decomposition
+#   stage 2  exact (Lambda, E_gap, error_1, error_2) on the survivors
+#   stage 3  report the feasible Lambda frontier + Leaderboard gain
+#
+# It never submits to Kaggle. A candidate only becomes a submission after the
+# official multi-salt verifier passes it, in `build_and_optimize.yml`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag holding submission.zip (blank = newest with an archive)"
+        required: false
+        type: string
+        default: ""
+      record_gm:
+        description: "Record score the search aims at"
+        required: false
+        type: string
+        default: "35.60678"
+      top_k:
+        description: "Survivors to re-derive exactly"
+        required: false
+        type: string
+        default: "10"
+      brot:
+        description: "Word precision of the archive's ANGLE family"
+        required: false
+        type: string
+        default: "7"
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: lambda-frontier-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Unit tests
+        run: PYTHONPATH=src pytest -q -m "not integration" tests/
+
+      - name: Fetch the best archive and unpack its dfthcsos member
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p downloads/archive artifacts
+          TAG="${{ inputs.release_tag }}"
+          if [ -z "$TAG" ]; then
+            for CAND in $(gh release list --limit 60 --json tagName,createdAt \
+                 --jq 'sort_by(.createdAt)|reverse|.[].tagName'); do
+              if gh release view "$CAND" --json assets --jq '.assets[].name' \
+                   | grep -qx "verification_summary.json"; then
+                TAG="$CAND"; break
+              fi
+            done
+          fi
+          echo "selected release: ${TAG:-<none>}"
+          test -n "$TAG" || { echo "::error::no release with a verification summary"; exit 1; }
+          gh release download "$TAG" -p "submission.zip" -D downloads/archive --clobber
+          gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          python - <<'PY'
+          import json, shutil, zipfile
+          from pathlib import Path
+          z = Path("downloads/archive/submission.zip")
+          out = Path("downloads/archive/unpacked")
+          with zipfile.ZipFile(z) as zf:
+              names = zf.namelist()
+              print(f"{len(names)} members; first 5: {names[:5]}")
+              zf.extractall(out)
+          subs = list(out.rglob("submission.npz"))
+          if not subs:
+              raise SystemExit("::error::no submission.npz inside the archive")
+          print("dfthcsos dir:", subs[0].parent)
+          Path("downloads/archive/dfthcsos_dir.txt").write_text(str(subs[0].parent))
+          n_ang = len(list(subs[0].parent.glob("angle_k_*")))
+          print(f"ANGLE family members: {n_ang}")
+          data = Path("artifacts/lambda_inputs.json")
+          data.write_text(json.dumps({"dfthcsos_dir": str(subs[0].parent), "angles": n_ang}, indent=2))
+          PY
+
+      - name: Cache competition bundle
+        uses: actions/cache@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
+      - name: Fetch competition bundle (kickmix + verifiers + FCIDUMP)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import sys, time
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          need = not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
+          need = need or not Path("downloads/competition/kickmix/kickmix.so").is_file()
+          if not need:
+              print("competition bundle already present.")
+              raise SystemExit(0)
+          client = KaggleClient(work_dir=".")
+          last = None
+          for attempt in (1, 2, 3):
+              try:
+                  files = client.download_competition_files(output_dir="downloads")
+                  print(f"downloaded {len(files)} files")
+                  last = None
+                  break
+              except Exception as exc:
+                  last = exc
+                  print(f"attempt {attempt}: {type(exc).__name__}: {exc}")
+                  time.sleep(30 * attempt)
+          if last is not None:
+              print(f"::error::competition bundle fetch failed: {last}")
+              sys.exit(1)
+          PY
+
+      - name: Run the Lambda-frontier search
+        run: |
+          set -euo pipefail
+          DIR="$(cat downloads/archive/dfthcsos_dir.txt)"
+          PYTHONPATH=src python -m vqcc.frontier_search \
+            --submission "$DIR" \
+            --verifiers downloads/competition/verifiers \
+            --brot "${{ inputs.brot || '7' }}" \
+            --record "${{ inputs.record_gm || '35.60678' }}" \
+            --top-k "${{ inputs.top_k || '10' }}" \
+            --out artifacts/lambda_search.json
+
+      - name: Regenerate the Lambda-frontier report
+        run: |
+          PYTHONPATH=src python -m vqcc.lambda_frontier \
+            --record "${{ inputs.record_gm || '35.60678' }}" \
+            --markdown --out analysis/LAMBDA_FRONTIER_LATEST.md
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not out:
+              raise SystemExit(0)
+          lines = ["### Lambda-frontier search", ""]
+          p = Path("artifacts/lambda_search.json")
+          if p.is_file():
+              d = json.loads(p.read_text())
+              base = d.get("base") or {}
+              lines += [
+                  f"- base `Lambda` = `{base.get('Lambda')}` "
+                  f"(`error_1` = `{base.get('error_1')}`, `E_gap` = `{base.get('E_gap')}`)",
+                  f"- feasible candidates: `{len(d.get('feasible') or [])}` of "
+                  f"`{len(d.get('exact_checked') or [])}` checked",
+              ]
+              best = d.get("best")
+              if best:
+                  lines += [
+                      f"- **best feasible** `{best.get('label')}`: `Lambda` = `{best.get('Lambda')}`,",
+                      f"  `lambda_eff` = `{best.get('lambda_eff')}`, "
+                      f"`error_1` = `{best.get('error_1')}`, `E_gap` = `{best.get('E_gap')}`,",
+                      f"  GM gain = `x{d.get('best_gain')}`, beats record: `{d.get('best_beats_record')}`",
+                  ]
+              else:
+                  lines.append("- **no feasible `H2_I` candidate** — the `H2_I` share of "
+                               "`Lambda` is not enough on its own; a `W` shrink is required.")
+              need = d.get("record_needs") or {}
+              if need:
+                  lines.append(f"- record needs `Lambda` <= `{need.get('Lambda')}`")
+          else:
+              lines.append("- search did not produce a report")
+          Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          print("\n".join(lines))
+          PY
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-frontier
+          path: |
+            artifacts/lambda_search.json
+            artifacts/lambda_inputs.json
+            artifacts/verification_summary.json
+            analysis/LAMBDA_FRONTIER_LATEST.md
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit the report to this branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- analysis/LAMBDA_FRONTIER_LATEST.md 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no report changes"
+            exit 0
+          fi
+          git commit -m "chore(lambda): frontier search report [skip ci]"
+          for attempt in 1 2 3; do
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::warning::could not push the report"
