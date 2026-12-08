@@ -1,0 +1,65 @@
+# job log for run 47981922938
+47981922938 Deep Frontier Analysis completed/failure arena/0feae576-google-verifiable-quantum-circ workflow_dispatch
+
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	﻿2026-12-08T03:50:57.5655668Z ##[group]Run set -euo pipefail
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5655902Z ^[[36;1mset -euo pipefail^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5656050Z ^[[36;1mAUX_FLAG=""^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5656192Z ^[[36;1mif [ "true" = "false" ]; then^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5656368Z ^[[36;1m  AUX_FLAG="--skip-aux-sources"^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5656540Z ^[[36;1mfi^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5656673Z ^[[36;1mpython -m vqcc.kaggle_client \^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5656846Z ^[[36;1m  --work-dir . \^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5657006Z ^[[36;1m  --output-dir downloads \^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5657197Z ^[[36;1m  --manifest analysis/top10_manifest.json \^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5657381Z ^[[36;1m  --limit "10" \^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5657521Z ^[[36;1m  ${AUX_FLAG}^[[0m
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5686601Z shell: /usr/bin/bash -e {0}
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5686785Z env:
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5686954Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5687219Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5687513Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5687746Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5687978Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5688215Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5688572Z   KAGGLE_API_TOKEN: ***
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:50:57.5688721Z ##[endgroup]
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8333917Z Traceback (most recent call last):
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8351372Z   File "<frozen runpy>", line 203, in _run_module_as_main
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8351740Z   File "<frozen runpy>", line 88, in _run_code
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8352277Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1326, in <module>
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8352835Z     raise SystemExit(main())
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8353005Z                      ~~~~^^
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8353464Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1311, in main
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8353952Z     manifest = client.run_download(
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8354134Z         output_dir=args.output_dir,
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8354293Z     ...<6 lines>...
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8354460Z         aux_max_datasets=args.max_aux_datasets,
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8354636Z     )
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8355052Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1121, in run_download
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8355550Z     entries = self.fetch_top_kernels(output_dir=output_dir, limit=limit)
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8356070Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 753, in fetch_top_kernels
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8356889Z     output_files_raw, log_text = self._list_kernel_session_output_pages(owner, slug)
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8357166Z                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8357691Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 664, in _list_kernel_session_output_pages
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8358170Z     resp = _retry_kaggle_call(
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8358337Z         _sdk_list_output,
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8358490Z     ...<3 lines>...
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8358639Z         max_delay=max_delay,
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8358784Z     )
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8359223Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 122, in _retry_kaggle_call
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8359668Z     return fn()
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8360094Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 662, in _sdk_list_output
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8360955Z     return kc.kernels.kernels_api_client.list_kernel_session_output(req)
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8361206Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8361646Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kernels/services/kernels_api_service.py", line 70, in list_kernel_session_output
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8362224Z     return self._client.call("kernels.KernelsApiService", "ListKernelSessionOutput", request, ApiListKernelSessionOutputResponse)
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8362619Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8363024Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8363516Z     response = self._prepare_response(response_type, http_response)
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8364116Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8364468Z     http_response.raise_for_status()
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8364639Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8364954Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8365309Z     raise HTTPError(http_error_msg, response=self)
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8365712Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput
+deep-frontier	Download competition inputs and top-10 Kaggle code entries	2026-12-08T03:52:02.8997756Z ##[error]Process completed with exit code 1.
