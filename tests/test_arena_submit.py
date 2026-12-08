@@ -197,3 +197,66 @@ def test_lower_candidate_does_not_replace_best_sha(tmp_path: Path, monkeypatch: 
     saved = json.loads(state.read_text())
     assert saved["best_submission_sha256"] == original
     assert saved["best_local_worst_salt_gm_score"] == 35.0
+
+
+def test_duplicate_archive_is_refused_without_spending_a_slot(tmp_path: Path):
+    """2026-12-08 spent 5/5 daily slots on three uploads of one archive.
+
+    Refs 59526230, 59526421 and 59526548 carried the same 33.625 SHA. A repeat
+    upload cannot change the score, so it must be refused before the quota check.
+    """
+    zip_path = tmp_path / "submission.zip"
+    zip_path.write_bytes(b"PK\x03\x04fake")
+    sha12 = arena_submit.compute_file_sha256(zip_path)[:12]
+    summary = tmp_path / "verification_summary.json"
+    summary.write_text(
+        json.dumps(
+            {
+                "stage": "B",
+                "all_salts_pass": True,
+                "salts_tested": ["", "private-1", "private-2", "private-3"],
+                "submission_zip_sha256": arena_submit.compute_file_sha256(zip_path),
+                "worst_salt_gm_score": 33.62502,
+                "default_salt": {"gm_score": 33.62502},
+            }
+        ),
+        encoding="utf-8",
+    )
+    state = tmp_path / "best_submission.json"
+    state.write_text(json.dumps({"competition": "c", "history": []}), encoding="utf-8")
+
+    prior = KaggleSubmissionRecord(
+        ref=59526230,
+        status="complete",
+        public_score=33.6252,
+        private_score=None,
+        date_utc=datetime.now(timezone.utc),
+        description=f"vqcc worst_salt=33.625 sha256={sha12}",
+        error_description=None,
+        file_name="submission.zip",
+    )
+    client = FakeClient(records=[prior])
+    result = arena_submit.submit_archive(
+        zip_path=zip_path,
+        summary_path=summary,
+        state_path=state,
+        client=client,
+        poll_timeout_s=0.5,
+        poll_interval_s=0.1,
+    )
+    assert result["status"] == "skipped_duplicate"
+    assert result["submitted"] is False
+    assert result["already_submitted_refs"] == [59526230]
+    assert client.submitted is False
+
+    # The explicit override still uploads (e.g. to re-confirm a score).
+    forced = arena_submit.submit_archive(
+        zip_path=zip_path,
+        summary_path=summary,
+        state_path=state,
+        client=FakeClient(records=[prior]),
+        allow_duplicate=True,
+        poll_timeout_s=0.5,
+        poll_interval_s=0.1,
+    )
+    assert forced["submitted"] is True

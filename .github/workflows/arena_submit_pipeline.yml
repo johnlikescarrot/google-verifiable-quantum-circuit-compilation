@@ -67,6 +67,11 @@ on:
         required: false
         type: boolean
         default: true
+      allow_duplicate:
+        description: "Upload even if this exact archive SHA-256 was already submitted"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -279,6 +284,9 @@ jobs:
         run: |
           set -euo pipefail
           ARGS=(--zip artifacts/submission.zip --state state/best_submission.json --out artifacts/submission_result.json --poll-timeout 2400)
+          if [ "${{ inputs.allow_duplicate }}" = "true" ]; then
+            ARGS+=(--allow-duplicate)
+          fi
           if [ -f artifacts/verification_summary.json ]; then
             ARGS+=(--summary artifacts/verification_summary.json)
           fi
