@@ -129,6 +129,35 @@ jobs:
             --manifest analysis/top10_manifest.json \
             --report analysis/ANALYSIS_REPORT.md || true
 
+      - name: Commit fresh top-10 analysis to the dispatched branch
+        if: inputs.download_top10
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          MAX_BYTES=$((95 * 1024 * 1024))
+          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md")
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
+          for f in "${ALLOWLIST[@]}"; do
+            if [ ! -f "${f}" ]; then echo "::error::Missing ${f}"; exit 1; fi
+            size=$(wc -c < "${f}")
+            if [ "${size}" -gt "${MAX_BYTES}" ]; then echo "::error::File ${f} (${size} bytes) exceeds 95 MB limit."; exit 1; fi
+            if grep -qE "${SECRET_REGEX}" "${f}"; then echo "::error::Potential secret in ${f}."; exit 1; fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${ALLOWLIST[@]}"
+          if git diff --cached --quiet; then echo "No analysis changes to commit."; exit 0; fi
+          if git diff --cached | grep -qE "${SECRET_REGEX}"; then echo "::error::Potential secret in staged diff."; exit 1; fi
+          PYTHONPATH=src python -c "from pathlib import Path; from vqcc.repo_sync import verify_staged_safe; verify_staged_safe(Path('.'))"
+          git commit -m "chore(m1): fresh top-10 Kaggle manifest + analysis [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            echo "Push attempt ${attempt} failed; rebasing..."
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::error::Failed to push analysis commit."
+          exit 1
+
       - name: Cache competition binaries (kickmix, verifiers, sample inputs)
         uses: actions/cache@v4
         with:
@@ -237,6 +266,7 @@ jobs:
             --stage-a-shots-x "${{ inputs.stage_a_shots_x || '64' }}" \
             --stage-a-dqi-shots "${{ inputs.stage_a_dqi_shots || '4096' }}" \
             --stage-a-dfth-shots 4 \
+            --incumbent-gm "33.62502" \
             ${OPT_FLAG} || echo "::warning::Build reported a non-zero status; continuing to upload the best available archive."
 
       - name: Select highest verified archive from build and releases
