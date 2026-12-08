@@ -130,3 +130,37 @@ def test_workspace_scan_and_markdown_roundtrip(tmp_path: Path):
     assert "invsqrt" in md and "dqi" in md and "dfthcsos" in md
     # JSON serialization must not explode
     json.dumps(report, default=str)
+
+
+def test_render_markdown_handles_kickmix_fallback_kmb():
+    """Regression: a legacy .kmb censused via kickmix has no num_bits/num_ops keys.
+
+    The previously committed analysis/CIRCUIT_ANATOMY.md was a
+    ``KeyError: 'num_bits'`` traceback because the renderer assumed the v2 header
+    shape for every ``kmb`` entry.
+    """
+    report = {
+        "baseline_gm": 33.625019,
+        "baseline_ratios": {"invsqrt": 34.54, "dqi": 80.12, "dfthcsos": 13.74},
+        "plan_35_49916": {"required_product_gain": 1.1766, "per_task_cost_multiplier": 0.9473},
+        "single_task_multipliers_35_49916": {"invsqrt": 0.8499},
+        "circuits": {
+            "invsqrt": [
+                {
+                    "path": "downloads/top10/01/invsqrt.kmb",
+                    "kmb": {
+                        "file_bytes": 300783,
+                        "num_qubits": 36,
+                        "via": "kickmix_fallback",
+                        "operation_statistics": {"num_ccx": 1433},
+                    },
+                }
+            ],
+            "dqi": [],
+            "dfthcsos": [],
+        },
+    }
+    md = render_markdown(report)
+    assert "kickmix fallback" in md
+    assert "num_ccx" in md
+    assert "`36`" in md
