@@ -71,7 +71,7 @@ jobs:
           path: downloads/competition
           key: competition-binaries-v1
 
-      - name: Download competition inputs and top-10 Kaggle code entries
+      - name: Download top-10 Kaggle code entries (notebooks, outputs, logs)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -80,12 +80,27 @@ jobs:
           if [ "${{ github.event.inputs.download_aux_sources }}" = "false" ]; then
             AUX_FLAG="--skip-aux-sources"
           fi
-          python -m vqcc.kaggle_client \
-            --work-dir . \
-            --output-dir downloads \
-            --manifest analysis/top10_manifest.json \
-            --limit "${{ github.event.inputs.max_kernels || '10' }}" \
-            ${AUX_FLAG}
+          mkdir -p artifacts
+          ok=0
+          for attempt in 1 2 3 4; do
+            if python -m vqcc.kaggle_client \
+                --work-dir . \
+                --output-dir downloads \
+                --manifest analysis/top10_manifest.json \
+                --limit "${{ github.event.inputs.max_kernels || '10' }}" \
+                --skip-competition \
+                ${AUX_FLAG} 2>&1 | tee artifacts/download_diag.txt; then
+              ok=1
+              break
+            fi
+            last_line=$(tr '\n' ' ' < artifacts/download_diag.txt | tail -c 400)
+            echo "::error::kaggle_client pass ${attempt} failed: ${last_line}"
+            sleep $((45 * attempt))
+          done
+          if [ "${ok}" != "1" ]; then
+            echo "::error::Kaggle top-10 download failed after 4 attempts"
+            exit 1
+          fi
 
       - name: Unpack downloaded submission.zip outputs for anatomy
         env:
