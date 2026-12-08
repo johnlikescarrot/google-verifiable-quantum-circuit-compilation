@@ -444,24 +444,23 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     payload = load_submission_dir(args.submission, brot=args.brot)
     u = u_from_payload(payload)
-    ref: dict[str, Any] = {}
     if args.verifiers:
-        from vqcc.lambda_frontier import load_reference_integrals
+        from vqcc.lambda_frontier import model_from_archive
 
-        ref = load_reference_integrals(args.verifiers)
-    model = LambdaModel(
-        u=u,
-        w_shape=tuple(payload["W"].shape),  # type: ignore[arg-type]
-        w=payload["W"],
-        h2_i=payload["H2_I"],
-        oei=ref.get("oei"),
-        tei=ref.get("tei"),
-        s_overlap=ref.get("S") or ref.get("s_overlap"),
-        beta_1=float(ref.get("beta_1", 0.0)),
-        electrons=int(ref.get("electrons", 0) or 0),
-        ecore=float(ref.get("ecore", 0.0) or 0.0),
-        energy_upper=ref.get("energy_upper"),
-    )
+        model = model_from_archive(
+            args.submission,
+            args.verifiers,
+            u=u,
+            w=payload["W"],
+            h2_i=payload["H2_I"],
+        )
+    else:
+        model = LambdaModel(
+            u=u,
+            w_shape=tuple(payload["W"].shape),  # type: ignore[arg-type]
+            w=payload["W"],
+            h2_i=payload["H2_I"],
+        )
 
     report: dict[str, Any] = {"submission": str(args.submission), "mode": args.mode}
     if args.mode in ("collapse", "both"):

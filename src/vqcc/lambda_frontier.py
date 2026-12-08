@@ -634,6 +634,64 @@ def load_inputs_object(submission_dir: Path | str, verifiers_dir: Path | str) ->
 # --------------------------------------------------------------------------- #
 # Reporting
 # --------------------------------------------------------------------------- #
+def model_from_archive(
+    submission_dir: Path | str,
+    verifiers_dir: Path | str,
+    *,
+    u: np.ndarray,
+    w: np.ndarray,
+    h2_i: np.ndarray,
+) -> "LambdaModel":
+    """Build the model from *the archive's own* verifier inputs plus the reference integrals.
+
+    The reference FCIDUMP supplies ``oei``/``tei``/``ecore``/``electrons`` only.
+    ``S`` (the overlap), ``beta_1`` (the identity shift) and ``energy_upper`` are
+    **archive** quantities: the verifier's ``load_inputs(submission.npz)`` reads
+    them from the submission itself.  Run 47992810356 died because the earlier
+    wiring took ``S`` from the reference (absent) and from ``load_tree_edges``'
+    second return value (an edge list), which produced
+    ``einstein sum subscripts string contains too many subscripts for operand 0``
+    when ``S`` arrived as a length-75 vector.  Resolve each field from the
+    verifier inputs first, the reference second, and normalise the shape.
+    """
+    ref = load_reference_integrals(verifiers_dir)
+    n_orb = int(np.asarray(u).shape[1])
+    try:
+        inputs = load_inputs_object(submission_dir, verifiers_dir)
+    except Exception:
+        inputs = {}
+
+    def _pick(name: str, default: Any = None) -> Any:
+        for src in (inputs, ref):
+            val = src.get(name) if isinstance(src, Mapping) else None
+            if val is not None:
+                return val
+        return default
+
+    s_val = _pick("S")
+    if s_val is not None:
+        s_arr = np.asarray(s_val, dtype=np.float64)
+        # A tree's edge list is (E, 2) ints; the overlap must be (N, N) floats.
+        if s_arr.shape != (n_orb, n_orb):
+            s_val = None
+    else:
+        s_val = None
+
+    return LambdaModel(
+        u=u,
+        w_shape=tuple(np.asarray(w).shape),  # type: ignore[arg-type]
+        w=w,
+        h2_i=h2_i,
+        oei=ref.get("oei"),
+        tei=ref.get("tei"),
+        s_overlap=s_val,
+        beta_1=float(_pick("beta_1", 0.0) or 0.0),
+        electrons=int(_pick("electrons", 0) or 0),
+        ecore=float(_pick("ecore", 0.0) or 0.0),
+        energy_upper=_pick("energy_upper"),
+    )
+
+
 def build_report(
     *,
     record: float = RECORD_GM,

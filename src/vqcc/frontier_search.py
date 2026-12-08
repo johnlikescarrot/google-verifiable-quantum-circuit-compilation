@@ -400,24 +400,26 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     payload = load_submission_dir(args.submission, brot=args.brot)
     ref: dict[str, Any] = {}
-    if args.verifiers:
-        from vqcc.lambda_frontier import load_reference_integrals
-
-        ref = load_reference_integrals(args.verifiers)
     u = u_from_payload(payload)
-    model = LambdaModel(
-        u=u,
-        w_shape=tuple(payload["W"].shape),  # type: ignore[arg-type]
-        w=payload["W"],
-        h2_i=payload["H2_I"],
-        oei=ref.get("oei"),
-        tei=ref.get("tei"),
-        s_overlap=ref.get("S"),
-        beta_1=float(ref.get("beta_1", 0.0) or 0.0),
-        electrons=int(ref.get("electrons", 0) or 0),
-        ecore=float(ref.get("ecore", 0.0) or 0.0),
-        energy_upper=ref.get("energy_upper"),
-    )
+    if args.verifiers:
+        # The model has to see the archive's own S / beta_1 / energy_upper: they
+        # are submission quantities, not reference ones.
+        from vqcc.lambda_frontier import model_from_archive
+
+        model = model_from_archive(
+            args.submission,
+            args.verifiers,
+            u=u,
+            w=payload["W"],
+            h2_i=payload["H2_I"],
+        )
+    else:
+        model = LambdaModel(
+            u=u,
+            w_shape=tuple(payload["W"].shape),  # type: ignore[arg-type]
+            w=payload["W"],
+            h2_i=payload["H2_I"],
+        )
     report = search(model, record=args.record, top_k=args.top_k)
     report["model_source"] = {
         "u": "reconstructed from angle_words" if "angle_words" in payload else "stored U",

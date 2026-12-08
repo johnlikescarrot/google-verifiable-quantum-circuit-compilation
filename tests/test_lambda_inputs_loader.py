@@ -181,3 +181,43 @@ def test_load_reference_puts_the_bundle_kickmix_on_sys_path(tmp_path: Path) -> N
         for name in [m for m in sys.modules if m == "kickmix"]:
             del sys.modules[name]
     assert ref["electrons"] == 2
+
+
+def test_model_from_archive_takes_S_from_the_submission(tmp_path: Path) -> None:
+    """`S`, `beta_1` and `energy_upper` are archive quantities, not reference ones.
+
+    Regression for run 47992810356: the model was wired with
+    ``s_overlap=ref.get("S")``, which is absent from the bundle's
+    ``ReferenceIntegrals``, so ``LambdaModel`` fell through to a length-75
+    vector and numpy raised
+    ``einstein sum subscripts string contains too many subscripts for operand 0``.
+    """
+    import numpy as np
+
+    from vqcc.lambda_frontier import model_from_archive
+
+    vdir = _fake_bundle(tmp_path)
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    n_orb, r, b = 3, 1, 2
+    np.savez(
+        sub / "submission.npz",
+        U=np.ones((5, n_orb)),
+        W=np.full((r, b, n_orb), 0.01),
+        H2_I=np.full((r, n_orb), 0.01),
+    )
+    rng = np.random.default_rng(3)
+    u = rng.standard_normal((n_orb + r * b, n_orb))
+    model = model_from_archive(
+        sub, vdir, u=u, w=np.full((r, b, n_orb), 0.01), h2_i=np.full((r, n_orb), 0.01)
+    )
+    assert model.N == n_orb
+    assert model.S is not None and model.S.shape == (n_orb, n_orb)
+    # the fake bundle's S is the identity, i.e. it came from `load_inputs`
+    assert np.allclose(model.S, np.eye(n_orb))
+    metrics = model.evaluate(model.w, model.h2_i)
+    # Lambda/error_1 must be computable at all; `lambda_eff` needs a positive
+    # E_gap, which the 3-orbital fake bundle does not have to provide.
+    assert np.isfinite(metrics["Lambda"])
+    assert np.isfinite(metrics["error_1"])
+    assert np.isfinite(metrics["error_2"])
