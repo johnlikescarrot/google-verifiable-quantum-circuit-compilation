@@ -65,10 +65,20 @@ def _import_verifier(verifiers_dir: Path) -> Any:
 
 
 def load_inputs(verifiers_dir: Path, submission_dir: Path) -> dict[str, Any]:
-    """Reuse the official loader so the numbers are the verifier's own."""
+    """Reuse the official loader so the numbers are the verifier's own.
+
+    ``dfthcsos.verify.load_inputs(npz_path)`` takes **one** argument (the
+    submission's ``submission.npz``) and reads the reference integrals, the fixed
+    shifts and ``UPPER_ENERGY`` from the bundle next to it. Older dumps exposed a
+    ``(verifiers_dir, submission_dir)`` pair, so both shapes are tried.
+    """
     verify = _import_verifier(verifiers_dir)
     dfdir = verifiers_dir / "dfthcsos"
-    inputs = verify.load_inputs(str(dfdir), str(submission_dir))
+    npz_path = submission_dir / "submission.npz"
+    try:
+        inputs = verify.load_inputs(str(npz_path))
+    except TypeError:
+        inputs = verify.load_inputs(str(dfdir), str(submission_dir))
     ref = inputs.ref
     w = np.asarray(inputs.w, dtype=np.float64)
     h2 = np.asarray(inputs.h2_i, dtype=np.float64)
@@ -104,7 +114,13 @@ def build_model(data: dict[str, Any]) -> tuple[Any, np.ndarray]:
 
         math_mod = importlib.import_module("dfthcsos.scoreinfra.dfthc_math")
         u_fn = math_mod.reconstruct_u_vectors
-    u = np.asarray(u_fn(inputs), dtype=np.float64)
+    # `load_inputs` decodes the archived angle words into `inputs.u_all` when the
+    # npz carries them; re-derive only when it does not.
+    precomputed = getattr(inputs, "u_all", None)
+    if precomputed is not None:
+        u = np.asarray(precomputed, dtype=np.float64)
+    else:
+        u = np.asarray(u_fn(inputs), dtype=np.float64)
     model = DFTHCModel.from_verifier_inputs(inputs, u)
     return model, u
 
