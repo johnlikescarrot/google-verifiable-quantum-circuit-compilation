@@ -132,7 +132,7 @@ jobs:
               --verifiers downloads/competition/verifiers
           fi
 
-      - name: Screen H2_I collapse candidates with the official model
+      - name: Screen the H2_I / W trade-off with the official model
         continue-on-error: true
         run: |
           set -euo pipefail
@@ -145,8 +145,10 @@ jobs:
 
           import numpy as np
 
-          from vqcc.lambda_gauge import ERROR_1_MAX, ERROR_2_MAX, E_GAP_FLOOR, LAMBDA_FLOOR
           from vqcc.frontier_probe import build_model
+          from vqcc.lambda_gauge import (
+              E_GAP_FLOOR, ERROR_1_MAX, ERROR_2_MAX, LAMBDA_FLOOR, lambda_eff_at,
+          )
 
           model, meta, arrays = build_model(Path("${CAND}"), Path("downloads/competition/verifiers"))
           w = np.asarray(arrays["W"], dtype=np.float64)
@@ -154,7 +156,8 @@ jobs:
           s = w.sum(axis=1)
 
           rows = []
-          def evaluate(label, cand):
+
+          def screen(label, cand):
               ev = model.evaluate(w, cand, eps_smooth=0.0)
               feasible = bool(
                   ev["gap_in_domain"]
@@ -172,21 +175,54 @@ jobs:
                   "E_gap": float(ev["E_gap"]),
                   "lambda_eff": float(ev["lambda_eff"]),
                   "feasible": feasible,
+                  "gate": {
+                      "error_1_ok": float(ev["error_1"]) <= ERROR_1_MAX,
+                      "error_2_ok": float(ev["error_2"]) <= ERROR_2_MAX,
+                      "E_gap_ok": float(ev["E_gap"]) > E_GAP_FLOOR,
+                      "Lambda_ok": float(ev["Lambda"]) > LAMBDA_FLOOR,
+                  },
               })
+              return ev
 
-          evaluate("incumbent", h2)
-          for a in (0.0, 0.25, 0.5, 0.75, 1.0):
-              evaluate(f"alpha={a}", (1.0 - a) * h2 + a * s)
-          evaluate("h2_zero", np.zeros_like(h2))
+          base = screen("incumbent", h2)
+          # 1. The W=0 / H2_I = alpha*s line: the only knob that is free in error_2.
+          for i in range(0, 31):
+              a = i / 20.0
+              screen(f"alpha={a:.2f}", (1.0 - a) * h2 + a * s)
+          screen("h2_zero", np.zeros_like(h2))
+          # 2. Per-column scaling of the stored H2_I (independent magnitudes).
+          for f in (0.2, 0.5, 0.8, 0.9, 1.1, 1.25, 1.5, 2.0):
+              screen(f"h2_scale={f}", f * h2)
+          # 3. Column-fraction knockouts: is lambda_h2 concentrated in a few columns?
+          contrib = np.abs(w).sum(axis=1) + np.abs(h2)
+          order = np.argsort(contrib.ravel())[::-1]
+          flat = h2.copy().reshape(-1)
+          for k in (1, 2, 4, 8, 16):
+              cand = h2.copy().reshape(-1).copy()
+              cand[order[:k]] *= 0.0
+              screen(f"zero_top{k}_h2_columns", cand.reshape(h2.shape))
 
-          out = {"candidate": meta, "rows": rows,
-                 "best_feasible": min(
-                     [r for r in rows if r["feasible"]], key=lambda r: r["lambda_eff"], default=None)}
+          feasible = [r for r in rows if r["feasible"] and math.isfinite(r["lambda_eff"])]
+          best = min(feasible, key=lambda r: r["lambda_eff"]) if feasible else None
+          out = {
+              "candidate": meta,
+              "incumbent": rows[0],
+              "best_feasible": best,
+              "best_gain_factor": (rows[0]["lambda_eff"] / best["lambda_eff"]) if best else None,
+              "rows": rows,
+              "note": (
+                  "H2_I never enters error_2 (the verifier's W_x = H2_I,x - sum_b w cancels), "
+                  "so every row here keeps T_total and Q_total bit-identical. A feasible row "
+                  "with lambda_eff below the incumbent is a real cost win at zero circuit risk."
+              ),
+          }
           Path("analysis/lambda_gauge_scan.json").write_text(json.dumps(out, indent=2) + "\n")
           for r in rows:
-              print(f"{r['label']:<12} error_1={r['error_1']:.6f} error_2={r['error_2']:.6f} "
-                    f"Lambda={r['Lambda']:.3f} E_gap={r['E_gap']:.6f} "
-                    f"lambda_eff={r['lambda_eff']:.4f} feasible={r['feasible']}")
+              print(f"{r['label']:<22} e1={r['error_1']:.6f} e2={r['error_2']:.6f} "
+                    f"L={r['Lambda']:8.3f} Eg={r['E_gap']:.6f} "
+                    f"l_eff={r['lambda_eff']:8.4f} feasible={r['feasible']}")
+          print("incumbent lambda_eff:", rows[0]["lambda_eff"])
+          print("best feasible:", None if best is None else (best["label"], best["lambda_eff"]))
           PY
 
       - name: Commit the measurement
