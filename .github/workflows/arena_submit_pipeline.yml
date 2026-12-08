@@ -68,7 +68,10 @@ permissions:
   actions: write
 
 concurrency:
-  group: arena-submit-pipeline
+  # Per-ref group: a repo-wide group let dispatches from other arena/* branches
+  # cancel each other (run 47982335169 was cancelled 2 minutes in), which would
+  # starve this branch of its only chance to build+verify within one session.
+  group: arena-submit-pipeline-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
