@@ -213,7 +213,9 @@ jobs:
             --stage-a-dfth-shots 4 \
             --budget-minutes "${{ inputs.budget_minutes || '250' }}" \
             --realtime-log artifacts/portfolio_search.log \
-            --brot-sweep "${{ inputs.brot_sweep || '6,5,4,3' }}"
+            --brot-sweep "${{ inputs.brot_sweep || '6,5,4,3' }}" \
+            --dqi-compact "1" \
+            --max-verifies-per-task 3
 
       - name: Portfolio search summary
         if: always()
