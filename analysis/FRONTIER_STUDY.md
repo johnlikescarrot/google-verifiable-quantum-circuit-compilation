@@ -1,6 +1,6 @@
 # Frontier study (automated)
 
-- generated (UTC): `2026-12-08T05:09:18.654552+00:00`
+- generated (UTC): `2026-12-08T06:01:41.314644+00:00`
 - work dir: `/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation`
 
 ## 1. Top-10 public entries (sources and logs)
