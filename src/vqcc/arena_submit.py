@@ -406,6 +406,16 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, default=None, help="Write result JSON here")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--ignore-quota", action="store_true")
+    p.add_argument(
+        "--quota-skip-exit-code",
+        type=int,
+        default=1,
+        help=(
+            "Exit status when the upload is skipped because today's quota is spent. "
+            "Default 1 keeps the historical fail-loud behaviour; pass 0 for scheduled "
+            "pipelines that should report 'nothing to do today' as a non-failure."
+        ),
+    )
     p.add_argument("--poll-timeout", type=float, default=2700.0)
     p.add_argument("--poll-interval", type=float, default=20.0)
     return p
@@ -448,6 +458,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text + "\n", encoding="utf-8")
+    if result.get("status") == "skipped_quota":
+        print(
+            f"::warning::upload skipped: {result.get('error')} "
+            "(the archive is verified and reusable; nothing was consumed)",
+            file=sys.stderr,
+        )
+        return int(args.quota_skip_exit_code)
     return 0 if result.get("submitted") or result.get("dry_run") else 1
 
 
