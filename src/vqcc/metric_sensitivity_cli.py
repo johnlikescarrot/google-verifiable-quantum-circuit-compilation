@@ -110,37 +110,61 @@ def _read_h2(npz_path: Path) -> np.ndarray:
         raise KeyError(f"{npz_path} has no H2_I-like array; keys are {sorted(z.files)}")
 
 
-def build_model(data: dict[str, Any]) -> tuple[Any, np.ndarray]:
-    """``DFTHCModel`` + the archive's decoded one-body vectors ``u``.
+def build_model(data: dict[str, Any], submission_dir: Path) -> tuple[Any, np.ndarray]:
+    """``DFTHCModel`` + the archive's one-body vectors ``u``.
 
-    ``reconstruct_u_vectors`` lives in ``dfthcsos.scoreinfra.dfthc_math`` in the
-    published verifier bundle; ``dfthcsos.verify`` re-exports it in some drops, so
-    both locations are tried before giving up.
+    Follows the exact sequence ``vqcc.optimizers.dfthcsos_opt.optimize_dfthcsos``
+    uses: ``load_tree_edges(None, dir)`` -> archived ``angle_words`` (present in
+    every frontier npz) -> ``reconstruct_u_vectors(words / 2**(brot-1), edges)``.
+    ``angle_words`` is part of the submission, so this is a decode, not a guess;
+    if it is missing the verifier's seeded recovery is used instead.
     """
     from vqcc.optimizers.dfthcsos_opt import DFTHCModel
 
     verify = data["verify"]
     inputs = data["inputs"]
-    u_fn = getattr(verify, "reconstruct_u_vectors", None)
-    if u_fn is None:
+    npz_path = submission_dir / "submission.npz"
+    edges = verify.load_tree_edges(None, submission_dir)
+
+    with np.load(npz_path, allow_pickle=False) as z:
+        arrays = {k: np.array(z[k]) for k in z.files}
+
+    brot = 7
+    words = arrays.get("angle_words")
+    if words is None:
+        import importlib
+
+        circuits = importlib.import_module("dfthcsos.scoreinfra.circuits")
+        math_mod = importlib.import_module("dfthcsos.scoreinfra.dfthc_math")
+        family = circuits.load_circuits(submission_dir)
+        layout = circuits.register_layout(family)
+        brot = int(layout.brot)
+        digest = circuits.submission_sha256(family, npz_path, edges)
+        words, _, _ = circuits.recover_words_from_circuits(
+            family,
+            num_vectors=inputs.num_vectors,
+            num_angles=inputs.num_orbitals - 1,
+            seed=circuits.initial_seed(digest, ""),
+        )
+        vals = np.asarray(words, dtype=np.float64) / float(1 << (brot - 1))
+        u = np.asarray(math_mod.reconstruct_u_vectors(vals, edges), dtype=np.float64)
+    else:
         import importlib
 
         math_mod = importlib.import_module("dfthcsos.scoreinfra.dfthc_math")
-        u_fn = math_mod.reconstruct_u_vectors
-    # `load_inputs` decodes the archived angle words into `inputs.u_all` when the
-    # npz carries them; re-derive only when it does not.
-    precomputed = getattr(inputs, "u_all", None)
-    if precomputed is not None:
-        u = np.asarray(precomputed, dtype=np.float64)
-    else:
-        u = np.asarray(u_fn(inputs), dtype=np.float64)
+        words = np.asarray(words, dtype=np.int64)
+        # `brot` is the word width; the frontier archive stores it explicitly.
+        brot = int(arrays.get("brot", 7))
+        vals = words.astype(np.float64) / float(1 << (brot - 1))
+        u = np.asarray(math_mod.reconstruct_u_vectors(vals, edges), dtype=np.float64)
+
     model = DFTHCModel.from_verifier_inputs(inputs, u)
     return model, u
 
 
 def analyse_dir(submission_dir: Path, verifiers_dir: Path) -> dict[str, Any]:
     data = load_inputs(verifiers_dir, submission_dir)
-    model, _u = build_model(data)
+    model, _u = build_model(data, submission_dir)
     base = model.evaluate(data["w"], data["h2_i"])
     evals = np.asarray(base["_evals"], dtype=np.float64)
     rep = ms.analyse(
