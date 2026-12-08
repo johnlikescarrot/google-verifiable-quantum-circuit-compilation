@@ -288,6 +288,23 @@ jobs:
           }
           cat artifacts/submission_result.json 2>/dev/null || true
 
+      - name: Reconcile the recorded score with Kaggle's live history
+        if: always()
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set +e
+          PYTHONPATH=src python -m vqcc.reconcile_state \
+            --state state/best_submission.json \
+            --out artifacts/reconcile_result.json \
+            --extra-poll --poll-timeout 300
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::reconcile exited ${rc}; state left as recorded."
+          fi
+          cat artifacts/reconcile_result.json 2>/dev/null || true
+
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -297,6 +314,7 @@ jobs:
             artifacts/submission.zip
             artifacts/verification_summary.json
             artifacts/submission_result.json
+            artifacts/reconcile_result.json
             probe/kaggle_state.json
           if-no-files-found: warn
           retention-days: 7
