@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from vqcc import REF_COST
+from vqcc import REF_COST, TARGET_GM_SCORE
 from vqcc.score_model import (
     BASELINE_MEASURED,
     BASELINE_OFFICIAL_COST,
@@ -28,6 +28,13 @@ from vqcc.score_model import (
     single_task_multiplier,
     task_ratios,
 )
+
+
+def test_configured_objective_is_included_in_default_plan() -> None:
+    assert TARGET_GM_SCORE == pytest.approx(35.60678)
+    report = build_report()
+    assert "35.60678" in report["plans"]
+    assert report["plans"]["35.60678"]["target_gm"] == pytest.approx(35.60678)
 
 
 def test_rotation_t_count_matches_official_linear_model() -> None:

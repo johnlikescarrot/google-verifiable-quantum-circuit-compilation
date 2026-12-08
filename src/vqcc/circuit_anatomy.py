@@ -324,6 +324,10 @@ def analyze_workspace(
         "single_task_multipliers_35_49916": {
             task: single_task_multiplier(35.49916, task) for task in ("invsqrt", "dqi", "dfthcsos")
         },
+        "plan_35_60678": plan_for_target(35.60678).as_dict(),
+        "single_task_multipliers_35_60678": {
+            task: single_task_multiplier(35.60678, task) for task in ("invsqrt", "dqi", "dfthcsos")
+        },
     }
 
     scan: list[Path] = []
@@ -442,8 +446,11 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines.append(f"- **Required product gain for 35.49916:** "
                  f"`{plan.get('required_product_gain', 0):.4f}x` "
                  f"(per-task cost x`{plan.get('per_task_cost_multiplier', 0):.4f}`)")
+    target_plan = report.get("plan_35_60678", {})
+    lines.append(f"- **Configured objective 35.60678 (not a verified leaderboard score):** "
+                 f"requires product gain `{target_plan.get('required_product_gain', 0):.4f}x`")
     lines.append("")
-    lines.append("## Single-task multipliers (one benchmark alone reaching the record)")
+    lines.append("## Single-task multipliers (one benchmark alone reaching the previous observed record)")
     for task, mult in report.get("single_task_multipliers_35_49916", {}).items():
         lines.append(f"- `{task}`: cost must fall to `{mult:.4f}x` of current")
     lines.append("")

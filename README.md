@@ -61,7 +61,7 @@ Kaggle evaluates submissions using a private `--salt` seed and enforces a strict
 
 1. **Multi-Salt Gate:** Requires `all_salts_pass == true` in `artifacts/verification_summary.json` across `["", "private-1", "private-2", "private-3"]` and verifies `submission.zip` SHA-256 integrity.
 2. **Monotonic Gate:** Requires `worst_salt_gm_score > best_local_worst_salt_gm_score` and `submission_zip_sha256 != best_submission_sha256`.
-3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.49916` (`TARGET_GM_SCORE`) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
+3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.60678` (`TARGET_GM_SCORE`) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
 4. **Confirmed Polling:** Polls Kaggle submission history with bounded backoff until `COMPLETE` or `ERROR` before updating `state/best_submission.json`.
 
 ## Two-Way Repository Synchronization (`R4`)
@@ -91,10 +91,14 @@ PYTHONPATH=src pytest -v -m "not integration" tests/
 <!-- SYNC_STATUS_START -->
 ## Live Submission & Sync Status
 
+The configured objective `35.60678` is the requested threshold, not a verified current
+leaderboard score. The latest recorded completed account submission remains `33.6252`
+(ref `59500120`, as of 2026-12-07); confirm any new score from a completed Kaggle poll.
+
 | Metric | Value |
 | :--- | :--- |
 | Competition | `google-verifiable-quantum-circuit-compilation` |
-| Target GM Score | `> 35.49916` |
+| Target GM Score | `> 35.60678` (operator-specified; not yet achieved) |
 | Best Verified Kaggle Score | `33.6252` (ref `59500120`, COMPLETE) |
 | Best Local Worst-Salt GM | `33.62501925` |
 | Best Local Default-Salt GM | `33.62501925` |
