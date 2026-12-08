@@ -737,6 +737,7 @@ class KaggleClient:
                 page_size=page_size,
             ),
             sleep_fn=self._sleep_fn,
+            **KAGGLE_DATA_RETRY,
         ) or []
 
         entries: list[dict[str, Any]] = []
@@ -756,6 +757,7 @@ class KaggleClient:
                 _retry_kaggle_call(
                     lambda r=ref, p=str(probe_dir): api.kernels_pull(r, path=p, metadata=True, quiet=True),
                     sleep_fn=self._sleep_fn,
+                    **KAGGLE_DATA_RETRY,
                 )
                 meta_file = probe_dir / "kernel-metadata.json"
                 if not meta_file.exists():
