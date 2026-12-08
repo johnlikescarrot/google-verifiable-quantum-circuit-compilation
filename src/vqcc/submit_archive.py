@@ -33,8 +33,24 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def _status_value(raw):
-    return getattr(raw, "status", None) or (raw.get("status") if isinstance(raw, dict) else None) or str(raw)
+def _status_value(raw) -> str:
+    """Return the submission status as a plain JSON-safe string.
+
+    kaggle>=2.x returns a ``SubmissionStatus`` enum member, which is not JSON
+    serializable and used to crash the write of the round record *after* the
+    upload had already been accepted (run 47986089611, 2026-12-08):
+    ``TypeError: Object of type SubmissionStatus is not JSON serializable``.
+    """
+    from vqcc.submission_guard import normalize_status
+
+    value = getattr(raw, "status", None)
+    if value is None and isinstance(raw, dict):
+        value = raw.get("status")
+    if value is None:
+        value = raw
+    # Round records under analysis/rounds/ use lowercase statuses, so keep that
+    # convention while still collapsing enums to a plain string.
+    return normalize_status(value).lower()
 
 
 def _field(raw, name, default=None):
@@ -190,8 +206,14 @@ def main(argv: list[str] | None = None) -> int:
         )
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: record[k] for k in ("status", "public_score", "ref", "zip_sha256")}, indent=2))
+    out.write_text(json.dumps(record, indent=2, default=str) + "\n", encoding="utf-8")
+    print(
+        json.dumps(
+            {k: record.get(k) for k in ("status", "public_score", "ref", "zip_sha256")},
+            indent=2,
+            default=str,
+        )
+    )
     return 0
 
 

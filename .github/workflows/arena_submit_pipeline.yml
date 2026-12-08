@@ -67,6 +67,11 @@ on:
         required: false
         type: boolean
         default: true
+      allow_duplicate:
+        description: "Upload even if this exact archive SHA-256 was already submitted"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -277,12 +282,81 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          set -euo pipefail
-          ARGS=(--zip artifacts/submission.zip --state state/best_submission.json --out artifacts/submission_result.json --poll-timeout 2400)
+          # The uploader's failure mode matters more than its success path: a rejected
+          # upload (quota, duplicate bytes, competition rules) must be visible in the
+          # run summary and artifact, not just as `exit code 1`. Capture the output,
+          # persist it, and surface the tail as an annotation.
+          mkdir -p artifacts
+          set +e
+          # `--quota-skip-exit-code 0`: a spent daily quota is a normal, expected outcome
+          # (the archive stays verified and reusable), not a build failure. A rejected or
+          # erroring upload still exits non-zero.
+          ARGS=(--zip artifacts/submission.zip --state state/best_submission.json --out artifacts/submission_result.json --poll-timeout 2400 --quota-skip-exit-code 0)
+          if [ "${{ inputs.allow_duplicate }}" = "true" ]; then
+            ARGS+=(--allow-duplicate)
+          fi
           if [ -f artifacts/verification_summary.json ]; then
             ARGS+=(--summary artifacts/verification_summary.json)
           fi
-          PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}"
+          PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}" 2>&1 | tee artifacts/submission_upload.log
+          RC=${PIPESTATUS[0]}
+          echo "arena_submit exit=${RC}" >> artifacts/submission_upload.log
+          if [ "${RC}" -ne 0 ]; then
+            echo "::error::Kaggle upload failed (exit ${RC}). Reason (tail of artifacts/submission_upload.log):"
+            tail -n 20 artifacts/submission_upload.log | sed 's/^/  /'
+            if [ -f artifacts/submission_result.json ]; then
+              echo "::error::submission_result.json: $(head -c 1500 artifacts/submission_result.json)"
+            fi
+            [ -f artifacts/submission_upload.log ] && cat artifacts/submission_upload.log >> "$GITHUB_STEP_SUMMARY"
+          fi
+          [ -f artifacts/submission_result.json ] && cat artifacts/submission_result.json >> "$GITHUB_STEP_SUMMARY"
+          exit "${RC}"
+
+      - name: Publish the upload failure reason on the branch
+        if: failure() && inputs.submit
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # Actions step logs and artifacts are frequently unreachable from outside the
+          # runner (blob storage is not proxied), so an opaque `exit code 1` here is
+          # undiagnosable. Persist the reason into the repository, where it can be read
+          # with `git show`.
+          set -uo pipefail
+          mkdir -p analysis
+          {
+            echo "# Kaggle upload failure — $(date -u +%FT%TZ)"
+            echo
+            echo "- workflow run: \`${{ github.run_id }}\` on \`${{ github.ref_name }}\`"
+            echo "- archive: \`$(sha256sum artifacts/submission.zip 2>/dev/null | cut -d' ' -f1)\`"
+            echo "- archive bytes: \`$(stat -c%s artifacts/submission.zip 2>/dev/null || echo '?')\`"
+            echo "- selection: \`$(cat artifacts/selection.json 2>/dev/null || echo 'n/a')\`"
+            echo
+            echo "## submission_result.json"
+            echo '```json'
+            cat artifacts/submission_result.json 2>/dev/null || echo '(absent)'
+            echo '```'
+            echo
+            echo "## upload log (last 60 lines)"
+            echo '```'
+            tail -n 60 artifacts/submission_upload.log 2>/dev/null || echo '(absent)'
+            echo '```'
+          } > analysis/SUBMIT_FAILURE.md
+          echo "::error::$(tail -n 3 artifacts/submission_upload.log 2>/dev/null | tr '\n' ' ' | head -c 900)"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/SUBMIT_FAILURE.md
+          git diff --cached --quiet && exit 0
+          git commit -m "diag(submit): record the Kaggle upload rejection reason [skip ci]"
+          for i in 1 2 3; do
+            git fetch origin "${{ github.ref_name }}" || true
+            git rebase "origin/${{ github.ref_name }}" || { git rebase --abort || true; }
+            if git push origin "HEAD:${{ github.ref_name }}"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::could not push analysis/SUBMIT_FAILURE.md"
 
       - name: Package bounded top-10 evidence bundle
         if: always() && inputs.download_top10
@@ -307,6 +381,7 @@ jobs:
             artifacts/submission.zip
             artifacts/verification_summary.json
             artifacts/submission_result.json
+            artifacts/submission_upload.log
             artifacts/top10_bundle/
             analysis/top10_manifest.json
             analysis/ANALYSIS_REPORT.md

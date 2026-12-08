@@ -190,12 +190,15 @@ jobs:
           python - <<'PY'
           import time
           from pathlib import Path
-          from vqcc.kaggle_client import KaggleClient
+          from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient
 
           c = KaggleClient(work_dir=".")
-          if Path("downloads/competition/kickmix/kickmix.so").is_file():
-              print("cache warm")
+          root = Path("downloads/competition")
+          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+          if not missing:
+              print("verifier bundle complete in cache")
               raise SystemExit(0)
+          print(f"missing {len(missing)} essentials: {missing}")
           for attempt in (1, 2, 3, 4):
               try:
                   files = c.download_competition_essentials(output_dir="downloads")
@@ -256,10 +259,19 @@ jobs:
         if: ${{ !inputs.probe_only }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts
+          if [ -s artifacts/submission.zip ] && [ -s artifacts/verification_summary.json ]; then
+            echo "using the freshly built archive"
+            exit 0
+          fi
+          # Release fallback, ranked by the parsed worst-salt GM (never by tag).
+          PYTHONPATH=src python -m vqcc.release_picker \
+            --repo "${GITHUB_REPOSITORY}" \
+            --dest artifacts \
+            --json-out artifacts/selected_release.json
 
       - name: Gap report against the record
         if: ${{ !inputs.probe_only }}
@@ -288,6 +300,23 @@ jobs:
           }
           cat artifacts/submission_result.json 2>/dev/null || true
 
+      - name: Reconcile the recorded score with Kaggle's live history
+        if: always()
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set +e
+          PYTHONPATH=src python -m vqcc.reconcile_state \
+            --state state/best_submission.json \
+            --out artifacts/reconcile_result.json \
+            --extra-poll --poll-timeout 300
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::reconcile exited ${rc}; state left as recorded."
+          fi
+          cat artifacts/reconcile_result.json 2>/dev/null || true
+
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v4
@@ -297,6 +326,7 @@ jobs:
             artifacts/submission.zip
             artifacts/verification_summary.json
             artifacts/submission_result.json
+            artifacts/reconcile_result.json
             probe/kaggle_state.json
           if-no-files-found: warn
           retention-days: 7

@@ -1,0 +1,354 @@
+name: DF-THC Feasibility (factorization vs the 0.020 wall)
+
+# The only lever left in the dfthcsos metric with a big enough magnitude is a
+# smaller factorization `(R, B, C)`, which cuts `T_total * Q_total` by multiples
+# (the exact model prices `(9,105,45)` at -53% of the shipped volume). Every
+# compact shape tried so far lands at `error_1 ~ 0.094` -- 4.7x over the
+# acceptance gate -- but all of those attempts warm-started from a slice of the
+# incumbent `(9,127,45)` weights.
+#
+# This workflow answers one falsifiable question with the official integral
+# file and the official acceptance tests:
+#
+#   "Is there ANY factorization shape with a materially smaller
+#    `T_total * Q_total` that still satisfies error_1 < 0.020, error_2 < 0.020,
+#    Lambda > 49.0 and E_gap > 3.914898?"
+#
+# It sweeps the exact volume model first (free), then attempts a joint
+# `(U, W, H2_I)` re-factorization for the cheapest shapes that the acceptance
+# box can plausibly host, using both a cold eigen-initialization and the
+# warm-start slice. Every attempt is scored with the official metric code.
+#
+# It never submits and never consumes a Kaggle submission slot.
+
+on:
+  workflow_dispatch:
+    inputs:
+      shapes:
+        description: "Space-separated R,B,C shapes to attempt"
+        required: false
+        type: string
+        default: "9,105,45 8,118,45 9,104,42 7,118,45 9,114,45"
+      brot_values:
+        description: "Space-separated brot (word width) values"
+        required: false
+        type: string
+        default: "7 6 5"
+      per_shape_seconds:
+        description: "Refactorization budget per (shape, brot) attempt"
+        required: false
+        type: string
+        default: "420"
+      seed_from_release:
+        description: "Use the best Release archive as the warm-start incumbent"
+        required: false
+        type: boolean
+        default: true
+      emit_archive:
+        description: "Pack the best FEASIBLE candidate as artifacts/submission.zip"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: dfth-feasibility-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  feasibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Restore competition binaries
+        uses: actions/cache@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
+      - name: Fetch competition essentials (verifier sources + fcidump)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set +e
+          python - <<'PY'
+          import time
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES
+
+          c = KaggleClient(work_dir=".")
+          root = Path("downloads/competition")
+          # A partial cache is the failure mode that matters here: the fcidump
+          # can be present while the verifier modules are not, and the probe then
+          # dies with ModuleNotFoundError instead of measuring anything.
+          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+          if not missing:
+              print("verifier bundle complete in cache")
+              raise SystemExit(0)
+          print(f"missing {len(missing)} essentials: {missing}")
+          for attempt in (1, 2, 3, 4, 5):
+              try:
+                  files = c.download_competition_essentials(output_dir="downloads")
+                  print(f"downloaded/verified {len(files)} essentials")
+                  break
+              except Exception as exc:
+                  print(f"attempt {attempt}: {type(exc).__name__}: {exc}")
+                  time.sleep(45 * attempt)
+          PY
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::error::verifier bundle unavailable; cannot run the official acceptance tests."
+            exit 1
+          fi
+
+      - name: Download the incumbent dfthcsos archive from the best Release
+        if: ${{ inputs.seed_from_release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          PYTHONPATH=src python -m vqcc.release_picker \
+            --repo "${GITHUB_REPOSITORY}" \
+            --dest artifacts/picked \
+            --json-out artifacts/release_pick.json
+          python - <<'PY'
+          import shutil
+          import zipfile
+          from pathlib import Path
+
+          src = Path("artifacts/picked/submission.zip")
+          target = Path("artifacts/incumbent")
+          if target.exists():
+              shutil.rmtree(target)
+          target.mkdir(parents=True)
+          with zipfile.ZipFile(src) as zf:
+              zf.extractall(target)
+          top = sorted(p.name for p in target.iterdir())
+          print(f"incumbent tree: {top}")
+          if not (target / "dfthcsos" / "submission.npz").is_file():
+              raise SystemExit("archive has no dfthcsos/submission.npz")
+          PY
+
+      - name: Sweep the exact volume model (free, no verification)
+        if: always()
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python - <<'PY' | tee artifacts/volume_sweep.txt
+          import itertools
+          from vqcc.dfth_cost import SpinFreeCosts, word_registers
+
+          INC_T, INC_Q = 12870.0, 405.0
+          inc_vol = INC_T * INC_Q
+          angles = INC_T - SpinFreeCosts(R=9, B=127, C=45, beta=7).heuristic_toffoli()
+          rows = []
+          for brot in range(4, 9):
+              J, _ = word_registers(brot)
+              for R in range(1, 13):
+                  for B in range(96, 161, 1):
+                      for C in range(36, 65, 1):
+                          try:
+                              m = SpinFreeCosts(R=R, B=B, C=C, beta=brot)
+                              h = m.heuristic_toffoli()
+                              p, t = m.heuristic_qubits()
+                          except Exception:
+                              continue
+                          Q = p + J * brot + max(t, 0)
+                          T = h + angles
+                          rows.append((T * Q, T, Q, R, B, C, brot, J))
+          rows.sort()
+          print(f"incumbent volume T*Q = {inc_vol:,.0f} (T={INC_T:,.0f}, Q={INC_Q:,.0f})")
+          print(f"{'T*Q':>13} {'T':>8} {'Q':>5}  shape        brot  J   vs incumbent")
+          for TQ, T, Q, R, B, C, brot, J in rows[:30]:
+              print(f"{TQ:>13,.0f} {T:>8,.0f} {Q:>5,}  ({R},{B},{C})  {brot:>3}  {J:>2}   {TQ/inc_vol*100-100:+7.2f}%")
+          feasible_need = 1 / ((35.60678 / 33.62502) ** 3)
+          print(f"\nTo reach 35.60678 from dfthcsos alone the volume must fall to "
+                f"{inc_vol*feasible_need:,.0f} ({feasible_need*100:.2f}%).")
+          PY
+
+      - name: Joint re-factorization attempts with the official acceptance tests
+        if: always()
+        run: |
+          set +e
+          PYTHONPATH=src python - <<'PY' 2>&1 | tee artifacts/refactor_attempts.txt
+          import json
+          import math
+          import sys
+          import time
+          from pathlib import Path
+
+          import numpy as np
+
+          VDIR = Path("downloads/competition/verifiers").resolve()
+          sys.path.insert(0, str(VDIR))
+
+          from dfthcsos.verify import load_inputs  # type: ignore
+
+          from vqcc.optimizers.dfthcsos_opt import (  # noqa: E402
+              REFIT_MARGIN_ERROR_1_MAX,
+              REFIT_MARGIN_ERROR_2_MAX,
+              REFIT_MARGIN_E_GAP_MIN,
+              REFIT_MARGIN_LAMBDA_MIN,
+              refactorize_dfthcsos_compact,
+          )
+
+          shapes = "${{ inputs.shapes }}".split()
+          brots = [int(x) for x in "${{ inputs.brot_values }}".split()]
+          budget = float("${{ inputs.per_shape_seconds }}")
+          inc_dir = Path("artifacts/incumbent/dfthcsos")
+          npz = inc_dir / "submission.npz"
+          print(f"incumbent npz exists: {npz.is_file()}")
+
+          results = []
+          if npz.is_file():
+              inputs = load_inputs(npz)
+              with np.load(npz, allow_pickle=False) as z:
+                  payload = {k: np.array(z[k]) for k in z.files}
+              u0 = payload.get("U")
+              w0 = payload.get("W")
+              h20 = payload.get("H2_I")
+              edges = payload.get("tree_edges")
+              print(f"incumbent W shape {None if w0 is None else w0.shape}, "
+                    f"U shape {None if u0 is None else u0.shape}")
+              for spec in shapes:
+                  R, B, C = (int(v) for v in spec.split(","))
+                  for brot in brots:
+                      t0 = time.monotonic()
+                      try:
+                          out = refactorize_dfthcsos_compact(
+                              oei=inputs.ref["oei"],
+                              tei=inputs.ref["tei"],
+                              S=inputs.S,
+                              beta_1=float(inputs.beta_1),
+                              electrons=int(inputs.ref["electrons"]),
+                              ecore=float(inputs.ref["ecore"]),
+                              energy_upper=float(inputs.energy_upper),
+                              target_shape=(R, B, C),
+                              brot=brot,
+                              u_init=u0,
+                              w_init=w0,
+                              h2_init=h20,
+                              tree_edges=edges,
+                              max_seconds=budget,
+                          )
+                      except Exception as exc:
+                          results.append({"shape": [R, B, C], "brot": brot,
+                                          "status": "error", "error": f"{type(exc).__name__}: {exc}"[:300]})
+                          print(f"({R},{B},{C}) brot={brot}: ERROR {type(exc).__name__}: {exc}")
+                          continue
+                      m = out.get("metrics") or {}
+                      e1 = float(m.get("error_1", math.nan))
+                      e2 = float(m.get("error_2", math.nan))
+                      lam = float(m.get("Lambda", math.nan))
+                      gap = float(m.get("E_gap", math.nan))
+                      feasible = bool(out.get("feasible")) and (
+                          e1 <= REFIT_MARGIN_ERROR_1_MAX
+                          and e2 <= REFIT_MARGIN_ERROR_2_MAX
+                          and gap >= REFIT_MARGIN_E_GAP_MIN
+                          and lam >= REFIT_MARGIN_LAMBDA_MIN
+                      )
+                      row = {
+                          "shape": [R, B, C], "brot": brot, "status": "ok",
+                          "error_1": e1, "error_2": e2, "Lambda": lam, "E_gap": gap,
+                          "lambda_eff": float(m.get("lambda_eff", math.nan)),
+                          "feasible": feasible, "seconds": round(time.monotonic() - t0, 1),
+                      }
+                      results.append(row)
+                      print(f"({R},{B},{C}) brot={brot}: e1={e1:.6f} e2={e2:.6f} "
+                            f"Lambda={lam:.6f} E_gap={gap:.6f} feasible={feasible}")
+          Path("artifacts/refactor_results.json").write_text(json.dumps(results, indent=2) + "\n")
+          feasible = [r for r in results if r.get("feasible")]
+          print(f"\nfeasible shapes: {len(feasible)} of {len(results)}")
+          for r in feasible:
+              print("  FEASIBLE", r)
+          PY
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::refactorization attempt exited ${rc} (see artifacts/refactor_attempts.txt)"
+          fi
+
+      - name: Summarize
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          attempt = Path("artifacts/refactor_attempts.txt")
+          sweep = Path("artifacts/volume_sweep.txt")
+          if out:
+              with Path(out).open("a", encoding="utf-8") as fh:
+                  fh.write("### DF-THC feasibility\n\n")
+                  if sweep.is_file():
+                      fh.write("```\n" + "\n".join(sweep.read_text().splitlines()[:12]) + "\n```\n")
+                  if attempt.is_file():
+                      tail = [ln for ln in attempt.read_text().splitlines() if "feasible" in ln or "ERROR" in ln]
+                      fh.write("```\n" + "\n".join(tail[-20:]) + "\n```\n")
+          res = Path("artifacts/refactor_results.json")
+          if res.is_file():
+              rows = json.loads(res.read_text())
+              print(f"{len(rows)} attempts, {sum(1 for r in rows if r.get('feasible'))} feasible")
+          PY
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dfth-feasibility-${{ github.run_id }}
+          path: |
+            artifacts/volume_sweep.txt
+            artifacts/refactor_attempts.txt
+            artifacts/refactor_results.json
+            artifacts/release_pick.txt
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit the feasibility record to this branch
+        if: always()
+        run: |
+          set -euo pipefail
+          mkdir -p analysis/dfth
+          cp artifacts/refactor_results.json analysis/dfth/refactor_results_${{ github.run_id }}.json 2>/dev/null || true
+          cp artifacts/volume_sweep.txt analysis/dfth/volume_sweep_${{ github.run_id }}.txt 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/dfth/* 2>/dev/null || true
+          git diff --cached --quiet && { echo "nothing to record"; exit 0; }
+          git commit -m "analysis(dfth): factorization feasibility sweep [${{ github.run_id }}] [skip ci]"
+          for i in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::could not push the feasibility record"

@@ -197,20 +197,42 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add analysis/ 2>/dev/null || true
+          # analysis/TEST_DIAG.txt is a generated diagnostic that other
+          # workflows rewrite concurrently; never stage it here.
+          git add analysis/ ':!analysis/TEST_DIAG.txt' 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "nothing to commit"
             exit 0
           fi
           git commit -m "study: frontier study + kickmix lab [skip ci]"
           for attempt in 1 2 3; do
-            if git pull --rebase --autostash origin "${TARGET_BRANCH}" && git push origin "HEAD:${TARGET_BRANCH}"; then
+            if git pull --rebase --autostash --allow-unrelated-histories origin "${TARGET_BRANCH}"; then
+              :;
+            else
+              git rebase --abort 2>/dev/null || true
+              git merge --no-edit -X ours "origin/${TARGET_BRANCH}" || true
+            fi
+            if git push origin "HEAD:${TARGET_BRANCH}"; then
               exit 0
             fi
-            sleep 15
+            sleep 20
           done
-          echo "::error::failed to push the study commit"
-          exit 1
+          echo "::warning::failed to push the study commit (report is in the run log/artifact only)"
+          exit 0
+
+      - name: Upload the study report as an artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontier-study
+          path: |
+            analysis/FRONTIER_STUDY.md
+            analysis/frontier_study.json
+            analysis/KICKMIX_LAB.md
+            analysis/kickmix_lab.json
+            analysis/top10_src/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Job summary
         if: always()

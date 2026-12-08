@@ -26,17 +26,21 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence, TypeVar
 
 from vqcc import COMPETITION_SLUG, MAX_DAILY_SUBMISSIONS
+
+_T = TypeVar("_T")
 from vqcc.verifier_runner import DEFAULT_SALTS
 from vqcc.submission_guard import (
     KaggleSubmissionClient,
     compute_file_sha256,
+    MissingTokenError,
     load_state,
     normalize_status,
     poll_submission_until_terminal,
@@ -67,6 +71,72 @@ def _read_json(path: Path) -> dict[str, Any]:
     return data
 
 
+def reconcile_pending_refs(
+    *,
+    state: dict[str, Any],
+    records: list[Any],
+    now: datetime,
+) -> list[dict[str, Any]]:
+    """Resolve history entries whose score was still unknown when recorded.
+
+    An upload can succeed while its poll fails (a 429 on the *read* is enough),
+    which leaves ``status="poll_failed"``, a real Kaggle ``ref`` and
+    ``public_score=None``.  The submission exists server-side, so a later run must
+    fill the gap rather than pretend the upload never happened; otherwise the
+    ledger permanently under-reports the account's best score.
+
+    Matching is by ``ref`` (exact), and only ``COMPLETE`` rows carrying a numeric
+    score upgrade an entry.  The state's best claim moves up when a resolved score
+    beats it.  Returns the entries that were resolved.
+    """
+    by_ref: dict[int, Any] = {}
+    for record in records:
+        ref = getattr(record, "ref", None)
+        if ref is None:
+            continue
+        try:
+            by_ref[int(ref)] = record
+        except (TypeError, ValueError):
+            continue
+    resolved: list[dict[str, Any]] = []
+    history = state.get("history")
+    if not isinstance(history, list):
+        return resolved
+    for entry in history:
+        if not isinstance(entry, dict):
+            continue
+        if isinstance(entry.get("public_score"), (int, float)):
+            continue
+        try:
+            ref = int(entry.get("ref"))
+        except (TypeError, ValueError):
+            continue
+        record = by_ref.get(ref)
+        if record is None:
+            continue
+        score = getattr(record, "public_score", None)
+        status = str(getattr(record, "status", "") or "").upper()
+        if not isinstance(score, (int, float)) or status != "COMPLETE":
+            continue
+        entry["public_score"] = float(score)
+        entry["status"] = "COMPLETE"
+        private_score = getattr(record, "private_score", None)
+        if isinstance(private_score, (int, float)):
+            entry["private_score"] = float(private_score)
+        entry["resolved_at_utc"] = _iso(now)
+        resolved.append(entry)
+    if resolved:
+        current = state.get("best_kaggle_score")
+        best = float(current) if isinstance(current, (int, float)) else 0.0
+        for entry in resolved:
+            score = float(entry["public_score"])
+            if score > best or not state.get("best_kaggle_ref"):
+                best = score
+                state["best_kaggle_score"] = score
+                state["best_kaggle_ref"] = entry.get("ref")
+    return resolved
+
+
 def submit_archive(
     *,
     zip_path: Path,
@@ -79,6 +149,7 @@ def submit_archive(
     max_daily_submissions: int = MAX_DAILY_SUBMISSIONS,
     poll_timeout_s: float = 2700.0,
     poll_interval_s: float = 20.0,
+    allow_duplicate: bool = False,
     client: KaggleSubmissionClient | None = None,
 ) -> dict[str, Any]:
     """Upload `zip_path` to Kaggle, wait for the score, and persist the outcome."""
@@ -127,6 +198,7 @@ def submit_archive(
     state = load_state(Path(state_path))
     api = client or KaggleSubmissionClient()
     records = api.list_submissions(competition)
+    resolved = reconcile_pending_refs(state=state, records=records, now=now)
     sync_state_from_live(state, records, now)
     live_best, live_best_ref, today_count = summarize_live_submissions(records, now)
 
@@ -141,6 +213,10 @@ def submit_archive(
         "max_daily_submissions": max_daily_submissions,
         "live_best_kaggle_score_before": live_best,
         "live_best_kaggle_ref_before": live_best_ref,
+        "resolved_pending_refs": [
+            {"ref": entry.get("ref"), "public_score": entry.get("public_score")}
+            for entry in resolved
+        ],
         "dry_run": dry_run,
         "submitted": False,
         "submission_ref": None,
@@ -153,6 +229,20 @@ def submit_archive(
 
     if dry_run:
         result["status"] = "dry_run"
+        return result
+
+    # A daily Kaggle slot is a scarce resource: five were spent on 2026-12-08 on
+    # three uploads of the *same* 33.625 archive (refs 59526230/59526421/59526548),
+    # which cannot change the score. Refuse an archive whose SHA-256 is already in
+    # the submission history unless the caller explicitly overrides.
+    already = [r for r in records if str(r.description or "").find(sha12) >= 0]
+    result["already_submitted_refs"] = [r.ref for r in already]
+    if already and not allow_duplicate and not dry_run:
+        result["status"] = "skipped_duplicate"
+        result["error"] = (
+            f"archive sha256 {sha12} was already submitted "
+            f"(refs {[r.ref for r in already]}); refusing to spend a daily slot"
+        )
         return result
 
     if today_count >= max_daily_submissions and not ignore_quota:
@@ -195,6 +285,10 @@ def submit_archive(
         except Exception as exc:  # noqa: BLE001
             result["status"] = "poll_failed"
             result["error"] = str(exc)[:800]
+            result["note"] = (
+                "Upload succeeded; the score is unknown because polling failed. "
+                "A later run resolves this by ref via reconcile_pending_refs."
+            )
             terminal = None
         if terminal is not None:
             result["status"] = normalize_status(terminal.status)
@@ -238,6 +332,80 @@ def submit_archive(
     return result
 
 
+def with_rate_limit_backoff(
+    fn: Callable[[], _T],
+    *,
+    attempts: int = 6,
+    base_delay_s: float = 20.0,
+    max_delay_s: float = 240.0,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    log: Callable[[str], None] | None = None,
+) -> _T:
+    """Run ``fn``, retrying only on Kaggle HTTP 429 / 5xx with long backoff.
+
+    The competition API rate-limits per token across the whole account, so a
+    concurrent research run can 429 an upload that is otherwise perfectly valid.
+    ``submission_guard`` already retries, but its ceiling (6 tries, 90 s) is
+    shorter than a realistic 429 window when the fleet is busy; this wrapper
+    gives the *entry point* a second, much longer-lived retry so an upload that
+    is blocked by a transient rate limit is retried rather than lost.
+    """
+    last_exc: Exception | None = None
+    for attempt in range(1, max(1, int(attempts)) + 1):
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001 - re-raised below when not retryable
+            if not _is_rate_limit_error(exc):
+                raise
+            last_exc = exc
+            if attempt >= attempts:
+                break
+            delay = min(max_delay_s, base_delay_s * (2 ** (attempt - 1)))
+            retry_after = _retry_after_seconds(exc)
+            if retry_after is not None:
+                delay = min(max_delay_s, max(delay, retry_after))
+            if log is not None:
+                log(
+                    f"Kaggle rate limit (attempt {attempt}/{attempts}); "
+                    f"sleeping {delay:.0f}s before retry"
+                )
+            sleep_fn(delay)
+    assert last_exc is not None
+    raise last_exc
+
+
+def _is_rate_limit_error(exc: Exception) -> bool:
+    """True for HTTP 429/5xx or explicit 'too many requests' payloads."""
+    resp = getattr(exc, "response", None)
+    for obj in (resp, exc):
+        if obj is None:
+            continue
+        code = getattr(obj, "status_code", None)
+        if isinstance(code, int) and code in {429, 500, 502, 503, 504}:
+            return True
+    # Deliberately narrow: a bare "rate limit" substring shows up in ordinary
+    # validation failures too, and retrying those wastes the daily quota budget.
+    msg = str(exc).lower()
+    if "too many requests" in msg:
+        return True
+    return re.search(r"\b(?:429|500|502|503|504)\b", msg) is not None
+
+
+def _retry_after_seconds(exc: Exception) -> float | None:
+    resp = getattr(exc, "response", None)
+    headers = getattr(resp, "headers", None)
+    if headers is not None and hasattr(headers, "get"):
+        raw = headers.get("Retry-After") or headers.get("retry-after")
+        if raw is not None:
+            try:
+                val = float(str(raw).strip())
+                if val > 0:
+                    return val
+            except ValueError:
+                return None
+    return None
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Always-submit Kaggle uploader for a verified archive")
     p.add_argument("--zip", type=Path, required=True, help="submission.zip to upload")
@@ -253,6 +421,21 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, default=None, help="Write result JSON here")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--ignore-quota", action="store_true")
+    p.add_argument(
+        "--quota-skip-exit-code",
+        type=int,
+        default=1,
+        help=(
+            "Exit status when the upload is skipped because today's quota is spent. "
+            "Default 1 keeps the historical fail-loud behaviour; pass 0 for scheduled "
+            "pipelines that should report 'nothing to do today' as a non-failure."
+        ),
+    )
+    p.add_argument(
+        "--allow-duplicate",
+        action="store_true",
+        help="Upload even when this exact archive SHA-256 is already in the history",
+    )
     p.add_argument("--poll-timeout", type=float, default=2700.0)
     p.add_argument("--poll-interval", type=float, default=20.0)
     return p
@@ -264,25 +447,45 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("::error::KAGGLE_API_TOKEN is not set", file=sys.stderr)
         return 2
     try:
-        result = submit_archive(
-            zip_path=args.zip,
-            summary_path=args.summary,
-            state_path=args.state,
-            competition=args.competition,
-            description=args.description,
-            dry_run=args.dry_run,
-            ignore_quota=args.ignore_quota,
-            poll_timeout_s=args.poll_timeout,
-            poll_interval_s=args.poll_interval,
+        result = with_rate_limit_backoff(
+            lambda: submit_archive(
+                zip_path=args.zip,
+                summary_path=args.summary,
+                state_path=args.state,
+                competition=args.competition,
+                description=args.description,
+                dry_run=args.dry_run,
+                ignore_quota=args.ignore_quota,
+                allow_duplicate=args.allow_duplicate,
+                poll_timeout_s=args.poll_timeout,
+                poll_interval_s=args.poll_interval,
+            ),
+            log=lambda msg: print(f"::warning::{msg}", file=sys.stderr),
         )
     except ArenaSubmitError as exc:
         print(f"::error::{exc}", file=sys.stderr)
+        return 1
+    except MissingTokenError as exc:
+        print(f"::error::{exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # noqa: BLE001 - an unhandled traceback hides the cause
+        print(
+            f"::error::arena_submit failed: {type(exc).__name__}: {exc}",
+            file=sys.stderr,
+        )
         return 1
     text = json.dumps(result, indent=2)
     print(text)
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(text + "\n", encoding="utf-8")
+    if result.get("status") == "skipped_quota":
+        print(
+            f"::warning::upload skipped: {result.get('error')} "
+            "(the archive is verified and reusable; nothing was consumed)",
+            file=sys.stderr,
+        )
+        return int(args.quota_skip_exit_code)
     return 0 if result.get("submitted") or result.get("dry_run") else 1
 
 

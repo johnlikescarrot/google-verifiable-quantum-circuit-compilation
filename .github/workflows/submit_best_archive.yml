@@ -207,12 +207,23 @@ jobs:
             --out artifacts/submission_result.json
             --poll-timeout "$(( ${{ inputs.poll_timeout_minutes || '45' }} * 60 ))"
           )
+          # Only an explicit `submit=true` dispatch may spend a daily slot.  On a `push`
+          # trigger the context carries no inputs, so `${{ inputs.submit }}` expands to ""
+          # -- treating that as "true" would have turned a documentation push into a live
+          # upload.  Anything other than the exact string "true" is a dry run.
           SUBMIT_REQUESTED="${{ inputs.submit }}"
-          if [ "${SUBMIT_REQUESTED:-true}" != "true" ]; then
+          if [ "${SUBMIT_REQUESTED}" != "true" ]; then
             ARGS+=(--dry-run)
-            echo "::notice::explicit dry run requested; no Kaggle quota will be consumed"
+            echo "::notice::dry run (inputs.submit='${SUBMIT_REQUESTED}'); no Kaggle quota will be consumed"
           fi
+          set +e
           PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}" 2>&1 | tee artifacts/submit.log
+          STATUS="${PIPESTATUS[0]}"
+          set -e
+          if [ "${STATUS}" != "0" ]; then
+            echo "::error::arena_submit exited ${STATUS} (see artifacts/submit.log)"
+            exit "${STATUS}"
+          fi
 
       - name: Refresh the score ledger
         if: always()
