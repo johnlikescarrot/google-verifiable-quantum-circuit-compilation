@@ -433,6 +433,7 @@ def _brot_sweep(
         for _predicted, target in ranked:
             if time.monotonic() - t0 > budget_s:
                 return
+            print(f"SOLVE brot {key[:12]} target={target} predicted={_predicted:.4e}", flush=True)
             dest = work_dir / f"{key[:12]}_brot{target}"
             try:
                 if dest.exists():
@@ -460,8 +461,9 @@ def _brot_sweep(
                 print(f"::warning::brot{target} refit failed: {type(exc).__name__}: {exc}")
                 continue
             print(
-                f"[dfthcsos brot] {key[:12]} -> brot={target} {res.get('status')} "
-                f"cost={res.get('cost')} err={(res.get('error') or '')[:120]}"
+                f"SOLVE brot-result {key[:12]} target={target} status={res.get('status')} "
+                f"cost={res.get('cost')} err={(res.get('error') or '')[:200]}",
+                flush=True,
             )
             if res.get("status") != "PASS" or res.get("cost") is None:
                 continue
@@ -499,10 +501,32 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
     )
     ap.add_argument("--brot-work-dir", default="artifacts/_brot_sweep")
     ap.add_argument("--md-out", default="analysis/PORTFOLIO_SEARCH.md")
+    ap.add_argument(
+        "--realtime-log",
+        default="",
+        help="Mirror all SOLVE-tagged progress lines to this file as they happen",
+    )
     args = ap.parse_args(list(argv) if argv is not None else None)
 
     t0 = time.monotonic()
     budget_s = float(args.budget_minutes) * 60.0
+    if args.realtime_log:
+        # Actions logs for very long jobs are not always retrievable, and a lost log
+        # makes a 4-hour verification run unauditable. Mirror the progress lines into
+        # a file that is uploaded as an artifact and committed with the reports.
+        _log_path = Path(args.realtime_log)
+        if not _log_path.is_absolute():
+            _log_path = root / _log_path
+        _log_path.parent.mkdir(parents=True, exist_ok=True)
+        _log_path.write_text(f"# portfolio_search {_now()}\n", encoding="utf-8")
+        _print = print
+
+        def print(*a: Any, **k: Any) -> None:  # noqa: A001 - deliberate shadow
+            _print(*a, **k)
+            text = " ".join(str(x) for x in a)
+            if text.startswith("SOLVE ") or "::" in text:
+                with _log_path.open("a", encoding="utf-8") as fh:
+                    fh.write(text + "\n")
     root = Path(args.work_dir).resolve()
     report_path = Path(args.report)
     if not report_path.is_absolute():
@@ -584,8 +608,9 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             res.pop("raw", None)
             results[task][key] = res
             print(
-                f"[{task}] {key[:12]} {res.get('status')} cost={res.get('cost')} "
-                f"err={(res.get('error') or '')[:160]}"
+                f"SOLVE component {task} {key[:12]} status={res.get('status')} "
+                f"cost={res.get('cost')} err={(res.get('error') or '')[:200]}",
+                flush=True,
             )
 
     passed = {
@@ -695,7 +720,11 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             "per_salt": per_salt,
         }
         multi.append(entry)
-        print(f"  verify {row['invsqrt_sha'][:8]}/{row['dqi_sha'][:8]}/{row['dfthcsos_sha'][:8]} worst={worst:.5f} pass={ok}")
+        print(
+            f"SOLVE verify {row['invsqrt_sha'][:8]}/{row['dqi_sha'][:8]}/{row['dfthcsos_sha'][:8]} "
+            f"worst={worst:.5f} pass={ok}",
+            flush=True,
+        )
         if best is None or (ok and (not best["all_salts_pass"] or worst > best["worst_salt_gm"])):
             best = entry
         if ok:
