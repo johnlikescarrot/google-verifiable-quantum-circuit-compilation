@@ -1,0 +1,157 @@
+name: Evidence Ledger
+
+# Machine-derived, claim-disciplined audit of where this repository actually
+# stands against the competition record.
+#
+# It does three things that the prose analyses cannot:
+#   1. pulls every published `verification_summary.json` from the repository's
+#      own GitHub Releases and turns the *measured* per-task costs into
+#      `analysis/EVIDENCE_LEDGER.{md,json}` (no estimated numbers, `null` when a
+#      quantity was never measured);
+#   2. optionally re-harvests the top-10 Kaggle code entries and records the
+#      provenance of the manifest (sort key, whether the requested
+#      `excludeNonAccessedDatasources` filter could be applied at all, and which
+#      entries depend on external datasets);
+#   3. commits the result back to the *dispatched branch* only, so `main` is
+#      never touched by a research run.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_limit:
+        description: "How many newest Releases to pull verification summaries from"
+        required: false
+        type: string
+        default: "25"
+      harvest_top10:
+        description: "Re-download the top-10 Kaggle code entries (needs KAGGLE_API_TOKEN)"
+        required: false
+        type: boolean
+        default: false
+      harvest_aux_sources:
+        description: "When harvesting, also fetch referenced datasets/kernel sources"
+        required: false
+        type: boolean
+        default: false
+      target_gm:
+        description: "Record score the ledger aims at"
+        required: false
+        type: string
+        default: "35.49916"
+  push:
+    branches:
+      - "arena/80777b57-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/evidence_ledger.yml"
+      - "src/vqcc/evidence.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: evidence-ledger-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  ledger:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Unit tests (evidence ledger + score model)
+        run: PYTHONPATH=src pytest -q tests/test_evidence.py tests/test_score_model.py
+
+      - name: Harvest top-10 Kaggle code entries
+        if: inputs.harvest_top10
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::warning::KAGGLE_API_TOKEN is not configured; skipping the harvest."
+            exit 0
+          fi
+          AUX_FLAG="--skip-aux-sources"
+          if [ "${{ inputs.harvest_aux_sources }}" = "true" ]; then AUX_FLAG=""; fi
+          python -m vqcc.kaggle_client \
+            --work-dir . \
+            --output-dir downloads \
+            --manifest analysis/top10_manifest.json \
+            --limit 10 \
+            ${AUX_FLAG}
+          python -m vqcc.analyze_entries \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --report analysis/ANALYSIS_REPORT.md || true
+
+      - name: Build the measured evidence ledger
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python -m vqcc.evidence \
+            --release-limit "${{ inputs.release_limit || '25' }}" \
+            --target "${{ inputs.target_gm || '35.49916' }}" \
+            --manifest analysis/top10_manifest.json \
+            --out-md analysis/EVIDENCE_LEDGER.md \
+            --out-json analysis/EVIDENCE_LEDGER.json
+          echo "----- ledger -----"
+          sed -n '1,80p' analysis/EVIDENCE_LEDGER.md
+
+      - name: Publish the ledger into the job summary
+        if: always()
+        run: |
+          if [ -f analysis/EVIDENCE_LEDGER.md ]; then
+            {
+              echo "### Measured evidence ledger"
+              echo ""
+              sed -n '1,90p' analysis/EVIDENCE_LEDGER.md
+            } >> "${GITHUB_STEP_SUMMARY}"
+          fi
+
+      - name: Commit the ledger to the dispatched branch
+        if: always() && hashFiles('analysis/EVIDENCE_LEDGER.md') != ''
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/EVIDENCE_LEDGER.md analysis/EVIDENCE_LEDGER.json \
+            analysis/ANALYSIS_REPORT.md analysis/top10_manifest.json 2>/dev/null || true
+          git add -f analysis/EVIDENCE_LEDGER.md analysis/EVIDENCE_LEDGER.json
+          if git diff --cached --quiet; then
+            echo "No ledger changes."
+            exit 0
+          fi
+          git commit -m "chore(evidence): regenerate measured ledger [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::Failed to push the ledger to ${GITHUB_REF_NAME}"
+
+      - name: Upload ledger artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-ledger
+          path: |
+            analysis/EVIDENCE_LEDGER.md
+            analysis/EVIDENCE_LEDGER.json
+          if-no-files-found: warn
+          retention-days: 30
