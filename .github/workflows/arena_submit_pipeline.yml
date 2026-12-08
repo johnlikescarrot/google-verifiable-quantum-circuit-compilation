@@ -277,12 +277,29 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          set -euo pipefail
+          # The uploader's failure mode matters more than its success path: a rejected
+          # upload (quota, duplicate bytes, competition rules) must be visible in the
+          # run summary and artifact, not just as `exit code 1`. Capture the output,
+          # persist it, and surface the tail as an annotation.
+          mkdir -p artifacts
+          set +e
           ARGS=(--zip artifacts/submission.zip --state state/best_submission.json --out artifacts/submission_result.json --poll-timeout 2400)
           if [ -f artifacts/verification_summary.json ]; then
             ARGS+=(--summary artifacts/verification_summary.json)
           fi
-          PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}"
+          PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}" 2>&1 | tee artifacts/submission_upload.log
+          RC=${PIPESTATUS[0]}
+          echo "arena_submit exit=${RC}" >> artifacts/submission_upload.log
+          if [ "${RC}" -ne 0 ]; then
+            echo "::error::Kaggle upload failed (exit ${RC}). Reason (tail of artifacts/submission_upload.log):"
+            tail -n 20 artifacts/submission_upload.log | sed 's/^/  /'
+            if [ -f artifacts/submission_result.json ]; then
+              echo "::error::submission_result.json: $(head -c 1500 artifacts/submission_result.json)"
+            fi
+            [ -f artifacts/submission_upload.log ] && cat artifacts/submission_upload.log >> "$GITHUB_STEP_SUMMARY"
+          fi
+          [ -f artifacts/submission_result.json ] && cat artifacts/submission_result.json >> "$GITHUB_STEP_SUMMARY"
+          exit "${RC}"
 
       - name: Package bounded top-10 evidence bundle
         if: always() && inputs.download_top10
@@ -307,6 +324,7 @@ jobs:
             artifacts/submission.zip
             artifacts/verification_summary.json
             artifacts/submission_result.json
+            artifacts/submission_upload.log
             artifacts/top10_bundle/
             analysis/top10_manifest.json
             analysis/ANALYSIS_REPORT.md
