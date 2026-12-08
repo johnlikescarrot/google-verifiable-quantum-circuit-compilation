@@ -1,7 +1,7 @@
-...F.........................................................F.......... [ 28%]
+...F.................................................................... [ 28%]
 ........................................................................ [ 57%]
-.....................................F.................................. [ 86%]
-.................................                                        [100%]
+........................................................................ [ 86%]
+...................................                                      [100%]
 =================================== FAILURES ===================================
 ______________ test_workflows_yaml_wiring_and_security_contracts _______________
 
@@ -155,67 +155,6 @@ E                   'cancel-in-progress': False,
 E               }
 
 tests/test_acceptance_e2e.py:870: AssertionError
-__________________ test_workspace_scan_and_markdown_roundtrip __________________
-
-tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_workspace_scan_and_markdo0')
-
-    def test_workspace_scan_and_markdown_roundtrip(tmp_path: Path):
-        (tmp_path / "downloads" / "top10" / "01_x").mkdir(parents=True)
-        inv = tmp_path / "downloads" / "top10" / "01_x" / "invsqrt.kmx"
-        inv.write_text(KMX_SAMPLE, encoding="utf-8")
-        dq = tmp_path / "downloads" / "top10" / "01_x" / "dqi.kmb"
-        _write_kmb_v2(dq, bytes([0x21] * 5))
-        dft = tmp_path / "downloads" / "top10" / "01_x" / "dfthcsos"
-        dft.mkdir()
-        np.savez(dft / "submission.npz", W=np.zeros((2, 2)))
-        (dft / "angle_k_0.kmx").write_text("X q0\n", encoding="utf-8")
-    
-        report = analyze_workspace(tmp_path)
-        assert report["circuits"]["invsqrt"], "invsqrt circuit should be discovered"
-        assert report["circuits"]["dqi"], "dqi circuit should be discovered"
-        assert report["circuits"]["dfthcsos"], "dfthcsos dir should be discovered"
-        assert report["baseline_gm"] > 30.0
->       assert report["plan_35_60678"]["required_product_gain"] > 1.1
-               ^^^^^^^^^^^^^^^^^^^^^^^
-E       KeyError: 'plan_35_60678'
-
-tests/test_circuit_anatomy.py:126: KeyError
-___________________ test_update_readme_status_is_idempotent ____________________
-
-tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_update_readme_status_is_i0')
-
-    def test_update_readme_status_is_idempotent(tmp_path: Path) -> None:
-        readme = tmp_path / "README.md"
-        readme.write_text("# Header\n\nBody text.\n", encoding="utf-8")
-        state_path = tmp_path / "best_submission.json"
-        state_path.write_text(
-            json.dumps(
-                {
-                    "competition": "google-verifiable-quantum-circuit-compilation",
-                    "best_kaggle_score": 35.52,
-                    "best_kaggle_ref": 59000001,
-                    "best_local_worst_salt_gm_score": 35.52,
-                    "best_local_default_salt_gm_score": 35.56,
-                    "best_submission_sha256": "deadbeef" * 8,
-                    "best_release_tag": "submission-deadbeefdead",
-                    "last_checked_utc": "2026-12-06T17:00:00Z",
-                    "history": [{"ref": 59000001}],
-                }
-            ),
-            encoding="utf-8",
-        )
-    
-        changed_1 = update_readme_status(readme, state_path)
-        assert changed_1 is True
-        text = readme.read_text(encoding="utf-8")
-        assert SYNC_STATUS_START in text
-        assert SYNC_STATUS_END in text
-        assert "35.52" in text
-        assert "submission-deadbeefdead" in text
->       assert "| Target Achieved | `YES` |" in text
-E       AssertionError: assert '| Target Achieved | `YES` |' in '# Header\n\nBody text.\n\n<!-- SYNC_STATUS_START -->\n## Live Submission & Sync Status\n\n| Metric | Value |\n| :--- ... | `NO` |\n| Recorded Submissions | `1` |\n| Last Checked (UTC) | `2026-12-06T17:00:00Z` |\n<!-- SYNC_STATUS_END -->\n'
-
-tests/test_repo_sync.py:124: AssertionError
 =========================== short test summary info ============================
 FAILED tests/test_acceptance_e2e.py::test_workflows_yaml_wiring_and_security_contracts - AssertionError: assert {'group': 're...gress': False} == {'group': 're...gress': False}
   
@@ -229,6 +168,4 @@ FAILED tests/test_acceptance_e2e.py::test_workflows_yaml_wiring_and_security_con
   +     'group': 'repo-sync-${{ github.ref }}',
         'cancel-in-progress': False,
     }
-FAILED tests/test_circuit_anatomy.py::test_workspace_scan_and_markdown_roundtrip - KeyError: 'plan_35_60678'
-FAILED tests/test_repo_sync.py::test_update_readme_status_is_idempotent - AssertionError: assert '| Target Achieved | `YES` |' in '# Header\n\nBody text.\n\n<!-- SYNC_STATUS_START -->\n## Live Submission & Sync Status\n\n| Metric | Value |\n| :--- ... | `NO` |\n| Recorded Submissions | `1` |\n| Last Checked (UTC) | `2026-12-06T17:00:00Z` |\n<!-- SYNC_STATUS_END -->\n'
-3 failed, 246 passed, 7 deselected in 30.51s
+1 failed, 250 passed, 7 deselected in 52.18s

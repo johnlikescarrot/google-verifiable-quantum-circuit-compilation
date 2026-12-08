@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from vqcc import REF_COST
+from vqcc import REF_COST, TARGET_GM_SCORE
 
 #: T gates per Toffoli used by the official invsqrt cost model.
 T_PER_TOFFOLI = 4.0
@@ -530,7 +530,7 @@ def dqi_zero_failure_margin(num_shots: int = DQI_SHOTS) -> float:
     return r1 - r0
 
 
-def build_report(targets: Sequence[float] = (35.36103, 35.60678)) -> dict[str, Any]:
+def build_report(targets: Sequence[float] = (35.49916, TARGET_GM_SCORE)) -> dict[str, Any]:
     comps = reproduce_baseline()
     costs = {t: c.cost for t, c in comps.items()}
     gm = gm_score(costs)
@@ -587,11 +587,21 @@ def render_markdown(report: Mapping[str, Any]) -> str:
             f"| `{name}` | `{plan['required_product_gain']:.4f}x` | "
             f"`{plan['per_task_cost_multiplier']:.4f}x` | `{plan['per_task_cost_reduction_pct']:.2f}%` |"
         )
+    plans = list(report["plans"].values())
+    if plans:
+        current_target_plan = max(plans, key=lambda plan: float(plan["target_gm"]))
+        product_reduction = 100.0 * (1.0 - 1.0 / float(current_target_plan["required_product_gain"]))
+        lines += [
+            "",
+            f"The highest listed target (`{current_target_plan['target_gm']:.5f}`) requires a "
+            f"`{product_reduction:.2f}%` reduction in the total cost product, or "
+            f"`{current_target_plan['per_task_cost_reduction_pct']:.2f}%` per benchmark if split evenly.",
+        ]
     lines += [
         "",
         "The geometric mean makes all three benchmarks equally valuable **in log space**:",
-        "a 5.2% cost cut on any single benchmark buys the same score as a 5.2% cut on",
-        "any other. The baseline is `invsqrt 34.54 / dqi 80.12 / dfthcsos 13.74`, so",
+        "the same relative cost cut on any one benchmark buys the same score gain as",
+        "that cut on either of the others. The baseline is `invsqrt 34.54 / dqi 80.12 / dfthcsos 13.74`, so",
         "`dfthcsos` is the weakest link in absolute terms while `dqi` has the largest",
         "absolute headroom because of its quadratic qubit scaling.",
         "",
@@ -609,9 +619,8 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines += [
         "## 4. Where a record score can actually come from",
         "",
-        "Reading the table above, only three moves are mathematically capable of the",
-        "required 5% product reduction, and each is a *structural* change rather than a",
-        "numerical re-fit:",
+        "The remaining meaningful opportunities are structural changes rather than",
+        "numerical re-fits; the cost-ratio improvements must come from better circuits:",
         "",
         "1. **`dqi` qubit count.** Cost is `R * Q^2 * T`; the archive sits at `Q = 900`",
         "   (`m = 4095`, `n = 70`, `b = 12` -> 840 syndrome qubits + 60 ancillas). Dropping",
@@ -621,9 +630,9 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "   `(-1)**sum popcount(e_j & M_j)` phase, so this is a circuit change, not a",
         "   parameter tweak.",
         "2. **`invsqrt` Toffoli-equivalent count.** `Q = 36` with 1433 CCX; the loader and",
-        "   the QFT dominate. A 5.2% cut is ~90 toffoli-equivalents. Rotation retuning is",
-        "   already saturated (33 rotations contribute 0.7% of the budget; the reported",
-        "   minimax gain was `3.9e-6` toffoli-equivalents).",
+        "   the QFT dominate. Rotation retuning is already saturated: 33 rotations",
+        "   contribute only about 0.7% of the budget, and the measured minimax gain was",
+        "   `3.9e-6` toffoli-equivalents. A material improvement needs a new synthesis.",
         "3. **`dfthcsos` loader.** 12870 Toffoli for 15 angle files at `Q = 405`; the",
         "   weights are pinned against a 0.020 error wall, so the only route is a cheaper",
         "   XOR-oracle family (fewer CCX per angle word) at identical word content.",
@@ -653,7 +662,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--target", action="append", type=float, default=[], help="target GM (repeatable)")
     args = ap.parse_args(list(argv) if argv is not None else None)
 
-    targets: Iterable[float] = args.target or (35.36103, 35.60678)
+    targets: Iterable[float] = args.target or (35.49916, TARGET_GM_SCORE)
     report = build_report(tuple(targets))
     if args.json:
         text = json.dumps(report, indent=2, sort_keys=True)
