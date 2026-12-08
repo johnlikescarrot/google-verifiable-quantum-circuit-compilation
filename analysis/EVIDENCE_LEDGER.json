@@ -1,0 +1,180 @@
+{
+  "generated_at_utc": "2026-12-08T04:01:58Z",
+  "target_gm": 35.49916,
+  "sources": [
+    "release:candidate-638e1a28eec2",
+    "release:candidate-73b2fb191fd2",
+    "release:candidate-8744fbde8247",
+    "release:arena-40861bdd6de0",
+    "release:candidate-dec6310efcbc",
+    "release:arena-38c9c78a3a5d",
+    "release:candidate-38c9c78a3a5d",
+    "release:candidate-40861bdd6de0"
+  ],
+  "manifest": {
+    "path": "analysis/top10_manifest.json",
+    "present": true,
+    "fetched_at_utc": "2026-12-07T17:41:48.269040+00:00",
+    "declared_query": {
+      "sortBy": "scoreDescending",
+      "excludeNonAccessedDatasources": true,
+      "limit": 10
+    },
+    "entry_count": 10,
+    "refs": [
+      "kozykappa/vqcc-33-62521-sota-apex-tightness-audit",
+      "dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction",
+      "areebbb/qai-trim-the-loader-tune-the-circuit-33-62521",
+      "alexchilton/33-63-lb-which-circuits-survive-private-salt",
+      "ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex",
+      "mzishran/google-quantum-ai-short-loader-and-exact-refit",
+      "mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader",
+      "ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc",
+      "lestep/vqcc-hybrid-v36",
+      "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521"
+    ],
+    "claimed_scores": [
+      33.62521,
+      21.37712,
+      33.62521,
+      33.62347,
+      33.62521,
+      33.625024,
+      33.625024,
+      33.29009,
+      33.29,
+      33.625024
+    ],
+    "claimed_scores_monotone_descending": false,
+    "claimed_score_is_heuristic": true,
+    "entries_with_competition_as_only_source": 0,
+    "entries_using_other_sources": [
+      "kozykappa/vqcc-33-62521-sota-apex-tightness-audit",
+      "dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction",
+      "areebbb/qai-trim-the-loader-tune-the-circuit-33-62521",
+      "alexchilton/33-63-lb-which-circuits-survive-private-salt",
+      "ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex",
+      "mzishran/google-quantum-ai-short-loader-and-exact-refit",
+      "mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader",
+      "ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc",
+      "lestep/vqcc-hybrid-v36",
+      "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521"
+    ],
+    "note": "The Kaggle kernels-list API rejects excludeNonAccessedDatasources, so the requested website filter is not applied by this client; per-entry claimed scores are parsed from notebook titles/logs, not leaderboard values."
+  },
+  "observations": 24,
+  "chosen": {
+    "invsqrt": {
+      "source": "release:candidate-638e1a28eec2",
+      "salt": "",
+      "cost": 60127.73771509798,
+      "ratio": 34.539370889947975,
+      "fields": {
+        "status": "PASS",
+        "cost": 60127.73771509798,
+        "ratio": 34.539370889947975,
+        "num_qubits": 36,
+        "toffoli_count": 1433.249215422001,
+        "rotation_count": 33,
+        "toffoli_equivalent": 1670.2149365304995
+      },
+      "unmeasured_fields": []
+    },
+    "dqi": {
+      "source": "release:candidate-638e1a28eec2",
+      "salt": "",
+      "cost": 305026837208.251,
+      "ratio": 80.12233876649803,
+      "fields": {
+        "status": "PASS",
+        "cost": 305026837208.251,
+        "ratio": 80.12233876649803,
+        "num_qubits": 900,
+        "toffoli_count": 316115.873359375,
+        "failed_shots": 0
+      },
+      "unmeasured_fields": []
+    },
+    "dfthcsos": {
+      "source": "release:candidate-8744fbde8247",
+      "salt": "",
+      "cost": 244258787.43249878,
+      "ratio": 13.737886868217016,
+      "fields": {
+        "status": "PASS",
+        "cost": 244258787.43249878,
+        "ratio": 13.737886868217016,
+        "num_qubits": 405,
+        "toffoli_count": 12870,
+        "lambda_eff": 46.86154756156029,
+        "error_1": 0.01999950000691173,
+        "error_2": 0.01999950000189945,
+        "e_gap": 3.914898000082758,
+        "lambda_raw": 282.42511888798686
+      },
+      "unmeasured_fields": []
+    }
+  },
+  "missing": [
+    "invsqrt: failed_shots not measured in the selected observation",
+    "invsqrt: lambda_eff not measured in the selected observation",
+    "dqi: lambda_eff not measured in the selected observation",
+    "dfthcsos: failed_shots not measured in the selected observation"
+  ],
+  "cost_spread": {
+    "invsqrt": {
+      "n": 8,
+      "min": 60127.73771509798,
+      "max": 60127.786384860774,
+      "distinct": 2
+    },
+    "dqi": {
+      "n": 8,
+      "min": 305026837208.251,
+      "max": 305026837208.251,
+      "distinct": 1
+    },
+    "dfthcsos": {
+      "n": 8,
+      "min": 244258787.43249878,
+      "max": 3306614851.456352,
+      "distinct": 3
+    }
+  },
+  "ledger": {
+    "target_gm": 35.49916,
+    "measured_gm": 33.62502832124868,
+    "gm_gap": 1.8741316787513256,
+    "required_product_gain": 1.176701355127594,
+    "per_task_cost_multiplier": 0.9472063091422073,
+    "per_task_cost_reduction_pct": 5.2793690857792726,
+    "single_task_multiplier": 0.8498333036181182,
+    "rows": [
+      {
+        "task": "invsqrt",
+        "measured_cost": 60127.73771509798,
+        "measured_ratio": 34.539370889947975,
+        "single_task_cost_cut_required": 15.016669638188185,
+        "single_task_cost_target": 51098.553981505436,
+        "measured": true
+      },
+      {
+        "task": "dqi",
+        "measured_cost": 305026837208.251,
+        "measured_ratio": 80.12233876649803,
+        "single_task_cost_cut_required": 15.016669638188185,
+        "single_task_cost_target": 259221964756.87384,
+        "measured": true
+      },
+      {
+        "task": "dfthcsos",
+        "measured_cost": 244258787.43249878,
+        "measured_ratio": 13.737886868217016,
+        "single_task_cost_cut_required": 15.016669638188185,
+        "single_task_cost_target": 207579252.26151612,
+        "measured": true
+      }
+    ],
+    "all_tasks_measured": true
+  }
+}
