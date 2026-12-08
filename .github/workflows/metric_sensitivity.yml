@@ -220,6 +220,7 @@ jobs:
             echo "::error::finalizer failed with status $rc"
             exit "$rc"
           fi
+          exit 0
 
       - name: Upload the staged archive to Kaggle
         if: steps.decide.outputs.finalize_rc == '0' && inputs.submit
