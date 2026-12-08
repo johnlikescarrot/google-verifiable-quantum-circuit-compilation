@@ -142,13 +142,18 @@ def test_scenarios_are_actionable_and_reach_the_target() -> None:
 
 
 def test_report_and_markdown_are_consistent() -> None:
-    report = build_report((35.36103, 35.49916))
+    report = build_report((35.36103, 35.49916, TARGET_GM_SCORE))
     assert report["reproduction"]["max_relative_error"] < 2e-6
-    assert set(report["plans"]) == {"35.36103", "35.49916"}
+    assert set(report["plans"]) == {"35.36103", "35.49916", "35.60678"}
+    latest = report["plans"]["35.60678"]
+    assert latest["required_product_gain"] == pytest.approx(1.18744, abs=1e-5)
+    assert latest["per_task_cost_reduction_pct"] == pytest.approx(5.5657, abs=1e-3)
     md = render_markdown(report)
     assert md.startswith("# Optimization plan")
     assert "33.62502" in md
     assert "1.1630x" in md
+    assert "1.1874x" in md
+    assert TARGET_GM_SCORE == pytest.approx(35.60678)
     comps = reproduce_baseline()
     assert all(c.cost > 0 for c in comps.values())
 

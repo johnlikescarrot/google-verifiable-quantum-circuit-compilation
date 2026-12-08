@@ -17,26 +17,18 @@ Reproduced GM: **`33.62502`**. Marginal d(log GM)/d(log cost): `invsqrt` `-0.333
 
 | Target GM | Required product gain | Per-task cost multiplier | Per-task reduction |
 | ---: | ---: | ---: | ---: |
-| `35.36103` | `1.1630x` | `0.9509x` | `4.91%` |
 | `35.49916` | `1.1767x` | `0.9472x` | `5.28%` |
+| `35.60678` | `1.1874x` | `0.9443x` | `5.57%` |
+
+The highest listed target (`35.60678`) requires a `15.78%` reduction in the total cost product, or `5.57%` per benchmark if split evenly.
 
 The geometric mean makes all three benchmarks equally valuable **in log space**:
-a 5.2% cost cut on any single benchmark buys the same score as a 5.2% cut on
-any other. The baseline is `invsqrt 34.54 / dqi 80.12 / dfthcsos 13.74`, so
+the same relative cost cut on any one benchmark buys the same score gain as
+that cut on either of the others. The baseline is `invsqrt 34.54 / dqi 80.12 / dfthcsos 13.74`, so
 `dfthcsos` is the weakest link in absolute terms while `dqi` has the largest
 absolute headroom because of its quadratic qubit scaling.
 
 ## 3. Lever-by-lever feasibility
-
-### Target `35.36103`
-
-| Benchmark | Lever | Now | Target | Change | Verdict |
-| :--- | :--- | ---: | ---: | ---: | :--- |
-| `invsqrt` | Toffoli-equivalent reduction only (Q fixed at 36) | `1670.22` | `1588.22` | `-81.9972` toffoli-equivalents | 33 rotations cost 235.8 toffoli-equivalents (14.1% of the budget; 7.15 each), so the 82-TEQ cut needs either ~11 fewer rotations or as many fewer CCX |
-| `invsqrt` | Qubit reduction only (T fixed) | `36` | `34.2326` | `-1.76738` qubits | cost is linear in Q, so Q must fall by the full 5%+ (needs 34 qubits, crossing the 5-bit x-register boundary at 22+scratch) |
-| `dqi` | Qubit reduction only (R, T fixed) | `900` | `877.63` | `-22.3702` qubits | quadratic in Q: cost halves for every 29% qubit reduction |
-| `dqi` | Error-rate improvement only (Q, T fixed) | `1.19126` | `1.13278` | `-0.0584835` R (repetition factor) | already at the zero-failure floor R(1-delta^(1/102400))=1.191260; this lever would need R=1.132777 < floor, so it is exhausted |
-| `dfthcsos` | lambda_eff * loader Toffoli reduction (Q fixed at 405) | `2.44259e+08` | `2.32267e+08` | `-1.19916e+07` cost | error_1/error_2 sit at 0.0199999999 against a 0.020 wall and E_gap/Lambda are at their floors, so weights cannot be traded for cost |
 
 ### Target `35.49916`
 
@@ -48,11 +40,20 @@ absolute headroom because of its quadratic qubit scaling.
 | `dqi` | Error-rate improvement only (Q, T fixed) | `1.19126` | `1.12837` | `-0.0628912` R (repetition factor) | already at the zero-failure floor R(1-delta^(1/102400))=1.191260; this lever would need R=1.128369 < floor, so it is exhausted |
 | `dfthcsos` | lambda_eff * loader Toffoli reduction (Q fixed at 405) | `2.44259e+08` | `2.31363e+08` | `-1.28953e+07` cost | error_1/error_2 sit at 0.0199999999 against a 0.020 wall and E_gap/Lambda are at their floors, so weights cannot be traded for cost |
 
+### Target `35.60678`
+
+| Benchmark | Lever | Now | Target | Change | Verdict |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| `invsqrt` | Toffoli-equivalent reduction only (Q fixed at 36) | `1670.22` | `1577.26` | `-92.9587` toffoli-equivalents | 33 rotations cost 235.8 toffoli-equivalents (14.1% of the budget; 7.15 each), so the 93-TEQ cut needs either ~13 fewer rotations or as many fewer CCX |
+| `invsqrt` | Qubit reduction only (T fixed) | `36` | `33.9964` | `-2.00364` qubits | cost is linear in Q, so Q must fall by the full 5%+ (needs 34 qubits, crossing the 5-bit x-register boundary at 22+scratch) |
+| `dqi` | Qubit reduction only (R, T fixed) | `900` | `874.596` | `-25.4041` qubits | quadratic in Q: cost halves for every 29% qubit reduction |
+| `dqi` | Error-rate improvement only (Q, T fixed) | `1.19126` | `1.12496` | `-0.0663016` R (repetition factor) | already at the zero-failure floor R(1-delta^(1/102400))=1.191260; this lever would need R=1.124959 < floor, so it is exhausted |
+| `dfthcsos` | lambda_eff * loader Toffoli reduction (Q fixed at 405) | `2.44259e+08` | `2.30664e+08` | `-1.35946e+07` cost | error_1/error_2 sit at 0.0199999999 against a 0.020 wall and E_gap/Lambda are at their floors, so weights cannot be traded for cost |
+
 ## 4. Where a record score can actually come from
 
-Reading the table above, only three moves are mathematically capable of the
-required 5% product reduction, and each is a *structural* change rather than a
-numerical re-fit:
+The remaining meaningful opportunities are structural changes rather than
+numerical re-fits; the cost-ratio improvements must come from better circuits:
 
 1. **`dqi` qubit count.** Cost is `R * Q^2 * T`; the archive sits at `Q = 900`
    (`m = 4095`, `n = 70`, `b = 12` -> 840 syndrome qubits + 60 ancillas). Dropping
@@ -62,9 +63,9 @@ numerical re-fit:
    `(-1)**sum popcount(e_j & M_j)` phase, so this is a circuit change, not a
    parameter tweak.
 2. **`invsqrt` Toffoli-equivalent count.** `Q = 36` with 1433 CCX; the loader and
-   the QFT dominate. A 5.2% cut is ~90 toffoli-equivalents. Rotation retuning is
-   already saturated (33 rotations contribute 0.7% of the budget; the reported
-   minimax gain was `3.9e-6` toffoli-equivalents).
+   the QFT dominate. Rotation retuning is already saturated: 33 rotations
+   contribute only about 0.7% of the budget, and the measured minimax gain was
+   `3.9e-6` toffoli-equivalents. A material improvement needs a new synthesis.
 3. **`dfthcsos` loader.** 12870 Toffoli for 15 angle files at `Q = 405`; the
    weights are pinned against a 0.020 error wall, so the only route is a cheaper
    XOR-oracle family (fewer CCX per angle word) at identical word content.
