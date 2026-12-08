@@ -609,6 +609,7 @@ def load_inputs_object(submission_dir: Path | str, verifiers_dir: Path | str) ->
 
     if str(vdir) not in sys.path:
         sys.path.insert(0, str(vdir))
+    _ensure_kickmix_importable(vdir)
     from dfthcsos.verify import load_inputs, load_tree_edges  # type: ignore
 
     d = Path(submission_dir)
@@ -618,10 +619,40 @@ def load_inputs_object(submission_dir: Path | str, verifiers_dir: Path | str) ->
     inputs = load_inputs(npz_path)
     edges = load_tree_edges(None, d)
     out: dict[str, Any] = {"tree_edges": np.asarray(edges)}
-    for key in ("U", "W", "H2_I", "energy_upper", "beta_1", "num_vectors", "num_orbitals"):
+    # `SubmissionInputs` names the overlap `S` (lowercase `s` in some builds) and
+    # also carries the reference integrals as ``.ref``.  Both matter: the old
+    # key list omitted `S` entirely, which is what made `LambdaModel` fall back
+    # to a wrong-shaped array and trip einsum (runs 47992810356, 47995774353).
+    for key in (
+        "U",
+        "W",
+        "H2_I",
+        "S",
+        "s",
+        "s_overlap",
+        "energy_upper",
+        "beta_1",
+        "num_vectors",
+        "num_orbitals",
+        "electrons",
+        "ecore",
+        "oei",
+        "tei",
+    ):
         val = getattr(inputs, key, None)
         if val is not None:
             out[key] = val
+    ref_obj = getattr(inputs, "ref", None)
+    if ref_obj is not None:
+        for key in ("oei", "tei", "S", "ecore", "electrons"):
+            if key in out:
+                continue
+            if isinstance(ref_obj, Mapping):
+                val = ref_obj.get(key)
+            else:
+                val = getattr(ref_obj, key, None)
+            if val is not None:
+                out[key] = val
     w = getattr(inputs, "w", None)
     if w is not None and "W" not in out:
         out["W"] = w
@@ -669,6 +700,10 @@ def model_from_archive(
         return default
 
     s_val = _pick("S")
+    if s_val is None:
+        s_val = _pick("s")
+    if s_val is None:
+        s_val = _pick("s_overlap")
     if s_val is not None:
         s_arr = np.asarray(s_val, dtype=np.float64)
         # A tree's edge list is (E, 2) ints; the overlap must be (N, N) floats.

@@ -49,6 +49,7 @@ class Inputs:
         self.U = np.ones((5, 3))
         self.W = np.ones((1, 2, 2))
         self.H2_I = np.zeros((1, 2))
+        self.S = 2.0 * np.eye(3)
         self.energy_upper = -1.0
         self.beta_1 = 0.125
         self.num_vectors = 5
@@ -213,11 +214,23 @@ def test_model_from_archive_takes_S_from_the_submission(tmp_path: Path) -> None:
     )
     assert model.N == n_orb
     assert model.S is not None and model.S.shape == (n_orb, n_orb)
-    # the fake bundle's S is the identity, i.e. it came from `load_inputs`
-    assert np.allclose(model.S, np.eye(n_orb))
+    # the fake `SubmissionInputs` exposes 2*I, i.e. S came from `load_inputs`
+    assert np.allclose(model.S, 2.0 * np.eye(n_orb))
     metrics = model.evaluate(model.w, model.h2_i)
     # Lambda/error_1 must be computable at all; `lambda_eff` needs a positive
     # E_gap, which the 3-orbital fake bundle does not have to provide.
     assert np.isfinite(metrics["Lambda"])
     assert np.isfinite(metrics["error_1"])
     assert np.isfinite(metrics["error_2"])
+
+
+def test_load_inputs_object_exposes_the_overlap(tmp_path: Path) -> None:
+    """`SubmissionInputs.S` is the overlap the model needs; the old key list omitted it."""
+    vdir = _fake_bundle(tmp_path)
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    np.savez(sub / "submission.npz", U=np.zeros((5, 3)), W=np.zeros((1, 2, 2)),
+             H2_I=np.zeros((1, 2)))
+    out = load_inputs_object(sub, vdir)
+    assert "S" in out
+    assert np.asarray(out["S"]).shape == (3, 3)
