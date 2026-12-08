@@ -1,0 +1,69 @@
+# job log for run 47982182022
+47982182022 Frontier Study completed/failure arena/87f1c5d7-google-verifiable-quantum-circ workflow_dispatch
+
+study	Download competition inputs and top-scoring code entries	﻿2026-12-08T03:53:18.9905066Z ##[group]Run set -euo pipefail
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9905422Z ^[[36;1mset -euo pipefail^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9905686Z ^[[36;1mAUX_FLAG=""^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9905967Z ^[[36;1mif [ "true" != "true" ]; then^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9906318Z ^[[36;1m  AUX_FLAG="--skip-aux-sources"^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9906635Z ^[[36;1mfi^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9906936Z ^[[36;1mpython -m vqcc.kaggle_client \^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9907231Z ^[[36;1m  --work-dir . \^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9907503Z ^[[36;1m  --output-dir downloads \^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9907871Z ^[[36;1m  --manifest analysis/top10_manifest.json \^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9908277Z ^[[36;1m  --limit "10" \^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9908558Z ^[[36;1m  ${AUX_FLAG}^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9908847Z ^[[36;1mpython -m vqcc.analyze_entries \^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9909148Z ^[[36;1m  --work-dir . \^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9909452Z ^[[36;1m  --manifest analysis/top10_manifest.json \^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9909822Z ^[[36;1m  --report analysis/ANALYSIS_REPORT.md || true^[[0m
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9926442Z shell: /usr/bin/bash -e {0}
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9926727Z env:
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9927063Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9927495Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9927910Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9928341Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9928711Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9929101Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9929579Z   KAGGLE_API_TOKEN: ***
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:53:18.9929836Z ##[endgroup]
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1854996Z Traceback (most recent call last):
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1875303Z   File "<frozen runpy>", line 203, in _run_module_as_main
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1876002Z   File "<frozen runpy>", line 88, in _run_code
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1876757Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1326, in <module>
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1877600Z     raise SystemExit(main())
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1877894Z                      ~~~~^^
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1878553Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1311, in main
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1879300Z     manifest = client.run_download(
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1879614Z         output_dir=args.output_dir,
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1880024Z     ...<6 lines>...
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1880347Z         aux_max_datasets=args.max_aux_datasets,
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1880666Z     )
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1881318Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1121, in run_download
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1882469Z     entries = self.fetch_top_kernels(output_dir=output_dir, limit=limit)
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1883309Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 753, in fetch_top_kernels
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1884130Z     output_files_raw, log_text = self._list_kernel_session_output_pages(owner, slug)
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1884597Z                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1885411Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 664, in _list_kernel_session_output_pages
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1886165Z     resp = _retry_kaggle_call(
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1886620Z         _sdk_list_output,
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1886911Z     ...<3 lines>...
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1887204Z         max_delay=max_delay,
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1887496Z     )
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1888188Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 122, in _retry_kaggle_call
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1889240Z     return fn()
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1889951Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 662, in _sdk_list_output
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1890721Z     return kc.kernels.kernels_api_client.list_kernel_session_output(req)
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1891160Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1892248Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kernels/services/kernels_api_service.py", line 70, in list_kernel_session_output
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1893123Z     return self._client.call("kernels.KernelsApiService", "ListKernelSessionOutput", request, ApiListKernelSessionOutputResponse)
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1893788Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1894417Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1894986Z     response = self._prepare_response(response_type, http_response)
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1895675Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1896232Z     http_response.raise_for_status()
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1896610Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1897123Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1897954Z     raise HTTPError(http_error_msg, response=self)
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.1898628Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput
+study	Download competition inputs and top-scoring code entries	2026-12-08T03:56:21.2429802Z ##[error]Process completed with exit code 1.
