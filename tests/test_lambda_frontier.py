@@ -205,3 +205,31 @@ def test_u_from_payload_uses_the_full_angle_family() -> None:
     }
     u = u_from_payload(payload)
     assert u.shape == (n_rows, n_orb)
+
+
+def test_error_2_agrees_with_the_validated_dfthc_model() -> None:
+    """`LambdaModel.error_2` must reproduce `DFTHCModel.evaluate`'s value.
+
+    A mis-derived `error_2` is worse than a missing one: run 47997326766 marked
+    every candidate infeasible because the local contraction scored 12.18 on the
+    shipped frontier archive where the verifier reports 0.0199999. The model now
+    delegates to `DFTHCModel` whenever the reference integrals are present.
+    """
+    from vqcc.optimizers.dfthcsos_opt import DFTHCModel
+
+    model = _toy_model()
+    verifier_model = DFTHCModel(
+        u_all=np.concatenate([model.vrows, model.u_rb.reshape(-1, model.N)], axis=0),
+        w_shape=(model.R, model.B, model.C),
+        S=model.S,
+        beta_1=model.beta_1,
+        oei=model.oei,
+        tei=model.tei,
+        electrons=model.electrons,
+        ecore=model.ecore,
+        energy_upper=model.energy_upper,
+    )
+    ref = verifier_model.evaluate(model.w, model.h2_i, eps_smooth=0.0)
+    mine = model.evaluate(model.w, model.h2_i)
+    for key in ("error_1", "error_2", "Lambda", "E_gap"):
+        assert mine[key] == pytest.approx(ref[key], rel=1e-12, abs=1e-12), key

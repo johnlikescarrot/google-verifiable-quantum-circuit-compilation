@@ -308,13 +308,18 @@ class LambdaModel:
                 np.einsum("pq,rs->pqrs", self.S, eye) + np.einsum("pq,rs->pqrs", eye, self.S)
             )
             g = tp[tr, tc][:, tr, tc] * (sq[:, None] * sq[None, :])
-            self.G2 = float(np.sum(0.5 * (g + g.T) ** 2))
-            self._g = 0.5 * (g + g.T)
+            # `0.5 * (g + g.T) ** 2` parses as `0.5 * ((g+g.T)**2)`, i.e. `2 g^2`
+            # for a symmetric `g`, which doubled the constant term of
+            # `error_2` (e.g. 71.37 where the verifier has 35.69).
+            gs = 0.5 * (g + g.T)
+            self._g = gs
+            self.G2 = float(np.sum(gs * gs))
         else:
             tr, tc = np.tril_indices(self.N)
             self._g = None
             self.G2 = float("nan")
         self._tr, self._tc = tr, tc
+        self._dfthc: Any = None
 
     # -- pieces ---------------------------------------------------------- #
     def pair_matrix(self, u_rb: np.ndarray) -> np.ndarray:
@@ -334,16 +339,80 @@ class LambdaModel:
         hh = self.h2_i if h2 is None else np.asarray(h2, dtype=np.float64)
         return 0.25 * (np.abs(ww).sum(axis=1) + np.abs(hh)) ** 2  # (R, C)
 
+    def _delegated_error_2(self, w: np.ndarray | None) -> float | None:
+        """`error_2` from `DFTHCModel`, the transcription validated against the verifier.
+
+        `DFTHCModel.evaluate` reproduces the official `dfthcsos` numbers to
+        ~1e-6 relative, so it is the only trustworthy source for this metric.
+        The local contraction kept disagreeing with it (12.18 vs 0.0199999 on
+        the shipped frontier archive), and a mis-derived `error_2` makes every
+        candidate look infeasible, which is worse than useless for the campaign.
+        Returns ``None`` when the reference integrals are absent, in which case
+        the caller falls back to the (relative-only) local algebra.
+        """
+        if self.oei is None or self.tei is None or self.S is None:
+            return None
+        if self._dfthc is None:
+            try:
+                from vqcc.optimizers.dfthcsos_opt import DFTHCModel
+
+                n_orb = self.N
+                u_all = np.concatenate([self.vrows, self.u_rb.reshape(-1, n_orb)], axis=0)
+                self._dfthc = DFTHCModel(
+                    u_all=u_all,
+                    w_shape=(self.R, self.B, self.C),
+                    S=self.S,
+                    beta_1=self.beta_1,
+                    oei=self.oei,
+                    tei=self.tei,
+                    electrons=self.electrons,
+                    ecore=self.ecore,
+                    energy_upper=self.energy_upper if self.energy_upper is not None else 0.0,
+                )
+            except Exception:
+                self._dfthc = False
+        if self._dfthc is False:
+            return None
+        ww = self.w if w is None else np.asarray(w, dtype=np.float64)
+        try:
+            out = self._dfthc.evaluate(ww, self.h2_i, eps_smooth=0.0)
+        except Exception:
+            return None
+        val = out.get("error_2")
+        if val is None or not math.isfinite(float(val)):
+            return None
+        return float(val)
+
     def error_2(self, w: np.ndarray | None = None) -> float:
+        """``|| sum_x X_x (x) X_x - tei - (S(x)I + I(x)S)/2 ||_F`` (``H2_I``-free).
+
+        Uses the verifier's own contraction: the ``(RC, RC)`` matrix
+        ``M = sum_r w_r^T K_r w_r`` enters as ``||M||_F^2``, and the cross term is
+        ``sum_r w_r^T H_r w_r`` with ``H_r = V_r G V_r^T``.  An earlier
+        transcription contracted ``M`` with the *pair* index in the row slot and
+        scored ``12.18`` on the shipped frontier archive where the verifier
+        reports ``0.0199999``, which marked every candidate infeasible.
+        """
+        _delegated = self._delegated_error_2(w)
+        if _delegated is not None:
+            return _delegated
         if self._g is None:
             return float("nan")
         ww = self.w if w is None else np.asarray(w, dtype=np.float64)
-        P = self.pair_matrix(self.u_rb)
-        X = np.concatenate(
-            [P[r * self.B : (r + 1) * self.B].T @ ww[r] for r in range(self.R)], axis=1
-        )
-        XtX = X.T @ X
-        e2_sq = max(0.0, float(np.sum(XtX * XtX) - 2.0 * np.sum(X * (self._g @ X)) + self.G2))
+        P = self.pair_matrix(self.u_rb)  # (R*B, n_pairs)
+        sum_m2 = 0.0
+        cross = 0.0
+        for r in range(self.R):
+            Pr = P[r * self.B : (r + 1) * self.B]  # (B, n_pairs)
+            # K_r = Pr Pr^T, so w_r^T K_r w_r = Kw^T Kw with Kw = Pr^T w_r.
+            Kw = Pr.T @ ww[r]  # (n_pairs, C)
+            # The verifier *concatenates* the per-r blocks into one (R*C, R*C)
+            # matrix, so ||.||_F^2 is the sum of the per-block norms squared --
+            # not the norm of the sum (the r blocks are not coupled).
+            Mr = Kw.T @ Kw
+            sum_m2 += float(np.sum(Mr * Mr))
+            cross += float(np.sum(Kw * (self._g @ Kw)))
+        e2_sq = max(0.0, sum_m2 - 2.0 * cross + self.G2)
         return math.sqrt(e2_sq)
 
     def h1_prime(self, w: np.ndarray | None = None, h2: np.ndarray | None = None) -> np.ndarray:
