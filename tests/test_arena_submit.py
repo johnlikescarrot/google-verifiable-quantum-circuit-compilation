@@ -295,3 +295,26 @@ def test_is_rate_limit_error_recognises_status_and_message():
     assert not arena_submit._is_rate_limit_error(Exception("not a rate limit issue"))
     assert arena_submit._is_rate_limit_error(Exception("HTTP 502 from upstream"))
     assert not arena_submit._is_rate_limit_error(Exception("invalid zip file"))
+def test_main_treats_a_spent_quota_as_configurable_exit(tmp_path, monkeypatch) -> None:
+    """A spent daily quota must be reportable as success, not as a red run.
+
+    Every `reuse`-mode dispatch on 2026-12-08 ended with 'Process completed with exit
+    code 1' while the archive was perfectly valid: Kaggle's 5-per-day limit was already
+    reached. The reason was invisible because Actions logs/artifacts were unreachable,
+    so the CLI now flags the case explicitly and lets callers choose the exit status.
+    """
+    from vqcc import arena_submit
+
+    result = {"status": "skipped_quota", "error": "5/5 submissions already used today (UTC)", "submitted": False}
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "x")
+    monkeypatch.setattr(arena_submit, "submit_archive", lambda **kw: dict(result))
+
+    zip_path = tmp_path / "s.zip"
+    zip_path.write_bytes(b"x")
+    state = tmp_path / "state.json"
+    out = tmp_path / "out.json"
+    base = ["--zip", str(zip_path), "--state", str(state), "--out", str(out)]
+
+    assert arena_submit.main(base) == 1
+    assert arena_submit.main(base + ["--quota-skip-exit-code", "0"]) == 0
+    assert out.is_file() and '"skipped_quota"' in out.read_text()
