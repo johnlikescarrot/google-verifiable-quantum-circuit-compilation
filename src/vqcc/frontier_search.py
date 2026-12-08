@@ -384,8 +384,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     payload = load_submission_dir(args.submission, brot=args.brot)
     ref: dict[str, Any] = {}
     if args.verifiers:
-        from vqcc.lambda_frontier import load_reference_integrals
+        from vqcc.lambda_frontier import load_reference_integrals, require_kickmix
 
+        require_kickmix(args.verifiers)
         ref = load_reference_integrals(args.verifiers)
     u = u_from_payload(payload)
     model = LambdaModel(

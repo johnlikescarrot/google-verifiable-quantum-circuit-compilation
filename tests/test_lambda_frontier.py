@@ -190,12 +190,15 @@ def test_ensure_kickmix_on_path_finds_bundle_and_fails_actionably(tmp_path) -> N
     """
     import sys
 
-    from vqcc.lambda_frontier import _ensure_kickmix_on_path
+    from vqcc.lambda_frontier import _ensure_kickmix_on_path, require_kickmix
 
     ver = tmp_path / "competition" / "verifiers"
     (ver / "dfthcsos").mkdir(parents=True)
+    # Collection is best effort (bundle fixtures may have no extension)...
+    _ensure_kickmix_on_path(ver)
+    # ...but the explicit requirement is loud and actionable.
     with pytest.raises(ModuleNotFoundError) as exc:
-        _ensure_kickmix_on_path(ver)
+        require_kickmix(ver)
     assert "KICKMIX_DIR" in str(exc.value)
 
     km_dir = tmp_path / "competition" / "kickmix"

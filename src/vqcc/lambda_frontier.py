@@ -492,8 +492,11 @@ def _ensure_kickmix_on_path(verifiers_dir: Path) -> None:
     competition directories are *not* packages, so nothing puts that directory on
     the path: the Lambda search died with ``ModuleNotFoundError: kickmix`` even
     though the binary was present. Searches upward from ``verifiers_dir`` for
-    ``kickmix/kickmix.so`` (and accepts ``KICKMIX_DIR``) and fails with an
-    actionable message instead of an import error.
+    ``kickmix/kickmix.so`` (and accepts ``KICKMIX_DIR``).
+
+    Best effort on purpose: a bundle fixture may legitimately have no extension
+    (the loader tests), so this raises only when the caller says the bundle is
+    complete. The hard requirement is expressed by :func:`require_kickmix`.
     """
     import os
     import sys
@@ -510,11 +513,23 @@ def _ensure_kickmix_on_path(verifiers_dir: Path) -> None:
             if str(cand) not in sys.path:
                 sys.path.insert(0, str(cand))
             return
-    raise ModuleNotFoundError(
-        "kickmix.so not found; the dfthcsos verifier imports it. Looked in: "
-        + ", ".join(str(c) for c in candidates[:6])
-        + ". Set KICKMIX_DIR or download kickmix/kickmix.so from the competition."
-    )
+
+
+def require_kickmix(verifiers_dir: Path | str) -> None:
+    """Fail with an actionable message when the bundle has no ``kickmix`` module."""
+    import importlib
+
+    vdir = Path(verifiers_dir)
+    _ensure_kickmix_on_path(vdir)
+    try:
+        importlib.import_module("kickmix")
+    except Exception as exc:  # ImportError, OSError for ABI mismatch, ...
+        raise ModuleNotFoundError(
+            "kickmix is not importable, but the dfthcsos verifier requires it: "
+            f"{type(exc).__name__}: {exc}. Set KICKMIX_DIR to the directory holding "
+            "kickmix.so (it must match this interpreter's ABI; competitions ship it "
+            "for Python 3.13)."
+        ) from exc
 
 
 def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
