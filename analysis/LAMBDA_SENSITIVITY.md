@@ -1,16 +1,17 @@
 # dfthcsos lambda_eff sensitivity (failed)
 
-`AttributeError: 'SubmissionInputs' object has no attribute 'h2_i'`
+`TypeError: reconstruct_u_vectors() missing 1 required positional argument: 'tree_edges'`
 
 ```
 Traceback (most recent call last):
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/metric_sensitivity_cli.py", line 186, in main
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/metric_sensitivity_cli.py", line 199, in main
     rep = analyse_dir(sub, args.verifiers)
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/metric_sensitivity_cli.py", line 129, in analyse_dir
-    data = load_inputs(verifiers_dir, submission_dir)
-  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/metric_sensitivity_cli.py", line 84, in load_inputs
-    h2 = np.asarray(inputs.h2_i, dtype=np.float64)
-                    ^^^^^^^^^^^
-AttributeError: 'SubmissionInputs' object has no attribute 'h2_i'
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/metric_sensitivity_cli.py", line 143, in analyse_dir
+    model, _u = build_model(data)
+                ~~~~~~~~~~~^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/metric_sensitivity_cli.py", line 136, in build_model
+    u = np.asarray(u_fn(inputs), dtype=np.float64)
+                   ~~~~^^^^^^^^
+TypeError: reconstruct_u_vectors() missing 1 required positional argument: 'tree_edges'
 
 ```
