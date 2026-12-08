@@ -48,6 +48,11 @@ on:
         required: false
         type: string
         default: "match"
+      submit:
+        description: "Upload the multi-salt verified Lambda-refit archive to Kaggle"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -172,6 +177,78 @@ jobs:
           cat artifacts/collapse_verify.log || true
           exit 0
 
+      - name: Assemble and multi-salt verify a Lambda-refit submission
+        id: assemble
+        if: inputs.run_refit
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          if [ ! -d artifacts/dfthcsos_collapsed ]; then
+            echo "::notice::no refit candidate was written; nothing to assemble"
+            echo "assembled=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          PYTHONPATH=src python -m vqcc.lambda_candidate \
+            --archive downloads/archive/submission.zip \
+            --refit-dfthcsos artifacts/dfthcsos_collapsed \
+            --out-zip artifacts/lambda_submission.zip \
+            --summary-out artifacts/lambda_verification_summary.json \
+            --work-dir artifacts/lambda_candidate \
+            --salts ",private-1,private-2,private-3" \
+            --budget-minutes 150 > artifacts/lambda_candidate.log 2>&1 || true
+          if [ -f artifacts/lambda_verification_summary.json ]; then
+            python - <<'PY'
+          import json, os
+          from pathlib import Path
+          d = json.loads(Path("artifacts/lambda_verification_summary.json").read_text())
+          ok = bool(d.get("all_salts_pass"))
+          print(json.dumps({"all_salts_pass": ok, "status": d.get("status"),
+                            "worst_salt_gm_score": d.get("worst_salt_gm_score")}, indent=2))
+          with open(os.environ["GITHUB_OUTPUT"], "a") as fh:
+              fh.write(f"assembled={'true' if ok else 'false'}\n")
+              fh.write(f"worst_salt_gm={d.get('worst_salt_gm_score') or 0.0}\n")
+          PY
+          else
+            echo "::warning::no candidate summary; last 40 log lines follow"
+            tail -40 artifacts/lambda_candidate.log || true
+            echo "assembled=false" >> "$GITHUB_OUTPUT"
+          fi
+          exit 0
+
+      - name: Upload the assembled archive to Kaggle when it is a new best
+        if: inputs.run_refit && inputs.submit && steps.assemble.outputs.assembled == 'true'
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -uo pipefail
+          PYTHONPATH=src python - <<'PY'
+          import json, os, subprocess, sys
+          from pathlib import Path
+
+          state = json.loads(Path("state/best_submission.json").read_text())
+          best = float(state.get("best_local_worst_salt_gm_score") or 0.0)
+          summary = json.loads(Path("artifacts/lambda_verification_summary.json").read_text())
+          worst = float(summary.get("worst_salt_gm_score") or 0.0)
+          print(f"candidate worst-salt GM {worst} vs recorded best {best}")
+          if worst <= best:
+              print("::notice::candidate does not beat the recorded best; not spending a Kaggle slot")
+              raise SystemExit(0)
+          cmd = [
+              sys.executable, "-m", "vqcc.arena_submit",
+              "--zip", "artifacts/lambda_submission.zip",
+              "--state", "state/best_submission.json",
+              "--out", "artifacts/lambda_submission_result.json",
+              "--summary", "artifacts/lambda_verification_summary.json",
+              "--poll-timeout", "2400",
+          ]
+          env = dict(os.environ, PYTHONPATH="src")
+          proc = subprocess.run(cmd, env=env, check=False)
+          res = Path("artifacts/lambda_submission_result.json")
+          if res.is_file():
+              print(res.read_text())
+          raise SystemExit(proc.returncode)
+          PY
+
       - name: Regenerate the Lambda-frontier report
         run: |
           PYTHONPATH=src python -m vqcc.lambda_frontier \
@@ -247,6 +324,10 @@ jobs:
             artifacts/collapse_verify.json
             artifacts/verification_summary.json
             artifacts/dfthcsos_collapsed/CANDIDATE.txt
+            artifacts/lambda_submission.zip
+            artifacts/lambda_verification_summary.json
+            artifacts/lambda_submission_result.json
+            artifacts/lambda_candidate.log
             analysis/LAMBDA_FRONTIER_LATEST.md
             artifacts/lambda_search.log
             artifacts/lambda_refit.log

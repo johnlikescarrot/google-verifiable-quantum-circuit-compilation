@@ -204,13 +204,21 @@ def test_dqi_gate_cancellation_and_ancilla_compaction(
     assert kmx_out.is_file()
 
 
+@pytest.mark.integration
 def test_dfthcsos_model_matches_official_dfthc_math_and_gauge_refit(tmp_path: Path) -> None:
     ver_dir = Path("downloads/competition/verifiers").resolve()
     if not ver_dir.is_dir():
         pytest.skip("downloads/competition/verifiers not present")
+    # Partial competition downloads (Kaggle 429s) can leave verifiers/ present
+    # but scoreinfra/ missing; skip instead of failing (see TEST_DIAG).
+    if not (ver_dir / "dfthcsos" / "scoreinfra" / "dfthc_math.py").is_file():
+        pytest.skip("dfthcsos scoreinfra not present (partial competition download)")
     if str(ver_dir) not in sys.path:
         sys.path.insert(0, str(ver_dir))
-    from dfthcsos.scoreinfra.dfthc_math import evaluate_dfthc_vectors  # type: ignore
+    try:
+        from dfthcsos.scoreinfra.dfthc_math import evaluate_dfthc_vectors  # type: ignore
+    except ModuleNotFoundError:
+        pytest.skip("dfthcsos scoreinfra not importable (partial competition download)")
 
     rng = np.random.default_rng(123)
     N, R, B, C = 4, 2, 3, 2
@@ -893,16 +901,21 @@ def test_kickmix_integration_build_compact_invsqrt_circuit() -> None:
     ver_dir = Path("downloads/competition/verifiers").resolve()
     if not ver_dir.is_dir():
         pytest.skip("competition verifiers not present")
+    if not (ver_dir / "invsqrt" / "verify_submission_invsqrt.py").is_file():
+        pytest.skip("invsqrt verifier not present (partial competition download)")
     if str(ver_dir) not in sys.path:
         sys.path.insert(0, str(ver_dir))
-    from invsqrt.verify_submission_invsqrt import (  # type: ignore
-        ProblemSpecInvSqrt,
-        from_bits,
-        half_turns_to_units,
-        reference_values,
-        to_bits,
-        validate_registers,
-    )
+    try:
+        from invsqrt.verify_submission_invsqrt import (  # type: ignore
+            ProblemSpecInvSqrt,
+            from_bits,
+            half_turns_to_units,
+            reference_values,
+            to_bits,
+            validate_registers,
+        )
+    except ModuleNotFoundError:
+        pytest.skip("invsqrt verifier not importable (partial competition download)")
 
     circ, report = build_compact_invsqrt_circuit(km, keep_bits=33, optimize_kmx=True, enable_lp=False)
     assert circ.num_qubits <= 40
@@ -941,9 +954,14 @@ def test_kickmix_integration_anf_angle_k_circuit_roundtrip() -> None:
     ver_dir = Path("downloads/competition/verifiers").resolve()
     if not ver_dir.is_dir():
         pytest.skip("competition verifiers not present")
+    if not (ver_dir / "dfthcsos" / "scoreinfra" / "circuits.py").is_file():
+        pytest.skip("dfthcsos scoreinfra not present (partial competition download)")
     if str(ver_dir) not in sys.path:
         sys.path.insert(0, str(ver_dir))
-    from dfthcsos.scoreinfra.circuits import recover_words_from_circuits  # type: ignore
+    try:
+        from dfthcsos.scoreinfra.circuits import recover_words_from_circuits  # type: ignore
+    except ModuleNotFoundError:
+        pytest.skip("dfthcsos scoreinfra not importable (partial competition download)")
 
     rng = np.random.default_rng(99)
     num_vectors, num_angles, J, brot = 64, 8, 4, 5

@@ -292,7 +292,14 @@ class LambdaModel:
         self.ecore = float(ecore)
         self.energy_upper = energy_upper
 
+        expected = self.N + self.R * self.B
         vecs = u / np.linalg.norm(u, axis=1, keepdims=True)
+        if vecs.shape[0] < expected:
+            raise ValueError(
+                f"u has {vecs.shape[0]} rows but the model needs N + R*B = {expected} "
+                f"(N={self.N}, R={self.R}, B={self.B}); pass the full row matrix "
+                "(reconstruct it from angle_words, not from the stored U slice)"
+            )
         self.vrows = vecs[: self.N]
         self.u_rb = vecs[self.N :].reshape(self.R, self.B, self.N)
 
