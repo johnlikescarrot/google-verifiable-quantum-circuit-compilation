@@ -256,10 +256,19 @@ jobs:
         if: ${{ !inputs.probe_only }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts
+          if [ -s artifacts/submission.zip ] && [ -s artifacts/verification_summary.json ]; then
+            echo "using the freshly built archive"
+            exit 0
+          fi
+          # Release fallback, ranked by the parsed worst-salt GM (never by tag).
+          PYTHONPATH=src python -m vqcc.release_picker \
+            --repo "${GITHUB_REPOSITORY}" \
+            --dest artifacts \
+            --json-out artifacts/selected_release.json
 
       - name: Gap report against the record
         if: ${{ !inputs.probe_only }}
