@@ -197,3 +197,101 @@ def test_lower_candidate_does_not_replace_best_sha(tmp_path: Path, monkeypatch: 
     saved = json.loads(state.read_text())
     assert saved["best_submission_sha256"] == original
     assert saved["best_local_worst_salt_gm_score"] == 35.0
+
+
+# --------------------------------------------------------------------------- #
+# Kaggle rate-limit resilience (HTTP 429)
+# --------------------------------------------------------------------------- #
+class _Http429(Exception):
+    """Stand-in for requests.HTTPError carrying a 429 response."""
+
+    def __init__(self, status: int = 429, retry_after: str | None = None) -> None:
+        super().__init__(f"{status} Client Error: Too Many Requests")
+        self.response = _Resp(status, retry_after)
+
+
+class _Resp:
+    def __init__(self, status: int, retry_after: str | None = None) -> None:
+        self.status_code = status
+        self.headers = {"Retry-After": retry_after} if retry_after else {}
+
+
+def test_rate_limit_backoff_retries_429_then_succeeds():
+    sleeps: list[float] = []
+    calls = {"n": 0}
+
+    def flaky():
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise _Http429()
+        return "ok"
+
+    out = arena_submit.with_rate_limit_backoff(
+        flaky, attempts=5, base_delay_s=1.0, sleep_fn=sleeps.append
+    )
+    assert out == "ok"
+    assert calls["n"] == 3
+    # exponential growth, both delays bounded
+    assert sleeps == [1.0, 2.0]
+
+
+def test_rate_limit_backoff_honours_retry_after():
+    sleeps: list[float] = []
+
+    def flaky():
+        raise _Http429(retry_after="120")
+
+    import pytest
+
+    with pytest.raises(_Http429):
+        arena_submit.with_rate_limit_backoff(
+            flaky, attempts=2, base_delay_s=1.0, max_delay_s=240.0, sleep_fn=sleeps.append
+        )
+    assert sleeps == [120.0]
+
+
+def test_rate_limit_backoff_does_not_retry_non_rate_limit_errors():
+    calls = {"n": 0}
+
+    def boom():
+        calls["n"] += 1
+        raise ValueError("invalid zip file")
+
+    import pytest
+
+    with pytest.raises(ValueError):
+        arena_submit.with_rate_limit_backoff(boom, attempts=5, sleep_fn=lambda _s: None)
+    assert calls["n"] == 1
+
+
+def test_rate_limit_backoff_caps_delay_and_gives_up():
+    sleeps: list[float] = []
+    calls = {"n": 0}
+
+    def always_429():
+        calls["n"] += 1
+        raise _Http429()
+
+    import pytest
+
+    with pytest.raises(_Http429):
+        arena_submit.with_rate_limit_backoff(
+            always_429,
+            attempts=4,
+            base_delay_s=10.0,
+            max_delay_s=25.0,
+            sleep_fn=sleeps.append,
+        )
+    assert calls["n"] == 4
+    assert all(d <= 25.0 for d in sleeps)
+    assert sleeps == [10.0, 20.0, 25.0]
+
+
+def test_is_rate_limit_error_recognises_status_and_message():
+    assert arena_submit._is_rate_limit_error(_Http429(429))
+    assert arena_submit._is_rate_limit_error(_Http429(503))
+    assert arena_submit._is_rate_limit_error(Exception("Too Many Requests"))
+    # a bare "rate limit" mention is NOT enough: validation errors must not retry
+    assert not arena_submit._is_rate_limit_error(Exception("not a rate limit issue"))
+    assert arena_submit._is_rate_limit_error(Exception("HTTP 502 from upstream"))
+    assert not arena_submit._is_rate_limit_error(Exception("invalid zip file"))
