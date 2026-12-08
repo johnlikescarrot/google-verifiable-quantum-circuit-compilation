@@ -92,8 +92,8 @@ jobs:
           restore-keys: |
             competition-binaries-
 
-      - name: Download competition verifier inputs (needs the FCIDUMP only)
-        if: hashFiles('downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump') == ''
+      - name: Ensure kickmix + verifier sources are present
+        if: hashFiles('downloads/competition/kickmix/kickmix.so') == ''
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -109,9 +109,15 @@ jobs:
               print(f"Downloaded {len(files)} essential competition files.")
           except Exception as exc:  # noqa: BLE001
               print(f"::warning::essentials download failed: {type(exc).__name__}: {exc}")
-          need = Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump")
-          if not need.is_file():
-              print(f"::error::missing {need}; sensitivity job cannot run")
+          need = [
+              Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump"),
+              Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz"),
+              Path("downloads/competition/kickmix/kickmix.so"),
+              Path("downloads/competition/verifiers/dfthcsos/verify.py"),
+          ]
+          missing = [str(p) for p in need if not p.is_file()]
+          if missing:
+              print(f"::error::missing {missing}; sensitivity job cannot run")
               sys.exit(1)
           PY
 

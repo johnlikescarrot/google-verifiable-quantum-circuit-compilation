@@ -38,7 +38,27 @@ from vqcc import metric_sensitivity as ms
 
 
 def _import_verifier(verifiers_dir: Path) -> Any:
-    sys.path.insert(0, str(verifiers_dir.resolve()))
+    """Import the official ``dfthcsos.verify`` module.
+
+    ``scoreinfra.circuits`` does ``import kickmix as km`` at module import time, so
+    the competition's compiled extension (``downloads/competition/kickmix``, which
+    ships ``kickmix.so``) has to be on ``sys.path`` *before* the verifier is
+    imported — even though this analysis never simulates a circuit.
+    """
+    verifiers_dir = Path(verifiers_dir).resolve()
+    for candidate in (
+        verifiers_dir.parent / "kickmix",   # downloads/competition/kickmix
+        verifiers_dir / "kickmix",
+        Path("downloads/competition/kickmix").resolve(),
+    ):
+        if (candidate / "kickmix.so").is_file() or (candidate / "kickmix.py").is_file():
+            sys.path.insert(0, str(candidate))
+            break
+    else:
+        raise RuntimeError(
+            "kickmix extension not found; expected downloads/competition/kickmix/kickmix.so"
+        )
+    sys.path.insert(0, str(verifiers_dir))
     import importlib
 
     return importlib.import_module("dfthcsos.verify")
