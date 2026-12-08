@@ -29,6 +29,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
+from vqcc import TARGET_GM_SCORE
 from vqcc.optimizers import (
     BARRIER_OPS,
     MEASUREMENT_OPS,
@@ -320,9 +321,10 @@ def analyze_workspace(
         "baseline_ratios": task_ratios(BASELINE_OFFICIAL_COST),
         "baseline_gm": gm_score(BASELINE_OFFICIAL_COST),
         "circuits": {"invsqrt": [], "dqi": [], "dfthcsos": []},
-        "plan_35_49916": plan_for_target(35.49916).as_dict(),
-        "single_task_multipliers_35_49916": {
-            task: single_task_multiplier(35.49916, task) for task in ("invsqrt", "dqi", "dfthcsos")
+        "record_target_gm": TARGET_GM_SCORE,
+        "plan_for_target": plan_for_target(TARGET_GM_SCORE).as_dict(),
+        "single_task_multipliers": {
+            task: single_task_multiplier(TARGET_GM_SCORE, task) for task in ("invsqrt", "dqi", "dfthcsos")
         },
     }
 
@@ -438,13 +440,13 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     gm = float(report.get("baseline_gm", 0.0))
     lines.append(f"- **Verified baseline GM:** `{gm:.5f}` (ratios "
                  + ", ".join(f"`{k} {v:.2f}`" for k, v in report.get("baseline_ratios", {}).items()) + ")")
-    plan = report.get("plan_35_49916", {})
-    lines.append(f"- **Required product gain for 35.49916:** "
+    plan = report.get("plan_for_target", {})
+    lines.append(f"- **Required product gain for {report.get('record_target_gm', TARGET_GM_SCORE)}:** "
                  f"`{plan.get('required_product_gain', 0):.4f}x` "
                  f"(per-task cost x`{plan.get('per_task_cost_multiplier', 0):.4f}`)")
     lines.append("")
     lines.append("## Single-task multipliers (one benchmark alone reaching the record)")
-    for task, mult in report.get("single_task_multipliers_35_49916", {}).items():
+    for task, mult in report.get("single_task_multipliers", {}).items():
         lines.append(f"- `{task}`: cost must fall to `{mult:.4f}x` of current")
     lines.append("")
 
@@ -462,12 +464,12 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 continue
             if "kmb" in e:
                 k = e["kmb"]
-                lines.append(f"- `.kmb` v2: Q=`{k['num_qubits']}`, bits=`{k['num_bits']}`, "
-                             f"ops=`{k['num_ops']}`, two-operand ops=`{k['two_operand_ops']}`, "
+                lines.append(f"- `.kmb` v2: Q=`{k.get('num_qubits')}`, bits=`{k.get('num_bits', 'n/a')}`, "
+                             f"ops=`{k.get('num_ops', 'n/a')}`, two-operand ops=`{k.get('two_operand_ops', 'n/a')}`, "
                              f"file=`{k['file_bytes'] / 1e6:.1f} MB`")
                 if k.get("ops_packet_mismatch"):
                     lines.append(f"- ops packet mismatch: `{k['ops_packet_mismatch']}`")
-                top = list(k["opcode_histogram"].items())[:8]
+                top = list((k.get("opcode_histogram") or {}).items())[:8]
                 if top:
                     lines.append("- opcode histogram: " + ", ".join(f"`{op}` x{n}" for op, n in top))
             if "histogram" in e:
