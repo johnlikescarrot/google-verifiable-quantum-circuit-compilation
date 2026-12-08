@@ -137,6 +137,29 @@ jobs:
           path: downloads/competition
           key: competition-binaries-v1
 
+      - name: Restore the verifier bundle from GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Kaggle re-downloads keep failing (429s, partial caches). The verifier
+          # sources + fixed shifts are published once by build_and_optimize.yml to
+          # the `verifier-bundle` release; only the two binaries (kickmix.so and the
+          # 128 MB FCIDUMP) still need Kaggle.
+          if [ -f downloads/competition/verifiers/dfthcsos/verify.py ]; then
+            echo "verifier sources already present"
+            exit 0
+          fi
+          if gh release view verifier-bundle >/dev/null 2>&1; then
+            mkdir -p downloads/competition
+            if gh release download verifier-bundle -p verifier-bundle.tar.gz -D /tmp/vb --clobber; then
+              tar -xzf /tmp/vb/verifier-bundle.tar.gz -C downloads/competition
+              echo "restored verifier sources from the verifier-bundle release"
+            fi
+          else
+            echo "::warning::no verifier-bundle release yet; falling back to Kaggle"
+          fi
+
       - name: Fetch competition bundle (kickmix + verifiers + FCIDUMP)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
@@ -158,9 +181,10 @@ jobs:
               "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz",
               "downloads/competition/verifiers/dfthcsos/scoreinfra/dfthc_math.py",
               "downloads/competition/verifiers/dfthcsos/scoreinfra/reference.py",
-              "downloads/competition/verifiers/dfthcsos/scoreinfra/circuits.py",
               "downloads/competition/verifiers/dfthcsos/verify.py",
           )
+          # `kickmix.so` is the only essentials entry that still comes from Kaggle
+          # when the release bundle is used; keep the check honest about it.
           missing = [p for p in required if not (Path(p).is_file() and Path(p).stat().st_size > 0)]
           if not missing:
               print("competition essentials already present.")

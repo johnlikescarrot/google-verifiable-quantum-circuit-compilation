@@ -283,6 +283,35 @@ jobs:
           path: downloads/competition
           key: competition-binaries-v1
 
+      - name: Publish the verifier bundle as a Release asset (removes Kaggle from research runs)
+        if: always() && hashFiles('downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Research workflows (e.g. the Lambda frontier search) need kickmix.so and
+          # the verifier sources, but Kaggle re-download keeps failing with
+          # rate limits / missing essentials. The ~57 MB of verifier *code* + fixed
+          # shifts (never the 128 MB FCIDUMP) is published once here, and consumers
+          # restore it from the tag `verifier-bundle` before touching Kaggle.
+          STAGE="$(mktemp -d)"
+          mkdir -p "$STAGE/verifiers"
+          cp -r downloads/competition/verifiers/dfthcsos "$STAGE/verifiers/" 2>/dev/null || true
+          cp -r downloads/competition/verifiers/dqi "$STAGE/verifiers/" 2>/dev/null || true
+          cp -r downloads/competition/verifiers/invsqrt "$STAGE/verifiers/" 2>/dev/null || true
+          rm -f "$STAGE/verifiers/dfthcsos/FeMoCo76o113e.fcidump"
+          find "$STAGE" -name "__pycache__" -type d -prune -exec rm -rf {} + 2>/dev/null || true
+          tar -C "$STAGE" -czf verifier-bundle.tar.gz verifiers
+          ls -l verifier-bundle.tar.gz
+          if gh release view verifier-bundle >/dev/null 2>&1; then
+            gh release upload verifier-bundle verifier-bundle.tar.gz --clobber
+          else
+            gh release create verifier-bundle verifier-bundle.tar.gz \
+              --title "Verifier bundle (code + fixed shifts, no FCIDUMP)" \
+              --notes "Restored by research workflows so they do not depend on a Kaggle re-download. Excludes the 128 MB FeMoCo76o113e.fcidump." \
+              --prerelease
+          fi
+
       - name: Run selective chemistry-parts challenger
         if: inputs.challenger_mode
         env:
