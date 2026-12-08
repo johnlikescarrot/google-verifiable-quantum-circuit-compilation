@@ -431,22 +431,25 @@ def seed_pool_from_releases(
     work_dir: Path | str = ".",
     *,
     extra_dirs: Sequence[Path | str] = (),
-    max_archives: int = 4,
+    max_archives: int = 3,
     release_lister: Callable[[], Sequence[dict[str, Any]]] | None = None,
     release_downloader: Callable[[str, str, Path], Path] | None = None,
 ) -> list[SeededArchive]:
-    """Explode the best verified Release archives into a candidate directory.
+    """Explode the **best** verified Release archives into a candidate directory.
 
     Rationale: a build whose Kaggle harvest is rate-limited (HTTP 429) loses the
     `dfthcsos` candidate entirely and silently falls back to
     `sample_submission`, which costs two thirds of the score
-    (`GM 14.11` instead of `33.63`). The monotonic gate rejects that archive, but
-    the run still burns 3.5 hours. Seeding the pool from the newest verified
-    Releases makes the build degrade to "re-verify the incumbent" instead of
-    "score 0.4x".
+    (`GM 14.11` instead of `33.63`; measured in run `47983647596`). The monotonic
+    gate rejects that archive, but the run still burns 3.5 hours. Seeding the pool
+    from verified Releases makes the build degrade to "re-verify the incumbent"
+    instead of "score one third".
 
-    Releases are ordered newest-first and only those carrying both
-    `submission.zip` and a readable `verification_summary.json` are used.
+    Candidates are ranked by the `worst_salt_gm_score` recorded in their
+    `verification_summary.json` — *not* by recency, because research Releases such as
+    `solve-*` are newer but score `28.27` while `candidate-dec6310efcbc` scores
+    `33.62502`. Releases without a readable summary are skipped. Only the top
+    `max_archives` are downloaded (each is ~150 MB).
     """
     root = Path(work_dir).resolve()
     lister = release_lister or _default_release_lister
@@ -456,32 +459,49 @@ def seed_pool_from_releases(
     except Exception as exc:  # noqa: BLE001 - never fail the build on this
         raise BuildSubmissionError(f"cannot list releases for seeding: {exc}") from exc
 
-    seeded: list[SeededArchive] = []
-    seed_root = root / "downloads" / "seeded_releases"
+    scratch = root / "artifacts" / "_seed_rank"
+    ranked: list[tuple[float, str, Path]] = []
     for release in releases:
-        if len(seeded) >= int(max_archives):
-            break
         if release.get("draft"):
             continue
         names = {a.get("name") for a in (release.get("assets") or [])}
-        if "submission.zip" not in names:
+        if "submission.zip" not in names or "verification_summary.json" not in names:
             continue
         tag = str(release.get("tag_name") or "")
         if not tag:
             continue
-        tmp = root / "artifacts" / "_seed_download" / tag
         try:
-            archive = downloader(tag, "submission.zip", tmp)
-            digest = compute_sha256(archive)
-            members = unpack_verified_archive(archive, seed_root / tag)
+            summary_path = downloader(tag, "verification_summary.json", scratch / tag)
+            payload = json.loads(Path(summary_path).read_text(encoding="utf-8"))
+            score = float(payload.get("worst_salt_gm_score") or 0.0)
+            if payload.get("all_salts_pass") is not True or score <= 0.0:
+                print(f"seed: release {tag} did not pass all salts; skipping")
+                continue
         except Exception as exc:  # noqa: BLE001 - a bad release must not stop the build
-            print(f"seed: skipping release {tag}: {type(exc).__name__}: {exc}")
+            print(f"seed: release {tag} has no readable summary ({type(exc).__name__}); skipping")
             continue
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
-        seeded.append(
-            SeededArchive(tag=tag, sha256=digest, directory=seed_root / tag, members=members)
-        )
+        ranked.append((score, tag, scratch / tag))
+
+    ranked.sort(key=lambda item: (-item[0], item[1]))
+    seeded: list[SeededArchive] = []
+    seed_root = root / "downloads" / "seeded_releases"
+    try:
+        for score, tag, download_dir in ranked:
+            if len(seeded) >= int(max_archives):
+                break
+            try:
+                archive = downloader(tag, "submission.zip", download_dir)
+                digest = compute_sha256(archive)
+                members = unpack_verified_archive(archive, seed_root / tag)
+            except Exception as exc:  # noqa: BLE001
+                print(f"seed: skipping release {tag}: {type(exc).__name__}: {exc}")
+                continue
+            print(f"seed: release {tag} (verified worst-salt GM {score:.5f}) -> {seed_root / tag}")
+            seeded.append(
+                SeededArchive(tag=tag, sha256=digest, directory=seed_root / tag, members=members)
+            )
+    finally:
+        shutil.rmtree(scratch, ignore_errors=True)
     return seeded
 
 

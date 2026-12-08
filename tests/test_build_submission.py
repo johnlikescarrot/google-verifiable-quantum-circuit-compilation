@@ -793,6 +793,15 @@ def _make_submission_zip(path: Path, *, extra_member: str | None = None) -> Path
     return path
 
 
+def _write_summary(directory: Path, *, gm: float, all_pass: bool = True) -> Path:
+    directory.mkdir(parents=True, exist_ok=True)
+    target = directory / "verification_summary.json"
+    target.write_text(
+        json.dumps({"worst_salt_gm_score": gm, "all_salts_pass": all_pass}), encoding="utf-8"
+    )
+    return target
+
+
 def test_unpack_verified_archive_extracts_only_submission_members(tmp_path: Path) -> None:
     z = _make_submission_zip(tmp_path / "submission.zip", extra_member="notes/readme.txt")
     members = bsm.unpack_verified_archive(z, tmp_path / "out")
@@ -824,25 +833,47 @@ def test_unpack_verified_archive_rejects_incomplete_archive(tmp_path: Path) -> N
         bsm.unpack_verified_archive(z, tmp_path / "out")
 
 
-def test_seed_pool_from_releases_extracts_and_ranks(tmp_path: Path) -> None:
-    """The seed path must survive a missing/broken release and use the good ones."""
+def test_seed_pool_from_releases_ranks_by_verified_score_not_recency(tmp_path: Path) -> None:
+    """Seeding must prefer the best verified Release, not the newest one.
+
+    `solve-*` research Releases are newer but score `28.27`, while
+    `candidate-dec6310efcbc` scores `33.62502`.
+    """
     good = _make_submission_zip(tmp_path / "src" / "good.zip")
-    released: list[str] = []
+    requested: list[str] = []
+    summaries = {"newer-low": 28.27, "older-best": 33.62502, "broken": 0.0, "failing": 33.0}
 
     def lister():
         return [
-            {"tag_name": "bad", "draft": False, "assets": [{"name": "submission.zip"}]},
-            {"tag_name": "no-summary", "draft": False, "assets": [{"name": "other.zip"}]},
-            {"tag_name": "good", "draft": False, "assets": [{"name": "submission.zip"}]},
+            {"tag_name": "no-such-asset", "draft": True, "assets": [{"name": "submission.zip"}]},
+            {"tag_name": "nothing", "draft": False, "assets": [{"name": "other.zip"}]},
+            {"tag_name": "download-404", "draft": False, "assets": [
+                {"name": "submission.zip"}, {"name": "verification_summary.json"}]},
+            {"tag_name": "failing", "draft": False, "assets": [
+                {"name": "submission.zip"}, {"name": "verification_summary.json"}]},
+            {"tag_name": "broken", "draft": False, "assets": [
+                {"name": "submission.zip"}, {"name": "verification_summary.json"}]},
+            {"tag_name": "newer-low", "draft": False, "assets": [
+                {"name": "submission.zip"}, {"name": "verification_summary.json"}]},
+            {"tag_name": "older-best", "draft": False, "assets": [
+                {"name": "submission.zip"}, {"name": "verification_summary.json"}]},
         ]
 
     def downloader(tag, asset, directory):
-        if tag == "bad":
+        requested.append(f"{tag}:{asset}")
+        if tag == "download-404":
             raise RuntimeError("HTTP 404")
         directory.mkdir(parents=True, exist_ok=True)
         target = directory / asset
-        target.write_bytes(good.read_bytes())
-        released.append(tag)
+        if asset == "verification_summary.json":
+            broken = tag == "broken"
+            _write_summary(
+                directory,
+                gm=0.0 if broken else summaries[tag],
+                all_pass=(tag != "failing"),
+            )
+        else:
+            target.write_bytes(good.read_bytes())
         return target
 
     seeded = bsm.seed_pool_from_releases(
@@ -851,8 +882,11 @@ def test_seed_pool_from_releases_extracts_and_ranks(tmp_path: Path) -> None:
         release_lister=lister,
         release_downloader=downloader,
     )
-    assert [s.tag for s in seeded] == ["good"]
-    assert released == ["good"]
+    assert [s.tag for s in seeded] == ["older-best", "newer-low"]
+    # The 404 release and the failing/broken summaries must never be unpacked.
+    assert not any(r.startswith("download-404:submission") for r in requested)
+    assert not any(r.startswith("failing:submission") for r in requested)
+    assert not any(r.startswith("broken:submission") for r in requested)
     assert len(seeded[0].sha256) == 64
     pool = discover_candidate_pool(
         tmp_path,
@@ -868,20 +902,27 @@ def test_seed_pool_from_releases_stops_at_max_archives(tmp_path: Path) -> None:
 
     def lister():
         return [
-            {"tag_name": f"t{i}", "draft": False, "assets": [{"name": "submission.zip"}]}
+            {
+                "tag_name": f"t{i}",
+                "draft": False,
+                "assets": [{"name": "submission.zip"}, {"name": "verification_summary.json"}],
+            }
             for i in range(5)
         ]
 
     def downloader(tag, asset, directory):
         directory.mkdir(parents=True, exist_ok=True)
         target = directory / asset
-        target.write_bytes(good.read_bytes())
+        if asset == "verification_summary.json":
+            _write_summary(directory, gm=33.0 + int(tag[1:]))
+        else:
+            target.write_bytes(good.read_bytes())
         return target
 
     seeded = bsm.seed_pool_from_releases(
         tmp_path, max_archives=2, release_lister=lister, release_downloader=downloader
     )
-    assert [s.tag for s in seeded] == ["t0", "t1"]
+    assert [s.tag for s in seeded] == ["t4", "t3"]
 
 
 def test_build_seeds_pool_from_releases_when_a_task_is_missing(tmp_path, monkeypatch) -> None:
@@ -929,7 +970,10 @@ def test_build_seeds_pool_from_releases_when_a_task_is_missing(tmp_path, monkeyp
     def _downloader(tag, asset, directory):
         directory.mkdir(parents=True, exist_ok=True)
         target = directory / asset
-        target.write_bytes(good.read_bytes())
+        if asset == "verification_summary.json":
+            _write_summary(directory, gm=33.625)
+        else:
+            target.write_bytes(good.read_bytes())
         return target
 
     summary = bs.build_and_verify_submission(
@@ -939,7 +983,11 @@ def test_build_seeds_pool_from_releases_when_a_task_is_missing(tmp_path, monkeyp
         run_optimizers=False,
         seed_releases=True,
         release_lister=lambda: [
-            {"tag_name": "candidate-x", "draft": False, "assets": [{"name": "submission.zip"}]}
+            {
+                "tag_name": "candidate-x",
+                "draft": False,
+                "assets": [{"name": "submission.zip"}, {"name": "verification_summary.json"}],
+            }
         ],
         release_downloader=_downloader,
     )
