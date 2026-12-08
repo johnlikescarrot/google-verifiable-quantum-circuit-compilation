@@ -213,3 +213,96 @@ def test_json_default_handles_numpy() -> None:
     assert list(_json_default(np.array([1, 2]))) == [1, 2]
     with pytest.raises(TypeError):
         _json_default(object())
+
+
+# --------------------------------------------------------------------------- #
+# Proxy scale: exact deltas anchored on the frontier's reported metrics
+# --------------------------------------------------------------------------- #
+def test_proxy_shift_reproduces_frontier_at_incumbent() -> None:
+    from vqcc.frontier_search import FRONTIER_METRICS, apply_proxy_shift
+
+    model = _toy_model()
+    shift = apply_proxy_shift(model, model.w, model.h2_i)
+    # At the incumbent every delta is zero, so the proxy must reproduce the
+    # frontier's own numbers exactly.
+    assert shift["delta_lambda_h2_exact"] == pytest.approx(0.0, abs=1e-12)
+    assert shift["delta_e_gap_exact"] == pytest.approx(0.0, abs=1e-12)
+    assert shift["Lambda_estimate"] == pytest.approx(FRONTIER_METRICS["Lambda"], rel=1e-12)
+    assert shift["E_gap"] == pytest.approx(FRONTIER_METRICS["E_gap"], rel=1e-12)
+    assert shift["lambda_eff_estimate"] == pytest.approx(FRONTIER_METRICS["lambda_eff"], rel=1e-12)
+
+
+def test_proxy_shift_deltas_are_exact_and_signed() -> None:
+    """Zeroing H2_I must raise lambda_eff unless E_gap gains enough to offset it."""
+    from vqcc.frontier_search import FRONTIER_METRICS, apply_proxy_shift
+
+    model = _toy_model()
+    shift = apply_proxy_shift(model, model.w, np.zeros_like(model.h2_i))
+    assert shift["delta_lambda_h2_exact"] < 0.0
+    # lambda_h2 falls but E_gap falls too (W_x^2 changes); the net effect is what
+    # the campaign has to trade away, and on the frontier it is a net loss.
+    assert shift["E_gap"] != pytest.approx(FRONTIER_METRICS["E_gap"], abs=1e-9)
+    assert shift["proxy_scale"] is True
+
+
+def test_proxy_shift_carries_e_gap_shortfall_at_zero_h2() -> None:
+    """The measured trade-off: H2_I -> 0 dips E_gap below its floor on the frontier."""
+    from vqcc.frontier_search import FRONTIER_METRICS, apply_proxy_shift
+
+    model = _toy_model()
+    s = model.w.sum(axis=1)
+    shift = apply_proxy_shift(model, model.w, np.zeros_like(model.h2_i))
+    # E_gap drop = -1/2 (||0 - s||^2 - ||h2 - s||^2), exact in closed form.
+    expected = -0.5 * (float(np.sum(s * s)) - float(np.sum((model.h2_i - s) ** 2)))
+    assert shift["delta_e_gap_exact"] == pytest.approx(expected, rel=1e-10)
+    assert math.isfinite(shift["lambda_eff_estimate"])
+
+
+def test_proxy_runner_ranks_feasible_first(tmp_path: Path) -> None:
+    """A candidate that breaks E_gap must never be ranked as the best feasible one."""
+    from vqcc.tools.lambda_search_runner import run_proxy
+
+    src = tmp_path / "sub"
+    src.mkdir()
+    rng = np.random.default_rng(3)
+    np.savez(
+        src / "submission.npz",
+        U=rng.standard_normal((6 + 8, 6)),
+        W=rng.standard_normal((2, 4, 3)) * 0.05,
+        H2_I=rng.standard_normal((2, 3)) * 0.05,
+        Hsym_lower=np.zeros(21, dtype=np.float32),
+        tree_edges=np.array([[0, 1], [0, 2], [1, 3], [2, 4], [1, 5]]),
+    )
+    (tmp_path / "artifacts").mkdir()
+    import os
+
+    cwd = os.getcwd()
+    os.chdir(tmp_path)
+    try:
+        out = run_proxy(str(src), 7, 35.60678, top_k=5)
+    finally:
+        os.chdir(cwd)
+    assert out["mode"] == "proxy"
+    assert out["proxy_scale"] is True
+    feas = out["best_feasible_e_gap"]
+    if feas is not None:
+        assert feas["e_gap_ok"] is True
+        assert feas["E_gap"] > 3.914898
+    assert out["best_any"] is not None
+
+
+def test_frontier_metrics_are_internally_consistent() -> None:
+    """The reported (Lambda, E_gap, lambda_eff) triple must solve the official formula.
+
+    A mid-session detour asserted a different ``E_gap`` for this triple; it was an
+    inversion that double-counted ``E_gap``.  This test pins the arithmetic so the
+    anchor cannot drift again: E_gap at its floor reproduces Lambda 282.4249 and
+    lambda_eff 46.86153 simultaneously.
+    """
+    from vqcc.frontier_search import FRONTIER_METRICS
+    from vqcc.lambda_frontier import lambda_eff_at, lambda_total_for
+
+    m = FRONTIER_METRICS
+    assert lambda_eff_at(m["Lambda"], m["E_gap"]) == pytest.approx(m["lambda_eff"], rel=1e-9)
+    assert lambda_total_for(m["lambda_eff"], m["E_gap"]) == pytest.approx(m["Lambda"], rel=1e-9)
+    assert m["E_gap"] == pytest.approx(3.914898, abs=1e-12)

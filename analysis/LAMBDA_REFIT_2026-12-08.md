@@ -132,3 +132,70 @@ PYTHONPATH=src python -m vqcc.lambda_refit \
 `H2_I` in `submission.npz`; `U`, `angle_words`, `tree_edges`, `Hsym_lower` and
 every `angle_k_*` circuit are byte-identical, so the verifier re-derives the
 same `T_total = 12870` and `Q_total = 405` for the rewritten archive.
+
+## 7. The kink, made exact: `lambda_h2` and `E_gap` cannot both be improved
+
+Section 2 assumed `lambda_h2 -> 0` was available. Applying the gate arithmetic
+shows it is not, and the reason is worth stating precisely because it also tells
+us which direction *is* open.
+
+With `E_gap` measured at its acceptance floor (`3.914898`) and
+`W_x = H2_I,x - s_x`:
+
+```
+delta_E_gap = -1/2 * ( sum_x W_x'^2 - sum_x W_x^2 )
+```
+
+so *any* candidate must satisfy `sum_x W_x'^2 <= sum_x W_x^2`. But
+
+```
+lambda_h2 = 1/4 * sum_x ( |w_x|_1 + |H2_I,x| )^2
+```
+
+is **smallest** when `H2_I` is small (or zero), which drives `W_x -> -s_x` and
+therefore *raises* `sum_x W_x^2` — lowering `E_gap` below the floor. The two
+objectives are anti-correlated, and the frontier table sits exactly where the
+two gradients balance. That is the "one-norm kink" the public notebooks name.
+
+Concretely, on the frontier's own scale:
+
+| Move | `Lambda` | `E_gap` | gate |
+| :--- | ---: | ---: | :--- |
+| incumbent | `282.42` | `3.914898` | pass |
+| `H2_I -> 0` | `~242.2` | `~3.85` | **FAIL** (`E_gap` below floor) |
+| `H2_I -> s` (`alpha = 1`) | higher | higher | pass, but **worse** `Lambda` |
+
+So the collapse stage is **not** free in `E_gap`, only in `error_2`. What it
+buys, when it is admissible at all, is bounded by the `E_gap` constraint and
+must be found by the search (`vqcc.frontier_search`), not assumed.
+
+### What this leaves
+
+The `Lambda` ceiling is therefore `lambda_h1` **plus whatever `lambda_h2` the
+`E_gap` wall permits**, not `lambda_h1` alone. The `-5.01 %` `lambda_h1`
+residual computed in section 2 is the *optimistic* case (`E_gap` repairable for
+free); the *pessimistic* case keeps `lambda_h2` where it is and needs a
+`-10.6 %` `lambda_h1` cut instead:
+
+```
+Lambda required            200.87
+lambda_h1 with lambda_h2 unchanged   211.46 - (282.42 - 200.87) = 129.9 ?  no:
+   200.87 = lambda_h1' + 70.97  ->  lambda_h1' = 129.90   (a -38.6 % cut)
+lambda_h1 with lambda_h2 -> 0        200.87                  (a  -5.01 % cut)
+```
+
+So the honest statement is: **the `Lambda` lever needs between `-5.0 %` and
+`-38.6 %` of `lambda_h1` depending on how much `lambda_h2` the `E_gap` wall
+releases, and that split is exactly what the bundle-backed search measures.**
+
+Two consequences follow, both actionable:
+
+1. The campaign is *not* a free +1.25 GM. Report it as a measured range.
+2. The `E_gap` **floor itself** is the binding constraint, not `Lambda`. Raising
+   `E_gap` (which the weights also control, through `sum_x W_x^2` and
+   `sum_j lambda_j`) buys `lambda_h2` headroom. That is a two-variable problem
+   the existing ALM already parameterises, and it is the right target for the
+   optimizer rather than a one-dimensional `H2_I` sweep.
+
+This correction is recorded rather than silently patched into section 2 because
+section 2's numbers are what a reader would otherwise act on.

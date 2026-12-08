@@ -111,6 +111,16 @@ jobs:
           PYTHONPATH=src python -m vqcc.tools.lambda_search_runner unpack downloads/archive/submission.zip \
             || exit 1
 
+
+      - name: Proxy reference search (no bundle required)
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner proxy \
+            > artifacts/lambda_proxy.log 2>&1 || true
+          tail -40 artifacts/lambda_proxy.log || true
+          exit 0
+
       - name: Cache competition bundle
         uses: actions/cache@v4
         with:
@@ -345,6 +355,7 @@ jobs:
           for f in artifacts/lambda_search.log artifacts/lambda_refit.log \
                    artifacts/lambda_search.json artifacts/lambda_refit.json \
                    artifacts/bundle.log artifacts/bundle_state.txt \
+                   artifacts/lambda_proxy.json artifacts/lambda_proxy.log \
                    artifacts/collapse_verify.json artifacts/lambda_inputs.json; do
             [ -f "$f" ] && cp "$f" "analysis/lambda_runs/${STAMP}_$(basename "$f")" || true
           done
