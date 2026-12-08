@@ -122,6 +122,19 @@ jobs:
           cat artifacts/bundle.log || true
           test -f downloads/competition/verifiers/dfthcsos/verify.py || \
             echo "::warning::verifier sources still missing; the search will degrade to relative mode"
+          # Record what the runner can actually see, so a cache miss is visible in
+          # git rather than only in an unreadable Actions log.
+          PYTHONPATH=src python - <<'PYEOF' > artifacts/bundle_state.txt 2>&1 || true
+          import json
+          from pathlib import Path
+          from vqcc.tools.lambda_search_runner import describe_bundle
+          print(json.dumps(describe_bundle(), indent=2))
+          for p in ("downloads/competition", "downloads/competition/verifiers"):
+              q = Path(p)
+              print(p, "exists" if q.exists() else "MISSING",
+                    len(list(q.rglob("*"))) if q.exists() else 0)
+          PYEOF
+          cat artifacts/bundle_state.txt || true
 
       - name: Run the Lambda-frontier search
         run: |
@@ -250,6 +263,7 @@ jobs:
           STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
           for f in artifacts/lambda_search.log artifacts/lambda_refit.log \
                    artifacts/lambda_search.json artifacts/lambda_refit.json \
+                   artifacts/bundle.log artifacts/bundle_state.txt \
                    artifacts/collapse_verify.json artifacts/lambda_inputs.json; do
             [ -f "$f" ] && cp "$f" "analysis/lambda_runs/${STAMP}_$(basename "$f")" || true
           done
