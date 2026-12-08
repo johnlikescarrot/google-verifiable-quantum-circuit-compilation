@@ -781,8 +781,12 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert ss["name"] == "Submit Best Archive and Sync Repo"
 
     bo_on = _on_block(bo)
-    assert bo_on["workflow_run"]["workflows"] == [dl["name"]]
-    assert "completed" in bo_on["workflow_run"]["types"]
+    # The M1 -> M2 hand-off is by explicit dispatch, not `workflow_run`: the job
+    # condition only admits `workflow_dispatch`/`push`, so a `workflow_run`
+    # trigger produced nothing but "skipped" runs. The workflow still resolves the
+    # newest successful M1 run by name, which is the contract that matters.
+    assert "workflow_run" not in bo_on
+    assert "workflow_dispatch" in bo_on
     assert f'--workflow "{dl["name"]}"' in raw_texts["build_and_optimize.yml"]
 
     ss_on = _on_block(ss)
@@ -865,9 +869,17 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
             raise AssertionError("probe workflow must not echo the KAGGLE_API_TOKEN value")
 
-    for commit_wf_name in ("download_top10.yml", "submit_and_sync.yml"):
-        conc = parsed[commit_wf_name].get("concurrency")
-        assert conc == {"group": "repo-sync-main", "cancel-in-progress": False}
+    # Downloads publish ref-scoped artifacts on research branches; only the
+    # main sync job shares the fixed repository-wide lock.
+    dl_conc = parsed["download_top10.yml"].get("concurrency")
+    assert dl_conc == {
+        "group": "repo-sync-${{ github.ref }}",
+        "cancel-in-progress": False,
+    }
+    assert parsed["submit_and_sync.yml"].get("concurrency") == {
+        "group": "repo-sync-main",
+        "cancel-in-progress": False,
+    }
 
     # Harvest + build/verify/submit workflows: Python 3.13, secret indirection, permissions
     harvest = parsed["harvest_top10.yml"]

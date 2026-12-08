@@ -204,6 +204,7 @@ def test_dqi_gate_cancellation_and_ancilla_compaction(
     assert kmx_out.is_file()
 
 
+@pytest.mark.integration
 def test_dfthcsos_model_matches_official_dfthc_math_and_gauge_refit(tmp_path: Path) -> None:
     ver_dir = Path("downloads/competition/verifiers").resolve()
     if not ver_dir.is_dir():

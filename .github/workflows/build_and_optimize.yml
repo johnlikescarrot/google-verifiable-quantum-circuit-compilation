@@ -1,9 +1,10 @@
 name: Build and Optimize Submission
 
 on:
-  workflow_run:
-    workflows: ["Download and Analyze Top 10 Kaggle Entries"]
-    types: [completed]
+  # NOTE: a `workflow_run` trigger used to live here, but the job-level `if`
+  # below can never be satisfied by a workflow_run event, so every such run was
+  # reported as "skipped" (~40 wasted queue entries per day). Chaining is done
+  # by dispatching this workflow explicitly instead.
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -32,7 +33,7 @@ on:
         type: string
         default: "0.0"
       target_gm:
-        description: "Record GM the gap report aims at (default 35.60678)"
+        description: "Record GM the gap report aims at (latest observed 35.60678)"
         required: false
         type: string
         default: "35.60678"
@@ -108,13 +109,19 @@ jobs:
           pip install -r requirements.txt pytest
           pip install -e . --no-deps
 
-      - name: Verify KAGGLE_API_TOKEN secret
+      - name: Check KAGGLE_API_TOKEN availability
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
-            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
-            exit 1
+            echo "::warning::KAGGLE_API_TOKEN is not configured for this repository."
+            if [ "${{ inputs.source_run_id }}" != "" ]; then
+              echo "::error::source_run_id requires KAGGLE_API_TOKEN to fetch competition binaries."
+              exit 1
+            fi
+            echo "Continuing: this run can reuse the archived Release assets."
+          else
+            echo "KAGGLE_API_TOKEN is present."
           fi
 
       - name: Resolve top10 source workflow run ID

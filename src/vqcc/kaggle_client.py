@@ -55,6 +55,23 @@ DEFAULT_MAX_SOURCE_BYTES = int(1.5 * 1024 * 1024 * 1024)  # 1.5 GB per-source ca
 DEFAULT_BUNDLE_MAX_BYTES = 440 * 1024 * 1024  # < 450 MB Actions artifact cap
 CHUNK_SIZE = 1024 * 1024  # 1 MiB streaming chunks
 _RETRYABLE_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
+
+# Kaggle rate-limits per API token, and several harvest runs can share one
+# token (one per repository), so data-file endpoints answer 429 in bursts.
+# Large binary downloads are expensive to lose, so they get a far more patient
+# profile than the generic 4x/3s/30s default.
+KAGGLE_DATA_RETRY: dict[str, float] = {
+    "max_attempts": 8,
+    "base_delay": 10.0,
+    "max_delay": 120.0,
+}
+
+# `kernels_pull` is the most aggressively rate-limited Kaggle endpoint. A single
+# 429 during a top-N harvest must retry with a long backoff rather than abort
+# the run, otherwise parallel workflows starve each other of the top-10 data.
+_KERNEL_PULL_ATTEMPTS = 7
+_KERNEL_PULL_BASE_DELAY_S = 10.0
+_KERNEL_PULL_MAX_DELAY_S = 180.0
 _T = TypeVar("_T")
 
 
@@ -388,6 +405,9 @@ class KaggleClient:
         )
         self._sha256_blobs: dict[str, Path] = {}
         self._unpacked_zip_shas: set[str] = set()
+        # Populated by `fetch_top_kernels` when individual kernels are skipped
+        # because Kaggle kept returning a transient error (HTTP 429/5xx).
+        self.last_skipped_kernels: list[dict[str, Any]] = []
 
     def authenticate(self) -> Any:
         """Validate KAGGLE_API_TOKEN and return an authenticated KaggleApi instance."""
@@ -551,6 +571,7 @@ class KaggleClient:
                         unzip=True,
                     ),
                     sleep_fn=self._sleep_fn,
+                    **KAGGLE_DATA_RETRY,
                 )
                 actual_size = target.stat().st_size if target.exists() else total_bytes
                 self.budget.record(actual_size)
@@ -627,10 +648,22 @@ class KaggleClient:
         owner: str,
         slug: str,
         *,
-        max_attempts: int = 4,
-        base_delay: float = 3.0,
-        max_delay: float = 30.0,
+        max_attempts: int = 9,
+        base_delay: float = 10.0,
+        max_delay: float = 120.0,
     ) -> tuple[list[dict[str, str]], str]:
+        """Paginate list_kernel_session_output across all nextPageToken pages.
+
+        Kaggle enforces a per-account/per-minute quota on
+        ``kernels.KernelsApiService/ListKernelSessionOutput`` and answers HTTP
+        429 when several harvest runs overlap.  A short 4x/30s budget (the old
+        default) burned through ~21s and killed the whole download, so the
+        defaults here are deliberately patient: 9 attempts with exponential
+        backoff capped at 120s, plus any ``Retry-After`` value the server
+        sends.  Callers that only need a best-effort listing may still catch
+        the exception -- ``fetch_top_kernels`` degrades per kernel instead of
+        aborting the entire manifest.
+        """
         """Paginate list_kernel_session_output across all nextPageToken pages."""
         api = self.authenticate()
         all_files: list[dict[str, str]] = []
@@ -689,8 +722,14 @@ class KaggleClient:
         output_dir: Path | str = "downloads",
         limit: int = 10,
         page_size: int = 40,
+        inter_kernel_delay_s: float = 5.0,
     ) -> list[dict[str, Any]]:
-        """Fetch top-N competition kernels matching excludeNonAccessedDatasources=true."""
+        """Fetch top-N competition kernels matching excludeNonAccessedDatasources=true.
+
+        ``inter_kernel_delay_s`` spaces consecutive kernels so a single harvest
+        stays under Kaggle's ListKernelSessionOutput quota; concurrent runs from
+        other branches otherwise collide on HTTP 429.
+        """
         api = self.authenticate()
         out_root = Path(output_dir)
         if not out_root.is_absolute():
@@ -708,9 +747,11 @@ class KaggleClient:
                 page_size=page_size,
             ),
             sleep_fn=self._sleep_fn,
+            **KAGGLE_DATA_RETRY,
         ) or []
 
         entries: list[dict[str, Any]] = []
+        skipped: list[dict[str, Any]] = []
         try:
             for item in raw_kernels:
                 if len(entries) >= limit:
@@ -724,10 +765,29 @@ class KaggleClient:
                     shutil.rmtree(probe_dir)
                 probe_dir.mkdir(parents=True, exist_ok=True)
 
-                _retry_kaggle_call(
-                    lambda r=ref, p=str(probe_dir): api.kernels_pull(r, path=p, metadata=True, quiet=True),
-                    sleep_fn=self._sleep_fn,
-                )
+                # Kaggle hard-rate-limits `kernels_pull` (HTTP 429) when many
+                # workflows harvest at once. Retry patiently with a growing
+                # backoff, and record/degrade instead of aborting the whole
+                # harvest when one kernel stays unavailable.
+                try:
+                    _retry_kaggle_call(
+                        lambda r=ref, p=str(probe_dir): api.kernels_pull(r, path=p, metadata=True, quiet=True),
+                        sleep_fn=self._sleep_fn,
+                        max_attempts=int(_KERNEL_PULL_ATTEMPTS),
+                        base_delay=float(_KERNEL_PULL_BASE_DELAY_S),
+                        max_delay=float(_KERNEL_PULL_MAX_DELAY_S),
+                    )
+                except Exception as exc:
+                    skipped.append(
+                        {
+                            "ref": ref,
+                            "reason": "kernels_pull_failed",
+                            "error": f"{type(exc).__name__}: {exc}"[:400],
+                        }
+                    )
+                    print(f"::warning::skipping kernel {ref}: {type(exc).__name__}: {exc}")
+                    shutil.rmtree(probe_dir, ignore_errors=True)
+                    continue
                 meta_file = probe_dir / "kernel-metadata.json"
                 if not meta_file.exists():
                     continue
@@ -750,7 +810,17 @@ class KaggleClient:
                     )
                     notebook_path = candidates_nb[0] if candidates_nb else entry_dir / f"{slug}.ipynb"
 
-                output_files_raw, log_text = self._list_kernel_session_output_pages(owner, slug)
+                output_files_raw: list[dict[str, str]] = []
+                log_text = ""
+                output_error: str | None = None
+                try:
+                    output_files_raw, log_text = self._list_kernel_session_output_pages(owner, slug)
+                except Exception as exc:  # e.g. persistent HTTP 429 across the retry budget
+                    # Never let one kernel's rate limit discard the whole harvest:
+                    # the notebook + metadata are already on disk and the entry
+                    # stays in the manifest with an explicit error marker.
+                    output_error = str(exc)
+                    print(f"[kaggle_client] warning: output listing failed for {ref}: {exc}")
                 log_path: Path | None = None
                 if log_text:
                     log_path = entry_dir / f"{slug}.log"
@@ -803,6 +873,8 @@ class KaggleClient:
                     downloaded_outputs.append(info)
 
                 output_status = "ok" if (downloaded_outputs or log_text) else "empty_output"
+                if output_error is not None:
+                    output_status = "listing_error"
                 nb_text = _read_notebook_text(notebook_path if notebook_path.exists() else None)
                 title = getattr(item, "title", None) or meta.get("title") or ref
                 last_run = getattr(item, "last_run_time", None)
@@ -826,6 +898,7 @@ class KaggleClient:
                         "total_votes": int(getattr(item, "total_votes", 0) or 0),
                         "claimed_score": claimed_score,
                         "output_status": output_status,
+                        "output_error": output_error,
                         "notebook_path": _rel_path(notebook_path, self.work_dir) if notebook_path.exists() else None,
                         "metadata_path": _rel_path(entry_dir / "kernel-metadata.json", self.work_dir),
                         "log_path": _rel_path(log_path, self.work_dir) if log_path else None,
@@ -839,10 +912,14 @@ class KaggleClient:
                         "extracted_candidates": extracted_candidates,
                     }
                 )
+                if inter_kernel_delay_s > 0 and len(entries) < limit:
+                    self._sleep_fn(float(inter_kernel_delay_s))
         finally:
             if staging_dir.exists():
                 shutil.rmtree(staging_dir, ignore_errors=True)
 
+        if skipped:
+            self.last_skipped_kernels = skipped
         return entries
 
     def download_auxiliary_sources(
@@ -1173,28 +1250,45 @@ def prepare_bundle_dir(
     b_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = json.loads(m_path.read_text(encoding="utf-8"))
-    top10_root = root / "downloads" / "top10"
-    comp_root = root / "downloads" / "competition"
+    downloads_root = root / "downloads"
+    top10_root = downloads_root / "top10"
+    comp_root = downloads_root / "competition"
     kickmix_dir = comp_root / "kickmix"
     verifiers_dir = comp_root / "verifiers"
-    if not top10_root.exists() and not kickmix_dir.is_dir() and not verifiers_dir.is_dir():
+    sample_dir = comp_root / "sample_submission"
+    auxiliary_roots = (downloads_root / "datasets", downloads_root / "kernels")
+    if not any(
+        path.is_dir()
+        for path in (top10_root, kickmix_dir, verifiers_dir, sample_dir, *auxiliary_roots)
+    ):
         return {"copied_files": 0, "total_bytes": 0, "skipped_files": 0}
 
     # Priority order:
-    # 0: notebooks, metadata, logs, json/md/txt receipts
-    # 1: invsqrt/*.kmb, dfthcsos/* (angle_k_*.kmb, submission.npz), and competition kickmix/ + verifiers/
-    # 2: other non-zip, non-dqi files (plots, etc.)
-    # 3: dqi*.kmb (often ~886 MB each, only pack unique small ones that fit)
-    # Exclude raw submission.zip when unpacked files already exist.
+    # 0: notebooks, metadata, logs, and small text/json receipts
+    # 1: invsqrt/dfthcsos candidates plus essential competition kickmix/verifier inputs
+    # 2: referenced dataset/kernel files and other non-zip outputs
+    # 3: sample submissions, archives, and large dqi*.kmb files (include only if space allows)
+    # Exclude raw submission.zip when unpacked files already exist. The bundle is
+    # intentionally bounded; the full download remains on the Actions runner.
     candidates: list[tuple[int, int, Path, Path]] = []
+
+    def add_candidate(priority: int, source: Path) -> None:
+        """Add only workspace-contained regular files; never follow a path outside root."""
+        try:
+            resolved = source.resolve(strict=True)
+            rel = resolved.relative_to(root)
+        except (OSError, ValueError):
+            return
+        if not resolved.is_file():
+            return
+        candidates.append((priority, resolved.stat().st_size, resolved, b_dir / rel))
     if top10_root.exists():
         for entry in manifest.get("entries", []):
             for key in ("notebook_path", "metadata_path", "log_path"):
                 rel = entry.get(key)
                 if rel:
-                    p = root / rel
-                    if p.is_file():
-                        candidates.append((0, p.stat().st_size, p, b_dir / rel))
+                    if isinstance(rel, str):
+                        add_candidate(0, root / rel)
 
         unpacked_dirs: set[Path] = set()
         for p in sorted(top10_root.rglob("*")):
@@ -1216,14 +1310,29 @@ def prepare_bundle_dir(
                 prio = 3
             else:
                 prio = 2
-            candidates.append((prio, p.stat().st_size, p, b_dir / rel))
+            add_candidate(prio, p)
 
-    for comp_sub in (kickmix_dir, verifiers_dir):
+    for comp_sub, priority in (
+        (kickmix_dir, 1),
+        (verifiers_dir, 1),
+        (sample_dir, 3),
+    ):
         if comp_sub.is_dir():
             for p in sorted(comp_sub.rglob("*")):
                 if p.is_file():
-                    rel = _rel_path(p, root)
-                    candidates.append((1, p.stat().st_size, p, b_dir / rel))
+                    add_candidate(priority, p)
+
+    # Preserve a bounded but useful slice of referenced dataset inputs and
+    # depth-1 kernel sources/outputs in the downloadable evidence artifact.
+    for source_root in auxiliary_roots:
+        if not source_root.is_dir():
+            continue
+        for p in sorted(source_root.rglob("*")):
+            if not p.is_file():
+                continue
+            suffix = p.suffix.lower()
+            priority = 0 if suffix in {".ipynb", ".py", ".r", ".jl", ".json", ".log", ".md", ".txt", ".yaml", ".yml"} else 2
+            add_candidate(priority, p)
 
     # Deduplicate destinations; deduplicate standalone files by SHA-256,
     # while preserving all files inside distinct dfthcsos candidate directories
