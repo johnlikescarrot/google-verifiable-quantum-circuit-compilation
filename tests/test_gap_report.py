@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from vqcc import TARGET_GM_SCORE
 from vqcc.gap_report import analyse, main, render_markdown
 from vqcc.score_model import BASELINE_MEASURED, baseline_costs
 
@@ -110,6 +111,18 @@ def test_markdown_and_cli(tmp_path: Path, capsys: pytest.CaptureFixture[str]) ->
     assert payload["target_gm"] == 35.49916
     rc_ok = main(["--summary", str(path), "--target", "33.0"])
     assert rc_ok == 0
+
+
+def test_cli_default_tracks_latest_record_target(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    path = tmp_path / "summary.json"
+    path.write_text(json.dumps(SUMMARY), encoding="utf-8")
+    out_path = tmp_path / "gap.json"
+
+    rc = main(["--summary", str(path), "--json", "--out", str(out_path)])
+    assert rc == 1  # the fixture score remains below the current record target
+    payload = json.loads(out_path.read_text(encoding="utf-8"))
+    assert payload["target_gm"] == TARGET_GM_SCORE == pytest.approx(35.60678)
+    capsys.readouterr()
 
 
 def test_missing_costs_raise(tmp_path: Path) -> None:
