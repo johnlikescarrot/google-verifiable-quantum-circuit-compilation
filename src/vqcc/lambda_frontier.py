@@ -491,6 +491,20 @@ def column_one_norm_budget(model: LambdaModel) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # Reference integrals (only available with the competition bundle)
 # --------------------------------------------------------------------------- #
+def _ensure_bundle_paths(vdir: Path) -> None:
+    """Put ``verifiers/`` and ``kickmix/`` on ``sys.path`` (the verifier's own layout).
+
+    ``dfthcsos.verify`` imports ``dfthcsos.scoreinfra.circuits``, which imports
+    ``kickmix`` — the compiled extension ships as ``verifiers/../kickmix/kickmix.so``
+    in the competition bundle, so both directories are required.
+    """
+    import sys
+
+    for cand in (vdir, vdir.parent / "kickmix", vdir / "kickmix"):
+        if cand.is_dir() and str(cand) not in sys.path:
+            sys.path.insert(0, str(cand))
+
+
 def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
     """Load the reference integrals the `dfthcsos` verifier scores against.
 
@@ -511,15 +525,14 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
         raise FileNotFoundError(f"reference integrals not present: {fcidump}")
     import sys
 
-    if str(vdir) not in sys.path:
-        sys.path.insert(0, str(vdir))
+    _ensure_bundle_paths(vdir)
     from dfthcsos import verify as _verify  # type: ignore
 
     out: dict[str, Any] = {}
     ref_fn = getattr(_verify, "load_reference", None)
     if not callable(ref_fn):
         raise RuntimeError("dfthcsos.verify.load_reference is unavailable in this bundle")
-    ref = ref_fn()
+    ref = _call_with_fcidump(ref_fn, fcidump)
     # `ReferenceIntegrals` is bundle-defined; accept dataclass, mapping or attrs.
     def _get(name: str) -> Any:
         if isinstance(ref, dict):
@@ -538,13 +551,47 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
     return out
 
 
+def _call_with_fcidump(fn: Any, fcidump: Path) -> Any:
+    """Call ``fn`` with the FCIDUMP path, adapting to the bundle's signature.
+
+    ``dfthcsos.verify.load_reference(fcidump)`` takes the path in the shipped
+    bundle; older/other revisions take nothing. Rather than guessing once and
+    failing (which cost two Actions runs), inspect the signature and fall back.
+    """
+    import inspect
+
+    try:
+        sig = inspect.signature(fn)
+        params = [
+            p
+            for p in sig.parameters.values()
+            if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+        ]
+        required = [p for p in params if p.default is inspect.Parameter.empty]
+    except (TypeError, ValueError):
+        params, required = [], []
+    if required:
+        # Positional argument required: the FCIDUMP (as str and as Path are both
+        # accepted by pathlib-based loaders, so prefer str for older code).
+        for candidate in (str(fcidump), fcidump):
+            try:
+                return fn(candidate)
+            except TypeError:
+                continue
+        return fn(str(fcidump))
+    if params:
+        for candidate in (str(fcidump), fcidump):
+            try:
+                return fn(candidate)
+            except TypeError:
+                continue
+    return fn()
+
+
 def load_inputs_object(submission_dir: Path | str, verifiers_dir: Path | str) -> dict[str, Any]:
     """The verifier's own :class:`SubmissionInputs` for a directory, as plain data."""
     vdir = Path(verifiers_dir)
-    import sys
-
-    if str(vdir) not in sys.path:
-        sys.path.insert(0, str(vdir))
+    _ensure_bundle_paths(vdir)
     from dfthcsos.verify import load_inputs, load_tree_edges  # type: ignore
 
     d = Path(submission_dir)
