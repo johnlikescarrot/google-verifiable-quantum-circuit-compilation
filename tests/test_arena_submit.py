@@ -318,3 +318,75 @@ def test_main_treats_a_spent_quota_as_configurable_exit(tmp_path, monkeypatch) -
     assert arena_submit.main(base) == 1
     assert arena_submit.main(base + ["--quota-skip-exit-code", "0"]) == 0
     assert out.is_file() and '"skipped_quota"' in out.read_text()
+
+
+def test_reconcile_pending_refs_fills_a_rate_limited_score():
+    """A poll_failed upload must be scored by a later run, not forgotten."""
+    state = {
+        "best_kaggle_score": 33.6252,
+        "best_kaggle_ref": 59502377,
+        "history": [
+            {"ref": 59526230, "sha256": "d" * 64, "description": "vqcc", "status": "poll_failed",
+             "public_score": None, "local_worst_salt_gm_score": 33.625},
+            {"ref": 59502377, "sha256": "e" * 64, "description": "vqcc", "status": "COMPLETE",
+             "public_score": 33.6252},
+        ],
+    }
+    records = [
+        _record(59502377, 33.6252),
+        KaggleSubmissionRecord(
+            ref=59526230, status="COMPLETE", public_score=34.5, private_score=None,
+            date_utc=datetime(2026, 12, 8, 4, 39, tzinfo=timezone.utc),
+            description="vqcc worst_salt=33.62501924877879 sha256=dec6310efcbc",
+            error_description=None,
+        ),
+    ]
+    resolved = arena_submit.reconcile_pending_refs(
+        state=state, records=records, now=datetime(2026, 12, 8, 5, 0, tzinfo=timezone.utc)
+    )
+    assert [entry["ref"] for entry in resolved] == [59526230]
+    assert resolved[0]["public_score"] == 34.5
+    assert resolved[0]["status"] == "COMPLETE"
+    assert resolved[0]["resolved_at_utc"] == "2026-12-08T05:00:00Z"
+    assert state["best_kaggle_score"] == 34.5
+    assert state["best_kaggle_ref"] == 59526230
+
+
+def test_reconcile_pending_refs_ignores_pending_and_already_scored_entries():
+    state = {
+        "history": [
+            {"ref": 1, "status": "pending", "public_score": None},
+            {"ref": 2, "status": "COMPLETE", "public_score": 33.0},
+        ]
+    }
+    records = [_record(1, None, status="pending"), _record(2, 33.0)]
+    assert arena_submit.reconcile_pending_refs(
+        state=state, records=records, now=datetime(2026, 12, 8, tzinfo=timezone.utc)
+    ) == []
+    assert state["history"][0]["public_score"] is None
+
+
+def test_reconcile_pending_refs_tolerates_a_missing_history():
+    assert arena_submit.reconcile_pending_refs(
+        state={}, records=[_record(1, 33.0)], now=datetime(2026, 12, 8, tzinfo=timezone.utc)
+    ) == []
+
+
+def test_cli_reports_a_missing_token_as_an_error_annotation(tmp_path: Path, monkeypatch, capsys):
+    """A dry run must not need Kaggle, and a hard failure must be one annotation."""
+    monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
+    payload = tmp_path / "submission.zip"
+    payload.write_bytes(b"PK\x03\x04dummy")
+    summary = tmp_path / "summary.json"
+    summary.write_text(json.dumps({"all_salts_pass": True, "worst_salt_gm_score": 33.6}))
+    code = arena_submit.main([
+        "--zip", str(payload),
+        "--summary", str(summary),
+        "--state", str(tmp_path / "state.json"),
+        "--dry-run",
+    ])
+    assert code == 2
+    err = capsys.readouterr().err
+    assert err.startswith("::error::")
+    assert "KAGGLE_API_TOKEN" in err
+    assert "Traceback" not in err
