@@ -865,9 +865,16 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
             raise AssertionError("probe workflow must not echo the KAGGLE_API_TOKEN value")
 
-    for commit_wf_name in ("download_top10.yml", "submit_and_sync.yml"):
-        conc = parsed[commit_wf_name].get("concurrency")
-        assert conc == {"group": "repo-sync-main", "cancel-in-progress": False}
+    # submit_and_sync keeps the shared main group; the research download dispatch
+    # is branch-scoped on non-main refs so concurrent sessions' dispatches cannot
+    # queue-cancel each other in the shared group (main keeps the shared group).
+    ss_conc = parsed["submit_and_sync.yml"].get("concurrency")
+    assert ss_conc == {"group": "repo-sync-main", "cancel-in-progress": False}
+    dl_conc = parsed["download_top10.yml"].get("concurrency")
+    assert dl_conc == {
+        "group": "${{ github.ref == 'refs/heads/main' && 'repo-sync-main' || format('download-top10-{0}', github.ref_name) }}",
+        "cancel-in-progress": False,
+    }
 
     # Harvest + build/verify/submit workflows: Python 3.13, secret indirection, permissions
     harvest = parsed["harvest_top10.yml"]
