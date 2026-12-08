@@ -167,3 +167,32 @@ In priority order, each with the file that must change:
 Any of these must arrive with an official-verifier PASS across ≥3 salts **and** a completed
 Kaggle submission before it is called a record. Until then the ledger will keep printing
 `Target achieved (verified only): NO`, which is the correct reading of the evidence.
+
+## 11. Addendum (2026-12-08, after re-landing on current `main`)
+
+`main` moves fast — parallel sessions force-pushed it while this branch was being written, and a
+merge was lost in the process. Two things were re-checked against the current `main` (`d01c2f4`):
+
+**Already landed, so not re-added here:** the ledger / verified-archives modules and
+`truth_refresh.yml`; the `invsqrt`/`dqi`/`dfthcsos` metadata + paginated code-entry + disk-budget
+probe endpoints; 429-aware backoff in `probe_kaggle._get` and `arena_submit.with_rate_limit_backoff`;
+`TARGET_GM_SCORE = 35.60678` (with `PRIOR_TARGET_GM_SCORE = 35.49916` retained).
+
+**Re-landed here because they were missing on `main` and each one loses information:**
+
+| Fix | Why it matters |
+| :--- | :--- |
+| `probe_kaggle.merge_reports` / `probe_is_degraded` + atomic write in `main()` | retry backoff still gives up eventually; without the merge a fully rate-limited run overwrites a good `probe/kaggle_state.json` with error payloads. The report is now tagged `degraded=true` and `carried_forward_from=<timestamp>`. |
+| `arena_submit.reconcile_pending_refs` | an upload whose *poll* failed keeps a real `ref` and no score. This is not hypothetical: ref `59526230` (this branch's own live upload, sha `dec6310e`) was recorded `poll_failed` and only became `33.62520` on the next run because of this function. Without it the ledger under-reports the account's best score forever. |
+
+Both are covered by tests (`tests/test_probe_kaggle.py`, `tests/test_arena_submit.py`).
+
+**Delivery-harness evidence on current `main`:** `submit_best_archive.yml` (dry run) selects the
+best verified Release, passes the four-salt + SHA-256 + portfolio-completeness gate, and spends
+nothing; `truth_refresh.yml` runs green end to end (probe → Release audit → ledger → commit). The
+only upload path that consumes quota requires `submit=true` explicitly.
+
+**Score position is unchanged:** best verified Kaggle score `33.62520` (refs `59500120`,
+`59501251`, `59502377`, `59526230`), leaderboard #1 `35.60678`, so the target is still
+`1.05893×` GM = `−15.78 %` cost-product away, and `analysis/SCORE_LEDGER.md` keeps printing
+`Target achieved (verified only): NO`.

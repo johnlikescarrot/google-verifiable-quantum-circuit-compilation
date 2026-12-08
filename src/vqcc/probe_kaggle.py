@@ -17,7 +17,7 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 import requests
 
@@ -95,6 +95,59 @@ def _get(
 
 
 
+
+
+def has_error(payload: Any) -> bool:
+    """True when a probe section carries an ``__error__`` payload."""
+    if isinstance(payload, dict):
+        if "__error__" in payload:
+            return True
+        errors = payload.get("errors")
+        if isinstance(errors, list) and errors:
+            return True
+    return False
+
+
+def probe_is_degraded(report: Mapping[str, Any]) -> bool:
+    """True when any critical section of a probe report failed.
+
+    ``disk`` is excluded on purpose: it never needs the network, so its presence
+    says nothing about whether Kaggle answered.
+    """
+    for key in ("leaderboard", "my_submissions"):
+        if has_error(report.get(key)):
+            return True
+    if report.get("code_entries") is not None and has_error(report.get("code_entries")):
+        return True
+    return False
+
+
+#: Sections that are worth carrying forward from the previous report when a run
+#: degrades.  ``meta`` and ``disk`` are always current and are excluded.
+CARRIED_SECTIONS = ("leaderboard", "my_submissions", "code_entries", "code_frontier", "meta")
+
+
+def merge_reports(previous: Mapping[str, Any] | None, current: Mapping[str, Any]) -> dict[str, Any]:
+    """Keep the freshest *successful* section of a previous report.
+
+    A degraded run (every endpoint 429, for instance) must never destroy good
+    data.  For each carried section the current payload wins when it is not an
+    error; otherwise the previous successful payload is kept and the section is
+    recorded in ``carried_forward_from`` so no reader mistakes it for fresh
+    evidence.  ``disk`` is always current.  The result is a new object.
+    """
+    merged = dict(current)
+    previous = previous or {}
+    carried: dict[str, Any] = {}
+    for key in CARRIED_SECTIONS:
+        if key not in previous:
+            continue
+        if has_error(merged.get(key)) and not has_error(previous.get(key)):
+            merged[key] = previous[key]
+            carried[key] = previous.get("probed_at_utc")
+    merged["carried_forward_from"] = carried or None
+    merged["degraded"] = probe_is_degraded(current)
+    return merged
 
 
 def probe_leaderboard(sess: requests.Session, top: int = 60) -> dict[str, Any]:
@@ -312,7 +365,17 @@ def main(argv: list[str] | None = None) -> int:
 
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    previous: dict[str, Any] | None = None
+    if out.is_file():
+        try:
+            loaded = json.loads(out.read_text(encoding="utf-8"))
+            previous = loaded if isinstance(loaded, dict) else None
+        except ValueError:
+            previous = None
+    report = merge_reports(previous, report)
+    tmp = out.with_suffix(out.suffix + ".tmp")
+    tmp.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, out)
 
     lb = report["leaderboard"]
     top_score = None
@@ -321,6 +384,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"leaderboard top: {top_score}")
     print(f"my submissions: {report['my_submissions'].get('count')} "
           f"(today {report['my_submissions'].get('today_count')})")
+    if report.get("degraded"):
+        print(f"::warning::probe degraded (endpoint errors); carried forward: "
+              f"{report.get('carried_forward_from')}")
     return 0
 
 

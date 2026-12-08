@@ -149,7 +149,9 @@ def test_probe_competition_kernels_stops_at_max_pages():
     assert out["count"] == 6
 
 
-def test_probe_competition_kernels_records_errors_without_raising():
+def test_probe_competition_kernels_records_errors_without_raising(monkeypatch):
+    monkeypatch.setattr(probe_kaggle, "MAX_ATTEMPTS", 1)
+    monkeypatch.setattr(probe_kaggle, "BASE_DELAY_S", 0.0)
     sess = _Session({"/kernels/list": _Resp({}, status_code=429, text="slow down")})
     out = probe_kaggle.probe_competition_kernels(sess)
     assert out["count"] == 0
@@ -275,3 +277,71 @@ def test_get_does_not_retry_client_errors() -> None:
     out = pk._get(sess, "/x", sleep_fn=slept.append, max_attempts=5)
     assert out["__error__"] == "HTTP 403"
     assert sess.calls == 1 and slept == []
+
+
+def test_degraded_probe_carries_previous_sections_forward():
+    """A rate-limited run must refresh nothing rather than erase evidence."""
+    good = {
+        "probed_at_utc": "2026-12-07T19:06:22Z",
+        "leaderboard": {"count": 1, "top": [{"score": "35.60678", "team": "Entangled Team"}]},
+        "my_submissions": {"count": 1, "items": [{"ref": 1, "publicScore": "33.62520"}]},
+        "code_entries": {"count": 2, "items": [{"ref": "a/b"}], "errors": []},
+    }
+    degraded = {
+        "probed_at_utc": "2026-12-08T03:56:48Z",
+        "leaderboard": {"__error__": "HTTP 429"},
+        "my_submissions": {"__error__": "HTTP 429"},
+        "code_entries": {"count": 0, "items": [], "errors": [{"__error__": "HTTP 429"}]},
+        "disk": {"free_bytes": 10},
+    }
+    assert probe_kaggle.probe_is_degraded(degraded) is True
+    merged = probe_kaggle.merge_reports(good, degraded)
+    assert merged["leaderboard"]["top"][0]["score"] == "35.60678"
+    assert merged["my_submissions"]["count"] == 1
+    assert merged["code_entries"]["count"] == 2
+    assert merged["degraded"] is True
+    assert merged["carried_forward_from"]["leaderboard"] == "2026-12-07T19:06:22Z"
+    assert merged["disk"]["free_bytes"] == 10
+
+
+def test_fresh_sections_win_over_carried_forward_ones():
+    previous = {
+        "leaderboard": {"count": 1, "top": [{"score": "35.0"}]},
+        "my_submissions": {"count": 1, "items": []},
+    }
+    current = {
+        "leaderboard": {"count": 2, "top": [{"score": "35.60678"}]},
+        "my_submissions": {"count": 2, "items": []},
+    }
+    merged = probe_kaggle.merge_reports(previous, current)
+    assert merged["leaderboard"]["top"][0]["score"] == "35.60678"
+    assert merged["carried_forward_from"] is None
+    assert merged["degraded"] is False
+
+
+def test_main_keeps_the_committed_report_when_kaggle_is_rate_limited(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_" + "0" * 32)
+    out_path = tmp_path / "kaggle_state.json"
+    out_path.write_text(json.dumps({
+        "competition": "google-verifiable-quantum-circuit-compilation",
+        "probed_at_utc": "2026-12-07T19:06:22Z",
+        "leaderboard": {"count": 1, "top": [{"score": "35.60678", "team": "Entangled Team"}]},
+        "my_submissions": {"count": 1, "today_count": 4, "items": [{"ref": 59500120}]},
+    }), encoding="utf-8")
+
+    class _Always429(_Session):
+        def get(self, url, params=None, timeout=None):
+            self.calls.append((url, params))
+            return _Resp({}, status_code=429, text="slow down")
+
+    monkeypatch.setattr(probe_kaggle, "_session", lambda: _Always429({}))
+    monkeypatch.setattr(probe_kaggle, "base_delay_s", 0.0, raising=False)
+    monkeypatch.setattr(probe_kaggle, "BASE_DELAY_S", 0.0, raising=False)
+    monkeypatch.setattr(probe_kaggle, "PACING_S", 0.0, raising=False)
+    assert probe_kaggle.main(["--out", str(out_path), "--top", "5",
+                              "--max-attempts", "1", "--pacing", "0"]) == 0
+    report = json.loads(out_path.read_text(encoding="utf-8"))
+    assert report["leaderboard"]["top"][0]["score"] == "35.60678"
+    assert report["my_submissions"]["count"] == 1
+    assert report["degraded"] is True
+    assert report["carried_forward_from"]["leaderboard"] == "2026-12-07T19:06:22Z"

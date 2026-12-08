@@ -70,6 +70,72 @@ def _read_json(path: Path) -> dict[str, Any]:
     return data
 
 
+def reconcile_pending_refs(
+    *,
+    state: dict[str, Any],
+    records: list[Any],
+    now: datetime,
+) -> list[dict[str, Any]]:
+    """Resolve history entries whose score was still unknown when recorded.
+
+    An upload can succeed while its poll fails (a 429 on the *read* is enough),
+    which leaves ``status="poll_failed"``, a real Kaggle ``ref`` and
+    ``public_score=None``.  The submission exists server-side, so a later run must
+    fill the gap rather than pretend the upload never happened; otherwise the
+    ledger permanently under-reports the account's best score.
+
+    Matching is by ``ref`` (exact), and only ``COMPLETE`` rows carrying a numeric
+    score upgrade an entry.  The state's best claim moves up when a resolved score
+    beats it.  Returns the entries that were resolved.
+    """
+    by_ref: dict[int, Any] = {}
+    for record in records:
+        ref = getattr(record, "ref", None)
+        if ref is None:
+            continue
+        try:
+            by_ref[int(ref)] = record
+        except (TypeError, ValueError):
+            continue
+    resolved: list[dict[str, Any]] = []
+    history = state.get("history")
+    if not isinstance(history, list):
+        return resolved
+    for entry in history:
+        if not isinstance(entry, dict):
+            continue
+        if isinstance(entry.get("public_score"), (int, float)):
+            continue
+        try:
+            ref = int(entry.get("ref"))
+        except (TypeError, ValueError):
+            continue
+        record = by_ref.get(ref)
+        if record is None:
+            continue
+        score = getattr(record, "public_score", None)
+        status = str(getattr(record, "status", "") or "").upper()
+        if not isinstance(score, (int, float)) or status != "COMPLETE":
+            continue
+        entry["public_score"] = float(score)
+        entry["status"] = "COMPLETE"
+        private_score = getattr(record, "private_score", None)
+        if isinstance(private_score, (int, float)):
+            entry["private_score"] = float(private_score)
+        entry["resolved_at_utc"] = _iso(now)
+        resolved.append(entry)
+    if resolved:
+        current = state.get("best_kaggle_score")
+        best = float(current) if isinstance(current, (int, float)) else 0.0
+        for entry in resolved:
+            score = float(entry["public_score"])
+            if score > best or not state.get("best_kaggle_ref"):
+                best = score
+                state["best_kaggle_score"] = score
+                state["best_kaggle_ref"] = entry.get("ref")
+    return resolved
+
+
 def submit_archive(
     *,
     zip_path: Path,
@@ -130,6 +196,7 @@ def submit_archive(
     state = load_state(Path(state_path))
     api = client or KaggleSubmissionClient()
     records = api.list_submissions(competition)
+    resolved = reconcile_pending_refs(state=state, records=records, now=now)
     sync_state_from_live(state, records, now)
     live_best, live_best_ref, today_count = summarize_live_submissions(records, now)
 
@@ -144,6 +211,10 @@ def submit_archive(
         "max_daily_submissions": max_daily_submissions,
         "live_best_kaggle_score_before": live_best,
         "live_best_kaggle_ref_before": live_best_ref,
+        "resolved_pending_refs": [
+            {"ref": entry.get("ref"), "public_score": entry.get("public_score")}
+            for entry in resolved
+        ],
         "dry_run": dry_run,
         "submitted": False,
         "submission_ref": None,
@@ -198,6 +269,10 @@ def submit_archive(
         except Exception as exc:  # noqa: BLE001
             result["status"] = "poll_failed"
             result["error"] = str(exc)[:800]
+            result["note"] = (
+                "Upload succeeded; the score is unknown because polling failed. "
+                "A later run resolves this by ref via reconcile_pending_refs."
+            )
             terminal = None
         if terminal is not None:
             result["status"] = normalize_status(terminal.status)
