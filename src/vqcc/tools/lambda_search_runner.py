@@ -52,26 +52,53 @@ def unpack_archive(zip_path: Path, out_dir: Path) -> dict:
     }
 
 
+def bundle_dirs() -> tuple[Path, Path]:
+    """Locate ``(verifiers_dir, kickmix_dir)`` from the proven discovery helper."""
+    from vqcc.verifier_runner import VerifierPaths
+
+    paths = VerifierPaths.discover(".")
+    return paths.verifiers_dir, paths.kickmix_dir
+
+
+def describe_bundle() -> dict:
+    """Record exactly what the runner can see — the diagnosis that failed twice."""
+    vdir, kdir = bundle_dirs()
+    fcidump = vdir / "dfthcsos" / "FeMoCo76o113e.fcidump"
+    verify_py = vdir / "dfthcsos" / "verify.py"
+    so = kdir / "kickmix.so"
+    return {
+        "verifiers_dir": str(vdir),
+        "kickmix_dir": str(kdir),
+        "verify_py": verify_py.is_file(),
+        "fcidump": fcidump.is_file(),
+        "fcidump_bytes": fcidump.stat().st_size if fcidump.is_file() else 0,
+        "kickmix_so": so.is_file(),
+        "launch_dir": str(Path.cwd()),
+    }
+
+
 def run_search(dfth_dir: str, brot: int, record: float, top_k: int) -> dict:
     from vqcc.frontier_search import main as search_main
 
+    vdir, _ = bundle_dirs()
     argv = [
         "--submission", dfth_dir,
-        "--verifiers", "downloads/competition/verifiers",
+        "--verifiers", str(vdir),
         "--brot", str(brot),
         "--record", str(record),
         "--top-k", str(top_k),
         "--out", "artifacts/lambda_search.json",
     ]
-    return {"exit": search_main(argv)}
+    return {"exit": search_main(argv), "verifiers_dir": str(vdir)}
 
 
 def run_refit(dfth_dir: str, brot: int, h2_mode: str) -> dict:
     from vqcc.lambda_refit import main as refit_main
 
+    vdir, _ = bundle_dirs()
     argv = [
         "--submission", dfth_dir,
-        "--verifiers", "downloads/competition/verifiers",
+        "--verifiers", str(vdir),
         "--brot", str(brot),
         "--mode", "both",
         "--h2-mode", h2_mode,

@@ -85,3 +85,36 @@ def test_fetch_bundle_retries_then_reports(tmp_path: Path, monkeypatch) -> None:
     assert res["status"] == "failed"
     assert "429" in res["error"]
     assert calls["n"] == 3
+
+
+def test_bundle_dirs_uses_verifier_paths(monkeypatch, tmp_path) -> None:
+    from vqcc import verifier_runner
+
+    v = tmp_path / "verifiers"
+    k = tmp_path / "kickmix"
+    v.mkdir()
+    k.mkdir()
+    monkeypatch.setattr(
+        verifier_runner.VerifierPaths,
+        "discover",
+        classmethod(lambda cls, *_a, **_k: cls(kickmix_dir=k, verifiers_dir=v)),
+    )
+    assert runner.bundle_dirs() == (v, k)
+
+
+def test_describe_bundle_records_presence(tmp_path) -> None:
+    v = tmp_path / "verifiers" / "dfthcsos"
+    k = tmp_path / "kickmix"
+    v.mkdir(parents=True)
+    k.mkdir()
+    (v / "verify.py").write_text("x")
+    (v / "FeMoCo76o113e.fcidump").write_text("abc")
+    (k / "kickmix.so").write_text("x")
+    from vqcc import verifier_runner
+
+    verifier_runner.VerifierPaths.discover = classmethod(
+        lambda cls, *_a, **_k: cls(kickmix_dir=k, verifiers_dir=v.parent)
+    )
+    info = runner.describe_bundle()
+    assert info["verify_py"] and info["fcidump"] and info["kickmix_so"]
+    assert info["fcidump_bytes"] == 3
