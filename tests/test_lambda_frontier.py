@@ -178,3 +178,30 @@ def test_gate_margins_uses_official_walls() -> None:
     assert E_GAP_FLOOR == 3.914898
     assert LAMBDA_FLOOR == 49.0
     assert math.isfinite(FRONTIER_LAMBDA)
+
+
+def test_u_from_payload_uses_the_full_angle_family() -> None:
+    """`angle_words` is (N + R*B, N-1); the rotation panel alone is not enough.
+
+    Regression for run 47991501764: passing ``U.shape[0]`` (the rotation panel
+    ``N``) to ``reconstruct_u`` produced ``N`` rows, so ``LambdaModel``'s
+    ``u[N:].reshape(R, B, N)`` raised
+    ``cannot reshape array of size 0 into shape (9,127,76)``.
+    """
+    import numpy as np
+
+    from vqcc.frontier_search import u_from_payload
+
+    n_orb, r, b = 6, 2, 3
+    n_rows = n_orb + r * b
+    rng = np.random.default_rng(7)
+    words = rng.integers(0, 1 << 5, size=(n_rows, n_orb - 1))
+    edges = np.array([[i, i + 1] for i in range(n_orb - 1)])
+    payload = {
+        "U": np.zeros((n_orb, n_orb)),
+        "angle_words": words,
+        "tree_edges": edges,
+        "_brot": 6,
+    }
+    u = u_from_payload(payload)
+    assert u.shape == (n_rows, n_orb)

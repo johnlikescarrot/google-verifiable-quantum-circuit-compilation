@@ -89,17 +89,34 @@ def u_from_payload(payload: Mapping[str, Any]) -> np.ndarray:
     ``angle_words`` is present we prefer the reconstruction (it is what the
     official cost uses); otherwise we fall back to the stored ``U``.
     """
-    from vqcc.lambda_frontier import reconstruct_u
+    from vqcc.lambda_frontier import decode_angle_words, reconstruct_u
 
     U = np.asarray(payload["U"], dtype=np.float64)
     if "angle_words" in payload and "tree_edges" in payload:
         brot = int(payload.get("_brot", 7))
+        words = np.asarray(payload["angle_words"])
+        # `angle_words` carries the *whole* family (rotation panel + R*B rows),
+        # and `reconstruct_u` slices `[:num_vectors]`.  Passing `U.shape[0]`
+        # (which is only the rotation panel N) therefore returned N rows while
+        # `LambdaModel` reshapes `u[N:]` to (R, B, N) -> "cannot reshape array of
+        # size 0 into shape (9,127,76)" (run 47991501764).
         try:
-            num_vecs = U.shape[0]
-            rebuilt = reconstruct_u(num_vecs, payload["angle_words"], payload["tree_edges"], brot)
-            return rebuilt
-        except Exception:
+            num_vecs = int(words.shape[0])
+            rebuilt = reconstruct_u(num_vecs, words, payload["tree_edges"], brot)
+            if rebuilt.shape[0] > U.shape[0]:
+                return rebuilt
             return U
+        except ValueError:
+            # Older archives can ship fewer words than the scored matrix; the
+            # stored `U` is then the only complete source.
+            try:
+                vec, _ = decode_angle_words(words, payload["tree_edges"], brot)
+                if vec.shape[0] >= U.shape[0]:
+                    return vec
+            except Exception:
+                pass
+        except Exception:
+            pass
     return U
 
 
