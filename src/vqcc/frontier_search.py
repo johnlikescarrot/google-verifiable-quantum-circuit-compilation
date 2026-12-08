@@ -81,26 +81,32 @@ def load_submission_dir(
 
 
 def u_from_payload(payload: Mapping[str, Any]) -> np.ndarray:
-    """Rebuild the verifier row matrix from ``angle_words``/``tree_edges`` when possible.
+    """Rebuild the verifier row matrix ``(N + R*B, N)`` from the archive.
 
-    The archive stores ``U`` as ``(N + R*B, N)`` floating point; the verifier
-    instead *reconstructs* those rows from the quantized ANGLE words so that the
-    factorization it scores is byte-exactly the one the circuits prepare.  When
-    ``angle_words`` is present we prefer the reconstruction (it is what the
-    official cost uses); otherwise we fall back to the stored ``U``.
+    The verifier does not read the stored ``U`` panel; it *reconstructs* every
+    row from the quantized ANGLE words so that the factorization it scores is
+    byte-exactly the one the circuits prepare.  ``angle_words`` already holds all
+    ``N + R*B`` rows (word row count, not ``U.shape[0]``), so the reconstruction
+    length must come from ``angle_words`` -- indexing by ``U.shape[0]`` silently
+    truncated it to the batch count and produced a 0-row reshape downstream
+    (lambda-frontier runs 20261208T041034Z / 041709Z / 043947Z).
     """
     from vqcc.lambda_frontier import reconstruct_u
 
     U = np.asarray(payload["U"], dtype=np.float64)
+    n_orbitals = int(U.shape[-1])
     if "angle_words" in payload and "tree_edges" in payload:
         brot = int(payload.get("_brot", 7))
+        words = np.asarray(payload["angle_words"])
         try:
-            num_vecs = U.shape[0]
-            rebuilt = reconstruct_u(num_vecs, payload["angle_words"], payload["tree_edges"], brot)
-            return rebuilt
+            rebuilt = reconstruct_u(int(words.shape[0]), words, payload["tree_edges"], brot)
+            if rebuilt.shape[1] == n_orbitals and rebuilt.shape[0] > n_orbitals:
+                return rebuilt
         except Exception:
-            return U
-    return U
+            pass
+    # Fallbacks: a stored (N + R*B, N) table, or an (R, B, N) slice that is only
+    # valid for the *differential* algebra (no fixed panel -> no absolute error_1).
+    return U.reshape(-1, n_orbitals) if U.ndim == 3 else U
 
 
 # --------------------------------------------------------------------------- #
