@@ -41,6 +41,14 @@ on:
         type: string
         default: "arena-38c9c78a3a5d"
 
+  push:
+    branches:
+      - "arena/8ef60a14-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/metric_sensitivity.yml"
+      - "src/vqcc/metric_sensitivity*.py"
+      - "src/vqcc/finalize_submission.py"
+
 permissions:
   contents: write
   actions: write
