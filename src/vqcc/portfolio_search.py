@@ -272,6 +272,95 @@ def stage_components(
     return stage_dir
 
 
+def _brot_sweep(
+    *,
+    root: Path,
+    runner: VerifierRunner,
+    pools: dict[str, dict[str, Component]],
+    targets: Sequence[int],
+    salt: str,
+    shots_per_address: int,
+    budget_s: float,
+    work_dir: Path,
+) -> None:
+    """Add re-quantised dfthcsos families (coarser `brot`) to the component pool."""
+    try:
+        import numpy as np
+
+        from vqcc.optimizers.dfthcsos_opt import (
+            decode_angle_words,
+            encode_u_to_angle_words,
+            list_angle_files,
+            purge_angle_files,
+        )
+    except Exception as exc:  # pragma: no cover - numpy missing in a stripped env
+        print(f"::warning::brot sweep unavailable: {type(exc).__name__}: {exc}")
+        return
+
+    t0 = time.monotonic()
+    existing = list(pools["dfthcsos"].items())
+    for key, comp in existing:
+        if time.monotonic() - t0 > budget_s:
+            print("::warning::brot sweep stopped at its time budget")
+            return
+        npz_path = comp.path / "submission.npz"
+        try:
+            with np.load(npz_path, allow_pickle=False) as data:
+                payload = {name: np.array(data[name]) for name in data.files}
+        except Exception as exc:
+            print(f"::warning::brot sweep: cannot read {npz_path}: {type(exc).__name__}: {exc}")
+            continue
+        tree_edges = payload.get("tree_edges")
+        words = payload.get("angle_words")
+        if tree_edges is None or words is None:
+            continue
+        # `U` has shape (R, B, brot): its third axis IS the source word width.
+        src_brot = int(np.asarray(payload["U"]).shape[2])
+        if src_brot <= 0:
+            continue
+        for target in sorted({int(t) for t in targets}):
+            if target >= src_brot or time.monotonic() - t0 > budget_s:
+                continue
+            dest = work_dir / f"{key[:12]}_brot{target}"
+            try:
+                if dest.exists():
+                    shutil.rmtree(dest)
+                dest.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(npz_path, dest / "submission.npz")
+                for angle in comp.files:
+                    shutil.copy2(angle, dest / angle.name)
+                requant = encode_u_to_angle_words(
+                    decode_angle_words(words, tree_edges, src_brot)[0], tree_edges, target
+                )
+                with np.load(dest / "submission.npz", allow_pickle=False) as data:
+                    out = {name: np.array(data[name]) for name in data.files}
+                out["angle_words"] = requant
+                np.savez(dest / "submission.npz", **out)
+                purge_angle_files(dest)
+                angles = list_angle_files(dest)
+                if not angles:
+                    print(f"::warning::brot{target}: re-quantised family produced no angle files")
+                    continue
+                res = runner.verify_dfthcsos(
+                    dest, salt=salt, shots_per_address=shots_per_address, strict_margins=True
+                )
+            except Exception as exc:
+                print(f"::warning::brot{target} refit failed: {type(exc).__name__}: {exc}")
+                continue
+            print(
+                f"[dfthcsos brot] {key[:12]} -> brot={target} {res.get('status')} "
+                f"cost={res.get('cost')} err={(res.get('error') or '')[:120]}"
+            )
+            if res.get("status") != "PASS" or res.get("cost") is None:
+                continue
+            new_key = f"{key[:12]}-brot{target}"
+            comp_new = Component(
+                task="dfthcsos", key=new_key, path=dest, source=f"requant:{comp.source}",
+                kernels=set(comp.kernels), score_hint=comp.score_hint, files=angles,
+            )
+            pools["dfthcsos"][new_key] = comp_new
+
+
 def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestration
     ap = argparse.ArgumentParser(description="Verify every portfolio in the harvested component space")
     ap.add_argument("--work-dir", default=".")
@@ -287,6 +376,12 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
     ap.add_argument("--stage-a-dfth-shots", type=int, default=4)
     ap.add_argument("--budget-minutes", type=float, default=220.0)
     ap.add_argument("--include-sample-submission", action="store_true")
+    ap.add_argument(
+        "--brot-sweep",
+        default="",
+        help="Comma-separated `brot` re-quantisation targets for dfthcsos, e.g. '6,5,4'",
+    )
+    ap.add_argument("--brot-work-dir", default="artifacts/_brot_sweep")
     ap.add_argument("--md-out", default="analysis/PORTFOLIO_SEARCH.md")
     args = ap.parse_args(list(argv) if argv is not None else None)
 
@@ -323,8 +418,28 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
 
     runner = VerifierRunner(paths=VerifierPaths.discover(root), work_dir=root)
 
-    results: dict[str, dict[str, dict[str, Any]]] = {t: {} for t in TASKS}
     primary_salt = salts[0]
+
+    # ---- Stage 0: dfthcsos `brot` re-quantisation sweep ----
+    # `T_total` prices the loader family and `2*(N-1)*(2*brot-1)` Givens rotations, and
+    # `Q_total` prices `J*brot` persistent word registers, so a coarser rotation word cuts
+    # BOTH factors of `lambda_eff * T * Q` at once.  The factorization accuracy
+    # (`error_1`, `error_2`, `E_gap`, `Lambda`) depends only on `U/W/H2_I`, so each
+    # candidate is re-verified and only an improving, still-feasible family is kept.
+    if args.brot_sweep:
+        _brot_sweep(
+            root=root,
+            runner=runner,
+            pools=pools,
+            targets=[int(x) for x in str(args.brot_sweep).split(",") if x.strip()],
+            salt=primary_salt,
+            shots_per_address=args.stage_a_dfth_shots,
+            budget_s=budget_s * 0.45,
+            work_dir=root / args.brot_work_dir,
+        )
+        unique = {t: len(pools[t]) for t in TASKS}
+
+    results: dict[str, dict[str, dict[str, Any]]] = {t: {} for t in TASKS}
 
     # ---- Stage 1: verify each unique component once on the ranking salt ----
     for task in TASKS:
