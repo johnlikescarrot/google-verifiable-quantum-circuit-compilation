@@ -26,7 +26,9 @@ permissions:
   actions: write
 
 concurrency:
-  group: repo-sync-main
+  # Branch dispatches publish their own artifacts rather than syncing main.
+  # Scope their lock to the ref so another research branch cannot evict this run.
+  group: repo-sync-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
