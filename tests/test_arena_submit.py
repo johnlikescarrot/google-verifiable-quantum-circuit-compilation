@@ -347,3 +347,23 @@ def test_reconcile_pending_refs_tolerates_a_missing_history():
     assert arena_submit.reconcile_pending_refs(
         state={}, records=[_record(1, 33.0)], now=datetime(2026, 12, 8, tzinfo=timezone.utc)
     ) == []
+
+
+def test_cli_reports_a_missing_token_as_an_error_annotation(tmp_path: Path, monkeypatch, capsys):
+    """A dry run must not need Kaggle, and a hard failure must be one annotation."""
+    monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
+    payload = tmp_path / "submission.zip"
+    payload.write_bytes(b"PK\x03\x04dummy")
+    summary = tmp_path / "summary.json"
+    summary.write_text(json.dumps({"all_salts_pass": True, "worst_salt_gm_score": 33.6}))
+    code = arena_submit.main([
+        "--zip", str(payload),
+        "--summary", str(summary),
+        "--state", str(tmp_path / "state.json"),
+        "--dry-run",
+    ])
+    assert code == 2
+    err = capsys.readouterr().err
+    assert err.startswith("::error::")
+    assert "KAGGLE_API_TOKEN" in err
+    assert "Traceback" not in err

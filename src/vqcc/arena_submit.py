@@ -40,6 +40,7 @@ from vqcc.verifier_runner import DEFAULT_SALTS
 from vqcc.submission_guard import (
     KaggleSubmissionClient,
     compute_file_sha256,
+    MissingTokenError,
     load_state,
     normalize_status,
     poll_submission_until_terminal,
@@ -432,6 +433,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     except ArenaSubmitError as exc:
         print(f"::error::{exc}", file=sys.stderr)
+        return 1
+    except MissingTokenError as exc:
+        print(f"::error::{exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # noqa: BLE001 - an unhandled traceback hides the cause
+        print(
+            f"::error::arena_submit failed: {type(exc).__name__}: {exc}",
+            file=sys.stderr,
+        )
         return 1
     text = json.dumps(result, indent=2)
     print(text)
