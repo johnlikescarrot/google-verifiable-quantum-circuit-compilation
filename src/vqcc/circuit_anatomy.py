@@ -320,9 +320,9 @@ def analyze_workspace(
         "baseline_ratios": task_ratios(BASELINE_OFFICIAL_COST),
         "baseline_gm": gm_score(BASELINE_OFFICIAL_COST),
         "circuits": {"invsqrt": [], "dqi": [], "dfthcsos": []},
-        "plan_35_49916": plan_for_target(35.49916).as_dict(),
+        "plan_35_49916": plan_for_target(35.60678).as_dict(),
         "single_task_multipliers_35_49916": {
-            task: single_task_multiplier(35.49916, task) for task in ("invsqrt", "dqi", "dfthcsos")
+            task: single_task_multiplier(35.60678, task) for task in ("invsqrt", "dqi", "dfthcsos")
         },
     }
 
@@ -439,7 +439,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     lines.append(f"- **Verified baseline GM:** `{gm:.5f}` (ratios "
                  + ", ".join(f"`{k} {v:.2f}`" for k, v in report.get("baseline_ratios", {}).items()) + ")")
     plan = report.get("plan_35_49916", {})
-    lines.append(f"- **Required product gain for 35.49916:** "
+    lines.append(f"- **Required product gain for 35.60678:** "
                  f"`{plan.get('required_product_gain', 0):.4f}x` "
                  f"(per-task cost x`{plan.get('per_task_cost_multiplier', 0):.4f}`)")
     lines.append("")

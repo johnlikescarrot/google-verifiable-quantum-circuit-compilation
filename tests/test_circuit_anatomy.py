@@ -123,7 +123,7 @@ def test_workspace_scan_and_markdown_roundtrip(tmp_path: Path):
     assert report["circuits"]["dqi"], "dqi circuit should be discovered"
     assert report["circuits"]["dfthcsos"], "dfthcsos dir should be discovered"
     assert report["baseline_gm"] > 30.0
-    assert report["plan_35_49916"]["required_product_gain"] > 1.1
+    assert report["plan_35_60678"]["required_product_gain"] > 1.1
 
     md = render_markdown(report)
     assert "# Circuit Anatomy Report" in md

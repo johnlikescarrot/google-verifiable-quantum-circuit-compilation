@@ -32,7 +32,7 @@ def test_parse_score_handles_kaggle_strings_and_blanks():
     assert ledger.parse_score(None) is None
     assert ledger.parse_score("pending") is None
     assert ledger.parse_score(True) is None
-    assert ledger.parse_score("35.49916") == 35.49916
+    assert ledger.parse_score("35.60678") == 35.60678
 
 
 def test_is_sha256_rejects_prefixes_and_uppercase():
@@ -135,7 +135,7 @@ def test_target_achieved_requires_verified_claim_above_target():
             {"ref": 1, "status": "complete", "publicScore": "36.0",
              "description": "sha256=" + OTHER_SHA[:12]},
         ],
-        top=[{"team": "Entangled Team", "score": "35.49916"}],
+        top=[{"team": "Entangled Team", "score": "35.60678"}],
     )
     state = {"best_kaggle_score": 36.0, "best_kaggle_ref": 1, "best_submission_sha256": OTHER_SHA}
     unverified = ledger.build_snapshot(probe=probe, state=state, verified_sha12=[],
@@ -150,22 +150,22 @@ def test_target_achieved_requires_verified_claim_above_target():
 
 
 def test_target_defaults_to_leaderboard_top():
-    probe = _probe([], top=[{"team": "b", "score": "34.0"}, {"team": "a", "score": "35.49916"}])
+    probe = _probe([], top=[{"team": "b", "score": "34.0"}, {"team": "a", "score": "35.60678"}])
     snap = ledger.build_snapshot(probe=probe, state=None, verified_sha12=[], generated_at_utc="t")
-    assert snap["target_gm"] == 35.49916
+    assert snap["target_gm"] == 35.60678
     assert [row["rank"] for row in snap["leaderboard"]["top"]] == [1, 2]
     assert snap["leaderboard"]["top"][0]["team"] == "a"
 
 
 def test_gap_arithmetic_matches_geometric_mean_identity():
-    probe = _probe([], top=[{"team": "x", "score": "35.49916"}])
+    probe = _probe([], top=[{"team": "x", "score": "35.60678"}])
     state = {"best_kaggle_score": 33.6252, "best_kaggle_ref": 1, "best_submission_sha256": STATE_SHA}
     snap = ledger.build_snapshot(probe=probe, state=state,
                                  verified_sha12=[STATE_SHA[:12]], generated_at_utc="t")
     gap = ledger.gap_to_target(snap)
     assert gap is not None
-    assert abs(gap["gm_multiplier_required"] - 35.49916 / 33.6252) < 1e-12
-    assert abs(gap["cost_product_multiplier_required"] - (35.49916 / 33.6252) ** 3) < 1e-9
+    assert abs(gap["gm_multiplier_required"] - 35.60678 / 33.6252) < 1e-12
+    assert abs(gap["cost_product_multiplier_required"] - (35.60678 / 33.6252) ** 3) < 1e-9
     assert gap["achieved"] is False
 
 
@@ -193,7 +193,7 @@ def test_archive_ledger_orders_by_score_and_marks_verified():
 def test_render_markdown_states_target_not_achieved_and_flags_local_numbers():
     probe = _probe([{"ref": 1, "status": "complete", "publicScore": "33.6252",
                      "description": "sha256=" + STATE_SHA[:12]}],
-                   top=[{"team": "Entangled Team", "score": "35.49916"}])
+                   top=[{"team": "Entangled Team", "score": "35.60678"}])
     state = {"best_kaggle_score": 33.6252, "best_kaggle_ref": 1,
              "best_submission_sha256": STATE_SHA,
              "best_local_worst_salt_gm_score": 33.62501924877879}
@@ -208,7 +208,7 @@ def test_render_markdown_states_target_not_achieved_and_flags_local_numbers():
 def test_cli_writes_json_and_markdown(tmp_path: Path):
     probe = _probe([{"ref": 1, "status": "complete", "publicScore": "33.6252",
                      "description": "sha256=" + STATE_SHA[:12]}],
-                   top=[{"team": "t", "score": "35.49916"}])
+                   top=[{"team": "t", "score": "35.60678"}])
     (tmp_path / "probe.json").write_text(json.dumps(probe), encoding="utf-8")
     (tmp_path / "state.json").write_text(
         json.dumps({"best_kaggle_score": 33.6252, "best_kaggle_ref": 1,
