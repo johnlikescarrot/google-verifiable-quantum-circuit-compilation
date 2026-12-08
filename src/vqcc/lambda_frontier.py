@@ -484,7 +484,41 @@ def column_one_norm_budget(model: LambdaModel) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # Reference integrals (only available with the competition bundle)
 # --------------------------------------------------------------------------- #
+def _ensure_kickmix_on_path(verifiers_dir: Path) -> None:
+    """Put the competition ``kickmix`` extension root on ``sys.path``.
+
+    ``dfthcsos.scoreinfra.circuits`` does a bare ``import kickmix``. In Actions
+    the extension lives at ``downloads/competition/kickmix/kickmix.so`` and the
+    competition directories are *not* packages, so nothing puts that directory on
+    the path: the Lambda search died with ``ModuleNotFoundError: kickmix`` even
+    though the binary was present. Searches upward from ``verifiers_dir`` for
+    ``kickmix/kickmix.so`` (and accepts ``KICKMIX_DIR``) and fails with an
+    actionable message instead of an import error.
+    """
+    import os
+    import sys
+
+    candidates = []
+    env = os.environ.get("KICKMIX_DIR")
+    if env:
+        candidates.append(Path(env))
+    for base in (verifiers_dir, *verifiers_dir.parents):
+        candidates.append(base / "kickmix")
+        candidates.append(base / "competition" / "kickmix")
+    for cand in candidates:
+        if (cand / "kickmix.so").is_file():
+            if str(cand) not in sys.path:
+                sys.path.insert(0, str(cand))
+            return
+    raise ModuleNotFoundError(
+        "kickmix.so not found; the dfthcsos verifier imports it. Looked in: "
+        + ", ".join(str(c) for c in candidates[:6])
+        + ". Set KICKMIX_DIR or download kickmix/kickmix.so from the competition."
+    )
+
+
 def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
+
     """Load the reference integrals the `dfthcsos` verifier scores against.
 
     Uses the official entry points only (``dfthcsos.verify.load_inputs`` and
@@ -506,6 +540,7 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
 
     if str(vdir) not in sys.path:
         sys.path.insert(0, str(vdir))
+    _ensure_kickmix_on_path(vdir)
     from dfthcsos import verify as _verify  # type: ignore
 
     out: dict[str, Any] = {}
@@ -538,6 +573,7 @@ def load_inputs_object(submission_dir: Path | str, verifiers_dir: Path | str) ->
 
     if str(vdir) not in sys.path:
         sys.path.insert(0, str(vdir))
+    _ensure_kickmix_on_path(vdir)
     from dfthcsos.verify import load_inputs, load_tree_edges  # type: ignore
 
     d = Path(submission_dir)

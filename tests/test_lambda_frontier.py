@@ -178,3 +178,28 @@ def test_gate_margins_uses_official_walls() -> None:
     assert E_GAP_FLOOR == 3.914898
     assert LAMBDA_FLOOR == 49.0
     assert math.isfinite(FRONTIER_LAMBDA)
+
+
+def test_ensure_kickmix_on_path_finds_bundle_and_fails_actionably(tmp_path) -> None:
+    """Regression: the Lambda search died on `import kickmix` with the .so present.
+
+    `dfthcsos.scoreinfra.circuits` does a bare `import kickmix`, and nothing put
+    `downloads/competition/kickmix` on sys.path, so every search run aborted at
+    load_reference_integrals. The helper must find the binary, add its directory,
+    and raise an actionable error (not a bare ImportError) when it is absent.
+    """
+    import sys
+
+    from vqcc.lambda_frontier import _ensure_kickmix_on_path
+
+    ver = tmp_path / "competition" / "verifiers"
+    (ver / "dfthcsos").mkdir(parents=True)
+    with pytest.raises(ModuleNotFoundError) as exc:
+        _ensure_kickmix_on_path(ver)
+    assert "KICKMIX_DIR" in str(exc.value)
+
+    km_dir = tmp_path / "competition" / "kickmix"
+    km_dir.mkdir(parents=True)
+    (km_dir / "kickmix.so").write_bytes(b"\x7fELF")
+    _ensure_kickmix_on_path(ver)
+    assert str(km_dir) in sys.path
