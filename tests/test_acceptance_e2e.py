@@ -781,8 +781,12 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert ss["name"] == "Submit Best Archive and Sync Repo"
 
     bo_on = _on_block(bo)
-    assert bo_on["workflow_run"]["workflows"] == [dl["name"]]
-    assert "completed" in bo_on["workflow_run"]["types"]
+    # The M1 -> M2 hand-off is by explicit dispatch, not `workflow_run`: the job
+    # condition only admits `workflow_dispatch`/`push`, so a `workflow_run`
+    # trigger produced nothing but "skipped" runs. The workflow still resolves the
+    # newest successful M1 run by name, which is the contract that matters.
+    assert "workflow_run" not in bo_on
+    assert "workflow_dispatch" in bo_on
     assert f'--workflow "{dl["name"]}"' in raw_texts["build_and_optimize.yml"]
 
     ss_on = _on_block(ss)
@@ -865,17 +869,15 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
             raise AssertionError("probe workflow must not echo the KAGGLE_API_TOKEN value")
 
-    # download_top10 is dispatched from research branches as well as main, so its
-    # lock is ref-scoped: a branch harvest must never cancel main's scheduled
-    # sync. submit_and_sync writes shared state (Releases + state/best_submission)
-    # and therefore keeps one global lock.
-    expected_groups = {
-        "download_top10.yml": "repo-sync-${{ github.ref }}",
-        "submit_and_sync.yml": "repo-sync-main",
-    }
-    for commit_wf_name, expected_group in expected_groups.items():
-        conc = parsed[commit_wf_name].get("concurrency")
-        assert conc == {"group": expected_group, "cancel-in-progress": False}
+    # `submit_and_sync.yml` must keep a repository-wide lock: it commits to main and
+    # consumes a daily Kaggle slot, so two runs must never overlap.
+    conc = parsed["submit_and_sync.yml"].get("concurrency")
+    assert conc == {"group": "repo-sync-main", "cancel-in-progress": False}
+    # `download_top10.yml` is also dispatched from research branches, where it
+    # publishes branch artifacts instead of syncing main; its lock is therefore
+    # scoped to the ref so a crowded main group cannot evict a branch download.
+    conc = parsed["download_top10.yml"].get("concurrency")
+    assert conc == {"group": "repo-sync-${{ github.ref }}", "cancel-in-progress": False}
 
     # Harvest + build/verify/submit workflows: Python 3.13, secret indirection, permissions
     harvest = parsed["harvest_top10.yml"]
