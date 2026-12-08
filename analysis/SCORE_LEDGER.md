@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-08T05:09:50Z`
-- Probe taken (UTC): `2026-12-08T05:09:33.736038+00:00`
+- Generated (UTC): `2026-12-08T05:27:55Z`
+- Probe taken (UTC): `2026-12-08T05:27:38.993523+00:00`
 - Target GM: `35.60678`
 - Target achieved (verified only): `NO`
 
@@ -34,7 +34,7 @@ Local worst-salt GM `33.62501924877879` for archive `38c9c78a3a5d`. This is the 
 | 1 | Entangled Team | `35.60678` | `2026-12-08T01:49:55.1866667Z` |
 | 2 | Z³C¹oherence | `35.4396` | `2026-12-07T02:23:00.1466667Z` |
 | 3 | Cat with 2 Qubits | `35.03188` | `2026-12-05T08:44:27.9366667Z` |
-| 4 | Strusia | `34.18427` | `2026-12-07T23:55:47.5266667Z` |
+| 4 | Strusia | `34.33964` | `2026-12-08T04:53:35.2566667Z` |
 | 5 | Quinn Gao | `34.16873` | `2026-12-06T16:49:20.07Z` |
 | 6 | Md Boktiar Mahbub Murad | `34.16254` | `2026-12-03T10:21:41.5533333Z` |
 | 7 | Jongwon | `34.11639` | `2026-12-04T22:52:48.73Z` |
