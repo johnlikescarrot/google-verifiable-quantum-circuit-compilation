@@ -16,6 +16,13 @@ name: Lambda Frontier Search
 # official multi-salt verifier passes it, in `build_and_optimize.yml`.
 
 on:
+  push:
+    branches:
+      - "arena/583d9b73-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/lambda_frontier_search.yml"
+      - "src/vqcc/frontier_search.py"
+      - "src/vqcc/lambda_frontier.py"
   workflow_dispatch:
     inputs:
       release_tag:
