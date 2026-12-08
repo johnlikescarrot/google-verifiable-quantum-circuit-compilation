@@ -26,13 +26,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence, TypeVar
 
 from vqcc import COMPETITION_SLUG, MAX_DAILY_SUBMISSIONS
+
+_T = TypeVar("_T")
 from vqcc.verifier_runner import DEFAULT_SALTS
 from vqcc.submission_guard import (
     KaggleSubmissionClient,
@@ -238,6 +241,80 @@ def submit_archive(
     return result
 
 
+def with_rate_limit_backoff(
+    fn: Callable[[], _T],
+    *,
+    attempts: int = 6,
+    base_delay_s: float = 20.0,
+    max_delay_s: float = 240.0,
+    sleep_fn: Callable[[float], None] = time.sleep,
+    log: Callable[[str], None] | None = None,
+) -> _T:
+    """Run ``fn``, retrying only on Kaggle HTTP 429 / 5xx with long backoff.
+
+    The competition API rate-limits per token across the whole account, so a
+    concurrent research run can 429 an upload that is otherwise perfectly valid.
+    ``submission_guard`` already retries, but its ceiling (6 tries, 90 s) is
+    shorter than a realistic 429 window when the fleet is busy; this wrapper
+    gives the *entry point* a second, much longer-lived retry so an upload that
+    is blocked by a transient rate limit is retried rather than lost.
+    """
+    last_exc: Exception | None = None
+    for attempt in range(1, max(1, int(attempts)) + 1):
+        try:
+            return fn()
+        except Exception as exc:  # noqa: BLE001 - re-raised below when not retryable
+            if not _is_rate_limit_error(exc):
+                raise
+            last_exc = exc
+            if attempt >= attempts:
+                break
+            delay = min(max_delay_s, base_delay_s * (2 ** (attempt - 1)))
+            retry_after = _retry_after_seconds(exc)
+            if retry_after is not None:
+                delay = min(max_delay_s, max(delay, retry_after))
+            if log is not None:
+                log(
+                    f"Kaggle rate limit (attempt {attempt}/{attempts}); "
+                    f"sleeping {delay:.0f}s before retry"
+                )
+            sleep_fn(delay)
+    assert last_exc is not None
+    raise last_exc
+
+
+def _is_rate_limit_error(exc: Exception) -> bool:
+    """True for HTTP 429/5xx or explicit 'too many requests' payloads."""
+    resp = getattr(exc, "response", None)
+    for obj in (resp, exc):
+        if obj is None:
+            continue
+        code = getattr(obj, "status_code", None)
+        if isinstance(code, int) and code in {429, 500, 502, 503, 504}:
+            return True
+    # Deliberately narrow: a bare "rate limit" substring shows up in ordinary
+    # validation failures too, and retrying those wastes the daily quota budget.
+    msg = str(exc).lower()
+    if "too many requests" in msg:
+        return True
+    return re.search(r"\b(?:429|500|502|503|504)\b", msg) is not None
+
+
+def _retry_after_seconds(exc: Exception) -> float | None:
+    resp = getattr(exc, "response", None)
+    headers = getattr(resp, "headers", None)
+    if headers is not None and hasattr(headers, "get"):
+        raw = headers.get("Retry-After") or headers.get("retry-after")
+        if raw is not None:
+            try:
+                val = float(str(raw).strip())
+                if val > 0:
+                    return val
+            except ValueError:
+                return None
+    return None
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Always-submit Kaggle uploader for a verified archive")
     p.add_argument("--zip", type=Path, required=True, help="submission.zip to upload")
@@ -264,16 +341,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("::error::KAGGLE_API_TOKEN is not set", file=sys.stderr)
         return 2
     try:
-        result = submit_archive(
-            zip_path=args.zip,
-            summary_path=args.summary,
-            state_path=args.state,
-            competition=args.competition,
-            description=args.description,
-            dry_run=args.dry_run,
-            ignore_quota=args.ignore_quota,
-            poll_timeout_s=args.poll_timeout,
-            poll_interval_s=args.poll_interval,
+        result = with_rate_limit_backoff(
+            lambda: submit_archive(
+                zip_path=args.zip,
+                summary_path=args.summary,
+                state_path=args.state,
+                competition=args.competition,
+                description=args.description,
+                dry_run=args.dry_run,
+                ignore_quota=args.ignore_quota,
+                poll_timeout_s=args.poll_timeout,
+                poll_interval_s=args.poll_interval,
+            ),
+            log=lambda msg: print(f"::warning::{msg}", file=sys.stderr),
         )
     except ArenaSubmitError as exc:
         print(f"::error::{exc}", file=sys.stderr)
