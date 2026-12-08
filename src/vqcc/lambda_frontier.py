@@ -525,7 +525,7 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
     ref_fn = getattr(_verify, "load_reference", None)
     if not callable(ref_fn):
         raise RuntimeError("dfthcsos.verify.load_reference is unavailable in this bundle")
-    ref = ref_fn()
+    ref = _call_with_fcidump(ref_fn, fcidump)
     # `ReferenceIntegrals` is bundle-defined; accept dataclass, mapping or attrs.
     def _get(name: str) -> Any:
         if isinstance(ref, dict):
@@ -542,6 +542,43 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
             out["S"] = np.asarray(val)
             break
     return out
+
+
+def _call_with_fcidump(fn: Any, fcidump: Path) -> Any:
+    """Call ``fn`` with the FCIDUMP path, adapting to the bundle's signature.
+
+    ``dfthcsos.verify.load_reference(fcidump)`` takes the path in the shipped
+    bundle; older/other revisions take nothing. Rather than guessing once and
+    failing (which cost two Actions runs), inspect the signature and fall back.
+    """
+    import inspect
+
+    try:
+        sig = inspect.signature(fn)
+        params = [
+            p
+            for p in sig.parameters.values()
+            if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+        ]
+        required = [p for p in params if p.default is inspect.Parameter.empty]
+    except (TypeError, ValueError):
+        params, required = [], []
+    if required:
+        # Positional argument required: the FCIDUMP (as str and as Path are both
+        # accepted by pathlib-based loaders, so prefer str for older code).
+        for candidate in (str(fcidump), fcidump):
+            try:
+                return fn(candidate)
+            except TypeError:
+                continue
+        return fn(str(fcidump))
+    if params:
+        for candidate in (str(fcidump), fcidump):
+            try:
+                return fn(candidate)
+            except TypeError:
+                continue
+    return fn()
 
 
 def load_inputs_object(submission_dir: Path | str, verifiers_dir: Path | str) -> dict[str, Any]:

@@ -166,3 +166,54 @@ def test_ensure_bundle_paths_is_idempotent(tmp_path: Path) -> None:
         assert sys.path.count(str(vdir)) == 1
     finally:
         sys.path[:] = before
+
+
+def test_call_with_fcidump_adapts_to_signature(tmp_path: Path) -> None:
+    from vqcc.lambda_frontier import _call_with_fcidump
+
+    f = tmp_path / "x.fcidump"
+    seen = {}
+
+    def needs_path(p):
+        seen["arg"] = p
+        return "ok"
+
+    assert _call_with_fcidump(needs_path, f) == "ok"
+    assert seen["arg"] == str(f)
+
+    def no_args():
+        return "zero"
+
+    assert _call_with_fcidump(no_args, f) == "zero"
+
+    def optional(p=None):
+        return p
+
+    assert _call_with_fcidump(optional, f) == str(f)
+
+
+def test_fake_bundle_load_reference_takes_fcidump(tmp_path: Path) -> None:
+    """The shipped bundle's signature is load_reference(fcidump)."""
+    vdir = _fake_bundle(tmp_path)
+    (vdir / "dfthcsos" / "verify.py").write_text('''\
+import numpy as np
+
+
+class Ref:
+    def __init__(self):
+        self.oei = np.eye(3)
+        self.tei = np.zeros((3, 3, 3, 3))
+        self.S = np.eye(3)
+        self.ecore = 0.5
+        self.electrons = 2
+        self.beta_1 = 0.125
+        self.energy_upper = -1.0
+
+
+def load_reference(fcidump):
+    assert str(fcidump).endswith("FeMoCo76o113e.fcidump")
+    return Ref()
+''', encoding="utf-8")
+    ref = load_reference_integrals(vdir)
+    assert ref["electrons"] == 2
+    assert ref["beta_1"] == pytest.approx(0.125)
