@@ -1219,28 +1219,45 @@ def prepare_bundle_dir(
     b_dir.mkdir(parents=True, exist_ok=True)
 
     manifest = json.loads(m_path.read_text(encoding="utf-8"))
-    top10_root = root / "downloads" / "top10"
-    comp_root = root / "downloads" / "competition"
+    downloads_root = root / "downloads"
+    top10_root = downloads_root / "top10"
+    comp_root = downloads_root / "competition"
     kickmix_dir = comp_root / "kickmix"
     verifiers_dir = comp_root / "verifiers"
-    if not top10_root.exists() and not kickmix_dir.is_dir() and not verifiers_dir.is_dir():
+    sample_dir = comp_root / "sample_submission"
+    auxiliary_roots = (downloads_root / "datasets", downloads_root / "kernels")
+    if not any(
+        path.is_dir()
+        for path in (top10_root, kickmix_dir, verifiers_dir, sample_dir, *auxiliary_roots)
+    ):
         return {"copied_files": 0, "total_bytes": 0, "skipped_files": 0}
 
     # Priority order:
-    # 0: notebooks, metadata, logs, json/md/txt receipts
-    # 1: invsqrt/*.kmb, dfthcsos/* (angle_k_*.kmb, submission.npz), and competition kickmix/ + verifiers/
-    # 2: other non-zip, non-dqi files (plots, etc.)
-    # 3: dqi*.kmb (often ~886 MB each, only pack unique small ones that fit)
-    # Exclude raw submission.zip when unpacked files already exist.
+    # 0: notebooks, metadata, logs, and small text/json receipts
+    # 1: invsqrt/dfthcsos candidates plus essential competition kickmix/verifier inputs
+    # 2: referenced dataset/kernel files and other non-zip outputs
+    # 3: sample submissions, archives, and large dqi*.kmb files (include only if space allows)
+    # Exclude raw submission.zip when unpacked files already exist. The bundle is
+    # intentionally bounded; the full download remains on the Actions runner.
     candidates: list[tuple[int, int, Path, Path]] = []
+
+    def add_candidate(priority: int, source: Path) -> None:
+        """Add only workspace-contained regular files; never follow a path outside root."""
+        try:
+            resolved = source.resolve(strict=True)
+            rel = resolved.relative_to(root)
+        except (OSError, ValueError):
+            return
+        if not resolved.is_file():
+            return
+        candidates.append((priority, resolved.stat().st_size, resolved, b_dir / rel))
     if top10_root.exists():
         for entry in manifest.get("entries", []):
             for key in ("notebook_path", "metadata_path", "log_path"):
                 rel = entry.get(key)
                 if rel:
-                    p = root / rel
-                    if p.is_file():
-                        candidates.append((0, p.stat().st_size, p, b_dir / rel))
+                    if isinstance(rel, str):
+                        add_candidate(0, root / rel)
 
         unpacked_dirs: set[Path] = set()
         for p in sorted(top10_root.rglob("*")):
@@ -1262,14 +1279,29 @@ def prepare_bundle_dir(
                 prio = 3
             else:
                 prio = 2
-            candidates.append((prio, p.stat().st_size, p, b_dir / rel))
+            add_candidate(prio, p)
 
-    for comp_sub in (kickmix_dir, verifiers_dir):
+    for comp_sub, priority in (
+        (kickmix_dir, 1),
+        (verifiers_dir, 1),
+        (sample_dir, 3),
+    ):
         if comp_sub.is_dir():
             for p in sorted(comp_sub.rglob("*")):
                 if p.is_file():
-                    rel = _rel_path(p, root)
-                    candidates.append((1, p.stat().st_size, p, b_dir / rel))
+                    add_candidate(priority, p)
+
+    # Preserve a bounded but useful slice of referenced dataset inputs and
+    # depth-1 kernel sources/outputs in the downloadable evidence artifact.
+    for source_root in auxiliary_roots:
+        if not source_root.is_dir():
+            continue
+        for p in sorted(source_root.rglob("*")):
+            if not p.is_file():
+                continue
+            suffix = p.suffix.lower()
+            priority = 0 if suffix in {".ipynb", ".py", ".r", ".jl", ".json", ".log", ".md", ".txt", ".yaml", ".yml"} else 2
+            add_candidate(priority, p)
 
     # Deduplicate destinations; deduplicate standalone files by SHA-256,
     # while preserving all files inside distinct dfthcsos candidate directories
