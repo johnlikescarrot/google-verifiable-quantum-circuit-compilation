@@ -17,7 +17,6 @@ Reproduced GM: **`33.62502`**. Marginal d(log GM)/d(log cost): `invsqrt` `-0.333
 
 | Target GM | Required product gain | Per-task cost multiplier | Per-task reduction |
 | ---: | ---: | ---: | ---: |
-| `35.36103` | `1.1630x` | `0.9509x` | `4.91%` |
 | `35.49916` | `1.1767x` | `0.9472x` | `5.28%` |
 | `35.60678` | `1.1874x` | `0.9443x` | `5.57%` |
 
@@ -30,16 +29,6 @@ that cut on either of the others. The baseline is `invsqrt 34.54 / dqi 80.12 / d
 absolute headroom because of its quadratic qubit scaling.
 
 ## 3. Lever-by-lever feasibility
-
-### Target `35.36103`
-
-| Benchmark | Lever | Now | Target | Change | Verdict |
-| :--- | :--- | ---: | ---: | ---: | :--- |
-| `invsqrt` | Toffoli-equivalent reduction only (Q fixed at 36) | `1670.22` | `1588.22` | `-81.9972` toffoli-equivalents | 33 rotations cost 235.8 toffoli-equivalents (14.1% of the budget; 7.15 each), so the 82-TEQ cut needs either ~11 fewer rotations or as many fewer CCX |
-| `invsqrt` | Qubit reduction only (T fixed) | `36` | `34.2326` | `-1.76738` qubits | cost is linear in Q, so Q must fall by the full 5%+ (needs 34 qubits, crossing the 5-bit x-register boundary at 22+scratch) |
-| `dqi` | Qubit reduction only (R, T fixed) | `900` | `877.63` | `-22.3702` qubits | quadratic in Q: cost halves for every 29% qubit reduction |
-| `dqi` | Error-rate improvement only (Q, T fixed) | `1.19126` | `1.13278` | `-0.0584835` R (repetition factor) | already at the zero-failure floor R(1-delta^(1/102400))=1.191260; this lever would need R=1.132777 < floor, so it is exhausted |
-| `dfthcsos` | lambda_eff * loader Toffoli reduction (Q fixed at 405) | `2.44259e+08` | `2.32267e+08` | `-1.19916e+07` cost | error_1/error_2 sit at 0.0199999999 against a 0.020 wall and E_gap/Lambda are at their floors, so weights cannot be traded for cost |
 
 ### Target `35.49916`
 

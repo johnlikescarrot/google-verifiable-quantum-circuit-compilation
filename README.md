@@ -21,6 +21,7 @@ The pipeline is organized into three automated stages executed on GitHub Actions
 │   ├── optimizers/                # Targeted optimizers for invsqrt, dqi, and dfthcsos
 │   ├── build_submission.py        # Portfolio builder & submission.zip packager
 │   ├── submission_guard.py        # Monotonic worst-salt guard, daily quota guard & Kaggle submit/poll
+│   ├── compact_probe.py           # Fresh-synthesis invsqrt probe (the one unmeasured lever)
 │   └── repo_sync.py               # Size-safe (<95 MB) & secret-safe git sync, Releases, --pull-local
 ├── analysis/                      # Synced top-10 manifest and analysis report
 ├── state/
@@ -51,6 +52,7 @@ Configure the Kaggle Bearer token strictly as a GitHub Actions Repository Secret
 | `build_and_optimize.yml` | `workflow_run` (`download_top10`) / `workflow_dispatch` | Runs targeted optimizers for `invsqrt`, `dqi`, and `dfthcsos`, verifies candidates across multiple salts (`""`, `private-1`, `private-2`, `private-3`), packages `artifacts/submission.zip`, and emits `artifacts/verification_summary.json`. |
 | `chemistry_challenger.yml` | `workflow_dispatch` | Selectively downloads chemistry metadata and only the referenced public parts, verifies candidate assemblies with the official verifier, and submits only an exact archive that passes every salt and beats the baseline. |
 | `submit_and_sync.yml` | `workflow_run` (`Build and Optimize Submission`) / `workflow_dispatch` | Downloads `verification-summary` and `submission.zip` (artifact or Release), runs `vqcc.submission_guard`, submits to Kaggle only on strict monotonic improvement, polls until `COMPLETE`/`ERROR`, uploads `submission.zip` to GitHub Release `submission-<sha12>`, and commits `state/best_submission.json` + `README.md` with `[skip ci]`. |
+| `compact_probe.yml` | `workflow_dispatch` / `push` (probe module) | Builds the fresh-synthesis `invsqrt` family (`vqcc.compact_probe`), prices each `keep_bits` design with the official cost formula from static counts, verifies the competitive ones with the official verifier, and records `analysis/COMPACT_PROBE.{json,md}`. Never submits, so it cannot consume a daily slot. |
 | `ci.yml` | `push` / `pull_request` (`main`) | Runs mocked unit tests across Python `3.13` and `3.14`, plus Python `3.13` integration tests when competition binaries are present. |
 
 ## Verification & Monotonic Submission Guard

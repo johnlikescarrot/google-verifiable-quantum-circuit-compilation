@@ -530,7 +530,7 @@ def dqi_zero_failure_margin(num_shots: int = DQI_SHOTS) -> float:
     return r1 - r0
 
 
-def build_report(targets: Sequence[float] = (35.36103, 35.49916, TARGET_GM_SCORE)) -> dict[str, Any]:
+def build_report(targets: Sequence[float] = (35.49916, TARGET_GM_SCORE)) -> dict[str, Any]:
     comps = reproduce_baseline()
     costs = {t: c.cost for t, c in comps.items()}
     gm = gm_score(costs)
@@ -662,7 +662,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--target", action="append", type=float, default=[], help="target GM (repeatable)")
     args = ap.parse_args(list(argv) if argv is not None else None)
 
-    targets: Iterable[float] = args.target or (35.36103, 35.49916, TARGET_GM_SCORE)
+    targets: Iterable[float] = args.target or (35.49916, TARGET_GM_SCORE)
     report = build_report(tuple(targets))
     if args.json:
         text = json.dumps(report, indent=2, sort_keys=True)

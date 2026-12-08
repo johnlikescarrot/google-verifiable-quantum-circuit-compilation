@@ -867,7 +867,8 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
 
     # Downloads publish ref-scoped artifacts on research branches; only the
     # main sync job shares the fixed repository-wide lock.
-    assert parsed["download_top10.yml"].get("concurrency") == {
+    dl_conc = parsed["download_top10.yml"].get("concurrency")
+    assert dl_conc == {
         "group": "repo-sync-${{ github.ref }}",
         "cancel-in-progress": False,
     }
