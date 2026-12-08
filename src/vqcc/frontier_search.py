@@ -243,9 +243,10 @@ def search(
     t0 = time.monotonic()
     base = model.evaluate()
     if base.get("E_gap") is None:
-        raise ValueError(
-            "absolute metrics need oei/tei/S/energy_upper; load the competition bundle"
-        )
+        # Without the reference integrals only the *relative* algebra is available:
+        # lambda_h2 and error_2 are still exact, so report the ladder and say why
+        # the absolute gates could not be evaluated instead of failing the run.
+        return _relative_only_report(model, base, record=record, t0=t0)
     lam_h1 = float(base["lambda_h1"])
     cands = h2_candidates(model.w, model.h2_i)
     rows = screen_h2(
@@ -309,6 +310,37 @@ def search(
     return report
 
 
+def _relative_only_report(
+    model: LambdaModel, base: Mapping[str, Any], *, record: float, t0: float
+) -> dict[str, Any]:
+    """`lambda_h2`-only ladder, for runs without the FCIDUMP.
+
+    ``lambda_h2`` and ``error_2`` are exact without the reference integrals;
+    ``lambda_h1``, ``E_gap`` and ``error_1`` are not, so this report is explicitly
+    marked ``absolute_gates: false`` and must never be read as a feasible answer.
+    """
+    rows: list[dict[str, Any]] = []
+    for cand in h2_candidates(model.w, model.h2_i):
+        rows.append(
+            {
+                "label": cand.label,
+                "lambda_h2": cand.lambda_h2,
+                "delta_lambda_h2": float(cand.lambda_h2 - model.lambda_h2()),
+                "sum_w2": cand.sum_w2,
+            }
+        )
+    rows.sort(key=lambda r: r["lambda_h2"])
+    return {
+        "record": record,
+        "absolute_gates": False,
+        "reason": "no reference integrals (oei/tei/S/energy_upper) available",
+        "base": {"lambda_h2": base.get("lambda_h2"), "error_2": base.get("error_2")},
+        "lambda_h2_ladder": rows[:40],
+        "best_lambda_h2": rows[0]["lambda_h2"] if rows else None,
+        "elapsed_s": time.monotonic() - t0,
+    }
+
+
 def _gm_if(*, lambda_eff: float | None) -> float:
     """Frontier-relative GM when only `lambda_eff` changes (T, Q fixed)."""
     from vqcc.lambda_frontier import FRONTIER_COSTS, FRONTIER_LAMBDA_EFF, gm_score
@@ -350,12 +382,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = ap.parse_args(list(argv) if argv is not None else None)
 
     payload = load_submission_dir(args.submission, brot=args.brot)
-    u = u_from_payload(payload)
     ref: dict[str, Any] = {}
     if args.verifiers:
         from vqcc.lambda_frontier import load_reference_integrals
 
         ref = load_reference_integrals(args.verifiers)
+    u = u_from_payload(payload)
     model = LambdaModel(
         u=u,
         w_shape=tuple(payload["W"].shape),  # type: ignore[arg-type]
@@ -363,13 +395,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         h2_i=payload["H2_I"],
         oei=ref.get("oei"),
         tei=ref.get("tei"),
-        s_overlap=ref.get("S") or ref.get("s_overlap"),
-        beta_1=float(ref.get("beta_1", 0.0)),
+        s_overlap=ref.get("S"),
+        beta_1=float(ref.get("beta_1", 0.0) or 0.0),
         electrons=int(ref.get("electrons", 0) or 0),
         ecore=float(ref.get("ecore", 0.0) or 0.0),
         energy_upper=ref.get("energy_upper"),
     )
     report = search(model, record=args.record, top_k=args.top_k)
+    report["model_source"] = {
+        "u": "reconstructed from angle_words" if "angle_words" in payload else "stored U",
+        "has_reference": bool(ref),
+        "w_shape": list(model.w.shape),
+    }
     text = json.dumps(report, indent=2, sort_keys=True, default=_json_default)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
