@@ -185,10 +185,10 @@ jobs:
           if [ -f artifacts/lambda_search.json ]; then
             echo "search report written"
           else
-            echo "::warning::search produced no report; last 60 log lines follow"
-            tail -60 artifacts/lambda_search.log || true
+            echo "::error::search produced no report; last 80 log lines follow"
+            tail -80 artifacts/lambda_search.log || true
+            exit 1
           fi
-          exit 0
 
       - name: Run the exact Lambda-collapse refit
         if: inputs.run_refit
@@ -206,10 +206,10 @@ jobs:
             --out artifacts/lambda_refit.json \
             > artifacts/lambda_refit.log 2>&1 || true
           if [ ! -f artifacts/lambda_refit.json ]; then
-            echo "::warning::refit produced no report; last 60 log lines follow"
-            tail -60 artifacts/lambda_refit.log || true
+            echo "::error::refit produced no report; last 80 log lines follow"
+            tail -80 artifacts/lambda_refit.log || true
+            exit 1
           fi
-          exit 0
 
       - name: Verify the staged collapse candidate with the official verifier
         if: inputs.run_refit

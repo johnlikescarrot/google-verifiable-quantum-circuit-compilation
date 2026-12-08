@@ -130,6 +130,50 @@ def test_u_from_payload_accepts_rbn_layout(tmp_path: Path) -> None:
     np.testing.assert_allclose(out, u.reshape(6, 4))
 
 
+def test_rbn_archive_builds_panel_from_angle_words(tmp_path: Path) -> None:
+    """The real archive stores `(R, B, N)` plus `N + R*B` angle words; the panel is recoverable."""
+    from vqcc.lambda_frontier import LambdaModel
+    from vqcc.optimizers.dfthcsos_opt import build_balanced_tree_edges
+    from vqcc.frontier_search import load_submission_dir, u_from_payload
+
+    rng = np.random.default_rng(3)
+    R, B, N = 2, 3, 5
+    edges = build_balanced_tree_edges(N)
+    panel = np.linalg.qr(rng.standard_normal((N, N)))[0].T  # orthonormal rows
+    rotated = rng.standard_normal((R * B, N))
+    rotated /= np.linalg.norm(rotated, axis=1, keepdims=True)
+    u_all = np.concatenate([panel, rotated], axis=0)
+    from vqcc.optimizers.dfthcsos_opt import encode_u_to_angle_words
+
+    words = encode_u_to_angle_words(u_all, edges, 7)
+    sub = tmp_path / "sub"
+    sub.mkdir()
+    np.savez(
+        sub / "submission.npz",
+        U=rotated.reshape(R, B, N),
+        W=rng.standard_normal((R, B, 4)),
+        H2_I=rng.standard_normal((R, 4)),
+        angle_words=words,
+        tree_edges=edges,
+    )
+    payload = load_submission_dir(sub, brot=7)
+    model = LambdaModel(
+        u=u_from_payload(payload),
+        w_shape=tuple(payload["W"].shape),
+        w=payload["W"],
+        h2_i=payload["H2_I"],
+        angle_words=payload["angle_words"],
+        tree_edges=payload["tree_edges"],
+        brot=7,
+    )
+    assert model.N == N
+    assert model.vrows.shape == (N, N)
+    assert model.u_rb.shape == (R, B, N)
+    np.testing.assert_allclose(
+        np.linalg.norm(model.u_rb, axis=2), 1.0, atol=1e-9
+    )
+
+
 def test_relative_only_search_never_claims_absolute_gates(tmp_path: Path) -> None:
     """Without a reference the search must degrade to a marked relative report."""
     from vqcc.lambda_frontier import LambdaModel
