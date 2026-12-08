@@ -1,0 +1,41 @@
+# job log for run 48034361837
+48034361837 Arena Solve completed/failure arena/b7637629-google-verifiable-quantum-circ push
+
+solve	Verify all portfolios and select the best	﻿2026-12-08T10:02:29.0620640Z ##[group]Run set -euo pipefail
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0621070Z ^[[36;1mset -euo pipefail^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0621465Z ^[[36;1mpython -m vqcc.portfolio_search \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0621858Z ^[[36;1m  --work-dir . \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0622212Z ^[[36;1m  --report harvest/harvest_report.json \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0622653Z ^[[36;1m  --out artifacts/portfolio_search.json \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0623095Z ^[[36;1m  --stage-dir artifacts/_chosen_stage \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0623512Z ^[[36;1m  --out-zip artifacts/submission.zip \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0623999Z ^[[36;1m  --summary-out artifacts/verification_summary.json \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0624886Z ^[[36;1m  --max-portfolios "40" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0625255Z ^[[36;1m  --salts ",private-1" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0625620Z ^[[36;1m  --stage-a-shots-x "64" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0625964Z ^[[36;1m  --stage-a-dqi-shots "102400" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0626396Z ^[[36;1m  --stage-a-dfth-shots 4 \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0626729Z ^[[36;1m  --budget-minutes "250" \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0627189Z ^[[36;1m  --realtime-log artifacts/portfolio_search.log \^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0627631Z ^[[36;1m  --brot-sweep "6,5,4,3"^[[0m
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0667168Z shell: /usr/bin/bash -e {0}
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0667523Z env:
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0667872Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0668446Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0668973Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0669476Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0669976Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0670482Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0671086Z   KAGGLE_API_TOKEN: ***
+solve	Verify all portfolios and select the best	2026-12-08T10:02:29.0671385Z ##[endgroup]
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1948338Z Traceback (most recent call last):
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1956844Z   File "<frozen runpy>", line 203, in _run_module_as_main
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1957439Z   File "<frozen runpy>", line 88, in _run_code
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1958442Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/portfolio_search.py", line 862, in <module>
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1959382Z     raise SystemExit(main())
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1959661Z                      ~~~~^^
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1960542Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/portfolio_search.py", line 519, in main
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1961471Z     _log_path = root / _log_path
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1961762Z                 ^^^^
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.1962226Z UnboundLocalError: cannot access local variable 'root' where it is not associated with a value
+solve	Verify all portfolios and select the best	2026-12-08T10:02:30.2370654Z ##[error]Process completed with exit code 1.
