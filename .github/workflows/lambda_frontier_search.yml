@@ -45,6 +45,16 @@ on:
         required: false
         type: string
         default: "7"
+      run_refit:
+        description: "Also run the exact Lambda-collapse refit and stage its best candidate"
+        required: false
+        type: boolean
+        default: true
+      h2_mode:
+        description: "How H2_I follows a W shrink: match | colsum | hold"
+        required: false
+        type: string
+        default: "match"
 
 permissions:
   contents: write
@@ -170,6 +180,45 @@ jobs:
             --top-k "${{ inputs.top_k || '10' }}" \
             --out artifacts/lambda_search.json
 
+      - name: Run the exact Lambda-collapse refit
+        if: inputs.run_refit
+        run: |
+          set -euo pipefail
+          DIR="$(cat downloads/archive/dfthcsos_dir.txt)"
+          PYTHONPATH=src python -m vqcc.lambda_refit \
+            --submission "$DIR" \
+            --verifiers downloads/competition/verifiers \
+            --brot "${{ inputs.brot || '7' }}" \
+            --mode both \
+            --h2-mode "${{ inputs.h2_mode || 'match' }}" \
+            --top-k 12 \
+            --write-best artifacts/dfthcsos_collapsed \
+            --out artifacts/lambda_refit.json || echo "::warning::refit path reported a non-zero status"
+
+      - name: Verify the staged collapse candidate with the official verifier
+        if: inputs.run_refit
+        run: |
+          set -euo pipefail
+          if [ ! -d artifacts/dfthcsos_collapsed ]; then
+            echo "::warning::no collapse candidate to verify"
+            exit 0
+          fi
+          PYTHONPATH=src python - <<'PY'
+          import json
+          from pathlib import Path
+
+          from vqcc.verifier_runner import VerifierPaths, VerifierRunner
+
+          paths = VerifierPaths.discover(".")
+          runner = VerifierRunner(paths)
+          res = runner.verify_dfthcsos("artifacts/dfthcsos_collapsed", salt="")
+          Path("artifacts/collapse_verify.json").write_text(
+              json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8"
+          )
+          print(json.dumps({k: res.get(k) for k in
+                            ("status", "cost", "ratio", "num_qubits", "error")}, indent=2))
+          PY
+
       - name: Regenerate the Lambda-frontier report
         run: |
           PYTHONPATH=src python -m vqcc.lambda_frontier \
@@ -211,6 +260,22 @@ jobs:
               need = d.get("record_needs") or {}
               if need:
                   lines.append(f"- record needs `Lambda` <= `{need.get('Lambda')}`")
+          r = Path("artifacts/lambda_refit.json")
+          if r.is_file():
+              d = json.loads(r.read_text())
+              col = d.get("collapse") or {}
+              lines += ["", "#### Lambda-collapse refit", "",
+                        f"- best `Lambda` = `{col.get('best_lambda')}`, "
+                        f"gain = `x{col.get('best_gain')}`"]
+              sh = d.get("shrink") or {}
+              if sh.get("first_passing_t") is not None:
+                  lines.append(f"- shrink path first passing `t` = `{sh['first_passing_t']}`")
+          v = Path("artifacts/collapse_verify.json")
+          if v.is_file():
+              d = json.loads(v.read_text())
+              lines += ["", "#### Official verifier on the staged candidate", "",
+                        f"- status `{d.get('status')}`, cost `{d.get('cost')}`, "
+                        f"ratio `{d.get('ratio')}`"]
           else:
               lines.append("- search did not produce a report")
           Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -225,7 +290,10 @@ jobs:
           path: |
             artifacts/lambda_search.json
             artifacts/lambda_inputs.json
+            artifacts/lambda_refit.json
+            artifacts/collapse_verify.json
             artifacts/verification_summary.json
+            artifacts/dfthcsos_collapsed/CANDIDATE.txt
             analysis/LAMBDA_FRONTIER_LATEST.md
           if-no-files-found: warn
           retention-days: 14
