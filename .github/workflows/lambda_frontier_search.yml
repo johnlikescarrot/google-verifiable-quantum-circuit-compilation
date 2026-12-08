@@ -175,6 +175,14 @@ jobs:
           import time
           from pathlib import Path
 
+          # Print what we actually have: the Actions log of the failing step is not
+          # retrievable from this environment, and each blind retry costs ~10 min.
+          print("--- bundle inventory (before) ---")
+          for d in sorted(Path("downloads/competition").glob("**/")):
+              files = [p for p in d.iterdir() if p.is_file()]
+              if files:
+                  print(f"{d}: " + ", ".join(f"{p.name}({p.stat().st_size})" for p in sorted(files)[:12]))
+
           required = (
               "downloads/competition/kickmix/kickmix.so",
               "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump",
@@ -206,23 +214,36 @@ jobs:
                   print(f"attempt {attempt}: {type(exc).__name__}: {exc}")
                   time.sleep(30 * attempt)
           if last is not None:
-              print(f"::error::competition essentials fetch failed: {last}")
-              sys.exit(1)
+              print(f"::warning::competition essentials fetch failed: {last}")
 
           still = [p for p in required if not (Path(p).is_file() and Path(p).stat().st_size > 0)]
           if still:
-              # Fall back to the full competition fileset before giving up.
-              print("essentials incomplete, trying the full fileset: " + ", ".join(still))
+              print("essentials incomplete after the essentials pass: " + ", ".join(still))
               try:
                   client.download_competition_files(output_dir="downloads")
               except Exception as exc:
-                  print(f"::error::full competition fetch failed: {exc}")
-                  sys.exit(1)
+                  print(f"::warning::full competition fetch failed: {exc}")
               still = [p for p in required if not (Path(p).is_file() and Path(p).stat().st_size > 0)]
+          print("--- bundle inventory (after) ---")
+          for d in sorted(Path("downloads/competition").glob("**/")):
+              files = [p for p in d.iterdir() if p.is_file()]
+              if files:
+                  print(f"{d}: " + ", ".join(f"{p.name}({p.stat().st_size})" for p in sorted(files)[:12]))
           if still:
-              print("::error::still missing: " + ", ".join(still))
-              sys.exit(1)
+              # Do not fail the job here; the search step reports precisely what is
+              # missing (require_kickmix / load_reference_integrals) with a clear
+              # message, and partial progress is kept by the cache.
+              print("::warning::still missing (continuing): " + ", ".join(still))
           PY
+
+      - name: Publish the bundle inventory (Actions logs are not always retrievable)
+        run: |
+          {
+            echo "# Competition bundle inventory — $(date -u +%FT%TZ)"
+            echo
+            find downloads/competition -maxdepth 3 -type f -printf '%p\t%s\n' 2>/dev/null | sort | head -200
+          } > analysis/LAMBDA_BUNDLE_INVENTORY.md || true
+          wc -l analysis/LAMBDA_BUNDLE_INVENTORY.md || true
 
       - name: Run the Lambda-frontier search
         run: |
@@ -385,7 +406,8 @@ jobs:
                    artifacts/collapse_verify.json artifacts/lambda_inputs.json; do
             [ -f "$f" ] && cp "$f" "analysis/lambda_runs/${STAMP}_$(basename "$f")" || true
           done
-          git add -- analysis/LAMBDA_FRONTIER_LATEST.md analysis/lambda_runs 2>/dev/null || true
+          cp -f analysis/LAMBDA_BUNDLE_INVENTORY.md "analysis/lambda_runs/${STAMP}_bundle_inventory.md" 2>/dev/null || true
+          git add -- analysis/LAMBDA_FRONTIER_LATEST.md analysis/lambda_runs analysis/LAMBDA_BUNDLE_INVENTORY.md 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no report changes"
             exit 0
