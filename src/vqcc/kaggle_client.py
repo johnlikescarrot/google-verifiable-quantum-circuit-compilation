@@ -55,6 +55,16 @@ DEFAULT_MAX_SOURCE_BYTES = int(1.5 * 1024 * 1024 * 1024)  # 1.5 GB per-source ca
 DEFAULT_BUNDLE_MAX_BYTES = 440 * 1024 * 1024  # < 450 MB Actions artifact cap
 CHUNK_SIZE = 1024 * 1024  # 1 MiB streaming chunks
 _RETRYABLE_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
+
+# Kaggle rate-limits per API token, and several harvest runs can share one
+# token (one per repository), so data-file endpoints answer 429 in bursts.
+# Large binary downloads are expensive to lose, so they get a far more patient
+# profile than the generic 4x/3s/30s default.
+KAGGLE_DATA_RETRY: dict[str, float] = {
+    "max_attempts": 8,
+    "base_delay": 10.0,
+    "max_delay": 120.0,
+}
 _T = TypeVar("_T")
 
 
@@ -551,6 +561,7 @@ class KaggleClient:
                         unzip=True,
                     ),
                     sleep_fn=self._sleep_fn,
+                    **KAGGLE_DATA_RETRY,
                 )
                 actual_size = target.stat().st_size if target.exists() else total_bytes
                 self.budget.record(actual_size)
