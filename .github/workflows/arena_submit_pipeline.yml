@@ -68,7 +68,9 @@ permissions:
   actions: write
 
 concurrency:
-  group: arena-submit-pipeline
+  # Branch-scoped so this pipeline never waits on (or is cancelled by) other
+  # sessions' dispatches of the shared arena-submit-pipeline group.
+  group: ${{ github.ref == 'refs/heads/main' && 'arena-submit-pipeline' || format('arena-submit-{0}', github.ref_name) }}
   cancel-in-progress: false
 
 jobs:

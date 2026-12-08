@@ -19,7 +19,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: probe-kaggle
+  # Branch-scoped so concurrent sessions' probe dispatches cannot cancel this run.
+  group: ${{ github.ref == 'refs/heads/main' && 'probe-kaggle' || format('probe-kaggle-{0}', github.ref_name) }}
   cancel-in-progress: true
 
 jobs:
