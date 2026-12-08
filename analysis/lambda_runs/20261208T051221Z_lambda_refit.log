@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_refit.py", line 495, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_refit.py", line 452, in main
+    model = LambdaModel(
+        u=u,
+    ...<9 lines>...
+        energy_upper=ref.get("energy_upper"),
+    )
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_frontier.py", line 297, in __init__
+    self.u_rb = vecs[self.N :].reshape(self.R, self.B, self.N)
+                ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: cannot reshape array of size 0 into shape (9,127,76)
