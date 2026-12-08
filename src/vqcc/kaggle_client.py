@@ -65,6 +65,13 @@ KAGGLE_DATA_RETRY: dict[str, float] = {
     "base_delay": 10.0,
     "max_delay": 120.0,
 }
+
+# `kernels_pull` is the most aggressively rate-limited Kaggle endpoint. A single
+# 429 during a top-N harvest must retry with a long backoff rather than abort
+# the run, otherwise parallel workflows starve each other of the top-10 data.
+_KERNEL_PULL_ATTEMPTS = 7
+_KERNEL_PULL_BASE_DELAY_S = 10.0
+_KERNEL_PULL_MAX_DELAY_S = 180.0
 _T = TypeVar("_T")
 
 
@@ -398,6 +405,9 @@ class KaggleClient:
         )
         self._sha256_blobs: dict[str, Path] = {}
         self._unpacked_zip_shas: set[str] = set()
+        # Populated by `fetch_top_kernels` when individual kernels are skipped
+        # because Kaggle kept returning a transient error (HTTP 429/5xx).
+        self.last_skipped_kernels: list[dict[str, Any]] = []
 
     def authenticate(self) -> Any:
         """Validate KAGGLE_API_TOKEN and return an authenticated KaggleApi instance."""
@@ -741,6 +751,7 @@ class KaggleClient:
         ) or []
 
         entries: list[dict[str, Any]] = []
+        skipped: list[dict[str, Any]] = []
         try:
             for item in raw_kernels:
                 if len(entries) >= limit:
@@ -754,11 +765,29 @@ class KaggleClient:
                     shutil.rmtree(probe_dir)
                 probe_dir.mkdir(parents=True, exist_ok=True)
 
-                _retry_kaggle_call(
-                    lambda r=ref, p=str(probe_dir): api.kernels_pull(r, path=p, metadata=True, quiet=True),
-                    sleep_fn=self._sleep_fn,
-                    **KAGGLE_DATA_RETRY,
-                )
+                # Kaggle hard-rate-limits `kernels_pull` (HTTP 429) when many
+                # workflows harvest at once. Retry patiently with a growing
+                # backoff, and record/degrade instead of aborting the whole
+                # harvest when one kernel stays unavailable.
+                try:
+                    _retry_kaggle_call(
+                        lambda r=ref, p=str(probe_dir): api.kernels_pull(r, path=p, metadata=True, quiet=True),
+                        sleep_fn=self._sleep_fn,
+                        max_attempts=int(_KERNEL_PULL_ATTEMPTS),
+                        base_delay=float(_KERNEL_PULL_BASE_DELAY_S),
+                        max_delay=float(_KERNEL_PULL_MAX_DELAY_S),
+                    )
+                except Exception as exc:
+                    skipped.append(
+                        {
+                            "ref": ref,
+                            "reason": "kernels_pull_failed",
+                            "error": f"{type(exc).__name__}: {exc}"[:400],
+                        }
+                    )
+                    print(f"::warning::skipping kernel {ref}: {type(exc).__name__}: {exc}")
+                    shutil.rmtree(probe_dir, ignore_errors=True)
+                    continue
                 meta_file = probe_dir / "kernel-metadata.json"
                 if not meta_file.exists():
                     continue
@@ -889,6 +918,8 @@ class KaggleClient:
             if staging_dir.exists():
                 shutil.rmtree(staging_dir, ignore_errors=True)
 
+        if skipped:
+            self.last_skipped_kernels = skipped
         return entries
 
     def download_auxiliary_sources(

@@ -119,16 +119,27 @@ jobs:
           if [ "${{ inputs.download_aux_sources }}" != "true" ]; then
             AUX_FLAG="--skip-aux-sources"
           fi
+          # Kaggle rate-limits kernels_pull aggressively (HTTP 429) when several
+          # workflows harvest at once. Never let that abort the upload: degrade to
+          # whatever was downloaded (or to the release archive) and keep going.
+          set +e
           python -m vqcc.kaggle_client \
             --work-dir . \
             --output-dir downloads \
             --manifest analysis/top10_manifest.json \
             --limit 10 \
             ${AUX_FLAG}
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::top-10 harvest exited ${rc}; continuing with partial/cached data."
+          fi
+          set +e
           python -m vqcc.analyze_entries \
             --work-dir . \
             --manifest analysis/top10_manifest.json \
-            --report analysis/ANALYSIS_REPORT.md || true
+            --report analysis/ANALYSIS_REPORT.md
+          set -e
 
       - name: Cache competition binaries (kickmix, verifiers, sample inputs)
         uses: actions/cache@v4
