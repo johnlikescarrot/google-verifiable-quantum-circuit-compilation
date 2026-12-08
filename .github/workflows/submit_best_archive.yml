@@ -33,9 +33,14 @@ on:
         default: ""
         type: string
       submit:
-        description: "Upload to Kaggle (true by default; set false only for an explicit dry run)"
+        description: "Upload to Kaggle (default true). Only the exact string 'true' uploads."
         required: false
         default: "true"
+        type: boolean
+      allow_duplicate:
+        description: "Upload even if this archive SHA-12 is already in the submission history"
+        required: false
+        default: "false"
         type: boolean
       build_budget_minutes:
         description: "Build + verification budget when source=build"
@@ -207,6 +212,11 @@ jobs:
             --out artifacts/submission_result.json
             --poll-timeout "$(( ${{ inputs.poll_timeout_minutes || '45' }} * 60 ))"
           )
+            # Keep an explicit override for the duplicate guard, which refuses to spend a
+            # daily slot on bytes that are already in the submission history.
+            if [ "${{ inputs.allow_duplicate }}" = "true" ]; then
+              ARGS+=(--allow-duplicate)
+            fi
           # Only an explicit `submit=true` dispatch may spend a daily slot.  On a `push`
           # trigger the context carries no inputs, so `${{ inputs.submit }}` expands to ""
           # -- treating that as "true" would have turned a documentation push into a live

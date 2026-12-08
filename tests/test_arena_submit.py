@@ -367,3 +367,65 @@ def test_cli_reports_a_missing_token_as_an_error_annotation(tmp_path: Path, monk
     assert err.startswith("::error::")
     assert "KAGGLE_API_TOKEN" in err
     assert "Traceback" not in err
+
+
+def test_duplicate_archive_is_refused_before_spending_a_daily_slot(tmp_path: Path, monkeypatch):
+    """Re-uploading identical bytes cannot change the score, so it must not cost a slot."""
+    zip_path = tmp_path / "submission.zip"
+    zip_path.write_bytes(b"PK\x03\x04identical")
+    sha12 = arena_submit.compute_file_sha256(zip_path)[:12]
+    summary = tmp_path / "verification_summary.json"
+    summary.write_text(json.dumps({
+        "stage": "B",
+        "all_salts_pass": True,
+        "salts_tested": ["", "private-1", "private-2", "private-3"],
+        "submission_zip_sha256": arena_submit.compute_file_sha256(zip_path),
+        "worst_salt_gm_score": 33.62502,
+        "default_salt": {"gm_score": 33.62502},
+    }), encoding="utf-8")
+    state = tmp_path / "best_submission.json"
+    state.write_text(json.dumps({"history": []}), encoding="utf-8")
+    prior = KaggleSubmissionRecord(
+        ref=59526230, status="COMPLETE", public_score=33.6252, private_score=None,
+        date_utc=datetime(2026, 12, 8, 4, 39, tzinfo=timezone.utc),
+        description=f"vqcc worst_salt=33.62501924877879 sha256={sha12}",
+        error_description=None,
+    )
+    client = FakeClient(records=[prior])
+    monkeypatch.setattr(arena_submit, "summarize_live_submissions", lambda records, now: (33.6252, 59526230, 1))
+    monkeypatch.setattr(arena_submit, "poll_submission_until_terminal", lambda *a, **k: _record(9, 1.0))
+
+    out = arena_submit.submit_archive(
+        zip_path=zip_path, summary_path=summary, state_path=state, client=client
+    )
+    assert out["status"] == "skipped_duplicate"
+    assert out["submitted"] is False
+    assert out["already_submitted_refs"] == [59526230]
+    assert "59526230" in out["error"]
+    assert client.submitted is False
+
+    # an explicit override still uploads
+    out2 = arena_submit.submit_archive(
+        zip_path=zip_path, summary_path=summary, state_path=state, client=client,
+        allow_duplicate=True,
+    )
+    assert out2["submitted"] is True
+    assert client.submitted is True
+
+
+def test_duplicate_check_does_not_block_a_new_archive(tmp_path: Path, monkeypatch):
+    zip_path, summary, state, client = _setup(
+        tmp_path,
+        KaggleSubmissionRecord(
+            ref=1, status="COMPLETE", public_score=33.0, private_score=None,
+            date_utc=datetime(2026, 12, 7, tzinfo=timezone.utc),
+            description="vqcc sha256=000000000000", error_description=None,
+        ),
+    )
+    monkeypatch.setattr(arena_submit, "summarize_live_submissions", lambda records, now: (33.0, 1, 1))
+    monkeypatch.setattr(arena_submit, "poll_submission_until_terminal", lambda *a, **k: _record(2, 33.6))
+    out = arena_submit.submit_archive(
+        zip_path=zip_path, summary_path=summary, state_path=state, client=client
+    )
+    assert out["status"] != "skipped_duplicate"
+    assert out["submitted"] is True

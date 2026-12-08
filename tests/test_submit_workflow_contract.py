@@ -65,3 +65,11 @@ def test_safety_gate_precedes_the_upload():
     assert gate < upload
     for token in ("all_salts_pass", "sha256", "invsqrt.kmb", "dqi.kmb"):
         assert token in text[gate:upload]
+
+
+def test_duplicate_guard_is_wired_into_the_workflow():
+    text = _text()
+    assert "allow_duplicate:" in text
+    step = _submit_step()
+    assert 'if [ "${{ inputs.allow_duplicate }}" = "true" ]; then' in step
+    assert "ARGS+=(--allow-duplicate)" in step

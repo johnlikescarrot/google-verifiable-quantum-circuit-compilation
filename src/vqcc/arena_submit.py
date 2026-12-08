@@ -146,6 +146,7 @@ def submit_archive(
     description: str | None = None,
     dry_run: bool = False,
     ignore_quota: bool = False,
+    allow_duplicate: bool = False,
     max_daily_submissions: int = MAX_DAILY_SUBMISSIONS,
     poll_timeout_s: float = 2700.0,
     poll_interval_s: float = 20.0,
@@ -228,6 +229,21 @@ def submit_archive(
 
     if dry_run:
         result["status"] = "dry_run"
+        return result
+
+    # A daily Kaggle slot is scarce: five were spent on 2026-12-08, three of them on
+    # uploads of the *same* 33.625 archive (refs 59526230/59526421/59526548), which
+    # cannot change the score in expectation. Refuse an archive whose SHA-12 is
+    # already in the submission history unless the caller overrides deliberately.
+    already = [r for r in records if sha12 in str(getattr(r, "description", "") or "")]
+    result["already_submitted_refs"] = [r.ref for r in already]
+    if already and not allow_duplicate:
+        result["status"] = "skipped_duplicate"
+        result["error"] = (
+            f"archive sha256 {sha12} was already submitted "
+            f"(refs {[r.ref for r in already]}); refusing to spend a daily slot "
+            "(pass --allow-duplicate to override)"
+        )
         return result
 
     if today_count >= max_daily_submissions and not ignore_quota:
@@ -406,6 +422,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, default=None, help="Write result JSON here")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--ignore-quota", action="store_true")
+    p.add_argument(
+        "--allow-duplicate",
+        action="store_true",
+        help="Upload even when the archive SHA-12 is already in the submission history",
+    )
     p.add_argument("--poll-timeout", type=float, default=2700.0)
     p.add_argument("--poll-interval", type=float, default=20.0)
     return p
@@ -426,6 +447,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 description=args.description,
                 dry_run=args.dry_run,
                 ignore_quota=args.ignore_quota,
+                allow_duplicate=args.allow_duplicate,
                 poll_timeout_s=args.poll_timeout,
                 poll_interval_s=args.poll_interval,
             ),
