@@ -42,7 +42,9 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 import time
+import traceback
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -241,6 +243,35 @@ def verify_candidate(
     return cand
 
 
+def environment_report(
+    kickmix_dir: Path | str | None = None,
+    verifiers_dir: Path | str | None = None,
+) -> dict[str, Any]:
+    """Describe the runtime so a failed probe is diagnosable without its logs."""
+    info: dict[str, Any] = {
+        "python": sys.version.split()[0],
+        "executable": sys.executable,
+        "cwd": str(Path.cwd()),
+    }
+    try:
+        km = import_kickmix(kickmix_dir)
+        info["kickmix_import"] = "ok"
+        info["kickmix_attrs"] = sorted(
+            a for a in dir(km) if not a.startswith("_") and a in {"Circuit", "CircuitBuilder", "Simulator"}
+        )
+    except Exception as exc:  # noqa: BLE001
+        info["kickmix_import"] = f"{type(exc).__name__}: {exc}"
+    vdir = Path(verifiers_dir) if verifiers_dir else Path("downloads/competition/verifiers")
+    info["verifiers_dir"] = {"path": str(vdir), "is_dir": vdir.is_dir()}
+    kmdir = Path(kickmix_dir) if kickmix_dir else Path("downloads/competition/kickmix")
+    info["kickmix_dir"] = {
+        "path": str(kmdir),
+        "is_dir": kmdir.is_dir(),
+        "files": sorted(f.name for f in kmdir.glob("*"))[:10] if kmdir.is_dir() else [],
+    }
+    return info
+
+
 def probe(
     *,
     kickmix_dir: Path | str | None = None,
@@ -290,6 +321,8 @@ def probe(
         "competitive_static_ratio": COMPETITIVE_STATIC_RATIO,
         "candidates": [c.as_dict() for c in candidates],
         "elapsed_seconds": round(clock() - started, 1),
+        "environment": environment_report(Path(kickmix_dir) if kickmix_dir else None,
+                                          Path(verifiers_dir) if verifiers_dir else None),
     }
 
     built = [c for c in candidates if c.static_cost is not None]
@@ -339,6 +372,21 @@ def probe(
 
 def render_markdown(report: dict[str, Any]) -> str:
     """Human-readable summary of a probe report."""
+    if report.get("status") == "error":
+        return "\n".join(
+            [
+                "# `invsqrt` fresh-synthesis probe — FAILED",
+                "",
+                f"Generated `{report.get('generated_at_utc')}`.",
+                "",
+                f"`{report.get('error_type')}`: {report.get('error')}",
+                "",
+                "```",
+                str(report.get("traceback", "")),
+                "```",
+                "",
+            ]
+        )
     lines = [
         "# `invsqrt` fresh-synthesis probe",
         "",
@@ -348,7 +396,12 @@ def render_markdown(report: dict[str, Any]) -> str:
         "formula evaluated on static counts (no simulation), so it is an *upper bound*",
         "on the verifier's per-shot mean and a sound filter, not a score.",
         "",
-        f"Frontier cost under comparison: `{report.get('frontier_cost'):,.3f}`",
+        "Frontier cost under comparison: "
+        + (
+            f"`{report['frontier_cost']:,.3f}`"
+            if isinstance(report.get("frontier_cost"), (int, float))
+            else "`n/a`"
+        ),
         f"(= public SOTA `invsqrt`).  GM column assumes only `invsqrt` changes.",
         "",
         "| keep_bits | Q | Toffoli-like | static cost | vs frontier | GM if only this | status |",
@@ -424,9 +477,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.verify_top > 0:
         from vqcc.verifier_runner import VerifierPaths, VerifierRunner
 
-        paths = VerifierPaths.discover(offline_root="downloads/competition")
+        paths = VerifierPaths.discover(
+            ".",
+            kickmix_dir=args.kickmix_dir,
+            verifiers_dir=args.verifiers_dir,
+        )
         verifier_runner = VerifierRunner(paths)
 
+    # The probe must always leave a written record: Actions logs are frequently
+    # unreadable from outside the runner, so a crash without a report is
+    # indistinguishable from "no measurement". Every failure path below writes a
+    # diagnostic JSON/Markdown pair that includes the traceback.
     try:
         report = probe(
             kickmix_dir=args.kickmix_dir,
@@ -441,9 +502,32 @@ def main(argv: Sequence[str] | None = None) -> int:
             verify_top=args.verify_top,
             max_seconds=args.max_seconds,
         )
-    except KickmixUnavailableError as exc:
-        print(f"::error::kickmix unavailable: {exc}")
-        return 2
+    except Exception as exc:  # noqa: BLE001 - diagnostics must never be lost
+        report = {
+            "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+            "kind": "invsqrt_fresh_synthesis_probe",
+            "status": "error",
+            "error_type": type(exc).__name__,
+            "error": str(exc),
+            "traceback": traceback.format_exc(),
+            "environment": environment_report(args.kickmix_dir, args.verifiers_dir),
+            "frontier_cost": args.frontier_cost,
+            "frontier_gm": args.frontier_gm,
+            "candidates": [],
+            "verified_candidates": [],
+            "any_verified_better": False,
+            "cheapest_static_beats_frontier": False,
+        }
+        text = render_markdown(report) + f"\n### Probe failed\n\n```\n{report['traceback']}\n```\n"
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        md = Path(args.markdown)
+        md.parent.mkdir(parents=True, exist_ok=True)
+        md.write_text(text + "\n", encoding="utf-8")
+        print(text)
+        print(f"::error::{type(exc).__name__}: {exc}")
+        return 2 if isinstance(exc, KickmixUnavailableError) else 1
 
     text = render_markdown(report)
     out = Path(args.out)
