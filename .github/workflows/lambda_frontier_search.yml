@@ -146,25 +146,26 @@ jobs:
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
-          need = not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
+          need = not Path("downloads/competition/verifiers/dfthcsos/scoreinfra/dfthc_math.py").is_file()
+          need = need or not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
           need = need or not Path("downloads/competition/kickmix/kickmix.so").is_file()
           if not need:
               print("competition bundle already present.")
               raise SystemExit(0)
           client = KaggleClient(work_dir=".")
           last = None
-          for attempt in (1, 2, 3):
+          for attempt in (1, 2, 3, 4):
               try:
-                  files = client.download_competition_files(output_dir="downloads")
-                  print(f"downloaded {len(files)} files")
+                  files = client.download_competition_essentials(output_dir="downloads")
+                  print(f"downloaded/verified {len(files)} essential competition files")
                   last = None
                   break
               except Exception as exc:
                   last = exc
-                  print(f"attempt {attempt}: {type(exc).__name__}: {exc}")
+                  print(f"essentials attempt {attempt}: {type(exc).__name__}: {exc}")
                   time.sleep(30 * attempt)
           if last is not None:
-              print(f"::error::competition bundle fetch failed: {last}")
+              print(f"::error::competition essentials fetch failed: {last}")
               sys.exit(1)
           PY
 
