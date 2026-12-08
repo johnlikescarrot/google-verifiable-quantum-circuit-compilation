@@ -26,7 +26,9 @@ permissions:
   actions: write
 
 concurrency:
-  group: repo-sync-main
+  # Keep research downloads on separate refs from scheduled/main sync runs so a
+  # pending harvest is not silently superseded by unrelated repo-sync work.
+  group: download-top10-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
