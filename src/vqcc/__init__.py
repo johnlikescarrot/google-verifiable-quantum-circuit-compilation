@@ -9,6 +9,7 @@ REF_COST = {
     "dfthcsos": 3355599588.3155365,
 }
 
+# Latest public leaderboard record observed by the read-only Kaggle probe on 2026-12-08.
 TARGET_GM_SCORE = 35.60678
 MAX_DAILY_SUBMISSIONS = 5
 MAX_GIT_FILE_BYTES = 95 * 1024 * 1024

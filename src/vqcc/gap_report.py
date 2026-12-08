@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from vqcc import REF_COST
+from vqcc import REF_COST, TARGET_GM_SCORE
 from vqcc.score_model import (
     DQI_SHOTS,
     T_PER_TOFFOLI,
@@ -269,7 +269,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Report the per-task gap to a target VQCC score")
     ap.add_argument("--summary", default="artifacts/verification_summary.json")
-    ap.add_argument("--target", type=float, default=35.60678)
+    ap.add_argument("--target", type=float, default=TARGET_GM_SCORE)
     ap.add_argument("--salt", default=None, help="salt key to analyse (default: default salt)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--out", default=None)

@@ -63,7 +63,7 @@ Kaggle evaluates submissions using a private `--salt` seed and enforces a strict
 
 1. **Multi-Salt Gate:** Requires `all_salts_pass == true` in `artifacts/verification_summary.json` across `["", "private-1", "private-2", "private-3"]` and verifies `submission.zip` SHA-256 integrity.
 2. **Monotonic Gate:** Requires `worst_salt_gm_score > best_local_worst_salt_gm_score` and `submission_zip_sha256 != best_submission_sha256`.
-3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.49916` (`TARGET_GM_SCORE`) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
+3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.60678` (`TARGET_GM_SCORE`, the latest public record observed on 2026-12-08) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
 4. **Confirmed Polling:** Polls Kaggle submission history with bounded backoff until `COMPLETE` or `ERROR` before updating `state/best_submission.json`.
 
 ## Two-Way Repository Synchronization (`R4`)
@@ -138,3 +138,8 @@ PYTHONPATH=src pytest -v -m "not integration" tests/
 | Recorded Submissions | `1` (ref `59500120`, 2026-12-07T16:26Z) |
 | Last Checked (UTC) | `2026-12-07T16:26:01Z` |
 <!-- SYNC_STATUS_END -->
+
+The target is based on the read-only Kaggle probe from 2026-12-08T03:49:47Z, which
+observed a public leaderboard high of `35.60678` (GitHub Actions run
+[47981756498](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/47981756498)).
+This is a dated observation, not a guarantee that the leaderboard has not changed since.
