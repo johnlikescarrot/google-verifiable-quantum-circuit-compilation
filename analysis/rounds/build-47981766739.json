@@ -1,0 +1,689 @@
+{
+  "generated_at_utc": "2026-12-08T07:04:20.761044+00:00",
+  "stage": "B",
+  "submission_zip_path": "artifacts/submission.zip",
+  "submission_zip_sha256": "2e807732836cf9d750d59f40fc4df6790aadee689ad528d99a2e49488e4a46ab",
+  "submission_zip_bytes": 154622042,
+  "salts_tested": [
+    "",
+    "private-1",
+    "private-2",
+    "private-3"
+  ],
+  "all_salts_pass": true,
+  "default_salt": {
+    "gm_score": 14.108630309494238,
+    "invsqrt": {
+      "status": "PASS",
+      "cost": 60127.73771509798,
+      "ratio": 34.539370889947975,
+      "num_qubits": 36,
+      "toffoli_equivalent": 1670.2149365304995,
+      "toffoli_count": 1433.249215422001,
+      "rotation_count": 33.0,
+      "sha256": "74b018f7a5ad93e8f699f3503091ebf2f82e499dd6e0a29553538824466cdd7c",
+      "error": null
+    },
+    "dqi": {
+      "status": "PASS",
+      "cost": 305026837208.251,
+      "ratio": 80.12233876649803,
+      "num_qubits": 900,
+      "toffoli_count": 316115.873359375,
+      "failed_shots": 0,
+      "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44",
+      "error": null
+    },
+    "dfthcsos": {
+      "status": "PASS",
+      "cost": 3306614851.456352,
+      "ratio": 1.0148141646547102,
+      "num_qubits": 730,
+      "toffoli_count": 93237.0,
+      "error_1": 0.00324245953037087,
+      "error_2": 0.018685164650716336,
+      "e_gap": 3.9149384324555285,
+      "lambda_raw": 303.3899093082523,
+      "lambda_eff": 48.581672357075476,
+      "submission_sha256": "b740406655726f1f72b8f557233dd2736a554f9f3ae7b151c81384f4d4b289a1",
+      "error": null
+    }
+  },
+  "per_salt": {
+    "": {
+      "gm_score": 14.108630309494238,
+      "all_pass": true,
+      "invsqrt_cost": 60127.73771509798,
+      "dqi_cost": 305026837208.251,
+      "dfthcsos_cost": 3306614851.456352
+    },
+    "private-1": {
+      "gm_score": 14.108664327056188,
+      "all_pass": true,
+      "invsqrt_cost": 60127.76860482738,
+      "dqi_cost": 305024474150.7025,
+      "dfthcsos_cost": 3306614851.456352
+    },
+    "private-2": {
+      "gm_score": 14.108667492008097,
+      "all_pass": true,
+      "invsqrt_cost": 60127.74050735593,
+      "dqi_cost": 305024411411.993,
+      "dfthcsos_cost": 3306614851.456352
+    },
+    "private-3": {
+      "gm_score": 14.10867972526709,
+      "all_pass": true,
+      "invsqrt_cost": 60127.82142575081,
+      "dqi_cost": 305023207484.61365,
+      "dfthcsos_cost": 3306614851.456352
+    }
+  },
+  "worst_salt_gm_score": 14.108630309494238,
+  "candidate_provenance": {
+    "invsqrt": "optimized(manifest:kozykappa/vqcc-33-62521-sota-apex-tightness-audit) (74b018f7a5ad)",
+    "dqi": "manifest:kozykappa/vqcc-33-62521-sota-apex-tightness-audit (0af13d330e75)",
+    "dfthcsos": "optimized(sample_submission) (40382cf7b5d5)"
+  },
+  "optimizer_diagnostics": {
+    "invsqrt": {
+      "status": "ok",
+      "improved": true,
+      "baseline_cost": 60127.786384860774,
+      "optimized_cost": 60127.76860482738,
+      "elapsed_s": 2694.934,
+      "error": null,
+      "metrics": {
+        "structural": {
+          "dead_branches_pruned": 0,
+          "zero_rotations_removed": 0,
+          "z_pow_folded": 0,
+          "gates_cancelled": 2,
+          "qubits_before": 36,
+          "qubits_after": 36
+        },
+        "cx_swaps": 8,
+        "cx_seed": 1,
+        "rotations": {
+          "status": "ok",
+          "selection": "none",
+          "search": {
+            "status": "skipped"
+          },
+          "n_rot_before": 33,
+          "n_rot_after": 33,
+          "margin_before": 58803256.0,
+          "margin_after": 58803291.78188944,
+          "rotation_t_before": 943.363177663356,
+          "rotation_t_after": 943.3631614400908,
+          "toffoli_equiv_saving": 4.055816305026383e-06
+        },
+        "strategy1b": {
+          "status": "skipped_baseline_below_threshold",
+          "baseline_cost": 60127.786384860774,
+          "threshold": 65000.0
+        }
+      }
+    },
+    "dfthcsos": {
+      "status": "ok",
+      "improved": true,
+      "baseline_cost": 3355599588.3155375,
+      "optimized_cost": 3306614851.456352,
+      "elapsed_s": 2415.0,
+      "error": null,
+      "metrics": {
+        "loader": {
+          "gates_cancelled": 0,
+          "max_qubits": 119
+        },
+        "weights": {
+          "status": "improved",
+          "gauge": {
+            "gauge_accepted": true,
+            "gram_drift": 1.5248045881488537e-12,
+            "lambda_eff_before": 49.30136925057439,
+            "lambda_eff_after": 48.89311783765836
+          },
+          "refit": {
+            "lambda_eff_before": 48.89311783765836,
+            "lambda_eff_after": 48.581672357075476,
+            "error_1": 0.0032424595303726274,
+            "error_2": 0.018685164652401103,
+            "E_gap": 3.9149384324555285,
+            "Lambda": 303.38990930825236,
+            "feasible": true,
+            "owlqn_iters": 72
+          }
+        },
+        "compact": {
+          "status": "ok",
+          "candidates": [
+            {
+              "shape": [
+                9,
+                127,
+                45
+              ],
+              "brot": 7,
+              "feasible": false,
+              "metrics": {
+                "error_1": 0.19252185712238928,
+                "error_2": 0.5014241107167802,
+                "Lambda": 917.7997643395385,
+                "E_gap": 12.778626488736336,
+                "lambda_eff": 152.62092734927197,
+                "gap_in_domain": true
+              }
+            },
+            {
+              "shape": [
+                9,
+                127,
+                45
+              ],
+              "brot": 6,
+              "feasible": false,
+              "metrics": {
+                "error_1": 0.4620294114848238,
+                "error_2": 0.8486010796024006,
+                "Lambda": 899.9705683252291,
+                "E_gap": 6.272849382541608,
+                "lambda_eff": 106.07266852621845,
+                "gap_in_domain": true
+              }
+            },
+            {
+              "shape": [
+                9,
+                127,
+                45
+              ],
+              "brot": 8,
+              "feasible": false,
+              "metrics": {
+                "error_1": 0.06649819247009534,
+                "error_2": 0.27618974513979416,
+                "Lambda": 926.8298243215845,
+                "E_gap": 7.876729489045829,
+                "lambda_eff": 120.57666751771826,
+                "gap_in_domain": true
+              }
+            },
+            {
+              "shape": [
+                8,
+                127,
+                45
+              ],
+              "brot": 7,
+              "feasible": false,
+              "metrics": {
+                "error_1": 0.19238044076062444,
+                "error_2": 0.5110425556279646,
+                "Lambda": 993.2886803551747,
+                "E_gap": 11.98786295661921,
+                "lambda_eff": 153.85417867140066,
+                "gap_in_domain": true
+              }
+            },
+            {
+              "shape": [
+                9,
+                114,
+                45
+              ],
+              "brot": 7,
+              "feasible": false,
+              "metrics": {
+                "error_1": 0.18481743584681748,
+                "error_2": 0.47787459302863666,
+                "Lambda": 902.8461645333829,
+                "E_gap": 10.353138014706929,
+                "lambda_eff": 136.33559486859716,
+                "gap_in_domain": true
+              }
+            },
+            {
+              "shape": [
+                9,
+                105,
+                45
+              ],
+              "brot": 7,
+              "feasible": false,
+              "metrics": {
+                "error_1": 0.17439956806418697,
+                "error_2": 0.4764415339193122,
+                "Lambda": 876.1930621349447,
+                "E_gap": 10.072053032912663,
+                "lambda_eff": 132.47142984617022,
+                "gap_in_domain": true
+              }
+            },
+            {
+              "shape": [
+                8,
+                118,
+                45
+              ],
+              "brot": 7,
+              "feasible": false,
+              "metrics": {
+                "error_1": 0.19499686316769896,
+                "error_2": 0.5014219331665016,
+                "Lambda": 952.4086753870266,
+                "E_gap": 10.762015279589832,
+                "lambda_eff": 142.77202968712066,
+                "gap_in_domain": true
+              }
+            },
+            {
+              "shape": [
+                9,
+                127,
+                60
+              ],
+              "brot": 7,
+              "feasible": false,
+              "metrics": {
+                "error_1": 0.1847979140327811,
+                "error_2": 0.49648867866929025,
+                "Lambda": 937.9629357178368,
+                "E_gap": 12.246867080692027,
+                "lambda_eff": 151.07689779516892,
+                "gap_in_domain": true
+              }
+            },
+            {
+              "shape": [
+                10,
+                114,
+                50
+              ],
+              "brot": 7,
+              "feasible": false,
+              "metrics": {
+                "error_1": 0.2027442322400819,
+                "error_2": 0.4947092337251046,
+                "Lambda": 885.1771792187684,
+                "E_gap": 13.57874552526846,
+                "lambda_eff": 154.4500210188824,
+                "gap_in_domain": true
+              }
+            }
+          ]
+        },
+        "anf": {
+          "tried_J": [
+            {
+              "J": 1,
+              "status": "error",
+              "error": "GF(2) ANF synthesis failed to achieve exactness on A=3976, D=91"
+            },
+            {
+              "J": 2,
+              "status": "error",
+              "error": "GF(2) ANF synthesis failed to achieve exactness on A=3976, D=91"
+            },
+            {
+              "J": 3,
+              "status": "error",
+              "error": "GF(2) ANF synthesis failed to achieve exactness on A=3976, D=89"
+            },
+            {
+              "J": 4,
+              "status": "error",
+              "error": "GF(2) ANF synthesis failed to achieve exactness on A=3976, D=77"
+            },
+            {
+              "J": 5,
+              "status": "error",
+              "error": "GF(2) ANF synthesis failed to achieve exactness on A=3976, D=65"
+            },
+            {
+              "J": 6,
+              "status": "error",
+              "error": "GF(2) ANF synthesis failed to achieve exactness on A=3976, D=53"
+            },
+            {
+              "J": 7,
+              "status": "error",
+              "error": "GF(2) ANF synthesis failed to achieve exactness on A=3976, D=41"
+            },
+            {
+              "J": 8,
+              "status": "error",
+              "error": "GF(2) ANF synthesis failed to achieve exactness on A=3976, D=29"
+            }
+          ]
+        },
+        "jsweep": {
+          "status": "error",
+          "error": "cannot import name 'heuristic_costs' from 'dfthcsos.scoreinfra.costs_prepare' (/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/competition/verifiers/dfthcsos/scoreinfra/costs_prepare.py)"
+        },
+        "brot": {
+          "status": "ok",
+          "candidates": [
+            {
+              "target_brot": 6,
+              "gauge_accepted": false,
+              "refit_feasible": false,
+              "error_1": 2.3780369040569544,
+              "error_2": 0.596030264554819,
+              "E_gap": 11.020811193247937,
+              "Lambda": 310.49578206904636,
+              "lambda_eff": 81.99007562875167,
+              "feasible": false
+            },
+            {
+              "target_brot": 5,
+              "gauge_accepted": false,
+              "refit_feasible": false,
+              "error_1": 4.8186705817268125,
+              "error_2": 1.1009638288462784,
+              "E_gap": 20.83828038545107,
+              "Lambda": 320.3132512612485,
+              "lambda_eff": 113.64559275436947,
+              "feasible": false
+            }
+          ]
+        },
+        "collapse": {
+          "status": "ok",
+          "base_lambda_eff": 48.581672357075476,
+          "candidates": [
+            {
+              "name": "scale0.8",
+              "feasible": false,
+              "lambda_eff": 127.11950943256086,
+              "E_gap": 26.98031579655799,
+              "Lambda": 312.95606853147586,
+              "error_1": 0.6560174121683721,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "scale0.6",
+              "feasible": false,
+              "lambda_eff": 185.47917021574526,
+              "E_gap": 57.50732232468363,
+              "Lambda": 327.86794081603864,
+              "error_1": 1.4407814722542218,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "scale0.4",
+              "feasible": false,
+              "lambda_eff": 234.80069276191765,
+              "E_gap": 92.2661610581672,
+              "Lambda": 344.8957292032821,
+              "error_1": 2.1774032869771482,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "scale0.3",
+              "feasible": false,
+              "lambda_eff": 257.73073215289037,
+              "E_gap": 111.2325175019214,
+              "Lambda": 354.2030919354092,
+              "error_1": 2.5796188356716065,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "scale0.2",
+              "feasible": false,
+              "lambda_eff": 279.8874231386997,
+              "E_gap": 131.25683199701234,
+              "Lambda": 364.0394336932066,
+              "error_1": 2.9456008524455184,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "scale0.1",
+              "feasible": false,
+              "lambda_eff": 301.4394919290998,
+              "E_gap": 152.33910454345096,
+              "Lambda": 374.40475447667416,
+              "error_1": 3.338122827561012,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "scale0.05",
+              "feasible": false,
+              "lambda_eff": 312.02752561109656,
+              "E_gap": 163.27697508591882,
+              "Lambda": 379.78578200303434,
+              "error_1": 3.5403057038739845,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "scale0.02",
+              "feasible": false,
+              "lambda_eff": 318.32729296665,
+              "E_gap": 169.96665237756315,
+              "Lambda": 383.0778760019308,
+              "error_1": 3.629607020910492,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "scale0",
+              "feasible": false,
+              "lambda_eff": 322.50644528960834,
+              "E_gap": 174.47933514122633,
+              "Lambda": 385.2990542858121,
+              "error_1": 3.701658823384454,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "top1",
+              "feasible": false,
+              "lambda_eff": 60.83586339308364,
+              "E_gap": 6.160866215606802,
+              "Lambda": 303.44422492383876,
+              "error_1": 1.0305153175418105,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "top2",
+              "feasible": false,
+              "lambda_eff": 79.4879564799074,
+              "E_gap": 10.529187935968366,
+              "Lambda": 305.303650340405,
+              "error_1": 1.4274563913940994,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "top4",
+              "feasible": false,
+              "lambda_eff": 107.41272216187275,
+              "E_gap": 19.241811595515173,
+              "Lambda": 309.42357315452546,
+              "error_1": 2.5981048450767723,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "top8",
+              "feasible": false,
+              "lambda_eff": 140.0295769469133,
+              "E_gap": 32.702005235310935,
+              "Lambda": 316.15345018681705,
+              "error_1": 3.232511658919502,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "rand0.5_0",
+              "feasible": false,
+              "lambda_eff": 346.57650143491855,
+              "E_gap": 189.3470405866792,
+              "Lambda": 411.85637927729556,
+              "error_1": 3.8367204698004067,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "rand0.5_1",
+              "feasible": false,
+              "lambda_eff": 343.1300709303026,
+              "E_gap": 185.91155148283724,
+              "Lambda": 409.6070129495157,
+              "error_1": 3.542770068502213,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "rand0.2_0",
+              "feasible": false,
+              "lambda_eff": 328.58016245791083,
+              "E_gap": 176.43730586692982,
+              "Lambda": 394.17697232169826,
+              "error_1": 3.768628865360029,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "rand0.2_1",
+              "feasible": false,
+              "lambda_eff": 327.9959957054433,
+              "E_gap": 176.111722899881,
+              "Lambda": 393.490875733359,
+              "error_1": 3.7275577236186157,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "rand0.05_0",
+              "feasible": false,
+              "lambda_eff": 323.65953193211857,
+              "E_gap": 174.58293468975535,
+              "Lambda": 387.30788302913413,
+              "error_1": 3.705949754909701,
+              "error_2": 0.018685164652401103
+            },
+            {
+              "name": "rand0.05_1",
+              "feasible": false,
+              "lambda_eff": 323.65627282069335,
+              "E_gap": 174.5968649643837,
+              "Lambda": 387.2848696887015,
+              "error_1": 3.7057839156382664,
+              "error_2": 0.018685164652401103
+            }
+          ],
+          "accepted": {}
+        }
+      }
+    },
+    "dqi": {
+      "status": "no_improvement",
+      "improved": false,
+      "baseline_cost": 305026837208.251,
+      "optimized_cost": 305026837208.251,
+      "elapsed_s": 2307.34,
+      "error": null,
+      "metrics": {
+        "input_bytes": 1014609960,
+        "baseline_all_salts_pass": true,
+        "free_disk_bytes": 89450004480,
+        "streaming_kmx_attempted": true,
+        "gates_cancelled": 107890,
+        "qubits_before": 900,
+        "qubits_after": 900,
+        "protected_syndrome_qubits": 840,
+        "lines_in": 132100188,
+        "lines_out": 131992298,
+        "peak_live_ancillas": 60,
+        "peak_live_at_line": 82357112,
+        "peak_live_ancilla_ids": [
+          1,
+          2,
+          5,
+          7,
+          9,
+          15,
+          26,
+          30,
+          40,
+          44,
+          48,
+          54,
+          63,
+          67,
+          69,
+          72,
+          78,
+          81,
+          83,
+          85,
+          97,
+          98,
+          103,
+          112,
+          115,
+          121,
+          123,
+          128,
+          131,
+          146,
+          151,
+          156,
+          162,
+          163,
+          168,
+          179,
+          188,
+          189,
+          190,
+          210,
+          215,
+          217,
+          219,
+          232,
+          243,
+          255,
+          261,
+          276,
+          277,
+          280,
+          287,
+          291,
+          307,
+          328,
+          347,
+          359,
+          379,
+          385,
+          429,
+          837
+        ],
+        "ancilla_interval_span_max": 12348700,
+        "ancilla_generations": 10973,
+        "kmb_redraws_tried": 4,
+        "selected_variant": "baseline"
+      }
+    }
+  },
+  "portfolio_selection": {
+    "strategy": "maximize worst-salt geometric mean, then default-salt score",
+    "salts": [
+      "",
+      "private-1",
+      "private-2",
+      "private-3"
+    ],
+    "valid_candidate_counts": {
+      "invsqrt": 2,
+      "dqi": 1,
+      "dfthcsos": 2
+    },
+    "combinations_scored": 4,
+    "total_combinations": 4,
+    "selected_worst_salt_gm_score": 14.108630309494238,
+    "selected_default_salt_gm_score": 14.108630309494238,
+    "selection_status": "selected"
+  },
+  "published": false,
+  "monotonic_gate": {
+    "incumbent_worst_salt_gm": 33.62502,
+    "min_gm_margin": 0.0,
+    "candidate_worst_salt_gm": 14.108630309494238,
+    "passed": false,
+    "required_worst_salt_gm": 33.62502
+  },
+  "rejected_archive": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/artifacts/submission.zip.rejected"
+}
