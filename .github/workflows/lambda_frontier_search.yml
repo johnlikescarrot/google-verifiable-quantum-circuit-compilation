@@ -155,7 +155,11 @@ jobs:
           last = None
           for attempt in (1, 2, 3):
               try:
-                  files = client.download_competition_files(output_dir="downloads")
+                  # Only the kickmix runtime + verifier sources are needed (the full
+                  # competition bundle is ~2.3 GB and is rate-limited); the essentials
+                  # tree includes verifiers/dfthcsos/scoreinfra/*.py that
+                  # vqcc.lambda_frontier.load_reference_integrals imports.
+                  files = client.download_competition_essentials(output_dir="downloads")
                   print(f"downloaded {len(files)} files")
                   last = None
                   break
