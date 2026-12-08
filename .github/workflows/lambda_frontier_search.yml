@@ -151,11 +151,25 @@ jobs:
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
-          need = not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
-          need = need or not Path("downloads/competition/kickmix/kickmix.so").is_file()
-          if not need:
+          # Every file the search actually imports, not just two of them: run
+          # 20261208T045915Z reported "already present" off the FCIDUMP alone while
+          # verifiers/dfthcsos/{verify.py,scoreinfra} were missing from the cache,
+          # and load_reference_integrals then raised FileNotFoundError.
+          REQUIRED = (
+              "kickmix/kickmix.so",
+              "verifiers/dfthcsos/verify.py",
+              "verifiers/dfthcsos/FeMoCo76o113e.fcidump",
+              "verifiers/dfthcsos/scoreinfra/dfthc_math.py",
+              "verifiers/dfthcsos/scoreinfra/costs_prepare.py",
+              "verifiers/dfthcsos/scoreinfra/circuits.py",
+              "verifiers/dfthcsos/scoreinfra/reference.py",
+          )
+          base = Path("downloads/competition")
+          missing = [rel for rel in REQUIRED if not (base / rel).is_file()]
+          if not missing:
               print("competition bundle already present.")
               raise SystemExit(0)
+          print("missing:", missing)
           client = KaggleClient(work_dir=".")
           last = None
           for attempt in (1, 2, 3):
@@ -166,6 +180,9 @@ jobs:
                   # vqcc.lambda_frontier.load_reference_integrals imports.
                   files = client.download_competition_essentials(output_dir="downloads")
                   print(f"downloaded {len(files)} files")
+                  still = [rel for rel in REQUIRED if not (base / rel).is_file()]
+                  if still:
+                      raise FileNotFoundError(f"still missing after download: {still}")
                   last = None
                   break
               except Exception as exc:
