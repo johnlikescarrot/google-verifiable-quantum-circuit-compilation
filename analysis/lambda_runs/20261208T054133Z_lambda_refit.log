@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_refit.py", line 494, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_refit.py", line 450, in main
+    model = model_from_archive(
+        args.submission,
+    ...<3 lines>...
+        h2_i=payload["H2_I"],
+    )
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_frontier.py", line 680, in model_from_archive
+    return LambdaModel(
+        u=u,
+    ...<9 lines>...
+        energy_upper=_pick("energy_upper"),
+    )
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_frontier.py", line 308, in __init__
+    np.einsum("pq,rs->pqrs", self.S, eye) + np.einsum("pq,rs->pqrs", eye, self.S)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/numpy/_core/einsumfunc.py", line 1608, in einsum
+    return c_einsum(*operands, **kwargs)
+ValueError: einstein sum subscripts string contains too many subscripts for operand 0
