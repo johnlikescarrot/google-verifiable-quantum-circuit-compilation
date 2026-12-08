@@ -53,6 +53,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -522,7 +523,29 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
     ref_fn = getattr(_verify, "load_reference", None)
     if not callable(ref_fn):
         raise RuntimeError("dfthcsos.verify.load_reference is unavailable in this bundle")
-    ref = ref_fn()
+    ref: Any = None
+    errors: list[BaseException] = []
+    for i, attempt in enumerate(
+        (
+            lambda: ref_fn(),
+            lambda: ref_fn(str(fcidump)),
+            lambda: ref_fn(),
+        )
+    ):
+        if i == 2:
+            os.environ.setdefault("DFTHC_INPUTS", str(vdir / "dfthcsos"))
+        try:
+            ref = attempt()
+            break
+        except TypeError as exc:  # wrong arity / positional contract
+            errors.append(exc)
+        except Exception as exc:  # bundle resolves the FCIDUMP itself
+            errors.append(exc)
+    if ref is None:
+        raise RuntimeError(
+            "dfthcsos.verify.load_reference could not be called with this bundle: "
+            + "; ".join(f"{type(e).__name__}: {e}" for e in errors)
+        )
     # `ReferenceIntegrals` is bundle-defined; accept dataclass, mapping or attrs.
     def _get(name: str) -> Any:
         if isinstance(ref, dict):

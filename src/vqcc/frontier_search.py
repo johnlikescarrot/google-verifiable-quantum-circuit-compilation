@@ -450,11 +450,19 @@ def load_bundle_reference(verifiers_dir: Path | str) -> dict[str, Any]:
         from dfthcsos import verify as _verify  # type: ignore
     except Exception:
         return {}
+    fcidump = vdir / "dfthcsos" / "FeMoCo76o113e.fcidump"
+    import os as _os
+
     for attr in ("load_reference", "load_inputs", "reference_integrals"):
         fn = getattr(_verify, attr, None)
-        if callable(fn):
+        if not callable(fn):
+            continue
+        for i, attempt in enumerate((lambda: fn(), lambda: fn(str(fcidump)))):
+            if i == 1:
+                _os.environ.setdefault("DFTHC_INPUTS", str(vdir / "dfthcsos"))
             try:
-                return dict(fn())
+                value = attempt()
+                return dict(value) if isinstance(value, dict) else {}
             except Exception:
                 continue
     return {}
