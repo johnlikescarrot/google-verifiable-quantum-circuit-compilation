@@ -1,0 +1,509 @@
+# job log for run 47983614047
+47983614047 Local Frontier Probe completed/success main workflow_dispatch
+
+# full log for run 47983614047
+probe	Set up job	﻿2026-12-08T04:12:49.7847297Z Current runner version: '2.338.2'
+probe	Set up job	2026-12-08T04:12:49.7869120Z ##[group]Runner Image Provisioner
+probe	Set up job	2026-12-08T04:12:49.7869829Z Hosted Compute Agent
+probe	Set up job	2026-12-08T04:12:49.7870389Z Version: 20261111.635
+probe	Set up job	2026-12-08T04:12:49.7870951Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+probe	Set up job	2026-12-08T04:12:49.7871625Z Build Date: 2026-11-11T01:49:01Z
+probe	Set up job	2026-12-08T04:12:49.7872209Z Worker ID: {fbfcab3b-544f-4a47-9a25-0d90e4516b8d}
+probe	Set up job	2026-12-08T04:12:49.7872804Z Region: eastus2
+probe	Set up job	2026-12-08T04:12:49.7873301Z Cloud: Azure
+probe	Set up job	2026-12-08T04:12:49.7873789Z ##[endgroup]
+probe	Set up job	2026-12-08T04:12:49.7874855Z ##[group]Operating System
+probe	Set up job	2026-12-08T04:12:49.7875474Z Ubuntu
+probe	Set up job	2026-12-08T04:12:49.7875911Z 26.04.1
+probe	Set up job	2026-12-08T04:12:49.7876390Z LTS
+probe	Set up job	2026-12-08T04:12:49.7876857Z ##[endgroup]
+probe	Set up job	2026-12-08T04:12:49.7877563Z ##[group]Runner Image
+probe	Set up job	2026-12-08T04:12:49.7878129Z Image: ubuntu-26.04
+probe	Set up job	2026-12-08T04:12:49.7878648Z Version: 20261129.15.1
+probe	Set up job	2026-12-08T04:12:49.7879595Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+probe	Set up job	2026-12-08T04:12:49.7881024Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+probe	Set up job	2026-12-08T04:12:49.7881810Z ##[endgroup]
+probe	Set up job	2026-12-08T04:12:49.7882756Z ##[group]GITHUB_TOKEN Permissions
+probe	Set up job	2026-12-08T04:12:49.7884391Z Actions: write
+probe	Set up job	2026-12-08T04:12:49.7884893Z Contents: write
+probe	Set up job	2026-12-08T04:12:49.7885739Z Metadata: read
+probe	Set up job	2026-12-08T04:12:49.7886245Z ##[endgroup]
+probe	Set up job	2026-12-08T04:12:49.7888318Z Secret source: Actions
+probe	Set up job	2026-12-08T04:12:49.7889103Z Cache mode: write
+probe	Set up job	2026-12-08T04:12:49.7889920Z Prepare workflow directory
+probe	Set up job	2026-12-08T04:12:49.8236402Z Prepare all required actions
+probe	Set up job	2026-12-08T04:12:49.8317416Z Getting action download info
+probe	Set up job	2026-12-08T04:12:49.9800746Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+probe	Set up job	2026-12-08T04:12:50.0885254Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+probe	Set up job	2026-12-08T04:12:50.2328526Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+probe	Set up job	2026-12-08T04:12:50.4163243Z Complete job name: probe
+probe	Run actions/checkout@v4	﻿2026-12-08T04:12:50.4860948Z ##[group]Run actions/checkout@v4
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4861642Z with:
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4861993Z   fetch-depth: 0
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4862540Z   repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4865892Z   token: ***
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4866244Z   ssh-strict: true
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4866603Z   ssh-user: git
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4866968Z   persist-credentials: true
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4867523Z   clean: true
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4867885Z   sparse-checkout-cone-mode: true
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4868304Z   fetch-tags: false
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4868664Z   show-progress: true
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4869029Z   lfs: false
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4869463Z   submodules: false
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4869981Z   set-safe-directory: true
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4870609Z   allow-unsafe-pr-checkout: false
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.4871623Z ##[endgroup]
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6824105Z Syncing repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6826691Z ##[group]Getting Git version info
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6828164Z Working directory is '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6830043Z [command]/usr/bin/git version
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6830702Z git version 2.56.1
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6839797Z ##[endgroup]
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6851946Z Temporarily overriding HOME='/home/runner/work/_temp/0e670343-5862-477b-b498-095b019c7437' before making global git config changes
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6854170Z Adding repository directory to the temporary git global config as a safe directory
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6857396Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6909140Z Deleting the contents of '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6912141Z ##[group]Initializing the repository
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6915241Z [command]/usr/bin/git init /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6985625Z hint: Using 'master' as the name for the initial branch. This default branch name
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6987365Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6988884Z hint: to use in all of your new repositories, which will suppress this warning,
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6990136Z hint: call:
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6990847Z hint:
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6991720Z hint: 	git config --global init.defaultBranch <name>
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6992742Z hint:
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6993702Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6995168Z hint: 'development'. The just-created branch can be renamed via this command:
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6996403Z hint:
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6997298Z hint: 	git branch -m <name>
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.6999036Z hint:
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7000234Z hint: Disable this message with "git config set advice.defaultBranchName false"
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7003482Z Initialized empty Git repository in /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/.git/
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7006820Z [command]/usr/bin/git remote add origin https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7044957Z ##[endgroup]
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7046128Z ##[group]Disabling automatic garbage collection
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7049882Z [command]/usr/bin/git config --local gc.auto 0
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7080833Z ##[endgroup]
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7081921Z ##[group]Setting up auth
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7086467Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7120590Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7521016Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7541986Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7832568Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.7862607Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.8113723Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.8185877Z ##[endgroup]
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.8186621Z ##[group]Fetching the repository
+probe	Run actions/checkout@v4	2026-12-08T04:12:50.8197460Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5374168Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5377314Z  * [new branch]      arena/0252b5bf-google-verifiable-quantum-circ -> origin/arena/0252b5bf-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5379954Z  * [new branch]      arena/0c003e38-google-verifiable-quantum-circ -> origin/arena/0c003e38-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5382859Z  * [new branch]      arena/0feae576-google-verifiable-quantum-circ -> origin/arena/0feae576-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5386369Z  * [new branch]      arena/122eb94e-google-verifiable-quantum-circ -> origin/arena/122eb94e-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5390107Z  * [new branch]      arena/1534a7a7-google-verifiable-quantum-circ -> origin/arena/1534a7a7-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5393706Z  * [new branch]      arena/188c1e07-google-verifiable-quantum-circ -> origin/arena/188c1e07-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5397714Z  * [new branch]      arena/205cca08-google-verifiable-quantum-circ -> origin/arena/205cca08-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5400506Z  * [new branch]      arena/209e759e-google-verifiable-quantum-circ -> origin/arena/209e759e-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5403849Z  * [new branch]      arena/278b671d-google-verifiable-quantum-circ -> origin/arena/278b671d-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5407327Z  * [new branch]      arena/31419a2d-google-verifiable-quantum-circ -> origin/arena/31419a2d-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5410355Z  * [new branch]      arena/3c8b6617-google-verifiable-quantum-circ -> origin/arena/3c8b6617-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5413322Z  * [new branch]      arena/413f92a3-google-verifiable-quantum-circ -> origin/arena/413f92a3-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5416203Z  * [new branch]      arena/495b1170-google-verifiable-quantum-circ -> origin/arena/495b1170-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5420090Z  * [new branch]      arena/53661aeb-google-verifiable-quantum-circ -> origin/arena/53661aeb-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5424623Z  * [new branch]      arena/53a3918d-google-verifiable-quantum-circ -> origin/arena/53a3918d-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5429342Z  * [new branch]      arena/58371121-google-verifiable-quantum-circ -> origin/arena/58371121-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5433260Z  * [new branch]      arena/583d9b73-google-verifiable-quantum-circ -> origin/arena/583d9b73-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5436294Z  * [new branch]      arena/5ac217cf-dft-brot-jsweep -> origin/arena/5ac217cf-dft-brot-jsweep
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5438344Z  * [new branch]      arena/5ac217cf-dft-collapse -> origin/arena/5ac217cf-dft-collapse
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5440299Z  * [new branch]      arena/5ac217cf-fetch-run-log -> origin/arena/5ac217cf-fetch-run-log
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5443567Z  * [new branch]      arena/60aa2250-google-verifiable-quantum-circ -> origin/arena/60aa2250-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5446558Z  * [new branch]      arena/61ee418a-google-verifiable-quantum-circ -> origin/arena/61ee418a-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5450433Z  * [new branch]      arena/686667db-google-verifiable-quantum-circ -> origin/arena/686667db-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5454944Z  * [new branch]      arena/6b10af05-google-verifiable-quantum-circ -> origin/arena/6b10af05-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5459612Z  * [new branch]      arena/6b2337c3-google-verifiable-quantum-circ -> origin/arena/6b2337c3-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5463944Z  * [new branch]      arena/6ee37fea-google-verifiable-quantum-circ -> origin/arena/6ee37fea-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5468359Z  * [new branch]      arena/6f66fe5d-google-verifiable-quantum-circ -> origin/arena/6f66fe5d-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5472688Z  * [new branch]      arena/71188850-google-verifiable-quantum-circ -> origin/arena/71188850-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5476613Z  * [new branch]      arena/74f61677-google-verifiable-quantum-circ -> origin/arena/74f61677-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5480333Z  * [new branch]      arena/76b74e5a-google-verifiable-quantum-circ -> origin/arena/76b74e5a-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5483865Z  * [new branch]      arena/80777b57-google-verifiable-quantum-circ -> origin/arena/80777b57-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5487286Z  * [new branch]      arena/87f1c5d7-google-verifiable-quantum-circ -> origin/arena/87f1c5d7-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5490485Z  * [new branch]      arena/8d3f05fb-google-verifiable-quantum-circ -> origin/arena/8d3f05fb-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5493908Z  * [new branch]      arena/8d954ee2-google-verifiable-quantum-circ -> origin/arena/8d954ee2-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5497250Z  * [new branch]      arena/8ef60a14-google-verifiable-quantum-circ -> origin/arena/8ef60a14-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5500399Z  * [new branch]      arena/9e5982cd-google-verifiable-quantum-circ -> origin/arena/9e5982cd-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5503519Z  * [new branch]      arena/a252a518-google-verifiable-quantum-circ -> origin/arena/a252a518-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5506681Z  * [new branch]      arena/a2f37224-google-verifiable-quantum-circ -> origin/arena/a2f37224-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5510254Z  * [new branch]      arena/b0603048-google-verifiable-quantum-circ -> origin/arena/b0603048-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5513393Z  * [new branch]      arena/b49434f3-google-verifiable-quantum-circ -> origin/arena/b49434f3-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5516529Z  * [new branch]      arena/b7637629-google-verifiable-quantum-circ -> origin/arena/b7637629-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5519719Z  * [new branch]      arena/bad14830-google-verifiable-quantum-circ -> origin/arena/bad14830-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5522757Z  * [new branch]      arena/c049f388-google-verifiable-quantum-circ -> origin/arena/c049f388-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5525813Z  * [new branch]      arena/c141ffa7-google-verifiable-quantum-circ -> origin/arena/c141ffa7-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5529047Z  * [new branch]      arena/c1f0699d-google-verifiable-quantum-circ -> origin/arena/c1f0699d-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5532090Z  * [new branch]      arena/c4a505fe-google-verifiable-quantum-circ -> origin/arena/c4a505fe-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5535108Z  * [new branch]      arena/c54d442c-google-verifiable-quantum-circ -> origin/arena/c54d442c-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5538472Z  * [new branch]      arena/c70f89ec-google-verifiable-quantum-circ -> origin/arena/c70f89ec-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5542795Z  * [new branch]      arena/cdc2fad6-google-verifiable-quantum-circ -> origin/arena/cdc2fad6-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5547461Z  * [new branch]      arena/eba84235-google-verifiable-quantum-circ -> origin/arena/eba84235-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5551929Z  * [new branch]      arena/ee51261f-google-verifiable-quantum-circ -> origin/arena/ee51261f-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5556248Z  * [new branch]      arena/f0cd317d-google-verifiable-quantum-circ -> origin/arena/f0cd317d-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5559806Z  * [new branch]      arena/f92825b0-google-verifiable-quantum-circ -> origin/arena/f92825b0-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5563435Z  * [new branch]      arena/ff182afe-google-verifiable-quantum-circ -> origin/arena/ff182afe-google-verifiable-quantum-circ
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5566224Z  * [new branch]      arena/pr-a-evidence-bridge -> origin/arena/pr-a-evidence-bridge
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5568380Z  * [new branch]      arena/pr-b-local-verifier -> origin/arena/pr-b-local-verifier
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5570153Z  * [new branch]      diag/run-logs          -> origin/diag/run-logs
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5571631Z  * [new branch]      main                   -> origin/main
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5573145Z  * [new branch]      probe/verifier_src     -> origin/probe/verifier_src
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5574790Z  * [new tag]         arena-38c9c78a3a5d     -> arena-38c9c78a3a5d
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5576270Z  * [new tag]         arena-40861bdd6de0     -> arena-40861bdd6de0
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5577880Z  * [new tag]         arena-dec6310efcbc     -> arena-dec6310efcbc
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5579620Z  * [new tag]         candidate-38c9c78a3a5d -> candidate-38c9c78a3a5d
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5581216Z  * [new tag]         candidate-40861bdd6de0 -> candidate-40861bdd6de0
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5582825Z  * [new tag]         candidate-638e1a28eec2 -> candidate-638e1a28eec2
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5584464Z  * [new tag]         candidate-73b2fb191fd2 -> candidate-73b2fb191fd2
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5586079Z  * [new tag]         candidate-8744fbde8247 -> candidate-8744fbde8247
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5587796Z  * [new tag]         candidate-dec6310efcbc -> candidate-dec6310efcbc
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5590863Z [command]/usr/bin/git branch --list --remote origin/main
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5592111Z   origin/main
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5594292Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5595631Z c78a260fbbef6e1cf50343d04cb8716de28b67bc
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5599487Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules origin +046edc65fe7c508d2dfc738040953af9ce30a597:refs/remotes/origin/main
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5602656Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5604923Z  + c78a260...046edc6 046edc65fe7c508d2dfc738040953af9ce30a597 -> origin/main  (forced update)
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5608419Z ##[endgroup]
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5609916Z ##[group]Determining the checkout info
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5611502Z ##[endgroup]
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.5612413Z [command]/usr/bin/git sparse-checkout disable
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.7177945Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.7208080Z ##[group]Checking out the ref
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.7210051Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.7782086Z Switched to a new branch 'main'
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.7785434Z branch 'main' set up to track 'origin/main'.
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.7796344Z ##[endgroup]
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.7845543Z [command]/usr/bin/git log -1 --format=%H
+probe	Run actions/checkout@v4	2026-12-08T04:12:51.7869095Z 046edc65fe7c508d2dfc738040953af9ce30a597
+probe	Run actions/setup-python@v5	﻿2026-12-08T04:12:51.8164127Z ##[group]Run actions/setup-python@v5
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.8164392Z with:
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.8164570Z   python-version: 3.13
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.8164768Z   cache: pip
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.8164943Z   check-latest: false
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.8167200Z   token: ***
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.8167435Z   update-environment: true
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.8167644Z   allow-prereleases: false
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.8167848Z   freethreaded: false
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.8168036Z ##[endgroup]
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.9231249Z ##[group]Installed versions
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.9309977Z (node:2205) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.9310828Z (Use `node --trace-deprecation ...` to show where the warning was created)
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.9311281Z Successfully set up CPython (3.13.18)
+probe	Run actions/setup-python@v5	2026-12-08T04:12:51.9311677Z ##[endgroup]
+probe	Run actions/setup-python@v5	2026-12-08T04:12:52.0167554Z [command]/opt/hostedtoolcache/Python/3.13.18/x64/bin/pip cache dir
+probe	Run actions/setup-python@v5	2026-12-08T04:12:55.8404139Z /home/runner/.cache/pip
+probe	Run actions/setup-python@v5	2026-12-08T04:12:55.9597408Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+probe	Run actions/setup-python@v5	2026-12-08T04:12:55.9685694Z (node:2205) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+probe	Run actions/setup-python@v5	2026-12-08T04:12:56.2556311Z Received 60390593 of 60390593 (100.0%), 215.7 MBs/sec
+probe	Run actions/setup-python@v5	2026-12-08T04:12:56.2556782Z Cache Size: ~58 MB (60390593 B)
+probe	Run actions/setup-python@v5	2026-12-08T04:12:56.2577961Z [command]/usr/bin/tar -xf /home/runner/work/_temp/4b01c71d-cbca-4ecc-9082-d3088e756d32/cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --use-compress-program unzstd
+probe	Run actions/setup-python@v5	2026-12-08T04:12:56.3660896Z Cache restored successfully
+probe	Run actions/setup-python@v5	2026-12-08T04:12:56.3689165Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+probe	Install deps	﻿2026-12-08T04:12:56.3948072Z ##[group]Run python -m pip install --upgrade pip
+probe	Install deps	2026-12-08T04:12:56.3948489Z ^[[36;1mpython -m pip install --upgrade pip^[[0m
+probe	Install deps	2026-12-08T04:12:56.3948780Z ^[[36;1mpip install -r requirements.txt pytest^[[0m
+probe	Install deps	2026-12-08T04:12:56.3949044Z ^[[36;1mpip install -e . --no-deps^[[0m
+probe	Install deps	2026-12-08T04:12:56.3985609Z shell: /usr/bin/bash -e {0}
+probe	Install deps	2026-12-08T04:12:56.3985841Z env:
+probe	Install deps	2026-12-08T04:12:56.3986075Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Install deps	2026-12-08T04:12:56.3986467Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+probe	Install deps	2026-12-08T04:12:56.3986822Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Install deps	2026-12-08T04:12:56.3987343Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Install deps	2026-12-08T04:12:56.3987653Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Install deps	2026-12-08T04:12:56.3987983Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+probe	Install deps	2026-12-08T04:12:56.3988249Z ##[endgroup]
+probe	Install deps	2026-12-08T04:12:58.1526754Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (26.3)
+probe	Install deps	2026-12-08T04:12:59.1045636Z Collecting pytest
+probe	Install deps	2026-12-08T04:12:59.1055826Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+probe	Install deps	2026-12-08T04:12:59.2104981Z Collecting kaggle>=2.2.5 (from -r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:12:59.2114666Z   Using cached kaggle-2.2.5-py3-none-any.whl.metadata (17 kB)
+probe	Install deps	2026-12-08T04:12:59.2417956Z Collecting six>=1.16.0 (from -r requirements.txt (line 2))
+probe	Install deps	2026-12-08T04:12:59.2426207Z   Using cached six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+probe	Install deps	2026-12-08T04:12:59.4663463Z Collecting numpy>=2.0.0 (from -r requirements.txt (line 3))
+probe	Install deps	2026-12-08T04:12:59.4674227Z   Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+probe	Install deps	2026-12-08T04:12:59.5129126Z Collecting pyyaml>=6.0 (from -r requirements.txt (line 4))
+probe	Install deps	2026-12-08T04:12:59.5138433Z   Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+probe	Install deps	2026-12-08T04:12:59.6092635Z Collecting scipy>=1.14.0 (from -r requirements.txt (line 5))
+probe	Install deps	2026-12-08T04:12:59.6104516Z   Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+probe	Install deps	2026-12-08T04:12:59.6528350Z Collecting requests>=2.32.0 (from -r requirements.txt (line 6))
+probe	Install deps	2026-12-08T04:12:59.6537419Z   Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+probe	Install deps	2026-12-08T04:12:59.6831842Z Collecting iniconfig>=2 (from pytest)
+probe	Install deps	2026-12-08T04:12:59.6840173Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+probe	Install deps	2026-12-08T04:12:59.7134029Z Collecting packaging>=24 (from pytest)
+probe	Install deps	2026-12-08T04:12:59.7143520Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+probe	Install deps	2026-12-08T04:12:59.7422619Z Collecting pluggy<2,>=1.6 (from pytest)
+probe	Install deps	2026-12-08T04:12:59.7431554Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+probe	Install deps	2026-12-08T04:12:59.7741757Z Collecting pygments>=2.15 (from pytest)
+probe	Install deps	2026-12-08T04:12:59.7750554Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+probe	Install deps	2026-12-08T04:12:59.8055564Z Collecting bleach (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:12:59.8064399Z   Using cached bleach-6.4.0-py3-none-any.whl.metadata (32 kB)
+probe	Install deps	2026-12-08T04:12:59.8389203Z Collecting certifi>=2026.10.19 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:12:59.8397680Z   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+probe	Install deps	2026-12-08T04:12:59.8859928Z Collecting jupytext (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:12:59.9870529Z   Downloading jupytext-1.19.8-py3-none-any.whl.metadata (15 kB)
+probe	Install deps	2026-12-08T04:13:00.1003080Z Collecting kagglesdk<1.0,>=0.1.38 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.1011561Z   Using cached kagglesdk-0.1.39-py3-none-any.whl.metadata (13 kB)
+probe	Install deps	2026-12-08T04:13:00.2163556Z Collecting protobuf (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.2174264Z   Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+probe	Install deps	2026-12-08T04:13:00.2463615Z Collecting python-dateutil (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.2472324Z   Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+probe	Install deps	2026-12-08T04:13:00.2792891Z Collecting python-dotenv (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.2801397Z   Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+probe	Install deps	2026-12-08T04:13:00.3132741Z Collecting python-slugify (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.3434611Z   Downloading python_slugify-9.2.1-py3-none-any.whl.metadata (13 kB)
+probe	Install deps	2026-12-08T04:13:00.3882195Z Collecting tqdm (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.3891050Z   Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+probe	Install deps	2026-12-08T04:13:00.4258501Z Collecting urllib3>=1.15.1 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.4267475Z   Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+probe	Install deps	2026-12-08T04:13:00.5391313Z Collecting charset_normalizer<4,>=2 (from requests>=2.32.0->-r requirements.txt (line 6))
+probe	Install deps	2026-12-08T04:13:00.5402431Z   Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+probe	Install deps	2026-12-08T04:13:00.5718386Z Collecting idna<4,>=2.5 (from requests>=2.32.0->-r requirements.txt (line 6))
+probe	Install deps	2026-12-08T04:13:00.5727427Z   Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+probe	Install deps	2026-12-08T04:13:00.6050394Z Collecting webencodings (from bleach->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.6058792Z   Using cached webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+probe	Install deps	2026-12-08T04:13:00.6399813Z Collecting markdown-it-py>=1.0 (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.6408926Z   Using cached markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+probe	Install deps	2026-12-08T04:13:00.6704975Z Collecting mdit-py-plugins (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.6713614Z   Using cached mdit_py_plugins-0.7.0-py3-none-any.whl.metadata (2.9 kB)
+probe	Install deps	2026-12-08T04:13:00.7011713Z Collecting nbformat (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.7019902Z   Using cached nbformat-5.11.1-py3-none-any.whl.metadata (3.7 kB)
+probe	Install deps	2026-12-08T04:13:00.7811050Z Collecting mdurl~=0.1 (from markdown-it-py>=1.0->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.7820062Z   Using cached mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+probe	Install deps	2026-12-08T04:13:00.8120587Z Collecting fastjsonschema>=2.15 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.8129481Z   Using cached fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
+probe	Install deps	2026-12-08T04:13:00.9251283Z Collecting jsonschema>=2.6 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.9261311Z   Using cached jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+probe	Install deps	2026-12-08T04:13:00.9578014Z Collecting jupyter-core!=5.0.*,>=4.12 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:00.9586289Z   Using cached jupyter_core-5.9.1-py3-none-any.whl.metadata (1.5 kB)
+probe	Install deps	2026-12-08T04:13:01.0063253Z Collecting traitlets>=5.1 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:01.0072386Z   Using cached traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+probe	Install deps	2026-12-08T04:13:01.0375897Z Collecting attrs>=22.2.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:01.0384021Z   Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+probe	Install deps	2026-12-08T04:13:01.1835857Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:01.1844980Z   Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+probe	Install deps	2026-12-08T04:13:01.2171806Z Collecting referencing>=0.28.4 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:01.2180214Z   Using cached referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+probe	Install deps	2026-12-08T04:13:01.4080268Z Collecting rpds-py>=0.25.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:01.4091187Z   Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+probe	Install deps	2026-12-08T04:13:01.4454399Z Collecting platformdirs>=2.5 (from jupyter-core!=5.0.*,>=4.12->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:01.4463420Z   Using cached platformdirs-4.14.9-py3-none-any.whl.metadata (5.7 kB)
+probe	Install deps	2026-12-08T04:13:01.4789798Z Collecting tzdata (from python-dateutil->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:01.4798206Z   Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+probe	Install deps	2026-12-08T04:13:01.5071077Z Collecting text-unidecode>=1.3 (from python-slugify->kaggle>=2.2.5->-r requirements.txt (line 1))
+probe	Install deps	2026-12-08T04:13:01.5079667Z   Using cached text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+probe	Install deps	2026-12-08T04:13:01.5113005Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+probe	Install deps	2026-12-08T04:13:01.5122465Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+probe	Install deps	2026-12-08T04:13:01.5130561Z Using cached kaggle-2.2.5-py3-none-any.whl (140 kB)
+probe	Install deps	2026-12-08T04:13:01.5138838Z Using cached kagglesdk-0.1.39-py3-none-any.whl (300 kB)
+probe	Install deps	2026-12-08T04:13:01.5147567Z Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+probe	Install deps	2026-12-08T04:13:01.5155495Z Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+probe	Install deps	2026-12-08T04:13:01.5207875Z Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+probe	Install deps	2026-12-08T04:13:01.5218193Z Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+probe	Install deps	2026-12-08T04:13:01.5324241Z Using cached requests-2.34.2-py3-none-any.whl (73 kB)
+probe	Install deps	2026-12-08T04:13:01.5333030Z Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+probe	Install deps	2026-12-08T04:13:01.5341539Z Using cached idna-3.21-py3-none-any.whl (69 kB)
+probe	Install deps	2026-12-08T04:13:01.5349972Z Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
+probe	Install deps	2026-12-08T04:13:01.5358249Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+probe	Install deps	2026-12-08T04:13:01.5366312Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+probe	Install deps	2026-12-08T04:13:01.5374296Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+probe	Install deps	2026-12-08T04:13:01.5382580Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+probe	Install deps	2026-12-08T04:13:01.5393897Z Using cached bleach-6.4.0-py3-none-any.whl (165 kB)
+probe	Install deps	2026-12-08T04:13:01.5694807Z Downloading jupytext-1.19.8-py3-none-any.whl (234 kB)
+probe	Install deps	2026-12-08T04:13:01.6419382Z Using cached markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+probe	Install deps	2026-12-08T04:13:01.6427820Z Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+probe	Install deps	2026-12-08T04:13:01.6436025Z Using cached mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)
+probe	Install deps	2026-12-08T04:13:01.6444686Z Using cached nbformat-5.11.1-py3-none-any.whl (79 kB)
+probe	Install deps	2026-12-08T04:13:01.6453661Z Using cached fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
+probe	Install deps	2026-12-08T04:13:01.6462259Z Using cached jsonschema-4.26.0-py3-none-any.whl (90 kB)
+probe	Install deps	2026-12-08T04:13:01.6471056Z Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+probe	Install deps	2026-12-08T04:13:01.6479513Z Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+probe	Install deps	2026-12-08T04:13:01.6487652Z Using cached jupyter_core-5.9.1-py3-none-any.whl (29 kB)
+probe	Install deps	2026-12-08T04:13:01.6495669Z Using cached platformdirs-4.14.9-py3-none-any.whl (94 kB)
+probe	Install deps	2026-12-08T04:13:01.6504103Z Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
+probe	Install deps	2026-12-08T04:13:01.6512248Z Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (370 kB)
+probe	Install deps	2026-12-08T04:13:01.6521374Z Using cached traitlets-5.16.1-py3-none-any.whl (86 kB)
+probe	Install deps	2026-12-08T04:13:01.6530386Z Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+probe	Install deps	2026-12-08T04:13:01.6539911Z Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+probe	Install deps	2026-12-08T04:13:01.6548455Z Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+probe	Install deps	2026-12-08T04:13:01.6844731Z Downloading python_slugify-9.2.1-py3-none-any.whl (17 kB)
+probe	Install deps	2026-12-08T04:13:01.6870728Z Using cached text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+probe	Install deps	2026-12-08T04:13:01.6879424Z Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+probe	Install deps	2026-12-08T04:13:01.6888279Z Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+probe	Install deps	2026-12-08T04:13:01.6897534Z Using cached webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+probe	Install deps	2026-12-08T04:13:01.8962401Z Installing collected packages: text-unidecode, webencodings, urllib3, tzdata, traitlets, tqdm, six, rpds-py, pyyaml, python-slugify, python-dotenv, pygments, protobuf, pluggy, platformdirs, packaging, numpy, mdurl, iniconfig, idna, fastjsonschema, charset_normalizer, certifi, attrs, scipy, requests, referencing, python-dateutil, pytest, markdown-it-py, jupyter-core, bleach, mdit-py-plugins, kagglesdk, jsonschema-specifications, jsonschema, nbformat, jupytext, kaggle
+probe	Install deps	2026-12-08T04:13:10.1120667Z 
+probe	Install deps	2026-12-08T04:13:10.1152702Z Successfully installed attrs-26.1.0 bleach-6.4.0 certifi-2026.11.20 charset_normalizer-3.5.3 fastjsonschema-2.22.3 idna-3.21 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 jupyter-core-5.9.1 jupytext-1.19.8 kaggle-2.2.5 kagglesdk-0.1.39 markdown-it-py-4.3.0 mdit-py-plugins-0.7.0 mdurl-0.1.2 nbformat-5.11.1 numpy-2.5.5 packaging-26.4 platformdirs-4.14.9 pluggy-1.7.0 protobuf-7.36.2 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 python-dotenv-1.2.4 python-slugify-9.2.1 pyyaml-6.0.4 referencing-0.37.0 requests-2.34.2 rpds-py-2026.9.1 scipy-1.18.1 six-1.17.0 text-unidecode-1.3 tqdm-4.70.1 traitlets-5.16.1 tzdata-2026.6 urllib3-2.8.0 webencodings-0.6.1
+probe	Install deps	2026-12-08T04:13:10.4794537Z Obtaining file:///home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+probe	Install deps	2026-12-08T04:13:10.4807114Z   Installing build dependencies: started
+probe	Install deps	2026-12-08T04:13:11.1087905Z   Installing build dependencies: finished with status 'done'
+probe	Install deps	2026-12-08T04:13:11.1093131Z   Checking if build backend supports build_editable: started
+probe	Install deps	2026-12-08T04:13:11.4540836Z   Checking if build backend supports build_editable: finished with status 'done'
+probe	Install deps	2026-12-08T04:13:11.4547486Z   Getting requirements to build editable: started
+probe	Install deps	2026-12-08T04:13:11.7523172Z   Getting requirements to build editable: finished with status 'done'
+probe	Install deps	2026-12-08T04:13:11.7531016Z   Preparing editable metadata (pyproject.toml): started
+probe	Install deps	2026-12-08T04:13:11.9144240Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+probe	Install deps	2026-12-08T04:13:11.9197567Z Building wheels for collected packages: vqcc
+probe	Install deps	2026-12-08T04:13:11.9205250Z   Building editable for vqcc (pyproject.toml): started
+probe	Install deps	2026-12-08T04:13:12.0962243Z   Building editable for vqcc (pyproject.toml): finished with status 'done'
+probe	Install deps	2026-12-08T04:13:12.0967987Z   Created wheel for vqcc: filename=vqcc-0.1.0-0.editable-py3-none-any.whl size=5252 sha256=f663c55968acec8d7800f306fcaac39f97c45a8ae3c808235ff148db701855b7
+probe	Install deps	2026-12-08T04:13:12.0969314Z   Stored in directory: /tmp/pip-ephem-wheel-cache-ieqosc88/wheels/b9/33/38/1260f6c0a5f6522f589f0559665a738eed8397c9c0213ad7e6
+probe	Install deps	2026-12-08T04:13:12.0988679Z Successfully built vqcc
+probe	Install deps	2026-12-08T04:13:12.1124176Z Installing collected packages: vqcc
+probe	Install deps	2026-12-08T04:13:12.1210219Z Successfully installed vqcc-0.1.0
+probe	Cache competition binaries	﻿2026-12-08T04:13:12.1831420Z ##[group]Run actions/cache@v4
+probe	Cache competition binaries	2026-12-08T04:13:12.1831663Z with:
+probe	Cache competition binaries	2026-12-08T04:13:12.1831849Z   path: downloads/competition
+probe	Cache competition binaries	2026-12-08T04:13:12.1832064Z   key: competition-binaries-v1
+probe	Cache competition binaries	2026-12-08T04:13:12.1832278Z   enableCrossOsArchive: false
+probe	Cache competition binaries	2026-12-08T04:13:12.1832480Z   fail-on-cache-miss: false
+probe	Cache competition binaries	2026-12-08T04:13:12.1832832Z   lookup-only: false
+probe	Cache competition binaries	2026-12-08T04:13:12.1833014Z   save-always: false
+probe	Cache competition binaries	2026-12-08T04:13:12.1833181Z env:
+probe	Cache competition binaries	2026-12-08T04:13:12.1833410Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Cache competition binaries	2026-12-08T04:13:12.1833767Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+probe	Cache competition binaries	2026-12-08T04:13:12.1834108Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Cache competition binaries	2026-12-08T04:13:12.1834413Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Cache competition binaries	2026-12-08T04:13:12.1834709Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Cache competition binaries	2026-12-08T04:13:12.1835012Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+probe	Cache competition binaries	2026-12-08T04:13:12.1835280Z ##[endgroup]
+probe	Cache competition binaries	2026-12-08T04:13:12.2702440Z (node:2339) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+probe	Cache competition binaries	2026-12-08T04:13:12.2703181Z (Use `node --trace-deprecation ...` to show where the warning was created)
+probe	Cache competition binaries	2026-12-08T04:13:12.3365945Z Cache hit for: competition-binaries-v1
+probe	Cache competition binaries	2026-12-08T04:13:12.3456434Z (node:2339) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+probe	Cache competition binaries	2026-12-08T04:13:12.7312119Z Received 61472927 of 61472927 (100.0%), 171.4 MBs/sec
+probe	Cache competition binaries	2026-12-08T04:13:12.7312515Z Cache Size: ~59 MB (61472927 B)
+probe	Cache competition binaries	2026-12-08T04:13:12.7419079Z [command]/usr/bin/tar -xf /home/runner/work/_temp/a17ba15e-02a6-432b-b4e6-3ee8bfeea992/cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --use-compress-program unzstd
+probe	Cache competition binaries	2026-12-08T04:13:13.8960246Z Cache restored successfully
+probe	Cache competition binaries	2026-12-08T04:13:13.9104605Z Cache restored from key: competition-binaries-v1
+probe	Download competition essentials and top-10 outputs	﻿2026-12-08T04:13:13.9259558Z ##[group]Run set -euo pipefail
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9259913Z ^[[36;1mset -euo pipefail^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9260306Z ^[[36;1mpython - <<'PY2'^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9260513Z ^[[36;1mimport time^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9260724Z ^[[36;1mfrom pathlib import Path^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9260995Z ^[[36;1mfrom vqcc.kaggle_client import KaggleClient^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9261250Z ^[[36;1m^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9261434Z ^[[36;1mclient = KaggleClient(work_dir=".")^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9262205Z ^[[36;1mneed = not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9262612Z ^[[36;1mif need:^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9262813Z ^[[36;1m    for attempt in (1, 2, 3, 4):^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9263037Z ^[[36;1m        try:^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9263343Z ^[[36;1m            files = client.download_competition_essentials(output_dir="downloads")^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9263728Z ^[[36;1m            print(f"downloaded {len(files)} essential files")^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9264046Z ^[[36;1m            break^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9264261Z ^[[36;1m        except Exception as exc:^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9264542Z ^[[36;1m            print(f"essentials attempt {attempt} failed: {exc}")^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9264851Z ^[[36;1m            time.sleep(45 * attempt)^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9265193Z ^[[36;1mfor sub_zip in sorted(Path("downloads/top10").glob("*/output/submission.zip")):^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9265587Z ^[[36;1m    target = sub_zip.parent / "_unpacked" / sub_zip.stem^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9265872Z ^[[36;1m    if target.exists():^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9266085Z ^[[36;1m        continue^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9266282Z ^[[36;1m    try:^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9266504Z ^[[36;1m        from vqcc.kaggle_client import _safe_unpack_zip^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9266770Z ^[[36;1m^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9266966Z ^[[36;1m        n = _safe_unpack_zip(sub_zip, target)^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9267467Z ^[[36;1m        print(f"unpacked {n} files -> {target}")^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9267729Z ^[[36;1m    except Exception as exc:^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9267983Z ^[[36;1m        print(f"warning: {sub_zip}: {exc}")^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9268312Z ^[[36;1mif not list(Path("downloads/top10").glob("*/output/submission.zip")):^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9268863Z ^[[36;1m    print("no local top-10 outputs; fetching them from Kaggle")^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9269153Z ^[[36;1m    client.run_download(^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9269378Z ^[[36;1m        output_dir="downloads",^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9269640Z ^[[36;1m        manifest_path="analysis/top10_manifest.json",^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9269896Z ^[[36;1m        limit=10,^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9270118Z ^[[36;1m        download_competition=False,^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9270356Z ^[[36;1m        download_aux_sources=False,^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9270572Z ^[[36;1m    )^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9270736Z ^[[36;1mPY2^[[0m
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9301514Z shell: /usr/bin/bash -e {0}
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9301746Z env:
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9301976Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9302351Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9302705Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9303024Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9303335Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9303638Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9304115Z   KAGGLE_API_TOKEN: ***
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:13:13.9304313Z ##[endgroup]
+probe	Download competition essentials and top-10 outputs	2026-12-08T04:16:38.4894799Z no local top-10 outputs; fetching them from Kaggle
+probe	Unit tests (probe algebra)	﻿2026-12-08T04:16:38.5371121Z ##[group]Run PYTHONPATH=src pytest -q tests/test_frontier_probe.py
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5371556Z ^[[36;1mPYTHONPATH=src pytest -q tests/test_frontier_probe.py^[[0m
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5401101Z shell: /usr/bin/bash -e {0}
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5401323Z env:
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5401561Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5401929Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5402289Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5402612Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5402914Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5403227Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+probe	Unit tests (probe algebra)	2026-12-08T04:16:38.5403494Z ##[endgroup]
+probe	Unit tests (probe algebra)	2026-12-08T04:16:39.0108005Z .......                                                                  [100%]
+probe	Unit tests (probe algebra)	2026-12-08T04:16:39.0137358Z 7 passed in 0.07s
+probe	Probe dfthcsos frontier exactly	﻿2026-12-08T04:16:39.0415077Z ##[group]Run PYTHONPATH=src python -m vqcc.frontier_probe \
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0415499Z ^[[36;1mPYTHONPATH=src python -m vqcc.frontier_probe \^[[0m
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0415817Z ^[[36;1m  --work-dir . --target-gm "35.60678" \^[[0m
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0416196Z ^[[36;1m  --report analysis/FRONTIER_PROBE.md --json-out analysis/frontier_probe.json^[[0m
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0446376Z shell: /usr/bin/bash -e {0}
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0446603Z env:
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0446832Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0447383Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0447741Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0448062Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0448365Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0448681Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.0448958Z ##[endgroup]
+probe	Probe dfthcsos frontier exactly	2026-12-08T04:16:39.1338017Z ##[warning]verifier sources missing under /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/competition/verifiers; cannot probe.
+probe	Commit probe	﻿2026-12-08T04:16:39.1509486Z ##[group]Run set -euo pipefail
+probe	Commit probe	2026-12-08T04:16:39.1509797Z ^[[36;1mset -euo pipefail^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1510042Z ^[[36;1mgit config user.name "github-actions[bot]"^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1510425Z ^[[36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1511043Z ^[[36;1mgit add -- analysis/FRONTIER_PROBE.md analysis/frontier_probe.json || true^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1511423Z ^[[36;1mif git diff --cached --quiet; then exit 0; fi^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1511752Z ^[[36;1mgit commit -m "probe(dfthcsos): exact lambda headroom [skip ci]"^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1512058Z ^[[36;1mfor i in 1 2 3; do^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1512327Z ^[[36;1m  if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1512663Z ^[[36;1m  git pull --rebase origin "${GITHUB_REF_NAME}"^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1512912Z ^[[36;1mdone^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1513087Z ^[[36;1mexit 1^[[0m
+probe	Commit probe	2026-12-08T04:16:39.1543418Z shell: /usr/bin/bash -e {0}
+probe	Commit probe	2026-12-08T04:16:39.1543687Z env:
+probe	Commit probe	2026-12-08T04:16:39.1543927Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Commit probe	2026-12-08T04:16:39.1544296Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+probe	Commit probe	2026-12-08T04:16:39.1544655Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Commit probe	2026-12-08T04:16:39.1544969Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Commit probe	2026-12-08T04:16:39.1545269Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+probe	Commit probe	2026-12-08T04:16:39.1545589Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+probe	Commit probe	2026-12-08T04:16:39.1545851Z ##[endgroup]
+probe	Commit probe	2026-12-08T04:16:39.1638176Z fatal: pathspec 'analysis/FRONTIER_PROBE.md' did not match any files
+probe	Post Cache competition binaries	﻿2026-12-08T04:16:39.1717901Z Post job cleanup.
+probe	Post Cache competition binaries	2026-12-08T04:16:39.2586792Z Cache hit occurred on the primary key competition-binaries-v1, not saving cache.
+probe	Post Cache competition binaries	2026-12-08T04:16:39.2588128Z (node:2420) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+probe	Post Cache competition binaries	2026-12-08T04:16:39.2589025Z (Use `node --trace-deprecation ...` to show where the warning was created)
+probe	Post Run actions/setup-python@v5	﻿2026-12-08T04:16:39.2696471Z Post job cleanup.
+probe	Post Run actions/setup-python@v5	2026-12-08T04:16:39.3676671Z Cache hit occurred on the primary key setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66, not saving cache.
+probe	Post Run actions/setup-python@v5	2026-12-08T04:16:39.3678080Z (node:2428) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+probe	Post Run actions/setup-python@v5	2026-12-08T04:16:39.3678632Z (Use `node --trace-deprecation ...` to show where the warning was created)
+probe	Post Run actions/checkout@v4	﻿2026-12-08T04:16:39.3799079Z Post job cleanup.
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.4518747Z [command]/usr/bin/git version
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.4556869Z git version 2.56.1
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.4591958Z Temporarily overriding HOME='/home/runner/work/_temp/a75b1770-ca2a-4155-b0e5-fd6974f3939e' before making global git config changes
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.4593271Z Adding repository directory to the temporary git global config as a safe directory
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.4597226Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.4640330Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.4675999Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.4967323Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.4994557Z http.https://github.com/.extraheader
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.5005070Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.5049838Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.5335330Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+probe	Post Run actions/checkout@v4	2026-12-08T04:16:39.5371817Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+probe	Complete job	﻿2026-12-08T04:16:39.5814700Z Cleaning up orphan processes
+probe	Complete job	2026-12-08T04:16:39.6118003Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
