@@ -118,11 +118,26 @@ jobs:
           print(sorted(p.name for p in Path("downloads/competition/verifiers/dfthcsos").glob("*")))
           PY
 
+      - name: Locate the unpacked dfthcsos member
+        run: |
+          set -euo pipefail
+          echo "--- unpacked tree (depth 3) ---"
+          find downloads/archive -maxdepth 3 -print | head -40 || true
+          CAND="$(dirname "$(find downloads/archive -name submission.npz -print -quit)")"
+          if [ -z "${CAND}" ] || [ "${CAND}" = "." ]; then
+            echo "::error::no submission.npz found under downloads/archive"
+            find downloads/archive -maxdepth 4 -print | head -60 || true
+            exit 1
+          fi
+          echo "dfthcsos candidate directory: ${CAND}"
+          ls -la "${CAND}" | head -25
+          echo "DFTH_CAND=${CAND}" >> "$GITHUB_ENV"
+
       - name: Measure the Lambda split and the U-gauge rotation budget
         run: |
           set -euo pipefail
-          CAND="$(ls -d downloads/archive/unpacked/dfthcsos 2>/dev/null || true)"
-          if [ -z "${CAND}" ]; then
+          CAND="${DFTH_CAND}"
+          if [ -z "${CAND}" ] || [ ! -d "${CAND}" ]; then
             echo "::warning::no dfthcsos member in the archive; reporting the model-only split"
             PYTHONPATH=src python -m vqcc.lambda_gauge --target-gm "${{ inputs.target_gm }}"
           else
@@ -137,8 +152,7 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          CAND="$(ls -d downloads/archive/unpacked/dfthcsos 2>/dev/null || true)"
-          [ -z "${CAND}" ] && { echo "no dfthcsos member"; exit 0; }
+          [ -z "${DFTH_CAND:-}" ] && { echo "no dfthcsos member"; exit 0; }
           PYTHONPATH=src python - <<PY
           import json
           import math
@@ -151,7 +165,7 @@ jobs:
               E_GAP_FLOOR, ERROR_1_MAX, ERROR_2_MAX, LAMBDA_FLOOR, lambda_eff_at,
           )
 
-          model, meta, arrays = build_model(Path("${CAND}"), Path("downloads/competition/verifiers"))
+          model, meta, arrays = build_model(Path("${DFTH_CAND}"), Path("downloads/competition/verifiers"))
           w = np.asarray(arrays["W"], dtype=np.float64)
           h2 = np.asarray(arrays["H2_I"], dtype=np.float64)
           s = w.sum(axis=1)
@@ -230,10 +244,9 @@ jobs:
         continue-on-error: true
         run: |
           set -euo pipefail
-          CAND="$(ls -d downloads/archive/unpacked/dfthcsos 2>/dev/null || true)"
-          [ -z "${CAND}" ] && { echo "no dfthcsos member"; exit 0; }
+          [ -z "${DFTH_CAND:-}" ] && { echo "no dfthcsos member"; exit 0; }
           PYTHONPATH=src python -m vqcc.razor_refit \
-            --candidate "${CAND}" \
+            --candidate "${DFTH_CAND}" \
             --verifiers downloads/competition/verifiers \
             --max-directions 24 \
             --time-budget 1500 \
@@ -250,9 +263,14 @@ jobs:
           for f in analysis/LAMBDA_GAUGE.md analysis/lambda_gauge.json analysis/lambda_gauge_scan.json analysis/RAZOR_REFIT.md analysis/razor_refit.json; do
             [ -f "$f" ] && FILES+=("$f")
           done
-          [ "${#FILES[@]}" -eq 0 ] && { echo "nothing measured"; exit 0; }
+          [ "${#FILES[@]}" -eq 0 ] && { echo "::error::no measurement files were produced"; exit 1; }
+          for f in analysis/RAZOR_REFIT.md analysis/lambda_gauge.json; do
+            if [ ! -f "$f" ]; then
+              echo "::warning::expected measurement missing: $f"
+            fi
+          done
           git add -- "${FILES[@]}"
-          git diff --cached --quiet && { echo "no changes"; exit 0; }
+          git diff --cached --quiet && { echo "no changes to commit"; exit 0; }
           git commit -m "probe(lambda): U-gauge rotation budget, H2_I screen, razor refit [skip ci]"
           # Concurrent bot runs rewrite probe/state files on this branch; keep OUR
           # measurement files in every rebase (`-X theirs` on the rebased commit) and
