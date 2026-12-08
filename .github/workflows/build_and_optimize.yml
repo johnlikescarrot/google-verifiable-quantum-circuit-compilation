@@ -262,7 +262,22 @@ jobs:
               print("Candidates present after backfill:", {k: len(v) for k, v in pool_after.items()})
           PY
           mkdir -p artifacts
-          python /tmp/dl_backfill.py 2>&1 | tee artifacts/download_diag.txt
+          # Kaggle returns 429 under burst traffic from concurrent runs; retry the
+          # whole backfill pass with escalating backoff (same pattern as download_top10).
+          ok=0
+          for attempt in 1 2 3 4; do
+            if python /tmp/dl_backfill.py 2>&1 | tee artifacts/download_diag.txt; then
+              ok=1
+              break
+            fi
+            last_line=$(tr '\n' ' ' < artifacts/download_diag.txt | tail -c 300)
+            echo "::warning::backfill pass ${attempt} failed: ${last_line}"
+            sleep $((60 * attempt))
+          done
+          if [ "${ok}" != "1" ]; then
+            echo "::error::competition/top10 backfill failed after 4 attempts"
+            exit 1
+          fi
 
       - name: Commit download diagnostics to branch on failure
         if: failure()
