@@ -1,0 +1,192 @@
+name: Truth Refresh (probe -> release audit -> ledger)
+
+# Keeps `probe/kaggle_state.json` and `analysis/SCORE_LEDGER.{json,md}` in sync
+# with the live Kaggle account and the Releases that pin verified archives.
+#
+# This workflow is deliberately *cheap and non-destructive*:
+#   * it never submits anything and never spends a daily submission slot;
+#   * it only downloads small JSON summaries (the 151 MB archives are hashed
+#     only when the audit is asked to check bytes);
+#   * every step is tolerant of a missing secret so the job still produces a
+#     report saying what could not be checked.
+#
+# Dispatchable on any branch (so research branches can refresh their own truth
+# without touching main) and scheduled every six hours.
+
+on:
+  workflow_dispatch:
+    inputs:
+      top:
+        description: "Leaderboard rows to capture"
+        required: false
+        default: "60"
+        type: string
+      check_zip_bytes:
+        description: "Re-hash each Release archive against its summary (slow, 151 MB each)"
+        required: false
+        default: "false"
+        type: boolean
+      commit:
+        description: "Commit the refreshed reports to this branch"
+        required: false
+        default: "true"
+        type: boolean
+  schedule:
+    - cron: "23 */6 * * *"
+  push:
+    branches:
+      - "arena/205cca08-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/truth_refresh.yml"
+      - "src/vqcc/ledger.py"
+      - "src/vqcc/verified_archives.py"
+      - "src/vqcc/probe_kaggle.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: truth-refresh-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pyyaml
+          pip install -e . --no-deps
+
+      - name: Probe Kaggle (read-only)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts probe
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::warning::KAGGLE_API_TOKEN is missing; keeping the committed probe report."
+            exit 0
+          fi
+          PYTHONPATH=src python -m vqcc.probe_kaggle \
+            --out probe/kaggle_state.json \
+            --top "${{ inputs.top || '60' }}" \
+            --work-dir . 2>&1 | tee artifacts/probe.log
+          cp probe/kaggle_state.json artifacts/kaggle_state.json
+
+      - name: Audit Releases for verified archives
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          CHECK="--no-zip-check"
+          if [ "${{ inputs.check_zip_bytes }}" = "true" ]; then CHECK=""; fi
+          PYTHONPATH=src python -m vqcc.verified_archives \
+            --dir artifacts/release-audit \
+            --out artifacts/verified_archives.json ${CHECK} \
+            2>&1 | tee artifacts/audit.log
+
+      - name: Reconcile the score ledger
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m vqcc.ledger \
+            --probe probe/kaggle_state.json \
+            --state state/best_submission.json \
+            --verified-json artifacts/verified_archives.json \
+            --out-json analysis/SCORE_LEDGER.json \
+            --out-md analysis/SCORE_LEDGER.md \
+            2>&1 | tee artifacts/ledger.log
+
+      - name: Summarize
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not out:
+              raise SystemExit(0)
+          lines = ["### Truth refresh"]
+          snap = pathlib.Path("analysis/SCORE_LEDGER.json")
+          if snap.is_file():
+              d = json.loads(snap.read_text())
+              claim = d.get("best_claim") or {}
+              lines += [
+                  "| Field | Value |",
+                  "| :--- | :--- |",
+                  f"| Best claim | `{claim.get('score')}` (`{claim.get('kind')}`) |",
+                  f"| Kaggle ref | `{claim.get('ref')}` |",
+                  f"| Archive SHA-12 | `{claim.get('sha12')}` |",
+                  f"| Leaderboard target | `{d.get('target_gm')}` |",
+                  f"| Target achieved | `{d.get('target_achieved')}` |",
+              ]
+          for name in ("verified_archives.json",):
+              p = pathlib.Path("artifacts") / name
+              if p.is_file():
+                  a = json.loads(p.read_text())
+                  best = a.get("best") or {}
+                  lines.append(
+                      f"\nVerified archives: `{len(a.get('verified') or [])}` "
+                      f"(best `{best.get('tag')}` @ `{best.get('worst_salt_gm_score')}`)"
+                  )
+          pathlib.Path(out).open("a", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: truth-refresh
+          path: |
+            probe/kaggle_state.json
+            analysis/SCORE_LEDGER.json
+            analysis/SCORE_LEDGER.md
+            artifacts/verified_archives.json
+            artifacts/probe.log
+            artifacts/audit.log
+            artifacts/ledger.log
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Commit refreshed reports
+        if: always() && inputs.commit != 'false'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ALLOWLIST=(probe/kaggle_state.json analysis/SCORE_LEDGER.json analysis/SCORE_LEDGER.md)
+          for f in "${ALLOWLIST[@]}"; do
+            if [ -f "$f" ]; then git add -- "$f"; fi
+          done
+          if git diff --cached --quiet; then
+            echo "No ledger changes."
+            exit 0
+          fi
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}'
+          if git diff --cached | grep -qE "${SECRET_REGEX}"; then
+            echo "::error::Potential secret detected in staged diff; refusing to commit."
+            exit 1
+          fi
+          git commit -m "chore(ledger): refresh Kaggle probe + score ledger [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "push attempt ${attempt} failed; rebasing"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::warning::Could not push the refreshed ledger."

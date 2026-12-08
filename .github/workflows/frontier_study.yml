@@ -1,0 +1,246 @@
+name: Frontier Study
+
+# Branch-scoped research workflow.
+#   1. seeds the workspace with the verified portfolio from the best GitHub
+#      Release (no Kaggle API needed) and with the competition essentials
+#      (kickmix + verifiers + fcidump), retrying through Kaggle HTTP 429s;
+#   2. best-effort downloads the 10 highest-scoring public code entries
+#      (notebooks, outputs, execution logs);
+#   3. audits everything: entry sources/logs, kickmix API surface, per-circuit
+#      statistics for `invsqrt`/`dqi`, and the exact dfthcsos metric + cost
+#      decomposition plus a sweep of the heuristic T*Q;
+#   4. commits `analysis/top10_src/`, `analysis/frontier_study.json` and
+#      `analysis/FRONTIER_STUDY.md` back to the *dispatched branch*.
+#
+# Nothing here submits to Kaggle or writes to `main`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_kernels:
+        description: "Number of top-scoring Kaggle code entries to download"
+        required: false
+        default: "10"
+        type: string
+      download_aux_sources:
+        description: "Also download referenced dataset/kernel sources"
+        required: false
+        default: "true"
+        type: boolean
+      seed_release:
+        description: "GitHub Release tag to seed the workspace with"
+        required: false
+        default: "arena-38c9c78a3a5d"
+        type: string
+      commit_branch:
+        description: "Branch to commit the study to (defaults to the dispatching ref)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: frontier-study-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Restore competition binaries cache
+        uses: actions/cache@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
+      - name: Seed from the verified release and download competition essentials
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          mkdir -p downloads/seed artifacts
+          # 1. Verified portfolio from the GitHub Release (no Kaggle quota used).
+          if [ -n "${{ inputs.seed_release }}" ]; then
+            gh release download "${{ inputs.seed_release }}" -p submission.zip -D artifacts --clobber || true
+          fi
+          if [ -f artifacts/submission.zip ]; then
+            python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import _safe_unpack_zip
+
+          target = Path("downloads/seed")
+          n = _safe_unpack_zip(Path("artifacts/submission.zip"), target)
+          print(f"unpacked {n} files from the seed release into {target}")
+          PY
+          fi
+          # 2. Competition essentials, patiently retrying through HTTP 429.
+          python - <<'PY'
+          import time
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          client = KaggleClient(work_dir=".")
+          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
+          need = need or not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
+          if not need:
+              print("competition essentials already present")
+              raise SystemExit(0)
+          for attempt in range(1, 7):
+              try:
+                  files = client.download_competition_essentials(output_dir="downloads")
+                  print(f"downloaded {len(files)} essential files")
+                  break
+              except Exception as exc:
+                  print(f"attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                  if attempt == 6:
+                      print("::warning::competition essentials unavailable; study degrades")
+                  time.sleep(min(300, 45 * attempt))
+          PY
+          ls -la downloads/seed 2>/dev/null | head
+          du -sh downloads/competition 2>/dev/null || true
+
+      - name: Download top-scoring public code entries (best effort)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -uo pipefail
+          AUX_FLAG=""
+          if [ "${{ inputs.download_aux_sources }}" != "true" ]; then
+            AUX_FLAG="--skip-aux-sources"
+          fi
+          for attempt in 1 2 3; do
+            echo "=== top-10 download attempt ${attempt}"
+            if python -m vqcc.kaggle_client \
+                 --work-dir . \
+                 --output-dir downloads \
+                 --manifest analysis/top10_manifest.json \
+                 --limit "${{ inputs.max_kernels || '10' }}" \
+                 ${AUX_FLAG}; then
+              break
+            fi
+            echo "::warning::top-10 download attempt ${attempt} failed (likely Kaggle HTTP 429)"
+            sleep $((60 * attempt))
+          done
+          python -m vqcc.analyze_entries \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --report analysis/ANALYSIS_REPORT.md || true
+
+      - name: Unpack top-scoring submission archives
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import _safe_unpack_zip
+
+          for sub_zip in sorted(Path("downloads/top10").glob("*/output/submission.zip")):
+              target = sub_zip.parent / "_unpacked" / sub_zip.stem
+              if not target.exists():
+                  try:
+                      n = _safe_unpack_zip(sub_zip, target)
+                      print(f"Unpacked {n} files from {sub_zip}")
+                  except Exception as exc:
+                      print(f"Warning: {sub_zip}: {exc}")
+          PY
+
+      - name: Run the frontier study
+        run: |
+          set -uo pipefail
+          PYTHONPATH=src python -m vqcc.frontier_study \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --json-out analysis/frontier_study.json \
+            --md-out analysis/FRONTIER_STUDY.md || echo "::warning::frontier_study reported a non-zero status"
+
+      - name: Run the kickmix lab
+        run: |
+          set -uo pipefail
+          PYTHONPATH=src python -m vqcc.kickmix_lab --work-dir . || echo "::warning::kickmix_lab reported a non-zero status"
+
+      - name: Commit the study to the dispatched branch
+        if: always()
+        env:
+          TARGET_BRANCH: ${{ inputs.commit_branch || github.ref_name }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/ 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "study: frontier study + kickmix lab [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin "${TARGET_BRANCH}" && git push origin "HEAD:${TARGET_BRANCH}"; then
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::failed to push the study commit"
+          exit 1
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          p = Path("analysis/frontier_study.json")
+          if not out or not p.is_file():
+              raise SystemExit(0)
+          data = json.loads(p.read_text(encoding="utf-8"))
+          lines = ["### Frontier study", ""]
+          dft = data.get("dfthcsos") or {}
+          if dft.get("status") == "ok":
+              metrics = dft.get("metrics", {})
+              lines.append("| metric | value |")
+              lines.append("| :--- | ---: |")
+              for key in ("error_1", "error_2", "Lambda", "E_gap", "lambda_eff"):
+                  if key in metrics:
+                      lines.append(f"| `{key}` | `{metrics[key]}` |")
+          sweep = data.get("dfthcsos_shape_sweep") or {}
+          if sweep.get("status") == "ok":
+              lines.append("")
+              lines.append("best shape by heuristic T*Q: " + json.dumps(sweep.get("best", [])[:3]))
+          for name, rec in (data.get("circuits") or {}).items():
+              lines.append("")
+              lines.append(f"`{name}`: status `{rec.get('status')}`, "
+                           f"toffoli-like `{rec.get('num_toffoli_like')}`, ops `{rec.get('statistics')}`")
+          with Path(out).open("a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines) + "\n")
+          PY
