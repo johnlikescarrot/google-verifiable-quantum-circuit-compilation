@@ -29,6 +29,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
+from vqcc import TARGET_GM_SCORE
 from vqcc.optimizers import (
     BARRIER_OPS,
     MEASUREMENT_OPS,
@@ -320,6 +321,13 @@ def analyze_workspace(
         "baseline_ratios": task_ratios(BASELINE_OFFICIAL_COST),
         "baseline_gm": gm_score(BASELINE_OFFICIAL_COST),
         "circuits": {"invsqrt": [], "dqi": [], "dfthcsos": []},
+        "target_gm": TARGET_GM_SCORE,
+        "plan_current_target": plan_for_target(TARGET_GM_SCORE).as_dict(),
+        "single_task_multipliers_current_target": {
+            task: single_task_multiplier(TARGET_GM_SCORE, task)
+            for task in ("invsqrt", "dqi", "dfthcsos")
+        },
+        # Keep the previous leader's plan as a historical comparison for existing reports.
         "plan_35_49916": plan_for_target(35.49916).as_dict(),
         "single_task_multipliers_35_49916": {
             task: single_task_multiplier(35.49916, task) for task in ("invsqrt", "dqi", "dfthcsos")
@@ -413,26 +421,15 @@ def _kmb_via_kickmix(path: Path) -> dict[str, Any]:
         raise ValueError(f"kickmix unavailable for legacy .kmb: {exc}") from exc
     circ = km.Circuit.from_file(str(path), format="auto")
     stats = circ.operation_statistics()
-    op_stats = {
-        k: int(getattr(stats, k))
-        for k in dir(stats)
-        if k.startswith("num_") and isinstance(getattr(stats, k, None), int)
-    }
-    # Keep the fallback dict schema-compatible with kmb_v2_header_summary so
-    # render_markdown can use .get() uniformly (see CIRCUIT_ANATOMY KeyError fix).
-    num_ops = op_stats.get("num_operations", op_stats.get("num_ops", 0))
     return {
         "file_bytes": path.stat().st_size,
-        "version": None,
         "num_qubits": int(circ.num_qubits),
-        "num_bits": None,
-        "num_registers": None,
-        "num_ops": int(num_ops),
-        "section_counts": [],
-        "opcode_histogram": {},
-        "two_operand_ops": 0,
         "via": "kickmix_fallback",
-        "operation_statistics": op_stats,
+        "operation_statistics": {
+            k: int(getattr(stats, k))
+            for k in dir(stats)
+            if k.startswith("num_") and isinstance(getattr(stats, k, None), int)
+        },
     }
 
 
@@ -449,13 +446,19 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     gm = float(report.get("baseline_gm", 0.0))
     lines.append(f"- **Verified baseline GM:** `{gm:.5f}` (ratios "
                  + ", ".join(f"`{k} {v:.2f}`" for k, v in report.get("baseline_ratios", {}).items()) + ")")
-    plan = report.get("plan_35_49916", {})
-    lines.append(f"- **Required product gain for 35.49916:** "
+    target = float(report.get("target_gm", TARGET_GM_SCORE))
+    plan = report.get("plan_current_target", report.get("plan_35_49916", {}))
+    lines.append(f"- **Latest observed record target:** `{target:.5f}`")
+    lines.append(f"- **Required product gain to match that target:** "
                  f"`{plan.get('required_product_gain', 0):.4f}x` "
                  f"(per-task cost x`{plan.get('per_task_cost_multiplier', 0):.4f}`)")
     lines.append("")
-    lines.append("## Single-task multipliers (one benchmark alone reaching the record)")
-    for task, mult in report.get("single_task_multipliers_35_49916", {}).items():
+    lines.append("## Single-task multipliers (one benchmark alone reaching the record target)")
+    multipliers = report.get(
+        "single_task_multipliers_current_target",
+        report.get("single_task_multipliers_35_49916", {}),
+    )
+    for task, mult in multipliers.items():
         lines.append(f"- `{task}`: cost must fall to `{mult:.4f}x` of current")
     lines.append("")
 
@@ -473,15 +476,25 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 continue
             if "kmb" in e:
                 k = e["kmb"]
-                via = k.get("via", "kmb_v2")
-                lines.append(f"- `.kmb` ({via}): Q=`{k.get('num_qubits')}`, bits=`{k.get('num_bits')}`, "
-                             f"ops=`{k.get('num_ops')}`, two-operand ops=`{k.get('two_operand_ops')}`, "
-                             f"file=`{(k.get('file_bytes') or 0) / 1e6:.1f} MB`")
-                if k.get("ops_packet_mismatch"):
-                    lines.append(f"- ops packet mismatch: `{k['ops_packet_mismatch']}`")
-                top = list((k.get("opcode_histogram") or {}).items())[:8]
-                if top:
-                    lines.append("- opcode histogram: " + ", ".join(f"`{op}` x{n}" for op, n in top))
+                file_mb = float(k.get("file_bytes", 0) or 0) / 1e6
+                if "operation_statistics" in k:
+                    # kickmix fallback shape (small legacy .kmb): no v2 header fields.
+                    stats = k.get("operation_statistics") or {}
+                    lines.append(f"- `.kmb` (kickmix): Q=`{k.get('num_qubits', '?')}`, "
+                                 f"instructions=`{stats.get('num_instructions', '?')}`, "
+                                 f"toffoli-like=`{stats.get('num_toffoli_like', '?')}`, "
+                                 f"file=`{file_mb:.1f} MB`")
+                else:
+                    lines.append(f"- `.kmb` v2: Q=`{k.get('num_qubits', '?')}`, "
+                                 f"bits=`{k.get('num_bits', '?')}`, "
+                                 f"ops=`{k.get('num_ops', '?')}`, "
+                                 f"two-operand ops=`{k.get('two_operand_ops', '?')}`, "
+                                 f"file=`{file_mb:.1f} MB`")
+                    if k.get("ops_packet_mismatch"):
+                        lines.append(f"- ops packet mismatch: `{k['ops_packet_mismatch']}`")
+                    top = list((k.get("opcode_histogram") or {}).items())[:8]
+                    if top:
+                        lines.append("- opcode histogram: " + ", ".join(f"`{op}` x{n}" for op, n in top))
             if "histogram" in e:
                 h = e["histogram"]
                 lines.append(f"- ops=`{h['total_ops']}`, qubits referenced=`{h['num_qubits_referenced']}`, "

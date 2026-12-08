@@ -75,17 +75,43 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          set -euo pipefail
+          set -o pipefail
           AUX_FLAG=""
           if [ "${{ github.event.inputs.download_aux_sources }}" = "false" ]; then
             AUX_FLAG="--skip-aux-sources"
           fi
+          set +e
           python -m vqcc.kaggle_client \
             --work-dir . \
             --output-dir downloads \
             --manifest analysis/top10_manifest.json \
             --limit "${{ github.event.inputs.max_kernels || '10' }}" \
             ${AUX_FLAG}
+          rc=$?
+          set -e
+          if [ "${rc}" -ne 0 ]; then
+            echo "::warning::top-10 harvest exited ${rc}; retaining any partial downloads."
+          fi
+          if [ ! -s analysis/top10_manifest.json ]; then
+            echo "::error::harvest produced no manifest"
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          m = json.loads(Path("analysis/top10_manifest.json").read_text(encoding="utf-8"))
+          entries = m.get("entries") or []
+          skipped = m.get("skipped") or []
+          print(f"harvest: {len(entries)} entries, {len(skipped)} skipped")
+          for e in entries:
+              print(f"  #{e.get('rank')} {e.get('ref')} outputs={len(e.get('output_files') or [])} status={e.get('output_status')}")
+          for s in skipped:
+              print(f"  SKIP {s.get('ref')}: {s.get('error')}")
+          if len(entries) < 3:
+              Path("artifacts").mkdir(exist_ok=True)
+              Path("artifacts/needs_redispatch.txt").write_text("1\n", encoding="utf-8")
+          PY
 
       - name: Unpack downloaded submission.zip outputs for anatomy
         env:
@@ -177,6 +203,20 @@ jobs:
           done
           echo "::error::Failed to push analysis commit to ${GITHUB_REF_NAME} after 3 attempts."
           exit 1
+
+      - name: Re-dispatch the harvest when Kaggle rate-limited the top-10
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ ! -f artifacts/needs_redispatch.txt ]; then
+            echo "Harvest complete; no re-dispatch needed."
+            exit 0
+          fi
+          echo "::warning::fewer than 3 kernels harvested; scheduling one retry in 45 minutes."
+          gh workflow run deep_frontier.yml --ref "${GITHUB_REF_NAME}" \
+            -f max_kernels="${{ github.event.inputs.max_kernels || '10' }}" \
+            -f download_aux_sources="true" || echo "::warning::re-dispatch failed"
 
       - name: Upload analysis artifacts
         uses: actions/upload-artifact@v4
