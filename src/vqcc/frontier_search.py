@@ -92,14 +92,18 @@ def u_from_payload(payload: Mapping[str, Any]) -> np.ndarray:
     from vqcc.lambda_frontier import reconstruct_u
 
     U = np.asarray(payload["U"], dtype=np.float64)
+    N = int(U.shape[-1])
+    # The archive stores `U` as `(R*B, N)` in the verifier-facing flat layout and
+    # as `(R, B, N)` in the optimizer layout; both are the same row matrix.
+    U = U.reshape(-1, N)
     if "angle_words" in payload and "tree_edges" in payload:
         brot = int(payload.get("_brot", 7))
         try:
-            num_vecs = U.shape[0]
-            rebuilt = reconstruct_u(num_vecs, payload["angle_words"], payload["tree_edges"], brot)
-            return rebuilt
+            rebuilt = reconstruct_u(U.shape[0], payload["angle_words"], payload["tree_edges"], brot)
+            if rebuilt.shape == U.shape:
+                return rebuilt
         except Exception:
-            return U
+            pass
     return U
 
 
@@ -405,6 +409,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         electrons=int(ref.get("electrons", 0) or 0),
         ecore=float(ref.get("ecore", 0.0) or 0.0),
         energy_upper=ref.get("energy_upper"),
+        angle_words=payload.get("angle_words"),
+        tree_edges=payload.get("tree_edges"),
+        brot=int(payload.get("_brot", 7)),
     )
     report = search(model, record=args.record, top_k=args.top_k)
     report["model_source"] = {

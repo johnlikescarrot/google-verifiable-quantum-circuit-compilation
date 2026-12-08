@@ -259,6 +259,57 @@ def reconstruct_u(num_vectors: int, angle_words: np.ndarray, tree_edges: np.ndar
     return vec[:num_vectors]
 
 
+def resolve_u(
+    u: np.ndarray,
+    *,
+    w_shape: tuple[int, int, int],
+    angle_words: np.ndarray | None = None,
+    tree_edges: np.ndarray | None = None,
+    brot: int = 7,
+) -> tuple[np.ndarray, np.ndarray | None]:
+    """Return ``(u, panel)`` for the verifier's flat ``(N + R*B, N)`` layout.
+
+    The archive stores ``U`` either as the flat row matrix ``(N + R*B, N)`` or
+    as the optimizer's ``(R, B, N)`` block.  When the fixed panel rows ``[:N]``
+    are absent they are rebuilt from the stored ``angle_words``/``tree_edges``
+    (their first ``N`` rows are the eigenvectors of ``h1'``), which the model
+    needs for ``error_1``.  ``panel`` is ``None`` when it could not be built.
+    """
+    arr = np.asarray(u, dtype=np.float64)
+    R, B = (int(w_shape[0]), int(w_shape[1]))
+    flat = arr.reshape(-1, arr.shape[-1]) if arr.ndim >= 2 else arr.reshape(-1, arr.shape[-1])
+    N = int(flat.shape[1])
+    panel: np.ndarray | None = None
+    if angle_words is not None and tree_edges is not None:
+        try:
+            decoded, _ = decode_angle_words(
+                np.asarray(angle_words, dtype=np.float64),
+                np.asarray(tree_edges, dtype=np.int64),
+                int(brot),
+            )
+            # `angle_words` holds the *full* verifier table: the first `N` rows
+            # are the fixed `h1'` eigen-panel, the rest are the rotated rows.
+            if decoded.shape[0] >= N + R * B:
+                panel = decoded[:N]
+                rebuilt = decoded[: N + R * B]
+                if flat.shape[0] == R * B:
+                    return rebuilt, panel
+                if flat.shape[0] == N + R * B and np.allclose(rebuilt, flat, atol=1e-9):
+                    return rebuilt, panel
+        except Exception:
+            panel = None
+    if flat.shape[0] == N + R * B:
+        if panel is None:
+            panel = flat[:N]
+        return flat, panel
+    if flat.shape[0] == R * B:
+        head = panel if panel is not None else np.zeros((N, N))
+        return np.concatenate([head, flat], axis=0), panel
+    raise ValueError(
+        f"cannot resolve u shape {arr.shape} into N+R*B={N + R * B} for N={N}, R={R}, B={B}"
+    )
+
+
 class LambdaModel:
     """Offline `dfthcsos` metric evaluator over the archive's own stored numbers.
 
@@ -282,10 +333,11 @@ class LambdaModel:
         electrons: int = 0,
         ecore: float = 0.0,
         energy_upper: float | None = None,
+        angle_words: np.ndarray | None = None,
+        tree_edges: np.ndarray | None = None,
+        brot: int = 7,
     ) -> None:
-        u = np.asarray(u, dtype=np.float64)
         self.R, self.B, self.C = (int(w_shape[0]), int(w_shape[1]), int(w_shape[2]))
-        self.N = int(u.shape[1])
         self.w = np.asarray(w, dtype=np.float64)
         self.h2_i = np.asarray(h2_i, dtype=np.float64)
         self.beta_1 = float(beta_1)
@@ -293,8 +345,20 @@ class LambdaModel:
         self.ecore = float(ecore)
         self.energy_upper = energy_upper
 
+        u, panel = resolve_u(
+            np.asarray(u, dtype=np.float64),
+            w_shape=(self.R, self.B, self.C),
+            angle_words=angle_words,
+            tree_edges=tree_edges,
+            brot=int(brot),
+        )
+        self.N = int(u.shape[1])
         vecs = u / np.linalg.norm(u, axis=1, keepdims=True)
-        self.vrows = vecs[: self.N]
+        self.vrows = (
+            vecs[: self.N]
+            if panel is None
+            else panel / np.linalg.norm(panel, axis=1, keepdims=True)
+        )
         self.u_rb = vecs[self.N :].reshape(self.R, self.B, self.N)
 
         self.oei = None if oei is None else np.asarray(oei, dtype=np.float64)

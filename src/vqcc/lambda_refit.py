@@ -465,6 +465,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         electrons=int(ref.get("electrons", 0) or 0),
         ecore=float(ref.get("ecore", 0.0) or 0.0),
         energy_upper=ref.get("energy_upper"),
+        angle_words=payload.get("angle_words"),
+        tree_edges=payload.get("tree_edges"),
+        brot=int(payload.get("_brot", 7)),
     )
 
     report: dict[str, Any] = {"submission": str(args.submission), "mode": args.mode}

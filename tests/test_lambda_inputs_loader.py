@@ -118,6 +118,18 @@ def test_load_inputs_object_requires_npz(tmp_path: Path) -> None:
         load_inputs_object(tmp_path / "empty", vdir)
 
 
+def test_u_from_payload_accepts_rbn_layout(tmp_path: Path) -> None:
+    """`U` is stored as `(R, B, N)` in the real archive, not the flat verifier shape."""
+    from vqcc.frontier_search import u_from_payload
+
+    rng = np.random.default_rng(1)
+    u = rng.standard_normal((2, 3, 4))
+    payload = {"U": u}
+    out = u_from_payload(payload)
+    assert out.shape == (6, 4)
+    np.testing.assert_allclose(out, u.reshape(6, 4))
+
+
 def test_relative_only_search_never_claims_absolute_gates(tmp_path: Path) -> None:
     """Without a reference the search must degrade to a marked relative report."""
     from vqcc.lambda_frontier import LambdaModel
