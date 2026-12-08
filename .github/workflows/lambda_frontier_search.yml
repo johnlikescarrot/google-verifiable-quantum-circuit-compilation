@@ -154,7 +154,7 @@ jobs:
               raise SystemExit(0)
           client = KaggleClient(work_dir=".")
           last = None
-          for attempt in (1, 2, 3, 4):
+          for attempt in range(1, 7):
               try:
                   files = client.download_competition_essentials(output_dir="downloads")
                   print(f"downloaded/verified {len(files)} essential competition files")
@@ -163,10 +163,20 @@ jobs:
               except Exception as exc:
                   last = exc
                   print(f"essentials attempt {attempt}: {type(exc).__name__}: {exc}")
-                  time.sleep(30 * attempt)
+                  time.sleep(45 * attempt)
           if last is not None:
               print(f"::error::competition essentials fetch failed: {last}")
               sys.exit(1)
+          # Fail closed: the search must not silently degrade to relative-only
+          # gates when the bundle is incomplete.
+          for required in (
+              "downloads/competition/verifiers/dfthcsos/scoreinfra/dfthc_math.py",
+              "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump",
+              "downloads/competition/kickmix/kickmix.so",
+          ):
+              if not Path(required).is_file():
+                  print(f"::error::missing {required} after essentials fetch")
+                  sys.exit(1)
           PY
 
       - name: Run the Lambda-frontier search
