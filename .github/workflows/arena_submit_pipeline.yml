@@ -67,6 +67,11 @@ on:
         required: false
         type: boolean
         default: true
+      allow_duplicate:
+        description: "Upload even if this exact archive SHA-256 was already submitted"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -287,6 +292,9 @@ jobs:
           # (the archive stays verified and reusable), not a build failure. A rejected or
           # erroring upload still exits non-zero.
           ARGS=(--zip artifacts/submission.zip --state state/best_submission.json --out artifacts/submission_result.json --poll-timeout 2400 --quota-skip-exit-code 0)
+          if [ "${{ inputs.allow_duplicate }}" = "true" ]; then
+            ARGS+=(--allow-duplicate)
+          fi
           if [ -f artifacts/verification_summary.json ]; then
             ARGS+=(--summary artifacts/verification_summary.json)
           fi
