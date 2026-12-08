@@ -504,6 +504,14 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
         raise FileNotFoundError(f"reference integrals not present: {fcidump}")
     import sys
 
+    # `scoreinfra.circuits` does `import kickmix as km` at module import time, so
+    # the competition's compiled extension has to be importable before the
+    # verifier is imported - even for the FCIDUMP-only path used here.
+    for cand in (vdir.parent / "kickmix", vdir / "kickmix", Path("downloads/competition/kickmix").resolve()):
+        if (cand / "kickmix.so").is_file() or (cand / "kickmix.py").is_file():
+            if str(cand) not in sys.path:
+                sys.path.insert(0, str(cand))
+            break
     if str(vdir) not in sys.path:
         sys.path.insert(0, str(vdir))
     from dfthcsos import verify as _verify  # type: ignore

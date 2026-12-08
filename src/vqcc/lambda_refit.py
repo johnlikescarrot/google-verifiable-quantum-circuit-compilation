@@ -307,7 +307,13 @@ def collapse_only(
 # --------------------------------------------------------------------------- #
 def shrink_path_report(
     model: LambdaModel,
-    t_fracs: Sequence[float] = (1.0, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.6, 0.5),
+    # Dense near t = 1: the measured requirement is a -30.4 % cut of lambda_h2,
+    # i.e. Lambda 282.4 -> 200.87, and lambda_h2 is quadratic in W, so the
+    # interesting region is t in [0.75, 1.0] rather than [0.5, 0.75].
+    t_fracs: Sequence[float] = (
+        1.0, 0.99, 0.98, 0.97, 0.96, 0.95, 0.94, 0.93, 0.92, 0.9, 0.88,
+        0.86, 0.84, 0.82, 0.8, 0.78, 0.76, 0.74, 0.72, 0.7, 0.65, 0.6, 0.5,
+    ),
     *,
     h2_mode: str = "match",
 ) -> list[dict[str, Any]]:
@@ -435,6 +441,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--brot", type=int, default=7)
     ap.add_argument("--mode", choices=("collapse", "shrink", "both"), default="collapse")
     ap.add_argument("--h2-mode", choices=("match", "colsum", "hold"), default="match")
+    ap.add_argument(
+        "--t-fracs",
+        default=None,
+        help="comma-separated shrink factors for --mode shrink (default: built-in grid)",
+    )
     ap.add_argument("--top-k", type=int, default=12)
     ap.add_argument("--write-best", default=None, help="write the best candidate here")
     ap.add_argument("--out", default=None, help="write the JSON report here")
@@ -471,7 +482,16 @@ def main(argv: Sequence[str] | None = None) -> int:
             write_candidate(args.submission, res.best, args.write_best)
             report["written"] = str(args.write_best)
     if args.mode in ("shrink", "both"):
-        rows = shrink_path_report(model, h2_mode=args.h2_mode)
+        t_fracs = (
+            tuple(float(x) for x in args.t_fracs.split(",") if x.strip())
+            if args.t_fracs
+            else None
+        )
+        rows = (
+            shrink_path_report(model, h2_mode=args.h2_mode)
+            if t_fracs is None
+            else shrink_path_report(model, t_fracs=t_fracs, h2_mode=args.h2_mode)
+        )
         report["shrink"] = {"h2_mode": args.h2_mode, "rows": rows,
                             "first_passing_t": first_passing_t(rows)}
 
