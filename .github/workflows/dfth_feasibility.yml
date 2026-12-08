@@ -97,11 +97,18 @@ jobs:
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
+          from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES
+
           c = KaggleClient(work_dir=".")
-          need = not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
-          if not need:
-              print("verifier bundle already cached")
+          root = Path("downloads/competition")
+          # A partial cache is the failure mode that matters here: the fcidump
+          # can be present while the verifier modules are not, and the probe then
+          # dies with ModuleNotFoundError instead of measuring anything.
+          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+          if not missing:
+              print("verifier bundle complete in cache")
               raise SystemExit(0)
+          print(f"missing {len(missing)} essentials: {missing}")
           for attempt in (1, 2, 3, 4, 5):
               try:
                   files = c.download_competition_essentials(output_dir="downloads")

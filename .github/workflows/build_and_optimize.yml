@@ -183,12 +183,17 @@ jobs:
           import time
           from pathlib import Path
           from vqcc.build_submission import discover_candidate_pool
-          from vqcc.kaggle_client import KaggleClient, _safe_unpack_zip
+          from vqcc.kaggle_client import (
+              COMPETITION_ESSENTIAL_FILES,
+              KaggleClient,
+              _safe_unpack_zip,
+          )
 
           client = KaggleClient(work_dir=".")
-          kickmix_so = Path("downloads/competition/kickmix/kickmix.so")
-          femoco_fcidump = Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump")
-          if not kickmix_so.is_file() or not femoco_fcidump.is_file():
+          comp_root = Path("downloads/competition")
+          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (comp_root / rel).is_file()]
+          if missing:
+              print(f"missing {len(missing)} essential competition files: {missing}")
               # Essentials first (~135 MB): everything the build + local
               # verifiers need. Resumable per file across cached runs.
               last_exc = None
