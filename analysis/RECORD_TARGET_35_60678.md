@@ -57,3 +57,21 @@ mechanical path and reports its true Kaggle score:
 `public_score > 35.60678` for a COMPLETE submission whose exact SHA-256 was
 multi-salt verified locally. Anything else is reported as the measured score
 with the remaining gap above.
+
+## Execution outcome (2026-12-08)
+
+- `build_and_optimize` runs 47981812915 / 47982734042: failed at Kaggle
+  download/backfill with HTTP 429 (many parallel sessions rate-limiting the
+  shared Kaggle account); diagnostics committed to this branch.
+- `submit_verified_archive` run 47983394039 submitted release
+  `arena-38c9c78a3a5d` (sha256 38c9c78a…, worst-salt GM 33.625019, 4/4 salts
+  PASS). Its poll step reported failure, but the read-only probe
+  (run 47989512710, 2026-12-08T04:51Z) confirms Kaggle ref **59525614**,
+  status COMPLETE, **public score 33.62520**.
+- Probe also confirms the live record is now **35.60678** (Entangled Team)
+  and that 2026-12-08's quota is exhausted (5/5, including parallel-session
+  submissions of the same frontier at 04:19–04:27Z, then pending).
+- **Record NOT achieved**: 33.62520 < 35.60678. No higher verified archive
+  exists in this repo or the public top-10; closing the remaining 1.18744×
+  cost-product gap requires new circuit synthesis (see above), not another
+  upload of the frontier portfolio.
