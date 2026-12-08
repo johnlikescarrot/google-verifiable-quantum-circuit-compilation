@@ -3,13 +3,13 @@ name: Submit Best Archive (gated + recorded)
 # Submits the best *verified* submission.zip to Kaggle and records the result in
 # the same commit as the archive's evidence.
 #
-# Compared with `arena_submit_pipeline.yml` (unconditional, best for a pure
-# "always upload" policy) this workflow adds the checks a record claim needs:
+# Compared with `arena_submit_pipeline.yml`, this workflow adds the evidence checks
+# and score-ledger refresh a record claim needs (while still submitting by default):
 #
 #   1. the archive must be byte-pinned by a verification summary whose SHA-256
 #      matches the zip (vqcc.verified_archives), otherwise nothing is uploaded;
-#   2. dry-run is the default, so a dispatch can never burn a daily slot by
-#      accident: `submit=true` has to be passed explicitly;
+#   2. submission is the default per the repository's always-submit policy; pass
+#      `submit=false` only when an explicit dry-run is wanted;
 #   3. the probe -> submission -> ledger sequence runs in one job, so the
 #      committed `analysis/SCORE_LEDGER.md` always describes the submission that
 #      this job made.
@@ -33,9 +33,9 @@ on:
         default: ""
         type: string
       submit:
-        description: "Actually upload to Kaggle (false = dry run, records the decision only)"
+        description: "Upload to Kaggle (true by default; set false only for an explicit dry run)"
         required: false
-        default: "false"
+        default: "true"
         type: boolean
       build_budget_minutes:
         description: "Build + verification budget when source=build"
@@ -50,7 +50,7 @@ on:
       target_gm:
         description: "Record target the ledger reports against"
         required: false
-        default: "35.49916"
+        default: "35.60678"
         type: string
       poll_timeout_minutes:
         description: "How long to poll Kaggle for the final score"
@@ -207,9 +207,10 @@ jobs:
             --out artifacts/submission_result.json
             --poll-timeout "$(( ${{ inputs.poll_timeout_minutes || '45' }} * 60 ))"
           )
-          if [ "${{ inputs.submit }}" != "true" ]; then
+          SUBMIT_REQUESTED="${{ inputs.submit }}"
+          if [ "${SUBMIT_REQUESTED:-true}" != "true" ]; then
             ARGS+=(--dry-run)
-            echo "::notice::dry run requested; no Kaggle quota will be consumed"
+            echo "::notice::explicit dry run requested; no Kaggle quota will be consumed"
           fi
           PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}" 2>&1 | tee artifacts/submit.log
 
@@ -230,7 +231,7 @@ jobs:
             --probe probe/kaggle_state.json \
             --state state/best_submission.json \
             --verified-json artifacts/verified_archives.json \
-            --target-gm "${{ inputs.target_gm || '35.49916' }}" \
+            --target-gm "${{ inputs.target_gm || '35.60678' }}" \
             --out-json analysis/SCORE_LEDGER.json \
             --out-md analysis/SCORE_LEDGER.md || echo "::warning::ledger failed"
 
@@ -244,9 +245,11 @@ jobs:
           GM="$(python -c "import json;print(json.load(open('artifacts/verification_summary.json')).get('worst_salt_gm_score'))")"
           REF="$(python -c "import json,os;p='artifacts/submission_result.json';print((json.load(open(p)).get('submission_ref') if os.path.exists(p) else None))")"
           TAG="arena-${SHA12}"
+          SUBMIT_REQUESTED="${{ inputs.submit }}"
+          SUBMIT_REQUESTED="${SUBMIT_REQUESTED:-true}"
           FILES="artifacts/submission.zip artifacts/verification_summary.json"
           [ -f artifacts/submission_result.json ] && FILES="$FILES artifacts/submission_result.json"
-          NOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF} source=${{ inputs.source }} submit=${{ inputs.submit }}"
+          NOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF} source=${{ inputs.source }} submit=${SUBMIT_REQUESTED}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $FILES --clobber
           else

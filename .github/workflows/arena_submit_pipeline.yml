@@ -1,24 +1,29 @@
 name: Arena Submit Pipeline
 
-# Single-point, branch-schedulable pipeline that performs the full companion request:
-#   1. (optional) download the current top-10 Kaggle code entries + competition inputs
-#   2. build / optimize / multi-salt verify the portfolio with the official verifiers
-#   3. ALWAYS upload the resulting submission.zip to Kaggle and poll for the real score
-#   4. publish submission.zip + verification summary as Actions artifacts and a Release
+# Single-point, branch-schedulable pipeline:
+#   1. optionally download the top-10 kernels, logs, outputs, and referenced data sources
+#   2. build / optimize / multi-salt verify with the official verifiers
+#   3. select the highest locally verified archive, submit it, and poll for its real score
+#   4. publish the submission plus a bounded top-10 evidence bundle as Actions artifacts
 #
-# Unlike `submit_and_sync.yml` this workflow bypasses the monotonic guard on purpose
-# (see src/vqcc/arena_submit.py) so that an upload is never silently skipped.
+# Unlike `submit_and_sync.yml`, this explicitly requested path bypasses the monotonic
+# score-improvement guard (see src/vqcc/arena_submit.py). Kaggle's daily quota still applies.
 
 on:
   workflow_dispatch:
     inputs:
       download_top10:
-        description: "Re-download the top-10 Kaggle code entries and competition inputs first"
+        description: "Re-download the top-10 Kaggle code entries, logs, and outputs first"
         required: false
         type: boolean
         default: false
       download_aux_sources:
-        description: "Also download referenced dataset/kernel sources during download"
+        description: "Also download referenced dataset and depth-1 kernel sources (bounded by client limits)"
+        required: false
+        type: boolean
+        default: true
+      download_competition:
+        description: "Try the full optional competition bundle after essential verifier inputs (may be rate-limited)"
         required: false
         type: boolean
         default: false
@@ -38,7 +43,7 @@ on:
         type: string
         default: "50"
       target_gm:
-        description: "Record score the gap report aims at (latest observed 35.60678)"
+        description: "Record score the gap report aims at"
         required: false
         type: string
         default: "35.60678"
@@ -109,37 +114,40 @@ jobs:
       - name: Unit tests
         run: PYTHONPATH=src pytest -q -m "not integration" tests/
 
-      - name: Download competition inputs and top-10 Kaggle entries
+      - name: Download top-10 code, logs, outputs, and referenced sources
         if: inputs.download_top10
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          set -euo pipefail
-          AUX_FLAG=""
+          set -uo pipefail
+          mkdir -p artifacts
+          ARGS=(
+            --work-dir .
+            --output-dir downloads
+            --manifest analysis/top10_manifest.json
+            --limit 10
+            --skip-competition
+          )
           if [ "${{ inputs.download_aux_sources }}" != "true" ]; then
-            AUX_FLAG="--skip-aux-sources"
+            ARGS+=(--skip-aux-sources)
           fi
-          # Kaggle rate-limits kernels_pull aggressively (HTTP 429) when several
-          # workflows harvest at once. Never let that abort the upload: degrade to
-          # whatever was downloaded (or to the release archive) and keep going.
+          # Refreshing Kaggle's kernel/output API is best-effort: a 429 must not
+          # prevent selection and submission of the best already-verified release.
           set +e
-          python -m vqcc.kaggle_client \
-            --work-dir . \
-            --output-dir downloads \
-            --manifest analysis/top10_manifest.json \
-            --limit 10 \
-            ${AUX_FLAG}
-          rc=$?
+          python -m vqcc.kaggle_client "${ARGS[@]}" 2>&1 | tee artifacts/top10_download.log
+          DOWNLOAD_STATUS=${PIPESTATUS[0]}
           set -e
-          if [ "${rc}" -ne 0 ]; then
-            echo "::warning::top-10 harvest exited ${rc}; continuing with partial/cached data."
+          if [ "${DOWNLOAD_STATUS}" -ne 0 ]; then
+            echo "::warning::Top-10 refresh incomplete (exit ${DOWNLOAD_STATUS}); continuing with any partial files and verified releases."
           fi
-          set +e
-          python -m vqcc.analyze_entries \
-            --work-dir . \
-            --manifest analysis/top10_manifest.json \
-            --report analysis/ANALYSIS_REPORT.md
-          set -e
+          if [ -f analysis/top10_manifest.json ]; then
+            python -m vqcc.analyze_entries \
+              --work-dir . \
+              --manifest analysis/top10_manifest.json \
+              --report analysis/ANALYSIS_REPORT.md || echo "::warning::Top-10 report generation failed; continuing with the existing report."
+          else
+            echo "::warning::No top-10 manifest is available."
+          fi
 
       - name: Cache competition binaries (kickmix, verifiers, sample inputs)
         uses: actions/cache@v4
@@ -147,47 +155,53 @@ jobs:
           path: downloads/competition
           key: competition-binaries-v1
 
-      - name: Fetch competition binaries if missing
+      - name: Fetch essential verifier inputs and optional full competition data
         if: inputs.build_mode == 'optimize'
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          DOWNLOAD_FULL_COMPETITION: ${{ inputs.download_competition }}
         run: |
           set -euo pipefail
           python - <<'PY'
-          import sys
+          import os
           import time
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
           client = KaggleClient(work_dir=".")
-          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
-          need = need or not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
-          need = need or not Path("downloads/competition/sample_submission/invsqrt.kmb").is_file()
-          if need:
+          essential = (
+              Path("downloads/competition/kickmix/kickmix.so"),
+              Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump"),
+              Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz"),
+          )
+          if not all(path.is_file() and path.stat().st_size > 0 for path in essential):
               last_exc = None
-              for attempt in (1, 2, 3):
+              for attempt in (1, 2, 3, 4):
                   try:
-                      files = client.download_competition_files(output_dir="downloads")
-                      print(f"Downloaded {len(files)} competition files.")
+                      files = client.download_competition_essentials(output_dir="downloads")
+                      print(f"Downloaded/verified {len(files)} essential competition files.")
                       last_exc = None
                       break
                   except Exception as exc:
                       last_exc = exc
-                      print(f"download_competition_files attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                      print(f"Essential download attempt {attempt} failed: {type(exc).__name__}: {exc}")
                       time.sleep(30 * attempt)
               if last_exc is not None:
-                  print(f"::error::competition download failed: {type(last_exc).__name__}: {last_exc}")
-                  ignored = getattr(client, "_ignored", None)
-                  if ignored:
-                      print(f"::warning::ignored entries: {ignored}")
+                  print(f"::warning::Essential competition download failed: {type(last_exc).__name__}: {last_exc}")
                   for path in sorted(Path("downloads").rglob("*")):
                       if path.is_file():
                           print(f"  have {path} ({path.stat().st_size} B)")
-                      elif path.is_dir():
-                          print(f"  dir  {path}/")
-                  sys.exit(0)
           else:
-              print("Competition inputs already present.")
+              print("Essential verifier inputs already present.")
+
+          # The full competition archive is optional and can be rate-limited;
+          # never let it suppress top-10 analysis or a verified-release fallback.
+          if os.environ.get("DOWNLOAD_FULL_COMPETITION", "false").lower() == "true":
+              try:
+                  files = client.download_competition_files(output_dir="downloads")
+                  print(f"Downloaded/verified {len(files)} competition files in the full bundle.")
+              except Exception as exc:
+                  print(f"::warning::Full competition bundle incomplete: {type(exc).__name__}: {exc}")
           PY
 
       - name: Unpack top-10 submission archives
@@ -270,15 +284,32 @@ jobs:
           fi
           PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}"
 
-      - name: Upload submission artifacts
+      - name: Package bounded top-10 evidence bundle
+        if: always() && inputs.download_top10
+        run: |
+          set -euo pipefail
+          if [ -f analysis/top10_manifest.json ]; then
+            python -m vqcc.kaggle_client \
+              --work-dir . \
+              --manifest analysis/top10_manifest.json \
+              --prepare-bundle-dir artifacts/top10_bundle \
+              --bundle-max-mb 300 || echo "::warning::Could not prepare the bounded top-10 evidence bundle."
+          else
+            echo "::warning::No top-10 manifest available for evidence packaging."
+          fi
+
+      - name: Upload submission and top-10 evidence artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arena-submission
+          name: arena-submission-and-top10-evidence
           path: |
             artifacts/submission.zip
             artifacts/verification_summary.json
             artifacts/submission_result.json
+            artifacts/top10_bundle/
+            analysis/top10_manifest.json
+            analysis/ANALYSIS_REPORT.md
           if-no-files-found: warn
           retention-days: 5
 
@@ -291,15 +322,19 @@ jobs:
           SHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"
           GM="$(python -c "import json,sys; p='artifacts/verification_summary.json'; print(json.load(open(p)).get('worst_salt_gm_score','n/a') if __import__('os').path.exists(p) else 'n/a')" || echo n/a)"
           REF="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('submission_ref') if os.path.exists(p) else None)" || echo None)"
+          PUBLIC_SCORE="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('public_score') if os.path.exists(p) else None)" || echo None)"
+          STATUS="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('status') if os.path.exists(p) else 'not_submitted')" || echo unknown)"
           TAG="arena-${SHA12}"
+          TITLE="Arena candidate ${SHA12} (GM ${GM}, Kaggle ${PUBLIC_SCORE})"
           FILES="artifacts/submission.zip"
           [ -f artifacts/verification_summary.json ] && FILES="$FILES artifacts/verification_summary.json"
           [ -f artifacts/submission_result.json ] && FILES="$FILES artifacts/submission_result.json"
-          NOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF}"
+          NOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF} kaggle_status=${STATUS} public_score=${PUBLIC_SCORE}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $FILES --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --prerelease
           else
-            gh release create "$TAG" $FILES --title "Arena candidate ${SHA12} (GM ${GM})" --notes "$NOTES" --prerelease
+            gh release create "$TAG" $FILES --title "$TITLE" --notes "$NOTES" --prerelease
           fi
 
       - name: Job summary

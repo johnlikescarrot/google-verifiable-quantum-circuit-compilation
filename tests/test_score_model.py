@@ -151,6 +151,13 @@ def test_report_and_markdown_are_consistent() -> None:
     assert all(c.cost > 0 for c in comps.values())
 
 
+def test_current_record_mark_is_the_default_report_target() -> None:
+    assert TARGET_GM_SCORE == 35.60678
+    report = build_report()
+    assert "35.60678" in report["plans"]
+    assert "35.60678" in render_markdown(report)
+
+
 def test_single_levers_cannot_reach_the_record_alone() -> None:
     """Documents the headline finding: no single exhausted lever reaches 35.49916."""
     costs = baseline_costs()

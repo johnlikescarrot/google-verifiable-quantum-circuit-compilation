@@ -33,4 +33,3 @@ downloaded candidate circuits; no submission content is modified.
   - `H2_I`: shape=`[65, 60]`, dtype=`float32`
   - `H1_I`: shape=`[]`, dtype=`float32`
   - `Hsym_lower`: shape=`[2926]`, dtype=`float32`
-
