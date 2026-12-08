@@ -419,3 +419,39 @@ def test_verify_portfolio_and_zip_use_task_weighted_timeouts(
     assert capped["invsqrt"] == pytest.approx(3600.0)
     assert capped["dqi"] == pytest.approx(5400.0)
     assert capped["dfthcsos"] == pytest.approx(1800.0)
+
+
+def test_verify_dfthcsos_records_margin_buffer_without_failing() -> None:
+    """An official PASS must never be downgraded by the repo's refit buffer.
+
+    Regression: `verify_dfthcsos(strict_margins=True)` turned the self-imposed
+    REFIT_MARGIN_* buffer (error <= 0.0199999) into a hard FAIL, even though the
+    official verifier had already accepted the archive (real limit: error < 0.020).
+    Every realistic public factorization sits at 0.01999999996, so the whole
+    component pool was discarded and the solve loop fell back to a 28.27 archive.
+    """
+    metrics = {
+        "error_1": 0.019999999960002852,
+        "error_2": 0.01999999996231642,
+        "E_gap": 3.9148985,
+        "Lambda": 49.0005,
+        "lambda_eff": 46.86,
+    }
+    resources = {"angles_qubits": 128}
+
+    ok, reasons = check_dfthcsos_margins(metrics, resources, strict_margins=True)
+    assert ok is False and reasons
+
+    payload = {"status": "PASS", "score": 244258787.4, "metrics": metrics, "resources": resources}
+    runner = VerifierRunner.__new__(VerifierRunner)
+    runner.work_dir = Path(".").resolve()
+    runner.paths = VerifierPaths(Path("."), Path("."), "python")
+    runner.executor = None
+    runner.max_workers = None
+    runner._run_script = lambda *a, **k: (payload, 0.1)  # type: ignore[assignment]
+
+    res = runner.verify_dfthcsos(Path("."), strict_margins=True)
+    assert res["status"] == "PASS"
+    assert res["cost"] == 244258787.4
+    assert res["margin_buffer_ok"] is False
+    assert res["error_1"] == metrics["error_1"]

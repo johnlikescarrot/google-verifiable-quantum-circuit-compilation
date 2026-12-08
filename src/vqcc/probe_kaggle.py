@@ -189,7 +189,22 @@ def probe_my_submissions(sess: requests.Session) -> dict[str, Any]:
         )
     today = datetime.now(timezone.utc).date().isoformat()
     todays = [r for r in rows if str(r.get("date", "")).startswith(today)]
-    return {"count": len(rows), "today_utc": today, "today_count": len(todays), "items": rows}
+    # The best public score already on the board is what any new upload has to beat;
+    # recording it here keeps the submission guard honest without a second API call.
+    scored = [
+        (float(r["publicScore"]), r.get("ref"))
+        for r in rows
+        if r.get("status") == "complete" and r.get("publicScore") not in (None, "")
+    ]
+    best_score, best_ref = (max(scored, key=lambda t: t[0]) if scored else (None, None))
+    return {
+        "count": len(rows),
+        "today_utc": today,
+        "today_count": len(todays),
+        "best_public_score": best_score,
+        "best_public_ref": best_ref,
+        "items": rows,
+    }
 
 
 def probe_competition_meta(sess: requests.Session) -> dict[str, Any]:

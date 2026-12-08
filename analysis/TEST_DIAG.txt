@@ -1,3 +1,43 @@
+___________________ test_update_readme_status_is_idempotent ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_update_readme_status_is_i0')
+
+    def test_update_readme_status_is_idempotent(tmp_path: Path) -> None:
+        readme = tmp_path / "README.md"
+        readme.write_text("# Header\n\nBody text.\n", encoding="utf-8")
+        state_path = tmp_path / "best_submission.json"
+        state_path.write_text(
+            json.dumps(
+                {
+                    "competition": "google-verifiable-quantum-circuit-compilation",
+                    "best_kaggle_score": 35.52,
+                    "best_kaggle_ref": 59000001,
+                    "best_local_worst_salt_gm_score": 35.52,
+                    "best_local_default_salt_gm_score": 35.56,
+                    "best_submission_sha256": "deadbeef" * 8,
+                    "best_release_tag": "submission-deadbeefdead",
+                    "last_checked_utc": "2026-12-06T17:00:00Z",
+                    "history": [{"ref": 59000001}],
+                }
+            ),
+            encoding="utf-8",
+        )
+    
+        changed_1 = update_readme_status(readme, state_path)
+        assert changed_1 is True
+        text = readme.read_text(encoding="utf-8")
+        assert SYNC_STATUS_START in text
+        assert SYNC_STATUS_END in text
+        assert "35.52" in text
+        assert "submission-deadbeefdead" in text
+>       assert "| Target Achieved | `YES` |" in text
+E       AssertionError: assert '| Target Achieved | `YES` |' in '# Header\n\nBody text.\n\n<!-- SYNC_STATUS_START -->\n## Live Submission & Sync Status\n\n| Metric | Value |\n| :--- ... | `NO` |\n| Recorded Submissions | `1` |\n| Last Checked (UTC) | `2026-12-06T17:00:00Z` |\n<!-- SYNC_STATUS_END -->\n'
+
+tests/test_repo_sync.py:124: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_repo_sync.py::test_update_readme_status_is_idempotent - AssertionError: assert '| Target Achieved | `YES` |' in '# Header\n\nBody text.\n\n<!-- SYNC_STATUS_START -->\n## Live Submission & Sync Status\n\n| Metric | Value |\n| :--- ... | `NO` |\n| Recorded Submissions | `1` |\n| Last Checked (UTC) | `2026-12-06T17:00:00Z` |\n<!-- SYNC_STATUS_END -->\n'
+1 failed, 225 passed in 69.58s (0:01:09)
+=======
 ...F.................................................................... [ 28%]
 ........................................................................ [ 57%]
 ........................................................................ [ 86%]
