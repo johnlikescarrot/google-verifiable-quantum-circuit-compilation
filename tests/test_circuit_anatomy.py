@@ -130,3 +130,39 @@ def test_workspace_scan_and_markdown_roundtrip(tmp_path: Path):
     assert "invsqrt" in md and "dqi" in md and "dfthcsos" in md
     # JSON serialization must not explode
     json.dumps(report, default=str)
+
+
+def test_render_markdown_tolerates_header_only_kmb() -> None:
+    """A .kmb with an ops-packet mismatch reports the fixed header only.
+
+    The previous renderer indexed ``k['num_bits']`` unconditionally and crashed
+    with ``KeyError`` on exactly this shape, which is what happened for the
+    1 GB dqi archives in ``analysis/CIRCUIT_ANATOMY.md``.
+    """
+    report = {
+        "circuits": {
+            "invsqrt": [
+                {
+                    "file": "invsqrt.kmb",
+                    "identity": "sha:deadbeef",
+                    "kmb": {
+                        "file_bytes": 1014609960,
+                        "num_qubits": 900,
+                        "num_ops": 132000000,
+                        "ops_packet_mismatch": {"pkt_type": 999},
+                    },
+                }
+            ],
+            "dqi": [],
+            "dfthcsos": [],
+        },
+        "baseline_measured": {},
+        "baseline_official_cost": {},
+        "baseline_ratios": {},
+        "baseline_gm": 33.625,
+        "plan_35_49916": {"required_product_gain": 1.1767},
+    }
+    md = render_markdown(report)
+    assert "Q=`900`" in md
+    assert "ops=`132000000`" in md
+    assert "ops packet mismatch" in md

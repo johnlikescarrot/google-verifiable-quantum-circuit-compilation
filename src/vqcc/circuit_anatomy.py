@@ -462,12 +462,20 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 continue
             if "kmb" in e:
                 k = e["kmb"]
-                lines.append(f"- `.kmb` v2: Q=`{k['num_qubits']}`, bits=`{k['num_bits']}`, "
-                             f"ops=`{k['num_ops']}`, two-operand ops=`{k['two_operand_ops']}`, "
-                             f"file=`{k['file_bytes'] / 1e6:.1f} MB`")
+                # The ops-packet-mismatch path returns the fixed header only, which
+                # carries Q but no opcode histogram; render whatever was measured.
+                parts = [f"Q=`{k.get('num_qubits')}`"]
+                if "num_bits" in k:
+                    parts.append(f"bits=`{k['num_bits']}`")
+                if "num_ops" in k:
+                    parts.append(f"ops=`{k['num_ops']}`")
+                if "two_operand_ops" in k:
+                    parts.append(f"two-operand ops=`{k['two_operand_ops']}`")
+                parts.append(f"file=`{k['file_bytes'] / 1e6:.1f} MB`")
+                lines.append("- `.kmb` v2: " + ", ".join(parts))
                 if k.get("ops_packet_mismatch"):
                     lines.append(f"- ops packet mismatch: `{k['ops_packet_mismatch']}`")
-                top = list(k["opcode_histogram"].items())[:8]
+                top = list((k.get("opcode_histogram") or {}).items())[:8]
                 if top:
                     lines.append("- opcode histogram: " + ", ".join(f"`{op}` x{n}" for op, n in top))
             if "histogram" in e:
