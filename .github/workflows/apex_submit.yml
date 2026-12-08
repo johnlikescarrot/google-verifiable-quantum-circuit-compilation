@@ -190,12 +190,15 @@ jobs:
           python - <<'PY'
           import time
           from pathlib import Path
-          from vqcc.kaggle_client import KaggleClient
+          from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient
 
           c = KaggleClient(work_dir=".")
-          if Path("downloads/competition/kickmix/kickmix.so").is_file():
-              print("cache warm")
+          root = Path("downloads/competition")
+          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+          if not missing:
+              print("verifier bundle complete in cache")
               raise SystemExit(0)
+          print(f"missing {len(missing)} essentials: {missing}")
           for attempt in (1, 2, 3, 4):
               try:
                   files = c.download_competition_essentials(output_dir="downloads")
