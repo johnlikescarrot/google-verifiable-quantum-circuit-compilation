@@ -75,17 +75,48 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          set -euo pipefail
+          set -o pipefail
           AUX_FLAG=""
           if [ "${{ github.event.inputs.download_aux_sources }}" = "false" ]; then
             AUX_FLAG="--skip-aux-sources"
           fi
-          python -m vqcc.kaggle_client \
-            --work-dir . \
-            --output-dir downloads \
-            --manifest analysis/top10_manifest.json \
-            --limit "${{ github.event.inputs.max_kernels || '10' }}" \
-            ${AUX_FLAG}
+          mkdir -p artifacts analysis
+          # Kaggle intermittently returns 429/5xx on burst downloads. Retry the
+          # resumable client pass with backoff and preserve the full trace.
+          ok=0
+          for attempt in 1 2 3 4; do
+            if python -m vqcc.kaggle_client \
+                --work-dir . \
+                --output-dir downloads \
+                --manifest analysis/top10_manifest.json \
+                --limit "${{ github.event.inputs.max_kernels || '10' }}" \
+                ${AUX_FLAG} 2>&1 | tee artifacts/download_diag.txt; then
+              ok=1
+              break
+            fi
+            last_line=$(tr '\n' ' ' < artifacts/download_diag.txt | tail -c 500)
+            echo "::error::kaggle_client pass ${attempt} failed: ${last_line}"
+            sleep $((45 * attempt))
+          done
+          if [ "${ok}" != "1" ]; then
+            echo "::error::Kaggle download failed after 4 attempts"
+            exit 1
+          fi
+
+      - name: Commit download diagnostics to dispatched branch on failure
+        if: failure()
+        run: |
+          set -euo pipefail
+          mkdir -p analysis
+          cp artifacts/download_diag.txt analysis/DOWNLOAD_DIAG.txt 2>/dev/null || echo "no diag captured" > analysis/DOWNLOAD_DIAG.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/DOWNLOAD_DIAG.txt
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "diag(deep-frontier): preserve Kaggle download failure [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
 
       - name: Unpack downloaded submission.zip outputs for anatomy
         env:
