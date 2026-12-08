@@ -26,9 +26,9 @@ permissions:
   actions: write
 
 concurrency:
-  # Keep research downloads on separate refs from scheduled/main sync runs so a
-  # pending harvest is not silently superseded by unrelated repo-sync work.
-  group: download-top10-${{ github.ref_name }}
+  # Branch dispatches publish their own artifacts rather than syncing main.
+  # Scope their lock to the ref so another research branch cannot evict this run.
+  group: repo-sync-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

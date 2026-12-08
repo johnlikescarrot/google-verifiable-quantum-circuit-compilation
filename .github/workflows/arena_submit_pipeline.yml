@@ -46,7 +46,7 @@ on:
         description: "Comma-separated verification salts"
         required: false
         type: string
-        default: ",private-1"
+        default: ",private-1,private-2,private-3"
       stage_a_shots_x:
         description: "Stage A invsqrt shots-per-x bound (multiple of 64)"
         required: false
@@ -67,8 +67,11 @@ permissions:
   contents: write
   actions: write
 
+# Branch-scoped concurrency group: several Arena branches legitimately dispatch
+# this pipeline at the same time, and a shared group makes GitHub cancel the
+# newcomer (which is how earlier always-submit dispatches died in 8s).
 concurrency:
-  group: arena-submit-pipeline
+  group: arena-submit-pipeline-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -231,7 +234,7 @@ jobs:
             --out-zip artifacts/submission.zip \
             --summary-out artifacts/verification_summary.json \
             --budget-minutes "${{ inputs.budget_minutes || '150' }}" \
-            --salts "${{ inputs.salts || ',private-1' }}" \
+            --salts "${{ inputs.salts || ',private-1,private-2,private-3' }}" \
             --stage-a-shots-x "${{ inputs.stage_a_shots_x || '64' }}" \
             --stage-a-dqi-shots "${{ inputs.stage_a_dqi_shots || '4096' }}" \
             --stage-a-dfth-shots 4 \

@@ -21,6 +21,7 @@ The pipeline is organized into three automated stages executed on GitHub Actions
 │   ├── optimizers/                # Targeted optimizers for invsqrt, dqi, and dfthcsos
 │   ├── build_submission.py        # Portfolio builder & submission.zip packager
 │   ├── submission_guard.py        # Monotonic worst-salt guard, daily quota guard & Kaggle submit/poll
+│   ├── compact_probe.py           # Fresh-synthesis invsqrt probe (the one unmeasured lever)
 │   └── repo_sync.py               # Size-safe (<95 MB) & secret-safe git sync, Releases, --pull-local
 ├── analysis/                      # Synced top-10 manifest and analysis report
 ├── state/
@@ -51,6 +52,7 @@ Configure the Kaggle Bearer token strictly as a GitHub Actions Repository Secret
 | `build_and_optimize.yml` | `workflow_run` (`download_top10`) / `workflow_dispatch` | Runs targeted optimizers for `invsqrt`, `dqi`, and `dfthcsos`, verifies candidates across multiple salts (`""`, `private-1`, `private-2`, `private-3`), packages `artifacts/submission.zip`, and emits `artifacts/verification_summary.json`. |
 | `chemistry_challenger.yml` | `workflow_dispatch` | Selectively downloads chemistry metadata and only the referenced public parts, verifies candidate assemblies with the official verifier, and submits only an exact archive that passes every salt and beats the baseline. |
 | `submit_and_sync.yml` | `workflow_run` (`Build and Optimize Submission`) / `workflow_dispatch` | Downloads `verification-summary` and `submission.zip` (artifact or Release), runs `vqcc.submission_guard`, submits to Kaggle only on strict monotonic improvement, polls until `COMPLETE`/`ERROR`, uploads `submission.zip` to GitHub Release `submission-<sha12>`, and commits `state/best_submission.json` + `README.md` with `[skip ci]`. |
+| `compact_probe.yml` | `workflow_dispatch` / `push` (probe module) | Builds the fresh-synthesis `invsqrt` family (`vqcc.compact_probe`), prices each `keep_bits` design with the official cost formula from static counts, verifies the competitive ones with the official verifier, and records `analysis/COMPACT_PROBE.{json,md}`. Never submits, so it cannot consume a daily slot. |
 | `ci.yml` | `push` / `pull_request` (`main`) | Runs mocked unit tests across Python `3.13` and `3.14`, plus Python `3.13` integration tests when competition binaries are present. |
 
 ## Verification & Monotonic Submission Guard
@@ -61,7 +63,7 @@ Kaggle evaluates submissions using a private `--salt` seed and enforces a strict
 
 1. **Multi-Salt Gate:** Requires `all_salts_pass == true` in `artifacts/verification_summary.json` across `["", "private-1", "private-2", "private-3"]` and verifies `submission.zip` SHA-256 integrity.
 2. **Monotonic Gate:** Requires `worst_salt_gm_score > best_local_worst_salt_gm_score` and `submission_zip_sha256 != best_submission_sha256`.
-3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.60678` (`TARGET_GM_SCORE`) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
+3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.49916` (`TARGET_GM_SCORE`) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
 4. **Confirmed Polling:** Polls Kaggle submission history with bounded backoff until `COMPLETE` or `ERROR` before updating `state/best_submission.json`.
 
 ## Two-Way Repository Synchronization (`R4`)
@@ -80,6 +82,38 @@ To also download the best Release assets (`submission.zip` and `verification_sum
 PYTHONPATH=src python -m vqcc.repo_sync --pull-local --download-release
 ```
 
+
+## Truthful score ledger (`ledger` / `verified_archives`)
+
+Scores in this repository come from three different places, and they are not interchangeable:
+
+| Source | Meaning |
+| :--- | :--- |
+| Kaggle `publicScore` of a `COMPLETE` submission | a real leaderboard number |
+| `worst_salt_gm_score` in a release `verification_summary.json` | the local multi-salt verifier's estimate |
+| `claimed_score` in `analysis/top10_manifest.json` | heuristic text extraction from notebook titles/logs |
+
+`src/vqcc/ledger.py` reconciles the first (from `probe/kaggle_state.json`) with
+`state/best_submission.json` and the list of *verified* Releases produced by
+`src/vqcc/verified_archives.py` (a Release counts only when it carries both
+`submission.zip` and a passing `verification_summary.json`, and the zip re-hashes to
+the summary's `submission_zip_sha256`). The result is committed as
+`analysis/SCORE_LEDGER.json` + `analysis/SCORE_LEDGER.md`, where every claim is tagged
+`verified`, `unverified` or `local_only`.
+
+Two workflows drive it:
+
+| Workflow | Trigger | Purpose |
+| :--- | :--- | :--- |
+| `truth_refresh.yml` | schedule (6 h) / dispatch | probe Kaggle -> audit Releases -> rebuild the ledger -> commit. Never submits. |
+| `submit_best_archive.yml` | dispatch | build-or-reuse the best verified archive, run the safety gate (multi-salt pass, SHA-256 pin, `invsqrt.kmb` + `dqi.kmb` present), upload with `arena_submit`, refresh the ledger, publish the Release. **Dry run unless `submit=true`.** |
+
+```bash
+# rebuild the ledger locally (needs a probe report and a verified list)
+PYTHONPATH=src python -m vqcc.ledger --probe probe/kaggle_state.json \
+  --state state/best_submission.json --verified-json artifacts/verified_archives.json
+```
+
 ## Local Testing
 
 Run the full mocked unit test suite on Python 3.13 or 3.14:
@@ -91,14 +125,10 @@ PYTHONPATH=src pytest -v -m "not integration" tests/
 <!-- SYNC_STATUS_START -->
 ## Live Submission & Sync Status
 
-The configured objective `35.60678` is the requested threshold, not a verified current
-leaderboard score. The latest recorded completed account submission remains `33.6252`
-(ref `59500120`, as of 2026-12-07); confirm any new score from a completed Kaggle poll.
-
 | Metric | Value |
 | :--- | :--- |
 | Competition | `google-verifiable-quantum-circuit-compilation` |
-| Target GM Score | `> 35.60678` (operator-specified; not yet achieved) |
+| Target GM Score | `> 35.60678` |
 | Best Verified Kaggle Score | `33.6252` (ref `59500120`, COMPLETE) |
 | Best Local Worst-Salt GM | `33.62501925` |
 | Best Local Default-Salt GM | `33.62501925` |

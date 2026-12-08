@@ -47,11 +47,14 @@ jobs:
             echo "cache warm"
           fi
 
-      - name: Run full test suite with diagnostics
+      - name: Run unit test suite with diagnostics
         run: |
           mkdir -p artifacts
           set -o pipefail
-          python -m pytest -q tests/ 2>&1 | tee artifacts/test_diag.txt
+          # Competition integration tests require the complete verifier package and
+          # sample submission, not just the essentials cached by this workflow.
+          # CI owns the unit suite; integration checks run only in the dedicated job.
+          python -m pytest -q -m "not integration" tests/ 2>&1 | tee artifacts/test_diag.txt
 
       - name: Commit test diagnostics on failure
         if: failure()

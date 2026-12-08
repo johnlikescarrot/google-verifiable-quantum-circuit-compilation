@@ -1,0 +1,51 @@
+name: Frontier Scout
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: frontier-scout-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  scout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Fetch public frontier discussion metadata
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          import requests
+
+          url = "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation/discussion"
+          response = requests.get(url, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+          response.raise_for_status()
+          text = response.text
+          lines = [f"url={url}", f"status={response.status_code}", f"bytes={len(text)}"]
+          for match in re.finditer(r"RezOps Briefing", text):
+              lines.append("\n--- MATCH ---\n" + text[max(0, match.start() - 1200):match.end() + 300])
+          links = sorted(set(re.findall(r"/competitions/google-verifiable-quantum-circuit-compilation/discussion/\d+", text)))
+          lines.append("\n--- LINKS ---\n" + "\n".join(links))
+          out = Path("analysis/FRONTIER_SCOUT.txt")
+          out.write_text("\n".join(lines) + "\n")
+          print(f"wrote {out}: {len(lines)} lines")
+          PY
+      - name: Commit scout evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/FRONTIER_SCOUT.txt
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "research(frontier): capture public discussion metadata [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true

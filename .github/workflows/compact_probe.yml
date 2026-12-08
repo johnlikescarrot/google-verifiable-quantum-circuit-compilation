@@ -1,0 +1,185 @@
+name: Compact InvSqrt Probe
+
+# Executes the one lever the repository has never measured.
+#
+# `analysis/GAP_TO_RECORD_2026-12-07.md` concludes that only a freshly synthesized
+# circuit family can move the score materially, and ranks the `invsqrt` qubit count
+# first.  `vqcc.optimizers.invsqrt_opt.build_compact_invsqrt_circuit` implements such
+# a family but `optimize_invsqrt` skips it whenever the incumbent is already cheaper
+# than 65000 (the shipped frontier is 60127.79), so no round has ever scored it.
+#
+# This workflow builds the `keep_bits` sweep on real `kickmix`, prices every design
+# with the official cost formula, and -- on request -- runs the official verifier on
+# the designs that are statically competitive.  It never submits, so it cannot
+# consume a daily Kaggle slot.
+
+on:
+  workflow_dispatch:
+    inputs:
+      keep_bits:
+        description: "Comma-separated fixed-point precisions to build"
+        required: false
+        type: string
+        default: "33,31,30,29,28,27"
+      verify_top:
+        description: "Verify this many statically competitive designs with the official verifier (0 = price only)"
+        required: false
+        type: string
+        default: "1"
+      salts:
+        description: "Comma-separated verification salts"
+        required: false
+        type: string
+        default: ",private-1"
+      frontier_cost:
+        description: "Incumbent invsqrt cost to compare against"
+        required: false
+        type: string
+        default: "60127.786384860774"
+      frontier_gm:
+        description: "Incumbent GM used for the 'if only invsqrt changes' column"
+        required: false
+        type: string
+        default: "33.62502"
+      max_seconds:
+        description: "Wall-clock budget for the probe"
+        required: false
+        type: string
+        default: "5400"
+  push:
+    branches: [main]
+    paths:
+      - "src/vqcc/compact_probe.py"
+      - ".github/workflows/compact_probe.yml"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: compact-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Unit tests (probe module)
+        run: PYTHONPATH=src pytest -q tests/test_compact_probe.py
+
+      - name: Restore competition-binaries cache
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+          restore-keys: |
+            competition-binaries-
+
+      - name: Fetch competition binaries if missing
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -uo pipefail
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN secret is missing or empty."
+            exit 1
+          fi
+          python - <<'PY'
+          import time
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          need = [Path("downloads/competition/kickmix/kickmix.so")]
+          if any(not p.is_file() for p in need):
+              client = KaggleClient(work_dir=".")
+              last = None
+              for attempt in (1, 2, 3):
+                  try:
+                      files = client.download_competition_essentials(output_dir="downloads")
+                      print(f"Downloaded/verified {len(files)} essential files.")
+                      last = None
+                      break
+                  except Exception as exc:
+                      last = exc
+                      print(f"attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                      time.sleep(30 * attempt)
+              if last is not None:
+                  raise last
+          else:
+              print("kickmix already cached.")
+          PY
+
+      - name: Run the compact invsqrt probe
+        run: |
+          set -uo pipefail
+          PYTHONPATH=src python -m vqcc.compact_probe \
+            --verifiers-dir downloads/competition/verifiers \
+            --keep-bits "${{ inputs.keep_bits || '33,31,30,29,28,27' }}" \
+            --out-dir artifacts/compact \
+            --out analysis/COMPACT_PROBE.json \
+            --markdown analysis/COMPACT_PROBE.md \
+            --frontier-cost "${{ inputs.frontier_cost || '60127.786384860774' }}" \
+            --frontier-gm "${{ inputs.frontier_gm || '33.62502' }}" \
+            --salts "${{ inputs.salts || ',private-1' }}" \
+            --verify-top "${{ inputs.verify_top || '1' }}" \
+            --max-seconds "${{ inputs.max_seconds || '5400' }}" \
+            || echo "::warning::probe returned a non-zero status; publishing whatever it measured."
+
+      - name: Record the measurement on the branch
+        if: always() && hashFiles('analysis/COMPACT_PROBE.json') != ''
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/COMPACT_PROBE.json analysis/COMPACT_PROBE.md
+          if git diff --cached --quiet; then
+            echo "No probe changes to commit."
+            exit 0
+          fi
+          git commit -m "measure(invsqrt): fresh-synthesis probe [skip ci]"
+          for i in 1 2 3; do
+            if git push origin "HEAD:${{ github.ref_name }}"; then
+              exit 0
+            fi
+            git fetch origin "${{ github.ref_name }}" || true
+            git rebase "origin/${{ github.ref_name }}" || { git rebase --abort || true; }
+            sleep 5
+          done
+          echo "::warning::could not push the probe report; the artifact still has it."
+
+      - name: Upload probe artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compact-probe
+          path: |
+            analysis/COMPACT_PROBE.json
+            analysis/COMPACT_PROBE.md
+            artifacts/compact/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Job summary
+        if: always() && hashFiles('analysis/COMPACT_PROBE.md') != ''
+        run: cat analysis/COMPACT_PROBE.md >> "$GITHUB_STEP_SUMMARY"
