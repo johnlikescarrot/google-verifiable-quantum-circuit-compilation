@@ -19,6 +19,7 @@ on:
   push:
     branches:
       - "arena/583d9b73-google-verifiable-quantum-circ"
+      - "arena/80777b57-google-verifiable-quantum-circ"
     paths:
       - ".github/workflows/lambda_frontier_search.yml"
       - "src/vqcc/frontier_search.py"
@@ -141,22 +142,39 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
+          # A cache hit is only a *hit*: `competition-binaries-v1` has been
+          # restored while `verifiers/dfthcsos/` was absent, which made the whole
+          # search die in load_reference_integrals. Check the files the search
+          # actually reads, and fetch the ~135 MB essentials (not the 2.3 GB set)
+          # whenever any is missing.
           python - <<'PY'
-          import sys, time
+          import sys
+          import time
           from pathlib import Path
+
+          required = (
+              "downloads/competition/kickmix/kickmix.so",
+              "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump",
+              "downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz",
+              "downloads/competition/verifiers/dfthcsos/scoreinfra/dfthc_math.py",
+              "downloads/competition/verifiers/dfthcsos/scoreinfra/reference.py",
+              "downloads/competition/verifiers/dfthcsos/scoreinfra/circuits.py",
+              "downloads/competition/verifiers/dfthcsos/verify.py",
+          )
+          missing = [p for p in required if not (Path(p).is_file() and Path(p).stat().st_size > 0)]
+          if not missing:
+              print("competition essentials already present.")
+              raise SystemExit(0)
+          print("missing: " + ", ".join(missing))
+
           from vqcc.kaggle_client import KaggleClient
 
-          need = not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
-          need = need or not Path("downloads/competition/kickmix/kickmix.so").is_file()
-          if not need:
-              print("competition bundle already present.")
-              raise SystemExit(0)
           client = KaggleClient(work_dir=".")
           last = None
           for attempt in (1, 2, 3):
               try:
-                  files = client.download_competition_files(output_dir="downloads")
-                  print(f"downloaded {len(files)} files")
+                  got = client.download_competition_essentials(output_dir="downloads")
+                  print(f"competition essentials: {len(got)} files")
                   last = None
                   break
               except Exception as exc:
@@ -164,7 +182,21 @@ jobs:
                   print(f"attempt {attempt}: {type(exc).__name__}: {exc}")
                   time.sleep(30 * attempt)
           if last is not None:
-              print(f"::error::competition bundle fetch failed: {last}")
+              print(f"::error::competition essentials fetch failed: {last}")
+              sys.exit(1)
+
+          still = [p for p in required if not (Path(p).is_file() and Path(p).stat().st_size > 0)]
+          if still:
+              # Fall back to the full competition fileset before giving up.
+              print("essentials incomplete, trying the full fileset: " + ", ".join(still))
+              try:
+                  client.download_competition_files(output_dir="downloads")
+              except Exception as exc:
+                  print(f"::error::full competition fetch failed: {exc}")
+                  sys.exit(1)
+              still = [p for p in required if not (Path(p).is_file() and Path(p).stat().st_size > 0)]
+          if still:
+              print("::error::still missing: " + ", ".join(still))
               sys.exit(1)
           PY
 
