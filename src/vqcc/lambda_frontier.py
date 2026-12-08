@@ -484,6 +484,38 @@ def column_one_norm_budget(model: LambdaModel) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # Reference integrals (only available with the competition bundle)
 # --------------------------------------------------------------------------- #
+def _ensure_kickmix_importable(vdir: Path) -> None:
+    """Put the competition `kickmix` extension on ``sys.path`` before use.
+
+    ``dfthcsos.scoreinfra.circuits`` does ``import kickmix`` at module scope, so
+    every entry point into the verifier package needs the simulator importable
+    first.  The bundle ships it as ``<verifiers>/../kickmix/kickmix.so``; accept
+    that plus the repository's other known locations.  Never raises: callers
+    that only need the FCIDUMP-derived numbers work without the simulator.
+    """
+    import sys
+
+    candidates = [
+        vdir.parent / "kickmix",
+        vdir / "kickmix",
+        Path("downloads/competition/kickmix"),
+        Path("competition/kickmix"),
+        Path("kickmix"),
+    ]
+    for cand in candidates:
+        try:
+            resolved = cand.resolve()
+        except OSError:
+            continue
+        if resolved.is_dir() and str(resolved) not in sys.path:
+            sys.path.insert(0, str(resolved))
+            break
+    try:  # pragma: no cover - depends on the binary bundle being present
+        import kickmix  # noqa: F401
+    except Exception:
+        pass
+
+
 def _call_reference_loader(ref_fn: Any, fcidump: Path) -> Any:
     """Call the bundle's ``load_reference`` whatever signature it declares.
 
@@ -540,6 +572,11 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
 
     if str(vdir) not in sys.path:
         sys.path.insert(0, str(vdir))
+    # `dfthcsos.scoreinfra.circuits` imports `kickmix` at module import time, so
+    # the simulator has to be importable *before* `dfthcsos.verify` is pulled in
+    # (run 47988793584 still died on `No module named 'kickmix'` for exactly
+    # this reason).  Best effort: a code-only checkout has no simulator.
+    _ensure_kickmix_importable(vdir)
     from dfthcsos import verify as _verify  # type: ignore
 
     out: dict[str, Any] = {}

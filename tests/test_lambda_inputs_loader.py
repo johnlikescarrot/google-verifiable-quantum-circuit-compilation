@@ -160,3 +160,24 @@ def test_load_reference_passes_the_fcidump_when_the_bundle_requires_it(tmp_path:
     ref = load_reference_integrals(vdir)
     assert ref["electrons"] == 2
     assert ref["oei"].shape == (3, 3)
+
+
+def test_load_reference_puts_the_bundle_kickmix_on_sys_path(tmp_path: Path) -> None:
+    """`dfthcsos.verify` does `import kickmix` at module scope.
+
+    Regression for run 47988793584: the FCIDUMP was found but the verifier
+    package still failed with ``No module named 'kickmix'`` because the sibling
+    ``kickmix/`` directory had not been added to ``sys.path``.
+    """
+    vdir = _fake_bundle(tmp_path)
+    kdir = tmp_path / "kickmix"
+    kdir.mkdir()
+    (kdir / "kickmix.py").write_text("MARKER = 1\n", encoding="utf-8")
+    before = list(sys.path)
+    try:
+        ref = load_reference_integrals(vdir)
+    finally:
+        sys.path[:] = before
+        for name in [m for m in sys.modules if m == "kickmix"]:
+            del sys.modules[name]
+    assert ref["electrons"] == 2
