@@ -254,40 +254,56 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir -p artifacts
+          mkdir -p artifacts/releases
           if [ -s artifacts/submission.zip ] && [ -s artifacts/verification_summary.json ]; then
             echo "using the freshly built archive"
+            cp artifacts/verification_summary.json artifacts/releases/fresh.json
             exit 0
           fi
-          # Release fallback: newest release that carries both assets and whose
-          # summary parses, preferring the highest verified worst-salt GM.
-          best_gm=""
-          best_tag=""
+          # Release fallback: download every candidate archive + summary, then
+          # keep the one with the highest local worst-salt GM.
+          i=0
           for TAG in $(gh release list --limit 80 --json tagName --jq '.[].tagName'); do
             assets="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)"
             echo "$assets" | grep -qx "submission.zip" || continue
             echo "$assets" | grep -qx "verification_summary.json" || continue
-            gm="$(gh release download "$TAG" -p verification_summary.json -O - 2>/dev/null \
-                  | python -c 'import json,sys; print(json.load(sys.stdin).get("worst_salt_gm_score") or "")' 2>/dev/null || true)"
-            python - "$gm" <<'PY'
-          import sys
-          v = sys.argv[1].strip()
-          raise SystemExit(0 if v else 1)
-          PY
-            [ -n "$gm" ] || continue
-            if [ -z "$best_gm" ] || python -c "import sys; raise SystemExit(0 if float(sys.argv[1])>float(sys.argv[2]) else 1)" "$gm" "$best_gm"; then
-              best_gm="$gm"
-              best_tag="$TAG"
+            i=$((i + 1))
+            mkdir -p "artifacts/releases/$i"
+            if gh release download "$TAG" -p submission.zip -p verification_summary.json \
+                 -D "artifacts/releases/$i" --clobber 2>/dev/null; then
+              echo "$TAG" > "artifacts/releases/$i/TAG"
+              echo "candidate $i: $TAG"
+            else
+              rm -rf "artifacts/releases/$i"
             fi
           done
-          if [ -z "$best_tag" ]; then
-            echo "::error::no verified archive available to submit"
-            exit 1
-          fi
-          echo "selected release $best_tag (local worst-salt GM $best_gm)"
-          gh release download "$best_tag" -p submission.zip -D artifacts --clobber
-          gh release download "$best_tag" -p verification_summary.json -D artifacts --clobber || true
-          echo "SOURCE_TAG=$best_tag" >> "$GITHUB_ENV"
+          python - <<'PY'
+          import json
+          import shutil
+          from pathlib import Path
+
+          root = Path("artifacts")
+          best = None
+          for d in sorted((root / "releases").glob("*")):
+              summary, zpath, tagf = d / "verification_summary.json", d / "submission.zip", d / "TAG"
+              if not (summary.is_file() and zpath.is_file() and tagf.is_file()):
+                  continue
+              try:
+                  data = json.loads(summary.read_text(encoding="utf-8"))
+                  gm = float(data.get("worst_salt_gm_score"))
+              except Exception:
+                  continue
+              if best is None or gm > best[0]:
+                  best = (gm, d, tagf.read_text().strip())
+          if best is None:
+              raise SystemExit("::error::no verified archive available to submit")
+          gm, d, tag = best
+          shutil.copy2(d / "submission.zip", root / "submission.zip")
+          shutil.copy2(d / "verification_summary.json", root / "verification_summary.json")
+          print(f"selected release {tag} (local worst-salt GM {gm})")
+          with Path("artifacts/selected_release.txt").open("w") as fh:
+              fh.write(f"{tag}\n")
+          PY
 
       - name: Gap report against the record
         if: ${{ !inputs.probe_only }}
