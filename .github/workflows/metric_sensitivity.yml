@@ -1,0 +1,289 @@
+name: Metric Sensitivity and Finalize
+
+# Two independent, cheap jobs that answer the two questions the score work turns on:
+#
+#   1. `sensitivity` — from the *actual* submitted `submission.npz`, compute the exact
+#      derivatives of the `dfthcsos` `lambda_eff` factor with respect to every archive
+#      variable that does not change a single circuit gate (E_gap, Lambda/H2_I, beta_1).
+#      The competition study lists lambda_eff as the largest dfthcsos lever but never
+#      measured its derivative; this job measures it and writes the table to the
+#      analysis directory.
+#
+#   2. `finalize` — pick the best-scoring *verified* archive among the local build and
+#      every Release, and upload it only when that archive is not the one Kaggle has
+#      already scored. This guarantees the "always submit the highest-scoring
+#      submission.zip" contract holds even when a long build is evicted from the
+#      Actions queue by a concurrent dispatch.
+#
+# Both jobs are dispatchable on any branch and commit nothing to `main`.
+
+on:
+  workflow_dispatch:
+    inputs:
+      sensitivity:
+        description: "Run the dfthcsos lambda_eff sensitivity job"
+        required: false
+        type: boolean
+        default: true
+      finalize:
+        description: "Run the finalizer (stage + upload the best verified archive)"
+        required: false
+        type: boolean
+        default: true
+      submit:
+        description: "Actually upload from the finalizer (false = decide only)"
+        required: false
+        type: boolean
+        default: false
+      release_tag:
+        description: "Release tag holding the archive to analyse (sensitivity job)"
+        required: false
+        type: string
+        default: "arena-38c9c78a3a5d"
+
+  push:
+    branches:
+      - "arena/8ef60a14-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/metric_sensitivity.yml"
+      - "src/vqcc/metric_sensitivity*.py"
+      - "src/vqcc/finalize_submission.py"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: metric-finalize-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sensitivity:
+    name: dfthcsos lambda_eff sensitivity
+    if: inputs.sensitivity
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Unit tests for the sensitivity model
+        run: PYTHONPATH=src pytest -q tests/test_metric_sensitivity.py tests/test_finalize_submission.py
+
+      - name: Restore competition binaries cache
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+          restore-keys: |
+            competition-binaries-
+
+      - name: Ensure kickmix + verifier sources are present
+        if: hashFiles('downloads/competition/kickmix/kickmix.so') == ''
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import sys
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          client = KaggleClient(work_dir=".")
+          try:
+              files = client.download_competition_essentials(output_dir="downloads")
+              print(f"Downloaded {len(files)} essential competition files.")
+          except Exception as exc:  # noqa: BLE001
+              print(f"::warning::essentials download failed: {type(exc).__name__}: {exc}")
+          need = [
+              Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump"),
+              Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz"),
+              Path("downloads/competition/kickmix/kickmix.so"),
+              Path("downloads/competition/verifiers/dfthcsos/verify.py"),
+          ]
+          missing = [str(p) for p in need if not p.is_file()]
+          if missing:
+              print(f"::error::missing {missing}; sensitivity job cannot run")
+              sys.exit(1)
+          PY
+
+      - name: Fetch the dfthcsos submission directory from the Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p downloads/analyse
+          gh release download "${{ inputs.release_tag }}" -p "submission.zip" -D downloads/analyse --clobber
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          from vqcc.kaggle_client import _safe_unpack_zip
+
+          zpath = Path("downloads/analyse/submission.zip")
+          target = Path("downloads/analyse/unpacked")
+          n = _safe_unpack_zip(zpath, target)
+          print(f"Unpacked {n} entries into {target}")
+          for p in sorted(target.rglob("*")):
+              if p.is_file():
+                  print(f"  {p.relative_to(target)} ({p.stat().st_size} B)")
+          PY
+
+      - name: Run the exact sensitivity report
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m vqcc.metric_sensitivity_cli \
+            --submission downloads/analyse/unpacked/dfthcsos \
+            --verifiers downloads/competition/verifiers \
+            --out-json analysis/LAMBDA_SENSITIVITY.json \
+            --out-md analysis/LAMBDA_SENSITIVITY.md
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-sensitivity
+          path: |
+            analysis/LAMBDA_SENSITIVITY.json
+            analysis/LAMBDA_SENSITIVITY.md
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Job summary
+        if: always()
+        run: |
+          [ -f analysis/LAMBDA_SENSITIVITY.md ] && cat analysis/LAMBDA_SENSITIVITY.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # The sandbox and the reader cannot fetch Actions logs or artifact zip
+      # endpoints (only api.github.com and github.com are reachable), so the
+      # numbers have to travel through git to be readable at all.
+      - name: Commit the report to the dispatched branch
+        if: always() && hashFiles('analysis/LAMBDA_SENSITIVITY.json') != ''
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/LAMBDA_SENSITIVITY.json analysis/LAMBDA_SENSITIVITY.md
+          git diff --cached --quiet || git commit -m "analysis(lambda): exact dfthcsos lambda_eff sensitivity [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((10 * attempt))
+          done
+
+  finalize:
+    name: Stage and submit the best verified archive
+    if: inputs.finalize
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Decide what, if anything, is worth submitting
+        id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          PYTHONPATH=src python -m vqcc.finalize_submission \
+            --artifacts artifacts \
+            --out artifacts/submission.zip \
+            --summary-out artifacts/verification_summary.json \
+            --state state/best_submission.json \
+            --report artifacts/finalize_report.json
+          rc=$?
+          echo "finalize_rc=$rc" >> "$GITHUB_OUTPUT"
+          if [ "$rc" = "3" ]; then
+            echo "::notice::No candidate beats the recorded Kaggle score; nothing to upload."
+          elif [ "$rc" != "0" ]; then
+            echo "::error::finalizer failed with status $rc"
+            exit "$rc"
+          fi
+          exit 0
+
+      - name: Upload the staged archive to Kaggle
+        if: steps.decide.outputs.finalize_rc == '0' && inputs.submit
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python -m vqcc.arena_submit \
+            --zip artifacts/submission.zip \
+            --summary artifacts/verification_summary.json \
+            --state state/best_submission.json \
+            --out artifacts/submission_result.json \
+            --poll-timeout 2400
+
+      - name: Persist the decision
+        if: always()
+        run: |
+          set -euo pipefail
+          [ -f artifacts/finalize_report.json ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f artifacts/finalize_report.json
+          git diff --cached --quiet || git commit -m "state(finalize): record the staging decision [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || true
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          lines = ["### Finalizer decision"]
+          for name in ("finalize_report.json", "submission_result.json"):
+              p = Path("artifacts") / name
+              if not p.is_file():
+                  continue
+              data = json.loads(p.read_text(encoding="utf-8"))
+              lines.append(f"#### {name}")
+              keep = {
+                  k: data.get(k)
+                  for k in (
+                      "upload",
+                      "reason",
+                      "known_best_kaggle_score",
+                      "best",
+                      "staged",
+                      "submitted",
+                      "status",
+                      "submission_ref",
+                      "public_score",
+                      "sha256",
+                  )
+                  if k in data
+              }
+              lines += ["```json", json.dumps(keep, indent=2)[:3000], "```"]
+          if out:
+              Path(out).write_text("\n".join(lines) + "\n", encoding="utf-8")
+          PY

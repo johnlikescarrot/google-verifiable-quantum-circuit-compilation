@@ -465,6 +465,26 @@ def test_download_competition_files_skips_existing_and_bundles_comp_dirs(tmp_pat
     assert (bundle_dir / "downloads" / "competition" / "verifiers" / "dfthcsos" / "FeMoCo76o113e.fcidump").is_file()
 
 
+def test_prepare_bundle_includes_referenced_dataset_and_kernel_sources(tmp_path: Path) -> None:
+    manifest = tmp_path / "analysis" / "top10_manifest.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(json.dumps({"entries": []}), encoding="utf-8")
+
+    dataset_input = tmp_path / "downloads" / "datasets" / "owner__dataset" / "input.csv"
+    dataset_input.parent.mkdir(parents=True)
+    dataset_input.write_text("x,y\n1,2\n", encoding="utf-8")
+    kernel_source = tmp_path / "downloads" / "kernels" / "owner__source" / "analysis.py"
+    kernel_source.parent.mkdir(parents=True)
+    kernel_source.write_text("print('source')\n", encoding="utf-8")
+
+    bundle = tmp_path / "artifacts" / "top10_bundle"
+    stats = prepare_bundle_dir(tmp_path, manifest, bundle, max_bytes=1024)
+
+    assert stats["copied_files"] == 2
+    assert (bundle / "downloads" / "datasets" / "owner__dataset" / "input.csv").read_text() == "x,y\n1,2\n"
+    assert (bundle / "downloads" / "kernels" / "owner__source" / "analysis.py").is_file()
+
+
 def test_retry_kaggle_call_defaults_and_explicit_kwargs() -> None:
     sig = inspect.signature(_retry_kaggle_call)
     assert sig.parameters["max_attempts"].default == 4
@@ -787,3 +807,132 @@ def test_download_competition_essentials_skips_existing_files(
     assert [g["name"] for g in again] == list(COMPETITION_ESSENTIAL_FILES[:3])
 
 
+def test_fetch_top_kernels_survives_persistent_429_on_one_kernel(tmp_path: Path) -> None:
+    """A kernel that stays rate-limited must be skipped, not abort the harvest."""
+
+    class _PartlyRateLimited(FakeKaggleApi):
+        def __init__(self, *args, **kwargs) -> None:
+            super().__init__(*args, **kwargs)
+            self.pull_attempts: dict[str, int] = {}
+
+        def kernels_pull(self, ref: str, path: str, metadata: bool = False, quiet: bool = True):
+            self.pull_attempts[ref] = self.pull_attempts.get(ref, 0) + 1
+            if ref == "u1/blocked":
+                resp = SimpleNamespace(status_code=429, headers={})
+                raise requests.exceptions.HTTPError("429 Client Error: Too Many Requests", response=resp)
+            return super().kernels_pull(ref, path, metadata=metadata, quiet=quiet)
+
+    kernels = [
+        SimpleNamespace(ref="u1/blocked", title="Blocked", author="u1", last_run_time=None, total_votes=1),
+        SimpleNamespace(ref="u1/k1", title="K1", author="u1", last_run_time=None, total_votes=5),
+    ]
+    meta = {
+        "u1/blocked": {"title": "Blocked", "code_file": "b.ipynb", "competition_sources": [COMPETITION_SLUG]},
+        "u1/k1": {"title": "K1", "code_file": "k1.ipynb", "competition_sources": [COMPETITION_SLUG]},
+    }
+    pages = {
+        "u1/k1": [
+            SimpleNamespace(
+                files=[SimpleNamespace(file_name="invsqrt.kmb", url="https://gcs.example/inv.kmb")],
+                log="ok",
+                next_page_token="",
+            )
+        ]
+    }
+    api = _PartlyRateLimited(kernels, meta, pages)
+    session = FakeHTTPSession({"https://gcs.example/inv.kmb": b"INV_DATA"})
+    client = KaggleClient(
+        work_dir=tmp_path,
+        api=api,
+        http_session=session,
+        min_free_disk_bytes=1024,
+        sleep_fn=lambda _s: None,
+    )
+
+    entries = client.fetch_top_kernels(output_dir="downloads", limit=2)
+
+    assert [e["ref"] for e in entries] == ["u1/k1"]
+    assert entries[0]["rank"] == 1
+    assert api.pull_attempts["u1/blocked"] == 7
+    assert client.last_skipped_kernels
+    assert client.last_skipped_kernels[0]["ref"] == "u1/blocked"
+    assert client.last_skipped_kernels[0]["reason"] == "kernels_pull_failed"
+
+
+
+
+class _RateLimitedApi(FakeKaggleApi):
+    """Fake API whose output-listing endpoint always answers HTTP 429."""
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.listing_attempts = 0
+
+    def list_kernel_session_output_page(self, owner: str, slug: str, page_token=None, page_size: int = 50):
+        self.listing_attempts += 1
+        response = SimpleNamespace(status_code=429, headers={"Retry-After": "0.01"})
+        raise requests.exceptions.HTTPError("429 Client Error: Too Many Requests", response=response)
+
+
+def test_fetch_top_kernels_degrades_on_persistent_429_instead_of_aborting(tmp_path: Path) -> None:
+    """A per-kernel HTTP 429 must not discard the whole harvest manifest.
+
+    Regression: overlapping harvest runs hit Kaggle's ListKernelSessionOutput
+    quota, the old 4x/30s retry budget raised, and the entire download step
+    failed with exit code 1 (see analysis/RUN_LOG_*.txt for 2026-12-08).
+    """
+    ref = "u1/k-rate-limited"
+    meta = {
+        "title": "Rate limited 33.62520",
+        "code_file": "k-rate-limited.ipynb",
+        "competition_sources": [COMPETITION_SLUG],
+        "dataset_sources": [],
+        "kernel_sources": [],
+        "model_sources": [],
+    }
+    api = _RateLimitedApi(
+        kernels=[
+            SimpleNamespace(
+                ref=ref,
+                title="Rate limited 33.62520",
+                author="u1",
+                last_run_time=datetime(2026, 12, 8, tzinfo=timezone.utc),
+                total_votes=3,
+            )
+        ],
+        metadata_by_ref={ref: meta},
+        output_pages_by_ref={},
+    )
+    client = KaggleClient(
+        work_dir=tmp_path,
+        api=api,
+        min_free_disk_bytes=1024,
+        sleep_fn=lambda _seconds: None,
+    )
+
+    entries = client.fetch_top_kernels(output_dir="downloads", limit=1)
+
+    assert len(entries) == 1
+    entry = entries[0]
+    assert entry["ref"] == ref
+    # Kernel source + metadata survive even though outputs could not be listed.
+    assert entry["notebook_path"] is not None
+    assert (tmp_path / entry["notebook_path"]).is_file()
+    assert entry["output_status"] == "listing_error"
+    assert entry["output_error"] and "429" in entry["output_error"]
+    # Patient budget: the old default gave up after 4 attempts.
+    assert api.listing_attempts >= 5
+
+
+def test_output_listing_retry_budget_is_patient() -> None:
+    """Defaults must outlast a multi-agent 429 storm (~minutes, not ~20s)."""
+    sig = inspect.signature(KaggleClient._list_kernel_session_output_pages)
+    params = sig.parameters
+    attempts = params["max_attempts"].default
+    base_delay = params["base_delay"].default
+    max_delay = params["max_delay"].default
+    assert attempts >= 8
+    assert base_delay >= 8.0
+    assert max_delay >= 90.0
+    worst_case = sum(min(max_delay, base_delay * (2 ** i)) for i in range(attempts - 1))
+    assert worst_case >= 300.0

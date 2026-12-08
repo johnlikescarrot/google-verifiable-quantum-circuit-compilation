@@ -1,0 +1,747 @@
+{
+  "generated_at_utc": "2026-12-08T04:01:45.548591+00:00",
+  "kickmix_dir": "downloads/competition/kickmix",
+  "files": [
+    {
+      "path": "LICENSE.txt",
+      "size": 11358
+    }
+  ],
+  "module_file": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/competition/kickmix/kickmix.so",
+  "module": {
+    "doc": "Kickgen: generate kickmix circuits.\n",
+    "members": {
+      "Circuit": {
+        "type": "pybind11_type",
+        "doc": "An immutable kickmix circuit.\n\nExamples:\n    >>> import kickmix as km\n    >>> circuit = km.Circuit('''\n    ...     X q0\n    ...     CX q0 q9\n    ... ''')\n\n    >>> simulator = km.Simulator(batch_size=1)\n    >>> print(simulator.read_within_shot(km.q(9), shot_index=0))\n    False\n    >>> simulator.do(circuit)\n    >>> print(simulator.read_within_shot(km.q(9), shot_index=0))\n    True\n",
+        "signature": "None"
+      },
+      "CircuitBuilder": {
+        "type": "pybind11_type",
+        "doc": "A builder class that helps create a kickmix circuit.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n\n    >>> target = builder.create_quantum_register(7, \"target\")\n    >>> shift = builder.create_quantum_register(2, \"shift\")\n    >>> builder.left_rotate(target, shift)\n    >>> print(builder.finish_circuit().text_diagram())\n    q0: -target[0]-SWAP-------------SWAP-------------SWAP-----------\n                   |                |                |\n    q1: -target[1]-SWAP-------------|----------------|----SWAP------\n                   |                |                |    |\n    q2: -target[2]-|----SWAP--------SWAP-------------|----|---------\n                   |    |           |                |    |\n    q3: -target[3]-|----|----SWAP---|----SWAP--------|----SWAP------\n                   |    |    |      |    |           |    |\n    q4: -target[4]-|----|----|------|----|----SWAP---SWAP-|---------\n                   |    |    |      |    |    |      |    |\n    q5: -target[5]-|----|----SWAP---|----|----SWAP---|----|----SWAP-\n                   |    |    |      |    |    |      |    |    |\n    q6: -target[6]-|----SWAP-|------|----SWAP-|------|----|----SWAP-\n     ",
+        "signature": "None"
+      },
+      "GF2Field": {
+        "type": "pybind11_type",
+        "doc": "A binary extension field GF(2^m) with polynomial basis arithmetic.\n\nElements are polynomials of degree less than m over GF(2), represented\nin Python as non-negative integers where bit k is the coefficient of x^k.\nAddition is bitwise XOR, and multiplication is polynomial multiplication\nreduced modulo an irreducible polynomial of degree m.\n\nExamples:\n    >>> import kickmix as km\n    >>> field = km.GF2Field(4)\n    >>> field.degree\n    4\n    >>> hex(field.modulus)\n    '0x13'\n    >>> field.primitive_element\n    2\n    >>> field.mul(3, 5)\n    15\n",
+        "signature": "None"
+      },
+      "OperationStatistics": {
+        "type": "pybind11_type",
+        "doc": "Operation count statistics from a `km.Circuit` or `km.Simulator`.\n\nActs as a read-only mapping from base operation name (`'X'`,\n`'CX'`, `'CCX'`, `'Z_POW'`, etc.) to count, so `stats['X']`,\n`stats.get('X')`, `'X' in stats`, `dict(stats)`, `stats.keys()`,\n`stats.values()`, and `stats.items()` all work directly. Also\nprovides resource helpers (`num_instructions`, `num_toffoli_like`,\n`num_t_like`, `num_z_pow`, and `z_pow_clifford_hierarchy_counts`).\n\nExamples:\n    >>> import kickmix as km\n    >>> c = km.Circuit('''\n    ...     X q0\n    ...     CCX q0 q1 q2\n    ...     Z_POW q0 0.25\n    ... ''')\n    >>> stats = c.operation_statistics()\n    >>> stats.num_toffoli_like, stats.num_t_like, stats['X']\n    (1, 1, 1)\n    >>> dict(stats)['CCX']\n    1\n",
+        "signature": "None"
+      },
+      "Simulator": {
+        "type": "pybind11_type",
+        "doc": "An interactive kickmix simulator.\n",
+        "signature": "None"
+      },
+      "UnaryIterationCursor": {
+        "type": "pybind11_type",
+        "doc": "A cursor that steps through values of an address register.\n\nCreate a cursor with `builder.unary_iteration(address, ...)` and open a pass\nusing a `with` block. Inside the block, iterate with a `for` loop to visit\n`(address_value, match_qubit)` pairs in order, or call `move_to` to jump to\nany value.\n\nEntering the `with` block allocates `max(1, len(address))` temporary qubits;\nleaving the block uncomputes and frees them. A cursor that is never opened\nadds no operations to the circuit, and the same cursor can be reused across\nmultiple `with` blocks.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> address = builder.create_quantum_register(2, name='address')\n    >>> target = builder.create_quantum_register(1, name='target')\n    >>> cursor = builder.unary_iteration(address)\n    >>> with cursor:\n    ...     for address_value, match_qubit in cursor:\n    ...         if address_value == 3:\n    ...             builder.cx(match_qubit, target[0])\n    >>> # Reusing the same cursor to uncompute:\n    >>> with cursor:\n    ...     for address_value, match_qubit in cursor:\n    ...         if address_value == 3:\n    ...             builder.cx(match_qubit, target[0]",
+        "signature": "None"
+      },
+      "array": {
+        "type": "pybind11_type",
+        "doc": "An immutable array of qubit ids, bit ids, and/or boolean values.\n\nCircuit creation methods operate substantially faster when given a\nkm.array,  rather than a normal python list of values, because a\nkm.array's values are stored contiguously in memory alongside compressed\ntype information.\n\nExamples:\n    >>> import kickmix as km\n    >>> arr = km.array([km.q(0), km.b(1), True])\n    >>> arr\n    km.array([km.q(0), km.b(1), True])\n    >>> len(arr)\n    3\n",
+        "signature": "None"
+      },
+      "b": {
+        "type": "pybind11_type",
+        "doc": "A kickmix bit index.\n",
+        "signature": "None"
+      },
+      "q": {
+        "type": "pybind11_type",
+        "doc": "A kickmix qubit index.\n",
+        "signature": "None"
+      },
+      "r": {
+        "type": "pybind11_type",
+        "doc": "A kickmix register index.\n",
+        "signature": "None"
+      },
+      "xb": {
+        "type": "pybind11_type",
+        "doc": "A kickmix bit index being interpreted as an X basis value.\n\nX basis values act like controls when given as the targets\nof bit flip operations. For example, cx(BitId(0), XBitId(1)) is equivalent\nto cz(BitId(0), BitId(1)).\n\nExamples:\n    >>> import kickmix as km\n    >>> x = km.xb(5)\n    >>> x.id\n    5\n",
+        "signature": "None"
+      },
+      "xbool": {
+        "type": "pybind11_type",
+        "doc": "A boolean that represents an X basis value.\n\nIf the boolean is True, the X basis value is |->.\nIf the boolean is False, the X basis value is |+>.\n\nX basis values act like controls when given as the targets\nof bit flip operations. For example, cx(a, xbool(b)) is equivalent\nto cz(a, b).\n\nExamples:\n    >>> import kickmix as km\n    >>> km.xbool(True)\n    km.xbool(True)\n    >>> bool(km.xbool(False))\n    False\n    >>> bool(km.xbool(True))\n    True\n",
+        "signature": "None"
+      }
+    }
+  },
+  "Circuit": {
+    "doc": "An immutable kickmix circuit.\n\nExamples:\n    >>> import kickmix as km\n    >>> circuit = km.Circuit('''\n    ...     X q0\n    ...     CX q0 q9\n    ... ''')\n\n    >>> simulator = km.Simulator(batch_size=1)\n    >>> print(simulator.read_within_shot(km.q(9), shot_index=0))\n    False\n    >>> simulator.do(circuit)\n    >>> print(simulator.read_within_shot(km.q(9), shot_index=0))\n    True\n",
+    "members": {
+      "flame_chart_svg": {
+        "type": "instancemethod",
+        "doc": "flame_chart_svg(self: kickmix.Circuit) -> str\n\n@signature def flame_chart_svg(self) -> str:\nReturns a flame chart of qubits and operations in the circuit.\n\nIn order for this method to work, the circuit must be annotated with\n\"@enter:subroutine\" and \"@exit:subroutine\" INFO_TAG instructions. If\nthe circuit isn't annotated, the chart will be very boring.\n\nReturns:\n    An SVG string containing the flame chart.\n\nExamples:\n    >>> import tempfile\n    >>> import kickmix as km\n\n    >>> builder = km.CircuitBuilder()\n    >>> a = builder.create_quantum_register(3, \"a\")\n    >>> b = builder.create_quantum_register(3, \"b\")\n    >>> c = builder.create_quantum_register(3, \"c\")\n\n    >>> builder.info_tag(\"@enter:big_cswap\")\n    >>> builder.cx(b, a)\n    >>> builder.ccx(c, a, b)\n    >>> builder.cx(b, a)\n    >>> builder.info_tag(\"@exit:big_cswap\")\n    >>> builder.iadd(offset=a, target=b)\n\n    >>> circuit = builder.finish_circuit()\n    >>> svg = circuit.flame_chart_svg()\n    >>> 'big_cswap' in svg\n    True\n    >>> 'iadd' in svg\n    True\n    >>> with tempfile.NamedTemporaryFile() as fp:\n    ...     with open(fp.name, 'w') as f:\n    ...         print(circuit.flame_chart_svg(), file=f)\n\n",
+        "signature": "None"
+      },
+      "from_file": {
+        "type": "builtin_function_or_method",
+        "doc": "from_file(path: object, format: str = 'auto') -> kickmix.Circuit\n\n@signature def from_file(path: str | pathlib.Path | io.IOBase, format: Literal['auto', 'kmx', 'kmb'] = 'auto') -> km.Circuit:\nReads a `km.Circuit` from a file.\n\nArgs:\n    path: The path or open file object to read from.\n    format: The file format to parse. Defaults to `'auto'`.\n        `'auto'`: Automatically detect whether the file is in `'kmx'`\n            or `'kmb'` format.\n        `'kmx'`: Human-readable text kickmix format. Can be read from\n            a text or binary file. See\n            https://github.com/quantumlib/Qualtran/blob/main/docs/kickmix/kickmix_format.md\n        `'kmb'`: Binary kickmix format. Requires a binary file if\n            passing an open file object. See\n            https://github.com/quantumlib/Qualtran/blob/main/docs/kickmix/kickmix_binary_format.md\n\nReturns:\n    The parsed `km.Circuit`.\n\nExamples:\n    >>> import pathlib\n    >>> import tempfile\n    >>> import kickmix as km\n    >>> circuit = km.Circuit('''\n    ...     CCX q0 q1 q2\n    ...     CX q0 q1\n    ...     X q0\n    ... ''')\n    >>> with tempfile.TemporaryDirectory() as d:\n    ...     path = pathlib.Path(d) / 'circuit.kmx'\n    ...",
+        "signature": "None"
+      },
+      "html_diagram": {
+        "type": "instancemethod",
+        "doc": "html_diagram(self: kickmix.Circuit) -> str\n\n@signature def html_diagram(self) -> str:\nReturns an html diagram of the circuit.\n\nExamples:\n    >>> import kickmix as km\n    >>> circuit = km.Circuit('''\n    ...     X q0\n    ...     CX q0 q1\n    ... ''')\n    >>> html = circuit.html_diagram()\n    >>> '<html' in html\n    True\n\n",
+        "signature": "None"
+      },
+      "num_bits": {
+        "type": "property",
+        "doc": "Returns the number of bits used by the circuit.",
+        "signature": "None"
+      },
+      "num_qubits": {
+        "type": "property",
+        "doc": "Returns the number of qubits used by the circuit.",
+        "signature": "None"
+      },
+      "num_registers": {
+        "type": "property",
+        "doc": "Returns the number of registers used by the circuit.",
+        "signature": "None"
+      },
+      "operation_statistics": {
+        "type": "instancemethod",
+        "doc": "operation_statistics(self: kickmix.Circuit) -> kickmix.OperationStatistics\n\n@signature def operation_statistics(self) -> km.OperationStatistics:\nCounts how many times operations are mentioned by the circuit.\n\nBeware that this method ignores the fact that operations mentioned\nby the circuit may only occur in a fraction of runs. For example,\nsuppose a classical bit determines whether an addition is performed\n(via `PUSH_CONDITION` and `POP_CONDITION`) and then the inverse of\nthat bit determines whether a subtraction is performed. Even\nthough, in a given run, only the addition or else only the\nsubtraction can occur, this method will return operation counts as\nif both occurred.\n\nReturns:\n    A `km.OperationStatistics` object containing operation counts\n    and resource summaries (`num_instructions`, `num_toffoli_like`,\n    `num_t_like`, `num_z_pow`, and\n    `z_pow_clifford_hierarchy_counts`).\n\nExamples:\n    >>> import kickmix as km\n    >>> c = km.Circuit('''\n    ...     X q0\n    ...     CCX q0 q1 q2 if b0\n    ...     Z_POW q0 0.5\n    ...     Z_POW q0 0.25\n    ...     Z_POW q0 -0.25 if b0\n    ...     Z_POW q0 0.125\n    ... ''')\n    >>> stats = c.operation_statistics()\n    >>> stats.num_t",
+        "signature": "None"
+      },
+      "reaction_depth": {
+        "type": "instancemethod",
+        "doc": "reaction_depth(self: kickmix.Circuit) -> int\n\n@signature def reaction_depth(self) -> int:\nReturns the reaction depth of the circuit, assuming it is powered by\nCCZ states.\n\nExamples:\n    >>> import kickmix as km\n    >>> circuit = km.Circuit('''\n    ...     CCX q0 q1 q2\n    ...     CCX q2 q3 q4\n    ... ''')\n    >>> circuit.reaction_depth()\n    2\n\n",
+        "signature": "None"
+      },
+      "register_data": {
+        "type": "property",
+        "doc": "@signature def register_data(self) -> dict[str | km.r, km.array]:\nThe names and contents of registers in the circuit, as a dict.\n\nExamples:\n    >>> import kickmix as km\n\n    >>> circuit = km.Circuit('''\n    ...     REGISTER r0 \"test\"\n    ...     APPEND_TO_REGISTER q0 r0\n    ...     APPEND_TO_REGISTER q1 r0\n    ...     APPEND_TO_REGISTER q2 r0\n    ...     REGISTER r2 \"empty\"\n    ...     REGISTER r3\n    ...     APPEND_TO_REGISTER q3 r3\n    ...     APPEND_TO_REGISTER b0 r3\n    ...     CCX q0 q1 q2\n    ...     CX q0 q1\n    ...     X q0\n    ... ''')\n    >>> data: dict[str | km.r, km.array] = circuit.register_data\n    >>> for k, v in data.items():\n    ...     print(f\"{k!r}: {v!r}\")\n    'test': km.array([km.q(0), km.q(1), km.q(2)])\n    km.r(1): km.array([])\n    'empty': km.array([])\n    km.r(3): km.array([km.q(3), km.b(0)])\n",
+        "signature": "None"
+      },
+      "text_diagram": {
+        "type": "instancemethod",
+        "doc": "text_diagram(self: kickmix.Circuit) -> str\n\n@signature def text_diagram(self) -> str:\nReturns a text diagram of the circuit.\n\nExamples:\n    >>> import kickmix as km\n    >>> circuit = km.Circuit('''\n    ...     X q0\n    ...     CX q0 q1\n    ...     CCX q0 q1 q2\n    ... ''')\n    >>> print(circuit.text_diagram())\n    q0: -X-@-@-\n           | |\n    q1: ---X-@-\n             |\n    q2: -----X-\n\n",
+        "signature": "None"
+      },
+      "to_file": {
+        "type": "instancemethod",
+        "doc": "to_file(self: kickmix.Circuit, path: object, format: str = 'kmx') -> None\n\n@signature def to_file(self, path: str | pathlib.Path | io.IOBase, format: Literal['kmx', 'kmb'] = 'kmx') -> None:\nWrites the circuit to a file.\n\nArgs:\n    path: The path or open file object to write to.\n    format: The file format to write. Defaults to `'kmx'`.\n        `'kmx'`: Human-readable text kickmix format. Can be written\n            to a text or binary file. See\n            https://github.com/quantumlib/Qualtran/blob/main/docs/kickmix/kickmix_format.md\n        `'kmb'`: Binary kickmix format. Requires a binary file if\n            passing an open file object. See\n            https://github.com/quantumlib/Qualtran/blob/main/docs/kickmix/kickmix_binary_format.md\n\nExamples:\n    >>> import pathlib\n    >>> import tempfile\n    >>> import kickmix as km\n    >>> circuit = km.Circuit('''\n    ...     CCX q0 q1 q2\n    ...     CX q0 q1\n    ...     X q0\n    ... ''')\n    >>> with tempfile.TemporaryDirectory() as d:\n    ...     path = pathlib.Path(d) / 'circuit.kmb'\n    ...     circuit.to_file(path, format='kmb')\n    ...     loaded = km.Circuit.from_file(path, format='kmb')\n    >>> loaded == circuit\n    True\n\n",
+        "signature": "None"
+      }
+    }
+  },
+  "CircuitBuilder": {
+    "doc": "A builder class that helps create a kickmix circuit.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n\n    >>> target = builder.create_quantum_register(7, \"target\")\n    >>> shift = builder.create_quantum_register(2, \"shift\")\n    >>> builder.left_rotate(target, shift)\n    >>> print(builder.finish_circuit().text_diagram())\n    q0: -target[0]-SWAP-------------SWAP-------------SWAP-----------\n                   |                |                |\n    q1: -target[1]-SWAP-------------|----------------|----SWAP------\n                   |                |                |    |\n    q2: -target[2]-|----SWAP--------SWAP-------------|----|---------\n                   |    |           |                |    |\n    q3: -target[3]-|----|----SWAP---|----SWAP--------|----SWAP------\n                   |    |    |      |    |           |    |\n    q4: -target[4]-|----|----|------|----|----SWAP---SWAP-|---------\n                   |    |    |      |    |    |      |    |\n    q5: -target[5]-|----|----SWAP---|----|----SWAP---|----|----SWAP-\n                   |    |    |      |    |    |      |    |    |\n    q6: -target[6]-|----SWAP-|------|----SWAP-|------|----|----SWAP-\n                   |    |    |      |    |    |      |    |    |\n    q7: -shift[0]--@----@----@----@-|----|----|----@-|----|----|----\n                                  | |    |    |    | |    |    |\n    q8: -shift[1]-----------------X-@----@----@----X-@----@----@----\n",
+    "members": {
+      "alloc_bits": {
+        "type": "instancemethod",
+        "doc": "alloc_bits(self: kickmix.CircuitBuilder, count: int) -> kickmix.array\n\nAllocates classical bits to use as workspace in a circuit.\n\nAllocated bits can be deallocated with the `km.CircuitBuilder.free` method.\n\nArgs:\n    count: The number of classical bits to allocate.\n\nReturns:\n    An array containing the ids of the allocated bits. Until these ids\n    are freed, they won't be returned by any other allocation calls.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> b = builder.alloc_bits(3)\n    >>> b\n    km.array([km.b(0), km.b(1), km.b(2)])\n    >>> builder.free(b)\n\n",
+        "signature": "None"
+      },
+      "alloc_qubits": {
+        "type": "instancemethod",
+        "doc": "alloc_qubits(self: kickmix.CircuitBuilder, count: int) -> kickmix.array\n\nAllocates clean qubits to use as workspace in a circuit.\n\nAllocated qubits can be deallocated with the `km.CircuitBuilder.free` method.\n\nIf the allocation would push `km.CircuitBuilder.num_allocated_qubits` above\n`km.CircuitBuilder.max_qubits` (which defaults to infinity), it will raise\nan exception instead of returning a result.\n\nAlthough the qubits returned by this method *should* be clean, nothing\n*enforces* this. If a prior user of the allocated qubits failed to\ncorrectly clean some qubits before freeing them, the returned qubits may\ncontain their buggy garbage. As such, it's recommended that you reset\nthe qubits before using them. Reset gates also have the nice side effect\nof clearly indicating in circuit diagrams when a new usage of a qubit\nhas begun.\n\nArgs:\n    count: The number of qubits to allocate.\n\nReturns:\n    An array containing the ids of the allocated qubits. Until these ids\n    are freed, they won't be returned by any other allocation calls.\n\nRaises:\n    ValueError:\n        Attempted to allocate more qubits than the maximum (if set).\n        See also `km.CircuitBuilder.num_free_qubits`.\n\nExampl",
+        "signature": "None"
+      },
+      "bit_store": {
+        "type": "instancemethod",
+        "doc": "bit_store(self: kickmix.CircuitBuilder, target: object, value: object, *, control: object = True) -> None\n\n@signature def bit_store(self, target: km.b | km.array, value: bool, *, control: km.b | bool | km.array = True) -> None:\nAppends operations to perform `if control: target = value`.\n\nWrites a constant into classical bits. The control must be\nclassical, since a classical bit cannot be coherently conditioned\non a qubit.\n\nThis method broadcasts over km.array arguments.\n\nArgs:\n    target: The classical bit (or bits) to write into.\n    value: The constant to store.\n    control: Defaults to True. Determines if the store occurs.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> a = builder.create_classical_register(1, name='a')[0]\n    >>> b = builder.create_classical_register(1, name='b')[0]\n    >>> out = builder.create_classical_register(1, name='out')[0]\n    >>> # Compute logical OR: out = a | b\n    >>> builder.bit_store(out, False)\n    >>> builder.bit_store(out, True, control=km.array([a, b]))\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        APPEND_TO_REGISTER b0 r0\n        REGISTER r0 \"a\"\n        APPEND_TO_REGISTER b1 r1\n        REGIS",
+        "signature": "None"
+      },
+      "ccx": {
+        "type": "instancemethod",
+        "doc": "ccx(self: kickmix.CircuitBuilder, control1: object, control2: object, target: object) -> None\n\n\n            @signature def ccx(self, control1: bool | km.b | km.q | km.array, control2: bool | km.b | km.q | km.array, target: km.q | km.array) -> None:\n            Appends many doubly-controlled NOT gates to the circuit.\n\n            This method broadcasts over km.array arguments. If any of the arguments is a\n            km.array, an append is performed for each array index. When multiple km.array\n            arguments are used, they are combined by zipping (i.e. using two arrays of\n            length n will produce n instructions rather than n*n instructions).\n\n            The exact kind of operation(s) appended to the circuit depends on the types of\n            the controls. For example, if one of the controls is the boolean value True\n            instead of a qubit, then a CX instruction will be appended instead of a CCX\n            instruction.\n\n            Args:\n                control1: One of the controls determining if the NOT gate happens or not.\n                control2: The other control determining if the NOT gate happens or not.\n                target: The qubit to bit flip",
+        "signature": "None"
+      },
+      "ccz": {
+        "type": "instancemethod",
+        "doc": "ccz(self: kickmix.CircuitBuilder, control1: object, control2: object, control3: object) -> None\n\n@signature def ccz(self, control1: bool | km.b | km.q | km.array, control2: bool | km.b | km.q | km.array, control3: bool | km.b | km.q | km.array) -> None:\nAppends many CCZ gates to the circuit.\n\nThis method broadcasts over km.array arguments. If any of the arguments\nis a km.array, an append is performed for each array index. When\nmultiple km.array arguments are used, they are combined by zipping\n(i.e. using two arrays of length n will produce n instructions rather\nthan n*n instructions).\n\nThe exact kind of operation(s) appended to the circuit depends on the\ntypes of the controls. For example, if one of the controls is the\nboolean value True instead of a qubit, then a CZ instruction will be\nappended instead of a CCZ instruction.\n\nArgs:\n    control1: The first control determining if phasing occurs.\n    control2: The second control determining if phasing occurs.\n    control3: The third control determining if phasing occurs.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.ccz(km.q(0), km.q(1), km.q(2))\n    >>> builder.finish_circuit()\n    km.C",
+        "signature": "None"
+      },
+      "create_classical_register": {
+        "type": "instancemethod",
+        "doc": "create_classical_register(self: kickmix.CircuitBuilder, length: int, name: str) -> kickmix.array\n\nCreates a classical register.\n\nReserves the given number of bits for the register, and emits\ninstructions defining the register.\n\nArgs:\n    length: The number of bits in the register.\n    name: A name for the register, which can be used to refer to it.\n\nReturns:\n    A km.array containing the allocated bits.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> reg = builder.create_classical_register(2, name='meas')\n    >>> reg\n    km.array([km.b(0), km.b(1)])\n    >>> builder.bit_store(reg[0], True)\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        APPEND_TO_REGISTER b0 r0\n        APPEND_TO_REGISTER b1 r0\n        REGISTER r0 \"meas\"\n        BIT_STORE1 b0\n    ''')\n\n",
+        "signature": "None"
+      },
+      "create_quantum_register": {
+        "type": "instancemethod",
+        "doc": "create_quantum_register(self: kickmix.CircuitBuilder, length: int, name: str) -> kickmix.array\n\nCreates a quantum register.\n\nReserves the given number of qubits for the register, and emits\ninstructions defining the register.\n\nArgs:\n    length: The number of qubits in the register.\n    name: A name for the register, which can be used to refer to it.\n\nReturns:\n    A km.array containing the allocated qubits.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> reg = builder.create_quantum_register(2, name='data')\n    >>> reg\n    km.array([km.q(0), km.q(1)])\n    >>> builder.x(reg[0])\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        APPEND_TO_REGISTER q0 r0\n        APPEND_TO_REGISTER q1 r0\n        REGISTER r0 \"data\"\n        X q0\n    ''')\n\n",
+        "signature": "None"
+      },
+      "cswap": {
+        "type": "instancemethod",
+        "doc": "cswap(self: kickmix.CircuitBuilder, control: object, target1: object, target2: object) -> None\n\n@signature def cswap(self, control: bool | km.b | km.q | km.array, target1: km.q | km.array, target2: km.q | km.array) -> None:\nAppends controlled-SWAP (Fredkin) gates to the circuit.\n\nPerforms `if control: target1, target2 = target2, target1`.\nThis method broadcasts over km.array arguments.\n\nThe cost depends on the control. A qubit control emits a CSWAP\ninstruction (costing one Toffoli) per index. A classical bit control\nemits a classically-conditioned SWAP instruction, costing no Toffolis.\nA control of True reduces to a plain SWAP, and False emits nothing.\n\nArgs:\n    control: Determines if the swap happens.\n    target1: The first qubit or register to swap.\n    target2: The second qubit or register to swap.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> c = builder.create_quantum_register(1, name='c')[0]\n    >>> x = builder.create_quantum_register(2, name='x')\n    >>> y = builder.create_quantum_register(2, name='y')\n    >>> builder.cswap(c, x, y)\n    >>> print(builder.finish_circuit().text_diagram())\n    q0: -c[0]-@----@----\n              |    |\n  ",
+        "signature": "None"
+      },
+      "cx": {
+        "type": "instancemethod",
+        "doc": "cx(self: kickmix.CircuitBuilder, control: object, target: object) -> None\n\n@signature def cx(self, control: bool | km.b | km.q | km.array, target: km.q | km.b | km.xb | km.xbool | km.array) -> None:\nAppends controlled-NOT gates (or classical/phase equivalents) to the circuit.\n\nThis method broadcasts over `km.array` and sequence arguments. When\nmultiple array arguments are given, they are combined by zipping.\n\nThe exact instruction(s) emitted depend on the types of `control`\nand `target`. For example, a qubit control and qubit target emit\n`CX`; a classical bit control and qubit target emit `X_IF`; a\nclassical bit control and classical bit target emit `BIT_INVERT_IF`;\nand an X-basis target (`km.xb` or `km.xbool`) converts the operation\ninto a phase flip (such as `Z_IF` or `Z`).\n\nArgs:\n    control: The control (qubit, bit, bool, or array) determining\n        if the target is flipped.\n    target: The target (qubit, bit, X-basis bit/bool, or array) to\n        flip when `control` is active.\n\nRaises:\n    ValueError: Broadcast array lengths do not match, or `control`\n        and `target` have incompatible types (such as a qubit\n        control with a classical bit target).\n\nExamples:\n    >",
+        "signature": "None"
+      },
+      "cz": {
+        "type": "instancemethod",
+        "doc": "cz(self: kickmix.CircuitBuilder, control1: object, control2: object) -> None\n\n@signature def cz(self, control1: bool | km.b | km.q | km.array, control2: bool | km.b | km.q | km.array) -> None:\nAppends many CZ gates to the circuit.\n\nThis method broadcasts over km.array arguments. If any of the arguments\nis a km.array, an append is performed for each array index. When\nmultiple km.array arguments are used, they are combined by zipping\n(i.e. using two arrays of length n will produce n instructions rather\nthan n*n instructions).\n\nThe exact kind of operation(s) appended to the circuit depends on the\ntypes of the controls. For example, if one of the controls is the\nboolean value True instead of a qubit, then a Z instruction will be\nappended instead of a CZ instruction.\n\nArgs:\n    control1: One of the controls determining if phasing occurs.\n    control2: The other controls determining if phasing occurs.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.cz(km.q(0), km.q(1))\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        CZ q0 q1\n    ''')\n\n",
+        "signature": "None"
+      },
+      "debug_print": {
+        "type": "instancemethod",
+        "doc": "debug_print(self: kickmix.CircuitBuilder, arg: object) -> None\n\n@signature def debug_print(self, arg: km.q | km.b | bool | km.xb | km.xbool | km.array | Sequence[km.q | km.b | bool | km.xb | km.xbool]) -> None:\nAppends DEBUG_PRINT instructions to print the given values during simulation.\n\nEmits a `DEBUG_PRINT` instruction for each item in `arg`, followed\nby an empty `DEBUG_PRINT` instruction (which ends the debug output\nline).\n\nArgs:\n    arg: The qubit, bit, boolean, or array/sequence of values to\n        print.\n\nRaises:\n    TypeError: `arg` cannot be converted to printable kickmix items.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.debug_print([km.q(0), km.b(1)])\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        DEBUG_PRINT q0\n        DEBUG_PRINT b1\n        DEBUG_PRINT\n    ''')\n\n",
+        "signature": "None"
+      },
+      "del_and": {
+        "type": "instancemethod",
+        "doc": "del_and(self: kickmix.CircuitBuilder, control1: object, control2: object, target: object) -> None\n\n@signature def del_and(self, control1: bool | km.b | km.q | km.array, control2: bool | km.b | km.q | km.array, target: km.q | km.array) -> None:\nClears a qubit holding `control1 and control2` using stabilizer operations.\n\nThis is the uncomputation partner of `init_and`, or of a `ccx` into\na qubit that started at |0>. It applies an `HMR` (X-basis\nmeasurement and Z-basis reset to |0>) to `target`, followed by a\nphase correction `CZ(control1, control2)` conditioned on the\nmeasurement result being 1. The `target` qubit is left in |0> and is\nnot freed, so the caller still decides when to `free` it.\n\nThis method broadcasts over km.array arguments.\n\nArgs:\n    control1: One of the controls that was used to compute the target.\n    control2: The other control that was used to compute the target.\n    target: The qubit holding the AND, restored to |0>.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> c1 = builder.alloc_qubits(1)[0]\n    >>> c2 = builder.alloc_qubits(1)[0]\n    >>> target = builder.alloc_qubits(1)[0]\n    >>> builder.del_and(c1, c2, target)\n    >>",
+        "signature": "None"
+      },
+      "del_gf2_div": {
+        "type": "instancemethod",
+        "doc": "del_gf2_div(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object, field: object = None) -> None\n\n@signature def del_gf2_div(self, lhs: km.array, rhs: km.array, *, target: km.array, field: km.GF2Field | None = None) -> None:\nClears a GF(2^m) register known to hold `(lhs / rhs) % modulus` to 0.\n\nThis is the uncomputation partner of `init_gf2_div`. Temporary\nworkspace is allocated to recompute the inverse. If you still hold\nthe scaffold from `init_gf2_div_with_scaffold`, use\n`del_gf2_div_with_scaffold` instead to avoid the recompute.\n\nArgs:\n    lhs: The dividend register. Left unchanged.\n    rhs: The divisor register. Left unchanged.\n    target: The register holding `lhs / rhs`, cleared to 0.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(target))`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> lhs = builder.create_quantum_register(8, name='lhs')\n    >>> rhs = builder.create_quantum_register(8, name='rhs')\n    >>> quotient = builder.init_gf2_div(lhs, rhs)\n    >>> builder.del_gf2_div(lhs, rhs, target=quotient)\n    >>> circuit = builder.finish_circuit()\n    >>> stats = circuit.operation_statistics()\n  ",
+        "signature": "None"
+      },
+      "del_gf2_div_with_scaffold": {
+        "type": "instancemethod",
+        "doc": "del_gf2_div_with_scaffold(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object, scaffold: object, field: object = None) -> None\n\n@signature def del_gf2_div_with_scaffold(self, lhs: km.array, rhs: km.array, *, target: km.array, scaffold: km.array, field: km.GF2Field | None = None) -> None:\nClears `target` and its scaffold, using only Cliffords and measurement.\n\nThis is the uncomputation partner of `init_gf2_div_with_scaffold`.\nBecause the divisor's inverse is still live, both `target` and\n`scaffold` are cleared to 0 without any Toffolis. Neither register\nis freed, so the caller still decides when to `free` them.\n\nArgs:\n    lhs: The dividend register. Left unchanged.\n    rhs: The divisor register. Left unchanged.\n    target: The register holding `lhs / rhs`, cleared to 0.\n    scaffold: The workspace from `init_gf2_div_with_scaffold`, also\n        cleared to 0.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(target))`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> lhs = builder.create_quantum_register(8, name='lhs')\n    >>> rhs = builder.create_quantum_register(8, name='rhs')\n    >>> quotient, scaffol",
+        "signature": "None"
+      },
+      "del_gf2_inverse": {
+        "type": "instancemethod",
+        "doc": "del_gf2_inverse(self: kickmix.CircuitBuilder, input: object, *, target: object, field: object = None) -> None\n\n@signature def del_gf2_inverse(self, input: km.array, *, target: km.array, field: km.GF2Field | None = None) -> None:\nClears `target` (holding `input ** -1` in GF(2^m)) back to 0.\n\nThis is the uncomputation partner of `init_gf2_inverse`. Temporary\nworkspace is allocated to rebuild and uncompute the addition chain.\nIf you still hold the scaffold from\n`init_gf2_inverse_with_scaffold`, use\n`del_gf2_inverse_with_scaffold` instead to avoid the rebuild.\n\nArgs:\n    input: The inverted GF(2^m) register. Left unchanged.\n    target: The register holding `input ** -1`, cleared to 0.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(target))`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> inp = builder.create_quantum_register(8, name='inp')\n    >>> inv = builder.init_gf2_inverse(inp)\n    >>> builder.del_gf2_inverse(inp, target=inv)\n    >>> circuit = builder.finish_circuit()\n    >>> stats = circuit.operation_statistics()\n    >>> stats.num_toffoli_like  # 108 to build, 108 to rebuild\n    216\n\n",
+        "signature": "None"
+      },
+      "del_gf2_inverse_with_scaffold": {
+        "type": "instancemethod",
+        "doc": "del_gf2_inverse_with_scaffold(self: kickmix.CircuitBuilder, input: object, *, target: object, scaffold: object, field: object = None) -> None\n\n@signature def del_gf2_inverse_with_scaffold(self, input: km.array, *, target: km.array, scaffold: km.array, field: km.GF2Field | None = None) -> None:\nClears `target` and its scaffold, using only Cliffords and measurement.\n\nThis is the uncomputation partner of\n`init_gf2_inverse_with_scaffold`. Because the addition chain is\nstill live, both `target` and `scaffold` are cleared to 0 without\nany Toffolis. Neither register is freed, so the caller still\ndecides when to `free` them.\n\nArgs:\n    input: The inverted GF(2^m) register. Left unchanged.\n    target: The register holding `input ** -1`, cleared to 0.\n    scaffold: The addition chain from\n        `init_gf2_inverse_with_scaffold`, also cleared to 0.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(target))`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> inp = builder.create_quantum_register(8, name='inp')\n    >>> inv, scaffold = builder.init_gf2_inverse_with_scaffold(inp)\n    >>> builder.del_gf2_inverse_with_scaffold(\n    ...     ",
+        "signature": "None"
+      },
+      "del_gf2_mul": {
+        "type": "instancemethod",
+        "doc": "del_gf2_mul(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object, field: object = None, control: object = True) -> None\n\n@signature def del_gf2_mul(self, lhs: km.array, rhs: km.array, *, target: km.array, field: km.GF2Field | None = None, control: km.q | km.b | bool = True) -> None:\nClears a GF(2^m) register known to hold `(lhs * rhs) % modulus`.\n\nThis is the uncomputation partner of `init_gf2_mul`. When\nuncontrolled, uncomputes `target` back to 0 using X-basis\nmeasurements and classically conditioned CZ fixups (zero Toffolis).\n\nArgs:\n    lhs: The first factor register. Left unchanged.\n    rhs: The second factor register. Left unchanged.\n    target: The GF(2^m) register holding `lhs * rhs`, cleared to 0.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(target))`.\n    control: Defaults to True. Determines if the operation occurs.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> lhs = builder.create_quantum_register(1, name='lhs')\n    >>> rhs = builder.create_quantum_register(1, name='rhs')\n    >>> target = builder.init_gf2_mul(lhs, rhs)\n    >>> builder.del_gf2_mul(lhs, rhs, target=target)\n    >>> print(",
+        "signature": "None"
+      },
+      "del_lookup": {
+        "type": "instancemethod",
+        "doc": "del_lookup(self: kickmix.CircuitBuilder, *, table: object, address: object, target: object) -> None\n\n@signature def del_lookup(self, *, table: Iterable[int], address: km.array, target: km.array) -> None:\nAppends operations to perform `del target := table[address]`.\n\nClears a value created by looking up a value from a classical table,\nindexed by a quantum register.\n\nBecause this is a `del` method, the target qubits will end in the 0\nstate.\n\nArgs:\n    table: The table of classical values, as a list of python integers.\n        The integers are interpreted in a little-endian fashion, meaning\n        that `table_data[address, out_index] ==\n        (table[address] >> out_index) & 1`.\n    address: The address used to select a value from the table.\n        Qubits are in little-endian order.\n    target: The qubits to clear the lookup result from.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> address = builder.create_quantum_register(2, name='address')\n    >>> target = builder.create_quantum_register(4, name='target')\n    >>> table = [2, 3, 5, 7]\n    >>> builder.init_lookup(table=table, address=address, target=target)\n    >>> builder.del_lookup(table=t",
+        "signature": "None"
+      },
+      "finish_circuit": {
+        "type": "instancemethod",
+        "doc": "finish_circuit(self: kickmix.CircuitBuilder) -> kickmix.Circuit\n\nReturns the circuit built by the circuit builder.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.x(km.q(0))\n    >>> builder.cx(km.q(0), km.q(1))\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        X q0\n        CX q0 q1\n    ''')\n\n",
+        "signature": "None"
+      },
+      "flip_if_equal": {
+        "type": "instancemethod",
+        "doc": "flip_if_equal(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object, control: object = True) -> None\n\n@signature def flip_if_equal(self, lhs: km.array, rhs: km.array | int, *, target: km.q, control: km.q | km.b | bool = True) -> None:\nAppends operations to perform `if control: target ^= lhs == rhs`.\n\nXors the result of an unsigned integer comparison into a target qubit.\n\nArgs:\n    lhs: The little-endian value on the left hand side of the comparison.\n    rhs: The little-endian value or non-negative integer constant on the\n        right hand side of the comparison.\n    target: The qubit to flip when lhs == rhs.\n    control: Defaults to True. Determines if the comparisons happens at all.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> t = builder.create_quantum_register(1, name='t')[0]\n    >>> a = builder.create_quantum_register(2, name='a')\n    >>> builder.flip_if_equal(a, 2, target=t)\n    >>> print(builder.finish_circuit().text_diagram())\n    q0: -t[0]-------------X-------------------------------\n                          |\n    q1: -a[0]-X-----@-----|---------------------Z**b0-X---\n                    |     |\n    q2: -a[1]-X-",
+        "signature": "None"
+      },
+      "flip_if_greater_than": {
+        "type": "instancemethod",
+        "doc": "flip_if_greater_than(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object, or_equal: object = False, control: object = True, btol: float = inf) -> None\n\n\n            @signature def flip_if_greater_than(self, lhs: km.array, rhs: km.array | int, *, target: km.q, or_equal: km.q | km.b | bool = False, control: km.q | km.b | bool = True, btol: float = float('inf')) -> None:\n            Appends operations to perform `if control: target ^= lhs > rhs - or_equal`.\n\n            Xors the result of an unsigned integer comparison into a target qubit.\n\n            Args:\n                lhs: The little-endian value on the left hand side of the comparison.\n                rhs: The little-endian value or non-negative integer constant on the\n                    right hand side of the comparison.\n                target: The qubit to flip when lhs > rhs.\n                or_equal: Defaults to False. Determines if the comparison is a\n                    greater-than-or-equal-to test rather than a greater-than test.\n                control: Defaults to True. Determines if the comparisons happens at all.\n                btol: Defaults to infinity (exact). A finite value leads to a\n   ",
+        "signature": "None"
+      },
+      "flip_if_less_than": {
+        "type": "instancemethod",
+        "doc": "flip_if_less_than(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object, or_equal: object = False, control: object = True, btol: float = inf) -> None\n\n@signature def flip_if_less_than(self, lhs: km.array, rhs: km.array | int, *, target: km.q, or_equal: km.q | km.b | bool = False, control: km.q | km.b | bool = True, btol: float = float('inf')) -> None:\nAppends operations to perform `if control: target ^= lhs < rhs + or_equal`.\n\nXors the result of an unsigned integer comparison into a target qubit.\n\nArgs:\n    lhs: The little-endian value on the left hand side of the comparison.\n    rhs: The little-endian value or non-negative integer constant on the\n        right hand side of the comparison.\n    target: The qubit to flip when lhs < rhs.\n    or_equal: Defaults to False. Determines if the comparison is a\n        less-than-or-equal-to test rather than a less-than test.\n    control: Defaults to True. Determines if the comparisons happens at all.\n    btol: Defaults to infinity (exact). A finite value leads to a\n        cheaper circuit by only comparing the most significant bits,\n        since the rest only decide the answer when those tie. In\n        exchange, the answ",
+        "signature": "None"
+      },
+      "free": {
+        "type": "instancemethod",
+        "doc": "free(self: kickmix.CircuitBuilder, arg: object) -> None\n\n@signature def free(self, arg: km.q | km.b | km.array | Sequence[km.q | km.b]) -> None:\nFrees allocated qubits or bits, so that they can be allocated again.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> q = builder.alloc_qubits(2)\n    >>> builder.num_allocated_qubits\n    2\n    >>> builder.free(q)\n    >>> builder.num_allocated_qubits\n    0\n\n",
+        "signature": "None"
+      },
+      "gf2_iadd": {
+        "type": "instancemethod",
+        "doc": "gf2_iadd(self: kickmix.CircuitBuilder, offset: object, *, target: object, field: object = None, control: object = True) -> None\n\n@signature def gf2_iadd(self, offset: km.array | int, *, target: km.array, field: km.GF2Field | None = None, control: km.q | km.b | bool = True) -> None:\nAppends operations to perform `if control: target ^= offset` in GF(2^m).\n\nAddition in a binary extension field is bitwise XOR, realized as a\nlayer of CNOTs (or Toffolis when quantum-controlled, or NOTs/CNOTs\nwhen adding a classical constant).\n\nArgs:\n    offset: The register or classical constant (int) to add. Left unchanged.\n    target: The register to add into in place.\n    field: Optional `km.GF2Field`. If provided, its degree must\n        equal `len(target)`.\n    control: Defaults to True. Determines if the addition occurs.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> target = builder.create_quantum_register(2, name='target')\n    >>> offset = builder.create_quantum_register(2, name='offset')\n    >>> builder.gf2_iadd(offset, target=target)\n    >>> builder.gf2_iadd(1, target=target)\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        APPEND_TO_REGISTER q0",
+        "signature": "None"
+      },
+      "gf2_idiv": {
+        "type": "instancemethod",
+        "doc": "gf2_idiv(self: kickmix.CircuitBuilder, divisor: object, *, target: object, field: object = None) -> None\n\n@signature def gf2_idiv(self, divisor: int, *, target: km.array, field: km.GF2Field | None = None) -> None:\nAppends operations to perform `target = (target / divisor) % modulus`.\n\nDivides a GF(2^m) register in place by a non-zero classical divisor.\nThis is the exact inverse of `gf2_imul`.\n\nCurrently only classical integer divisors are supported; passing a\nnon-classical input raises `NotImplementedError`.\n\nArgs:\n    divisor: The non-zero classical field element to divide by.\n    target: The GF(2^m) register to divide in place.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(target))`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> target = builder.create_quantum_register(2, name='target')\n    >>> builder.gf2_idiv(2, target=target)\n    >>> print(builder.finish_circuit().text_diagram())\n    q0: -target[0]-X-@-\n                   | |\n    q1: -target[1]-@-X-\n\n",
+        "signature": "None"
+      },
+      "gf2_imul": {
+        "type": "instancemethod",
+        "doc": "gf2_imul(self: kickmix.CircuitBuilder, factor: object, *, target: object, field: object = None) -> None\n\n@signature def gf2_imul(self, factor: int, *, target: km.array, field: km.GF2Field | None = None) -> None:\nAppends operations to perform `target = (target * factor) % modulus`.\n\nMultiplies a GF(2^m) register in place by a non-zero classical factor\nusing only CNOT and SWAP gates (no ancillas or Toffolis).\n\nCurrently only classical integer factors are supported; passing a\nnon-classical input raises `NotImplementedError`.\n\nArgs:\n    factor: The non-zero classical field element to multiply by.\n    target: The GF(2^m) register to multiply in place.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(target))`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> target = builder.create_quantum_register(2, name='target')\n    >>> builder.gf2_imul(2, target=target)\n    >>> print(builder.finish_circuit().text_diagram())\n    q0: -target[0]-X-SWAP-\n                   | |\n    q1: -target[1]-@-SWAP-\n\n",
+        "signature": "None"
+      },
+      "gf2_phase_by_product": {
+        "type": "instancemethod",
+        "doc": "gf2_phase_by_product(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, mask: object, field: object = None) -> None\n\n@signature def gf2_phase_by_product(self, lhs: km.array, rhs: km.array, *, mask: km.array, field: km.GF2Field | None = None) -> None:\nNegates amplitudes where `popcount(mask & (lhs * rhs) % modulus)` is odd.\n\nKicks back the phase of the product directly without computing it\ninto an intermediate register, using zero Toffolis and zero\nancillas.\n\nArgs:\n    lhs: The first factor register. Left unchanged.\n    rhs: The second factor register. Left unchanged.\n    mask: Classical bits selecting which product bits contribute.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(lhs))`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> lhs = builder.create_quantum_register(2, name='lhs')\n    >>> rhs = builder.create_quantum_register(2, name='rhs')\n    >>> mask = builder.create_classical_register(2, name='mask')\n    >>> builder.gf2_phase_by_product(lhs, rhs, mask=mask)\n    >>> print(builder.finish_circuit().text_diagram())\n                mask[0]=b0             b2^=1 if b0       b2^=1 if b0\n    q0: -lhs[0]----------",
+        "signature": "None"
+      },
+      "hmr": {
+        "type": "instancemethod",
+        "doc": "hmr(self: kickmix.CircuitBuilder, target: object, output: object) -> None\n\n@signature def hmr(self, target: km.q | km.array | Sequence[km.q], output: km.b | km.array | Sequence[km.b]) -> None:\nAppends HMR (X-basis measurement and Z-basis reset) instructions.\n\nMeasures each target qubit in the X basis (storing the measurement\noutcome into the corresponding `output` bit) and resets the qubit to\nthe |0> state. This method broadcasts over `km.array` and sequence\narguments of equal length.\n\nArgs:\n    target: The qubit or array/sequence of qubits to measure in the\n        X basis and reset to |0>.\n    output: The classical bit or array/sequence of classical bits to\n        store the measurement results into.\n\nRaises:\n    ValueError: `target` and `output` have different lengths, or\n        contain non-qubit / non-bit items.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> q = builder.alloc_qubits(2)\n    >>> b = builder.alloc_bits(2)\n    >>> builder.hmr(q, b)\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        HMR q0 b0\n        HMR q1 b1\n    ''')\n\n",
+        "signature": "None"
+      },
+      "iadd": {
+        "type": "instancemethod",
+        "doc": "iadd(self: kickmix.CircuitBuilder, offset: object, *, target: object, control: object = True, btol: float = inf) -> None\n\n@signature def iadd(self, offset: km.array | int, *, target: km.array, control: km.q | km.b | bool = True, btol: float = float('inf')) -> None:\nAppends operations to perform `if control: target += offset`.\n\nPerforms an inplace 2s-complement addition modulo 2**len(target).\nThe offset can be a classical integer constant, classical bit\nregister, or a quantum register.\n\nArgs:\n    offset: The little-endian value or integer to add. Can be\n        classical or quantum.\n    target: The little-endian quantum register to add into.\n    control: Defaults to True. Determines if the addition occurs.\n    btol: Defaults to infinity (exact). Only applies to a classical\n        offset; passing a finite btol with a quantum offset is an\n        error. A finite value can lead to a cheaper circuit by not\n        carrying into the leading run of identical bits of offset,\n        so there's nothing to save unless that run is longer than\n        btol. In exchange, the sum can be wrong, but on no more than\n        a 2**-btol fraction of target values, assuming target is\n        uniformly",
+        "signature": "None"
+      },
+      "info_tag": {
+        "type": "instancemethod",
+        "doc": "info_tag(self: kickmix.CircuitBuilder, text: str) -> None\n\n@signature def info_tag(self, text: str) -> None:\nAppends an INFO_TAG instruction into the circuit.\n\nINFO_TAG instructions have no effect on simulations, but can be used to make\ndebug information available. For example, the start of a  subroutine can be\nhinted with `INFO_TAG \"@enter:subroutine_name\"` and its end can be indicated\nwith `INFO_TAG \"@exit:subroutine_name\"`.\n\nArgs:\n    text: The content of the INFO_TAG instruction.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.info_tag(\"test\")\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        INFO_TAG \"test\"\n    ''')\n\n",
+        "signature": "None"
+      },
+      "init_and": {
+        "type": "instancemethod",
+        "doc": "init_and(self: kickmix.CircuitBuilder, control1: object, control2: object, target: object) -> None\n\n@signature def init_and(self, control1: bool | km.b | km.q | km.array, control2: bool | km.b | km.q | km.array, target: km.q | km.array) -> None:\nInitializes a qubit to `control1 and control2`, resetting it first.\n\nThis is the computation partner of `del_and`. It resets `target`\nto |0> and then applies `CCX(control1, control2, target)`.\n\nThis method broadcasts over km.array arguments.\n\nArgs:\n    control1: One of the controls of the AND.\n    control2: The other control of the AND.\n    target: The qubit initialized to the AND result.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> c1 = builder.alloc_qubits(1)[0]\n    >>> c2 = builder.alloc_qubits(1)[0]\n    >>> target = builder.alloc_qubits(1)[0]\n    >>> builder.init_and(c1, c2, target)\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        R q2\n        CCX q0 q1 q2\n    ''')\n\n",
+        "signature": "None"
+      },
+      "init_gf2_div": {
+        "type": "instancemethod",
+        "doc": "init_gf2_div(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object = 'alloc', field: object = None) -> object\n\n@signature def init_gf2_div(self, lhs: km.array, rhs: km.array, *, target: km.array | str = \"alloc\", field: km.GF2Field | None = None) -> km.array:\nInitializes a GF(2^m) register to `(lhs / rhs) % modulus`, resetting it first.\n\nThis is the computation partner of `del_gf2_div`. Resets `target`\nto |0> and then writes `lhs / rhs` into it. A zero divisor produces\na quotient of 0. The divisor's inverse and its addition chain are\ntemporary workspace, allocated and cleaned up automatically. Use\n`init_gf2_div_with_scaffold` to keep them instead.\n\nArgs:\n    lhs: The dividend register. Left unchanged.\n    rhs: The divisor register. Left unchanged.\n    target: The GF(2^m) register to initialize. Defaults to \"alloc\",\n        which allocates a register of the field's degree.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(lhs))`.\n\nReturns:\n    The initialized register.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> lhs = builder.create_quantum_register(8, name='lhs')\n    >>> rhs = builder.create_quantum_",
+        "signature": "None"
+      },
+      "init_gf2_div_with_scaffold": {
+        "type": "instancemethod",
+        "doc": "init_gf2_div_with_scaffold(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object = 'alloc', field: object = None) -> object\n\n@signature def init_gf2_div_with_scaffold(self, lhs: km.array, rhs: km.array, *, target: km.array | str = \"alloc\", field: km.GF2Field | None = None) -> tuple[km.array, km.array]:\nInitializes `target := lhs / rhs`, keeping the division workspace.\n\nSame as `init_gf2_div`, except the divisor's inverse and its\naddition chain are kept rather than uncomputed. Keeping them lets\n`del_gf2_div_with_scaffold` undo the whole thing with zero\nToffolis, which is cheaper than recomputing the inverse.\n\nThis is the computation partner of `del_gf2_div_with_scaffold`.\n\nArgs:\n    lhs: The dividend register. Left unchanged.\n    rhs: The divisor register. Left unchanged.\n    target: The GF(2^m) register to initialize. Defaults to \"alloc\",\n        which allocates a register of the field's degree.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(lhs))`.\n\nReturns:\n    A tuple of the initialized register and the scaffold register\n    holding the divisor's inverse and addition chain.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.",
+        "signature": "None"
+      },
+      "init_gf2_inverse": {
+        "type": "instancemethod",
+        "doc": "init_gf2_inverse(self: kickmix.CircuitBuilder, input: object, *, target: object = 'alloc', field: object = None) -> object\n\n@signature def init_gf2_inverse(self, input: km.array, *, target: km.array | str = \"alloc\", field: km.GF2Field | None = None) -> km.array:\nInitializes `target := input ** -1` in GF(2^m) (mapping 0 to 0).\n\nThis is the computation partner of `del_gf2_inverse`. Resets\n`target` to |0> and then writes the inverse into it, using the\nItoh-Tsujii addition chain. The chain's intermediates are temporary\nworkspace, allocated and cleaned up automatically. Use\n`init_gf2_inverse_with_scaffold` to keep them instead, which makes\nthe matching uncomputation free of Toffolis.\n\nArgs:\n    input: The GF(2^m) register to invert. Left unchanged.\n    target: The register to store the inverse into. Defaults to\n        \"alloc\", which allocates a register of the field's degree.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(input))`.\n\nReturns:\n    The initialized register.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> inp = builder.create_quantum_register(2, name='inp')\n    >>> inv = builder.init_gf2_inverse(inp)\n    >>> pr",
+        "signature": "None"
+      },
+      "init_gf2_inverse_with_scaffold": {
+        "type": "instancemethod",
+        "doc": "init_gf2_inverse_with_scaffold(self: kickmix.CircuitBuilder, input: object, *, target: object = 'alloc', field: object = None) -> object\n\n@signature def init_gf2_inverse_with_scaffold(self, input: km.array, *, target: km.array | str = \"alloc\", field: km.GF2Field | None = None) -> tuple[km.array, km.array]:\nInitializes `target := input ** -1`, keeping the addition chain.\n\nSame as `init_gf2_inverse`, except the Itoh-Tsujii addition chain\nintermediates are kept rather than uncomputed. Keeping them lets\n`del_gf2_inverse_with_scaffold` undo the whole thing with zero\nToffolis, which is cheaper than recomputing the chain.\n\nThis is the computation partner of `del_gf2_inverse_with_scaffold`.\n\nArgs:\n    input: The GF(2^m) register to invert. Left unchanged.\n    target: The register to store the inverse into. Defaults to\n        \"alloc\", which allocates a register of the field's degree.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(input))`.\n\nReturns:\n    A tuple of the initialized register and the scaffold register\n    holding the addition chain.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> inp = builder.create_quantum_regist",
+        "signature": "None"
+      },
+      "init_gf2_mul": {
+        "type": "instancemethod",
+        "doc": "init_gf2_mul(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object = 'alloc', field: object = None, control: object = True) -> object\n\n@signature def init_gf2_mul(self, lhs: km.array, rhs: km.array, *, target: km.array | str = \"alloc\", field: km.GF2Field | None = None, control: km.q | km.b | bool = True) -> km.array:\nInitializes a GF(2^m) register to `(lhs * rhs) % modulus`, resetting it first.\n\nThis is the computation partner of `del_gf2_mul`. Resets `target`\nto |0> and then multiplies `lhs` and `rhs` into `target`.\n\nArgs:\n    lhs: The first factor register. Left unchanged.\n    rhs: The second factor register. Left unchanged.\n    target: The GF(2^m) register to initialize. Defaults to \"alloc\",\n        which allocates a register of the field's degree.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(lhs))`.\n    control: Defaults to True. Determines if the operation occurs.\n\nReturns:\n    The initialized register.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> lhs = builder.create_quantum_register(2, name='lhs')\n    >>> rhs = builder.create_quantum_register(2, name='rhs')\n    >>> target = builder.init_g",
+        "signature": "None"
+      },
+      "init_lookup": {
+        "type": "instancemethod",
+        "doc": "init_lookup(self: kickmix.CircuitBuilder, *, table: object, address: object, target: object) -> None\n\n@signature def init_lookup(self, *, table: Iterable[int], address: km.array, target: km.array) -> None:\nAppends operations to perform `let target := table[address]`.\n\nLooks up a value from a classical table, indexed by a quantum register.\n\nBecause this is an `init` method, the target qubits must start in the 0\nstate. The target qubits will be reset before being used, transforming\nany bit errors into probabilistic phase errors.\n\nArgs:\n    table: The table of classical values, as a list of python integers.\n        The integers are interpreted in a little-endian fashion, meaning\n        that `table_data[address, out_index] ==\n        (table[address] >> out_index) & 1`.\n    address: The address used to select a value from the table.\n    target: The clean qubits to store the output into.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> address = builder.create_quantum_register(2, name='address')\n    >>> target = builder.create_quantum_register(4, name='target')\n    >>> builder.init_lookup(\n    ...     table=[2, 3, 5, 7],\n    ...     address=address,\n",
+        "signature": "None"
+      },
+      "isub": {
+        "type": "instancemethod",
+        "doc": "isub(self: kickmix.CircuitBuilder, offset: object, *, target: object, control: object = True, btol: float = inf) -> None\n\n@signature def isub(self, offset: km.array | int, *, target: km.array, control: km.q | km.b | bool = True, btol: float = float('inf')) -> None:\nAppends operations to perform `if control: target -= offset`.\n\nPerforms an inplace 2s-complement subtraction modulo 2**len(target).\nThe offset can be a classical integer constant, classical bit\nregister, or a quantum register.\n\nArgs:\n    offset: The little-endian value or integer to subtract. Can be\n        classical or quantum.\n    target: The little-endian quantum register to subtract from.\n    control: Defaults to True. Determines if the subtraction occurs.\n    btol: Defaults to infinity (exact). Only applies to a classical\n        offset; passing a finite btol with a quantum offset is an\n        error. A finite value can lead to a cheaper circuit by not\n        borrowing into the leading run of identical bits of offset,\n        so there's nothing to save unless that run is longer than\n        btol. In exchange, the difference can be wrong, but on no\n        more than a 2**-btol fraction of target values, assuming\n   ",
+        "signature": "None"
+      },
+      "ixor_gf2_div": {
+        "type": "instancemethod",
+        "doc": "ixor_gf2_div(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object, field: object = None) -> None\n\n@signature def ixor_gf2_div(self, lhs: km.array, rhs: km.array, *, target: km.array, field: km.GF2Field | None = None) -> None:\nAppends operations to perform `target ^= (lhs / rhs) % modulus`.\n\nOut-of-place division accumulating the quotient into `target` via\nbitwise XOR. Does not reset `target` or assume it is in the |0>\nstate. A zero divisor produces a quotient of 0. Temporary workspace\nis allocated and cleaned up automatically.\n\nArgs:\n    lhs: The dividend register. Left unchanged.\n    rhs: The divisor register. Left unchanged.\n    target: The GF(2^m) register to XOR the quotient into.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(target))`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> lhs = builder.create_quantum_register(8, name='lhs')\n    >>> rhs = builder.create_quantum_register(8, name='rhs')\n    >>> target = builder.create_quantum_register(8, name='target')\n    >>> builder.ixor_gf2_div(lhs, rhs, target=target)\n    >>> circuit = builder.finish_circuit()\n    >>> stats = circuit.operation_stat",
+        "signature": "None"
+      },
+      "ixor_gf2_mul": {
+        "type": "instancemethod",
+        "doc": "ixor_gf2_mul(self: kickmix.CircuitBuilder, lhs: object, rhs: object, *, target: object, field: object = None, control: object = True) -> None\n\n@signature def ixor_gf2_mul(self, lhs: km.array, rhs: km.array, *, target: km.array, field: km.GF2Field | None = None, control: km.q | km.b | bool = True) -> None:\nAppends operations to perform `if control: target ^= (lhs * rhs) % modulus`.\n\nOut-of-place multiplication accumulating the product into `target`\nvia bitwise XOR. Does not reset `target` or assume it is in the\n|0> state.\n\nArgs:\n    lhs: The first factor register. Left unchanged.\n    rhs: The second factor register. Left unchanged.\n    target: The GF(2^m) register to XOR the product into.\n    field: Optional `km.GF2Field`. Defaults to\n        `km.GF2Field(len(target))`.\n    control: Defaults to True. Determines if the operation occurs.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> target = builder.create_quantum_register(2, name='target')\n    >>> lhs = builder.create_quantum_register(2, name='lhs')\n    >>> rhs = builder.create_quantum_register(2, name='rhs')\n    >>> builder.ixor_gf2_mul(lhs, rhs, target=target)\n    >>> print(builder.finish_cir",
+        "signature": "None"
+      },
+      "left_rotate": {
+        "type": "instancemethod",
+        "doc": "left_rotate(self: kickmix.CircuitBuilder, target: object, shift: object = 1, *, control: object = True) -> None\n\n\n            @signature def left_rotate(self, target: km.array | Sequence[km.q], shift: int | km.array | Sequence[km.q | km.b | bool] = 1, *, control: km.q | km.b | bool = True) -> None:\n            Left rotates the given qubits, cyclically permuting them.\n\n            A left rotation is a permutation that moves the value of the qubit target[k]\n            into the qubit target[(k + shift) % len(target)].\n\n            Args:\n                target: The qubits to permute.\n                shift: Defaults to 1. A little-endian value specifying how much to\n                    left-rotate the target qubits.\n                control: Defaults to True. Determines if the left rotation actually occurs.\n\n            Examples:\n                >>> import kickmix as km\n\n                >>> builder = km.CircuitBuilder()\n                >>> target = builder.create_quantum_register(8, name='target')\n                >>> builder.left_rotate(target)\n                >>> print(builder.finish_circuit().text_diagram())\n                q0: -target[0]-SWAP-------------------------------\n          ",
+        "signature": "None"
+      },
+      "mark": {
+        "type": "instancemethod",
+        "doc": "mark(self: kickmix.CircuitBuilder, name: str) -> kickmix._CircuitBuilderMark\n\n@signature def mark(self, name: str) -> Any:\nReturns a context manager that emits @enter/@exit INFO_TAG instructions.\n\nThese INFO_TAG instructions are intended as debug information about entering\nand exiting subroutines. For example, they are used by\n`km.Circuit.flame_chart_svg()`.\n\nArgs:\n    name: Label shown for the block in `builder.flame_chart_svg()`.\n\nReturns:\n    A context manager that marks blocks under `name`.\n\nExamples:\n    >>> import pathlib\n    >>> import tempfile\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> address = builder.create_quantum_register(4, name='address')\n    >>> total = builder.create_quantum_register(8, name='total')\n    >>> lookup_mark = builder.mark('iadd_lookup')\n    >>> def iadd_lookup(table: list[int], idx: km.array, dst: km.array):\n    ...     with lookup_mark:\n    ...         buf = builder.alloc_qubits(len(dst))\n    ...         builder.init_lookup(table=table, address=idx, target=buf)\n    ...         builder.iadd(buf, target=dst)\n    ...         builder.del_lookup(table=table, address=idx, target=buf)\n    ...         builder.free(buf)\n    >>> ",
+        "signature": "None"
+      },
+      "max_qubits": {
+        "type": "property",
+        "doc": "@signature def max_qubits(self) -> int | float:\nReturns the maximum number of qubits allowed when building circuits.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.max_qubits\n    inf\n    >>> builder.set_max_qubits(500)\n    >>> builder.max_qubits\n    500\n",
+        "signature": "None"
+      },
+      "multi_controlled_x": {
+        "type": "instancemethod",
+        "doc": "multi_controlled_x(self: kickmix.CircuitBuilder, controls: object, target: object) -> None\n\n@signature def multi_controlled_x(self, controls: km.array | Sequence[km.q | km.b | bool], target: km.q | km.array | Sequence[km.q]) -> None:\nAppends a multi-controlled NOT operation to the circuit.\n\nFlips every qubit in `target` when all `controls` are satisfied.\nWhen there are 3 or more quantum controls, temporary workspace\nqubits are allocated from the builder to compute the AND ladder and\nuncomputed using measurement-based uncomputation (`del_and`).\n\nArgs:\n    controls: A sequence or `km.array` of quantum controls (`km.q`),\n        classical bit controls (`km.b`), or boolean constants\n        (`bool`) that must all be satisfied for the target qubits to\n        flip.\n    target: The qubit or array/sequence of qubits to flip when all\n        controls are satisfied.\n\nRaises:\n    TypeError: `controls` is not a sequence or `km.array`.\n    ValueError: `controls` or `target` contains invalid item types.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> c = builder.alloc_qubits(3)\n    >>> t = builder.alloc_qubits(1)[0]\n    >>> builder.multi_controlled_x(c, t)\n",
+        "signature": "None"
+      },
+      "neg": {
+        "type": "instancemethod",
+        "doc": "neg(self: kickmix.CircuitBuilder) -> None\n\nAppends a NEG instruction that flips the global phase by -1.\n\nInside a classical condition block (see `push_condition`), or when\ntracking shot phases in `km.Simulator`, `NEG` negates the amplitude\nof the current branch.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.neg()\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        NEG\n    ''')\n\n",
+        "signature": "None"
+      },
+      "neg_if": {
+        "type": "instancemethod",
+        "doc": "neg_if(self: kickmix.CircuitBuilder, condition: object) -> None\n\n@signature def neg_if(self, condition: km.b) -> None:\nAppends a classically-conditioned NEG instruction to the circuit.\n\nFlips the global phase by -1 in shots where the given classical bit\nis True.\n\nArgs:\n    condition: The classical bit (`km.b`) that controls whether the\n        phase flip occurs.\n\nRaises:\n    TypeError: `condition` is not a `km.b`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.neg_if(km.b(0))\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        NEG if b0\n    ''')\n\n",
+        "signature": "None"
+      },
+      "num_allocated_qubits": {
+        "type": "property",
+        "doc": "Returns the current number of allocated qubits.\n",
+        "signature": "None"
+      },
+      "num_free_qubits": {
+        "type": "property",
+        "doc": "@signature def num_free_qubits(self) -> int | float:\nReturns how many more qubits can be allocated before hitting max_qubits.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> _ = builder.alloc_qubits(4)\n    >>> builder.num_free_qubits\n    inf\n    >>> builder.set_max_qubits(500)\n    >>> builder.num_free_qubits\n    496\n    >>> _ = builder.alloc_qubits(4)\n    >>> builder.num_free_qubits\n    492\n",
+        "signature": "None"
+      },
+      "pop_condition": {
+        "type": "instancemethod",
+        "doc": "pop_condition(self: kickmix.CircuitBuilder) -> None\n\nAppends a POP_CONDITION instruction to pop from the condition stack.\n\nShould be paired with a preceding call to `push_condition`. A POP_CONDITION\nwithout a prior PUSH_CONDITION has no effect on simulation state.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.push_condition(km.b(0))\n    >>> builder.x(km.q(0))\n    >>> builder.pop_condition()\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        PUSH_CONDITION if b0\n        X q0\n        POP_CONDITION\n    ''')\n\n",
+        "signature": "None"
+      },
+      "push_condition": {
+        "type": "instancemethod",
+        "doc": "push_condition(self: kickmix.CircuitBuilder, condition: object) -> None\n\n@signature def push_condition(self, condition: km.b) -> None:\nAppends a PUSH_CONDITION instruction to push a bit onto the condition stack.\n\nAll subsequent instructions in the circuit will only execute in\nshots where all bits currently on the condition stack are True,\nuntil a matching `pop_condition` is called.\n\nArgs:\n    condition: The classical bit (`km.b`) to push onto the condition\n        stack.\n\nRaises:\n    TypeError: `condition` is not a `km.b`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.push_condition(km.b(0))\n    >>> builder.x(km.q(0))\n    >>> builder.pop_condition()\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        PUSH_CONDITION if b0\n        X q0\n        POP_CONDITION\n    ''')\n\n",
+        "signature": "None"
+      },
+      "reset": {
+        "type": "instancemethod",
+        "doc": "reset(self: kickmix.CircuitBuilder, target: object) -> None\n\n@signature def reset(self, target: km.q | km.array | Sequence[km.q]) -> None:\nAppends Z-basis reset (R) instructions to the circuit.\n\nResets each target qubit to the |0> state. This method broadcasts\nover `km.array` and sequence arguments.\n\nArgs:\n    target: The qubit or array/sequence of qubits to reset.\n\nRaises:\n    ValueError: `target` contains non-qubit items.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> q = builder.alloc_qubits(2)\n    >>> builder.reset(q)\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        R q0\n        R q1\n    ''')\n\n",
+        "signature": "None"
+      },
+      "right_rotate": {
+        "type": "instancemethod",
+        "doc": "right_rotate(self: kickmix.CircuitBuilder, target: object, shift: object = 1, *, control: object = True) -> None\n\n\n            @signature def right_rotate(self, target: km.array | Sequence[km.q], shift: int | km.array | Sequence[km.q | km.b | bool] = 1, *, control: km.q | km.b | bool = True) -> None:\n            Right rotates the given qubits, cyclically permuting them.\n\n            A right rotation is a permutation that moves the value of the qubit target[k]\n            into the qubit target[(k - shift) % len(target)].\n\n            Args:\n                target: The qubits to permute.\n                shift: Defaults to 1. A little-endian value specifying how much to\n                    right-rotate the target qubits.\n                control: Defaults to True. Determines if the right rotation actually occurs.\n\n            Examples:\n                >>> import kickmix as km\n\n                >>> builder = km.CircuitBuilder()\n                >>> target = builder.create_quantum_register(8, name='target')\n                >>> builder.right_rotate(target)\n                >>> print(builder.finish_circuit().text_diagram())\n                q0: -target[0]-SWAP----------------SWAP-----------\n   ",
+        "signature": "None"
+      },
+      "set_max_qubits": {
+        "type": "instancemethod",
+        "doc": "set_max_qubits(self: kickmix.CircuitBuilder, limit: object) -> None\n\n@signature def set_max_qubits(self, limit: int | float) -> None:\n\nSets the maximum number of qubits allowed when building circuits.\n\nAttempting to allocate more qubits than the maximum will cause the allocation\nto raise an exception. This includes both qubits returned by\n`CircuitBuilder.alloc_qubits` and by `CircuitBuilder.create_quantum_register`.\n\nArgs:\n    limit: The maximum number of qubits that can be allocated.\n        Set to `float('inf')` to disable the limit.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.set_max_qubits(4)\n    >>> builder.max_qubits\n    4\n    >>> q = builder.alloc_qubits(3)\n    >>> builder.num_free_qubits\n    1\n\n",
+        "signature": "None"
+      },
+      "swap": {
+        "type": "instancemethod",
+        "doc": "swap(self: kickmix.CircuitBuilder, target1: object, target2: object) -> None\n\n@signature def swap(self, target1: km.q | km.b | km.xb | km.array, target2: km.q | km.b | km.xb | km.array) -> None:\nAppends SWAP gates to the circuit.\n\nSwaps the values of `target1` and `target2`. This method broadcasts\nover `km.array` and sequence arguments.\n\nSwapping qubits emits `SWAP` instructions. Swapping classical bits\n(`km.b` or `km.xb`) emits three `BIT_INVERT ... if ...` instructions.\n\nArgs:\n    target1: The first qubit, bit, or register to swap.\n    target2: The second qubit, bit, or register to swap.\n\nRaises:\n    ValueError: Broadcast array lengths do not match, or `target1`\n        and `target2` do not have matching swappable types.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> x = builder.create_quantum_register(2, name='x')\n    >>> y = builder.create_quantum_register(2, name='y')\n    >>> builder.swap(x, y)\n    >>> print(builder.finish_circuit().text_diagram())\n    q0: -x[0]-SWAP------\n              |\n    q1: -x[1]-|----SWAP-\n              |    |\n    q2: -y[0]-SWAP-|----\n                   |\n    q3: -y[1]------SWAP-\n\n",
+        "signature": "None"
+      },
+      "unary_iteration": {
+        "type": "instancemethod",
+        "doc": "unary_iteration(self: kickmix.CircuitBuilder, address: object, address_values: object = None, *, control: object = True) -> kickmix.UnaryIterationCursor\n\n@signature def unary_iteration(self, address: km.array, address_values: range | None = None, *, control: km.q | km.b | bool = True) -> km.UnaryIterationCursor:\nReturns a cursor for stepping through values of `address`.\n\nUse `with builder.unary_iteration(...) as it:` to open a pass. Inside the\n`with` block, loop over `it` to visit `(address_value, match_qubit)` pairs\nin order, or call `it.move_to(v)` to jump to any value `v`. At each step,\n`it.match_qubit` is a qubit that is ON in the parts of the superposition\nwhere `control` is active and `address == v`.\n\nOpening the `with` block allocates `max(1, len(address))` temporary qubits,\nand exiting the block uncomputes and frees them. Do not modify `address`,\n`control`, or `match_qubit` while the pass is open, and only use\n`match_qubit` as a control.\n\nFor a non-empty `address`, positioning at the first in-range value currently\ncosts at most `len(address)` Toffoli gates when `control` is a qubit, or\n`len(address) - 1` when `control` is `True` or a classical bit. Moving\nbetween distinct i",
+        "signature": "None"
+      },
+      "x": {
+        "type": "instancemethod",
+        "doc": "x(self: kickmix.CircuitBuilder, target: object) -> None\n\n@signature def x(self, target: km.q | km.b | km.xb | km.xbool | Literal['|+>', '|->'] | km.array | Sequence[km.q | km.b | km.xb | km.xbool]) -> None:\nAppends NOT gates (or their classical/phase equivalents) to the circuit.\n\nThis method broadcasts over `km.array` and sequence arguments.\nDepending on the type of `target`, it emits `X` for qubits (`km.q`),\n`BIT_INVERT` for classical bits (`km.b`), `NEG_IF` for X-basis bits\n(`km.xb`), and `NEG` for `km.xbool(True)` or `'|->'`.\n\nArgs:\n    target: The qubit, bit, X-basis bit, X-basis bool, or\n        array/sequence of them to flip.\n\nRaises:\n    ValueError: Attempted to invert a compile-time `bool`.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.x(km.q(0))\n    >>> builder.x(km.b(1))\n    >>> builder.x(km.xb(2))\n    >>> builder.x('|->')\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        X q0\n        BIT_INVERT b1\n        NEG if b2\n        NEG\n    ''')\n\n",
+        "signature": "None"
+      },
+      "z": {
+        "type": "instancemethod",
+        "doc": "z(self: kickmix.CircuitBuilder, target: object) -> None\n\n@signature def z(self, target: km.q | km.b | bool | km.array | Sequence[km.q | km.b | bool]) -> None:\nAppends Z gates (or their classical/constant equivalents) to the circuit.\n\nThis method broadcasts over `km.array` and sequence arguments.\nDepending on the type of `target`, this emits `Z` for a qubit\n(`km.q`), `NEG_IF` for a classical bit (`km.b`), `NEG` for `True`,\nand nothing for `False`.\n\nArgs:\n    target: The qubit, classical bit, boolean, or array/sequence of\n        them determining if phasing occurs.\n\nRaises:\n    TypeError: `target` is not a `km.q`, `km.b`, `bool`, or\n        array/sequence of them.\n    ValueError: `target` contains X-basis values (`km.xb` or\n        `km.xbool`).\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> builder.z(km.q(0))\n    >>> builder.z(km.b(1))\n    >>> builder.z(True)\n    >>> builder.z(False)\n    >>> builder.finish_circuit()\n    km.Circuit('''\n        Z q0\n        NEG if b1\n        NEG\n    ''')\n\n",
+        "signature": "None"
+      },
+      "z_pow": {
+        "type": "instancemethod",
+        "doc": "z_pow(self: kickmix.CircuitBuilder, target: object, exponent: object) -> None\n\n\n            @signature def z_pow(self, target: km.q | km.array | Sequence[km.q], exponent: float | int | fractions.Fraction | str) -> None:\n            Appends Z_POW gates to the circuit.\n\n            This method broadcasts over km.array arguments. If the target is a sequence\n            of qubits, rather than a single qubit, an operation is appended for each qubit.\n\n            Args:\n                target: The qubit(s) to apply Z_POW to.\n                exponent: The exponent of the Z_POW operation.\n                    The exponent is converted into a fractions.Fraction, then canonicalized\n                    into the range [0, 2) and rounded to the nearest multiple of 2**-127.\n\n            Examples:\n                >>> import kickmix as km\n\n                >>> # Demo a simple z_pow call\n                >>> builder = km.CircuitBuilder()\n                >>> builder.z_pow(km.q(0), 0.25)\n                >>> builder.finish_circuit()\n                km.Circuit('''\n                    Z_POW q0 0.25\n                ''')\n\n                >>> # Demo a broadcasting call\n                >>> builder = km.CircuitB",
+        "signature": "None"
+      }
+    }
+  },
+  "Simulator": {
+    "doc": "An interactive kickmix simulator.\n",
+    "members": {
+      "batch_size": {
+        "type": "property",
+        "doc": "The number of shots being tracked by the simulator.\n",
+        "signature": "None"
+      },
+      "clear_for_shot": {
+        "type": "instancemethod",
+        "doc": "clear_for_shot(self: kickmix.Simulator) -> None\n\nZeroes all data that should be reset between shots from a circuit.\n\nWhen using the simulator to repeatedly sample from a circuit, it is important\nto call clear_for_shot between calls. Otherwise state modified by an earlier\nshot may end up affecting a later shot.\n\nThis method clears:\n- tracked qubit values\n- tracked bit values\n- tracked phase values\n- the condition stack\n\nExamples:\n    >>> import kickmix as km\n    >>> sim = km.Simulator(batch_size=8)\n    >>> sim.do(km.Circuit('''\n    ...     X q0\n    ...     PUSH_CONDITION if b0\n    ... '''))\n    >>> sim.read_across_shots(km.q(0), out=int)\n    255\n\n    >>> sim.clear_for_shot()\n    >>> sim.read_across_shots(km.q(0), out=int)\n    0\n\n",
+        "signature": "None"
+      },
+      "clear_operation_statistics": {
+        "type": "instancemethod",
+        "doc": "clear_operation_statistics(self: kickmix.Simulator) -> None\n\nZeroes all accumulated operation statistics on the simulator.\n\nExamples:\n    >>> import kickmix as km\n    >>> sim = km.Simulator(batch_size=4, counting_operations=True)\n    >>> sim.do(km.Circuit('X q0'))\n    >>> sim.operation_statistics()['X']\n    4\n    >>> sim.clear_operation_statistics()\n    >>> sim.operation_statistics()['X']\n    0\n\n",
+        "signature": "None"
+      },
+      "counting_operations": {
+        "type": "property",
+        "doc": "Whether operation execution statistics are recorded during `do(...)`.\n\nNote that recording operation counts incurs per-instruction counter\noverhead (~2-4x on fast gates), so this must be set when\nconstructing the `km.Simulator`.\n\nExamples:\n    >>> import kickmix as km\n    >>> km.Simulator(4).counting_operations\n    False\n    >>> km.Simulator(4, counting_operations=True).counting_operations\n    True\n",
+        "signature": "None"
+      },
+      "debug_print": {
+        "type": "property",
+        "doc": "@signature def debug_print(self) -> bool | Callable[[km.q | km.b | None, np.ndarray, km.b | None, np.ndarray], None]:\nControls how `DEBUG_PRINT` instructions are handled during `do(...)`.\n\nCan be set to `True` (stderr), `False` (ignore), or a callback\n`Callable[[km.q | km.b | None, np.ndarray, km.b | None, np.ndarray], None]`\nreceiving `(target, target_vals, condition, condition_vals)`.\n\nExamples:\n    >>> import kickmix as km\n    >>> events = []\n    >>> sim = km.Simulator(\n    ...     batch_size=4,\n    ...     debug_print=lambda t, tv, c, cv: events.append(\n    ...         (t, tv.tolist(), c, cv.tolist())\n    ...     ),\n    ... )\n    >>> sim.write_across_shots(km.b(0), 0b0101)\n    >>> sim.do(km.Circuit('''\n    ...     X q0\n    ...     DEBUG_PRINT q0 if b0\n    ...     DEBUG_PRINT\n    ... '''))\n    >>> events[0]\n    (km.q(0), [True, True, True, True], km.b(0), [True, False, True, False])\n    >>> events[1]\n    (None, [False, False, False, False], None, [True, True, True, True])\n",
+        "signature": "None"
+      },
+      "do": {
+        "type": "instancemethod",
+        "doc": "do(self: kickmix.Simulator, circuit: kickmix.Circuit) -> None\n\n@signature def do(self, circuit: km.Circuit) -> None:\nApplies the instructions from the circuit to the simulator's state.\n\nArgs:\n    circuit: The circuit with instructions to apply.\n\nExamples:\n    >>> import kickmix as km\n    >>> import numpy as np\n    >>> sim = km.Simulator(batch_size=4)\n    >>> sim.write_across_shots(km.q(0), np.array([False, True, False, True]))\n    >>> sim.write_across_shots(km.q(1), np.array([False, False, True, True]))\n\n    >>> sim.read_across_shots(km.q(0))\n    array([False,  True, False,  True])\n    >>> sim.read_across_shots(km.q(1))\n    array([False, False,  True,  True])\n\n    >>> sim.do(km.Circuit('''\n    ...     CX q0 q1\n    ...     X q0\n    ... '''))\n\n    >>> sim.read_across_shots(km.q(0))\n    array([ True, False,  True, False])\n    >>> sim.read_across_shots(km.q(1))\n    array([False,  True,  True, False])\n\n",
+        "signature": "None"
+      },
+      "operation_statistics": {
+        "type": "instancemethod",
+        "doc": "operation_statistics(self: kickmix.Simulator, shot_index: Optional[int] = None) -> kickmix.OperationStatistics\n\n@signature def operation_statistics(self, shot_index: int | None = None) -> km.OperationStatistics:\nReturns operation statistics recorded during `do(...)`.\n\nConditional operations (such as `CCX q0 q1 q2 if b3` or operations\ninside `PUSH_CONDITION` / `POP_CONDITION` blocks) are only counted\nin shots where their condition was satisfied.\n\nArgs:\n    shot_index: Optional index of a single shot in\n        `range(sim.batch_size)`. If `None` (the default), returns\n        the sum of operation counts across all `sim.batch_size`\n        shots.\n\nReturns:\n    A `km.OperationStatistics` object containing operation counts\n    and resource summaries (`num_instructions`, `num_toffoli_like`,\n    `num_t_like`, `num_z_pow`, and\n    `z_pow_clifford_hierarchy_counts`).\n\nRaises:\n    ValueError: Operation counting has not been enabled on this\n        simulator.\n    IndexError: `shot_index` is out of `range(sim.batch_size)`.\n\nExamples:\n    >>> import kickmix as km\n    >>> sim = km.Simulator(batch_size=4, counting_operations=True)\n    >>> sim.write_across_shots(km.b(0), 0b0101)\n    >>> sim.do(km.",
+        "signature": "None"
+      },
+      "read_across_shots": {
+        "type": "instancemethod",
+        "doc": "read_across_shots(self: kickmix.Simulator, indices: object, *, out: object = None) -> object\n\n@signature def read_across_shots(self, indices: km.q | km.b | bool | str | km.r | km.array | Sequence[km.q | km.b | bool], *, out: Any = None) -> np.ndarray | int | list[int]:\nReads the tracked values of the given qubits or bits across all shots.\n\nArgs:\n    indices: The qubit id, bit id, or boolean constant to read, or\n        an array/register of them (such as a register name `str`,\n        `km.r`, `km.array`, or sequence).\n    out: Where to store the output. Defaults to None (allocate a new\n        numpy array). Can be set to a numpy array (with\n        `dtype=np.bool_`) to write the results into, or to `int` to\n        return the results bit-packed across shots in little-endian\n        order.\n\nReturns:\n    If `indices` is a single qubit, bit, or bool: a 1D numpy bool\n    array of shape `(sim.batch_size,)`, or a single bit-packed `int`\n    if `out=int`.\n    If `indices` is a register or sequence of length n: a 2D numpy\n    bool array of shape `(n, sim.batch_size)`, or a `list` of n\n    bit-packed `int`s if `out=int`.\n\nRaises:\n    IndexError: A register name or id is not found in the simu",
+        "signature": "None"
+      },
+      "read_phase_flipped_across_shots": {
+        "type": "instancemethod",
+        "doc": "read_phase_flipped_across_shots(self: kickmix.Simulator, *, out: object = None) -> object\n\n@signature def read_phase_flipped_across_shots(self, *, out: Any = None) -> np.ndarray | int:\nReads whether or not each shot is phase flipped.\n\nA shot is considered phase flipped if its tracked phase is closer to a\nhalf turn than to no turns.\n\nArgs:\n    out: Where to store the output. Defaults to None (allocate a new numpy\n        array). Can be set to a numpy array to write the results into, or\n        to `int` to return the result bit packed into an integer.\n\nReturns:\n    The phase flip information.\n\nExamples:\n    >>> import kickmix as km\n    >>> sim = km.Simulator(batch_size=4)\n    >>> sim.write_across_shots(km.q(0), 0b1010)\n    >>> sim.do(km.Circuit('Z q0'))\n    >>> sim.read_phase_flipped_across_shots()\n    array([False,  True, False,  True])\n    >>> sim.read_phase_flipped_across_shots(out=int)\n    10\n\n",
+        "signature": "None"
+      },
+      "read_shot_phase": {
+        "type": "instancemethod",
+        "doc": "read_shot_phase(self: kickmix.Simulator, shot_index: int) -> object\n\n@signature def read_shot_phase(self, shot_index: int) -> int | fractions.Fraction:\nReturns the tracked global phase of a shot.\n\nThe phase is affected by operations like Z, HMR, and Z_POW.\n\nReturns:\n    The phase, in half turns, as an int or as a `fractions.Fraction`.\n\n    If the shot is exactly unphased (0 radians), the int 0 is returned.\n    If the shot is exactly phase flipped (pi radians), the int 1 is returned.\n    If the phase is some other value, a fractions.Fraction with the exact\n    phase value (in half turns) is returned.\n\nExamples:\n    >>> import kickmix as km\n    >>> sim = km.Simulator(batch_size=5)\n    >>> sim.read_shot_phase(shot_index=4)\n    0\n\n    >>> sim.do(km.Circuit('''\n    ...     X q0\n    ...     Z q0\n    ... '''))\n    >>> sim.read_shot_phase(shot_index=4)\n    1\n\n    >>> sim.do(km.Circuit('''\n    ...     Z_POW q0 1.25000000000000001387778780781445675529539585113525390625\n    ... '''))\n    >>> sim.read_shot_phase(shot_index=4)\n    Fraction(18014398509481985, 72057594037927936)\n\n",
+        "signature": "None"
+      },
+      "read_within_shot": {
+        "type": "instancemethod",
+        "doc": "read_within_shot(self: kickmix.Simulator, indices: object, shot_index: object, *, out: object = None) -> object\n\n@signature def read_within_shot(self, indices: km.q | km.b | bool | str | km.r | km.array | Sequence[km.q | km.b | bool], shot_index: int, *, out: Any = None) -> np.ndarray | int | bool:\nReads the tracked values of the given qubits or bits within a single shot.\n\nArgs:\n    indices: The qubit id, bit id, or boolean constant to read, or\n        an array/register of them (such as a register name `str`,\n        `km.r`, `km.array`, or sequence).\n    shot_index: The index of the shot to read from, in\n        `range(sim.batch_size)`.\n    out: Where to store the output. Defaults to None (allocate a new\n        numpy array). Can be set to a numpy array (with\n        `dtype=np.bool_`) to write the results into, or to `int` to\n        return the result as a `bool` (for a single item) or a\n        little-endian bit-packed `int` (for a register or sequence).\n\nReturns:\n    If `indices` is a single qubit, bit, or bool: a 0D numpy bool\n    array, or a `bool` if `out=int`.\n    If `indices` is a register or sequence of length n: a 1D numpy\n    bool array of shape `(n,)`, or a little-endian",
+        "signature": "None"
+      },
+      "use_same_registers_as": {
+        "type": "instancemethod",
+        "doc": "use_same_registers_as(self: kickmix.Simulator, circuit: kickmix.Circuit) -> None\n\n@signature def use_same_registers_as(self, circuit: km.Circuit) -> None:\nCopies register definitions from a circuit into the simulator.\n\nAfter calling this method, registers defined in the circuit can be\nreferenced by name (`str`) or register id (`km.r`) when calling\n`read_within_shot`, `write_within_shot`, `read_across_shots`, and\n`write_across_shots`.\n\nArgs:\n    circuit: The circuit whose register definitions should be copied.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> reg = builder.create_quantum_register(3, name='data')\n    >>> builder.x(reg[0])\n    >>> builder.x(reg[2])\n    >>> circuit = builder.finish_circuit()\n    >>> sim = km.Simulator(batch_size=2)\n    >>> sim.use_same_registers_as(circuit)\n    >>> sim.do(circuit)\n    >>> sim.read_within_shot('data', 0, out=int)\n    5\n\n",
+        "signature": "None"
+      },
+      "write_across_shots": {
+        "type": "instancemethod",
+        "doc": "write_across_shots(self: kickmix.Simulator, index: object, new_value: object) -> None\n\n@signature def write_across_shots(self, index: km.q | km.b | str | km.r | km.array | Sequence[km.q | km.b], new_value: int | Sequence[int] | np.ndarray) -> None:\nSets the tracked value of the given qubits or bits, across all shots.\n\nArgs:\n    index: The qubit id or bit id to write to, or an array of them\n        (e.g. a register name).\n    new_value: The value to write.\n\n        If `index` is a single qubit or bit, this is an `int` or an\n        `np.ndarray` with dtype=np.bool_ and shape=(sim.batch_size,).\n\n        If `index` is an array of length n, this is a sequence of n\n        `int`s or an `np.ndarray` with dtype=np.bool_ and\n        shape=(n, sim.batch_size).\n\n        Each `int` is bit packed in little-endian order, so the bit\n        for shot k is `(new_value >> k) & 1`. This matches the\n        layout returned by `read_across_shots(..., out=int)`.\n\nRaises:\n    IndexError: The given index isn't a qubit id or bit id.\n    ValueError: The given new_value isn't valid.\n\nExamples:\n    >>> import kickmix as km\n    >>> sim = km.Simulator(batch_size=4)\n    >>> sim.write_across_shots(km.q(0), 0b1010",
+        "signature": "None"
+      },
+      "write_shot_phase": {
+        "type": "instancemethod",
+        "doc": "write_shot_phase(self: kickmix.Simulator, shot_index: int, new_phase_half_turns: object) -> None\n\n@signature def write_shot_phase(self, shot_index: int, new_phase_half_turns: int | float | fractions.Fraction | str) -> None:\nSets the tracked global phase of a shot.\n\nThe phase is affected by operations like Z, HMR, and Z_POW.\n\nArgs:\n    shot_index: The shot whose phase is being written.\n    new_phase_half_turns: The new phase, as a rotation in half turn units.\n        This can be an int, a float, or a fractions.Fraction.\n        The value will be canonicalized into the range [0, 2) and then\n        rounded to the nearest multiple of 2**-127.\n\nExamples:\n    >>> import kickmix as km\n    >>> sim = km.Simulator(batch_size=5)\n\n    >>> sim.write_shot_phase(4, 0.125)\n    >>> sim.read_shot_phase(4)\n    Fraction(1, 8)\n\n    >>> sim.write_shot_phase(4, 1.0)\n    >>> sim.read_shot_phase(4)\n    1\n\n",
+        "signature": "None"
+      },
+      "write_within_shot": {
+        "type": "instancemethod",
+        "doc": "write_within_shot(self: kickmix.Simulator, index: object, shot_index: object, new_value: object) -> None\n\n@signature def write_within_shot(self, index: km.q | km.b | str | km.r | km.array | Sequence[km.q | km.b], shot_index: int, new_value: int | bool | np.ndarray) -> None:\nSets the tracked values of the given qubits or bits within a single shot.\n\nArgs:\n    index: The qubit id or bit id to write to, or an array of them\n        (e.g. a register name).\n    shot_index: The index of the shot to write to, in\n        `range(sim.batch_size)`.\n    new_value: The value to write. Can be an `int` (or `bool`) in\n        `range(2**n)` bit-packed in little-endian order, or a 1D\n        `np.ndarray` with `dtype=np.bool_` and shape `(n,)`, where\n        n is the number of targeted qubits or bits.\n\nRaises:\n    IndexError: `shot_index` is out of range, or the given `index`\n        is not a valid qubit, bit, or register.\n    ValueError: `new_value` is not a valid `int` or 1D numpy bool\n        array of the expected range or shape.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> reg = builder.create_quantum_register(4, name='reg')\n    >>> circuit = builder.finish_",
+        "signature": "None"
+      }
+    }
+  },
+  "OperationStatistics": {
+    "doc": "Operation count statistics from a `km.Circuit` or `km.Simulator`.\n\nActs as a read-only mapping from base operation name (`'X'`,\n`'CX'`, `'CCX'`, `'Z_POW'`, etc.) to count, so `stats['X']`,\n`stats.get('X')`, `'X' in stats`, `dict(stats)`, `stats.keys()`,\n`stats.values()`, and `stats.items()` all work directly. Also\nprovides resource helpers (`num_instructions`, `num_toffoli_like`,\n`num_t_like`, `num_z_pow`, and `z_pow_clifford_hierarchy_counts`).\n\nExamples:\n    >>> import kickmix as km\n    >>> c = km.Circuit('''\n    ...     X q0\n    ...     CCX q0 q1 q2\n    ...     Z_POW q0 0.25\n    ... ''')\n    >>> stats = c.operation_statistics()\n    >>> stats.num_toffoli_like, stats.num_t_like, stats['X']\n    (1, 1, 1)\n    >>> dict(stats)['CCX']\n    1\n",
+    "members": {
+      "get": {
+        "type": "instancemethod",
+        "doc": "get(self: kickmix.OperationStatistics, key: str, default: object = None) -> object\n\n@signature def get(self, key: str | Literal['NEG', 'BIT_INVERT', 'BIT_STORE0', 'BIT_STORE1', 'X', 'Z', 'R', 'HMR', 'CX', 'CZ', 'SWAP', 'CSWAP', 'CCX', 'CCZ', 'Z_POW', 'INFO_TAG', 'DEBUG_PRINT', 'POP_CONDITION', 'PUSH_CONDITION'], default: Any = None) -> Any:\nReturns the count for `key` if non-zero, else `default`.\n\nArgs:\n    key: Base operation name to look up.\n    default: Value to return if `key` is not present with a\n        non-zero count. Defaults to `None`.\n\nExamples:\n    >>> import kickmix as km\n    >>> stats = km.Circuit('X q0').operation_statistics()\n    >>> stats.get('X'), stats.get('CCX'), stats.get('CCX', 0)\n    (1, None, 0)\n\n",
+        "signature": "None"
+      },
+      "items": {
+        "type": "instancemethod",
+        "doc": "items(self: kickmix.OperationStatistics) -> list\n\n@signature def items(self) -> list[tuple[str, int]]:\nReturns `(op_name, count)` pairs for all non-zero operation counts.\n\nExamples:\n    >>> import kickmix as km\n    >>> km.Circuit('X q0\\nCCX q0 q1 q2').operation_statistics().items()\n    [('X', 1), ('CCX', 1)]\n\n",
+        "signature": "None"
+      },
+      "keys": {
+        "type": "instancemethod",
+        "doc": "keys(self: kickmix.OperationStatistics) -> list\n\n@signature def keys(self) -> list[str]:\nReturns base operation names that have non-zero counts.\n\nExamples:\n    >>> import kickmix as km\n    >>> km.Circuit('X q0\\nCCX q0 q1 q2').operation_statistics().keys()\n    ['X', 'CCX']\n\n",
+        "signature": "None"
+      },
+      "num_instructions": {
+        "type": "property",
+        "doc": "The total number of operations across all operation types.\n\nExamples:\n    >>> import kickmix as km\n    >>> c = km.Circuit('''\n    ...     X q0\n    ...     CX q0 q1 if b0\n    ...     CCX q0 q1 q2\n    ... ''')\n    >>> c.operation_statistics().num_instructions\n    3\n",
+        "signature": "None"
+      },
+      "num_non_clifford": {
+        "type": "property",
+        "doc": "The number of non-Clifford operations that were counted.\n\nThis count includes CCX gates, CCZ gates, CSWAP gates, and Z_POW gates with\nan exponent that isn't a multiple of 0.5 (i.e. non-Clifford rotations).\n\nExamples:\n    >>> import kickmix as km\n    >>> c = km.Circuit('''\n    ...     CCX q0 q1 q2\n    ...     CCZ q0 q1 q2\n    ...     CSWAP q0 q1 q2\n    ...     Z_POW q0 0.25\n    ...\n    ...     CZ q0 q1\n    ...     Z_POW q0 0.5\n    ... ''')\n    >>> c.operation_statistics().num_non_clifford\n    4\n",
+        "signature": "None"
+      },
+      "num_t_like": {
+        "type": "property",
+        "doc": "The number of T-like `Z_POW` operations (Clifford hierarchy level 3).\n\nT-like gates are `Z_POW` operations whose angle is an odd multiple\nof `0.25` half turns (45 degrees). Equivalent to\n`stats.num_z_pow(min_clifford_hierarchy_level=3,\nmax_clifford_hierarchy_level=3)`.\n\nExamples:\n    >>> import kickmix as km\n    >>> c = km.Circuit('''\n    ...     Z_POW q0 0.5\n    ...     Z_POW q0 0.25\n    ...     Z_POW q0 -0.25 if b0\n    ...     Z_POW q0 0.125\n    ... ''')\n    >>> c.operation_statistics().num_t_like\n    2\n",
+        "signature": "None"
+      },
+      "num_toffoli_like": {
+        "type": "property",
+        "doc": "The number of Toffoli-like (`CCX`, `CCZ`, and `CSWAP`) operations.\n\nIncludes both unconditional (`CCX q0 q1 q2`, `CCZ q0 q1 q2`,\n`CSWAP q0 q1 q2`) and classically conditioned (`CCX q0 q1 q2 if b3`,\netc.) operations.\n\nCaution: This doesn't count Z_POW operations! For example, note that a CCZ\ncan be decomposed into seven Z_POW instructions (plus six CNOTs). Different\narchitectures have different costs for different Z_POWs and CCZs, so kickmix\nleaves merging those costs as a task for the user. (Consider: it takes four\nT states to produce a CCZ state, but a CCZ state can only be split into two T\nstates [using catalysis], so whether the T-to-CCZ cost ratio is 4:1 or 2:1\ndepends on whether your magic state factories are producing T states or CCZ\nstates.)\n\nExamples:\n    >>> import kickmix as km\n    >>> c = km.Circuit('''\n    ...     CCX q0 q1 q2\n    ...     CCZ q0 q1 q2 if b0\n    ...     CSWAP q0 q1 q2\n    ...     CX q0 q1\n    ...     Z_POW q0 0.25  # not counted!\n    ... ''')\n    >>> c.operation_statistics().num_toffoli_like\n    3\n",
+        "signature": "None"
+      },
+      "num_z_pow": {
+        "type": "instancemethod",
+        "doc": "num_z_pow(self: kickmix.OperationStatistics, min_clifford_hierarchy_level: int = 0, max_clifford_hierarchy_level: Optional[int] = None) -> int\n\n@signature def num_z_pow(self, min_clifford_hierarchy_level: int = 0, max_clifford_hierarchy_level: int | None = None) -> int:\nCounts `Z_POW` operations within a Clifford hierarchy level range.\n\nThe Clifford hierarchy level `k` (`0 <= k <= 128`) of a `Z_POW`\nangle is:\n- `k = 0`: `0.0` half turns (identity)\n- `k = 1`: `1.0` half turns (Pauli `Z`)\n- `k = 2`: `0.5` or `1.5` half turns (Clifford `S` / `S^-1`)\n- `k = 3`: odd multiples of `0.25` half turns (`T` / `T^-1`)\n- `k >= 4`: odd multiples of `2**(1 - k)` half turns\n\nArgs:\n    min_clifford_hierarchy_level: Minimum Clifford hierarchy level\n        to include (inclusive). Defaults to `0`.\n    max_clifford_hierarchy_level: Maximum Clifford hierarchy level\n        to include (inclusive), or `None` for no upper bound.\n        Defaults to `None`.\n\nReturns:\n    Total number of `Z_POW` operations whose Clifford hierarchy\n    level satisfies `min <= level <= max`.\n\nExamples:\n    >>> import kickmix as km\n    >>> c = km.Circuit('''\n    ...     Z_POW q0 0.0\n    ...     Z_POW q0 0.5\n    ...     Z_POW q",
+        "signature": "None"
+      },
+      "values": {
+        "type": "instancemethod",
+        "doc": "values(self: kickmix.OperationStatistics) -> list\n\n@signature def values(self) -> list[int]:\nReturns non-zero counts corresponding to `stats.keys()`.\n\nExamples:\n    >>> import kickmix as km\n    >>> km.Circuit('X q0\\nX q1\\nCCX q0 q1 q2').operation_statistics().values()\n    [2, 1]\n\n",
+        "signature": "None"
+      },
+      "z_pow_clifford_hierarchy_counts": {
+        "type": "property",
+        "doc": "@signature def z_pow_clifford_hierarchy_counts(self) -> dict[int, int]:\nMaps each present `Z_POW` Clifford hierarchy level to its count.\n\nOnly levels `k` (`0 <= k <= 128`) with a non-zero count are\nincluded as keys in the returned dictionary.\n\nExamples:\n    >>> import kickmix as km\n    >>> c = km.Circuit('''\n    ...     Z_POW q0 0.5\n    ...     Z_POW q0 0.25\n    ...     Z_POW q1 -0.25 if b0\n    ...     Z_POW q0 0.125\n    ... ''')\n    >>> c.operation_statistics().z_pow_clifford_hierarchy_counts\n    {2: 1, 3: 2, 4: 1}\n",
+        "signature": "None"
+      }
+    }
+  },
+  "UnaryIterationCursor": {
+    "doc": "A cursor that steps through values of an address register.\n\nCreate a cursor with `builder.unary_iteration(address, ...)` and open a pass\nusing a `with` block. Inside the block, iterate with a `for` loop to visit\n`(address_value, match_qubit)` pairs in order, or call `move_to` to jump to\nany value.\n\nEntering the `with` block allocates `max(1, len(address))` temporary qubits;\nleaving the block uncomputes and frees them. A cursor that is never opened\nadds no operations to the circuit, and the same cursor can be reused across\nmultiple `with` blocks.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> address = builder.create_quantum_register(2, name='address')\n    >>> target = builder.create_quantum_register(1, name='target')\n    >>> cursor = builder.unary_iteration(address)\n    >>> with cursor:\n    ...     for address_value, match_qubit in cursor:\n    ...         if address_value == 3:\n    ...             builder.cx(match_qubit, target[0])\n    >>> # Reusing the same cursor to uncompute:\n    >>> with cursor:\n    ...     for address_value, match_qubit in cursor:\n    ...         if address_value == 3:\n    ...             builder.cx(match_qubit, target[0])\n    >>> circuit = builder.finish_circuit()\n    >>> sim = km.Simulator(batch_size=4)\n    >>> sim.use_same_registers_as(circuit)\n    >>> for a in range(4):\n    ...     sim.write_within_shot('address', a, a)\n    >>> sim.do(circuit)\n    >>> for a in range(4):\n    ...     print(f\"{a}: {sim.read_within_shot('target', a, out=int)}\")\n    0: 0\n    1: 0\n    2: 0\n    3: 0\n",
+    "members": {
+      "close": {
+        "type": "instancemethod",
+        "doc": "close(self: kickmix.UnaryIterationCursor) -> None\n\n@signature def close(self) -> None:\nCloses the active pass, uncomputing and freeing its temporary qubits.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> address = builder.create_quantum_register(2, name='address')\n    >>> with builder.unary_iteration(address) as it:\n    ...     it.move_to(1)\n    ...     print(builder.num_allocated_qubits)\n    ...     it.close()\n    ...     print(builder.num_allocated_qubits)\n    4\n    2\n\n",
+        "signature": "None"
+      },
+      "cur_address_value": {
+        "type": "property",
+        "doc": "@signature def cur_address_value(self) -> int:\nReturns the address value the cursor is currently positioned at.\n\nWhen a pass is first opened, `cur_address_value` is `1 << len(address)` and\n`match_qubit` is `|0>`.\n\nRaises:\n    ValueError: If the cursor is not open.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> address = builder.create_quantum_register(2, name='address')\n    >>> with builder.unary_iteration(address) as it:\n    ...     it.move_to(3)\n    ...     it.cur_address_value\n    3\n",
+        "signature": "None"
+      },
+      "match_qubit": {
+        "type": "property",
+        "doc": "@signature def match_qubit(self) -> km.q:\nReturns the qubit that is ON in the parts of the superposition where `control`\nis active and `address == cur_address_value`.\n\nUse this qubit only as a control. When `cur_address_value` is outside\n`range(1 << len(address))`, this qubit is `|0>`.\n\nRaises:\n    ValueError: If the cursor is not open.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> address = builder.create_quantum_register(2, name='address')\n    >>> target = builder.create_quantum_register(1, name='target')\n    >>> with builder.unary_iteration(address) as it:\n    ...     it.move_to(2)\n    ...     builder.cx(it.match_qubit, target[0])\n",
+        "signature": "None"
+      },
+      "move_to": {
+        "type": "instancemethod",
+        "doc": "move_to(self: kickmix.UnaryIterationCursor, address_value: object) -> None\n\n@signature def move_to(self, address_value: int) -> None:\nMoves the cursor to `address_value` and updates `match_qubit`.\n\nFor a non-empty `address`, moving from out of range to an in-range value\ncurrently costs at most `len(address)` Toffoli gates when `control` is a\nqubit, or `len(address) - 1` when `control` is `True` or a classical bit.\nMoving between distinct in-range values `a` and `b` costs at most\n`(a ^ b).bit_length() - 1` Toffoli gates. Moving to any value outside\n`range(1 << len(address))` sets `match_qubit` to `|0>` with zero Toffoli\ngates while recording `cur_address_value == address_value`.\n\nArgs:\n    address_value: The target value to position the cursor at.\n\nRaises:\n    ValueError: If the cursor is not open.\n\nExamples:\n    >>> import kickmix as km\n    >>> builder = km.CircuitBuilder()\n    >>> address = builder.create_quantum_register(2, name='address')\n    >>> with builder.unary_iteration(address) as it:\n    ...     it.move_to(2)\n    ...     it.cur_address_value\n    2\n\n",
+        "signature": "None"
+      }
+    }
+  },
+  "probes": [
+    {
+      "probe": "ccx",
+      "num_qubits": 3,
+      "num_bits": 0,
+      "statistics": {
+        "error": "ValueError: too many values to unpack (expected 2)"
+      },
+      "num_ops": 1,
+      "register_names": []
+    },
+    {
+      "probe": "cx",
+      "num_qubits": 2,
+      "num_bits": 0,
+      "statistics": {
+        "fields": {
+          "C": "X"
+        },
+        "num_toffoli_like": 0
+      },
+      "num_ops": 1,
+      "register_names": []
+    },
+    {
+      "probe": "cswap",
+      "num_qubits": 3,
+      "num_bits": 0,
+      "statistics": {
+        "error": "ValueError: too many values to unpack (expected 2)"
+      },
+      "num_ops": 1,
+      "register_names": []
+    },
+    {
+      "probe": "conditioned_ccx",
+      "num_qubits": 3,
+      "num_bits": 1,
+      "statistics": {
+        "error": "ValueError: too many values to unpack (expected 2)"
+      },
+      "num_ops": 3,
+      "register_names": []
+    },
+    {
+      "probe": "method_hmr_1args",
+      "ok": false,
+      "error": "TypeError: hmr(): incompatible function arguments. The following argument types are supported:\n    1. (self: kickmix.CircuitBuilder, target: object, output: object) -> None\n\nInvoked with: <kickmix.CircuitBuilder object at 0x71203b7a55f0>, km.q(0)"
+    },
+    {
+      "probe": "method_hmr_2args",
+      "ok": true,
+      "num_qubits": 1,
+      "num_bits": 1,
+      "statistics": {
+        "error": "ValueError: too many values to unpack (expected 2)"
+      }
+    },
+    {
+      "probe": "method_hmr_3args",
+      "ok": false,
+      "error": "TypeError: hmr(): incompatible function arguments. The following argument types are supported:\n    1. (self: kickmix.CircuitBuilder, target: object, output: object) -> None\n\nInvoked with: <kickmix.CircuitBuilder object at 0x71203b7a59f0>, km.q(0), km.b(0), True"
+    },
+    {
+      "probe": "method_measure",
+      "error": "absent"
+    },
+    {
+      "probe": "method_measure_and_reset",
+      "error": "absent"
+    },
+    {
+      "probe": "method_reset_1args",
+      "ok": true,
+      "num_qubits": 1,
+      "num_bits": 0,
+      "statistics": {
+        "error": "ValueError: not enough values to unpack (expected 2, got 1)"
+      }
+    },
+    {
+      "probe": "method_reset_2args",
+      "ok": false,
+      "error": "TypeError: reset(): incompatible function arguments. The following argument types are supported:\n    1. (self: kickmix.CircuitBuilder, target: object) -> None\n\nInvoked with: <kickmix.CircuitBuilder object at 0x71203b7a5b70>, km.q(0), km.b(0)"
+    },
+    {
+      "probe": "method_reset_3args",
+      "ok": false,
+      "error": "TypeError: reset(): incompatible function arguments. The following argument types are supported:\n    1. (self: kickmix.CircuitBuilder, target: object) -> None\n\nInvoked with: <kickmix.CircuitBuilder object at 0x71203b7a5c30>, km.q(0), km.b(0), True"
+    },
+    {
+      "probe": "method_r",
+      "error": "absent"
+    },
+    {
+      "probe": "method_init_zero",
+      "error": "absent"
+    },
+    {
+      "probe": "method_bit_store_1args",
+      "ok": false,
+      "error": "TypeError: bit_store(): incompatible function arguments. The following argument types are supported:\n    1. (self: kickmix.CircuitBuilder, target: object, value: object, *, control: object = True) -> None\n\nInvoked with: <kickmix.CircuitBuilder object at 0x71203b7a5db0>, km.q(0)"
+    },
+    {
+      "probe": "method_bit_store_2args",
+      "ok": false,
+      "error": "RuntimeError: Unable to cast Python instance of type <class 'kickmix.b'> to C++ type 'bool'"
+    },
+    {
+      "probe": "method_bit_store_3args",
+      "ok": false,
+      "error": "TypeError: bit_store(): incompatible function arguments. The following argument types are supported:\n    1. (self: kickmix.CircuitBuilder, target: object, value: object, *, control: object = True) -> None\n\nInvoked with: <kickmix.CircuitBuilder object at 0x71203b7a5eb0>, km.q(0), km.b(0), True"
+    },
+    {
+      "probe": "method_reset_qubit",
+      "error": "absent"
+    },
+    {
+      "probe": "method_z_measure",
+      "error": "absent"
+    },
+    {
+      "probe": "method_measure_into",
+      "error": "absent"
+    },
+    {
+      "probe": "method_store",
+      "error": "absent"
+    },
+    {
+      "probe": "method_measure_bit",
+      "error": "absent"
+    },
+    {
+      "probe": "method_hmr_qubit",
+      "error": "absent"
+    },
+    {
+      "probe": "method_clean",
+      "error": "absent"
+    },
+    {
+      "probe": "method_uncompute_by_measurement",
+      "error": "absent"
+    },
+    {
+      "probe": "method_read",
+      "error": "absent"
+    },
+    {
+      "probe": "method_bind",
+      "error": "absent"
+    }
+  ],
+  "error": "NameError: name 'hmr_semantics' is not defined",
+  "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kickmix_lab.py\", line 206, in main\n    report[\"hmr_semantics\"] = hmr_semantics(km)\n                              ^^^^^^^^^^^^^\nNameError: name 'hmr_semantics' is not defined\n"
+}
