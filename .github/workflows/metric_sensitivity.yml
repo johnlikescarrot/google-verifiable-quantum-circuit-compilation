@@ -156,20 +156,26 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
-      - name: Commit the report to this branch
-        if: always() && hashFiles('analysis/LAMBDA_SENSITIVITY.md') != ''
+      - name: Job summary
+        if: always()
+        run: |
+          [ -f analysis/LAMBDA_SENSITIVITY.md ] && cat analysis/LAMBDA_SENSITIVITY.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      # The sandbox and the reader cannot fetch Actions logs or artifact zip
+      # endpoints (only api.github.com and github.com are reachable), so the
+      # numbers have to travel through git to be readable at all.
+      - name: Commit the report to the dispatched branch
+        if: always() && hashFiles('analysis/LAMBDA_SENSITIVITY.json') != ''
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -f analysis/LAMBDA_SENSITIVITY.json analysis/LAMBDA_SENSITIVITY.md
-          git diff --cached --quiet || git commit -m "analysis(lambda): exact dfthcsos sensitivity [skip ci]"
-          git push origin "HEAD:${GITHUB_REF_NAME}" || true
-
-      - name: Job summary
-        if: always()
-        run: |
-          [ -f analysis/LAMBDA_SENSITIVITY.md ] && cat analysis/LAMBDA_SENSITIVITY.md >> "$GITHUB_STEP_SUMMARY" || true
+          git diff --cached --quiet || git commit -m "analysis(lambda): exact dfthcsos lambda_eff sensitivity [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((10 * attempt))
+          done
 
   finalize:
     name: Stage and submit the best verified archive
