@@ -1,0 +1,171 @@
+{
+  "any_verified_better": false,
+  "best_static": {
+    "keep_bits": 33,
+    "notes": [
+      "model_max_rel_err=5.6665115867718304e-08",
+      "build_seconds=11.9",
+      "rotation margin unknown; T cost omitted from static estimate",
+      "wrote=artifacts/compact/invsqrt_compact_kb33.kmb"
+    ],
+    "num_qubits": 40,
+    "rotation_count": 10023,
+    "rotation_eps": null,
+    "static_cost": 1366800.0,
+    "static_gm_if_only_change": 11.870052317526818,
+    "static_ratio_to_frontier": 22.73158687817815,
+    "status": "built",
+    "toffoli_like": 34170,
+    "verified": null,
+    "verified_cost": null
+  },
+  "candidates": [
+    {
+      "keep_bits": 33,
+      "notes": [
+        "model_max_rel_err=5.6665115867718304e-08",
+        "build_seconds=11.9",
+        "rotation margin unknown; T cost omitted from static estimate",
+        "wrote=artifacts/compact/invsqrt_compact_kb33.kmb"
+      ],
+      "num_qubits": 40,
+      "rotation_count": 10023,
+      "rotation_eps": null,
+      "static_cost": 1366800.0,
+      "static_gm_if_only_change": 11.870052317526818,
+      "static_ratio_to_frontier": 22.73158687817815,
+      "status": "built",
+      "toffoli_like": 34170,
+      "verified": null,
+      "verified_cost": null
+    },
+    {
+      "keep_bits": 31,
+      "notes": [
+        "ValueError: A method that didn't specify its name tried to take 1 clean qubits, but only 0 were available."
+      ],
+      "num_qubits": null,
+      "rotation_count": null,
+      "rotation_eps": null,
+      "static_cost": null,
+      "static_gm_if_only_change": null,
+      "static_ratio_to_frontier": null,
+      "status": "build_failed",
+      "toffoli_like": null,
+      "verified": null,
+      "verified_cost": null
+    },
+    {
+      "keep_bits": 30,
+      "notes": [
+        "AssertionError: chebyshev_fixed_point_model failed tolerance: max_rel_err=7.139690e-08 >= 2^-24"
+      ],
+      "num_qubits": null,
+      "rotation_count": null,
+      "rotation_eps": null,
+      "static_cost": null,
+      "static_gm_if_only_change": null,
+      "static_ratio_to_frontier": null,
+      "status": "build_failed",
+      "toffoli_like": null,
+      "verified": null,
+      "verified_cost": null
+    },
+    {
+      "keep_bits": 29,
+      "notes": [
+        "AssertionError: chebyshev_fixed_point_model failed tolerance: max_rel_err=9.230162e-08 >= 2^-24"
+      ],
+      "num_qubits": null,
+      "rotation_count": null,
+      "rotation_eps": null,
+      "static_cost": null,
+      "static_gm_if_only_change": null,
+      "static_ratio_to_frontier": null,
+      "status": "build_failed",
+      "toffoli_like": null,
+      "verified": null,
+      "verified_cost": null
+    },
+    {
+      "keep_bits": 28,
+      "notes": [
+        "AssertionError: chebyshev_fixed_point_model failed tolerance: max_rel_err=1.301231e-07 >= 2^-24"
+      ],
+      "num_qubits": null,
+      "rotation_count": null,
+      "rotation_eps": null,
+      "static_cost": null,
+      "static_gm_if_only_change": null,
+      "static_ratio_to_frontier": null,
+      "status": "build_failed",
+      "toffoli_like": null,
+      "verified": null,
+      "verified_cost": null
+    },
+    {
+      "keep_bits": 27,
+      "notes": [
+        "AssertionError: chebyshev_fixed_point_model failed tolerance: max_rel_err=1.856809e-07 >= 2^-24"
+      ],
+      "num_qubits": null,
+      "rotation_count": null,
+      "rotation_eps": null,
+      "static_cost": null,
+      "static_gm_if_only_change": null,
+      "static_ratio_to_frontier": null,
+      "status": "build_failed",
+      "toffoli_like": null,
+      "verified": null,
+      "verified_cost": null
+    }
+  ],
+  "cheapest_static_beats_frontier": false,
+  "competitive_static_ratio": 1.05,
+  "elapsed_seconds": 25.9,
+  "environment": {
+    "cwd": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation",
+    "executable": "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+    "kickmix_attrs": [
+      "Circuit",
+      "CircuitBuilder",
+      "Simulator"
+    ],
+    "kickmix_dir": {
+      "files": [
+        "LICENSE.txt",
+        "kickmix.so"
+      ],
+      "is_dir": true,
+      "path": "downloads/competition/kickmix"
+    },
+    "kickmix_import": "ok",
+    "python": "3.13.18",
+    "verifiers_dir": {
+      "is_dir": true,
+      "path": "downloads/competition/verifiers"
+    }
+  },
+  "frontier_cost": 60127.786384860774,
+  "frontier_gm": 33.62502,
+  "generated_at_utc": "2026-12-08T05:29:45.193888+00:00",
+  "keep_bits_sweep": [
+    33,
+    31,
+    30,
+    29,
+    28,
+    27
+  ],
+  "kind": "invsqrt_fresh_synthesis_probe",
+  "ranking": [
+    {
+      "keep_bits": 33,
+      "num_qubits": 40,
+      "ratio_to_frontier": 22.73158687817815,
+      "static_cost": 1366800.0,
+      "toffoli_like": 34170
+    }
+  ],
+  "verified_candidates": []
+}

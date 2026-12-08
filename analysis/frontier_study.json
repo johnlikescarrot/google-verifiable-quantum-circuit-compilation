@@ -1,0 +1,82 @@
+{
+  "generated_at_utc": "2026-12-08T05:09:18.654552+00:00",
+  "work_dir": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation",
+  "manifest": "analysis/top10_manifest.json",
+  "sources": {
+    "status": "missing",
+    "detail": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10 does not exist",
+    "entries": []
+  },
+  "kickmix_api": {
+    "status": "ok",
+    "module_names": [
+      "Circuit",
+      "CircuitBuilder",
+      "GF2Field",
+      "OperationStatistics",
+      "Simulator",
+      "UnaryIterationCursor",
+      "array",
+      "b",
+      "q",
+      "r",
+      "xb",
+      "xbool"
+    ],
+    "file": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/competition/kickmix/kickmix.so",
+    "Circuit_names": [
+      "flame_chart_svg",
+      "from_file",
+      "html_diagram",
+      "num_bits",
+      "num_qubits",
+      "num_registers",
+      "operation_statistics",
+      "reaction_depth",
+      "register_data",
+      "text_diagram",
+      "to_file"
+    ],
+    "Simulator_names": [
+      "batch_size",
+      "clear_for_shot",
+      "clear_operation_statistics",
+      "counting_operations",
+      "debug_print",
+      "do",
+      "operation_statistics",
+      "read_across_shots",
+      "read_phase_flipped_across_shots",
+      "read_shot_phase",
+      "read_within_shot",
+      "use_same_registers_as",
+      "write_across_shots",
+      "write_shot_phase",
+      "write_within_shot"
+    ],
+    "OperationStatistics_names": [
+      "get",
+      "items",
+      "keys",
+      "num_instructions",
+      "num_non_clifford",
+      "num_t_like",
+      "num_toffoli_like",
+      "num_z_pow",
+      "values",
+      "z_pow_clifford_hierarchy_counts"
+    ],
+    "Circuit_doc": "An immutable kickmix circuit.\n\nExamples:\n    >>> import kickmix as km\n    >>> circuit = km.Circuit('''\n    ...     X q0\n    ...     CX q0 q9\n    ... ''')\n\n    >>> simulator = km.Simulator(batch_size=1)\n    >>> print(simulator.read_within_shot(km.q(9), shot_index=0))\n    False\n    >>> simulator.do(circuit)\n    >>> print(simulator.read_within_shot(km.q(9), shot_index=0))\n    True\n"
+  },
+  "circuits": {},
+  "dfthcsos": {
+    "status": "error",
+    "submission_dir": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/seed/dfthcsos",
+    "error": "ModuleNotFoundError: No module named 'dfthcsos.scoreinfra'",
+    "traceback": "Traceback (most recent call last):\n  File \"/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/frontier_study.py\", line 330, in dfthcsos_study\n    from dfthcsos.scoreinfra import dfthc_math as dm  # noqa: PLC0415\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nModuleNotFoundError: No module named 'dfthcsos.scoreinfra'\n"
+  },
+  "dfthcsos_shape_sweep": {
+    "status": "error",
+    "detail": "ModuleNotFoundError: No module named 'dfthcsos.scoreinfra'"
+  }
+}

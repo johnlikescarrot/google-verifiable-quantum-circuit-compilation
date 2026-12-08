@@ -115,6 +115,7 @@ def test_main_writes_report(tmp_path: Path, monkeypatch):
     assert "probed_at_utc" in report
 
 
+
 def test_probe_competition_kernels_paginates_and_stops_on_short_page():
     """A short page ends pagination; a full page asks for the next one."""
     full = [{"ref": f"o/k{i}", "title": "t", "score": None} for i in range(3)]
@@ -148,7 +149,9 @@ def test_probe_competition_kernels_stops_at_max_pages():
     assert out["count"] == 6
 
 
-def test_probe_competition_kernels_records_errors_without_raising():
+def test_probe_competition_kernels_records_errors_without_raising(monkeypatch):
+    monkeypatch.setattr(probe_kaggle, "MAX_ATTEMPTS", 1)
+    monkeypatch.setattr(probe_kaggle, "BASE_DELAY_S", 0.0)
     sess = _Session({"/kernels/list": _Resp({}, status_code=429, text="slow down")})
     out = probe_kaggle.probe_competition_kernels(sess)
     assert out["count"] == 0
@@ -184,3 +187,161 @@ def test_probe_disk_reports_sizes_and_free_space(tmp_path: Path):
     info = probe_kaggle.probe_disk(str(tmp_path))
     assert info["dir_bytes"]["downloads/top10"] == 11
     assert info["free_bytes"] > 0
+
+def test_get_retries_429_then_succeeds(monkeypatch) -> None:
+    """A 429 must be retried, not recorded as a terminal error.
+
+    The 2026-12-08 probe lost both the submission list and the code frontier to
+    back-to-back 429s, so the retry behaviour is part of the contract.
+    """
+    from vqcc import probe_kaggle as pk
+
+    class _Resp:
+        def __init__(self, code, payload=None, headers=None):
+            self.status_code = code
+            self._payload = payload or {}
+            self.headers = headers or {}
+            self.text = json.dumps(self._payload)[:500]
+
+        def json(self):
+            return self._payload
+
+    class _Sess:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, *a, **kw):
+            self.calls += 1
+            if self.calls < 3:
+                return _Resp(429, {"message": "TooManyRequests"})
+            return _Resp(200, {"ok": True})
+
+    sess = _Sess()
+    slept: list[float] = []
+    out = pk._get(sess, "/kernels/list", sleep_fn=slept.append)
+    assert out == {"ok": True}
+    assert sess.calls == 3
+    assert len(slept) == 2 and all(d > 0 for d in slept)
+
+
+def test_get_honours_retry_after_and_gives_up_bounded(monkeypatch) -> None:
+    from vqcc import probe_kaggle as pk
+
+    class _Resp:
+        def __init__(self, code, headers=None):
+            self.status_code = code
+            self.headers = headers or {}
+            self.text = "rate limited"
+
+        def json(self):
+            return {}
+
+    class _Sess:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, *a, **kw):
+            self.calls += 1
+            return _Resp(429, {"Retry-After": "45"})
+
+    sess = _Sess()
+    slept: list[float] = []
+    out = pk._get(sess, "/competitions/submissions/list/x", sleep_fn=slept.append, max_attempts=3)
+    assert out["__error__"] == "HTTP 429"
+    assert out["__attempts__"] == 3
+    assert sess.calls == 3
+    assert slept == [45.0, 45.0]  # Retry-After dominates the exponential backoff
+
+
+def test_get_does_not_retry_client_errors() -> None:
+    from vqcc import probe_kaggle as pk
+
+    class _Resp:
+        status_code = 403
+        headers: dict = {}
+        text = "forbidden"
+
+        def json(self):
+            return {}
+
+    class _Sess:
+        def __init__(self):
+            self.calls = 0
+
+        def get(self, *a, **kw):
+            self.calls += 1
+            return _Resp()
+
+    sess = _Sess()
+    slept: list[float] = []
+    out = pk._get(sess, "/x", sleep_fn=slept.append, max_attempts=5)
+    assert out["__error__"] == "HTTP 403"
+    assert sess.calls == 1 and slept == []
+
+
+def test_degraded_probe_carries_previous_sections_forward():
+    """A rate-limited run must refresh nothing rather than erase evidence."""
+    good = {
+        "probed_at_utc": "2026-12-07T19:06:22Z",
+        "leaderboard": {"count": 1, "top": [{"score": "35.60678", "team": "Entangled Team"}]},
+        "my_submissions": {"count": 1, "items": [{"ref": 1, "publicScore": "33.62520"}]},
+        "code_entries": {"count": 2, "items": [{"ref": "a/b"}], "errors": []},
+    }
+    degraded = {
+        "probed_at_utc": "2026-12-08T03:56:48Z",
+        "leaderboard": {"__error__": "HTTP 429"},
+        "my_submissions": {"__error__": "HTTP 429"},
+        "code_entries": {"count": 0, "items": [], "errors": [{"__error__": "HTTP 429"}]},
+        "disk": {"free_bytes": 10},
+    }
+    assert probe_kaggle.probe_is_degraded(degraded) is True
+    merged = probe_kaggle.merge_reports(good, degraded)
+    assert merged["leaderboard"]["top"][0]["score"] == "35.60678"
+    assert merged["my_submissions"]["count"] == 1
+    assert merged["code_entries"]["count"] == 2
+    assert merged["degraded"] is True
+    assert merged["carried_forward_from"]["leaderboard"] == "2026-12-07T19:06:22Z"
+    assert merged["disk"]["free_bytes"] == 10
+
+
+def test_fresh_sections_win_over_carried_forward_ones():
+    previous = {
+        "leaderboard": {"count": 1, "top": [{"score": "35.0"}]},
+        "my_submissions": {"count": 1, "items": []},
+    }
+    current = {
+        "leaderboard": {"count": 2, "top": [{"score": "35.60678"}]},
+        "my_submissions": {"count": 2, "items": []},
+    }
+    merged = probe_kaggle.merge_reports(previous, current)
+    assert merged["leaderboard"]["top"][0]["score"] == "35.60678"
+    assert merged["carried_forward_from"] is None
+    assert merged["degraded"] is False
+
+
+def test_main_keeps_the_committed_report_when_kaggle_is_rate_limited(tmp_path: Path, monkeypatch):
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_" + "0" * 32)
+    out_path = tmp_path / "kaggle_state.json"
+    out_path.write_text(json.dumps({
+        "competition": "google-verifiable-quantum-circuit-compilation",
+        "probed_at_utc": "2026-12-07T19:06:22Z",
+        "leaderboard": {"count": 1, "top": [{"score": "35.60678", "team": "Entangled Team"}]},
+        "my_submissions": {"count": 1, "today_count": 4, "items": [{"ref": 59500120}]},
+    }), encoding="utf-8")
+
+    class _Always429(_Session):
+        def get(self, url, params=None, timeout=None):
+            self.calls.append((url, params))
+            return _Resp({}, status_code=429, text="slow down")
+
+    monkeypatch.setattr(probe_kaggle, "_session", lambda: _Always429({}))
+    monkeypatch.setattr(probe_kaggle, "base_delay_s", 0.0, raising=False)
+    monkeypatch.setattr(probe_kaggle, "BASE_DELAY_S", 0.0, raising=False)
+    monkeypatch.setattr(probe_kaggle, "PACING_S", 0.0, raising=False)
+    assert probe_kaggle.main(["--out", str(out_path), "--top", "5",
+                              "--max-attempts", "1", "--pacing", "0"]) == 0
+    report = json.loads(out_path.read_text(encoding="utf-8"))
+    assert report["leaderboard"]["top"][0]["score"] == "35.60678"
+    assert report["my_submissions"]["count"] == 1
+    assert report["degraded"] is True
+    assert report["carried_forward_from"]["leaderboard"] == "2026-12-07T19:06:22Z"
