@@ -47,7 +47,16 @@ def _setup(tmp_path: Path, *records: KaggleSubmissionRecord, today: int = 0):
     zip_path.write_bytes(b"PK\x03\x04fake")
     summary = tmp_path / "verification_summary.json"
     summary.write_text(
-        json.dumps({"worst_salt_gm_score": 33.62502, "default_salt": {"gm_score": 33.62502}}),
+        json.dumps(
+            {
+                "stage": "B",
+                "all_salts_pass": True,
+                "salts_tested": ["", "private-1", "private-2", "private-3"],
+                "submission_zip_sha256": arena_submit.compute_file_sha256(zip_path),
+                "worst_salt_gm_score": 33.62502,
+                "default_salt": {"gm_score": 33.62502},
+            }
+        ),
         encoding="utf-8",
     )
     state = tmp_path / "best_submission.json"
@@ -65,6 +74,41 @@ def test_dry_run_does_not_submit(tmp_path: Path):
     assert out["status"] == "dry_run"
     assert client.submitted is False
     assert out["sha256"] == arena_submit.compute_file_sha256(zip_path)
+
+
+def test_upload_rejects_incomplete_salt_suite(tmp_path: Path):
+    zip_path, summary, state, client = _setup(tmp_path)
+    data = json.loads(summary.read_text(encoding="utf-8"))
+    data["salts_tested"] = ["", "private-1"]
+    summary.write_text(json.dumps(data), encoding="utf-8")
+
+    with pytest.raises(arena_submit.ArenaSubmitError, match="all four required Stage B salts"):
+        arena_submit.submit_archive(
+            zip_path=zip_path, summary_path=summary, state_path=state, client=client
+        )
+    assert client.submitted is False
+
+
+def test_upload_rejects_summary_for_different_archive(tmp_path: Path):
+    zip_path, summary, state, client = _setup(tmp_path)
+    data = json.loads(summary.read_text(encoding="utf-8"))
+    data["submission_zip_sha256"] = "0" * 64
+    summary.write_text(json.dumps(data), encoding="utf-8")
+
+    with pytest.raises(arena_submit.ArenaSubmitError, match="SHA-256 does not match"):
+        arena_submit.submit_archive(
+            zip_path=zip_path, summary_path=summary, state_path=state, client=client
+        )
+    assert client.submitted is False
+
+
+def test_upload_requires_verification_summary(tmp_path: Path):
+    zip_path, _summary, state, client = _setup(tmp_path)
+    with pytest.raises(arena_submit.ArenaSubmitError, match="Stage B verification_summary"):
+        arena_submit.submit_archive(
+            zip_path=zip_path, summary_path=None, state_path=state, client=client
+        )
+    assert client.submitted is False
 
 
 def test_quota_guard_blocks_when_full(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):

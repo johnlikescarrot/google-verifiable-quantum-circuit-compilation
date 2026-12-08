@@ -301,6 +301,8 @@ def _find_dfth_submission(work_dir: Path, selection: Mapping[str, Any] | None) -
                 candidates.append(work_dir / value)
                 candidates.append(work_dir / Path(value).parent)
     for pattern in (
+        "downloads/seed/dfthcsos",
+        "downloads/seed/unpacked/dfthcsos",
         "downloads/top10/*/output/_unpacked/submission/dfthcsos",
         "downloads/top10/*/output/submission/dfthcsos",
         "downloads/top10/*/output/*/dfthcsos",
@@ -595,7 +597,9 @@ def build_report(work_dir: Path, manifest: Path | None) -> dict[str, Any]:
     report["kickmix_api"] = _guard(lambda: kickmix_api(kickmix_dir))
 
     circuits: dict[str, Any] = {}
-    sub_dirs = sorted((work_dir / "downloads" / "top10").glob("*/output/submission"))
+    sub_dirs = sorted((work_dir / "downloads" / "seed").glob("*")) + sorted(
+        (work_dir / "downloads" / "top10").glob("*/output/submission")
+    )
     unpacked = sorted((work_dir / "downloads" / "top10").glob("*/output/_unpacked/submission"))
     pick = unpacked[0] if unpacked else (sub_dirs[0] if sub_dirs else None)
     if pick is not None:
