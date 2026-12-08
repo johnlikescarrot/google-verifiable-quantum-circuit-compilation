@@ -122,67 +122,30 @@ jobs:
         if: ${{ inputs.seed_from_release }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          mkdir -p artifacts/releases
-          i=0
-          for TAG in $(gh release list --limit 60 --json tagName --jq '.[].tagName'); do
-            assets="$(gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null || true)"
-            echo "$assets" | grep -qx "submission.zip" || continue
-            i=$((i + 1))
-            mkdir -p "artifacts/releases/$i"
-            if gh release download "$TAG" -p submission.zip -D "artifacts/releases/$i" --clobber 2>/dev/null; then
-              echo "$TAG" > "artifacts/releases/$i/TAG"
-            else
-              rm -rf "artifacts/releases/$i"
-            fi
-            if [ "$i" -ge 4 ]; then
-              break
-            fi
-          done
+          mkdir -p artifacts
+          PYTHONPATH=src python -m vqcc.release_picker \
+            --repo "${GITHUB_REPOSITORY}" \
+            --dest artifacts/picked \
+            --json-out artifacts/release_pick.json
           python - <<'PY'
-          import json, shutil, zipfile
+          import shutil
+          import zipfile
           from pathlib import Path
 
-          root = Path("artifacts")
-          best = None
-          for d in sorted((root / "releases").glob("*")):
-              z = d / "submission.zip"
-              if not z.is_file():
-                  continue
-              try:
-                  with zipfile.ZipFile(z) as zf:
-                      names = zf.namelist()
-                  ok = any(n.startswith("dfthcsos/") for n in names) and "submission.npz" not in str(names)
-              except Exception:
-                  ok = False
-              if not ok:
-                  continue
-              tag = (d / "TAG").read_text().strip()
-              gm = 0.0
-              try:
-                  gm = float(tag.split("-")[-1], 16)  # ordering only; not a score
-              except Exception:
-                  gm = 0.0
-              if best is None or z.stat().st_size > best[0]:
-                  best = (z.stat().st_size, z, tag)
-          if best is None:
-              cands = [str(p) for p in sorted(root.rglob("submission.zip"))]
-              Path("artifacts/release_pick.txt").write_text(
-                  "NO CANDIDATE\ncandidates:\n" + "\n".join(cands) + "\n"
-              )
-              raise SystemExit("no release archive with a dfthcsos/ tree")
-          target = root / "incumbent"
+          src = Path("artifacts/picked/submission.zip")
+          target = Path("artifacts/incumbent")
           if target.exists():
               shutil.rmtree(target)
           target.mkdir(parents=True)
-          with zipfile.ZipFile(best[1]) as zf:
+          with zipfile.ZipFile(src) as zf:
               zf.extractall(target)
-          print(f"incumbent from {best[2]}: sizes {[ (p.name, p.stat().st_size) for p in sorted(target.glob('*')) ]}")
-          Path("artifacts/incumbent_tag.txt").write_text(best[2] + "\n")
-          Path("artifacts/release_pick.txt").write_text(
-              f"picked {best[2]} ({best[1].stat().st_size} bytes)\n"
-          )
+          top = sorted(p.name for p in target.iterdir())
+          print(f"incumbent tree: {top}")
+          if not (target / "dfthcsos" / "submission.npz").is_file():
+              raise SystemExit("archive has no dfthcsos/submission.npz")
           PY
 
       - name: Sweep the exact volume model (free, no verification)
