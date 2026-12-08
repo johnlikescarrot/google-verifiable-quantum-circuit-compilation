@@ -1,0 +1,186 @@
+# job log for run 47986141902
+47986141902 Arena Submit Pipeline completed/failure arena/6b10af05-google-verifiable-quantum-circ workflow_dispatch
+
+pipeline	Unit tests	﻿2026-12-08T04:24:27.4090321Z ##[group]Run PYTHONPATH=src pytest -q -m "not integration" tests/
+pipeline	Unit tests	2026-12-08T04:24:27.4091130Z ^[[36;1mPYTHONPATH=src pytest -q -m "not integration" tests/^[[0m
+pipeline	Unit tests	2026-12-08T04:24:27.4112468Z shell: /usr/bin/bash -e {0}
+pipeline	Unit tests	2026-12-08T04:24:27.4112864Z env:
+pipeline	Unit tests	2026-12-08T04:24:27.4113232Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Unit tests	2026-12-08T04:24:27.4113872Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Unit tests	2026-12-08T04:24:27.4114395Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Unit tests	2026-12-08T04:24:27.4114891Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Unit tests	2026-12-08T04:24:27.4115399Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Unit tests	2026-12-08T04:24:27.4115876Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Unit tests	2026-12-08T04:24:27.4116336Z ##[endgroup]
+pipeline	Unit tests	2026-12-08T04:24:56.3042148Z ...F.................................................................... [ 28%]
+pipeline	Unit tests	2026-12-08T04:24:57.2642833Z ........................................................................ [ 56%]
+pipeline	Unit tests	2026-12-08T04:25:07.8069478Z ........................................................................ [ 84%]
+pipeline	Unit tests	2026-12-08T04:25:08.0193622Z ........................................                                 [100%]
+pipeline	Unit tests	2026-12-08T04:25:08.0194973Z =================================== FAILURES ===================================
+pipeline	Unit tests	2026-12-08T04:25:08.0195763Z ______________ test_workflows_yaml_wiring_and_security_contracts _______________
+pipeline	Unit tests	2026-12-08T04:25:08.0196302Z 
+pipeline	Unit tests	2026-12-08T04:25:08.0196695Z     def test_workflows_yaml_wiring_and_security_contracts() -> None:
+pipeline	Unit tests	2026-12-08T04:25:08.0197722Z         """Verify YAML validity, workflow_run chain, Python 3.13, secrets, permissions, and concurrency."""
+pipeline	Unit tests	2026-12-08T04:25:08.0198462Z         wf_dir = REPO_ROOT / ".github" / "workflows"
+pipeline	Unit tests	2026-12-08T04:25:08.0198997Z         core_files = {
+pipeline	Unit tests	2026-12-08T04:25:08.0199453Z             "download_top10.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0199891Z             "build_and_optimize.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0200504Z             "chemistry_challenger.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0201238Z             "submit_and_sync.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0201663Z             "harvest_top10.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0202159Z             "build_verify_submit.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0202839Z             "ci.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0203290Z             "arena_submit_pipeline.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0203781Z             "probe_kaggle.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0204404Z             "run_probe_verifiers.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0204949Z             "submit_verified_archive.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0205528Z         }
+pipeline	Unit tests	2026-12-08T04:25:08.0206021Z         actual_files = {p.name for p in wf_dir.glob("*.yml")}
+pipeline	Unit tests	2026-12-08T04:25:08.0206889Z         # Core pipeline workflows are mandatory; additional research workflows are
+pipeline	Unit tests	2026-12-08T04:25:08.0207745Z         # allowed but every workflow must parse and pass the secret scan below.
+pipeline	Unit tests	2026-12-08T04:25:08.0208540Z         assert core_files <= actual_files, sorted(core_files - actual_files)
+pipeline	Unit tests	2026-12-08T04:25:08.0209624Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0209936Z         parsed: dict[str, dict] = {}
+pipeline	Unit tests	2026-12-08T04:25:08.0210325Z         raw_texts: dict[str, str] = {}
+pipeline	Unit tests	2026-12-08T04:25:08.0210982Z         for fname in sorted(actual_files):
+pipeline	Unit tests	2026-12-08T04:25:08.0211437Z             text = (wf_dir / fname).read_text(encoding="utf-8")
+pipeline	Unit tests	2026-12-08T04:25:08.0211863Z             raw_texts[fname] = text
+pipeline	Unit tests	2026-12-08T04:25:08.0212247Z             data = yaml.safe_load(text)
+pipeline	Unit tests	2026-12-08T04:25:08.0212753Z             assert isinstance(data, dict), f"{fname} did not parse to a YAML mapping"
+pipeline	Unit tests	2026-12-08T04:25:08.0213232Z             parsed[fname] = data
+pipeline	Unit tests	2026-12-08T04:25:08.0213851Z             # Zero hardcoded secret leaks in workflow files (allow regex/docs patterns, forbid real KGAT_ tokens)
+pipeline	Unit tests	2026-12-08T04:25:08.0214507Z             assert scan_text_for_secrets(text) == [], f"Secret pattern detected in {fname}"
+pipeline	Unit tests	2026-12-08T04:25:08.0214953Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0215324Z         def _on_block(wf: dict) -> dict:
+pipeline	Unit tests	2026-12-08T04:25:08.0215958Z             # PyYAML parses unquoted `on:` as boolean True
+pipeline	Unit tests	2026-12-08T04:25:08.0216417Z             return wf.get("on") if "on" in wf else wf[True]
+pipeline	Unit tests	2026-12-08T04:25:08.0216831Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0217144Z         dl = parsed["download_top10.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0217549Z         bo = parsed["build_and_optimize.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0217977Z         ss = parsed["submit_and_sync.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0218378Z         ci = parsed["ci.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0218731Z         pk = parsed["probe_kaggle.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0219178Z         sv = parsed["submit_verified_archive.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0219567Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0219892Z         # Exact workflow_run name matching: M1 -> M2 -> M3
+pipeline	Unit tests	2026-12-08T04:25:08.0220438Z         assert dl["name"] == "Download and Analyze Top 10 Kaggle Entries"
+pipeline	Unit tests	2026-12-08T04:25:08.0221184Z         assert bo["name"] == "Build and Optimize Submission"
+pipeline	Unit tests	2026-12-08T04:25:08.0221680Z         assert ss["name"] == "Submit Best Archive and Sync Repo"
+pipeline	Unit tests	2026-12-08T04:25:08.0222146Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0222443Z         bo_on = _on_block(bo)
+pipeline	Unit tests	2026-12-08T04:25:08.0222852Z         assert bo_on["workflow_run"]["workflows"] == [dl["name"]]
+pipeline	Unit tests	2026-12-08T04:25:08.0223312Z         assert "completed" in bo_on["workflow_run"]["types"]
+pipeline	Unit tests	2026-12-08T04:25:08.0223869Z         assert f'--workflow "{dl["name"]}"' in raw_texts["build_and_optimize.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0224330Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0224620Z         ss_on = _on_block(ss)
+pipeline	Unit tests	2026-12-08T04:25:08.0225057Z         assert ss_on["workflow_run"]["workflows"] == [bo["name"]]
+pipeline	Unit tests	2026-12-08T04:25:08.0225489Z         assert "completed" in ss_on["workflow_run"]["types"]
+pipeline	Unit tests	2026-12-08T04:25:08.0225998Z         assert f'--workflow "{bo["name"]}"' in raw_texts["submit_and_sync.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0226489Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0226837Z         # Artifact & release handoff name alignment
+pipeline	Unit tests	2026-12-08T04:25:08.0227293Z         assert "name: top10-bundle" in raw_texts["download_top10.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0227851Z         assert "name: top10-bundle" in raw_texts["build_and_optimize.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0228439Z         assert "name: verification-summary" in raw_texts["build_and_optimize.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0229008Z         assert "name: verification-summary" in raw_texts["submit_and_sync.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0229606Z         assert "candidate-${SHA12}" in raw_texts["build_and_optimize.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0230353Z         assert "candidate-${SHA12}" in raw_texts["submit_and_sync.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0231003Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0231739Z         # Arena always-submit pipeline: explicit dispatch, uploads, no secret interpolation of the token
+pipeline	Unit tests	2026-12-08T04:25:08.0232284Z         ar = parsed["arena_submit_pipeline.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0232742Z         assert ar["name"] == "Arena Submit Pipeline"
+pipeline	Unit tests	2026-12-08T04:25:08.0233164Z         ar_on = _on_block(ar)
+pipeline	Unit tests	2026-12-08T04:25:08.0233630Z         assert "workflow_dispatch" in ar_on and "workflow_run" not in ar_on
+pipeline	Unit tests	2026-12-08T04:25:08.0234112Z         ar_raw = raw_texts["arena_submit_pipeline.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0234739Z         assert "python -m vqcc.arena_submit" in ar_raw
+pipeline	Unit tests	2026-12-08T04:25:08.0235171Z         assert "name: arena-submission" in ar_raw
+pipeline	Unit tests	2026-12-08T04:25:08.0235646Z         assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in ar_raw
+pipeline	Unit tests	2026-12-08T04:25:08.0236190Z         assert 'python-version: "3.13"' in ar_raw
+pipeline	Unit tests	2026-12-08T04:25:08.0236552Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0236917Z         # Python 3.13 setup on all kickmix/verifier/pipeline workflows
+pipeline	Unit tests	2026-12-08T04:25:08.0237386Z         for fname in (
+pipeline	Unit tests	2026-12-08T04:25:08.0237695Z             "download_top10.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0238109Z             "build_and_optimize.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0238519Z             "chemistry_challenger.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0238911Z             "submit_and_sync.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0239277Z             "arena_submit_pipeline.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0239710Z             "probe_kaggle.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0240050Z         ):
+pipeline	Unit tests	2026-12-08T04:25:08.0240465Z             jobs = parsed[fname]["jobs"]
+pipeline	Unit tests	2026-12-08T04:25:08.0241160Z             for job_name, job_cfg in jobs.items():
+pipeline	Unit tests	2026-12-08T04:25:08.0241770Z                 assert job_cfg["runs-on"] == "ubuntu-latest", f"{fname}:{job_name} must run on ubuntu-latest"
+pipeline	Unit tests	2026-12-08T04:25:08.0242302Z                 py_steps = [
+pipeline	Unit tests	2026-12-08T04:25:08.0242798Z                     s for s in job_cfg["steps"] if str(s.get("uses", "")).startswith("actions/setup-python@")
+pipeline	Unit tests	2026-12-08T04:25:08.0243296Z                 ]
+pipeline	Unit tests	2026-12-08T04:25:08.0243738Z                 assert py_steps, f"{fname}:{job_name} missing actions/setup-python"
+pipeline	Unit tests	2026-12-08T04:25:08.0244320Z                 assert str(py_steps[0]["with"]["python-version"]) == "3.13"
+pipeline	Unit tests	2026-12-08T04:25:08.0244741Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0245043Z         ci_unit = ci["jobs"]["unit-tests"]
+pipeline	Unit tests	2026-12-08T04:25:08.0245499Z         assert "3.13" in [str(v) for v in ci_unit["strategy"]["matrix"]["python-version"]]
+pipeline	Unit tests	2026-12-08T04:25:08.0246052Z         ci_int = ci["jobs"]["integration-tests"]
+pipeline	Unit tests	2026-12-08T04:25:08.0246606Z         int_py = [s for s in ci_int["steps"] if str(s.get("uses", "")).startswith("actions/setup-python@")]
+pipeline	Unit tests	2026-12-08T04:25:08.0247229Z         assert str(int_py[0]["with"]["python-version"]) == "3.13"
+pipeline	Unit tests	2026-12-08T04:25:08.0247619Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0247942Z         # KAGGLE_API_TOKEN passed strictly via secrets
+pipeline	Unit tests	2026-12-08T04:25:08.0248337Z         for fname in (
+pipeline	Unit tests	2026-12-08T04:25:08.0248711Z             "download_top10.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0249112Z             "build_and_optimize.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0249473Z             "chemistry_challenger.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0249892Z             "submit_and_sync.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0250263Z             "probe_kaggle.yml",
+pipeline	Unit tests	2026-12-08T04:25:08.0250745Z         ):
+pipeline	Unit tests	2026-12-08T04:25:08.0251220Z             assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
+pipeline	Unit tests	2026-12-08T04:25:08.0251630Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0251965Z         # Permissions & concurrency declarations
+pipeline	Unit tests	2026-12-08T04:25:08.0252508Z         assert dl["permissions"] == {"contents": "write", "actions": "write"}
+pipeline	Unit tests	2026-12-08T04:25:08.0253034Z         assert bo["permissions"] == {"contents": "write", "actions": "write"}
+pipeline	Unit tests	2026-12-08T04:25:08.0253552Z         assert ss["permissions"] == {"contents": "write", "actions": "read"}
+pipeline	Unit tests	2026-12-08T04:25:08.0254051Z         assert ci["permissions"] == {"contents": "read"}
+pipeline	Unit tests	2026-12-08T04:25:08.0254508Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0254913Z         # The explicit archive submitter is dispatch-only and must never echo the token
+pipeline	Unit tests	2026-12-08T04:25:08.0255452Z         sv_on = _on_block(sv)
+pipeline	Unit tests	2026-12-08T04:25:08.0255933Z         assert set(sv_on) == {"workflow_dispatch"}, "submit_verified_archive must not auto-trigger"
+pipeline	Unit tests	2026-12-08T04:25:08.0256457Z         assert sv["permissions"] == {"contents": "write"}
+pipeline	Unit tests	2026-12-08T04:25:08.0257068Z         assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts["submit_verified_archive.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0257633Z         for line in raw_texts["submit_verified_archive.yml"].splitlines():
+pipeline	Unit tests	2026-12-08T04:25:08.0258319Z             if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
+pipeline	Unit tests	2026-12-08T04:25:08.0258962Z                 raise AssertionError("submit workflow must not echo the KAGGLE_API_TOKEN value")
+pipeline	Unit tests	2026-12-08T04:25:08.0259474Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0260137Z         # The read-only Kaggle probe must never echo or persist the bearer token
+pipeline	Unit tests	2026-12-08T04:25:08.0260767Z         assert pk["permissions"] == {"contents": "write"}
+pipeline	Unit tests	2026-12-08T04:25:08.0261304Z         assert "KAGGLE_API_TOKEN" in raw_texts["probe_kaggle.yml"]
+pipeline	Unit tests	2026-12-08T04:25:08.0261774Z         for line in raw_texts["probe_kaggle.yml"].splitlines():
+pipeline	Unit tests	2026-12-08T04:25:08.0262339Z             if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
+pipeline	Unit tests	2026-12-08T04:25:08.0262969Z                 raise AssertionError("probe workflow must not echo the KAGGLE_API_TOKEN value")
+pipeline	Unit tests	2026-12-08T04:25:08.0263449Z     
+pipeline	Unit tests	2026-12-08T04:25:08.0263831Z         for commit_wf_name in ("download_top10.yml", "submit_and_sync.yml"):
+pipeline	Unit tests	2026-12-08T04:25:08.0264457Z             conc = parsed[commit_wf_name].get("concurrency")
+pipeline	Unit tests	2026-12-08T04:25:08.0264993Z >           assert conc == {"group": "repo-sync-main", "cancel-in-progress": False}
+pipeline	Unit tests	2026-12-08T04:25:08.0265592Z E           AssertionError: assert {'group': 're...gress': False} == {'group': 're...gress': False}
+pipeline	Unit tests	2026-12-08T04:25:08.0266136Z E             
+pipeline	Unit tests	2026-12-08T04:25:08.0266489Z E             Omitting 1 identical items, use -vv to show
+pipeline	Unit tests	2026-12-08T04:25:08.0266900Z E             Differing items:
+pipeline	Unit tests	2026-12-08T04:25:08.0267416Z E             {'group': 'repo-sync-${{ github.ref }}'} != {'group': 'repo-sync-main'}
+pipeline	Unit tests	2026-12-08T04:25:08.0268171Z E             
+pipeline	Unit tests	2026-12-08T04:25:08.0269333Z E             Full diff: (-: missing in left side, +: extra in left side)
+pipeline	Unit tests	2026-12-08T04:25:08.0270070Z E               {
+pipeline	Unit tests	2026-12-08T04:25:08.0270646Z E             -     'group': 'repo-sync-main',
+pipeline	Unit tests	2026-12-08T04:25:08.0271216Z E             +     'group': 'repo-sync-${{ github.ref }}',
+pipeline	Unit tests	2026-12-08T04:25:08.0272194Z E                   'cancel-in-progress': False,
+pipeline	Unit tests	2026-12-08T04:25:08.0272642Z E               }
+pipeline	Unit tests	2026-12-08T04:25:08.0272863Z 
+pipeline	Unit tests	2026-12-08T04:25:08.0273030Z tests/test_acceptance_e2e.py:870: AssertionError
+pipeline	Unit tests	2026-12-08T04:25:08.0273536Z =========================== short test summary info ============================
+pipeline	Unit tests	2026-12-08T04:25:08.0274459Z FAILED tests/test_acceptance_e2e.py::test_workflows_yaml_wiring_and_security_contracts - AssertionError: assert {'group': 're...gress': False} == {'group': 're...gress': False}
+pipeline	Unit tests	2026-12-08T04:25:08.0275168Z   
+pipeline	Unit tests	2026-12-08T04:25:08.0275565Z   Omitting 1 identical items, use -vv to show
+pipeline	Unit tests	2026-12-08T04:25:08.0275962Z   Differing items:
+pipeline	Unit tests	2026-12-08T04:25:08.0276376Z   {'group': 'repo-sync-${{ github.ref }}'} != {'group': 'repo-sync-main'}
+pipeline	Unit tests	2026-12-08T04:25:08.0276848Z   
+pipeline	Unit tests	2026-12-08T04:25:08.0277208Z   Full diff: (-: missing in left side, +: extra in left side)
+pipeline	Unit tests	2026-12-08T04:25:08.0277641Z     {
+pipeline	Unit tests	2026-12-08T04:25:08.0277960Z   -     'group': 'repo-sync-main',
+pipeline	Unit tests	2026-12-08T04:25:08.0278399Z   +     'group': 'repo-sync-${{ github.ref }}',
+pipeline	Unit tests	2026-12-08T04:25:08.0278790Z         'cancel-in-progress': False,
+pipeline	Unit tests	2026-12-08T04:25:08.1117824Z     }
+pipeline	Unit tests	2026-12-08T04:25:08.1118476Z 1 failed, 255 passed, 7 deselected in 40.16s
+pipeline	Unit tests	2026-12-08T04:25:08.2873748Z ##[error]Process completed with exit code 1.
