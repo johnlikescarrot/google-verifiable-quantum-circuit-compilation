@@ -144,3 +144,80 @@ def test_probe_respects_time_budget(monkeypatch: pytest.MonkeyPatch) -> None:
     statuses = [c["status"] for c in report["candidates"]]
     assert "built" in statuses
     assert "skipped_time_budget" in statuses
+
+
+def test_main_writes_a_diagnostic_report_on_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A crash must still leave JSON + Markdown behind: Actions logs are unreadable.
+
+    This is exactly what went wrong on Actions run 47983794258: the probe returned
+    non-zero and left no report, so the failure mode could not be diagnosed.
+    """
+    from vqcc.optimizers import KickmixUnavailableError
+
+    def _boom(**kwargs):
+        raise KickmixUnavailableError("kickmix.so not importable")
+
+    monkeypatch.setattr(cp, "probe", _boom)
+    out = tmp_path / "probe.json"
+    md = tmp_path / "probe.md"
+    rc = cp.main(["--out", str(out), "--markdown", str(md)])
+    assert rc == 2
+    assert out.is_file() and md.is_file()
+    import json
+
+    payload = json.loads(out.read_text())
+    assert payload["status"] == "error"
+    assert payload["error_type"] == "KickmixUnavailableError"
+    assert "kickmix.so not importable" in payload["error"]
+    assert "Traceback" in payload["traceback"]
+    assert "environment" in payload
+    text = md.read_text()
+    assert "FAILED" in text and "KickmixUnavailableError" in text
+
+
+def test_environment_report_never_raises_when_binaries_are_absent(tmp_path: Path) -> None:
+    info = cp.environment_report(tmp_path / "nope", tmp_path / "also-nope")
+    assert info["verifiers_dir"]["is_dir"] is False
+    assert info["kickmix_dir"]["is_dir"] is False
+    assert "kickmix_import" in info
+
+
+def test_main_cli_contract_matches_verifier_paths_api(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression: `--verify-top > 0` used to crash on a non-existent kwarg.
+
+    `main()` called `VerifierPaths.discover(offline_root=...)`; the classmethod takes
+    `work_dir` plus keyword dirs, so the probe died with TypeError before measuring
+    anything. Pin the call signature and the resulting runner construction here.
+    """
+    from vqcc.verifier_runner import VerifierPaths
+
+    seen: dict[str, object] = {}
+
+    class _FakePaths(VerifierPaths):
+        @classmethod
+        def discover(cls, work_dir=".", *, kickmix_dir=None, verifiers_dir=None, python_executable=None):  # type: ignore[override]
+            seen["work_dir"] = work_dir
+            seen["kickmix_dir"] = kickmix_dir
+            seen["verifiers_dir"] = verifiers_dir
+            return cls(kickmix_dir=tmp_path, verifiers_dir=tmp_path)
+
+    class _FakeRunner:
+        def __init__(self, paths) -> None:
+            seen["paths"] = paths
+
+    monkeypatch.setattr("vqcc.verifier_runner.VerifierPaths", _FakePaths)
+    monkeypatch.setattr("vqcc.verifier_runner.VerifierRunner", _FakeRunner)
+    monkeypatch.setattr(cp, "probe", lambda **kw: {"generated_at_utc": "x", "candidates": []})
+
+    out = tmp_path / "p.json"
+    md = tmp_path / "p.md"
+    rc = cp.main(
+        ["--verify-top", "1", "--out", str(out), "--markdown", str(md), "--verifiers-dir", str(tmp_path)]
+    )
+    assert rc == 0
+    assert seen["work_dir"] == "."
+    assert seen["verifiers_dir"] == str(tmp_path)
