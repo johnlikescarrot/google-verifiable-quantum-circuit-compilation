@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/frontier_search.py", line 456, in <module>
+    raise SystemExit(main())
+                     ~~~~^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/frontier_search.py", line 389, in main
+    ref = load_reference_integrals(args.verifiers)
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_frontier.py", line 543, in load_reference_integrals
+    from dfthcsos import verify as _verify  # type: ignore
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/competition/verifiers/dfthcsos/verify.py", line 98, in <module>
+    from dfthcsos.scoreinfra.circuits import (  # noqa: E402
+    ...<8 lines>...
+    )
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/competition/verifiers/dfthcsos/scoreinfra/circuits.py", line 52, in <module>
+    import kickmix as km
+ModuleNotFoundError: No module named 'kickmix'
