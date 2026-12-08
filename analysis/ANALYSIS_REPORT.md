@@ -1,11 +1,11 @@
 # Top-10 Kaggle Entries Analysis Report
 
 - **Competition:** `google-verifiable-quantum-circuit-compilation` (`competitionId=161954`)
-- **Analyzed (UTC):** `2026-12-08T04:00:46.169914+00:00`
+- **Analyzed (UTC):** `2026-12-08T05:09:18.437564+00:00`
 - **Entries Analyzed:** `10`
 - **Best Public Claimed Score:** `33.62521`
-- **Target Private SOTA Score:** `> 35.49916`
-- **Required Product Cost-Ratio Multiplier:** `1.1767x` (**`+17.67%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
+- **Target Private SOTA Score:** `> 35.60678`
+- **Required Product Cost-Ratio Multiplier:** `1.1874x` (**`+18.74%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
 
 ---
 
@@ -27,31 +27,30 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 | Rank | Kernel (`owner/slug`) | Claimed Score | Output Status | Votes | Output Files | Candidates (`inv`/`dqi`/`dft`) | Key Techniques |
 |---:|---|---:|---|---:|---:|---|---|
-| 1 | `kozykappa/vqcc-33-62521-sota-apex-tightness-audit` | 33.62521 | `ok` | 44 | 20 | 1 / 1 / 2 | private-salt / tightness audit |
-| 2 | `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction` | 21.37712 | `ok` | 60 | 2 | 1 / 1 / 1 | fused / Schur / MBUC DQI |
+| 1 | `kozykappa/vqcc-33-62521-sota-apex-tightness-audit` | 33.62521 | `ok` | 49 | 20 | 1 / 1 / 2 | private-salt / tightness audit |
+| 2 | `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction` | 21.37712 | `ok` | 63 | 2 | 1 / 1 / 1 | fused / Schur / MBUC DQI |
 | 3 | `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521` | 33.62521 | `ok` | 102 | 10 | 1 / 1 / 1 | loader / QROM / tree compression |
-| 4 | `alexchilton/33-63-lb-which-circuits-survive-private-salt` | 33.62347 | `ok` | 116 | 1 | 1 / 1 / 1 | private-salt / tightness audit |
-| 5 | `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex` | 33.62521 | `ok` | 110 | 20 | 1 / 1 / 2 | N/A |
+| 4 | `alexchilton/33-63-lb-which-circuits-survive-private-salt` | 33.62347 | `ok` | 118 | 1 | 1 / 1 / 1 | private-salt / tightness audit |
+| 5 | `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex` | 33.62521 | `ok` | 111 | 20 | 1 / 1 / 2 | N/A |
 | 6 | `mzishran/google-quantum-ai-short-loader-and-exact-refit` | 33.62502 | `ok` | 27 | 4 | 1 / 1 / 1 | gauge rotation / one-norm refit, loader / QROM / tree compression |
 | 7 | `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader` | 33.62502 | `ok` | 57 | 4 | 1 / 1 / 1 | gauge rotation / one-norm refit, loader / QROM / tree compression |
-| 8 | `ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc` | 33.29009 | `ok` | 18 | 1 | 1 / 1 / 1 | N/A |
+| 8 | `ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc` | 33.29009 | `empty_output` | 19 | 0 | 0 / 0 / 0 | N/A |
 | 9 | `lestep/vqcc-hybrid-v36` | 33.29000 | `ok` | 4 | 97 | 1 / 1 / 4 | N/A |
-| 10 | `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521` | 33.62502 | `ok` | 62 | 2 | 0 / 0 / 0 | gauge rotation / one-norm refit |
+| 10 | `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521` | 33.62502 | `ok` | 63 | 2 | 0 / 0 / 0 | gauge rotation / one-norm refit |
 
 ---
 
 ## 3. Unique Candidate Artifacts & Deduplication Summary
 
 ### `invsqrt` (1 unique SHA-256 artifact(s))
-- `19ac00a3612d...` referenced by: `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`, `ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc`, `lestep/vqcc-hybrid-v36`
+- `19ac00a3612d...` referenced by: `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`, `lestep/vqcc-hybrid-v36`
 
 ### `dqi` (1 unique SHA-256 artifact(s))
-- `0af13d330e75...` referenced by: `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`, `ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc`, `lestep/vqcc-hybrid-v36`
+- `0af13d330e75...` referenced by: `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`, `lestep/vqcc-hybrid-v36`
 
-### `dfthcsos` (3 unique SHA-256 artifact(s))
+### `dfthcsos` (2 unique SHA-256 artifact(s))
 - `738527f3287c...` referenced by: `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`, `lestep/vqcc-hybrid-v36`, `lestep/vqcc-hybrid-v36`, `lestep/vqcc-hybrid-v36`, `lestep/vqcc-hybrid-v36`
 - `556125f9099b...` referenced by: `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`
-- `bebd534847fd...` referenced by: `ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc`
 
 ---
 
@@ -59,7 +58,7 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #1 — `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`
 - **Title:** VQCC 33.62521 | SOTA Apex + Tightness Audit
-- **Author:** `Kydyrbek Kozykorpesh` | **Votes:** `44` | **Output Status:** `ok`
+- **Author:** `Kydyrbek Kozykorpesh` | **Votes:** `49` | **Output Status:** `ok`
 - **Claimed Score:** `33.62521` | **Extracted Metrics:** `{"gm_score": 33.62521}`
 - **Notebook:** `code_cells=0`, `markdown_cells=0`, `log_lines=0`, `output_files=20`
 - **Data Sources:** `datasets=1`, `kernels=0`
@@ -68,7 +67,7 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #2 — `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`
 - **Title:** Quantum Circuits 21.37712 | Fused DQI Reproduction
-- **Author:** `奶龙` | **Votes:** `60` | **Output Status:** `ok`
+- **Author:** `奶龙` | **Votes:** `63` | **Output Status:** `ok`
 - **Claimed Score:** `21.37712` | **Extracted Metrics:** `{"gm_score": 21.37712}`
 - **Notebook:** `code_cells=0`, `markdown_cells=0`, `log_lines=0`, `output_files=2`
 - **Data Sources:** `datasets=0`, `kernels=1`
@@ -84,7 +83,7 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #4 — `alexchilton/33-63-lb-which-circuits-survive-private-salt`
 - **Title:** 33.63 LB | Which Circuits Survive Private Salt?
-- **Author:** `alex chilton` | **Votes:** `116` | **Output Status:** `ok`
+- **Author:** `alex chilton` | **Votes:** `118` | **Output Status:** `ok`
 - **Claimed Score:** `33.62347` | **Extracted Metrics:** `{"gm_score": 33.62347}`
 - **Notebook:** `code_cells=0`, `markdown_cells=0`, `log_lines=0`, `output_files=1`
 - **Data Sources:** `datasets=5`, `kernels=43`
@@ -92,7 +91,7 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #5 — `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`
 - **Title:** Google Quantum AI VQCC 33.62521 SOTA Apex
-- **Author:** `Ertuğrul Özer` | **Votes:** `110` | **Output Status:** `ok`
+- **Author:** `Ertuğrul Özer` | **Votes:** `111` | **Output Status:** `ok`
 - **Claimed Score:** `33.62521` | **Extracted Metrics:** `{"gm_score": 33.62521}`
 - **Notebook:** `code_cells=0`, `markdown_cells=0`, `log_lines=0`, `output_files=20`
 - **Data Sources:** `datasets=1`, `kernels=0`
@@ -117,11 +116,10 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #8 — `ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc`
 - **Title:** VQCC EDA, errors, ablation, explainability, etc
-- **Author:** `Ghazaros Barseghyan` | **Votes:** `18` | **Output Status:** `ok`
+- **Author:** `Ghazaros Barseghyan` | **Votes:** `19` | **Output Status:** `empty_output`
 - **Claimed Score:** `33.29009` | **Extracted Metrics:** `{"gm_score": 33.29009}`
-- **Notebook:** `code_cells=0`, `markdown_cells=0`, `log_lines=0`, `output_files=1`
-- **Data Sources:** `datasets=1`, `kernels=1`
-- **DF-THC Factorization (`downloads/top10/08_ghazarosbarseghyan91__vqcc-eda-errors-ablation-explainability-etc/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=bebd534847fd`, `arrays={}`
+- **Notebook:** `code_cells=0`, `markdown_cells=0`, `log_lines=0`, `output_files=0`
+- **Data Sources:** `datasets=1`, `kernels=0`
 
 ### #9 — `lestep/vqcc-hybrid-v36`
 - **Title:** VQCC  Hybrid V36
@@ -136,14 +134,14 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #10 — `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62521`
 - **Title:** QCC | Past the One-Norm Kink | LB 33.62521
-- **Author:** `goodpjw2008` | **Votes:** `62` | **Output Status:** `ok`
+- **Author:** `goodpjw2008` | **Votes:** `63` | **Output Status:** `ok`
 - **Claimed Score:** `33.625024` | **Extracted Metrics:** `{"gm_score": 33.625024}`
 - **Notebook:** `code_cells=0`, `markdown_cells=0`, `log_lines=0`, `output_files=2`
 - **Data Sources:** `datasets=2`, `kernels=0`
 
 ---
 
-## 5. Bottlenecks, Private-Salt Risk & Optimization Strategy (`> 35.49916`)
+## 5. Bottlenecks, Private-Salt Risk & Optimization Strategy (`> 35.60678`)
 
 ### 5.1 Benchmark Bottlenecks
 1. **`invsqrt` (Benchmark I):** Current public frontier sits near `~60,128` (`Q=37`, ratio `~34.54`).
@@ -162,4 +160,4 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
   - `error_1 <= 0.019995` and `error_2 <= 0.019995` (strictly below `0.020` Ha)
   - `E_gap >= 3.914900` Ha (strictly above `3.914898` Ha)
   - `Lambda >= 49.0001` (strictly above `49.0`)
-  - `dqi` `0` failed shots across all tested salts; together with the other task costs this must yield `worst_salt_gm_score > 35.49916`.
+  - `dqi` `0` failed shots across all tested salts; together with the other task costs this must yield `worst_salt_gm_score > 35.60678`.
