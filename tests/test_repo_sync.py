@@ -16,7 +16,9 @@ from vqcc.repo_sync import (
     MAX_GIT_FILE_BYTES,
     SYNC_STATUS_END,
     SYNC_STATUS_START,
+    TARGET_GM_SCORE,
     SecretLeakError,
+    render_sync_status_block,
     default_runner,
     pull_local_sync,
     scan_text_for_secrets,
@@ -121,10 +123,25 @@ def test_update_readme_status_is_idempotent(tmp_path: Path) -> None:
     assert SYNC_STATUS_END in text
     assert "35.52" in text
     assert "submission-deadbeefdead" in text
-    assert "| Target Achieved | `YES` |" in text
+    assert "| Target GM Score | `> 35.60678` |" in text
+    assert "| Target Achieved | `NO` |" in text
 
     # Second call with unchanged state is a no-op
     assert update_readme_status(readme, state_path) is False
+
+
+def test_readme_target_achievement_requires_strictly_beating_live_record() -> None:
+    base_state = {
+        "best_kaggle_score": TARGET_GM_SCORE,
+        "best_kaggle_ref": 123,
+        "history": [],
+    }
+    at_target = render_sync_status_block(base_state)
+    assert "| Target Achieved | `NO` |" in at_target
+    above_target = render_sync_status_block(
+        {**base_state, "best_kaggle_score": TARGET_GM_SCORE + 0.00001}
+    )
+    assert "| Target Achieved | `YES` |" in above_target
 
 
 def test_upload_submission_release_creates_and_clobbers(tmp_path: Path) -> None:

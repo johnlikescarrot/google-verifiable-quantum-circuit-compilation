@@ -419,6 +419,12 @@ def test_http_429_retry_backoff_and_retry_after(tmp_path: Path) -> None:
     )
     assert len(manifest["competition_files"]) == 1
     assert len(manifest["entries"]) == 1
+    query = manifest["query"]
+    assert query["sortBy"] == "scoreDescending"
+    assert query["requested_ui_filters"]["excludeNonAccessedDatasources"] is True
+    assert query["applied_api_filters"]["excludeNonAccessedDatasources"] is False
+    assert query["applied_api_filters"]["metadata_competition_sources_contains"] == COMPETITION_SLUG
+    assert "rejects" in query["filter_note"]
     assert len(client_sleeps) == 2
 
 

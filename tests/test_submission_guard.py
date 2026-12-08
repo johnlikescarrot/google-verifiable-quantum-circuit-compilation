@@ -280,7 +280,7 @@ def test_guard_quota_reservation_rules() -> None:
         is True
     )
 
-    # Allowed when > TARGET_GM_SCORE (35.49916) even if delta < 0.005
+    # Allowed only when > the current observed leader (35.60678), even if delta < 0.005
     state_near_target = dict(state, best_local_worst_salt_gm_score=TARGET_GM_SCORE)
     above_target = VerificationSummary(
         all_salts_pass=True,

@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from vqcc import REF_COST
+from vqcc import REF_COST, TARGET_GM_SCORE
 from vqcc.score_model import (
     BASELINE_MEASURED,
     BASELINE_OFFICIAL_COST,
@@ -144,6 +144,13 @@ def test_report_and_markdown_are_consistent() -> None:
     assert "1.1630x" in md
     comps = reproduce_baseline()
     assert all(c.cost > 0 for c in comps.values())
+
+
+def test_default_report_tracks_the_live_record_target() -> None:
+    assert TARGET_GM_SCORE == 35.60678
+    report = build_report()
+    assert "35.60678" in report["plans"]
+    assert "35.60678" in report["scenarios"]
 
 
 def test_single_levers_cannot_reach_the_record_alone() -> None:

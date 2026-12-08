@@ -133,3 +133,48 @@ def test_analyze_manifest_and_generate_report(tmp_path: Path) -> None:
     assert "ozertuu/sota-apex" in report_text
     assert "Private-Salt" in report_text
     assert "Q^2 * T" in report_text
+
+
+def test_task_cost_receipt_is_not_misreported_as_portfolio_gm(tmp_path: Path) -> None:
+    output_dir = tmp_path / "downloads" / "top10" / "01_cost-receipt" / "output"
+    output_dir.mkdir(parents=True)
+    receipt_path = output_dir / "dfthcsos-result.json"
+    receipt_path.write_text(
+        json.dumps({"score": 244_258_684.73, "dfthcsos": {"cost": 244_258_684.73}}),
+        encoding="utf-8",
+    )
+    manifest_path = tmp_path / "analysis" / "top10_manifest.json"
+    manifest_path.parent.mkdir(parents=True)
+    manifest_path.write_text(
+        json.dumps(
+            {
+                "competition": "google-verifiable-quantum-circuit-compilation",
+                "competition_id": 161954,
+                "entries": [
+                    {
+                        "rank": 1,
+                        "ref": "example/cost-receipt",
+                        "title": "DFTHC cost receipt",
+                        "claimed_score": 33.29,
+                        "output_status": "ok",
+                        "notebook_path": None,
+                        "log_path": None,
+                        "output_files": [
+                            {
+                                "name": "dfthcsos-result.json",
+                                "local_path": str(receipt_path.relative_to(tmp_path)),
+                            }
+                        ],
+                        "extracted_candidates": {},
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    summary = analyze_manifest(work_dir=tmp_path, manifest_path=manifest_path)
+    metrics = summary["entries"][0]["extracted_metrics"]
+    assert metrics["gm_score"] == 33.29
+    assert metrics["dfthcsos_cost"] == 244_258_684.73
+    assert summary["best_public_claimed"] == 33.29

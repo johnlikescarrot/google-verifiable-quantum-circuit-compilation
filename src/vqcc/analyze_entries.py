@@ -197,9 +197,24 @@ def _extract_metrics(text: str, receipts: list[dict[str, Any]]) -> dict[str, Any
     for rec in receipts:
         d = rec.get("data")
         if isinstance(d, dict):
-            for k in ("gm_score", "score", "worst_salt_gm_score"):
-                if isinstance(d.get(k), (int, float)) and "gm_score" not in metrics:
-                    metrics["gm_score"] = float(d[k])
+            # Prefer explicitly named geometric-mean fields. Receipt schemas also
+            # use the generic key "score" for a single benchmark's cost (for
+            # example dfthcsos cost ~= 244 million), so never treat an arbitrary
+            # positive number as the portfolio GM.
+            explicit_gm = next(
+                (
+                    d[key]
+                    for key in ("gm_score", "worst_salt_gm_score")
+                    if isinstance(d.get(key), (int, float)) and 0 < float(d[key]) <= 100
+                ),
+                None,
+            )
+            if explicit_gm is not None:
+                metrics["gm_score"] = float(explicit_gm)
+            elif "gm_score" not in metrics:
+                generic_score = d.get("score")
+                if isinstance(generic_score, (int, float)) and 10 <= float(generic_score) <= 100:
+                    metrics["gm_score"] = float(generic_score)
             for task in ("invsqrt", "dqi", "dfthcsos"):
                 sub = d.get(task)
                 if isinstance(sub, dict) and isinstance(sub.get("cost"), (int, float)):

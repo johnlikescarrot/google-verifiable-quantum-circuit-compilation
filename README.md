@@ -49,6 +49,7 @@ Configure the Kaggle Bearer token strictly as a GitHub Actions Repository Secret
 | :--- | :--- | :--- |
 | `download_top10.yml` | `workflow_dispatch` / schedule | Downloads competition inputs, top-10 notebooks/outputs/logs (with `nextPageToken` pagination & SHA-256 deduplication), generates `analysis/top10_manifest.json` and `analysis/ANALYSIS_REPORT.md`, uploads `< 450 MB` `top10-bundle` artifact, and commits `analysis/` with `[skip ci]`. |
 | `build_and_optimize.yml` | `workflow_run` (`download_top10`) / `workflow_dispatch` | Runs targeted optimizers for `invsqrt`, `dqi`, and `dfthcsos`, verifies candidates across multiple salts (`""`, `private-1`, `private-2`, `private-3`), packages `artifacts/submission.zip`, and emits `artifacts/verification_summary.json`. |
+| `arena_submit_pipeline.yml` | `workflow_dispatch` | Defaults to a fresh top-10 + auxiliary-source download, full optimizer run, four-salt verification, and quota-aware Kaggle upload; publishes the source bundle and records top-10/submission evidence on the dispatched branch for PR review. |
 | `chemistry_challenger.yml` | `workflow_dispatch` | Selectively downloads chemistry metadata and only the referenced public parts, verifies candidate assemblies with the official verifier, and submits only an exact archive that passes every salt and beats the baseline. |
 | `submit_and_sync.yml` | `workflow_run` (`Build and Optimize Submission`) / `workflow_dispatch` | Downloads `verification-summary` and `submission.zip` (artifact or Release), runs `vqcc.submission_guard`, submits to Kaggle only on strict monotonic improvement, polls until `COMPLETE`/`ERROR`, uploads `submission.zip` to GitHub Release `submission-<sha12>`, and commits `state/best_submission.json` + `README.md` with `[skip ci]`. |
 | `ci.yml` | `push` / `pull_request` (`main`) | Runs mocked unit tests across Python `3.13` and `3.14`, plus Python `3.13` integration tests when competition binaries are present. |
@@ -61,7 +62,7 @@ Kaggle evaluates submissions using a private `--salt` seed and enforces a strict
 
 1. **Multi-Salt Gate:** Requires `all_salts_pass == true` in `artifacts/verification_summary.json` across `["", "private-1", "private-2", "private-3"]` and verifies `submission.zip` SHA-256 integrity.
 2. **Monotonic Gate:** Requires `worst_salt_gm_score > best_local_worst_salt_gm_score` and `submission_zip_sha256 != best_submission_sha256`.
-3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.49916` (`TARGET_GM_SCORE`) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
+3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.60678` (`TARGET_GM_SCORE`) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
 4. **Confirmed Polling:** Polls Kaggle submission history with bounded backoff until `COMPLETE` or `ERROR` before updating `state/best_submission.json`.
 
 ## Two-Way Repository Synchronization (`R4`)
@@ -94,7 +95,7 @@ PYTHONPATH=src pytest -v -m "not integration" tests/
 | Metric | Value |
 | :--- | :--- |
 | Competition | `google-verifiable-quantum-circuit-compilation` |
-| Target GM Score | `> 35.49916` |
+| Target GM Score | `> 35.60678` |
 | Best Verified Kaggle Score | `33.6252` (ref `59500120`, COMPLETE) |
 | Best Local Worst-Salt GM | `33.62501925` |
 | Best Local Default-Salt GM | `33.62501925` |

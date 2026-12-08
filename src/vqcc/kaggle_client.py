@@ -690,7 +690,12 @@ class KaggleClient:
         limit: int = 10,
         page_size: int = 40,
     ) -> list[dict[str, Any]]:
-        """Fetch top-N competition kernels matching excludeNonAccessedDatasources=true."""
+        """Fetch top-N score-ordered competition kernels.
+
+        The Kaggle Python API's v1 ``kernels/list`` endpoint rejects the UI-only
+        ``excludeNonAccessedDatasources`` parameter with HTTP 400, so the client
+        instead verifies ``competition_sources`` in pulled kernel metadata.
+        """
         api = self.authenticate()
         out_root = Path(output_dir)
         if not out_root.is_absolute():
@@ -1134,9 +1139,19 @@ class KaggleClient:
             "competition": COMPETITION_SLUG,
             "competition_id": COMPETITION_ID,
             "query": {
+                "competition": COMPETITION_SLUG,
                 "sortBy": "scoreDescending",
-                "excludeNonAccessedDatasources": True,
                 "limit": limit,
+                "requested_ui_filters": {"excludeNonAccessedDatasources": True},
+                "applied_api_filters": {
+                    "excludeNonAccessedDatasources": False,
+                    "metadata_competition_sources_contains": COMPETITION_SLUG,
+                },
+                "filter_note": (
+                    "The Kaggle v1 kernels/list API rejects the UI-only "
+                    "excludeNonAccessedDatasources parameter; kernels are "
+                    "filtered client-side by competition_sources metadata."
+                ),
             },
             "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
             "downloaded_bytes": self.budget.downloaded_bytes,
