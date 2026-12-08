@@ -386,7 +386,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.verifiers:
         from vqcc.lambda_frontier import load_reference_integrals
 
-        ref = load_reference_integrals(args.verifiers)
+        try:
+            ref = load_reference_integrals(args.verifiers)
+        except Exception:
+            # Degrade to the best-effort extractor rather than aborting the whole
+            # search; `search()` marks the report `absolute_gates=False`.
+            ref = load_bundle_reference(args.verifiers)
     u = u_from_payload(payload)
     model = LambdaModel(
         u=u,

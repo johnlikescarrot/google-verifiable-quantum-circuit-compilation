@@ -446,9 +446,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     u = u_from_payload(payload)
     ref: dict[str, Any] = {}
     if args.verifiers:
+        from vqcc.frontier_search import load_bundle_reference
         from vqcc.lambda_frontier import load_reference_integrals
 
-        ref = load_reference_integrals(args.verifiers)
+        try:
+            ref = load_reference_integrals(args.verifiers)
+        except Exception:
+            ref = load_bundle_reference(args.verifiers)
     model = LambdaModel(
         u=u,
         w_shape=tuple(payload["W"].shape),  # type: ignore[arg-type]
