@@ -184,3 +184,59 @@ def test_harvest_budget_guards(tmp_path: Path) -> None:
     assert ok is False
     ok2, _ = budget.allow(tmp_path, 1)
     assert ok2 is True
+
+
+def test_select_portfolio_accepts_records_with_npz_sniff(tmp_path: Path) -> None:
+    """Downloaded assets must carry a sniff, or the npz candidate is never usable.
+
+    Regression: ``harvest_outputs`` recorded only hash/size, so
+    ``select_portfolio``'s ``_ok()`` gate rejected every ``submission.npz`` and the
+    consensus selection always returned ``ready=False``.
+    """
+    import numpy as np
+
+    npz = tmp_path / "submission.npz"
+    np.savez(npz, U=np.zeros((2, 2, 2)), W=np.zeros((2, 2, 2)))
+    assets = [
+        {
+            "name": "submission/dfthcsos/submission.npz",
+            "path": str(npz),
+            "sha256": "n" * 64,
+            "size_bytes": npz.stat().st_size,
+            "ref": "a/one",
+            "kind": KIND_DFT_NPZ,
+            "sniff": {"arrays": {"U": [2, 2, 2]}},
+        },
+        {
+            "name": "submission/invsqrt.kmb",
+            "path": str(tmp_path / "invsqrt.kmb"),
+            "sha256": "i" * 64,
+            "size_bytes": 10,
+            "ref": "a/one",
+            "kind": KIND_INVSQRT,
+            "sniff": {"kmb_v2_magic": True},
+        },
+        {
+            "name": "submission/dqi.kmb",
+            "path": str(tmp_path / "dqi.kmb"),
+            "sha256": "d" * 64,
+            "size_bytes": 10,
+            "ref": "a/one",
+            "kind": KIND_DQI,
+            "sniff": {"kmb_v2_magic": True},
+        },
+    ] + [
+        {
+            "name": f"submission/dfthcsos/angle_k_{i}.kmb",
+            "path": str(tmp_path / f"angle_k_{i}.kmb"),
+            "sha256": f"{i}" * 64,
+            "size_bytes": 10,
+            "ref": "a/one",
+            "kind": KIND_DFT_ANGLE,
+            "sniff": {"kmb_v2_magic": True},
+        }
+        for i in range(10)
+    ]
+    selection = select_portfolio(assets)
+    assert selection["dfthcsos_npz"] is not None
+    assert "missing usable dfthcsos/submission.npz" not in selection["blockers"]

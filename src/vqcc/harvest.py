@@ -497,8 +497,10 @@ def harvest_outputs(
                 continue
             b.total_bytes += size
             sha = str(info.get("sha256") or sha256_file(dest))
+            kind = classify_asset(rel)
             record = {
                 "name": rel,
+                "kind": kind,
                 "path": _rel(dest, root),
                 "sha256": sha,
                 "size_bytes": size,
@@ -507,6 +509,13 @@ def harvest_outputs(
                 "rank": rank,
                 "group": _rel(dest.parent, root),
             }
+            # `select_portfolio` gates on the structural sniff, so record it here:
+            # without it every `.npz` candidate is rejected as "unusable" and the
+            # consensus selection can never be `ready`.
+            if kind in (KIND_INVSQRT, KIND_DQI, KIND_DFT_ANGLE):
+                record["sniff"] = sniff_kmb(dest)
+            elif kind == KIND_DFT_NPZ:
+                record["sniff"] = sniff_npz(dest)
             entry["downloaded"].append(record)
             b.files.append(record)
             report["assets"].append(record)
