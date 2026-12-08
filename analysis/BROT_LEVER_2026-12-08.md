@@ -73,3 +73,60 @@ into a real, priced, verifier-gated candidate.
   `analysis/GAP_TO_RECORD_2026-12-07.md` §5: `invsqrt` `Q 36 → 23` (`+18.3 %`), `dqi`
   `Q 900 → 840` (`+4.6 %`), and a new `dfthcsos` factorization family (`+5.5 %`). Each
   is a synthesis project; none is a parameter search.
+
+---
+
+# Addendum: why the `invsqrt` compact-synthesis lever (lever 1) cannot be cheap
+
+`vqcc.compact_probe` exists to finally measure `build_compact_invsqrt_circuit`
+(`Q <= 40`, from-scratch Chebyshev fixed-point `M^-1/2`), which every round has
+skipped. `GAP_TO_RECORD_2026-12-07.md` §5 prices lever 1 as `Q: 36 -> 23` for
+`+18.3 %` GM. That price assumes `T_eq` stays at `1670`. It cannot:
+
+the compact design is **precision-bound by the reference tolerance itself.**
+`chebyshev_fixed_point_model` evaluates the exact acceptance rule
+(`max_rel_err < 2^-24 = 5.96e-8`, the verifier's `tol(x) = 2^-24/sqrt(x)` in
+relative terms) over the whole input range:
+
+| `keep_bits` | `max_rel_err` | `tol_ratio` (`err / 2^-24`) | verdict |
+| ---: | ---: | ---: | :--- |
+| 33 | `5.64e-08` | `0.946` | feasible (the design's default) |
+| 31 | `5.86e-08` | `0.984` | feasible, 4 % margin |
+| 30 | `7.14e-08` | `1.198` | **infeasible** |
+| 29 | `9.22e-08` | `1.547` | infeasible |
+| 28 | `1.28e-07` | `2.150` | infeasible |
+| 27 | `1.76e-07` | `2.950` | infeasible |
+| 26 | `3.31e-07` | `5.549` | infeasible |
+| 25 | `5.70e-07` | `9.558` | infeasible |
+
+So the compact family's arithmetic budget is `keep_bits ∈ {31, 33}`, and the
+circuit length is dominated by the ~`keep_bits`-deep Toffoli circuits that carry
+the polynomial coefficients (`w0..w3 = keep_bits, -4, -8, -12`). A `Q = 36 -> 23`
+design therefore does **not** come with `T_eq = 1670`; it comes with whatever the
+`keep_bits ~ 31` loader costs, which is the thing `compact_probe.yml` measures.
+
+Consequence for the budget arithmetic: lever 1 is only profitable if
+
+```
+23/36 * T_eq_compact / 1670  <  (35.60678/33.6252)^-3 = 0.8421
+=> T_eq_compact < 2,140 toffoli-equivalents   (a -28 % allowance vs today's 1670 * 36/23)
+```
+
+i.e. the compact circuit needs `Q <= 23` **and** `T_eq <= ~2,140` (it can afford to
+be 28 % *longer* in toffoli-equivalents than the frontier, but not more). That is the
+bar `compact_probe` now reports against, and it is a much more informative number than
+"`Q` dropped".
+
+## Corrected target arithmetic for 35.60678
+
+`analysis/ROUND_2026-12-08_TARGET_3560678.md` quotes `1.18744x` for the required
+cost-product multiplier. The exact value from the Kaggle-confirmed baseline
+(`33.62520`) is
+
+```
+(35.60678 / 33.62520)^3 = 1.187652
+```
+
+i.e. **`-15.80 %`** on a single task or **`-5.57 %`** on each of the three. Both
+documents agree to 2e-4 relative; this addendum records the exact figure so the gap
+reports do not drift.
