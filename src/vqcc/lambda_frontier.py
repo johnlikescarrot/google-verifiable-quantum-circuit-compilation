@@ -484,6 +484,40 @@ def column_one_norm_budget(model: LambdaModel) -> dict[str, Any]:
 # --------------------------------------------------------------------------- #
 # Reference integrals (only available with the competition bundle)
 # --------------------------------------------------------------------------- #
+def _call_reference_loader(ref_fn: Any, fcidump: Path) -> Any:
+    """Call the bundle's ``load_reference`` whatever signature it declares.
+
+    The competition bundle's entry point is ``load_reference(fcidump_path)``
+    while the test double (and older bundles) expose ``load_reference()`` with
+    the FCIDUMP baked in.  Passing the path when the callable accepts an
+    argument is the only form that works against both, so introspect first and
+    fall back to a bare call only on a *signature* mismatch.
+    """
+    import inspect
+
+    try:
+        sig = inspect.signature(ref_fn)
+    except (TypeError, ValueError):  # builtins / C callables
+        sig = None
+    wants_arg = False
+    if sig is not None:
+        params = [
+            p
+            for p in sig.parameters.values()
+            if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD, p.VAR_POSITIONAL)
+        ]
+        required = [p for p in params if p.default is p.empty and p.kind is not p.VAR_POSITIONAL]
+        if params and (required or len(params) == 1):
+            wants_arg = True
+    if wants_arg:
+        try:
+            return ref_fn(fcidump)
+        except TypeError as exc:
+            if "argument" not in str(exc):
+                raise
+    return ref_fn()
+
+
 def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
     """Load the reference integrals the `dfthcsos` verifier scores against.
 
@@ -512,7 +546,7 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
     ref_fn = getattr(_verify, "load_reference", None)
     if not callable(ref_fn):
         raise RuntimeError("dfthcsos.verify.load_reference is unavailable in this bundle")
-    ref = ref_fn()
+    ref = _call_reference_loader(ref_fn, fcidump)
     # `ReferenceIntegrals` is bundle-defined; accept dataclass, mapping or attrs.
     def _get(name: str) -> Any:
         if isinstance(ref, dict):

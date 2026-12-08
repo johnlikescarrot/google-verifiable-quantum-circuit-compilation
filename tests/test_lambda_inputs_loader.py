@@ -136,3 +136,27 @@ def test_relative_only_search_never_claims_absolute_gates(tmp_path: Path) -> Non
     assert report["lambda_h2_ladder"]
     assert report["best_lambda_h2"] <= report["base"]["lambda_h2"]
     assert "best" not in report or report.get("best") is None
+
+
+def test_load_reference_passes_the_fcidump_when_the_bundle_requires_it(tmp_path: Path) -> None:
+    """The competition bundle's ``load_reference(fcidump)`` takes the path.
+
+    Regression for the shipped run-47986750078 failure
+    ``TypeError: load_reference() missing 1 required positional argument: 'fcidump'``:
+    the loader must call the entry point with the discovered FCIDUMP rather than
+    guessing a zero-argument signature.
+    """
+    vdir = _fake_bundle(tmp_path)
+    verify_py = vdir / "dfthcsos" / "verify.py"
+    verify_py.write_text(
+        verify_py.read_text(encoding="utf-8").replace(
+            "def load_reference():",
+            "def load_reference(fcidump):\n"
+            "    import pathlib\n"
+            "    assert pathlib.Path(fcidump).is_file(), fcidump",
+        ),
+        encoding="utf-8",
+    )
+    ref = load_reference_integrals(vdir)
+    assert ref["electrons"] == 2
+    assert ref["oei"].shape == (3, 3)
