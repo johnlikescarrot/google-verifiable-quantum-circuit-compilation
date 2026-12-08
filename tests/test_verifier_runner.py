@@ -298,8 +298,12 @@ def test_kickmix_integration_sample_dfthcsos_math() -> None:
     )
     if not contiguous or not (sample_dft / "submission.npz").is_file():
         pytest.skip("sample_submission/dfthcsos incomplete (partial competition download)")
+    # Partial downloads can also leave the verifier data (fcidump / fixed shifts)
+    # missing, which makes the sample verify as FAIL; skip rather than fail.
+    if not (paths.verifiers_dir / "dfthcsos" / "FeMoCo76o113e.fcidump").is_file():
+        pytest.skip("dfthcsos verifier data not present (partial competition download)")
     res = runner.verify_dfthcsos(sample_dft, shots_per_address=2, strict_margins=False)
-    assert res["status"] == "PASS"
+    assert res["status"] == "PASS", f"sample dfthcsos verify failed: {res}"
     assert res["num_qubits"] == 730
 
 

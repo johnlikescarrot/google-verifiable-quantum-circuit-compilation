@@ -413,15 +413,26 @@ def _kmb_via_kickmix(path: Path) -> dict[str, Any]:
         raise ValueError(f"kickmix unavailable for legacy .kmb: {exc}") from exc
     circ = km.Circuit.from_file(str(path), format="auto")
     stats = circ.operation_statistics()
+    op_stats = {
+        k: int(getattr(stats, k))
+        for k in dir(stats)
+        if k.startswith("num_") and isinstance(getattr(stats, k, None), int)
+    }
+    # Keep the fallback dict schema-compatible with kmb_v2_header_summary so
+    # render_markdown can use .get() uniformly (see CIRCUIT_ANATOMY KeyError fix).
+    num_ops = op_stats.get("num_operations", op_stats.get("num_ops", 0))
     return {
         "file_bytes": path.stat().st_size,
+        "version": None,
         "num_qubits": int(circ.num_qubits),
+        "num_bits": None,
+        "num_registers": None,
+        "num_ops": int(num_ops),
+        "section_counts": [],
+        "opcode_histogram": {},
+        "two_operand_ops": 0,
         "via": "kickmix_fallback",
-        "operation_statistics": {
-            k: int(getattr(stats, k))
-            for k in dir(stats)
-            if k.startswith("num_") and isinstance(getattr(stats, k, None), int)
-        },
+        "operation_statistics": op_stats,
     }
 
 
@@ -462,12 +473,13 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                 continue
             if "kmb" in e:
                 k = e["kmb"]
-                lines.append(f"- `.kmb` v2: Q=`{k['num_qubits']}`, bits=`{k['num_bits']}`, "
-                             f"ops=`{k['num_ops']}`, two-operand ops=`{k['two_operand_ops']}`, "
-                             f"file=`{k['file_bytes'] / 1e6:.1f} MB`")
+                via = k.get("via", "kmb_v2")
+                lines.append(f"- `.kmb` ({via}): Q=`{k.get('num_qubits')}`, bits=`{k.get('num_bits')}`, "
+                             f"ops=`{k.get('num_ops')}`, two-operand ops=`{k.get('two_operand_ops')}`, "
+                             f"file=`{(k.get('file_bytes') or 0) / 1e6:.1f} MB`")
                 if k.get("ops_packet_mismatch"):
                     lines.append(f"- ops packet mismatch: `{k['ops_packet_mismatch']}`")
-                top = list(k["opcode_histogram"].items())[:8]
+                top = list((k.get("opcode_histogram") or {}).items())[:8]
                 if top:
                     lines.append("- opcode histogram: " + ", ".join(f"`{op}` x{n}" for op, n in top))
             if "histogram" in e:
