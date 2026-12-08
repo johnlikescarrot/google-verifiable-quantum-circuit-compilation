@@ -1,0 +1,49 @@
+# job log for run 47992643688
+47992643688 Build and Optimize Submission completed/failure arena/0feae576-google-verifiable-quantum-circ workflow_dispatch
+
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	﻿2026-12-08T05:23:57.1332978Z ##[group]Run set -euo pipefail
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1333335Z ^[[36;1mset -euo pipefail^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1333587Z ^[[36;1mOPT_FLAG=""^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1333823Z ^[[36;1mif [ "true" = "false" ]; then^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1334107Z ^[[36;1m  OPT_FLAG="--no-optimize"^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1334688Z ^[[36;1mfi^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1335034Z ^[[36;1mBUDGET="270"^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1335513Z ^[[36;1mSALTS=",private-1,private-2,private-3"^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1335904Z ^[[36;1mPYTHONPATH=src python -m vqcc.build_submission \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1336255Z ^[[36;1m  --work-dir . \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1336540Z ^[[36;1m  --manifest analysis/top10_manifest.json \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1336893Z ^[[36;1m  --out-zip artifacts/submission.zip \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1337263Z ^[[36;1m  --summary-out artifacts/verification_summary.json \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1337631Z ^[[36;1m  --budget-minutes "${BUDGET}" \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1337924Z ^[[36;1m  --salts "${SALTS}" \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1338188Z ^[[36;1m  --stage-a-shots-x 64 \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1338498Z ^[[36;1m  --stage-a-dqi-shots 4096 \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1338788Z ^[[36;1m  --stage-a-dfth-shots 4 \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1339063Z ^[[36;1m  --incumbent-gm "33.62502" \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1339340Z ^[[36;1m  --min-gm-margin "0.0" \^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1339602Z ^[[36;1m  ${OPT_FLAG}^[[0m
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1371594Z shell: /usr/bin/bash -e {0}
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1371864Z env:
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1372142Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1372605Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1373054Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1373455Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1373841Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1374246Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:23:57.1374985Z ##[endgroup]
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5600985Z Traceback (most recent call last):
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5616582Z   File "<frozen runpy>", line 203, in _run_module_as_main
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5617141Z   File "<frozen runpy>", line 88, in _run_code
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5618068Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/build_submission.py", line 844, in <module>
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5618970Z     raise SystemExit(main())
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5619231Z                      ~~~~^^
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5620067Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/build_submission.py", line 816, in main
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5620940Z     summary = build_and_verify_submission(
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5621266Z         work_dir=args.work_dir,
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5621516Z     ...<12 lines>...
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5621757Z         min_gm_margin=args.min_gm_margin,
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5622042Z     )
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5622865Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/build_submission.py", line 504, in build_and_verify_submission
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.5624252Z     raise BuildSubmissionError(f"All candidates failed Stage A verification for task '{task}'.")
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.6036544Z BuildSubmissionError: All candidates failed Stage A verification for task 'invsqrt'.
+build-and-optimize	Build, optimize, and multi-salt verify submission.zip	2026-12-08T05:24:14.6039625Z ##[error]Process completed with exit code 1.
