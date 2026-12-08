@@ -1,11 +1,11 @@
 # Top-10 Kaggle Entries Analysis Report
 
 - **Competition:** `google-verifiable-quantum-circuit-compilation` (`competitionId=161954`)
-- **Analyzed (UTC):** `2026-12-08T04:34:51.910321+00:00`
+- **Analyzed (UTC):** `2026-12-08T05:53:41.819707+00:00`
 - **Entries Analyzed:** `10`
 - **Best Public Claimed Score:** `33.62521`
-- **Target Private SOTA Score:** `> 35.60678`
-- **Required Product Cost-Ratio Multiplier:** `1.1874x` (**`+18.74%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
+- **Target Private SOTA Score:** `> 35.49916`
+- **Required Product Cost-Ratio Multiplier:** `1.1767x` (**`+17.67%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
 
 ---
 
@@ -33,27 +33,27 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 | 4 | `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521` | 33.62521 | `ok` | 102 | 10 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
 | 5 | `alexchilton/33-63-lb-which-circuits-survive-private-salt` | 33.62347 | `ok` | 118 | 1 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
 | 6 | `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex` | 33.62521 | `ok` | 111 | 20 | 1 / 1 / 2 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 7 | `mzishran/google-quantum-ai-short-loader-and-exact-refit` | 33.62502 | `ok` | 27 | 4 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 7 | `mzishran/google-quantum-ai-short-loader-and-exact-refit` | 33.62502 | `ok` | 28 | 4 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
 | 8 | `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader` | 33.62502 | `ok` | 57 | 4 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 9 | `ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc` | 33.29009 | `empty_output` | 19 | 0 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 10 | `lestep/vqcc-hybrid-v36` | 33.29000 | `ok` | 4 | 97 | 1 / 1 / 4 | qubit compaction / wire reuse, gauge rotation / one-norm refit, loader / QROM / tree compression |
+| 9 | `ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc` | 33.29009 | `empty_output` | 20 | 0 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 10 | `lestep/vqcc-hybrid-v36` | 33.29000 | `empty_output` | 4 | 0 | 0 / 0 / 0 | qubit compaction / wire reuse, gauge rotation / one-norm refit, loader / QROM / tree compression |
 
 ---
 
 ## 3. Unique Candidate Artifacts & Deduplication Summary
 
 ### `invsqrt` (1 unique SHA-256 artifact(s))
-- `19ac00a3612d...` referenced by: `prvsiyan/verifier-guided-quantum-circuit-optimization`, `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`, `lestep/vqcc-hybrid-v36`
+- `19ac00a3612d...` referenced by: `prvsiyan/verifier-guided-quantum-circuit-optimization`, `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`
 
 ### `dqi` (2 unique SHA-256 artifact(s))
-- `0af13d330e75...` referenced by: `prvsiyan/verifier-guided-quantum-circuit-optimization`, `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`, `lestep/vqcc-hybrid-v36`
+- `0af13d330e75...` referenced by: `prvsiyan/verifier-guided-quantum-circuit-optimization`, `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`
 - `3fb3bafb43fe...` referenced by: `prvsiyan/verifier-guided-quantum-circuit-optimization`
 
 ### `dfthcsos` (5 unique SHA-256 artifact(s))
 - `c31683db370d...` referenced by: `prvsiyan/verifier-guided-quantum-circuit-optimization`, `prvsiyan/verifier-guided-quantum-circuit-optimization`, `prvsiyan/verifier-guided-quantum-circuit-optimization`
 - `27ee56ef7383...` referenced by: `prvsiyan/verifier-guided-quantum-circuit-optimization`
 - `91b65cdf2bee...` referenced by: `prvsiyan/verifier-guided-quantum-circuit-optimization`
-- `738527f3287c...` referenced by: `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`, `lestep/vqcc-hybrid-v36`, `lestep/vqcc-hybrid-v36`, `lestep/vqcc-hybrid-v36`, `lestep/vqcc-hybrid-v36`
+- `738527f3287c...` referenced by: `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `kozykappa/vqcc-33-62521-sota-apex-tightness-audit`, `areebbb/qai-trim-the-loader-tune-the-circuit-33-62521`, `alexchilton/33-63-lb-which-circuits-survive-private-salt`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `ozertuu/google-quantum-ai-vqcc-33-62521-sota-apex`, `mzishran/google-quantum-ai-short-loader-and-exact-refit`, `mizeroluckygall/quantum-circuits-33-62521-one-norm-kink-loader`
 - `556125f9099b...` referenced by: `dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction`
 
 ---
@@ -126,7 +126,7 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #7 — `mzishran/google-quantum-ai-short-loader-and-exact-refit`
 - **Title:** Google Quantum AI | Short Loader and Exact Refit
-- **Author:** `Mirza Ishran` | **Votes:** `27` | **Output Status:** `ok`
+- **Author:** `Mirza Ishran` | **Votes:** `28` | **Output Status:** `ok`
 - **Claimed Score:** `33.625024` | **Extracted Metrics:** `{"gm_score": 33.62521}`
 - **Notebook:** `code_cells=3`, `markdown_cells=4`, `log_lines=59`, `output_files=4`
 - **Data Sources:** `datasets=3`, `kernels=2`
@@ -146,7 +146,7 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #9 — `ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc`
 - **Title:** VQCC EDA, errors, ablation, explainability, etc
-- **Author:** `Ghazaros Barseghyan` | **Votes:** `19` | **Output Status:** `empty_output`
+- **Author:** `Ghazaros Barseghyan` | **Votes:** `20` | **Output Status:** `empty_output`
 - **Claimed Score:** `33.29009` | **Extracted Metrics:** `{"gm_score": 33.29009}`
 - **Notebook:** `code_cells=20`, `markdown_cells=23`, `log_lines=0`, `output_files=0`
 - **Data Sources:** `datasets=1`, `kernels=0`
@@ -154,19 +154,14 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 ### #10 — `lestep/vqcc-hybrid-v36`
 - **Title:** VQCC  Hybrid V36
-- **Author:** `Leonid Stepanov` | **Votes:** `4` | **Output Status:** `ok`
-- **Claimed Score:** `33.29` | **Extracted Metrics:** `{"gm_score": 244258684.73074841}`
-- **Notebook:** `code_cells=1`, `markdown_cells=2`, `log_lines=311`, `output_files=97`
+- **Author:** `Leonid Stepanov` | **Votes:** `4` | **Output Status:** `empty_output`
+- **Claimed Score:** `33.29` | **Extracted Metrics:** `{"gm_score": 33.29}`
+- **Notebook:** `code_cells=1`, `markdown_cells=2`, `log_lines=0`, `output_files=0`
 - **Data Sources:** `datasets=0`, `kernels=5`
-- **JSON Receipts/Audits:** `_res_alexchilton_dfthcsos_default.json`, `_res_alexchilton_dfthcsos_private_alpha.json`, `_res_alexchilton_dfthcsos_private_beta.json`, `_res_alexchilton_dfthcsos_private_gamma.json`, `_res_alexchilton_dqi_default.json`, `_res_alexchilton_dqi_private_alpha.json`, `_res_alexchilton_dqi_private_beta.json`, `_res_alexchilton_dqi_private_gamma.json`, `_res_alexchilton_invsqrt_default.json`, `_res_alexchilton_invsqrt_private_alpha.json`, `_res_alexchilton_invsqrt_private_beta.json`, `_res_alexchilton_invsqrt_private_gamma.json`, `_res_goodpjw2008_dfthcsos_default.json`, `_res_goodpjw2008_dfthcsos_private_alpha.json`, `_res_goodpjw2008_dfthcsos_private_beta.json`, `_res_goodpjw2008_dfthcsos_private_gamma.json`, `_res_goodpjw2008_dqi_default.json`, `_res_goodpjw2008_dqi_private_alpha.json`, `_res_goodpjw2008_dqi_private_beta.json`, `_res_goodpjw2008_dqi_private_gamma.json`, `_res_goodpjw2008_invsqrt_default.json`, `_res_goodpjw2008_invsqrt_private_alpha.json`, `_res_goodpjw2008_invsqrt_private_beta.json`, `_res_goodpjw2008_invsqrt_private_gamma.json`, `_res_hybrid_dfthcsos_default.json`, `_res_hybrid_dfthcsos_private_alpha.json`, `_res_hybrid_dfthcsos_private_beta.json`, `_res_hybrid_dfthcsos_private_gamma.json`, `_res_hybrid_dqi_default.json`, `_res_hybrid_dqi_private_alpha.json`, `_res_hybrid_dqi_private_beta.json`, `_res_hybrid_dqi_private_gamma.json`, `_res_hybrid_invsqrt_default.json`, `_res_hybrid_invsqrt_private_alpha.json`, `_res_hybrid_invsqrt_private_beta.json`, `_res_hybrid_invsqrt_private_gamma.json`, `verified_cache.json`
-- **DF-THC Factorization (`downloads/top10/10_lestep__vqcc-hybrid-v36/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=738527f3287c`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-- **DF-THC Factorization (`downloads/top10/10_lestep__vqcc-hybrid-v36/output/hybrid/dfthcsos`):** `angles=15`, `npz_sha256=738527f3287c`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-- **DF-THC Factorization (`downloads/top10/10_lestep__vqcc-hybrid-v36/output/portfolios/alexchilton/dfthcsos`):** `angles=15`, `npz_sha256=738527f3287c`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-- **DF-THC Factorization (`downloads/top10/10_lestep__vqcc-hybrid-v36/output/portfolios/goodpjw2008/dfthcsos`):** `angles=15`, `npz_sha256=738527f3287c`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
 
 ---
 
-## 5. Bottlenecks, Private-Salt Risk & Optimization Strategy (`> 35.60678`)
+## 5. Bottlenecks, Private-Salt Risk & Optimization Strategy (`> 35.49916`)
 
 ### 5.1 Benchmark Bottlenecks
 1. **`invsqrt` (Benchmark I):** Current public frontier sits near `~60,128` (`Q=37`, ratio `~34.54`).
@@ -185,4 +180,4 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
   - `error_1 <= 0.019995` and `error_2 <= 0.019995` (strictly below `0.020` Ha)
   - `E_gap >= 3.914900` Ha (strictly above `3.914898` Ha)
   - `Lambda >= 49.0001` (strictly above `49.0`)
-  - `dqi` `0` failed shots across all tested salts; together with the other task costs this must yield `worst_salt_gm_score > 35.60678`.
+  - `dqi` `0` failed shots across all tested salts; together with the other task costs this must yield `worst_salt_gm_score > 35.49916`.
