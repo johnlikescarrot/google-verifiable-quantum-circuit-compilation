@@ -269,7 +269,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Report the per-task gap to a target VQCC score")
     ap.add_argument("--summary", default="artifacts/verification_summary.json")
-    ap.add_argument("--target", type=float, default=35.49916)
+    ap.add_argument("--target", type=float, default=35.60678)
     ap.add_argument("--salt", default=None, help="salt key to analyse (default: default salt)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--out", default=None)
