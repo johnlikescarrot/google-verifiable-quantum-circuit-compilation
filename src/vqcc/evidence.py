@@ -56,6 +56,13 @@ TASK_FIELDS: tuple[str, ...] = (
     "lambda_raw",
 )
 
+#: Fields that must be measured for a task's cost to be explainable at all.
+REQUIRED_FIELDS: dict[str, tuple[str, ...]] = {
+    "invsqrt": ("num_qubits", "toffoli_count"),
+    "dqi": ("num_qubits", "toffoli_count", "failed_shots"),
+    "dfthcsos": ("toffoli_count", "lambda_eff"),
+}
+
 #: Extra task metrics carried only inside the verifier's raw payload.
 RAW_FIELDS: dict[str, tuple[str, ...]] = {
     "invsqrt": ("num_qubits", "toffoli_count", "t_count", "rotation_count", "min_margin_units"),
@@ -328,9 +335,12 @@ def build_ledger(
             "fields": {k: v for k, v in obs.fields.items() if v is not None},
             "unmeasured_fields": sorted(k for k, v in obs.fields.items() if v is None),
         }
-        for key in ("num_qubits", "toffoli_count", "failed_shots", "lambda_eff"):
+        for key in REQUIRED_FIELDS[task]:
             if obs.fields.get(key) is None:
-                missing.append(f"{task}: {key} not measured in the selected observation")
+                missing.append(
+                    f"{task}: {key} not measured in the selected observation "
+                    f"({obs.source} salt {obs.salt!r})"
+                )
 
     # Which distinct costs were observed per task (draw sensitivity is real).
     spreads: dict[str, list[float]] = {t: [] for t in TASKS}
@@ -338,9 +348,32 @@ def build_ledger(
         if obs.cost is not None and obs.ok:
             spreads[obs.task].append(obs.cost)
 
+    # A task whose measured cost varies by more than 5% across sources is a
+    # regression signal (e.g. one build shipped the 3.36e9-ratio dfthcsos
+    # baseline instead of the 2.44e8 frontier), not draw noise.
+    regressions: list[dict[str, Any]] = []
+    for task, values in spreads.items():
+        if len(values) < 2:
+            continue
+        lo, hi = min(values), max(values)
+        if lo <= 0 or hi / lo <= 1.05:
+            continue
+        worst = max(observations, key=lambda o: (o.cost or 0.0) if o.task == task else -1.0)
+        regressions.append(
+            {
+                "task": task,
+                "best_cost": lo,
+                "worst_cost": hi,
+                "ratio": hi / lo,
+                "worst_source": worst.source,
+                "worst_salt": worst.salt,
+            }
+        )
+
     return {
         "generated_at_utc": _now_utc(),
         "target_gm": float(target),
+        "regressions": regressions,
         "sources": [label for label, _ in summaries],
         "manifest": manifest_provenance(manifest_path) if manifest_path else None,
         "observations": len(observations),
@@ -465,6 +498,38 @@ def render_markdown(ledger: Mapping[str, Any]) -> str:
                 ]
             )
 
+    regs = ledger.get("regressions") or []
+    if regs:
+        lines.extend(["", "## Measured regressions across published archives", ""])
+        lines.append("| task | best cost | worst cost | worst/best | worst source | salt |")
+        lines.append("| :--- | ---: | ---: | ---: | :--- | :--- |")
+        for r in regs:
+            lines.append(
+                f"| `{r['task']}` | `{r['best_cost']:.6g}` | `{r['worst_cost']:.6g}` | "
+                f"`{r['ratio']:.3f}x` | `{r['worst_source']}` | `{r['worst_salt']!r}` |"
+            )
+        lines.append("")
+        lines.append(
+            "A published archive more than 5% worse on a task is a regression, not draw "
+            "noise; it must never be submitted in place of the best measured archive."
+        )
+
+    unreachable = ledger.get("unreachable_release_assets") or []
+    if unreachable:
+        lines.extend(
+            [
+                "",
+                "## Release assets this run could not fetch",
+                "",
+                "These releases *do* publish `verification_summary.json`, but the download",
+                "endpoint (`release-assets.githubusercontent.com`) was unreachable from this",
+                "environment, so their archives were **not** audited here. Re-run in a",
+                "network-unrestricted environment (e.g. the Actions runner) to include them.",
+                "",
+            ]
+        )
+        lines.extend(f"- `{tag}`" for tag in unreachable)
+
     missing = ledger.get("missing") or []
     lines.extend(["", "## What is not measured (blocking for any record claim)", ""])
     if missing:
@@ -493,25 +558,58 @@ def download_release_summary(tag: str, directory: Path) -> Path | None:
     )
     path = directory / "verification_summary.json"
     if proc.returncode != 0 or not path.is_file():
-        return None
+        # Fallback: the Release *asset* URL (release-assets.githubusercontent.com)
+        # can be unreachable from restricted sandboxes; read the asset metadata and
+        # report why, instead of silently pretending the summary does not exist.
+        assets = subprocess.run(
+            ["gh", "api", f"repos/{{owner}}/{{repo}}/releases/tags/{tag}"],
+            capture_output=True,
+            text=True,
+        )
+        if assets.returncode != 0:
+            return None
+        try:
+            payload = json.loads(assets.stdout)
+        except json.JSONDecodeError:
+            return None
+        names = [a.get("name") for a in payload.get("assets", [])]
+        if "verification_summary.json" not in names:
+            return None
+        err = (proc.stderr or proc.stdout or "").strip().splitlines()
+        detail = err[-1][:200] if err else "unknown download error"
+        raise RuntimeError(f"{tag}: verification_summary.json exists but download failed: {detail}")
     return path
 
 
 def release_tags_with_summary(limit: int = 60) -> list[str]:
-    """List release tags (newest first) via ``gh``; empty list when unavailable."""
-    proc = subprocess.run(
-        ["gh", "release", "list", "--limit", str(limit), "--json", "tagName,createdAt"],
-        capture_output=True,
-        text=True,
-    )
-    if proc.returncode != 0:
-        return []
-    try:
-        rows = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        return []
-    rows.sort(key=lambda r: r.get("createdAt", ""), reverse=True)
-    return [r["tagName"] for r in rows if r.get("tagName")]
+    """List release tags (newest first) via the GitHub REST API; [] if unavailable.
+
+    ``gh release list --json`` is not available in every ``gh`` build, so the API
+    is used directly (``GH_TOKEN`` is honoured by ``gh api``).
+    """
+    out: list[str] = []
+    page = 1
+    while len(out) < limit:
+        proc = subprocess.run(
+            ["gh", "api", f"repos/{{owner}}/{{repo}}/releases?per_page=100&page={page}"],
+            capture_output=True,
+            text=True,
+        )
+        if proc.returncode != 0:
+            return out
+        try:
+            rows = json.loads(proc.stdout)
+        except json.JSONDecodeError:
+            return out
+        if not isinstance(rows, list) or not rows:
+            return out
+        rows = [r for r in rows if r.get("tag_name") and not r.get("draft")]
+        rows.sort(key=lambda r: r.get("created_at", ""), reverse=True)
+        out.extend(r["tag_name"] for r in rows)
+        if len(rows) < 100:
+            return out[:limit]
+        page += 1
+    return out[:limit]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -526,6 +624,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     summaries: list[tuple[str, Mapping[str, Any]]] = []
+    unreachable: list[str] = []
     for raw in args.summary:
         path = Path(raw)
         if not path.is_file():
@@ -541,7 +640,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     if tags:
         with tempfile.TemporaryDirectory() as tmp:
             for i, tag in enumerate(tags):
-                got = download_release_summary(tag, Path(tmp) / f"r{i}")
+                try:
+                    got = download_release_summary(tag, Path(tmp) / f"r{i}")
+                except RuntimeError as exc:
+                    unreachable.append(tag)
+                    print(f"unreachable asset: {exc}")
+                    continue
                 if got is None:
                     print(f"skip (no summary asset): {tag}")
                     continue
@@ -549,6 +653,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 got.unlink(missing_ok=True)
 
     ledger = build_ledger(summaries, target=args.target, manifest_path=args.manifest)
+    if unreachable:
+        ledger["unreachable_release_assets"] = unreachable
     md = render_markdown(ledger)
     for out, payload in ((args.out_md, md), (args.out_json, json.dumps(ledger, indent=2) + "\n")):
         path = Path(out)

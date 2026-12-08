@@ -171,3 +171,50 @@ def test_cost_spread_counts_distinct_draws() -> None:
     assert ledger["cost_spread"]["dqi"]["distinct"] == 2
     assert ledger["cost_spread"]["dqi"]["min"] == 3.05e11
     assert math.isclose(ledger["cost_spread"]["dqi"]["max"], 3.0501e11, rel_tol=1e-12)
+
+
+def test_regression_detection_flags_a_10x_worse_published_archive() -> None:
+    """One candidate release shipped the 3.36e9 dfthcsos baseline, not the frontier.
+
+    The ledger must surface such a published regression instead of silently
+    letting a later "best archive" selection reuse it.
+    """
+    good = _summary(
+        **{
+            "": {
+                "invsqrt": _task_block("invsqrt", 60127.7),
+                "dqi": _task_block("dqi", 3.05027e11),
+                "dfthcsos": _task_block("dfthcsos", 2.44259e8),
+            }
+        }
+    )
+    bad = _summary(
+        **{
+            "": {
+                "invsqrt": _task_block("invsqrt", 60127.7),
+                "dqi": _task_block("dqi", 3.05027e11),
+                "dfthcsos": _task_block("dfthcsos", 3.30661e9),
+            }
+        }
+    )
+    ledger = build_ledger([("release:good", good), ("release:bad", bad)], target=35.49916)
+    regs = {r["task"]: r for r in ledger["regressions"]}
+    assert set(regs) == {"dfthcsos"}
+    assert regs["dfthcsos"]["ratio"] == pytest.approx(3.30661e9 / 2.44259e8, rel=1e-6)
+    assert regs["dfthcsos"]["worst_source"] == "release:bad"
+    # The best archive still wins the ledger, and its GM is the frontier one.
+    assert ledger["chosen"]["dfthcsos"]["cost"] == 2.44259e8
+    md = render_markdown(ledger)
+    assert "Measured regressions" in md
+
+
+def test_manifest_provenance_does_not_repeat_the_declared_filter() -> None:
+    from vqcc.evidence import manifest_provenance
+
+    prov = manifest_provenance("analysis/top10_manifest.json")
+    if not prov.get("present"):
+        pytest.skip("manifest not checked out")
+    # The client cannot pass excludeNonAccessedDatasources to the kernels API, so the
+    # ledger must never assert the filter was applied.
+    assert prov["claimed_score_is_heuristic"] is True
+    assert "excludeNonAccessedDatasources" in prov["note"]
