@@ -45,46 +45,59 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p analysis/rounds
-          if [ -f harvested/verification_summary.json ]; then
-            cp harvested/verification_summary.json "analysis/rounds/build-${RUN_ID}.json"
-            echo "verification summary captured"
-            python - <<'PY'
-          import json
-          d = json.load(open("harvested/verification_summary.json"))
+          # upload-artifact preserves paths relative to the common ancestor of the
+          # listed files, so members may sit under harvested/artifacts/... and/or
+          # harvested/analysis/... (or flat at harvested/...). Locate by name.
+          find harvested -type f | sed -n '1,60p'
+          SUMMARY="$(find harvested -name verification_summary.json -type f | head -1 || true)"
+          RESULT="$(find harvested -name submission_result.json -type f | head -1 || true)"
+          ZIP="$(find harvested -name submission.zip -type f | head -1 || true)"
+          GAP="$(find harvested -name GAP_REPORT.md -type f | head -1 || true)"
+          ANA="$(find harvested -name ANALYSIS_REPORT.md -type f | head -1 || true)"
+          ANAT="$(find harvested -name CIRCUIT_ANATOMY.md -type f | head -1 || true)"
+          if [ -n "$SUMMARY" ]; then
+            cp "$SUMMARY" "analysis/rounds/build-${RUN_ID}.json"
+            python - "$SUMMARY" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
           print("worst_salt_gm_score:", d.get("worst_salt_gm_score"))
           print("all_salts_pass:", d.get("all_salts_pass"))
           print("sha256:", d.get("submission_zip_sha256"))
           PY
+          else
+            echo "::warning::verification_summary.json not found in artifact"
           fi
-          if [ -f harvested/submission_result.json ]; then
-            cp harvested/submission_result.json "analysis/rounds/submit-${RUN_ID}.json"
+          [ -n "$RESULT" ] && cp "$RESULT" "analysis/rounds/submit-${RUN_ID}.json"
+          [ -n "$GAP" ] && cp "$GAP" analysis/GAP_REPORT.md
+          [ -n "$ANA" ] && cp "$ANA" analysis/ANALYSIS_REPORT.md
+          [ -n "$ANAT" ] && cp "$ANAT" analysis/CIRCUIT_ANATOMY.md
+          # Stage the zip for the release step under a stable name; never committed.
+          if [ -n "$ZIP" ]; then
+            mkdir -p /tmp/record-evidence
+            cp "$ZIP" /tmp/record-evidence/submission.zip
+            [ -n "$SUMMARY" ] && cp "$SUMMARY" /tmp/record-evidence/verification_summary.json
+            [ -n "$RESULT" ] && cp "$RESULT" /tmp/record-evidence/submission_result.json
           fi
-          for base in GAP_REPORT.md ANALYSIS_REPORT.md CIRCUIT_ANATOMY.md; do
-            if [ -f "harvested/$base" ]; then
-              cp "harvested/$base" "analysis/$base"
-            fi
-          done
-          ls -la harvested | sed -n '1,30p'
-          rm -f harvested/submission.zip
+          rm -rf harvested
 
       - name: Publish the skipped candidate Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          if [ ! -f harvested/submission.zip ]; then
+          if [ ! -f /tmp/record-evidence/submission.zip ]; then
             echo "No submission.zip in the artifact; skipping release."
             exit 0
           fi
-          SHA12="$(sha256sum harvested/submission.zip | cut -c1-12)"
+          SHA12="$(sha256sum /tmp/record-evidence/submission.zip | cut -c1-12)"
           GM="n/a"
-          if [ -f harvested/verification_summary.json ]; then
-            GM="$(python -c "import json; print(json.load(open('harvested/verification_summary.json')).get('worst_salt_gm_score','n/a'))")"
+          if [ -f /tmp/record-evidence/verification_summary.json ]; then
+            GM="$(python -c "import json; print(json.load(open('/tmp/record-evidence/verification_summary.json')).get('worst_salt_gm_score','n/a'))")"
           fi
           TAG="record-${SHA12}"
-          FILES=(harvested/submission.zip)
-          [ -f harvested/verification_summary.json ] && FILES+=(harvested/verification_summary.json)
-          [ -f harvested/submission_result.json ] && FILES+=(harvested/submission_result.json)
+          FILES=(/tmp/record-evidence/submission.zip)
+          [ -f /tmp/record-evidence/verification_summary.json ] && FILES+=(/tmp/record-evidence/verification_summary.json)
+          [ -f /tmp/record-evidence/submission_result.json ] && FILES+=(/tmp/record-evidence/submission_result.json)
           NOTES="sha256=${SHA12} worst_salt_gm=${GM} target=35.60678 source_run=${{ inputs.run_id }} (submit skipped: daily quota exhausted)"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber
