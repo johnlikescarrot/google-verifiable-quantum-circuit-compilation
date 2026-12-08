@@ -110,25 +110,8 @@ jobs:
           gh release download "$TAG" -p "submission.zip" -D downloads/archive --clobber
           gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
           echo "TAG=$TAG" >> "$GITHUB_ENV"
-          python - <<'PY'
-          import json, shutil, zipfile
-          from pathlib import Path
-          z = Path("downloads/archive/submission.zip")
-          out = Path("downloads/archive/unpacked")
-          with zipfile.ZipFile(z) as zf:
-              names = zf.namelist()
-              print(f"{len(names)} members; first 5: {names[:5]}")
-              zf.extractall(out)
-          subs = list(out.rglob("submission.npz"))
-          if not subs:
-              raise SystemExit("::error::no submission.npz inside the archive")
-          print("dfthcsos dir:", subs[0].parent)
-          Path("downloads/archive/dfthcsos_dir.txt").write_text(str(subs[0].parent))
-          n_ang = len(list(subs[0].parent.glob("angle_k_*")))
-          print(f"ANGLE family members: {n_ang}")
-          data = Path("artifacts/lambda_inputs.json")
-          data.write_text(json.dumps({"dfthcsos_dir": str(subs[0].parent), "angles": n_ang}, indent=2))
-          PY
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner unpack downloads/archive/submission.zip \
+            || exit 1
 
       - name: Cache competition bundle
         uses: actions/cache@v4
@@ -140,46 +123,18 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          set -euo pipefail
-          python - <<'PY'
-          import sys, time
-          from pathlib import Path
-          from vqcc.kaggle_client import KaggleClient
-
-          need = not Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump").is_file()
-          need = need or not Path("downloads/competition/kickmix/kickmix.so").is_file()
-          if not need:
-              print("competition bundle already present.")
-              raise SystemExit(0)
-          client = KaggleClient(work_dir=".")
-          last = None
-          for attempt in (1, 2, 3):
-              try:
-                  files = client.download_competition_files(output_dir="downloads")
-                  print(f"downloaded {len(files)} files")
-                  last = None
-                  break
-              except Exception as exc:
-                  last = exc
-                  print(f"attempt {attempt}: {type(exc).__name__}: {exc}")
-                  time.sleep(30 * attempt)
-          if last is not None:
-              print(f"::error::competition bundle fetch failed: {last}")
-              sys.exit(1)
-          PY
+          set -uo pipefail
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner bundle \
+            > artifacts/bundle.log 2>&1 || true
+          cat artifacts/bundle.log || true
+          test -f downloads/competition/verifiers/dfthcsos/verify.py || \
+            echo "::warning::verifier sources still missing; the search will degrade to relative mode"
 
       - name: Run the Lambda-frontier search
         run: |
           set -uo pipefail
-          DIR="$(cat downloads/archive/dfthcsos_dir.txt)"
           mkdir -p artifacts
-          PYTHONPATH=src python -m vqcc.frontier_search \
-            --submission "$DIR" \
-            --verifiers downloads/competition/verifiers \
-            --brot "${{ inputs.brot || '7' }}" \
-            --record "${{ inputs.record_gm || '35.60678' }}" \
-            --top-k "${{ inputs.top_k || '10' }}" \
-            --out artifacts/lambda_search.json \
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner search \
             > artifacts/lambda_search.log 2>&1 || true
           if [ -f artifacts/lambda_search.json ]; then
             echo "search report written"
@@ -194,15 +149,7 @@ jobs:
         run: |
           set -uo pipefail
           DIR="$(cat downloads/archive/dfthcsos_dir.txt)"
-          PYTHONPATH=src python -m vqcc.lambda_refit \
-            --submission "$DIR" \
-            --verifiers downloads/competition/verifiers \
-            --brot "${{ inputs.brot || '7' }}" \
-            --mode both \
-            --h2-mode "${{ inputs.h2_mode || 'match' }}" \
-            --top-k 12 \
-            --write-best artifacts/dfthcsos_collapsed \
-            --out artifacts/lambda_refit.json \
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner refit \
             > artifacts/lambda_refit.log 2>&1 || true
           if [ ! -f artifacts/lambda_refit.json ]; then
             echo "::warning::refit produced no report; last 60 log lines follow"
@@ -214,25 +161,9 @@ jobs:
         if: inputs.run_refit
         run: |
           set -uo pipefail
-          if [ ! -d artifacts/dfthcsos_collapsed ]; then
-            echo "::warning::no collapse candidate to verify"
-            exit 0
-          fi
-          PYTHONPATH=src python - <<'PY'
-          import json
-          from pathlib import Path
-
-          from vqcc.verifier_runner import VerifierPaths, VerifierRunner
-
-          paths = VerifierPaths.discover(".")
-          runner = VerifierRunner(paths)
-          res = runner.verify_dfthcsos("artifacts/dfthcsos_collapsed", salt="")
-          Path("artifacts/collapse_verify.json").write_text(
-              json.dumps(res, indent=2, default=str) + "\n", encoding="utf-8"
-          )
-          print(json.dumps({k: res.get(k) for k in
-                            ("status", "cost", "ratio", "num_qubits", "error")}, indent=2))
-          PY
+          PYTHONPATH=src python -m vqcc.tools.lambda_search_runner verify \
+            > artifacts/collapse_verify.log 2>&1 || true
+          cat artifacts/collapse_verify.log || true
           exit 0
 
       - name: Regenerate the Lambda-frontier report
