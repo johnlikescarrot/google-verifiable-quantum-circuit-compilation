@@ -136,7 +136,9 @@ jobs:
             else
               rm -rf "artifacts/releases/$i"
             fi
-            [ "$i" -ge 4 ] && break
+            if [ "$i" -ge 4 ]; then
+              break
+            fi
           done
           python - <<'PY'
           import json, shutil, zipfile
@@ -165,6 +167,10 @@ jobs:
               if best is None or z.stat().st_size > best[0]:
                   best = (z.stat().st_size, z, tag)
           if best is None:
+              cands = [str(p) for p in sorted(root.rglob("submission.zip"))]
+              Path("artifacts/release_pick.txt").write_text(
+                  "NO CANDIDATE\ncandidates:\n" + "\n".join(cands) + "\n"
+              )
               raise SystemExit("no release archive with a dfthcsos/ tree")
           target = root / "incumbent"
           if target.exists():
@@ -174,9 +180,13 @@ jobs:
               zf.extractall(target)
           print(f"incumbent from {best[2]}: sizes {[ (p.name, p.stat().st_size) for p in sorted(target.glob('*')) ]}")
           Path("artifacts/incumbent_tag.txt").write_text(best[2] + "\n")
+          Path("artifacts/release_pick.txt").write_text(
+              f"picked {best[2]} ({best[1].stat().st_size} bytes)\n"
+          )
           PY
 
       - name: Sweep the exact volume model (free, no verification)
+        if: always()
         run: |
           set -euo pipefail
           PYTHONPATH=src python - <<'PY' | tee artifacts/volume_sweep.txt
@@ -212,6 +222,7 @@ jobs:
           PY
 
       - name: Joint re-factorization attempts with the official acceptance tests
+        if: always()
         run: |
           set +e
           PYTHONPATH=src python - <<'PY' 2>&1 | tee artifacts/refactor_attempts.txt
@@ -313,6 +324,7 @@ jobs:
           fi
 
       - name: Summarize
+        if: always()
         run: |
           python - <<'PY'
           import json
@@ -345,6 +357,7 @@ jobs:
             artifacts/volume_sweep.txt
             artifacts/refactor_attempts.txt
             artifacts/refactor_results.json
+            artifacts/release_pick.txt
           if-no-files-found: warn
           retention-days: 14
 
