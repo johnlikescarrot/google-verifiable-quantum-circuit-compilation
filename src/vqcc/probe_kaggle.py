@@ -13,7 +13,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import random
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -24,6 +26,7 @@ from vqcc import COMPETITION_ID, COMPETITION_SLUG
 
 BASE = "https://www.kaggle.com/api/v1"
 TIMEOUT = 60
+_RETRYABLE = frozenset({429, 500, 502, 503, 504})
 
 
 def _session() -> requests.Session:
@@ -35,16 +38,42 @@ def _session() -> requests.Session:
     return s
 
 
-def _get(sess: requests.Session, path: str, **params: Any) -> Any:
+def _get_once(sess: requests.Session, path: str, **params: Any) -> tuple[int, Any]:
     url = f"{BASE}{path}"
     resp = sess.get(url, params=params or None, timeout=TIMEOUT)
     if resp.status_code >= 400:
-        return {"__error__": f"HTTP {resp.status_code}", "__url__": path,
-                "__body__": resp.text[:500]}
+        return resp.status_code, {"__error__": f"HTTP {resp.status_code}", "__url__": path,
+                                  "__body__": resp.text[:500]}
     try:
-        return resp.json()
+        return resp.status_code, resp.json()
     except ValueError:
-        return {"__error__": "non-json", "__url__": path, "__body__": resp.text[:500]}
+        return resp.status_code, {"__error__": "non-json", "__url__": path,
+                                  "__body__": resp.text[:500]}
+
+
+def _get(sess: requests.Session, path: str, **params: Any) -> Any:
+    """GET with bounded exponential backoff; this account is shared across sessions."""
+    attempts = 8
+    delay = 5.0
+    last: Any = {"__error__": "unreachable", "__url__": path}
+    for attempt in range(1, attempts + 1):
+        try:
+            status, payload = _get_once(sess, path, **params)
+        except (requests.exceptions.ConnectionError, requests.exceptions.Timeout) as exc:
+            last = {"__error__": f"network: {type(exc).__name__}", "__url__": path}
+            if attempt >= attempts:
+                return last
+            time.sleep(delay + random.uniform(0.0, 2.0))
+            delay = min(60.0, delay * 2.0)
+            continue
+        if status in _RETRYABLE and attempt < attempts:
+            retry_after = None
+            last = payload
+            time.sleep(delay + random.uniform(0.0, 2.0))
+            delay = min(60.0, delay * 2.0)
+            continue
+        return payload
+    return last
 
 
 def probe_leaderboard(sess: requests.Session, top: int = 60) -> dict[str, Any]:
