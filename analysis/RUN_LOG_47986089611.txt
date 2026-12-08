@@ -1,0 +1,69 @@
+# job log for run 47986089611
+47986089611 Submit Verified Archive completed/failure arena/0feae576-google-verifiable-quantum-circ workflow_dispatch
+
+submit	Submit to Kaggle and poll until scored	﻿2026-12-08T04:23:56.7737299Z ##[group]Run set -euo pipefail
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7737683Z ^[[36;1mset -euo pipefail^[[0m
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7737851Z ^[[36;1mPYTHONPATH=src python -m vqcc.submit_archive \^[[0m
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7738054Z ^[[36;1m  --zip artifacts/submission.zip \^[[0m
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7738346Z ^[[36;1m  --description "vqcc best verified frontier portfolio GM 33.625019 (best-known archive, 2026-12-08 submit)" \^[[0m
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7738672Z ^[[36;1m  --out "analysis/rounds/submission-${GITHUB_RUN_ID}.json" \^[[0m
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7738879Z ^[[36;1m  --poll-timeout "$(( 75 * 60 ))"^[[0m
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7765360Z shell: /usr/bin/bash -e {0}
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7765499Z env:
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7765655Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7765895Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7766128Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7766475Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7766728Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7766941Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7767259Z   KAGGLE_API_TOKEN: ***
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:56.7767388Z ##[endgroup]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:57.8508099Z 
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:57.9569212Z   0%|          | 0.00/144M [00:00<?, ?B/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:58.0832149Z   0%|          | 400k/144M [00:00<00:39, 3.87MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:58.1888047Z   5%|▍         | 7.14M/144M [00:00<00:03, 36.7MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:58.3170787Z  12%|█▏        | 17.8M/144M [00:00<00:02, 66.3MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:58.4569715Z  17%|█▋        | 24.2M/144M [00:00<00:02, 60.3MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:58.5905086Z  21%|██        | 30.0M/144M [00:00<00:02, 53.7MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:58.6922163Z  24%|██▍       | 35.2M/144M [00:00<00:02, 49.3MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:58.8218507Z  28%|██▊       | 40.0M/144M [00:00<00:02, 49.3MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:58.9494559Z  31%|███       | 44.9M/144M [00:00<00:02, 45.8MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:59.0735716Z  35%|███▍      | 50.4M/144M [00:01<00:02, 45.8MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:59.1942858Z  39%|███▊      | 56.0M/144M [00:01<00:02, 46.1MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:59.3201038Z  43%|████▎     | 61.5M/144M [00:01<00:01, 46.8MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:59.4462279Z  46%|████▋     | 67.0M/144M [00:01<00:01, 46.4MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:59.5641727Z  50%|█████     | 72.6M/144M [00:01<00:01, 46.4MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:59.6879340Z  54%|█████▍    | 78.2M/144M [00:01<00:01, 47.6MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:59.8062678Z  58%|█████▊    | 83.8M/144M [00:01<00:01, 47.3MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:23:59.9268875Z  62%|██████▏   | 89.4M/144M [00:01<00:01, 48.1MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:00.0443148Z  66%|██████▌   | 94.8M/144M [00:02<00:01, 47.8MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:00.1595543Z  70%|██████▉   | 100M/144M [00:02<00:00, 48.6MB/s] 
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:00.2745940Z  73%|███████▎  | 106M/144M [00:02<00:00, 49.4MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:00.3882764Z  77%|███████▋  | 112M/144M [00:02<00:00, 49.5MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:00.5018508Z  81%|████████  | 117M/144M [00:02<00:00, 49.9MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:00.6170430Z  85%|████████▍ | 123M/144M [00:02<00:00, 50.2MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:00.7297307Z  89%|████████▉ | 128M/144M [00:02<00:00, 50.4MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:00.8425111Z  93%|█████████▎| 134M/144M [00:02<00:00, 50.6MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:01.2769130Z  96%|█████████▋| 139M/144M [00:02<00:00, 51.2MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:24:01.2769595Z 100%|██████████| 144M/144M [00:03<00:00, 44.2MB/s]
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4067299Z Traceback (most recent call last):
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4079653Z   File "<frozen runpy>", line 203, in _run_module_as_main
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4079964Z   File "<frozen runpy>", line 88, in _run_code
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4080408Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/submit_archive.py", line 199, in <module>
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4080818Z     sys.exit(main())
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4080982Z              ~~~~^^
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4081352Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/submit_archive.py", line 193, in main
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4082102Z     out.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4082315Z                    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4082598Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/__init__.py", line 242, in dumps
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4082842Z     **kw).encode(obj)
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4082962Z           ~~~~~~^^^^^
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4083186Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/encoder.py", line 202, in encode
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4083441Z     chunks = self.iterencode(o, _one_shot=True)
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4083893Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/encoder.py", line 263, in iterencode
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4084274Z     return _iterencode(o, 0)
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4084649Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/json/encoder.py", line 182, in default
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4084945Z     raise TypeError(f'Object of type {o.__class__.__name__} '
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4085145Z                     f'is not JSON serializable')
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4085357Z TypeError: Object of type SubmissionStatus is not JSON serializable
+submit	Submit to Kaggle and poll until scored	2026-12-08T04:46:05.4430866Z ##[error]Process completed with exit code 1.
