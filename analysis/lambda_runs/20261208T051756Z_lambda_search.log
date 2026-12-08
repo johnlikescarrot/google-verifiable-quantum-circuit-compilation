@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/tools/lambda_search_runner.py", line 140, in main
+    print(json.dumps(run_search(info["dfthcsos_dir"], 7, 35.60678, 10), indent=2))
+                     ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/tools/lambda_search_runner.py", line 92, in run_search
+    return {"exit": search_main(argv), "verifiers_dir": str(vdir)}
+                    ~~~~~~~~~~~^^^^^^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/frontier_search.py", line 389, in main
+    ref = load_reference_integrals(args.verifiers)
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/lambda_frontier.py", line 516, in load_reference_integrals
+    raise FileNotFoundError(f"verifier sources not present under {vdir / 'dfthcsos'}")
+FileNotFoundError: verifier sources not present under /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/competition/verifiers/dfthcsos
+
