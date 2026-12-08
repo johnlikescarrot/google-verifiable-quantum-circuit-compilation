@@ -1,0 +1,67 @@
+# job log for run 47988318637
+47988318637 Arena Submit Pipeline completed/failure main workflow_dispatch
+
+pipeline	Upload best submission.zip to Kaggle	﻿2026-12-08T04:43:42.7755363Z ##[group]Run set -euo pipefail
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7755988Z ^[[36;1mset -euo pipefail^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7757369Z ^[[36;1mARGS=(--zip artifacts/submission.zip --state state/best_submission.json --out artifacts/submission_result.json --poll-timeout 2400)^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7758736Z ^[[36;1mif [ -f artifacts/verification_summary.json ]; then^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7759548Z ^[[36;1m  ARGS+=(--summary artifacts/verification_summary.json)^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7760289Z ^[[36;1mfi^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7760909Z ^[[36;1mPYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}"^[[0m
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7802963Z shell: /usr/bin/bash -e {0}
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7803273Z env:
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7803603Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7804157Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7804657Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7805125Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7805629Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7806071Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7806478Z   REUSED_TAG: apex-dec6310efcbc
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7807269Z   KAGGLE_API_TOKEN: ***
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:43:42.7807569Z ##[endgroup]
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8157788Z Traceback (most recent call last):
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8182126Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/submission_guard.py", line 395, in list_submissions
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8183857Z     raw_items = self._retry_transport(
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8184515Z         lambda: api.competition_submissions(competition)
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8185649Z     )
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8187518Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/submission_guard.py", line 335, in _retry_transport
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8189128Z     return fn()
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8190576Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/submission_guard.py", line 396, in <lambda>
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8191786Z     lambda: api.competition_submissions(competition)
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8192247Z             ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8193242Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py", line 2562, in competition_submissions
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8194377Z     response = kaggle.competitions.competition_api_client.list_submissions(request)
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8195640Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/competitions/services/competition_api_service.py", line 47, in list_submissions
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8197234Z     return self._client.call("competitions.CompetitionApiService", "ListSubmissions", request, ApiListSubmissionsResponse)
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8198180Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8199131Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8200047Z     response = self._prepare_response(response_type, http_response)
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8201027Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8201833Z     http_response.raise_for_status()
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8202165Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8202898Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8203700Z     raise HTTPError(http_error_msg, response=self)
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8205408Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/ListSubmissions
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8206556Z 
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8206792Z The above exception was the direct cause of the following exception:
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8207448Z 
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8207595Z Traceback (most recent call last):
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8208088Z   File "<frozen runpy>", line 203, in _run_module_as_main
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8208596Z   File "<frozen runpy>", line 88, in _run_code
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8209636Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/arena_submit.py", line 290, in <module>
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8210648Z     raise SystemExit(main())
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8210984Z                      ~~~~^^
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8211819Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/arena_submit.py", line 267, in main
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8212673Z     result = submit_archive(
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8212951Z         zip_path=args.zip,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8213218Z     ...<7 lines>...
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8213476Z         poll_interval_s=args.poll_interval,
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8213781Z     )
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8214597Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/arena_submit.py", line 129, in submit_archive
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8215507Z     records = api.list_submissions(competition)
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8216472Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/submission_guard.py", line 401, in list_submissions
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8217861Z     raise SubmissionGuardError(
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8218294Z         f"Failed to list Kaggle submissions: {_redact_secret(str(exc), self._token)}"
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8218749Z     ) from exc
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.8219600Z vqcc.submission_guard.SubmissionGuardError: Failed to list Kaggle submissions: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/ListSubmissions
+pipeline	Upload best submission.zip to Kaggle	2026-12-08T04:46:23.9078791Z ##[error]Process completed with exit code 1.
