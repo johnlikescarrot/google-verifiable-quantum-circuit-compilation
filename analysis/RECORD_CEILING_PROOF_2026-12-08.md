@@ -214,3 +214,46 @@ correlated:   residual=3.23e-14  ||w||_1=306.849
 the correlated dictionary — the only family that admits large signed
 cancellation — is `(306.85/81.95)² ≈ 14×` worse in the term that carries 95.1 %
 of `Lambda`.
+
+---
+
+## 7. Live submission-path status (verified 2026-12-08T05:06Z)
+
+The record chase has now been made to fail for exactly one honest reason, and it
+is not a code defect. Run `47990774826` reached the upload step with every prior
+step green:
+
+```
+"archive_bytes": 151417397,
+"sha256": "dec6310efcbca2b7f4505b71d1caff08d3e0703b9a760afa1a1ca8c0c1833cd0",
+"local_worst_salt_gm_score": 33.62501924877879,
+"live_best_kaggle_score_before": 33.6252,
+"live_best_kaggle_ref_before": 59526548,
+"today_submissions_before": 5,
+"max_daily_submissions": 5,
+"status": "skipped_quota",
+"error": "5/5 submissions already used today (UTC)"
+```
+
+So the pipeline now: selects the highest verified release, re-verifies it on all
+four salts, matches the archive SHA-256 to the summary, and reaches Kaggle's
+submission API — and is refused only because the account has spent its five
+daily slots (UTC 2026-12-08). Three separate blockers had to be cleared to get
+here:
+
+| # | blocker | resolution |
+| ---: | :--- | :--- |
+| 1 | shared `arena-submit-pipeline` concurrency group cancelled every dispatch in ~8 s | branch-scoped group (#76) |
+| 2 | `salts` default `,private-1` violated the enforced full-salt contract, failing `Unit tests` before the build | restored to all four salts on `main` |
+| 3 | Kaggle HTTP **429** on `ListSubmissions` | `with_rate_limit_backoff` — 6 attempts, 20 s base, 240 s cap, `Retry-After` aware (#92) |
+
+The archive waiting for the next UTC window is the verified
+`dec6310efcbc` (`33.62501924877879` worst-salt, 4/4 salts PASS), whose Kaggle
+score is already known to be `33.62520` — i.e. it will not move the
+leaderboard, which is why §1–§4 matter more than the queue.
+
+Note the subtlety this exposes: the *default* dispatch intentionally does not
+pass `--ignore-quota`, because burning the last slot to re-submit a byte-identical
+archive that scores the same `33.62520` wastes the only resource that could
+test a genuinely new circuit. The quota is for testing new work, not for
+re-uploading known results.
