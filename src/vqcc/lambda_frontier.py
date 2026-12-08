@@ -506,6 +506,16 @@ def load_reference_integrals(verifiers_dir: Path | str) -> dict[str, Any]:
 
     if str(vdir) not in sys.path:
         sys.path.insert(0, str(vdir))
+    # `dfthcsos.verify` imports `kickmix` at module import time; make the
+    # simulator importable before pulling in the verifier package.
+    try:
+        from vqcc.optimizers import import_kickmix
+
+        import_kickmix(None)
+    except Exception:
+        kickmix_dir = (vdir.parent / "kickmix").resolve()
+        if kickmix_dir.is_dir() and str(kickmix_dir) not in sys.path:
+            sys.path.insert(0, str(kickmix_dir))
     from dfthcsos import verify as _verify  # type: ignore
 
     out: dict[str, Any] = {}
@@ -538,6 +548,14 @@ def load_inputs_object(submission_dir: Path | str, verifiers_dir: Path | str) ->
 
     if str(vdir) not in sys.path:
         sys.path.insert(0, str(vdir))
+    try:
+        from vqcc.optimizers import import_kickmix
+
+        import_kickmix(None)
+    except Exception:
+        kickmix_dir = (vdir.parent / "kickmix").resolve()
+        if kickmix_dir.is_dir() and str(kickmix_dir) not in sys.path:
+            sys.path.insert(0, str(kickmix_dir))
     from dfthcsos.verify import load_inputs, load_tree_edges  # type: ignore
 
     d = Path(submission_dir)

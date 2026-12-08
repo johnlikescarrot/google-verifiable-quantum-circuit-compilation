@@ -439,6 +439,14 @@ def load_bundle_reference(verifiers_dir: Path | str) -> dict[str, Any]:
     if str(vdir) not in sys.path:
         sys.path.insert(0, str(vdir))
     try:
+        from vqcc.optimizers import import_kickmix
+
+        import_kickmix(None)
+    except Exception:
+        kickmix_dir = (vdir.parent / "kickmix").resolve()
+        if kickmix_dir.is_dir() and str(kickmix_dir) not in sys.path:
+            sys.path.insert(0, str(kickmix_dir))
+    try:
         from dfthcsos import verify as _verify  # type: ignore
     except Exception:
         return {}
