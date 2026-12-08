@@ -233,6 +233,108 @@ def score(
     return {"cost": cost, "ratio": ref / cost if cost > 0 else 0.0}
 
 
+def brot_lever(
+    *,
+    R: int = 9,
+    B: int = 127,
+    C: int = 45,
+    brot_now: int = 7,
+    brot_candidates: Sequence[int] = (6, 5, 4),
+    angle_toffoli_per_pass: float = 3224.0,
+    angle_qubits: int = 128,
+    selection_qubits: int = 10,
+    lambda_eff: float = 46.861527858,
+    measured_T_total: float | None = None,
+    measured_Q_total: float | None = None,
+) -> dict[str, Any]:
+    """Price a `brot` reduction at unchanged angle words and unchanged weights.
+
+    Both halves of the metric move with ``beta = brot``:
+
+    * ``T_total`` drops by the Givens term ``2 (N-1)(2 brot - 1)`` — 300 Toffolis per
+      bit of `brot` at ``N = 76`` — plus whatever the inner state preparation sheds;
+    * ``Q_total`` drops by the ``J*brot`` word registers, but only for as long as
+      ``J*brot`` stays above ``n_angles``; ``J = ceil(75/brot)``, so ``J*brot`` is
+      77 at ``brot = 7`` and 75 at ``brot = 5`` (3 bits of `brot` are free).
+
+    The absolute ``Q_total`` this module models is *not* numerically equal to the
+    official one (the official ``heuristic_costs`` splits the state-preparation
+    persistence differently), so the returned table applies the **model deltas**
+    ``ΔT`` and ``ΔQ`` to a measured baseline whenever one is supplied. Pass
+    ``measured_T_total``/``measured_Q_total`` from a verified submission to get a
+    prediction that is anchored on the real metric.
+
+    The result is still an *upper bound on the gain*, because dropping `brot` bits
+    loses angle precision: the official verifier re-derives ``U`` from the coarser
+    words, which moves ``error_1``, ``error_2`` and ``E_gap``. Only the verifier can
+    settle that, which is why `optimize_dfthcsos` now materialises the re-quantized
+    ANGLE family instead of only rewriting ``angle_words`` in the npz.
+    """
+    def _costs(brot: int) -> dict[str, Any]:
+        return total_costs(
+            R=R,
+            B=B,
+            C=C,
+            brot=brot,
+            angle_toffoli_per_pass=angle_toffoli_per_pass,
+            angle_qubits=angle_qubits,
+            selection_qubits=selection_qubits,
+        )
+
+    base_model = _costs(int(brot_now))
+    base_T = float(measured_T_total) if measured_T_total is not None else float(base_model["T_total"])
+    base_Q = float(measured_Q_total) if measured_Q_total is not None else float(base_model["Q_total"])
+    anchored = measured_T_total is not None and measured_Q_total is not None
+    base_cost = float(lambda_eff) * base_T * base_Q
+    rows: list[dict[str, Any]] = []
+    for brot in brot_candidates:
+        brot_i = int(brot)
+        if brot_i == int(brot_now):
+            continue
+        try:
+            cand_model = _costs(brot_i)
+        except (ValueError, ZeroDivisionError) as exc:
+            rows.append({"brot": brot_i, "error": str(exc)})
+            continue
+        dT = float(cand_model["T_total"]) - float(base_model["T_total"])
+        dQ = float(cand_model["Q_total"]) - float(base_model["Q_total"])
+        cand_T = base_T + dT
+        cand_Q = base_Q + dQ
+        cand_cost = float(lambda_eff) * cand_T * cand_Q
+        ratio = base_cost / cand_cost if cand_cost > 0 else float("inf")
+        rows.append(
+            {
+                "brot": brot_i,
+                "J": cand_model["J"],
+                "padding_words": cand_model["padding_words"],
+                "delta_T": dT,
+                "delta_Q": dQ,
+                "T_total": cand_T,
+                "Q_total": cand_Q,
+                "cost": cand_cost,
+                "cost_gain": 1.0 - cand_cost / base_cost if base_cost > 0 else 0.0,
+                "gm_multiplier": ratio ** (1.0 / 3.0),
+            }
+        )
+    rows.sort(key=lambda r: r.get("cost", float("inf")))
+    return {
+        "baseline": {
+            "brot": int(brot_now),
+            "J": base_model["J"],
+            "T_total": base_T,
+            "Q_total": base_Q,
+            "cost": base_cost,
+            "anchored_on_measurement": anchored,
+        },
+        "candidates": rows,
+        "note": (
+            "Upper bound only: `lambda_eff` is held fixed and the verifier "
+            "re-derives `U` from the coarser words, so `error_1`/`error_2`/`E_gap` "
+            "must be re-checked on a materialised ANGLE family."
+        ),
+    }
+
+
 def costs_from_official(
     *,
     R: int,
@@ -302,6 +404,70 @@ def search_configs(
     return rows[:top]
 
 
+def main(argv: Sequence[str] | None = None) -> int:
+    """Print the `brot` lever table (upper bound at unchanged weights)."""
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--R", type=int, default=9)
+    parser.add_argument("--B", type=int, default=127)
+    parser.add_argument("--C", type=int, default=45)
+    parser.add_argument("--brot-now", type=int, default=7)
+    parser.add_argument("--brot-candidates", default="6,5,4")
+    parser.add_argument("--lambda-eff", type=float, default=46.861527858)
+    parser.add_argument("--angle-toffoli-per-pass", type=float, default=3224.0)
+    parser.add_argument("--angle-qubits", type=int, default=128)
+    parser.add_argument(
+        "--measured-T",
+        type=float,
+        default=None,
+        help="T_total from a verified submission (anchors the model deltas)",
+    )
+    parser.add_argument(
+        "--measured-Q",
+        type=float,
+        default=None,
+        help="Q_total from a verified submission (anchors the model deltas)",
+    )
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args(list(argv) if argv is not None else None)
+
+    report = brot_lever(
+        R=args.R,
+        B=args.B,
+        C=args.C,
+        brot_now=args.brot_now,
+        brot_candidates=tuple(int(x) for x in args.brot_candidates.split(",") if x.strip()),
+        lambda_eff=args.lambda_eff,
+        angle_toffoli_per_pass=args.angle_toffoli_per_pass,
+        angle_qubits=args.angle_qubits,
+        measured_T_total=args.measured_T,
+        measured_Q_total=args.measured_Q,
+    )
+    if args.json:
+        print(json.dumps(report, indent=2))
+        return 0
+    base = report["baseline"]
+    print(
+        f"baseline brot={base['brot']} J={base['J']} "
+        f"T={base['T_total']:,.0f} Q={base['Q_total']} cost={base['cost']:,.0f} "
+        f"(anchored={base['anchored_on_measurement']})"
+    )
+    for row in report["candidates"]:
+        if "error" in row:
+            print(f"  brot={row['brot']}: infeasible ({row['error']})")
+            continue
+        print(
+            f"  brot={row['brot']} J={row['J']} pad={row['padding_words']} "
+            f"dT={row['delta_T']:+.0f} dQ={row['delta_Q']:+.0f} "
+            f"T={row['T_total']:,.0f} Q={row['Q_total']:.0f} cost={row['cost']:,.0f} "
+            f"gain={100.0 * row['cost_gain']:+.2f}% gm x{row['gm_multiplier']:.5f}"
+        )
+    print(report["note"])
+    return 0
+
+
 __all__ = [
     "ANGLE_CIRCUITS_REQUIRED",
     "KEEP_BITS",
@@ -309,7 +475,9 @@ __all__ = [
     "QUBIT_CAP",
     "REF_COST_DFTHCSOS",
     "SpinFreeCosts",
+    "brot_lever",
     "costs_from_official",
+    "main",
     "qi",
     "qr",
     "score",
@@ -320,3 +488,7 @@ __all__ = [
 
 _ = np  # numpy is imported for typing-friendly use by callers
 _ = Sequence
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

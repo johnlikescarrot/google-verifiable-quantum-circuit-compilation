@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 
 import pytest
@@ -112,3 +113,41 @@ def test_math_consistency_of_hand_computed_sum() -> None:
     )
     assert model.givens_rotations() == 2 * (76 - 1) * (2 * 7 - 1)
     assert math.isfinite(model.heuristic_toffoli())
+
+
+def test_brot_lever_is_anchored_on_the_measured_metric() -> None:
+    """With the verified T/Q supplied, the lever reproduces the shipped cost exactly.
+
+    Measured frontier: `lambda_eff 46.861527858`, `T_total 12,870`, `Q_total 405`,
+    cost `244,258,684.73`. The model's own absolute qubit count is *not* the
+    official one, so only anchored deltas are meaningful.
+    """
+    rep = dc.brot_lever(
+        brot_now=7,
+        brot_candidates=(6, 5, 4),
+        measured_T_total=12870.0,
+        measured_Q_total=405.0,
+    )
+    base = rep["baseline"]
+    assert base["anchored_on_measurement"] is True
+    assert abs(base["cost"] - 244_258_684.73) / 244_258_684.73 < 5e-9
+    rows = {row["brot"]: row for row in rep["candidates"]}
+    # Every bit of brot removes 2*(N-1)*2 = 300 Givens Toffolis.
+    assert rows[6]["delta_T"] == -300.0
+    assert rows[5]["delta_T"] == -600.0
+    assert rows[4]["delta_T"] == -900.0
+    # Gains are monotone in the saving and always an upper bound (weight fixed).
+    assert rows[4]["cost_gain"] > rows[5]["cost_gain"] > rows[6]["cost_gain"] > 0.0
+    assert 1.02 < rows[4]["gm_multiplier"] < 1.03
+
+
+def test_brot_lever_rejects_a_brot_that_is_not_smaller() -> None:
+    rep = dc.brot_lever(brot_now=7, brot_candidates=(7,))
+    assert rep["candidates"] == []
+
+
+def test_brot_lever_cli_runs(capsys) -> None:
+    rc = dc.main(["--measured-T", "12870", "--measured-Q", "405", "--json"])
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["baseline"]["Q_total"] == 405.0

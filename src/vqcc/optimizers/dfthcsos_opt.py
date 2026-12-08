@@ -3033,6 +3033,59 @@ def optimize_dfthcsos(
                                 )
                             finally:
                                 shutil.rmtree(b_stage, ignore_errors=True)
+                            # Materialise the re-quantized family and price it with
+                            # the official verifier. Rewriting `angle_words` in the
+                            # npz is not enough: the verifier *decodes* the words
+                            # from the `angle_k_*` circuits, so a brot change has to
+                            # regenerate the whole ANGLE family at `t_brot` bits.
+                            # This is the only lever that moves
+                            # `givens = 2(N-1)(2*brot-1)` and the `J*brot`
+                            # persistent registers without touching `lambda_eff`.
+                            if verifier_runner is not None:
+                                b_material = out_d.parent / f"._{out_d.name}_brot{t_brot}_mat"
+                                if b_material.exists():
+                                    shutil.rmtree(b_material, ignore_errors=True)
+                                b_material.mkdir(parents=True, exist_ok=True)
+                                try:
+                                    from dfthcsos.example_submission.angle_k_reference_circuit import (  # type: ignore
+                                        build_angle_k_family,
+                                        write_kmx_family,
+                                    )
+
+                                    fam_b = build_angle_k_family(
+                                        cand_words_b, t_brot, int(layout.batch_size)
+                                    )
+                                    purge_angle_files(b_material)
+                                    write_kmx_family(
+                                        fam_b, b_material, format="kmb", overwrite=True
+                                    )
+                                    _write_npz_atomic(b_material / "submission.npz", cand_npz_b)
+                                    ok_b, cost_b, res_b = _verify_all_salts(
+                                        verifier_runner, b_material, verify_salts
+                                    )
+                                    entry_b["materialized"] = {
+                                        "verified": bool(ok_b),
+                                        "cost": cost_b,
+                                        "status": None if res_b is None else res_b.get("status"),
+                                        "error": None if res_b is None else res_b.get("error"),
+                                        "num_qubits": None
+                                        if res_b is None
+                                        else res_b.get("num_qubits"),
+                                    }
+                                    if (
+                                        ok_b
+                                        and cost_b is not None
+                                        and (best_cost is None or cost_b < best_cost - 1e-6)
+                                    ):
+                                        best_cost = cost_b
+                                        _copy_dfthcsos_dir(b_material, best_snapshot_dir)
+                                except Exception as exc:
+                                    entry_b["materialized"] = {
+                                        "status": "error",
+                                        "error": str(exc),
+                                    }
+                                finally:
+                                    shutil.rmtree(b_material, ignore_errors=True)
                             brot_results.append(entry_b)
                         except Exception as exc:
                             brot_results.append(
