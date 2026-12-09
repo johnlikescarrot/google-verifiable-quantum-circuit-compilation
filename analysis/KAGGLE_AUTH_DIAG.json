@@ -1,0 +1,41 @@
+{
+  "generated_at_utc": "2026-12-09T15:50:56Z",
+  "python": "3.13.18",
+  "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.43",
+  "token_present": true,
+  "token_length": 37,
+  "token_prefix_class": "KGAT",
+  "rest": {
+    "ok": false,
+    "calls": {
+      "competition_data_list": {
+        "status": 401,
+        "seconds": 0.176,
+        "body_prefix": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+      },
+      "kernels_list": {
+        "status": 401,
+        "seconds": 0.096,
+        "body_prefix": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+      },
+      "competition_metadata": {
+        "status": 401,
+        "seconds": 0.09,
+        "body_prefix": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+      }
+    }
+  },
+  "sdk": {
+    "stages": {
+      "import": "ok",
+      "construct": "ok",
+      "authenticate": "SystemExit: 1"
+    },
+    "ok": false,
+    "error": "SystemExit: 1",
+    "sdk_version": "2.2.5",
+    "traceback_tail": "    ~~~~~~~~~~~~~~~~^^\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py\", line 1509, in authenticate\n    exit(1)\n    ~~~~^^^\n  File \"<frozen _sitebuiltins>\", line 26, in __call__\nSystemExit: 1",
+    "authenticate_seconds": 0.17
+  },
+  "verdict": "both_transports_failed_token_or_network_problem"
+}

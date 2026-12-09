@@ -99,6 +99,33 @@ def discover_candidate_pool(
             seen["dfthcsos"].add(fp)
             pool["dfthcsos"].append(CandidateItem("dfthcsos", d.resolve(), label, fp))
 
+    # 0. A restored evidence bundle preserves compressed submission.zip files
+    # instead of their redundant unpacked members. Materialize unique archives
+    # on demand so the bundle is directly usable by the builder, while a normal
+    # harvest (already unpacked) pays no extraction cost.
+    top10_root = root / "downloads" / "top10"
+    if top10_root.is_dir():
+        from vqcc.kaggle_client import _safe_unpack_zip
+
+        seen_archives: set[str] = set()
+        for archive in sorted(top10_root.rglob("submission.zip")):
+            unpacked = archive.parent / "_unpacked" / archive.stem
+            try:
+                archive_sha = compute_sha256(archive)
+            except OSError:
+                continue
+            if archive_sha in seen_archives:
+                continue
+            seen_archives.add(archive_sha)
+            if unpacked.is_dir():
+                continue
+            try:
+                _safe_unpack_zip(archive, unpacked)
+            except (OSError, ValueError, RuntimeError, zipfile.BadZipFile):
+                # Corrupt outputs remain visible in the manifest/audit; they are
+                # not allowed to abort discovery of the other candidates.
+                continue
+
     # 1. Manifest entries (ordered by rank)
     m_path = Path(manifest_path)
     if not m_path.is_absolute():

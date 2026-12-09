@@ -81,11 +81,13 @@ jobs:
           pip install -r requirements.txt pytest
           pip install -e . --no-deps
 
-      - name: Restore competition binaries
-        uses: actions/cache@v4
+      - name: Restore competition bundle cache (content-addressed, completeness-checked)
+        uses: actions/cache/restore@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-probe
+          restore-keys: |
+            competition-bundle-complete-v2-
 
       - name: Fetch competition essentials (verifier sources + fcidump)
         env:
@@ -124,6 +126,22 @@ jobs:
             echo "::error::verifier bundle unavailable; cannot run the official acceptance tests."
             exit 1
           fi
+          python -m vqcc.comp_bundle json || true
+          python -m vqcc.comp_bundle assert || {
+            echo "::error::bundle still incomplete after download; refusing to run acceptance tests on a partial tree"
+            exit 1
+          }
+
+      - name: Save competition bundle cache (complete key only)
+        if: always()
+        id: comp-cache-key
+        run: python -m vqcc.comp_bundle save-key
+      - name: Save competition bundle cache
+        if: always() && steps.comp-cache-key.outputs.status == 'complete'
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: ${{ steps.comp-cache-key.outputs.key }}
 
       - name: Download the incumbent dfthcsos archive from the best Release
         if: ${{ inputs.seed_from_release }}
@@ -332,6 +350,7 @@ jobs:
           retention-days: 14
 
       - name: Commit the feasibility record to this branch
+        continue-on-error: true
         if: always()
         run: |
           set -euo pipefail

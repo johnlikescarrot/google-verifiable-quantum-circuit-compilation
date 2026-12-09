@@ -1,0 +1,32 @@
+{
+  "checked_at_utc": "2026-12-09T14:35:02Z",
+  "token_present": true,
+  "token_length": 37,
+  "token_prefix_kind": "KGAT_",
+  "endpoints": {
+    "competitions_list": {
+      "status": 401,
+      "retry_after": null,
+      "content_type": "application/json",
+      "body_head": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+    },
+    "leaderboard": {
+      "status": 401,
+      "retry_after": null,
+      "content_type": "application/json",
+      "body_head": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+    },
+    "my_submissions": {
+      "status": 401,
+      "retry_after": null,
+      "content_type": "application/json",
+      "body_head": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+    },
+    "kernels_list": {
+      "status": 401,
+      "retry_after": null,
+      "content_type": "application/json",
+      "body_head": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+    }
+  }
+}

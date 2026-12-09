@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Sequence
@@ -26,6 +27,15 @@ from vqcc.kaggle_client import (
 )
 
 
+def _is_complete(receipt: dict, requested: Sequence[str]) -> bool:
+    ok_statuses = {"ok", "partial"}
+    done = 0
+    for ds in receipt.get("datasets", []):
+        if ds.get("status") in ok_statuses:
+            done += 1
+    return done >= len(requested)
+
+
 def fetch(
     refs: Sequence[str],
     *,
@@ -34,10 +44,18 @@ def fetch(
     max_source_bytes: int,
     max_total_bytes: int,
     max_seconds: float,
+    attempts: int = 3,
+    sleep_fn=time.sleep,
+    client: KaggleClient | None = None,
 ) -> dict:
-    """Download ``refs`` and return a receipt describing what landed on disk."""
+    """Download ``refs`` and return a receipt describing what landed on disk.
+
+    Kaggle answers ``429`` in bursts and several repository sessions can share one
+    API token, so a whole pass is retried with exponential backoff until every
+    requested dataset reports a usable status (or ``attempts`` is exhausted).
+    """
     cleaned = [r.strip() for r in refs if r and r.strip()]
-    client = KaggleClient(
+    client = client or KaggleClient(
         work_dir=work_dir,
         max_source_bytes=max_source_bytes,
         max_total_bytes=max_total_bytes,
@@ -46,14 +64,24 @@ def fetch(
         {"ref": f"@{index}", "data_sources": {"datasets": [ref], "kernels": []}}
         for index, ref in enumerate(cleaned)
     ]
-    result = client.download_auxiliary_sources(
-        entries,
-        output_dir=output_dir,
-        max_aux_seconds=max_seconds,
-        max_aux_kernels=0,
-        max_aux_datasets=len(cleaned),
-        aux_spacing_s=1.0,
-    )
+    result: dict = {"datasets": [], "kernels": []}
+    for attempt in range(1, max(1, int(attempts)) + 1):
+        result = client.download_auxiliary_sources(
+            entries,
+            output_dir=output_dir,
+            max_aux_seconds=max_seconds,
+            max_aux_kernels=0,
+            max_aux_datasets=len(cleaned),
+            aux_spacing_s=1.0,
+        )
+        partial = {
+            "datasets": [d for d in result.get("datasets", []) if d.get("status") not in {"ok", "partial"}],
+        }
+        if _is_complete(result, cleaned) or attempt == attempts:
+            break
+        if partial["datasets"]:
+            print(f"dataset pass {attempt}/{attempts} left {len(partial['datasets'])} source(s) unfinished; retrying")
+        sleep_fn(min(60.0, 5.0 * 2 ** (attempt - 1)))
     receipt = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "requested": cleaned,

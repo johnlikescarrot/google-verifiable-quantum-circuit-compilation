@@ -449,8 +449,16 @@ def decide(
     *,
     state: dict[str, Any],
     allow_equal: bool = False,
+    force_upload: bool = False,
 ) -> dict[str, Any]:
-    """Pick the best verified candidate, and say whether uploading it can help."""
+    """Pick the best verified candidate, and say whether uploading it can help.
+
+    ``force_upload`` is the caller's explicit "submit the deliverable anyway"
+    switch (the session contract: always submit the highest-scoring archive).
+    It does **not** relax the verification requirement — an unverified archive is
+    still refused — it only overrides the "this would reproduce the recorded
+    score" and "this would regress" heuristics.
+    """
     rows = sorted(candidates, key=lambda c: c.rank_key(), reverse=True)
     best = rows[0] if rows else None
     known_best_score = state.get("best_kaggle_score")
@@ -471,6 +479,16 @@ def decide(
         out["reason"] = (
             "best candidate has no all-salts-passing verification summary; "
             "refusing to spend a daily Kaggle slot on an unverified archive"
+        )
+        return out
+    if force_upload:
+        # Explicit instruction wins over the "nothing to gain" heuristics, but the
+        # staging record says exactly what is happening so no log is misleading.
+        out["upload"] = True
+        out["forced"] = True
+        out["reason"] = (
+            f"forced upload of {best.source} (worst-salt GM {best.worst_salt_gm:.5f}); "
+            f"recorded Kaggle best is {known_best_score}"
         )
         return out
     if isinstance(known_best_sha, str) and best.sha256 == known_best_sha and not allow_equal:
@@ -515,6 +533,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     p.add_argument("--scan-releases", action="store_true", default=True)
     p.add_argument("--no-scan-releases", dest="scan_releases", action="store_false")
     p.add_argument("--allow-equal", action="store_true", help="upload even if nothing improved")
+    p.add_argument(
+        "--force-upload",
+        action="store_true",
+        help=(
+            "stage AND mark for upload even when the best verified archive reproduces the "
+            "recorded score (verification is still required; only the 'nothing to gain' "
+            "heuristic is overridden)"
+        ),
+    )
+    p.add_argument(
+        "--stage-best",
+        action="store_true",
+        default=True,
+        help="always materialise the best verified archive as --out, even when not uploading",
+    )
     p.add_argument("--report", type=Path, default=Path("artifacts/finalize_report.json"))
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args(list(argv) if argv is not None else None)
@@ -541,8 +574,16 @@ def main(argv: Sequence[str] | None = None) -> int:
                     # in `materialise` and trust the summary's own sha256 to gate it.
                     pass
             cands += rel
-        report = decide(cands, state=state, allow_equal=args.allow_equal)
-        if report["upload"] and not args.dry_run:
+        report = decide(
+            cands,
+            state=state,
+            allow_equal=args.allow_equal,
+            force_upload=args.force_upload,
+        )
+        # The deliverable must exist even when the guard declines to upload: a run
+        # that produces no submission.zip cannot be reviewed, published or scored.
+        stage = report["upload"] or (args.stage_best and report.get("best") is not None)
+        if stage and not args.dry_run:
             # Re-select the exact object so a release download uses its own tag.
             pool = [c for c in cands if c.verified and c.source == report["best"]["source"]]
             if not pool:
@@ -556,9 +597,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             }
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: report[k] for k in ("upload", "reason")}, indent=2))
+    print(json.dumps({k: report.get(k) for k in ("upload", "reason", "staged")}, indent=2))
     if not report["upload"]:
-        # Exit 3 means "nothing to do": callers should skip the upload step.
+        # Exit 3 means "nothing to upload": the caller should skip the upload step.
+        # The deliverable itself has still been staged whenever it existed.
         return 3
     return 0
 

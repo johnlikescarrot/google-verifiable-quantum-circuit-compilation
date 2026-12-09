@@ -90,7 +90,11 @@ def test_search_returns_sorted_feasible_candidates() -> None:
         # Q_total is the *block-encoding* width (persistent + shared workspace) and
         # legitimately exceeds 128; only the ANGLE family is capped.
         assert row["Q_total"] > 0
-        assert row["J"] * row["brot"] >= dc.ANGLE_CIRCUITS_REQUIRED
+        # J is the loader width (angle columns per ANGLE circuit), so the family
+        # needs ceil(75 / J) circuits and each must fit the 128-qubit cap.
+        assert row["J"] >= 1
+        assert dc.math.ceil(dc.ANGLE_CIRCUITS_REQUIRED / row["J"]) >= 1
+        assert 10 + row["J"] * row["brot"] + 4 <= dc.QUBIT_CAP
 
 
 def test_smaller_brot_trades_word_registers_for_givens() -> None:
@@ -112,3 +116,66 @@ def test_math_consistency_of_hand_computed_sum() -> None:
     )
     assert model.givens_rotations() == 2 * (76 - 1) * (2 * 7 - 1)
     assert math.isfinite(model.heuristic_toffoli())
+
+
+# --------------------------------------------------------------------------- #
+# Loader-layout calibration (2026-12-09)
+# --------------------------------------------------------------------------- #
+def test_frontier_calibration_reproduces_the_official_measurement() -> None:
+    """Feeding the shipped loader geometry must reproduce 12870 * 405 exactly.
+
+    ``Q_total = 405`` (not ``447``) because the ANGLE workspace
+    ``128 - 10 - 5*7 = 83`` is smaller than the inner state-prep temporary
+    ``287``.  A model that derives ``J`` from ``brot`` instead of from the loader
+    layout reports ``447`` here, which is a +10.4 % error on ``Q_total``.
+    """
+    info = dc.frontier_layout_from_measurement()
+    assert info["J"] == 5
+    assert info["T_total"] == 12870
+    assert info["Q_total"] == dc.FRONTIER_MEASURED["Q_total"]
+    assert info["T_times_Q"] == dc.FRONTIER_MEASURED["T_times_Q"]
+    for key in ("T_total", "Q_total", "T_times_Q"):
+        assert float(info[key]) == pytest.approx(float(dc.FRONTIER_MEASURED[key]))
+
+
+def test_word_registers_uses_batch_size_when_supplied() -> None:
+    assert dc.word_registers(7, batch_size=5) == (5, 5 * 7 - 75)
+    assert dc.word_registers(4, batch_size=5) == (5, 20 - 75)
+    # legacy derivation is retained only when the layout is unknown
+    assert dc.word_registers(7) == (11, 2)
+    with pytest.raises(ValueError):
+        dc.word_registers(7, batch_size=0)
+
+
+def test_loader_sweep_prices_brot_and_J_independently() -> None:
+    rows = dc.loader_sweep(
+        brot_values=(7, 6, 5, 4),
+        batch_sizes=(3, 5),
+        angle_toffoli_per_pass=3224.0,
+    )
+    assert rows
+    products = [row["T_times_Q"] for row in rows]
+    assert products == sorted(products)
+    by_key = {(row["brot"], row["J"]): row for row in rows}
+    # J moves Q_total by exactly brot qubits per column, with T_total fixed
+    for brot in (7, 6, 5, 4):
+        small, large = by_key[(brot, 3)], by_key[(brot, 5)]
+        assert small["T_total"] == large["T_total"]
+        assert large["Q_total"] - small["Q_total"] == 2 * brot
+    # the incumbent layout is its own +0 % reference
+    assert by_key[(7, 5)]["ratio_vs_frontier"] == pytest.approx(1.0)
+    # coarser words cut the Givens term, so they are cheaper at fixed J
+    assert by_key[(4, 5)]["T_total"] < by_key[(7, 5)]["T_total"]
+    assert by_key[(4, 5)]["ratio_vs_frontier"] < 1.0
+
+
+def test_search_configs_threads_batch_size() -> None:
+    rows = dc.search_configs(
+        rank_r=[9],
+        bases_b=[60],
+        ensemble_c=[45],
+        brot_values=[7],
+        batch_sizes=[5],
+        top=4,
+    )
+    assert rows and all(row["J"] == 5 for row in rows)

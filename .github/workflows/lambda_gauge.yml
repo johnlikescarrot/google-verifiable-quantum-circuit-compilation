@@ -26,7 +26,7 @@ on:
       release_tag:
         description: "Release tag to take submission.zip from (empty = newest)"
         required: false
-        default: ""
+        default: "record-dec6310efcbc"
         type: string
 
 permissions:
@@ -60,8 +60,8 @@ jobs:
           pip install -r requirements.txt pytest
           pip install -e . --no-deps
 
-      - name: Unit tests (gauge algebra)
-        run: PYTHONPATH=src pytest -q tests/test_lambda_gauge.py
+      - name: Unit tests (gauge + refit algebra)
+        run: PYTHONPATH=src pytest -q tests/test_lambda_gauge.py tests/test_razor_refit.py
 
       - name: Restore competition-binaries cache
         uses: actions/cache@v4
@@ -118,26 +118,41 @@ jobs:
           print(sorted(p.name for p in Path("downloads/competition/verifiers/dfthcsos").glob("*")))
           PY
 
+      - name: Locate the unpacked dfthcsos member
+        run: |
+          set -euo pipefail
+          echo "--- unpacked tree (depth 3) ---"
+          find downloads/archive -maxdepth 3 -print | head -40 || true
+          CAND="$(dirname "$(find downloads/archive -name submission.npz -print -quit)")"
+          if [ -z "${CAND}" ] || [ "${CAND}" = "." ]; then
+            echo "::error::no submission.npz found under downloads/archive"
+            find downloads/archive -maxdepth 4 -print | head -60 || true
+            exit 1
+          fi
+          echo "dfthcsos candidate directory: ${CAND}"
+          ls -la "${CAND}" | head -25
+          echo "DFTH_CAND=${CAND}" >> "$GITHUB_ENV"
+
       - name: Measure the Lambda split and the U-gauge rotation budget
         run: |
           set -euo pipefail
-          CAND="$(ls -d downloads/archive/unpacked/dfthcsos 2>/dev/null || true)"
-          if [ -z "${CAND}" ]; then
+          CAND="${DFTH_CAND}"
+          if [ -z "${CAND}" ] || [ ! -d "${CAND}" ]; then
             echo "::warning::no dfthcsos member in the archive; reporting the model-only split"
             PYTHONPATH=src python -m vqcc.lambda_gauge --target-gm "${{ inputs.target_gm }}"
           else
             PYTHONPATH=src python -m vqcc.lambda_gauge \
               --target-gm "${{ inputs.target_gm }}" \
               --candidate "${CAND}" \
-              --verifiers downloads/competition/verifiers
+              --verifiers downloads/competition/verifiers \
+              || PYTHONPATH=src python -m vqcc.lambda_gauge --target-gm "${{ inputs.target_gm }}"
           fi
 
-      - name: Screen H2_I collapse candidates with the official model
+      - name: Screen the H2_I / W trade-off with the official model
         continue-on-error: true
         run: |
           set -euo pipefail
-          CAND="$(ls -d downloads/archive/unpacked/dfthcsos 2>/dev/null || true)"
-          [ -z "${CAND}" ] && { echo "no dfthcsos member"; exit 0; }
+          [ -z "${DFTH_CAND:-}" ] && { echo "no dfthcsos member"; exit 0; }
           PYTHONPATH=src python - <<PY
           import json
           import math
@@ -145,16 +160,19 @@ jobs:
 
           import numpy as np
 
-          from vqcc.lambda_gauge import ERROR_1_MAX, ERROR_2_MAX, E_GAP_FLOOR, LAMBDA_FLOOR
           from vqcc.frontier_probe import build_model
+          from vqcc.lambda_gauge import (
+              E_GAP_FLOOR, ERROR_1_MAX, ERROR_2_MAX, LAMBDA_FLOOR, lambda_eff_at,
+          )
 
-          model, meta, arrays = build_model(Path("${CAND}"), Path("downloads/competition/verifiers"))
+          model, meta, arrays = build_model(Path("${DFTH_CAND}"), Path("downloads/competition/verifiers"))
           w = np.asarray(arrays["W"], dtype=np.float64)
           h2 = np.asarray(arrays["H2_I"], dtype=np.float64)
           s = w.sum(axis=1)
 
           rows = []
-          def evaluate(label, cand):
+
+          def screen(label, cand):
               ev = model.evaluate(w, cand, eps_smooth=0.0)
               feasible = bool(
                   ev["gap_in_domain"]
@@ -172,21 +190,85 @@ jobs:
                   "E_gap": float(ev["E_gap"]),
                   "lambda_eff": float(ev["lambda_eff"]),
                   "feasible": feasible,
+                  "gate": {
+                      "error_1_ok": float(ev["error_1"]) <= ERROR_1_MAX,
+                      "error_2_ok": float(ev["error_2"]) <= ERROR_2_MAX,
+                      "E_gap_ok": float(ev["E_gap"]) > E_GAP_FLOOR,
+                      "Lambda_ok": float(ev["Lambda"]) > LAMBDA_FLOOR,
+                  },
               })
+              return ev
 
-          evaluate("incumbent", h2)
-          for a in (0.0, 0.25, 0.5, 0.75, 1.0):
-              evaluate(f"alpha={a}", (1.0 - a) * h2 + a * s)
-          evaluate("h2_zero", np.zeros_like(h2))
+          base = screen("incumbent", h2)
+          # 1. The W=0 / H2_I = alpha*s line: the only knob that is free in error_2.
+          for i in range(0, 31):
+              a = i / 20.0
+              screen(f"alpha={a:.2f}", (1.0 - a) * h2 + a * s)
+          screen("h2_zero", np.zeros_like(h2))
+          # 2. Per-column scaling of the stored H2_I (independent magnitudes).
+          for f in (0.2, 0.5, 0.8, 0.9, 1.1, 1.25, 1.5, 2.0):
+              screen(f"h2_scale={f}", f * h2)
+          # 3. Column-fraction knockouts: is lambda_h2 concentrated in a few columns?
+          contrib = np.abs(w).sum(axis=1) + np.abs(h2)
+          order = np.argsort(contrib.ravel())[::-1]
+          flat = h2.copy().reshape(-1)
+          for k in (1, 2, 4, 8, 16):
+              cand = h2.copy().reshape(-1).copy()
+              cand[order[:k]] *= 0.0
+              screen(f"zero_top{k}_h2_columns", cand.reshape(h2.shape))
 
-          out = {"candidate": meta, "rows": rows,
-                 "best_feasible": min(
-                     [r for r in rows if r["feasible"]], key=lambda r: r["lambda_eff"], default=None)}
+          feasible = [r for r in rows if r["feasible"] and math.isfinite(r["lambda_eff"])]
+          best = min(feasible, key=lambda r: r["lambda_eff"]) if feasible else None
+          out = {
+              "candidate": meta,
+              "incumbent": rows[0],
+              "best_feasible": best,
+              "best_gain_factor": (rows[0]["lambda_eff"] / best["lambda_eff"]) if best else None,
+              "rows": rows,
+              "note": (
+                  "H2_I never enters error_2 (the verifier's W_x = H2_I,x - sum_b w cancels), "
+                  "so every row here keeps T_total and Q_total bit-identical. A feasible row "
+                  "with lambda_eff below the incumbent is a real cost win at zero circuit risk."
+              ),
+          }
           Path("analysis/lambda_gauge_scan.json").write_text(json.dumps(out, indent=2) + "\n")
           for r in rows:
-              print(f"{r['label']:<12} error_1={r['error_1']:.6f} error_2={r['error_2']:.6f} "
-                    f"Lambda={r['Lambda']:.3f} E_gap={r['E_gap']:.6f} "
-                    f"lambda_eff={r['lambda_eff']:.4f} feasible={r['feasible']}")
+              print(f"{r['label']:<22} e1={r['error_1']:.6f} e2={r['error_2']:.6f} "
+                    f"L={r['Lambda']:8.3f} Eg={r['E_gap']:.6f} "
+                    f"l_eff={r['lambda_eff']:8.4f} feasible={r['feasible']}")
+          print("incumbent lambda_eff:", rows[0]["lambda_eff"])
+          print("best feasible:", None if best is None else (best["label"], best["lambda_eff"]))
+          PY
+
+      - name: Razor-edge W refit direction search (exact gates)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          [ -z "${DFTH_CAND:-}" ] && { echo "no dfthcsos member"; exit 0; }
+          PYTHONPATH=src python -m vqcc.razor_refit \
+            --candidate "${DFTH_CAND}" \
+            --verifiers downloads/competition/verifiers \
+            --max-directions 24 \
+            --time-budget 1500 \
+            --out analysis/RAZOR_REFIT.md \
+            --json-out analysis/razor_refit.json
+
+      - name: Require exact verifier-backed measurement
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          required = [Path("analysis/lambda_gauge_scan.json"), Path("analysis/razor_refit.json")]
+          missing = [str(path) for path in required if not path.is_file()]
+          if missing:
+              raise SystemExit(f"exact measurement missing: {missing}; model-only fallback is not a measurement")
+          gauge = json.loads(Path("analysis/lambda_gauge.json").read_text())
+          rotation = gauge.get("rotation_budget") or {}
+          if rotation.get("error"):
+              raise SystemExit(f"exact gauge unavailable: {rotation['error']}")
+          print("exact gauge and razor-refit reports are present")
           PY
 
       - name: Commit the measurement
@@ -196,20 +278,32 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           FILES=()
-          for f in analysis/LAMBDA_GAUGE.md analysis/lambda_gauge.json analysis/lambda_gauge_scan.json; do
+          for f in analysis/LAMBDA_GAUGE.md analysis/lambda_gauge.json analysis/lambda_gauge_scan.json analysis/RAZOR_REFIT.md analysis/razor_refit.json; do
             [ -f "$f" ] && FILES+=("$f")
           done
-          [ "${#FILES[@]}" -eq 0 ] && { echo "nothing measured"; exit 0; }
+          [ "${#FILES[@]}" -eq 0 ] && { echo "::error::no measurement files were produced"; exit 1; }
+          for f in analysis/RAZOR_REFIT.md analysis/lambda_gauge.json; do
+            if [ ! -f "$f" ]; then
+              echo "::warning::expected measurement missing: $f"
+            fi
+          done
           git add -- "${FILES[@]}"
-          git diff --cached --quiet && { echo "no changes"; exit 0; }
-          git commit -m "probe(lambda): U-gauge rotation budget and lambda split [skip ci]"
-          for attempt in 1 2 3; do
-            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+          git diff --cached --quiet && { echo "no changes to commit"; exit 0; }
+          git commit -m "probe(lambda): U-gauge rotation budget, H2_I screen, razor refit [skip ci]"
+          # Concurrent bot runs rewrite probe/state files on this branch; keep OUR
+          # measurement files in every rebase (`-X theirs` on the rebased commit) and
+          # retry, so a measurement is never silently dropped.
+          for attempt in 1 2 3 4 5; do
+            if git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && \
+               git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              echo "measurement committed on attempt ${attempt}"
               exit 0
             fi
-            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git rebase --abort 2>/dev/null || true
+            sleep $((10 * attempt))
           done
-          echo "::warning::measurement commit could not be pushed"
+          echo "::error::measurement commit could not be pushed after 5 attempts"
+          exit 1
 
       - name: Upload the measurement
         if: always()
@@ -220,6 +314,8 @@ jobs:
             analysis/LAMBDA_GAUGE.md
             analysis/lambda_gauge.json
             analysis/lambda_gauge_scan.json
+            analysis/RAZOR_REFIT.md
+            analysis/razor_refit.json
             artifacts/verification_summary.json
           if-no-files-found: warn
           retention-days: 7
@@ -234,7 +330,11 @@ jobs:
           out = os.environ.get("GITHUB_STEP_SUMMARY")
           if not out:
               raise SystemExit(0)
-          p = Path("analysis/LAMBDA_GAUGE.md")
-          body = p.read_text(encoding="utf-8") if p.is_file() else "_no measurement produced_"
-          Path(out).write_text(body[:12000], encoding="utf-8")
+          parts = []
+          for name in ("analysis/LAMBDA_GAUGE.md", "analysis/RAZOR_REFIT.md"):
+              p = Path(name)
+              if p.is_file():
+                  parts.append(p.read_text(encoding="utf-8"))
+          body = "\n\n".join(parts) if parts else "_no measurement produced_"
+          Path(out).write_text(body[:20000], encoding="utf-8")
           PY

@@ -65,3 +65,35 @@ def test_safety_gate_precedes_the_upload():
     assert gate < upload
     for token in ("all_salts_pass", "sha256", "invsqrt.kmb", "dqi.kmb"):
         assert token in text[gate:upload]
+
+
+# ---------------------------------------------------------------------------
+# `final_push.yml` — the ANGLE-measurement round
+# ---------------------------------------------------------------------------
+
+FINAL_PUSH = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "final_push.yml"
+
+
+def test_final_push_workflow_exists_with_a_push_trigger():
+    text = FINAL_PUSH.read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in text
+    assert "arena/b7ce44be-google-verifiable-quantum-circ" in text
+
+
+def test_final_push_commits_its_evidence():
+    """Actions logs are unreachable from the sandbox, so reports must reach git."""
+    text = FINAL_PUSH.read_text(encoding="utf-8")
+    assert "analysis/ANGLE_MEASURE.json" in text
+    assert "analysis/ANGLE_MEASURE.md" in text
+    assert "analysis/ROUND_RESULT.json" in text
+    assert 'git push origin "HEAD:${GITHUB_REF_NAME}"' in text
+
+
+def test_final_push_never_claims_a_record_above_the_target():
+    """The round must report the Kaggle score verbatim and gate the claim on > 35.60678."""
+    src = (Path(__file__).resolve().parents[1] / "src" / "vqcc" / "record_round.py").read_text(
+        encoding="utf-8"
+    )
+    assert "result.public_score > TARGET_GM_SCORE" in src
+    # no hard-coded success path that sets record without a Kaggle score
+    assert "record = True" not in src

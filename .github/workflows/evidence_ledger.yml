@@ -126,6 +126,7 @@ jobs:
           fi
 
       - name: Commit the ledger to the dispatched branch
+        continue-on-error: true
         if: always() && hashFiles('analysis/EVIDENCE_LEDGER.md') != ''
         run: |
           set -euo pipefail

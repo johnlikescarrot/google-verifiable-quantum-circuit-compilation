@@ -88,6 +88,7 @@ jobs:
             --poll-timeout "$(( ${{ inputs.poll_timeout_minutes }} * 60 ))"
 
       - name: Commit submission record to this branch
+        continue-on-error: true
         if: always() && hashFiles(format('analysis/rounds/submission-{0}.json', github.run_id)) != ''
         run: |
           set -euo pipefail

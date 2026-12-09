@@ -1,0 +1,98 @@
+name: PR Ranking (merge order by submission.zip score)
+
+# Keeps `analysis/PR_RANKING.md` current so pull requests are reviewed and merged
+# in the order the companion request asks for: by the score of the archive each
+# PR carries, highest first, with archive-carrying PRs before study-only PRs.
+#
+# Tiers (see `src/vqcc/pr_ranking.py`):
+#   A - a Kaggle COMPLETE score for an archive whose bytes are release-pinned
+#   B - a locally verified archive (all salts pass) with no Kaggle score yet
+#   C - study / tooling only, no archive and no score claim
+#
+# A claimed score in a PR *title or body* never affects the order; it is only
+# reported next to the verified number so an overstatement is visible.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: pr-ranking-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  rank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install the package (no heavy deps needed)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e . --no-deps
+
+      - name: Rank open pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -m vqcc.pr_ranking \
+            --repo "${{ github.repository }}" \
+            --out analysis/PR_RANKING.md \
+            --json-out analysis/PR_RANKING.json
+
+      - name: Job summary
+        if: always()
+        run: |
+          cat analysis/PR_RANKING.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload the ranking
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-ranking-${{ github.run_id }}
+          path: |
+            analysis/PR_RANKING.md
+            analysis/PR_RANKING.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      # Pull-request events only run on the merge ref; commit the ranking back to
+      # the default branch there, and to the dispatch ref for manual runs.
+      - name: Commit the ranking (default branch / dispatch only)
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- analysis/PR_RANKING.md analysis/PR_RANKING.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no ranking change"
+            exit 0
+          fi
+          git commit -m "chore(pr): refresh the submission.zip-score merge order [skip ci]"
+          for i in 1 2 3; do
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::warning::could not push the ranking"
