@@ -1,0 +1,1102 @@
+# job log for run 48322430148
+48322430148 Apex Submit (branch-scoped, single job) completed/success arena/9a20a08b-google-verifiable-quantum-circ workflow_dispatch
+
+# full log for run 48322430148
+apex	Set up job	﻿2026-12-09T14:20:51.3689085Z Current runner version: '2.338.2'
+apex	Set up job	2026-12-09T14:20:51.3714710Z ##[group]Runner Image Provisioner
+apex	Set up job	2026-12-09T14:20:51.3715758Z Hosted Compute Agent
+apex	Set up job	2026-12-09T14:20:51.3716539Z Version: 20261111.635
+apex	Set up job	2026-12-09T14:20:51.3717527Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+apex	Set up job	2026-12-09T14:20:51.3718383Z Build Date: 2026-11-11T01:49:01Z
+apex	Set up job	2026-12-09T14:20:51.3719128Z Worker ID: {cc6b7ef0-6c22-41e9-8126-90e56d18bff9}
+apex	Set up job	2026-12-09T14:20:51.3719936Z Region: westus2
+apex	Set up job	2026-12-09T14:20:51.3720489Z Cloud: Azure
+apex	Set up job	2026-12-09T14:20:51.3721020Z ##[endgroup]
+apex	Set up job	2026-12-09T14:20:51.3722852Z ##[group]Operating System
+apex	Set up job	2026-12-09T14:20:51.3723565Z Ubuntu
+apex	Set up job	2026-12-09T14:20:51.3724168Z 26.04.1
+apex	Set up job	2026-12-09T14:20:51.3724746Z LTS
+apex	Set up job	2026-12-09T14:20:51.3725243Z ##[endgroup]
+apex	Set up job	2026-12-09T14:20:51.3725859Z ##[group]Runner Image
+apex	Set up job	2026-12-09T14:20:51.3726824Z Image: ubuntu-26.04
+apex	Set up job	2026-12-09T14:20:51.3727578Z Version: 20261129.15.1
+apex	Set up job	2026-12-09T14:20:51.3728673Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+apex	Set up job	2026-12-09T14:20:51.3730440Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+apex	Set up job	2026-12-09T14:20:51.3731447Z ##[endgroup]
+apex	Set up job	2026-12-09T14:20:51.3732701Z ##[group]GITHUB_TOKEN Permissions
+apex	Set up job	2026-12-09T14:20:51.3735090Z Actions: write
+apex	Set up job	2026-12-09T14:20:51.3735797Z Contents: write
+apex	Set up job	2026-12-09T14:20:51.3736696Z Metadata: read
+apex	Set up job	2026-12-09T14:20:51.3737273Z ##[endgroup]
+apex	Set up job	2026-12-09T14:20:51.3739421Z Secret source: Actions
+apex	Set up job	2026-12-09T14:20:51.3740378Z Cache mode: write
+apex	Set up job	2026-12-09T14:20:51.3741574Z Prepare workflow directory
+apex	Set up job	2026-12-09T14:20:51.4084257Z Prepare all required actions
+apex	Set up job	2026-12-09T14:20:51.4154923Z Getting action download info
+apex	Set up job	2026-12-09T14:20:51.8496034Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+apex	Set up job	2026-12-09T14:20:51.9431121Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+apex	Set up job	2026-12-09T14:20:52.0073802Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+apex	Set up job	2026-12-09T14:20:52.1128981Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+apex	Set up job	2026-12-09T14:20:52.3725046Z Complete job name: apex
+apex	Checkout	﻿2026-12-09T14:20:52.4727524Z ##[group]Run actions/checkout@v4
+apex	Checkout	2026-12-09T14:20:52.4728558Z with:
+apex	Checkout	2026-12-09T14:20:52.4729055Z   fetch-depth: 0
+apex	Checkout	2026-12-09T14:20:52.4729814Z   repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+apex	Checkout	2026-12-09T14:20:52.4733906Z   token: ***
+apex	Checkout	2026-12-09T14:20:52.4734416Z   ssh-strict: true
+apex	Checkout	2026-12-09T14:20:52.4734915Z   ssh-user: git
+apex	Checkout	2026-12-09T14:20:52.4735424Z   persist-credentials: true
+apex	Checkout	2026-12-09T14:20:52.4735982Z   clean: true
+apex	Checkout	2026-12-09T14:20:52.4736649Z   sparse-checkout-cone-mode: true
+apex	Checkout	2026-12-09T14:20:52.4737249Z   fetch-tags: false
+apex	Checkout	2026-12-09T14:20:52.4737749Z   show-progress: true
+apex	Checkout	2026-12-09T14:20:52.4738251Z   lfs: false
+apex	Checkout	2026-12-09T14:20:52.4738711Z   submodules: false
+apex	Checkout	2026-12-09T14:20:52.4739210Z   set-safe-directory: true
+apex	Checkout	2026-12-09T14:20:52.4739795Z   allow-unsafe-pr-checkout: false
+apex	Checkout	2026-12-09T14:20:52.4740638Z ##[endgroup]
+apex	Checkout	2026-12-09T14:20:52.8024086Z Syncing repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+apex	Checkout	2026-12-09T14:20:52.8026987Z ##[group]Getting Git version info
+apex	Checkout	2026-12-09T14:20:52.8028521Z Working directory is '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+apex	Checkout	2026-12-09T14:20:52.8030369Z [command]/usr/bin/git version
+apex	Checkout	2026-12-09T14:20:52.8030961Z git version 2.56.1
+apex	Checkout	2026-12-09T14:20:52.8032907Z ##[endgroup]
+apex	Checkout	2026-12-09T14:20:52.8037968Z Temporarily overriding HOME='/home/runner/work/_temp/d064ecf5-ac4e-4df1-b32f-9114866dc78c' before making global git config changes
+apex	Checkout	2026-12-09T14:20:52.8039528Z Adding repository directory to the temporary git global config as a safe directory
+apex	Checkout	2026-12-09T14:20:52.8041447Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+apex	Checkout	2026-12-09T14:20:52.8071392Z Deleting the contents of '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+apex	Checkout	2026-12-09T14:20:52.8081133Z ##[group]Initializing the repository
+apex	Checkout	2026-12-09T14:20:52.8087174Z [command]/usr/bin/git init /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+apex	Checkout	2026-12-09T14:20:52.8270587Z hint: Using 'master' as the name for the initial branch. This default branch name
+apex	Checkout	2026-12-09T14:20:52.8275139Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+apex	Checkout	2026-12-09T14:20:52.8277477Z hint: to use in all of your new repositories, which will suppress this warning,
+apex	Checkout	2026-12-09T14:20:52.8279045Z hint: call:
+apex	Checkout	2026-12-09T14:20:52.8279931Z hint:
+apex	Checkout	2026-12-09T14:20:52.8280991Z hint: 	git config --global init.defaultBranch <name>
+apex	Checkout	2026-12-09T14:20:52.8282195Z hint:
+apex	Checkout	2026-12-09T14:20:52.8283336Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+apex	Checkout	2026-12-09T14:20:52.8285292Z hint: 'development'. The just-created branch can be renamed via this command:
+apex	Checkout	2026-12-09T14:20:52.8287146Z hint:
+apex	Checkout	2026-12-09T14:20:52.8288104Z hint: 	git branch -m <name>
+apex	Checkout	2026-12-09T14:20:52.8289134Z hint:
+apex	Checkout	2026-12-09T14:20:52.8290486Z hint: Disable this message with "git config set advice.defaultBranchName false"
+apex	Checkout	2026-12-09T14:20:52.8293417Z Initialized empty Git repository in /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/.git/
+apex	Checkout	2026-12-09T14:20:52.8298963Z [command]/usr/bin/git remote add origin https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+apex	Checkout	2026-12-09T14:20:52.8383058Z ##[endgroup]
+apex	Checkout	2026-12-09T14:20:52.8384838Z ##[group]Disabling automatic garbage collection
+apex	Checkout	2026-12-09T14:20:52.8387050Z [command]/usr/bin/git config --local gc.auto 0
+apex	Checkout	2026-12-09T14:20:52.8427573Z ##[endgroup]
+apex	Checkout	2026-12-09T14:20:52.8429718Z ##[group]Setting up auth
+apex	Checkout	2026-12-09T14:20:52.8434731Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+apex	Checkout	2026-12-09T14:20:52.8478925Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+apex	Checkout	2026-12-09T14:20:52.9012028Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+apex	Checkout	2026-12-09T14:20:52.9047419Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+apex	Checkout	2026-12-09T14:20:52.9328356Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+apex	Checkout	2026-12-09T14:20:52.9365032Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+apex	Checkout	2026-12-09T14:20:52.9647085Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+apex	Checkout	2026-12-09T14:20:52.9688650Z ##[endgroup]
+apex	Checkout	2026-12-09T14:20:52.9689877Z ##[group]Fetching the repository
+apex	Checkout	2026-12-09T14:20:52.9699741Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+apex	Checkout	2026-12-09T14:20:53.7749218Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+apex	Checkout	2026-12-09T14:20:53.7753264Z  * [new branch]      arena/0252b5bf-google-verifiable-quantum-circ -> origin/arena/0252b5bf-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7757081Z  * [new branch]      arena/0c003e38-google-verifiable-quantum-circ -> origin/arena/0c003e38-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7761161Z  * [new branch]      arena/0feae576-google-verifiable-quantum-circ -> origin/arena/0feae576-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7765116Z  * [new branch]      arena/122eb94e-google-verifiable-quantum-circ -> origin/arena/122eb94e-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7770116Z  * [new branch]      arena/1534a7a7-google-verifiable-quantum-circ -> origin/arena/1534a7a7-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7774271Z  * [new branch]      arena/188c1e07-google-verifiable-quantum-circ -> origin/arena/188c1e07-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7779579Z  * [new branch]      arena/205cca08-google-verifiable-quantum-circ -> origin/arena/205cca08-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7784098Z  * [new branch]      arena/209e759e-google-verifiable-quantum-circ -> origin/arena/209e759e-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7789761Z  * [new branch]      arena/278b671d-google-verifiable-quantum-circ -> origin/arena/278b671d-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7793772Z  * [new branch]      arena/31419a2d-google-verifiable-quantum-circ -> origin/arena/31419a2d-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7797892Z  * [new branch]      arena/3c8b6617-google-verifiable-quantum-circ -> origin/arena/3c8b6617-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7801728Z  * [new branch]      arena/413f92a3-google-verifiable-quantum-circ -> origin/arena/413f92a3-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7805963Z  * [new branch]      arena/495b1170-google-verifiable-quantum-circ -> origin/arena/495b1170-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7810209Z  * [new branch]      arena/52b534e5-google-verifiable-quantum-circ -> origin/arena/52b534e5-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7814173Z  * [new branch]      arena/53661aeb-google-verifiable-quantum-circ -> origin/arena/53661aeb-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7818966Z  * [new branch]      arena/53a3918d-google-verifiable-quantum-circ -> origin/arena/53a3918d-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7823014Z  * [new branch]      arena/5543cbc0-google-verifiable-quantum-circ -> origin/arena/5543cbc0-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7827185Z  * [new branch]      arena/58371121-google-verifiable-quantum-circ -> origin/arena/58371121-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7831281Z  * [new branch]      arena/583d9b73-google-verifiable-quantum-circ -> origin/arena/583d9b73-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7834977Z  * [new branch]      arena/5ac217cf-dft-brot-jsweep -> origin/arena/5ac217cf-dft-brot-jsweep
+apex	Checkout	2026-12-09T14:20:53.7838149Z  * [new branch]      arena/5ac217cf-dft-collapse -> origin/arena/5ac217cf-dft-collapse
+apex	Checkout	2026-12-09T14:20:53.7841445Z  * [new branch]      arena/5ac217cf-fetch-run-log -> origin/arena/5ac217cf-fetch-run-log
+apex	Checkout	2026-12-09T14:20:53.7845280Z  * [new branch]      arena/5e07f641-google-verifiable-quantum-circ -> origin/arena/5e07f641-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7850373Z  * [new branch]      arena/60aa2250-google-verifiable-quantum-circ -> origin/arena/60aa2250-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7855462Z  * [new branch]      arena/61ee418a-google-verifiable-quantum-circ -> origin/arena/61ee418a-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7861315Z  * [new branch]      arena/686667db-google-verifiable-quantum-circ -> origin/arena/686667db-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7865471Z  * [new branch]      arena/6b10af05-google-verifiable-quantum-circ -> origin/arena/6b10af05-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7870202Z  * [new branch]      arena/6b2337c3-google-verifiable-quantum-circ -> origin/arena/6b2337c3-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7874507Z  * [new branch]      arena/6ee37fea-google-verifiable-quantum-circ -> origin/arena/6ee37fea-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7879748Z  * [new branch]      arena/6f66fe5d-google-verifiable-quantum-circ -> origin/arena/6f66fe5d-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7883894Z  * [new branch]      arena/71188850-google-verifiable-quantum-circ -> origin/arena/71188850-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7888745Z  * [new branch]      arena/74f61677-google-verifiable-quantum-circ -> origin/arena/74f61677-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7893190Z  * [new branch]      arena/76b74e5a-google-verifiable-quantum-circ -> origin/arena/76b74e5a-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7897618Z  * [new branch]      arena/80777b57-google-verifiable-quantum-circ -> origin/arena/80777b57-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7901934Z  * [new branch]      arena/8368587e-google-verifiable-quantum-circ -> origin/arena/8368587e-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7906526Z  * [new branch]      arena/84fe31b6-google-verifiable-quantum-circ -> origin/arena/84fe31b6-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7911476Z  * [new branch]      arena/87b80c3f-google-verifiable-quantum-circ -> origin/arena/87b80c3f-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7915728Z  * [new branch]      arena/87f1c5d7-google-verifiable-quantum-circ -> origin/arena/87f1c5d7-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7920067Z  * [new branch]      arena/8d3f05fb-google-verifiable-quantum-circ -> origin/arena/8d3f05fb-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7924199Z  * [new branch]      arena/8d954ee2-google-verifiable-quantum-circ -> origin/arena/8d954ee2-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7928418Z  * [new branch]      arena/8ef60a14-google-verifiable-quantum-circ -> origin/arena/8ef60a14-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7932242Z  * [new branch]      arena/98-merge-6b10af05 -> origin/arena/98-merge-6b10af05
+apex	Checkout	2026-12-09T14:20:53.7935685Z  * [new branch]      arena/9a20a08b-google-verifiable-quantum-circ -> origin/arena/9a20a08b-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7939904Z  * [new branch]      arena/9e5982cd-google-verifiable-quantum-circ -> origin/arena/9e5982cd-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7944318Z  * [new branch]      arena/a045f048-google-verifiable-quantum-circ -> origin/arena/a045f048-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7948910Z  * [new branch]      arena/a252a518-google-verifiable-quantum-circ -> origin/arena/a252a518-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7953255Z  * [new branch]      arena/a2f37224-google-verifiable-quantum-circ -> origin/arena/a2f37224-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7957885Z  * [new branch]      arena/a472c2d0-google-verifiable-quantum-circ -> origin/arena/a472c2d0-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7961767Z  * [new branch]      arena/a88b80d2-google-verifiable-quantum-circ -> origin/arena/a88b80d2-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7965598Z  * [new branch]      arena/b0603048-google-verifiable-quantum-circ -> origin/arena/b0603048-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7969672Z  * [new branch]      arena/b49434f3-google-verifiable-quantum-circ -> origin/arena/b49434f3-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7973483Z  * [new branch]      arena/b7637629-google-verifiable-quantum-circ -> origin/arena/b7637629-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7977591Z  * [new branch]      arena/bad14830-google-verifiable-quantum-circ -> origin/arena/bad14830-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7981552Z  * [new branch]      arena/c049f388-google-verifiable-quantum-circ -> origin/arena/c049f388-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7985468Z  * [new branch]      arena/c141ffa7-google-verifiable-quantum-circ -> origin/arena/c141ffa7-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7989668Z  * [new branch]      arena/c1f0699d-google-verifiable-quantum-circ -> origin/arena/c1f0699d-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7993554Z  * [new branch]      arena/c229de69-google-verifiable-quantum-circ -> origin/arena/c229de69-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.7997698Z  * [new branch]      arena/c4a505fe-google-verifiable-quantum-circ -> origin/arena/c4a505fe-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8001557Z  * [new branch]      arena/c54d442c-google-verifiable-quantum-circ -> origin/arena/c54d442c-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8005692Z  * [new branch]      arena/c70f89ec-google-verifiable-quantum-circ -> origin/arena/c70f89ec-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8009798Z  * [new branch]      arena/cdc2fad6-google-verifiable-quantum-circ -> origin/arena/cdc2fad6-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8013072Z  * [new branch]      arena/ceiling-proof-6b10af05 -> origin/arena/ceiling-proof-6b10af05
+apex	Checkout	2026-12-09T14:20:53.8016419Z  * [new branch]      arena/d0deece0-google-verifiable-quantum-circ -> origin/arena/d0deece0-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8020296Z  * [new branch]      arena/da1771c8-google-verifiable-quantum-circ -> origin/arena/da1771c8-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8024027Z  * [new branch]      arena/eba84235-google-verifiable-quantum-circ -> origin/arena/eba84235-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8027944Z  * [new branch]      arena/ee51261f-google-verifiable-quantum-circ -> origin/arena/ee51261f-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8031712Z  * [new branch]      arena/f0cd317d-google-verifiable-quantum-circ -> origin/arena/f0cd317d-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8035452Z  * [new branch]      arena/f275cbb9-google-verifiable-quantum-circ -> origin/arena/f275cbb9-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8039295Z  * [new branch]      arena/f409c5d8-google-verifiable-quantum-circ -> origin/arena/f409c5d8-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8043029Z  * [new branch]      arena/f92825b0-google-verifiable-quantum-circ -> origin/arena/f92825b0-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8046908Z  * [new branch]      arena/faf49831-google-verifiable-quantum-circ -> origin/arena/faf49831-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8050692Z  * [new branch]      arena/ff182afe-google-verifiable-quantum-circ -> origin/arena/ff182afe-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8053772Z  * [new branch]      arena/kaggle-429-6b10af05 -> origin/arena/kaggle-429-6b10af05
+apex	Checkout	2026-12-09T14:20:53.8056444Z  * [new branch]      arena/pr-a-evidence-bridge -> origin/arena/pr-a-evidence-bridge
+apex	Checkout	2026-12-09T14:20:53.8059025Z  * [new branch]      arena/pr-b-local-verifier -> origin/arena/pr-b-local-verifier
+apex	Checkout	2026-12-09T14:20:53.8061734Z  * [new branch]      arena/probe-fix-6b10af05 -> origin/arena/probe-fix-6b10af05
+apex	Checkout	2026-12-09T14:20:53.8064322Z  * [new branch]      arena/status-closeout-6b10af05 -> origin/arena/status-closeout-6b10af05
+apex	Checkout	2026-12-09T14:20:53.8066944Z  * [new branch]      diag/run-logs           -> origin/diag/run-logs
+apex	Checkout	2026-12-09T14:20:53.8068913Z  * [new branch]      main                    -> origin/main
+apex	Checkout	2026-12-09T14:20:53.8070849Z  * [new branch]      probe/verifier_src      -> origin/probe/verifier_src
+apex	Checkout	2026-12-09T14:20:53.8072874Z  * [new tag]         apex-dec6310efcbc       -> apex-dec6310efcbc
+apex	Checkout	2026-12-09T14:20:53.8074749Z  * [new tag]         arena-38c9c78a3a5d      -> arena-38c9c78a3a5d
+apex	Checkout	2026-12-09T14:20:53.8076780Z  * [new tag]         arena-40861bdd6de0      -> arena-40861bdd6de0
+apex	Checkout	2026-12-09T14:20:53.8078680Z  * [new tag]         arena-dec6310efcbc      -> arena-dec6310efcbc
+apex	Checkout	2026-12-09T14:20:53.8080610Z  * [new tag]         candidate-38c9c78a3a5d  -> candidate-38c9c78a3a5d
+apex	Checkout	2026-12-09T14:20:53.8082612Z  * [new tag]         candidate-40861bdd6de0  -> candidate-40861bdd6de0
+apex	Checkout	2026-12-09T14:20:53.8084594Z  * [new tag]         candidate-638e1a28eec2  -> candidate-638e1a28eec2
+apex	Checkout	2026-12-09T14:20:53.8086721Z  * [new tag]         candidate-73b2fb191fd2  -> candidate-73b2fb191fd2
+apex	Checkout	2026-12-09T14:20:53.8088744Z  * [new tag]         candidate-8744fbde8247  -> candidate-8744fbde8247
+apex	Checkout	2026-12-09T14:20:53.8090735Z  * [new tag]         candidate-dec6310efcbc  -> candidate-dec6310efcbc
+apex	Checkout	2026-12-09T14:20:53.8092695Z  * [new tag]         record-dec6310efcbc     -> record-dec6310efcbc
+apex	Checkout	2026-12-09T14:20:53.8094594Z  * [new tag]         solve-449b5f74cdd3      -> solve-449b5f74cdd3
+apex	Checkout	2026-12-09T14:20:53.8096584Z  * [new tag]         solve-4ad742159eb2      -> solve-4ad742159eb2
+apex	Checkout	2026-12-09T14:20:53.8098705Z  * [new tag]         solve-656b555c0cd8      -> solve-656b555c0cd8
+apex	Checkout	2026-12-09T14:20:53.8100559Z  * [new tag]         solve-f0585759e2f1      -> solve-f0585759e2f1
+apex	Checkout	2026-12-09T14:20:53.8102428Z  * [new tag]         solve-fb98d58f55cc      -> solve-fb98d58f55cc
+apex	Checkout	2026-12-09T14:20:53.8104294Z  * [new tag]         verifier-bundle         -> verifier-bundle
+apex	Checkout	2026-12-09T14:20:53.8108749Z [command]/usr/bin/git branch --list --remote origin/arena/9a20a08b-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8111235Z   origin/arena/9a20a08b-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8114835Z [command]/usr/bin/git rev-parse refs/remotes/origin/arena/9a20a08b-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8117361Z a69b9c1029384621dfd0269b34c650e4f9e8e978
+apex	Checkout	2026-12-09T14:20:53.8120341Z ##[endgroup]
+apex	Checkout	2026-12-09T14:20:53.8121905Z ##[group]Determining the checkout info
+apex	Checkout	2026-12-09T14:20:53.8123695Z ##[endgroup]
+apex	Checkout	2026-12-09T14:20:53.8124924Z [command]/usr/bin/git sparse-checkout disable
+apex	Checkout	2026-12-09T14:20:53.8128321Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+apex	Checkout	2026-12-09T14:20:53.8131745Z ##[group]Checking out the ref
+apex	Checkout	2026-12-09T14:20:53.8134883Z [command]/usr/bin/git checkout --progress --force -B arena/9a20a08b-google-verifiable-quantum-circ refs/remotes/origin/arena/9a20a08b-google-verifiable-quantum-circ
+apex	Checkout	2026-12-09T14:20:53.8623445Z Switched to a new branch 'arena/9a20a08b-google-verifiable-quantum-circ'
+apex	Checkout	2026-12-09T14:20:53.8629946Z branch 'arena/9a20a08b-google-verifiable-quantum-circ' set up to track 'origin/arena/9a20a08b-google-verifiable-quantum-circ'.
+apex	Checkout	2026-12-09T14:20:53.8641166Z ##[endgroup]
+apex	Checkout	2026-12-09T14:20:53.8693378Z [command]/usr/bin/git log -1 --format=%H
+apex	Checkout	2026-12-09T14:20:53.8720939Z a69b9c1029384621dfd0269b34c650e4f9e8e978
+apex	Set up Python 3.13	﻿2026-12-09T14:20:53.9091092Z ##[group]Run actions/setup-python@v5
+apex	Set up Python 3.13	2026-12-09T14:20:53.9092294Z with:
+apex	Set up Python 3.13	2026-12-09T14:20:53.9093159Z   python-version: 3.13
+apex	Set up Python 3.13	2026-12-09T14:20:53.9094136Z   cache: pip
+apex	Set up Python 3.13	2026-12-09T14:20:53.9095034Z   check-latest: false
+apex	Set up Python 3.13	2026-12-09T14:20:53.9103601Z   token: ***
+apex	Set up Python 3.13	2026-12-09T14:20:53.9104525Z   update-environment: true
+apex	Set up Python 3.13	2026-12-09T14:20:53.9105591Z   allow-prereleases: false
+apex	Set up Python 3.13	2026-12-09T14:20:53.9106719Z   freethreaded: false
+apex	Set up Python 3.13	2026-12-09T14:20:53.9107680Z ##[endgroup]
+apex	Set up Python 3.13	2026-12-09T14:20:54.0479215Z ##[group]Installed versions
+apex	Set up Python 3.13	2026-12-09T14:20:54.0636705Z (node:2910) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+apex	Set up Python 3.13	2026-12-09T14:20:54.0640020Z (Use `node --trace-deprecation ...` to show where the warning was created)
+apex	Set up Python 3.13	2026-12-09T14:20:54.0641941Z Successfully set up CPython (3.13.18)
+apex	Set up Python 3.13	2026-12-09T14:20:54.0644357Z ##[endgroup]
+apex	Set up Python 3.13	2026-12-09T14:20:54.1988526Z [command]/opt/hostedtoolcache/Python/3.13.18/x64/bin/pip cache dir
+apex	Set up Python 3.13	2026-12-09T14:20:55.5285335Z /home/runner/.cache/pip
+apex	Set up Python 3.13	2026-12-09T14:20:55.8533590Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+apex	Set up Python 3.13	2026-12-09T14:20:55.8646820Z (node:2910) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+apex	Set up Python 3.13	2026-12-09T14:20:57.1494627Z Received 20971520 of 60390593 (34.7%), 20.0 MBs/sec
+apex	Set up Python 3.13	2026-12-09T14:20:57.4549809Z Received 60390593 of 60390593 (100.0%), 44.2 MBs/sec
+apex	Set up Python 3.13	2026-12-09T14:20:57.4550726Z Cache Size: ~58 MB (60390593 B)
+apex	Set up Python 3.13	2026-12-09T14:20:57.4674195Z [command]/usr/bin/tar -xf /home/runner/work/_temp/6c3b0490-04e8-41d6-8eb5-357eaee104ec/cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --use-compress-program unzstd
+apex	Set up Python 3.13	2026-12-09T14:20:57.5732163Z Cache restored successfully
+apex	Set up Python 3.13	2026-12-09T14:20:57.5775248Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+apex	Install dependencies	﻿2026-12-09T14:20:57.5963788Z ##[group]Run python -m pip install --upgrade pip
+apex	Install dependencies	2026-12-09T14:20:57.5964473Z ^[[36;1mpython -m pip install --upgrade pip^[[0m
+apex	Install dependencies	2026-12-09T14:20:57.5964882Z ^[[36;1mpip install -r requirements.txt pytest^[[0m
+apex	Install dependencies	2026-12-09T14:20:57.5965234Z ^[[36;1mpip install -e . --no-deps^[[0m
+apex	Install dependencies	2026-12-09T14:20:57.6006453Z shell: /usr/bin/bash -e {0}
+apex	Install dependencies	2026-12-09T14:20:57.6006804Z env:
+apex	Install dependencies	2026-12-09T14:20:57.6007138Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Install dependencies	2026-12-09T14:20:57.6007629Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Install dependencies	2026-12-09T14:20:57.6008111Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Install dependencies	2026-12-09T14:20:57.6008515Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Install dependencies	2026-12-09T14:20:57.6008935Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Install dependencies	2026-12-09T14:20:57.6009359Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Install dependencies	2026-12-09T14:20:57.6009704Z ##[endgroup]
+apex	Install dependencies	2026-12-09T14:20:58.9529651Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (26.3)
+apex	Install dependencies	2026-12-09T14:20:59.9494595Z Collecting pytest
+apex	Install dependencies	2026-12-09T14:20:59.9509137Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+apex	Install dependencies	2026-12-09T14:20:59.9702168Z Collecting kaggle>=2.2.5 (from -r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:20:59.9719754Z   Using cached kaggle-2.2.5-py3-none-any.whl.metadata (17 kB)
+apex	Install dependencies	2026-12-09T14:20:59.9888653Z Collecting six>=1.16.0 (from -r requirements.txt (line 2))
+apex	Install dependencies	2026-12-09T14:20:59.9905987Z   Using cached six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+apex	Install dependencies	2026-12-09T14:21:00.2057395Z Collecting numpy>=2.0.0 (from -r requirements.txt (line 3))
+apex	Install dependencies	2026-12-09T14:21:00.2070389Z   Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+apex	Install dependencies	2026-12-09T14:21:00.2454849Z Collecting pyyaml>=6.0 (from -r requirements.txt (line 4))
+apex	Install dependencies	2026-12-09T14:21:00.2467367Z   Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+apex	Install dependencies	2026-12-09T14:21:00.3589301Z Collecting scipy>=1.14.0 (from -r requirements.txt (line 5))
+apex	Install dependencies	2026-12-09T14:21:00.3602972Z   Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+apex	Install dependencies	2026-12-09T14:21:00.3921032Z Collecting requests>=2.32.0 (from -r requirements.txt (line 6))
+apex	Install dependencies	2026-12-09T14:21:00.3932429Z   Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+apex	Install dependencies	2026-12-09T14:21:00.4073477Z Collecting iniconfig>=2 (from pytest)
+apex	Install dependencies	2026-12-09T14:21:00.4084513Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+apex	Install dependencies	2026-12-09T14:21:00.4239609Z Collecting packaging>=24 (from pytest)
+apex	Install dependencies	2026-12-09T14:21:00.4251110Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+apex	Install dependencies	2026-12-09T14:21:00.4388807Z Collecting pluggy<2,>=1.6 (from pytest)
+apex	Install dependencies	2026-12-09T14:21:00.4399959Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+apex	Install dependencies	2026-12-09T14:21:00.4583663Z Collecting pygments>=2.15 (from pytest)
+apex	Install dependencies	2026-12-09T14:21:00.4594948Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+apex	Install dependencies	2026-12-09T14:21:00.4780763Z Collecting bleach (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.4791859Z   Using cached bleach-6.4.0-py3-none-any.whl.metadata (32 kB)
+apex	Install dependencies	2026-12-09T14:21:00.4983600Z Collecting certifi>=2026.10.19 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.4994742Z   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+apex	Install dependencies	2026-12-09T14:21:00.5231290Z Collecting jupytext (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.5566663Z   Downloading jupytext-1.19.8-py3-none-any.whl.metadata (15 kB)
+apex	Install dependencies	2026-12-09T14:21:00.5800710Z Collecting kagglesdk<1.0,>=0.1.38 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.5816475Z   Using cached kagglesdk-0.1.39-py3-none-any.whl.metadata (13 kB)
+apex	Install dependencies	2026-12-09T14:21:00.7232381Z Collecting protobuf (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.7245816Z   Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+apex	Install dependencies	2026-12-09T14:21:00.7393070Z Collecting python-dateutil (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.7404611Z   Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+apex	Install dependencies	2026-12-09T14:21:00.7619663Z Collecting python-dotenv (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.7630913Z   Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+apex	Install dependencies	2026-12-09T14:21:00.7808074Z Collecting python-slugify (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.7879124Z   Downloading python_slugify-9.2.1-py3-none-any.whl.metadata (13 kB)
+apex	Install dependencies	2026-12-09T14:21:00.8209074Z Collecting tqdm (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.8219977Z   Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+apex	Install dependencies	2026-12-09T14:21:00.8479244Z Collecting urllib3>=1.15.1 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:00.8490716Z   Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+apex	Install dependencies	2026-12-09T14:21:00.9795684Z Collecting charset_normalizer<4,>=2 (from requests>=2.32.0->-r requirements.txt (line 6))
+apex	Install dependencies	2026-12-09T14:21:00.9812098Z   Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+apex	Install dependencies	2026-12-09T14:21:00.9995050Z Collecting idna<4,>=2.5 (from requests>=2.32.0->-r requirements.txt (line 6))
+apex	Install dependencies	2026-12-09T14:21:01.0006756Z   Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+apex	Install dependencies	2026-12-09T14:21:01.0187338Z Collecting webencodings (from bleach->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.0198700Z   Using cached webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+apex	Install dependencies	2026-12-09T14:21:01.0372646Z Collecting markdown-it-py>=1.0 (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.0383817Z   Using cached markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+apex	Install dependencies	2026-12-09T14:21:01.0540156Z Collecting mdit-py-plugins (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.0551452Z   Using cached mdit_py_plugins-0.7.0-py3-none-any.whl.metadata (2.9 kB)
+apex	Install dependencies	2026-12-09T14:21:01.0734771Z Collecting nbformat (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.0745943Z   Using cached nbformat-5.11.1-py3-none-any.whl.metadata (3.7 kB)
+apex	Install dependencies	2026-12-09T14:21:01.0877444Z Collecting mdurl~=0.1 (from markdown-it-py>=1.0->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.0888271Z   Using cached mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+apex	Install dependencies	2026-12-09T14:21:01.1054844Z Collecting fastjsonschema>=2.15 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.1066006Z   Using cached fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
+apex	Install dependencies	2026-12-09T14:21:01.1319156Z Collecting jsonschema>=2.6 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.1330019Z   Using cached jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+apex	Install dependencies	2026-12-09T14:21:01.1521096Z Collecting jupyter-core!=5.0.*,>=4.12 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.1532012Z   Using cached jupyter_core-5.9.1-py3-none-any.whl.metadata (1.5 kB)
+apex	Install dependencies	2026-12-09T14:21:01.1715839Z Collecting traitlets>=5.1 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.1726868Z   Using cached traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+apex	Install dependencies	2026-12-09T14:21:01.1892985Z Collecting attrs>=22.2.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.1903666Z   Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+apex	Install dependencies	2026-12-09T14:21:01.2039086Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.2049990Z   Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+apex	Install dependencies	2026-12-09T14:21:01.2250795Z Collecting referencing>=0.28.4 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.2261694Z   Using cached referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+apex	Install dependencies	2026-12-09T14:21:01.4710807Z Collecting rpds-py>=0.25.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.4724714Z   Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+apex	Install dependencies	2026-12-09T14:21:01.4995964Z Collecting platformdirs>=2.5 (from jupyter-core!=5.0.*,>=4.12->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.5066521Z   Downloading platformdirs-4.14.10-py3-none-any.whl.metadata (5.7 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5287442Z Collecting tzdata (from python-dateutil->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.5299140Z   Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5414229Z Collecting text-unidecode>=1.3 (from python-slugify->kaggle>=2.2.5->-r requirements.txt (line 1))
+apex	Install dependencies	2026-12-09T14:21:01.5425663Z   Using cached text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5468492Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5481341Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5492566Z Using cached kaggle-2.2.5-py3-none-any.whl (140 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5504209Z Using cached kagglesdk-0.1.39-py3-none-any.whl (300 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5516474Z Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5528130Z Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+apex	Install dependencies	2026-12-09T14:21:01.5597564Z Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5612823Z Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+apex	Install dependencies	2026-12-09T14:21:01.5751027Z Using cached requests-2.34.2-py3-none-any.whl (73 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5764328Z Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5774325Z Using cached idna-3.21-py3-none-any.whl (69 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5785723Z Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5797194Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5809146Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5820359Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5832031Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+apex	Install dependencies	2026-12-09T14:21:01.5847132Z Using cached bleach-6.4.0-py3-none-any.whl (165 kB)
+apex	Install dependencies	2026-12-09T14:21:01.5916864Z Downloading jupytext-1.19.8-py3-none-any.whl (234 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6083149Z Using cached markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6094757Z Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6105970Z Using cached mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6117458Z Using cached nbformat-5.11.1-py3-none-any.whl (79 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6129011Z Using cached fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6140300Z Using cached jsonschema-4.26.0-py3-none-any.whl (90 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6151819Z Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6163144Z Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6174181Z Using cached jupyter_core-5.9.1-py3-none-any.whl (29 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6247015Z Downloading platformdirs-4.14.10-py3-none-any.whl (94 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6282091Z Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6293671Z Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (370 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6306574Z Using cached traitlets-5.16.1-py3-none-any.whl (86 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6318418Z Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6330989Z Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6342486Z Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6415042Z Downloading python_slugify-9.2.1-py3-none-any.whl (17 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6447984Z Using cached text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6459438Z Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6471042Z Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+apex	Install dependencies	2026-12-09T14:21:01.6483562Z Using cached webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+apex	Install dependencies	2026-12-09T14:21:01.9111968Z Installing collected packages: text-unidecode, webencodings, urllib3, tzdata, traitlets, tqdm, six, rpds-py, pyyaml, python-slugify, python-dotenv, pygments, protobuf, pluggy, platformdirs, packaging, numpy, mdurl, iniconfig, idna, fastjsonschema, charset_normalizer, certifi, attrs, scipy, requests, referencing, python-dateutil, pytest, markdown-it-py, jupyter-core, bleach, mdit-py-plugins, kagglesdk, jsonschema-specifications, jsonschema, nbformat, jupytext, kaggle
+apex	Install dependencies	2026-12-09T14:21:11.0165359Z 
+apex	Install dependencies	2026-12-09T14:21:11.0209768Z Successfully installed attrs-26.1.0 bleach-6.4.0 certifi-2026.11.20 charset_normalizer-3.5.3 fastjsonschema-2.22.3 idna-3.21 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 jupyter-core-5.9.1 jupytext-1.19.8 kaggle-2.2.5 kagglesdk-0.1.39 markdown-it-py-4.3.0 mdit-py-plugins-0.7.0 mdurl-0.1.2 nbformat-5.11.1 numpy-2.5.5 packaging-26.4 platformdirs-4.14.10 pluggy-1.7.0 protobuf-7.36.2 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 python-dotenv-1.2.4 python-slugify-9.2.1 pyyaml-6.0.4 referencing-0.37.0 requests-2.34.2 rpds-py-2026.9.1 scipy-1.18.1 six-1.17.0 text-unidecode-1.3 tqdm-4.70.1 traitlets-5.16.1 tzdata-2026.6 urllib3-2.8.0 webencodings-0.6.1
+apex	Install dependencies	2026-12-09T14:21:11.4402094Z Obtaining file:///home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+apex	Install dependencies	2026-12-09T14:21:11.4418138Z   Installing build dependencies: started
+apex	Install dependencies	2026-12-09T14:21:12.0905902Z   Installing build dependencies: finished with status 'done'
+apex	Install dependencies	2026-12-09T14:21:12.0913230Z   Checking if build backend supports build_editable: started
+apex	Install dependencies	2026-12-09T14:21:12.4589812Z   Checking if build backend supports build_editable: finished with status 'done'
+apex	Install dependencies	2026-12-09T14:21:12.4597358Z   Getting requirements to build editable: started
+apex	Install dependencies	2026-12-09T14:21:12.8031395Z   Getting requirements to build editable: finished with status 'done'
+apex	Install dependencies	2026-12-09T14:21:12.8040314Z   Preparing editable metadata (pyproject.toml): started
+apex	Install dependencies	2026-12-09T14:21:12.9965563Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+apex	Install dependencies	2026-12-09T14:21:13.0032671Z Building wheels for collected packages: vqcc
+apex	Install dependencies	2026-12-09T14:21:13.0042674Z   Building editable for vqcc (pyproject.toml): started
+apex	Install dependencies	2026-12-09T14:21:13.2213917Z   Building editable for vqcc (pyproject.toml): finished with status 'done'
+apex	Install dependencies	2026-12-09T14:21:13.2220529Z   Created wheel for vqcc: filename=vqcc-0.1.0-0.editable-py3-none-any.whl size=5693 sha256=e704f4d6c0a80765bb725151d1c1b4c12c9bae30fb6e3beb050ba831439df7e3
+apex	Install dependencies	2026-12-09T14:21:13.2222135Z   Stored in directory: /tmp/pip-ephem-wheel-cache-atsczt5f/wheels/b9/33/38/1260f6c0a5f6522f589f0559665a738eed8397c9c0213ad7e6
+apex	Install dependencies	2026-12-09T14:21:13.2246546Z Successfully built vqcc
+apex	Install dependencies	2026-12-09T14:21:13.2412131Z Installing collected packages: vqcc
+apex	Install dependencies	2026-12-09T14:21:13.2503378Z Successfully installed vqcc-0.1.0
+apex	Verify KAGGLE_API_TOKEN	﻿2026-12-09T14:21:13.3114084Z ##[group]Run if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3114544Z ^[[36;1mif [ -z "${KAGGLE_API_TOKEN:-}" ]; then^[[0m
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3115009Z ^[[36;1m  echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."^[[0m
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3115436Z ^[[36;1m  exit 1^[[0m
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3115657Z ^[[36;1mfi^[[0m
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3149159Z shell: /usr/bin/bash -e {0}
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3149440Z env:
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3149753Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3150391Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3150873Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3151291Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3151696Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3152115Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3152788Z   KAGGLE_API_TOKEN: ***
+apex	Verify KAGGLE_API_TOKEN	2026-12-09T14:21:13.3153080Z ##[endgroup]
+apex	Unit tests	﻿2026-12-09T14:21:13.3235157Z ##[group]Run PYTHONPATH=src pytest -q -m "not integration" tests/
+apex	Unit tests	2026-12-09T14:21:13.3235680Z ^[[36;1mPYTHONPATH=src pytest -q -m "not integration" tests/^[[0m
+apex	Unit tests	2026-12-09T14:21:13.3264789Z shell: /usr/bin/bash -e {0}
+apex	Unit tests	2026-12-09T14:21:13.3265064Z env:
+apex	Unit tests	2026-12-09T14:21:13.3265353Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Unit tests	2026-12-09T14:21:13.3265815Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Unit tests	2026-12-09T14:21:13.3266434Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Unit tests	2026-12-09T14:21:13.3266881Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Unit tests	2026-12-09T14:21:13.3267317Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Unit tests	2026-12-09T14:21:13.3267738Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Unit tests	2026-12-09T14:21:13.3268081Z ##[endgroup]
+apex	Unit tests	2026-12-09T14:21:55.2757318Z ........................................................................ [ 16%]
+apex	Unit tests	2026-12-09T14:21:55.3623525Z ........................................................................ [ 32%]
+apex	Unit tests	2026-12-09T14:22:16.3666700Z ........................................................................ [ 48%]
+apex	Unit tests	2026-12-09T14:22:16.6116797Z ........................................................................ [ 64%]
+apex	Unit tests	2026-12-09T14:22:31.3307092Z ........................................................................ [ 80%]
+apex	Unit tests	2026-12-09T14:22:31.9753970Z ........................................................................ [ 96%]
+apex	Unit tests	2026-12-09T14:22:32.0779434Z ..................                                                       [100%]
+apex	Unit tests	2026-12-09T14:22:32.0780242Z [vqcc-conftest] python=3.13 verifiers_dir=False dfthcsos_scoreinfra=False kickmix.so=False
+apex	Unit tests	2026-12-09T14:22:32.0780745Z 
+apex	Unit tests	2026-12-09T14:22:32.0780904Z 450 passed, 7 deselected in 78.27s (0:01:18)
+apex	Probe Kaggle (read-only)	﻿2026-12-09T14:22:32.2066065Z ##[group]Run set +e
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2066787Z ^[[36;1mset +e^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2067429Z ^[[36;1mpython -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 100^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2068163Z ^[[36;1mrc=$?^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2068534Z ^[[36;1mset -e^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2068927Z ^[[36;1mif [ "${rc}" -ne 0 ]; then^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2069667Z ^[[36;1m  echo "::warning::probe exited ${rc}; continuing with the previous snapshot."^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2070432Z ^[[36;1mfi^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2070802Z ^[[36;1mpython - <<'PY'^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2071247Z ^[[36;1mimport json, pathlib^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2071826Z ^[[36;1mp = pathlib.Path("probe/kaggle_state.json")^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2072436Z ^[[36;1mif not p.is_file():^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2072967Z ^[[36;1m    print("no probe snapshot")^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2073522Z ^[[36;1m    raise SystemExit(0)^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2074032Z ^[[36;1md = json.loads(p.read_text())^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2074648Z ^[[36;1mlb = (d.get("leaderboard") or {}).get("top") or []^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2075329Z ^[[36;1mprint("leaderboard:")^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2075812Z ^[[36;1mfor row in lb[:15]:^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2076579Z ^[[36;1m    print(f"  {row.get('score')}  {row.get('team')}")^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2077215Z ^[[36;1mms = d.get("my_submissions") or {}^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2078013Z ^[[36;1mprint(f"my submissions={ms.get('count')} today={ms.get('today_count')} limit=5")^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2078855Z ^[[36;1mfor it in (ms.get("items") or [])[:8]:^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2079842Z ^[[36;1m    print(f"  {it.get('ref')} {it.get('date')} {it.get('status')} {it.get('publicScore')} {it.get('description','')[:70]}")^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2081047Z ^[[36;1mPY^[[0m
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2130119Z shell: /usr/bin/bash -e {0}
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2130591Z env:
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2131089Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2131952Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2132823Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2133587Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2134338Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2135091Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2135989Z   KAGGLE_API_TOKEN: ***
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:32.2136688Z ##[endgroup]
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.4763126Z leaderboard top: 35.60678
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.4763791Z my submissions: 15 (today 5)
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.4791570Z ##[warning]probe degraded (endpoint errors); carried forward: {'leaderboard': '2026-12-09T14:18:24.065955+00:00', 'my_submissions': '2026-12-09T14:18:24.065955+00:00', 'code_entries': '2026-12-09T14:18:24.065955+00:00', 'code_frontier': '2026-12-09T14:18:24.065955+00:00'}
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5217835Z leaderboard:
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5218347Z   35.60678  Entangled Team
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5219066Z   35.51231  Z³C¹oherence
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5219531Z   35.03188  Cat with 2 Qubits
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5219939Z   34.50487  Strusia
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5220319Z   34.16873  Quinn Gao
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5220740Z   34.16254  Md Boktiar Mahbub Murad
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5221225Z   34.16100  codebeforework
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5221654Z   34.11639  Jongwon
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5222074Z   34.10532  David Pilný
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5222495Z   34.10444  SuperPosition
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5222982Z   34.10019  Yuqi_Jiang_PSU
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5223402Z   34.07840  Remielle Dan
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5223840Z   34.02934  Christoffer Thimsen
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5224321Z   33.98905  NeuralCodeGolf Revenger
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5224824Z   33.97386  ThemBones
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5225244Z my submissions=15 today=5 limit=5
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5226156Z   59526548 2026-12-08T04:27:30.39Z complete 33.62520 vqcc worst_salt=33.62501924877879 default=33.62501924877879 sha256=dec
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5227628Z   59526421 2026-12-08T04:24:01.38Z complete 33.62520 vqcc best verified frontier portfolio GM 33.625019 (best-known archive
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5229491Z   59526230 2026-12-08T04:19:22.153Z complete 33.62520 vqcc worst_salt=33.62501924877879 default=33.62501924877879 sha256=dec
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5230939Z   59525614 2026-12-08T04:04:04.94Z complete 33.62520 vqcc highest verified frontier 33.62502 target 35.60678 sha256=38c9c78
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5232369Z   59525514 2026-12-08T04:01:45.58Z complete 33.62520 vqcc worst_salt=33.62501924877879 default=33.62501924877879 sha256=dec
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5233744Z   59502377 2026-12-07T17:00:46.223Z complete 33.62520 vqcc frontier portfolio (4/4 salts PASS, GM 33.625019) sha256=dec6310e
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5235109Z   59501251 2026-12-07T16:27:53.313Z complete 33.62520 vqcc worst_salt=33.62501924877879 default=33.62501924877879 sha256=408
+apex	Probe Kaggle (read-only)	2026-12-09T14:22:40.5236649Z   59500120 2026-12-07T15:54:10.33Z complete 33.62520 vqcc worst_salt=33.62501924877879 default=33.62501924877879 sha256=38c
+apex	Commit probe snapshot	﻿2026-12-09T14:22:40.5318579Z ##[group]Run set -euo pipefail
+apex	Commit probe snapshot	2026-12-09T14:22:40.5318942Z ^[[36;1mset -euo pipefail^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5319250Z ^[[36;1mgit config user.name "github-actions[bot]"^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5319736Z ^[[36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5320261Z ^[[36;1mgit add -- probe/kaggle_state.json 2>/dev/null || true^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5320729Z ^[[36;1mgit diff --cached --quiet && { echo "no probe change"; exit 0; }^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5321224Z ^[[36;1mgit commit -m "chore(probe): Kaggle state snapshot [skip ci]"^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5321619Z ^[[36;1mfor i in 1 2 3; do^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5322074Z ^[[36;1m  git fetch origin "${GITHUB_REF_NAME}"^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5322508Z ^[[36;1m  git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5323178Z ^[[36;1m  if git push origin "HEAD:${GITHUB_REF_NAME}" 2>/dev/null || git push origin "HEAD:${GITHUB_REF_NAME}" 2>/dev/null; then^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5323739Z ^[[36;1m    exit 0^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5323959Z ^[[36;1m  fi^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5324167Z ^[[36;1m  sleep 5^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5324389Z ^[[36;1mdone^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5324659Z ^[[36;1mecho "::warning::could not push probe snapshot"^[[0m
+apex	Commit probe snapshot	2026-12-09T14:22:40.5357549Z shell: /usr/bin/bash -e {0}
+apex	Commit probe snapshot	2026-12-09T14:22:40.5357814Z env:
+apex	Commit probe snapshot	2026-12-09T14:22:40.5358104Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Commit probe snapshot	2026-12-09T14:22:40.5358563Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Commit probe snapshot	2026-12-09T14:22:40.5359020Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Commit probe snapshot	2026-12-09T14:22:40.5359427Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Commit probe snapshot	2026-12-09T14:22:40.5359855Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Commit probe snapshot	2026-12-09T14:22:40.5360286Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Commit probe snapshot	2026-12-09T14:22:40.5360625Z ##[endgroup]
+apex	Commit probe snapshot	2026-12-09T14:22:40.6037353Z [arena/9a20a08b-google-verifiable-quantum-circ 279f852] chore(probe): Kaggle state snapshot [skip ci]
+apex	Commit probe snapshot	2026-12-09T14:22:40.6038077Z  1 file changed, 7 insertions(+), 7 deletions(-)
+apex	Commit probe snapshot	2026-12-09T14:22:40.8564568Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+apex	Commit probe snapshot	2026-12-09T14:22:40.8565303Z  * branch            arena/9a20a08b-google-verifiable-quantum-circ -> FETCH_HEAD
+apex	Commit probe snapshot	2026-12-09T14:22:40.8634089Z Current branch arena/9a20a08b-google-verifiable-quantum-circ is up to date.
+apex	Harvest top-10 Kaggle code entries	﻿2026-12-09T14:22:41.9811986Z ##[group]Run set +e
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9812303Z ^[[36;1mset +e^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9812756Z ^[[36;1mARGS=(--work-dir . --output-dir downloads --manifest analysis/top10_manifest.json --limit 10)^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9813281Z ^[[36;1mif [ "true" != "true" ]; then^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9813577Z ^[[36;1m  ARGS+=(--skip-aux-sources)^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9813846Z ^[[36;1mfi^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9814099Z ^[[36;1mpython -m vqcc.kaggle_client "${ARGS[@]}"^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9814414Z ^[[36;1mrc=$?^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9814625Z ^[[36;1mset -e^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9814854Z ^[[36;1mif [ "${rc}" -ne 0 ]; then^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9815241Z ^[[36;1m  echo "::warning::harvest exited ${rc}; using partial/cached data."^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9815624Z ^[[36;1mfi^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9815839Z ^[[36;1mpython - <<'PY'^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9816093Z ^[[36;1mimport json, pathlib^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9816676Z ^[[36;1mp = pathlib.Path("analysis/top10_manifest.json")^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9817026Z ^[[36;1mif not p.is_file():^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9817321Z ^[[36;1m    print("no manifest")^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9817596Z ^[[36;1m    raise SystemExit(0)^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9817875Z ^[[36;1mm = json.loads(p.read_text())^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9818172Z ^[[36;1mentries = m.get("entries") or []^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9818577Z ^[[36;1mprint(f"entries={len(entries)} skipped={len(m.get('skipped') or [])}")^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9818991Z ^[[36;1mfor e in entries:^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9819485Z ^[[36;1m    print(f"  #{e.get('rank')} {e.get('ref')} claim={e.get('claimed_score')} outputs={len(e.get('output_files') or [])}")^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9819999Z ^[[36;1mPY^[[0m
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9852518Z shell: /usr/bin/bash -e {0}
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9852785Z env:
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9853065Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9853533Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9853989Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9854395Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9854802Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9855378Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9855906Z   KAGGLE_API_TOKEN: ***
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:41.9856146Z ##[endgroup]
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8518362Z Authentication required to call the Kaggle API.
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8518957Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8519264Z First, you will need a Kaggle account. You can sign up at
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8520114Z   https://www.kaggle.com/account/login
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8520737Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8521126Z Recommended: log in with OAuth via a web-based authorization flow.
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8521913Z No token to manage; credentials are cached locally for you.
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8522647Z     kaggle auth login
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8522941Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8523253Z If you'd rather not use OAuth, generate an API token at
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8524228Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8525080Z and supply it to the CLI in one of these ways:
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8525525Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8525743Z   Option A: Environment variable
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8526775Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8527407Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8527594Z   Option B: API token file
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8528273Z     Save the token to ~/.kaggle/access_token
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8528911Z Authentication required to call the Kaggle API.
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8543817Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8544119Z First, you will need a Kaggle account. You can sign up at
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8544691Z   https://www.kaggle.com/account/login
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8545003Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8545298Z Recommended: log in with OAuth via a web-based authorization flow.
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8546058Z No token to manage; credentials are cached locally for you.
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8547315Z     kaggle auth login
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8547546Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8547792Z If you'd rather not use OAuth, generate an API token at
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8548588Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8549308Z and supply it to the CLI in one of these ways:
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8549648Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8549810Z   Option A: Environment variable
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8550425Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8550919Z 
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8551079Z   Option B: API token file
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8551492Z     Save the token to ~/.kaggle/access_token
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.8946463Z ##[warning]harvest exited 1; using partial/cached data.
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9181612Z entries=10 skipped=0
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9182415Z   #1 evgendvorkin/google-quantum-ai-deep-eda-with-analogies claim=22.009 outputs=2
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9183397Z   #2 dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction claim=21.37712 outputs=2
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9184223Z   #3 areebbb/qai-trim-the-loader-tune-the-circuit-33-62524 claim=33.62524 outputs=2
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9184981Z   #4 alexchilton/33-63-lb-which-circuits-survive-private-salt claim=33.62172 outputs=1
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9185701Z   #5 ozertuu/google-quantum-ai-vqcc-33-62524-sota-apex claim=33.62524 outputs=20
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9186691Z   #6 mzishran/google-quantum-ai-stress-tested-chemistry-refit claim=33.62524 outputs=2
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9187535Z   #7 mizeroluckygall/quantum-circuits-33-62524-guarded-dqi-refit claim=33.62524 outputs=4
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9188249Z   #8 ranjeet258/qcc-final-verified-v31 claim=33.62524 outputs=3
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9189002Z   #9 ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc claim=33.29009 outputs=1
+apex	Harvest top-10 Kaggle code entries	2026-12-09T14:22:42.9189852Z   #10 goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62524 claim=33.530348 outputs=2
+apex	Restore competition binaries	﻿2026-12-09T14:22:42.9287293Z ##[group]Run actions/cache@v4
+apex	Restore competition binaries	2026-12-09T14:22:42.9287592Z with:
+apex	Restore competition binaries	2026-12-09T14:22:42.9287815Z   path: downloads/competition
+apex	Restore competition binaries	2026-12-09T14:22:42.9288097Z   key: competition-binaries-v1
+apex	Restore competition binaries	2026-12-09T14:22:42.9288382Z   enableCrossOsArchive: false
+apex	Restore competition binaries	2026-12-09T14:22:42.9288827Z   fail-on-cache-miss: false
+apex	Restore competition binaries	2026-12-09T14:22:42.9289091Z   lookup-only: false
+apex	Restore competition binaries	2026-12-09T14:22:42.9289322Z   save-always: false
+apex	Restore competition binaries	2026-12-09T14:22:42.9289539Z env:
+apex	Restore competition binaries	2026-12-09T14:22:42.9289811Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Restore competition binaries	2026-12-09T14:22:42.9290276Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Restore competition binaries	2026-12-09T14:22:42.9290757Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Restore competition binaries	2026-12-09T14:22:42.9291176Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Restore competition binaries	2026-12-09T14:22:42.9291593Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Restore competition binaries	2026-12-09T14:22:42.9292002Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Restore competition binaries	2026-12-09T14:22:42.9292346Z ##[endgroup]
+apex	Restore competition binaries	2026-12-09T14:22:43.0375082Z (node:3382) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+apex	Restore competition binaries	2026-12-09T14:22:43.0376085Z (Use `node --trace-deprecation ...` to show where the warning was created)
+apex	Restore competition binaries	2026-12-09T14:22:43.3531971Z Cache hit for: competition-binaries-v1
+apex	Restore competition binaries	2026-12-09T14:22:43.3639943Z (node:3382) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+apex	Restore competition binaries	2026-12-09T14:22:44.6501624Z Received 16777216 of 61473396 (27.3%), 16.0 MBs/sec
+apex	Restore competition binaries	2026-12-09T14:22:45.1038479Z Received 61473396 of 61473396 (100.0%), 40.3 MBs/sec
+apex	Restore competition binaries	2026-12-09T14:22:45.1066906Z Cache Size: ~59 MB (61473396 B)
+apex	Restore competition binaries	2026-12-09T14:22:45.1149982Z [command]/usr/bin/tar -xf /home/runner/work/_temp/04f16d94-f4f1-406e-9307-1e39cc11ff24/cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --use-compress-program unzstd
+apex	Restore competition binaries	2026-12-09T14:22:46.5257535Z Cache restored successfully
+apex	Restore competition binaries	2026-12-09T14:22:46.5477139Z Cache restored from key: competition-binaries-v1
+apex	Fetch competition essentials if the cache is cold	﻿2026-12-09T14:22:46.5611013Z ##[group]Run set +e
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5611454Z ^[[36;1mset +e^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5611694Z ^[[36;1mpython - <<'PY'^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5611945Z ^[[36;1mimport time^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5612198Z ^[[36;1mfrom pathlib import Path^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5612625Z ^[[36;1mfrom vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5613051Z ^[[36;1m^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5613281Z ^[[36;1mc = KaggleClient(work_dir=".")^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5613608Z ^[[36;1mroot = Path("downloads/competition")^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5614097Z ^[[36;1mmissing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5614553Z ^[[36;1mif not missing:^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5614859Z ^[[36;1m    print("verifier bundle complete in cache")^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5615199Z ^[[36;1m    raise SystemExit(0)^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5615560Z ^[[36;1mprint(f"missing {len(missing)} essentials: {missing}")^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5615918Z ^[[36;1mfor attempt in (1, 2, 3, 4):^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5616465Z ^[[36;1m    try:^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5616840Z ^[[36;1m        files = c.download_competition_essentials(output_dir="downloads")^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5617334Z ^[[36;1m        print(f"downloaded/verified {len(files)} essentials")^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5617698Z ^[[36;1m        break^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5617945Z ^[[36;1m    except Exception as exc:^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5618304Z ^[[36;1m        print(f"attempt {attempt}: {type(exc).__name__}: {exc}")^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5618692Z ^[[36;1m        time.sleep(45 * attempt)^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5618971Z ^[[36;1mPY^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5619179Z ^[[36;1mrc=$?^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5619400Z ^[[36;1mset -e^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5619641Z ^[[36;1mif [ "${rc}" -ne 0 ]; then^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5620144Z ^[[36;1m  echo "::warning::competition essentials unavailable; build will fall back to a Release archive."^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5620656Z ^[[36;1mfi^[[0m
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5653710Z shell: /usr/bin/bash -e {0}
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5654189Z env:
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5654487Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5654976Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5655479Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5655890Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5656550Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5657007Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5657505Z   KAGGLE_API_TOKEN: ***
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:46.5657749Z ##[endgroup]
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2002371Z missing 15 essentials: ['verifiers/dfthcsos/SCORING_README.md', 'verifiers/dfthcsos/__init__.py', 'verifiers/dfthcsos/example_submission/angle_k_reference_circuit.py', 'verifiers/dfthcsos/scoreinfra/__init__.py', 'verifiers/dfthcsos/scoreinfra/circuits.py', 'verifiers/dfthcsos/scoreinfra/costs_prepare.py', 'verifiers/dfthcsos/scoreinfra/dfthc_math.py', 'verifiers/dfthcsos/scoreinfra/reference.py', 'verifiers/dfthcsos/verify.py', 'verifiers/dqi/__init__.py', 'verifiers/dqi/dqi_reference_circuit.py', 'verifiers/dqi/verify_submission_dqi.py', 'verifiers/invsqrt/__init__.py', 'verifiers/invsqrt/nr_reference_circuit.py', 'verifiers/invsqrt/verify_submission_invsqrt.py']
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2006938Z Authentication required to call the Kaggle API.
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2007327Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2007583Z First, you will need a Kaggle account. You can sign up at
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2008180Z   https://www.kaggle.com/account/login
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2008513Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2008825Z Recommended: log in with OAuth via a web-based authorization flow.
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2009557Z No token to manage; credentials are cached locally for you.
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2010099Z     kaggle auth login
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2010329Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2010565Z If you'd rather not use OAuth, generate an API token at
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2011642Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2012390Z and supply it to the CLI in one of these ways:
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2012740Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2012902Z   Option A: Environment variable
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2013553Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2014082Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2014226Z   Option B: API token file
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2014656Z     Save the token to ~/.kaggle/access_token
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2015192Z Authentication required to call the Kaggle API.
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2015560Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2015809Z First, you will need a Kaggle account. You can sign up at
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2016515Z   https://www.kaggle.com/account/login
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2016841Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2017150Z Recommended: log in with OAuth via a web-based authorization flow.
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2017879Z No token to manage; credentials are cached locally for you.
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2018431Z     kaggle auth login
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2018632Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2018832Z If you'd rather not use OAuth, generate an API token at
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2019451Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2020067Z and supply it to the CLI in one of these ways:
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2020359Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2020492Z   Option A: Environment variable
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2021051Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2021497Z 
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2021617Z   Option B: API token file
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2021984Z     Save the token to ~/.kaggle/access_token
+apex	Fetch competition essentials if the cache is cold	2026-12-09T14:22:47.2418529Z ##[warning]competition essentials unavailable; build will fall back to a Release archive.
+apex	Unpack harvested submission archives	﻿2026-12-09T14:22:47.2464771Z ##[group]Run python - <<'PY'
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2465142Z ^[[36;1mpython - <<'PY'^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2465409Z ^[[36;1mfrom pathlib import Path^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2465759Z ^[[36;1mfrom vqcc.kaggle_client import _safe_unpack_zip^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2466682Z ^[[36;1m^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2466917Z ^[[36;1mn = 0^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2467267Z ^[[36;1mfor sub_zip in sorted(Path("downloads").rglob("submission.zip")):^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2467771Z ^[[36;1m    target = sub_zip.parent / "_unpacked" / sub_zip.stem^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2468148Z ^[[36;1m    if target.exists():^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2468429Z ^[[36;1m        continue^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2468670Z ^[[36;1m    try:^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2468944Z ^[[36;1m        files = _safe_unpack_zip(sub_zip, target)^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2469280Z ^[[36;1m        n += 1^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2469601Z ^[[36;1m        print(f"unpacked {len(files)} files from {sub_zip}")^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2469983Z ^[[36;1m    except Exception as exc:^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2470332Z ^[[36;1m        print(f"warning: {sub_zip}: {exc}")^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2470669Z ^[[36;1mprint(f"unpacked {n} archives")^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2470951Z ^[[36;1mPY^[[0m
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2503474Z shell: /usr/bin/bash -e {0}
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2503752Z env:
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2504042Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2504506Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2504964Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2505364Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2505774Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2506183Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.2506783Z ##[endgroup]
+apex	Unpack harvested submission archives	2026-12-09T14:22:47.3715027Z unpacked 0 archives
+apex	Build, optimize and multi-salt verify	﻿2026-12-09T14:22:47.3912191Z ##[group]Run set +e
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3912510Z ^[[36;1mset +e^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3912821Z ^[[36;1mPYTHONPATH=src python -m vqcc.build_submission \^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3913200Z ^[[36;1m  --work-dir . \^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3913505Z ^[[36;1m  --manifest analysis/top10_manifest.json \^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3913889Z ^[[36;1m  --out-zip artifacts/submission.zip \^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3914292Z ^[[36;1m  --summary-out artifacts/verification_summary.json \^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3914661Z ^[[36;1m  --budget-minutes "150" \^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3915002Z ^[[36;1m  --salts ",private-1,private-2,private-3" \^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3915340Z ^[[36;1m  --stage-a-shots-x 64 \^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3915628Z ^[[36;1m  --stage-a-dqi-shots 4096 \^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3915921Z ^[[36;1m  --stage-a-dfth-shots 4^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3916190Z ^[[36;1mrc=$?^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3916693Z ^[[36;1mset -e^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3916929Z ^[[36;1mif [ "${rc}" -ne 0 ]; then^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3917360Z ^[[36;1m  echo "::warning::build exited ${rc}; falling back to the best Release archive."^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3917832Z ^[[36;1mfi^[[0m
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3950376Z shell: /usr/bin/bash -e {0}
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3950659Z env:
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3950955Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3951457Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3951923Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3952338Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3952758Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3953170Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:47.3953522Z ##[endgroup]
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8123502Z Traceback (most recent call last):
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8137424Z   File "<frozen runpy>", line 203, in _run_module_as_main
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8137960Z   File "<frozen runpy>", line 88, in _run_code
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8138953Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/build_submission.py", line 844, in <module>
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8139867Z     raise SystemExit(main())
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8140499Z                      ~~~~^^
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8141356Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/build_submission.py", line 816, in main
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8142246Z     summary = build_and_verify_submission(
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8142584Z         work_dir=args.work_dir,
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8142857Z     ...<12 lines>...
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8143116Z         min_gm_margin=args.min_gm_margin,
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8143407Z     )
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8144300Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/build_submission.py", line 504, in build_and_verify_submission
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8145511Z     raise BuildSubmissionError(f"All candidates failed Stage A verification for task '{task}'.")
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8146206Z BuildSubmissionError: All candidates failed Stage A verification for task 'invsqrt'.
+apex	Build, optimize and multi-salt verify	2026-12-09T14:22:49.8569607Z ##[warning]build exited 1; falling back to the best Release archive.
+apex	Select the highest verified archive	﻿2026-12-09T14:22:49.8618119Z ##[group]Run set -euo pipefail
+apex	Select the highest verified archive	2026-12-09T14:22:49.8618478Z ^[[36;1mset -euo pipefail^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8618765Z ^[[36;1mmkdir -p artifacts^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8619215Z ^[[36;1mif [ -s artifacts/submission.zip ] && [ -s artifacts/verification_summary.json ]; then^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8619746Z ^[[36;1m  echo "using the freshly built archive"^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8620069Z ^[[36;1m  exit 0^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8620292Z ^[[36;1mfi^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8620656Z ^[[36;1m# Release fallback, ranked by the parsed worst-salt GM (never by tag).^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8621145Z ^[[36;1mPYTHONPATH=src python -m vqcc.release_picker \^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8621527Z ^[[36;1m  --repo "${GITHUB_REPOSITORY}" \^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8621843Z ^[[36;1m  --dest artifacts \^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8622167Z ^[[36;1m  --json-out artifacts/selected_release.json^[[0m
+apex	Select the highest verified archive	2026-12-09T14:22:49.8654925Z shell: /usr/bin/bash -e {0}
+apex	Select the highest verified archive	2026-12-09T14:22:49.8655212Z env:
+apex	Select the highest verified archive	2026-12-09T14:22:49.8655509Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Select the highest verified archive	2026-12-09T14:22:49.8656022Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Select the highest verified archive	2026-12-09T14:22:49.8656775Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Select the highest verified archive	2026-12-09T14:22:49.8657203Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Select the highest verified archive	2026-12-09T14:22:49.8657627Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Select the highest verified archive	2026-12-09T14:22:49.8658050Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Select the highest verified archive	2026-12-09T14:22:49.8660473Z   GH_TOKEN: ***
+apex	Select the highest verified archive	2026-12-09T14:22:49.8660876Z   GITHUB_REPOSITORY: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+apex	Select the highest verified archive	2026-12-09T14:22:49.8661349Z ##[endgroup]
+apex	Select the highest verified archive	2026-12-09T14:22:59.6595716Z {
+apex	Select the highest verified archive	2026-12-09T14:22:59.6596443Z   "tag": "solve-f0585759e2f1",
+apex	Select the highest verified archive	2026-12-09T14:22:59.6596993Z   "created_at": "2026-12-08T09:00:42Z",
+apex	Select the highest verified archive	2026-12-09T14:22:59.6597554Z   "worst_salt_gm_score": 33.62514367311312,
+apex	Select the highest verified archive	2026-12-09T14:22:59.6598103Z   "archive_bytes": 151354909
+apex	Select the highest verified archive	2026-12-09T14:22:59.6598599Z }
+apex	Gap report against the record	﻿2026-12-09T14:22:59.6774818Z ##[group]Run PYTHONPATH=src python -m vqcc.gap_report \
+apex	Gap report against the record	2026-12-09T14:22:59.6775298Z ^[[36;1mPYTHONPATH=src python -m vqcc.gap_report \^[[0m
+apex	Gap report against the record	2026-12-09T14:22:59.6775704Z ^[[36;1m  --summary artifacts/verification_summary.json \^[[0m
+apex	Gap report against the record	2026-12-09T14:22:59.6776058Z ^[[36;1m  --target 35.60678 \^[[0m
+apex	Gap report against the record	2026-12-09T14:22:59.6776615Z ^[[36;1m  --out analysis/GAP_REPORT.md || true^[[0m
+apex	Gap report against the record	2026-12-09T14:22:59.6776987Z ^[[36;1msha256sum artifacts/submission.zip^[[0m
+apex	Gap report against the record	2026-12-09T14:22:59.6809281Z shell: /usr/bin/bash -e {0}
+apex	Gap report against the record	2026-12-09T14:22:59.6809561Z env:
+apex	Gap report against the record	2026-12-09T14:22:59.6809845Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Gap report against the record	2026-12-09T14:22:59.6810320Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Gap report against the record	2026-12-09T14:22:59.6810776Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Gap report against the record	2026-12-09T14:22:59.6811193Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Gap report against the record	2026-12-09T14:22:59.6811595Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Gap report against the record	2026-12-09T14:22:59.6812204Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Gap report against the record	2026-12-09T14:22:59.6812583Z ##[endgroup]
+apex	Gap report against the record	2026-12-09T14:22:59.7343188Z # Gap analysis
+apex	Gap report against the record	2026-12-09T14:22:59.7343484Z 
+apex	Gap report against the record	2026-12-09T14:22:59.7344029Z - Current GM: **`33.62514`**  →  target **`35.60678`** (gap `+1.98164`)
+apex	Gap report against the record	2026-12-09T14:22:59.7344689Z - Product of costs must shrink **`1.1874x`** (i.e. `5.57%` on each benchmark)
+apex	Gap report against the record	2026-12-09T14:22:59.7345491Z - All salts pass: `True` · worst-salt GM `33.62514367311312` · zip `f0585759e2f1`
+apex	Gap report against the record	2026-12-09T14:22:59.7345901Z 
+apex	Gap report against the record	2026-12-09T14:22:59.7346162Z | Benchmark | Cost | Ratio | Cost budget | Must remove | Primary lever |
+apex	Gap report against the record	2026-12-09T14:22:59.7347086Z | :--- | ---: | ---: | ---: | ---: | :--- |
+apex	Gap report against the record	2026-12-09T14:22:59.7347628Z | `invsqrt` | `60,127.751` | `34.5394` | `56,781.441` | `3,346.3` | toffoli_equivalents |
+apex	Gap report against the record	2026-12-09T14:22:59.7348305Z | `dqi` | `305,023,758,054.954` | `80.1231` | `288,048,166,341.093` | `16,975,591,713.9` | qubits |
+apex	Gap report against the record	2026-12-09T14:22:59.7349092Z | `dfthcsos` | `244,258,684.731` | `13.7379` | `230,664,872.462` | `13,593,812.3` | lambda_eff_times_toffoli |
+apex	Gap report against the record	2026-12-09T14:22:59.7349568Z 
+apex	Gap report against the record	2026-12-09T14:22:59.7349716Z ## Cheapest way to reach each budget
+apex	Gap report against the record	2026-12-09T14:22:59.7349962Z 
+apex	Gap report against the record	2026-12-09T14:22:59.7350076Z ### `invsqrt`
+apex	Gap report against the record	2026-12-09T14:22:59.7350396Z - drop 2.00 qubits (cost is linear in Q; now 36)
+apex	Gap report against the record	2026-12-09T14:22:59.7350954Z - drop 93.0 Toffoli-equivalents of 1670.2 (= 33 rotations removed and/or CCX)
+apex	Gap report against the record	2026-12-09T14:22:59.7351369Z 
+apex	Gap report against the record	2026-12-09T14:22:59.7351479Z ### `dqi`
+apex	Gap report against the record	2026-12-09T14:22:59.7351880Z - Q 900 -> 874.60 satisfies the whole dqi share alone (cost is quadratic in Q)
+apex	Gap report against the record	2026-12-09T14:22:59.7352507Z - T 316113 -> 298520 Toffoli (linear; needs a cheaper decoder)
+apex	Gap report against the record	2026-12-09T14:22:59.7352917Z 
+apex	Gap report against the record	2026-12-09T14:22:59.7353029Z ### `dfthcsos`
+apex	Gap report against the record	2026-12-09T14:22:59.7353664Z - lambda_eff 46.86153 -> 44.25353 with T*Q fixed (error_1=0.019999999960002852, error_2=0.01999999996231642 leave no headroom)
+apex	Gap report against the record	2026-12-09T14:22:59.7354517Z - loader T*Q must fall by 5.57% (fewer CCX per angle word, same words)
+apex	Gap report against the record	2026-12-09T14:22:59.7354912Z 
+apex	Gap report against the record	2026-12-09T14:22:59.8530701Z f0585759e2f17833f25e8386d67f9196660bcf51922ed714eab5f235269232e8  artifacts/submission.zip
+apex	Upload the archive to Kaggle	﻿2026-12-09T14:22:59.8612012Z ##[group]Run set -euo pipefail
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8612368Z ^[[36;1mset -euo pipefail^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8612667Z ^[[36;1mARGS=(--zip artifacts/submission.zip^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8613029Z ^[[36;1m      --state state/best_submission.json^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8613397Z ^[[36;1m      --out artifacts/submission_result.json^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8613743Z ^[[36;1m      --poll-timeout 2400)^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8614094Z ^[[36;1mif [ -s artifacts/verification_summary.json ]; then^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8614539Z ^[[36;1m  ARGS+=(--summary artifacts/verification_summary.json)^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8614892Z ^[[36;1mfi^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8615214Z ^[[36;1mPYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}" || {^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8615775Z ^[[36;1m  echo "::warning::upload returned non-zero; see artifacts/submission_result.json"^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8616453Z ^[[36;1m}^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8616787Z ^[[36;1mcat artifacts/submission_result.json 2>/dev/null || true^[[0m
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8653311Z shell: /usr/bin/bash -e {0}
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8653749Z env:
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8654165Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8654926Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8655647Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8656442Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8657082Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8657731Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8658457Z   KAGGLE_API_TOKEN: ***
+apex	Upload the archive to Kaggle	2026-12-09T14:22:59.8658849Z ##[endgroup]
+apex	Upload the archive to Kaggle	2026-12-09T14:23:00.0364529Z ##[error]Submission rejected: summary must show all four required Stage B salts ['', 'private-1', 'private-2', 'private-3'] passing
+apex	Upload the archive to Kaggle	2026-12-09T14:23:00.0470803Z ##[warning]upload returned non-zero; see artifacts/submission_result.json
+apex	Reconcile the recorded score with Kaggle's live history	﻿2026-12-09T14:23:00.0535967Z ##[group]Run set +e
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0536481Z ^[[36;1mset +e^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0536830Z ^[[36;1mPYTHONPATH=src python -m vqcc.reconcile_state \^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0537239Z ^[[36;1m  --state state/best_submission.json \^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0537599Z ^[[36;1m  --out artifacts/reconcile_result.json \^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0537956Z ^[[36;1m  --extra-poll --poll-timeout 300^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0538254Z ^[[36;1mrc=$?^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0538476Z ^[[36;1mset -e^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0538710Z ^[[36;1mif [ "${rc}" -ne 0 ]; then^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0539093Z ^[[36;1m  echo "::warning::reconcile exited ${rc}; state left as recorded."^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0539484Z ^[[36;1mfi^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0539778Z ^[[36;1mcat artifacts/reconcile_result.json 2>/dev/null || true^[[0m
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0572113Z shell: /usr/bin/bash -e {0}
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0572399Z env:
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0572685Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0573160Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0573670Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0574087Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0574500Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0574920Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0575401Z   KAGGLE_API_TOKEN: ***
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.0575657Z ##[endgroup]
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6957835Z Authentication required to call the Kaggle API.
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6958778Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6959267Z First, you will need a Kaggle account. You can sign up at
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6960117Z   https://www.kaggle.com/account/login
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6960960Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6961370Z Recommended: log in with OAuth via a web-based authorization flow.
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6962003Z No token to manage; credentials are cached locally for you.
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6962478Z     kaggle auth login
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6962690Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6962890Z If you'd rather not use OAuth, generate an API token at
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6963518Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6964131Z and supply it to the CLI in one of these ways:
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6964423Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6964561Z   Option A: Environment variable
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6965100Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6965533Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6965662Z   Option B: API token file
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6966027Z     Save the token to ~/.kaggle/access_token
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6966820Z Authentication required to call the Kaggle API.
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6967128Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6967342Z First, you will need a Kaggle account. You can sign up at
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6967821Z   https://www.kaggle.com/account/login
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6968083Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6968333Z Recommended: log in with OAuth via a web-based authorization flow.
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6968925Z No token to manage; credentials are cached locally for you.
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6969384Z     kaggle auth login
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6969565Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6969760Z If you'd rather not use OAuth, generate an API token at
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6970371Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6971016Z and supply it to the CLI in one of these ways:
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6971316Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6971431Z   Option A: Environment variable
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6971840Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6972183Z 
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6972295Z   Option B: API token file
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.6972578Z     Save the token to ~/.kaggle/access_token
+apex	Reconcile the recorded score with Kaggle's live history	2026-12-09T14:23:00.7490578Z ##[warning]reconcile exited 1; state left as recorded.
+apex	Upload artifacts	﻿2026-12-09T14:23:00.7572986Z ##[group]Run actions/upload-artifact@v4
+apex	Upload artifacts	2026-12-09T14:23:00.7573318Z with:
+apex	Upload artifacts	2026-12-09T14:23:00.7573556Z   name: apex-submission-48322430148
+apex	Upload artifacts	2026-12-09T14:23:00.7574263Z   path: artifacts/submission.zip
+apex	Upload artifacts	artifacts/verification_summary.json
+apex	Upload artifacts	artifacts/submission_result.json
+apex	Upload artifacts	artifacts/reconcile_result.json
+apex	Upload artifacts	probe/kaggle_state.json
+apex	Upload artifacts	
+apex	Upload artifacts	2026-12-09T14:23:00.7575000Z   if-no-files-found: warn
+apex	Upload artifacts	2026-12-09T14:23:00.7575249Z   retention-days: 7
+apex	Upload artifacts	2026-12-09T14:23:00.7575485Z   compression-level: 6
+apex	Upload artifacts	2026-12-09T14:23:00.7575715Z   overwrite: false
+apex	Upload artifacts	2026-12-09T14:23:00.7575962Z   include-hidden-files: false
+apex	Upload artifacts	2026-12-09T14:23:00.7576218Z env:
+apex	Upload artifacts	2026-12-09T14:23:00.7576745Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Upload artifacts	2026-12-09T14:23:00.7577235Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Upload artifacts	2026-12-09T14:23:00.7577691Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Upload artifacts	2026-12-09T14:23:00.7578122Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Upload artifacts	2026-12-09T14:23:00.7578532Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Upload artifacts	2026-12-09T14:23:00.7578972Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Upload artifacts	2026-12-09T14:23:00.7579325Z ##[endgroup]
+apex	Upload artifacts	2026-12-09T14:23:00.9338520Z (node:3435) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+apex	Upload artifacts	2026-12-09T14:23:00.9339315Z (Use `node --trace-deprecation ...` to show where the warning was created)
+apex	Upload artifacts	2026-12-09T14:23:00.9424479Z Multiple search paths detected. Calculating the least common ancestor of all paths
+apex	Upload artifacts	2026-12-09T14:23:00.9429628Z The least common ancestor is /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation. This will be the root directory of the artifact
+apex	Upload artifacts	2026-12-09T14:23:00.9431682Z With the provided path, there will be 3 files uploaded
+apex	Upload artifacts	2026-12-09T14:23:00.9433251Z Artifact name is valid!
+apex	Upload artifacts	2026-12-09T14:23:00.9433953Z Root directory input is valid!
+apex	Upload artifacts	2026-12-09T14:23:01.3574411Z Beginning upload of artifact content to blob storage
+apex	Upload artifacts	2026-12-09T14:23:01.6553281Z (node:3435) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+apex	Upload artifacts	2026-12-09T14:23:02.6507227Z Uploaded bytes 8388608
+apex	Upload artifacts	2026-12-09T14:23:02.9801857Z Uploaded bytes 16777216
+apex	Upload artifacts	2026-12-09T14:23:03.0763381Z Uploaded bytes 25165824
+apex	Upload artifacts	2026-12-09T14:23:03.1747039Z Uploaded bytes 33554432
+apex	Upload artifacts	2026-12-09T14:23:03.3902351Z Uploaded bytes 41943040
+apex	Upload artifacts	2026-12-09T14:23:03.4712832Z Uploaded bytes 50331648
+apex	Upload artifacts	2026-12-09T14:23:03.7950060Z Uploaded bytes 58720256
+apex	Upload artifacts	2026-12-09T14:23:04.2060021Z Uploaded bytes 67108864
+apex	Upload artifacts	2026-12-09T14:23:04.4890141Z Uploaded bytes 75497472
+apex	Upload artifacts	2026-12-09T14:23:04.6520412Z Uploaded bytes 83886080
+apex	Upload artifacts	2026-12-09T14:23:04.9636807Z Uploaded bytes 92274688
+apex	Upload artifacts	2026-12-09T14:23:05.2861665Z Uploaded bytes 100663296
+apex	Upload artifacts	2026-12-09T14:23:05.6449716Z Uploaded bytes 109051904
+apex	Upload artifacts	2026-12-09T14:23:05.9494636Z Uploaded bytes 117440512
+apex	Upload artifacts	2026-12-09T14:23:06.2375136Z Uploaded bytes 124086623
+apex	Upload artifacts	2026-12-09T14:23:06.3184756Z Finished uploading artifact content to blob storage!
+apex	Upload artifacts	2026-12-09T14:23:06.3188258Z SHA256 digest of uploaded artifact zip is 2e15f7989e2b97a25be2fbf127d06d0fbac0814ea4710e933a0b5d47c4f56ebc
+apex	Upload artifacts	2026-12-09T14:23:06.3190002Z Finalizing artifact upload
+apex	Upload artifacts	2026-12-09T14:23:06.7234433Z Artifact apex-submission-48322430148.zip successfully finalized. Artifact ID 16294664403
+apex	Upload artifacts	2026-12-09T14:23:06.7236018Z Artifact apex-submission-48322430148 has been successfully uploaded! Final size is 124086623 bytes. Artifact ID is 16294664403
+apex	Upload artifacts	2026-12-09T14:23:06.7243689Z Artifact download URL: https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48322430148/artifacts/16294664403
+apex	Publish a Release for the archive	﻿2026-12-09T14:23:07.0502466Z ##[group]Run set -euo pipefail
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0503099Z ^[[36;1mset -euo pipefail^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0503485Z ^[[36;1mSHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0504385Z ^[[36;1mGM="$(python -c "import json,os;p='artifacts/verification_summary.json';print(json.load(open(p)).get('worst_salt_gm_score','n/a') if os.path.exists(p) else 'n/a')" || echo n/a)"^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0505572Z ^[[36;1mREF="$(python -c "import json,os;p='artifacts/submission_result.json';print(json.load(open(p)).get('submission_ref') if os.path.exists(p) else None)" || echo None)"^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0507206Z ^[[36;1mSCORE="$(python -c "import json,os;p='artifacts/submission_result.json';print(json.load(open(p)).get('public_score') if os.path.exists(p) else None)" || echo None)"^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0507952Z ^[[36;1mTAG="apex-${SHA12}"^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0508255Z ^[[36;1mFILES="artifacts/submission.zip"^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0508789Z ^[[36;1m[ -s artifacts/verification_summary.json ] && FILES="$FILES artifacts/verification_summary.json"^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0509534Z ^[[36;1m[ -s artifacts/submission_result.json ] && FILES="$FILES artifacts/submission_result.json"^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0510031Z ^[[36;1mNOTES="sha256=${SHA12}^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0510327Z ^[[36;1mlocal_worst_salt_gm=${GM}^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0510620Z ^[[36;1mkaggle_ref=${REF}^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0510912Z ^[[36;1mkaggle_public_score=${SCORE}^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0511213Z ^[[36;1mrecord_target=35.60678^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0511883Z ^[[36;1mrecord_achieved=$([ "${SCORE}" != "None" ] && python -c "import sys;raise SystemExit(0 if float(sys.argv[1])>35.60678 else 1)" "${SCORE}" && echo YES || echo NO)"^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0512634Z ^[[36;1mif gh release view "$TAG" >/dev/null 2>&1; then^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0513033Z ^[[36;1m  gh release upload "$TAG" $FILES --clobber^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0513368Z ^[[36;1melse^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0513845Z ^[[36;1m  gh release create "$TAG" $FILES --title "Apex ${SHA12} (GM ${GM}, Kaggle ${SCORE})" --notes "$NOTES" --prerelease^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0514383Z ^[[36;1mfi^[[0m
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0547461Z shell: /usr/bin/bash -e {0}
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0547759Z env:
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0548058Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0548554Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0549035Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0549453Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0549887Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0550313Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0552800Z   GH_TOKEN: ***
+apex	Publish a Release for the archive	2026-12-09T14:23:07.0553052Z ##[endgroup]
+apex	Publish a Release for the archive	2026-12-09T14:23:16.3308823Z https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/releases/tag/apex-f0585759e2f1
+apex	Commit state and analysis back to this branch	﻿2026-12-09T14:23:16.3377011Z ##[group]Run set -euo pipefail
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3377415Z ^[[36;1mset -euo pipefail^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3377765Z ^[[36;1mgit config user.name "github-actions[bot]"^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3378259Z ^[[36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3378952Z ^[[36;1mgit add -- state/best_submission.json analysis/GAP_REPORT.md probe/kaggle_state.json 2>/dev/null || true^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3379612Z ^[[36;1mgit diff --cached --quiet && { echo "nothing to commit"; exit 0; }^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3380104Z ^[[36;1mgit commit -m "chore(state): apex submit result [skip ci]"^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3380494Z ^[[36;1mfor i in 1 2 3 4; do^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3380807Z ^[[36;1m  git fetch origin "${GITHUB_REF_NAME}"^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3381242Z ^[[36;1m  git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3381723Z ^[[36;1m  if git push origin "HEAD:${GITHUB_REF_NAME}"; then^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3382075Z ^[[36;1m    exit 0^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3382330Z ^[[36;1m  fi^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3382725Z ^[[36;1m  sleep 5^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3382952Z ^[[36;1mdone^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3383222Z ^[[36;1mecho "::warning::could not push state commit"^[[0m
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3416555Z shell: /usr/bin/bash -e {0}
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3416851Z env:
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3417154Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3417632Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3418098Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3418518Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3418946Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3419371Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3419723Z ##[endgroup]
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3607205Z [arena/9a20a08b-google-verifiable-quantum-circ e2bdcc1] chore(state): apex submit result [skip ci]
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.3608312Z  1 file changed, 8 insertions(+), 8 deletions(-)
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.5959391Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.5960475Z  * branch            arena/9a20a08b-google-verifiable-quantum-circ -> FETCH_HEAD
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:16.6020913Z Current branch arena/9a20a08b-google-verifiable-quantum-circ is up to date.
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:17.8388148Z To https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+apex	Commit state and analysis back to this branch	2026-12-09T14:23:17.8388976Z    279f852..e2bdcc1  HEAD -> arena/9a20a08b-google-verifiable-quantum-circ
+apex	Job summary	﻿2026-12-09T14:23:17.8465714Z ##[group]Run python - <<'PY'
+apex	Job summary	2026-12-09T14:23:17.8466116Z ^[[36;1mpython - <<'PY'^[[0m
+apex	Job summary	2026-12-09T14:23:17.8466683Z ^[[36;1mimport json, os^[[0m
+apex	Job summary	2026-12-09T14:23:17.8467091Z ^[[36;1mfrom pathlib import Path^[[0m
+apex	Job summary	2026-12-09T14:23:17.8467382Z ^[[36;1m^[[0m
+apex	Job summary	2026-12-09T14:23:17.8467654Z ^[[36;1mout = os.environ.get("GITHUB_STEP_SUMMARY")^[[0m
+apex	Job summary	2026-12-09T14:23:17.8467991Z ^[[36;1mif not out:^[[0m
+apex	Job summary	2026-12-09T14:23:17.8468240Z ^[[36;1m    raise SystemExit(0)^[[0m
+apex	Job summary	2026-12-09T14:23:17.8468556Z ^[[36;1mlines = ["### Apex submit"]^[[0m
+apex	Job summary	2026-12-09T14:23:17.8468974Z ^[[36;1mfor name in ("verification_summary.json", "submission_result.json"):^[[0m
+apex	Job summary	2026-12-09T14:23:17.8469457Z ^[[36;1m    p = Path("artifacts") / name^[[0m
+apex	Job summary	2026-12-09T14:23:17.8469796Z ^[[36;1m    if not p.is_file():^[[0m
+apex	Job summary	2026-12-09T14:23:17.8470102Z ^[[36;1m        continue^[[0m
+apex	Job summary	2026-12-09T14:23:17.8470454Z ^[[36;1m    data = json.loads(p.read_text(encoding="utf-8"))^[[0m
+apex	Job summary	2026-12-09T14:23:17.8470830Z ^[[36;1m    keep = {k: data.get(k) for k in (^[[0m
+apex	Job summary	2026-12-09T14:23:17.8471226Z ^[[36;1m        "all_salts_pass", "worst_salt_gm_score", "default_salt",^[[0m
+apex	Job summary	2026-12-09T14:23:17.8471690Z ^[[36;1m        "submission_zip_sha256", "submitted", "status",^[[0m
+apex	Job summary	2026-12-09T14:23:17.8472114Z ^[[36;1m        "submission_ref", "public_score", "sha256", "error",^[[0m
+apex	Job summary	2026-12-09T14:23:17.8472481Z ^[[36;1m    ) if k in data}^[[0m
+apex	Job summary	2026-12-09T14:23:17.8472855Z ^[[36;1m    lines += [f"#### {name}", "```json", json.dumps(keep, indent=2)[:2500], "```"]^[[0m
+apex	Job summary	2026-12-09T14:23:17.8473301Z ^[[36;1mp = Path("probe/kaggle_state.json")^[[0m
+apex	Job summary	2026-12-09T14:23:17.8473615Z ^[[36;1mif p.is_file():^[[0m
+apex	Job summary	2026-12-09T14:23:17.8473932Z ^[[36;1m    d = json.loads(p.read_text(encoding="utf-8"))^[[0m
+apex	Job summary	2026-12-09T14:23:17.8474361Z ^[[36;1m    top = ((d.get("leaderboard") or {}).get("top") or [{}])[0]^[[0m
+apex	Job summary	2026-12-09T14:23:17.8474859Z ^[[36;1m    lines.append(f"leaderboard #1: `{top.get('score')}` ({top.get('team')})")^[[0m
+apex	Job summary	2026-12-09T14:23:17.8475408Z ^[[36;1mPath(out).open("a", encoding="utf-8").write("\n".join(lines) + "\n")^[[0m
+apex	Job summary	2026-12-09T14:23:17.8475811Z ^[[36;1mPY^[[0m
+apex	Job summary	2026-12-09T14:23:17.8508944Z shell: /usr/bin/bash -e {0}
+apex	Job summary	2026-12-09T14:23:17.8509226Z env:
+apex	Job summary	2026-12-09T14:23:17.8509529Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Job summary	2026-12-09T14:23:17.8510003Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+apex	Job summary	2026-12-09T14:23:17.8510481Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Job summary	2026-12-09T14:23:17.8510915Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Job summary	2026-12-09T14:23:17.8511494Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+apex	Job summary	2026-12-09T14:23:17.8511926Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+apex	Job summary	2026-12-09T14:23:17.8512288Z ##[endgroup]
+apex	Post Restore competition binaries	﻿2026-12-09T14:23:17.8949290Z Post job cleanup.
+apex	Post Restore competition binaries	2026-12-09T14:23:18.0099223Z Cache hit occurred on the primary key competition-binaries-v1, not saving cache.
+apex	Post Restore competition binaries	2026-12-09T14:23:18.0100924Z (node:3515) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+apex	Post Restore competition binaries	2026-12-09T14:23:18.0102322Z (Use `node --trace-deprecation ...` to show where the warning was created)
+apex	Post Set up Python 3.13	﻿2026-12-09T14:23:18.0238471Z Post job cleanup.
+apex	Post Set up Python 3.13	2026-12-09T14:23:18.1487497Z Cache hit occurred on the primary key setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66, not saving cache.
+apex	Post Set up Python 3.13	2026-12-09T14:23:18.1489691Z (node:3523) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+apex	Post Set up Python 3.13	2026-12-09T14:23:18.1490980Z (Use `node --trace-deprecation ...` to show where the warning was created)
+apex	Post Checkout	﻿2026-12-09T14:23:18.1628479Z Post job cleanup.
+apex	Post Checkout	2026-12-09T14:23:18.2569326Z [command]/usr/bin/git version
+apex	Post Checkout	2026-12-09T14:23:18.2617786Z git version 2.56.1
+apex	Post Checkout	2026-12-09T14:23:18.2671932Z Temporarily overriding HOME='/home/runner/work/_temp/f5c3743c-b2ab-4d49-b745-85b1442e914f' before making global git config changes
+apex	Post Checkout	2026-12-09T14:23:18.2673952Z Adding repository directory to the temporary git global config as a safe directory
+apex	Post Checkout	2026-12-09T14:23:18.2675871Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+apex	Post Checkout	2026-12-09T14:23:18.2721296Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+apex	Post Checkout	2026-12-09T14:23:18.2764222Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+apex	Post Checkout	2026-12-09T14:23:18.3128233Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+apex	Post Checkout	2026-12-09T14:23:18.3152508Z http.https://github.com/.extraheader
+apex	Post Checkout	2026-12-09T14:23:18.3166228Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+apex	Post Checkout	2026-12-09T14:23:18.3210687Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+apex	Post Checkout	2026-12-09T14:23:18.3565446Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+apex	Post Checkout	2026-12-09T14:23:18.3602980Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+apex	Complete job	﻿2026-12-09T14:23:18.4036823Z Cleaning up orphan processes
+apex	Complete job	2026-12-09T14:23:18.4387509Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@v4, actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
