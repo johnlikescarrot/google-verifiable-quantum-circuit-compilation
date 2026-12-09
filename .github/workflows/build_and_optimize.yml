@@ -313,19 +313,45 @@ jobs:
           else:
               print("Competition binaries and verifiers already present; skipping Kaggle competition download.")
 
-          for sub_zip in sorted(Path("downloads/top10").glob("*/output/submission.zip")):
-              target_dir = sub_zip.parent / "_unpacked" / sub_zip.stem
-              if not target_dir.exists():
-                  try:
-                      extracted = _safe_unpack_zip(
-                          sub_zip,
-                          target_dir,
-                          budget=client.budget,
-                          sha256_blobs=client._sha256_blobs,
-                      )
-                      print(f"Unpacked {len(extracted)} files from {sub_zip} -> {target_dir}")
-                  except Exception as exc:
-                      print(f"Warning: failed to unpack {sub_zip}: {exc}")
+          # If the top-10 bundle artifact expired (retention=1 day) and Kaggle is
+          # unreachable, materialize the incumbent Release archive as the
+          # candidate pool so the invsqrt/dqi/dfth optimizers can still run
+          # against the known-best circuits instead of failing the step.
+          top10_zips = sorted(Path("downloads/top10").glob("*/output/submission.zip")) if Path("downloads/top10").is_dir() else []
+          if not top10_zips:
+                print("::warning::top-10 pool empty; materializing the incumbent Release archive as the candidate pool")
+                inc_dir = Path("downloads/top10/_incumbent/output")
+                inc_dir.mkdir(parents=True, exist_ok=True)
+                inc_zip = inc_dir / "submission.zip"
+                if not inc_zip.is_file():
+                    dl_inc = subprocess.run(
+                        [
+                            "gh", "release", "download", "arena-38c9c78a3a5d",
+                            "--pattern", "submission.zip",
+                            "--dir", str(inc_dir), "--clobber",
+                        ],
+                        capture_output=True,
+                        text=True,
+                    )
+                    if inc_zip.is_file():
+                        print(f"incumbent archive materialized ({inc_zip.stat().st_size} bytes)")
+                    else:
+                        print(f"::warning::incumbent release download failed: {dl_inc.stderr[:200]}")
+                top10_zips = sorted(Path("downloads/top10").glob("*/output/submission.zip"))
+
+          for sub_zip in top10_zips:
+            target_dir = sub_zip.parent / "_unpacked" / sub_zip.stem
+            if not target_dir.exists():
+                try:
+                    extracted = _safe_unpack_zip(
+                        sub_zip,
+                        target_dir,
+                        budget=client.budget,
+                        sha256_blobs=client._sha256_blobs,
+                    )
+                    print(f"Unpacked {len(extracted)} files from {sub_zip} -> {target_dir}")
+                except Exception as exc:
+                    print(f"Warning: failed to unpack {sub_zip}: {exc}")
 
           pool = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json", include_sample_submission=False)
           print(
