@@ -125,6 +125,14 @@ jobs:
               report["versions"] = {"error": str(exc)}
 
           print("===AUTH_DIAG_BEGIN===")
-          print(json.dumps(report, indent=2, default=str))
+          blob = json.dumps(report, indent=2, default=str)
+          print(blob)
+          # Actions logs from this repository are frequently unretrievable
+          # (BlobNotFound / EOF). Mirror the whole report into the job summary,
+          # which is always readable from the API.
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if out:
+              with open(out, "a", encoding="utf-8") as fh:
+                  fh.write("### Kaggle auth diagnosis\n```json\n" + blob + "\n```\n")
           print("===AUTH_DIAG_END===")
           PY
