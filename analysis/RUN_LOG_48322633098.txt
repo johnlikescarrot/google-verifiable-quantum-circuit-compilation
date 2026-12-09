@@ -1,0 +1,65 @@
+# job log for run 48322633098
+48322633098 Arena Solve completed/failure main workflow_dispatch
+
+solve	Download competition essentials (kickmix + verifier sources)	﻿2026-12-09T14:22:13.6316047Z ##[group]Run set -euo pipefail
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6316272Z ^[[36;1mset -euo pipefail^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6316435Z ^[[36;1mpython - <<'PY'^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6316588Z ^[[36;1mfrom pathlib import Path^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6316770Z ^[[36;1mfrom vqcc.kaggle_client import KaggleClient^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6316951Z ^[[36;1m^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6317138Z ^[[36;1mneed = not Path("downloads/competition/kickmix/kickmix.so").is_file()^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6317460Z ^[[36;1mneed = need or not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file()^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6317711Z ^[[36;1mif not need:^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6317884Z ^[[36;1m    print("competition essentials already cached")^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6318078Z ^[[36;1m    raise SystemExit(0)^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6318247Z ^[[36;1mc = KaggleClient(work_dir=".")^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6318467Z ^[[36;1mfiles = c.download_competition_essentials(output_dir="downloads")^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6318722Z ^[[36;1mprint(f"downloaded {len(files)} competition files")^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6318931Z ^[[36;1mPY^[[0m
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6348170Z shell: /usr/bin/bash -e {0}
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6348332Z env:
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6348492Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6348739Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6348987Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6349208Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6349434Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6349657Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6349981Z   KAGGLE_API_TOKEN: ***
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:13.6350121Z ##[endgroup]
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3177333Z Authentication required to call the Kaggle API.
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3177615Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3177769Z First, you will need a Kaggle account. You can sign up at
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3178147Z   https://www.kaggle.com/account/login
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3178330Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3178527Z Recommended: log in with OAuth via a web-based authorization flow.
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3178903Z No token to manage; credentials are cached locally for you.
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3179207Z     kaggle auth login
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3179338Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3179464Z If you'd rather not use OAuth, generate an API token at
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3179869Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3180146Z and supply it to the CLI in one of these ways:
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3180266Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3180334Z   Option A: Environment variable
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3180557Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3180724Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3180786Z   Option B: API token file
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3180945Z     Save the token to ~/.kaggle/access_token
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3181135Z Authentication required to call the Kaggle API.
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3181254Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3181348Z First, you will need a Kaggle account. You can sign up at
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3181838Z   https://www.kaggle.com/account/login
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3181945Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3182053Z Recommended: log in with OAuth via a web-based authorization flow.
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3182294Z No token to manage; credentials are cached locally for you.
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3182480Z     kaggle auth login
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3182563Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3182646Z If you'd rather not use OAuth, generate an API token at
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3182889Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3183126Z and supply it to the CLI in one of these ways:
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3183247Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3183310Z   Option A: Environment variable
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3183527Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3183691Z 
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3183937Z   Option B: API token file
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3184281Z     Save the token to ~/.kaggle/access_token
+solve	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:22:14.3573325Z ##[error]Process completed with exit code 1.
