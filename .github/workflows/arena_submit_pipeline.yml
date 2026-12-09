@@ -315,8 +315,8 @@ jobs:
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
           set +e
-          mkdir -p artifacts
-          python - <<'PY' 2>&1 | tee artifacts/credential_diag.log
+          mkdir -p artifacts analysis
+          python - <<'PY' 2>&1 | tee artifacts/credential_diag.log | tee analysis/CREDENTIAL_DIAG.log
           import json, os, sys, traceback
 
           report = {
@@ -378,6 +378,17 @@ jobs:
           print(json.dumps(report, indent=2))
           PY
           echo "::notice::credential diagnostics written to artifacts/credential_diag.log"
+          # Actions artifacts are not always retrievable; commit the report so it is
+          # readable from the repository itself (it contains no secret material).
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/CREDENTIAL_DIAG.log
+          git diff --cached --quiet || git commit -m "diag(submit): credential transport report [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then break; fi
+            echo "push attempt ${attempt} failed; rebasing"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
 
       - name: Upload best submission.zip to Kaggle
         if: inputs.submit
