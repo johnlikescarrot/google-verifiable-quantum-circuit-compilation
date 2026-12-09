@@ -204,3 +204,16 @@ artefact reachable from the public top-10 can reach it.
 * **Pipeline fixes:** a degraded probe no longer reports a previous day's quota
   as today's, and the Release picker no longer selects an archive the uploader
   will refuse for incomplete salt coverage.
+**2026-12-09 status:** `KAGGLE_API_TOKEN`
+is rejected by Kaggle (`401 Unauthenticated` on both the official SDK's token
+introspection and the direct Bearer REST path, measured in run `48326345819` and
+independently by three `Kaggle Auth Diagnosis` runs). Uploads cannot start until the
+token is rotated or `KAGGLE_USERNAME`/`KAGGLE_KEY` are set. The upload code path itself
+was also repaired in this session (it aborted on the Kaggle CLI login banner before
+trying the bearer transports), and the highest verified archive remains `dec6310efcbc`
+at GM `33.625019` / Kaggle `33.62520`.
+
+The target is based on the read-only Kaggle probe from 2026-12-08T03:49:47Z, which
+observed a public leaderboard high of `35.60678` (GitHub Actions run
+[47981756498](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/47981756498)).
+This is a dated observation, not a guarantee that the leaderboard has not changed since.
