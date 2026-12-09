@@ -1,12 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-09T14:48:00Z`
-- Probe taken (UTC): `2026-12-09T14:47:46.883996+00:00`
-- **Warning: probe data is degraded; carried-forward sources are not current.**
-  - `code_entries` last observed (UTC): `2026-12-09T14:43:46.763369+00:00`
-  - `code_frontier` last observed (UTC): `2026-12-09T14:43:46.763369+00:00`
-  - `leaderboard` last observed (UTC): `2026-12-09T14:43:46.763369+00:00`
-  - `my_submissions` last observed (UTC): `2026-12-09T14:43:46.763369+00:00`
+- Generated (UTC): `2026-12-09T14:48:54Z`
+- Probe taken (UTC): `2026-12-09T14:48:46.509625+00:00`
 - Target GM: `35.60678`
 - Target achieved (verified only): `NO`
 
@@ -15,7 +10,7 @@
 | Field | Value |
 | :--- | :--- |
 | Score | `33.6252` |
-| Evidence class | `verified` |
+| Evidence class | `unverified` |
 | Source | `probe` |
 | Kaggle ref | `59526548` |
 | Archive SHA-12 | `dec6310efcbc` |
@@ -23,14 +18,6 @@
 ## Best local (not a leaderboard score)
 
 Local worst-salt GM `33.62501924877879` for archive `38c9c78a3a5d`. This is the multi-salt verifier's estimate; it is **not** a Kaggle result and must not be quoted as one.
-
-## Gap to target
-
-| Quantity | Value |
-| :--- | ---: |
-| GM multiplier required | `1.058931x` |
-| Cost-product multiplier required | `1.187418x` |
-| Cost reduction required | `15.784%` |
 
 ## Leaderboard (top rows)
 
@@ -51,15 +38,15 @@ Local worst-salt GM `33.62501924877879` for archive `38c9c78a3a5d`. This is the 
 
 | Ref | Score | Status | SHA-12 | Verified release |
 | ---: | ---: | :--- | :--- | :--- |
-| 59526548 | `33.6252` | `complete` | `dec6310efcbc` | `yes` |
-| 59526421 | `33.6252` | `complete` | `38c9c78a3a5d` | `yes` |
-| 59526230 | `33.6252` | `complete` | `dec6310efcbc` | `yes` |
-| 59525614 | `33.6252` | `complete` | `38c9c78a3a5d` | `yes` |
-| 59525514 | `33.6252` | `complete` | `dec6310efcbc` | `yes` |
-| 59502377 | `33.6252` | `complete` | `dec6310efcbc` | `yes` |
-| 59501251 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
-| 59500120 | `33.6252` | `complete` | `38c9c78a3a5d` | `yes` |
-| 59482755 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
+| 59526548 | `33.6252` | `complete` | `dec6310efcbc` | `no` |
+| 59526421 | `33.6252` | `complete` | `38c9c78a3a5d` | `no` |
+| 59526230 | `33.6252` | `complete` | `dec6310efcbc` | `no` |
+| 59525614 | `33.6252` | `complete` | `38c9c78a3a5d` | `no` |
+| 59525514 | `33.6252` | `complete` | `dec6310efcbc` | `no` |
+| 59502377 | `33.6252` | `complete` | `dec6310efcbc` | `no` |
+| 59501251 | `33.6252` | `complete` | `40861bdd6de0` | `no` |
+| 59500120 | `33.6252` | `complete` | `38c9c78a3a5d` | `no` |
+| 59482755 | `33.6252` | `complete` | `40861bdd6de0` | `no` |
 | 58437783 | `28.09535` | `complete` | `None` | `no` |
 | 58393447 | `27.31542` | `complete` | `None` | `no` |
 | 58390631 | `27.31542` | `complete` | `None` | `no` |
