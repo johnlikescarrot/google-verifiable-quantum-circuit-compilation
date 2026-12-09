@@ -438,7 +438,9 @@ jobs:
             cp "$f" "analysis/rounds/$(basename "${f%.json}")-${GITHUB_RUN_ID}.json"
           done
           [ -f artifacts/verification_summary.json ] && cp artifacts/verification_summary.json "analysis/rounds/verification_summary-${GITHUB_RUN_ID}.json"
-          [ -f artifacts/submission_upload.log ] && cp artifacts/submission_upload.log "analysis/rounds/submission_upload-${GITHUB_RUN_ID}.log"
+          for f in artifacts/submission_upload.log artifacts/selection.json; do
+            [ -f "$f" ] && cp "$f" "analysis/rounds/$(basename "${f%.*}")-${GITHUB_RUN_ID}.${f##*.}"
+          done
           [ -f state/best_submission.json ] && git add -f state/best_submission.json
           for f in analysis/rounds/*-${GITHUB_RUN_ID}.json; do
             [ -f "$f" ] && git add -f "$f"
