@@ -31,6 +31,15 @@ def _session() -> requests.Session:
     token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
     if not token:
         raise RuntimeError("KAGGLE_API_TOKEN is missing or empty")
+    # Keep the SDK's own credential file in step with the environment token so a
+    # later `KaggleApi.authenticate()` in the same job cannot fail while this
+    # REST probe succeeds (that asymmetry aborted a 2026-12-09 run).
+    try:
+        from vqcc.kaggle_auth import ensure_kaggle_credentials
+
+        ensure_kaggle_credentials(token=token)
+    except Exception:  # pragma: no cover - never let credential plumbing break a probe
+        pass
     s = requests.Session()
     s.headers.update({"Authorization": f"Bearer {token}", "Accept": "application/json"})
     return s
@@ -193,8 +202,12 @@ def probe_my_submissions(sess: requests.Session) -> dict[str, Any]:
                 "errorDescription": s.get("errorDescription"),
             }
         )
-    today = datetime.now(timezone.utc).date().isoformat()
+    now = datetime.now(timezone.utc)
+    today = now.date().isoformat()
     todays = [r for r in rows if str(r.get("date", "")).startswith(today)]
+    # A carried-forward snapshot keeps the *old* `today`: a fresh UTC day would
+    # otherwise be counted with yesterday's 5/5 usage and a quota-guarded
+    # workflow would refuse to submit for the rest of the new day.
     # The best public score already on the board is what any new upload has to beat;
     # recording it here keeps the submission guard honest without a second API call.
     scored = [
@@ -207,6 +220,7 @@ def probe_my_submissions(sess: requests.Session) -> dict[str, Any]:
         "count": len(rows),
         "today_utc": today,
         "today_count": len(todays),
+        "snapshot_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "best_public_score": best_score,
         "best_public_ref": best_ref,
         "items": rows,

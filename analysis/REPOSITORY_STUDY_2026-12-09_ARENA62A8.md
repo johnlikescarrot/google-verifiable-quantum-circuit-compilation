@@ -41,10 +41,10 @@ The audit inventoried every tracked area and parsed all historical transcripts:
 
 | Area | Inventory | Role |
 | :--- | ---: | :--- |
-| `src/vqcc/` | 50 Python modules, ~1.20 MB | acquisition, analysis, optimization, verification, submission, evidence |
-| `tests/` | 48 test files, ~0.54 MB | 511 mocked tests pass after integration with current main on Python 3.11 |
-| `.github/workflows/` | 36 workflows | probe, harvest, research probes, build, verify, submit, ledger, sync |
-| `analysis/` | 143 tracked files, ~1.06 MB | timestamped measurements, manifests, logs, reports |
+| `src/vqcc/` | 53 Python modules, ~1.25 MB | acquisition, analysis, optimization, verification, submission, evidence |
+| `tests/` | 52 test files, ~0.56 MB | 540 mocked tests pass after integration with current main on Python 3.11 |
+| `.github/workflows/` | 40 workflows | probe, harvest, research probes, build, verify, submit, ledger, sync |
+| `analysis/` | 147 tracked files, ~1.27 MB | timestamped measurements, manifests, logs, reports |
 | `conversations/` | 45 transcripts, 6,077 JSONL records, ~11.74 MB | historical agent memory; all records parsed with zero JSON errors |
 | `state/`, `probe/`, `harvest/`, `artifacts/` | small JSON evidence | current claims, dated Kaggle observations, selection and finalization receipts |
 | Releases | ZIP + verification summary + reports | byte-pinned candidate archives; large binaries intentionally not in Git |
@@ -158,7 +158,32 @@ The new bundler:
 The candidate builder now materializes unique preserved archives on demand, so a
 restored evidence bundle remains directly usable by `build_submission.py`.
 
-This keeps the artifact below GitHub's quota while preserving all logical content.
+The capped optimizer bundle keeps its artifact below GitHub's quota while preserving
+all logical content. Current `main` also contains `archive_top10_complete.yml`, a
+content-addressed counterpart that stages every distinct file once, verifies every
+blob, uploads a 30-day complete evidence pack, and commits only text/media plus
+restoration manifests. For the user's literal "all associated files" requirement,
+that complete workflow is the authoritative harvest path; auxiliary dataset/kernel
+sources are explicitly enabled in the execution plan.
+
+### Current live-execution blocker: Kaggle rejects the repository token
+
+The read-only probe at `2026-12-09T14:47:46Z` is degraded and carried every Kaggle
+section forward from `14:43:46Z`. The independent credential diagnosis at
+`14:43:26Z` found the `KAGGLE_API_TOKEN` secret present (37 characters, `KGAT`
+prefix) but rejected by both transports:
+
+| Transport | Calls | Result |
+| :--- | :--- | :--- |
+| Direct Bearer REST | competition data, kernels, metadata | HTTP `401 Unauthenticated` |
+| Official Kaggle SDK 2.2.5 | `authenticate()` | `SystemExit: 1` |
+
+This is not an archive or score failure. Until the repository owner refreshes the
+Kaggle token, Actions cannot fetch the ten entries, competition verifier inputs, or
+upload any archive. The sandbox has no local Kaggle token and the GitHub integration
+token receives HTTP 403 from the Actions secrets API, so this session cannot repair
+the secret itself. The workflows are dispatched to record the real failure rather
+than claiming a download or submission that did not happen.
 
 ## 6. Research results, including superseded claims
 
@@ -243,7 +268,7 @@ a leaderboard score.
 The post-change mocked suite passes on the sandbox's Python 3.11 runtime:
 
 ```text
-511 passed, 7 deselected
+540 passed, 7 deselected
 ```
 
 Competition-binary integration remains the responsibility of the Python 3.13
