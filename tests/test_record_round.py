@@ -223,3 +223,65 @@ def test_write_round_appends_history_and_tracks_the_best(tmp_path: Path) -> None
     assert updated["best_kaggle_score"] == pytest.approx(34.1)
     assert updated["best_kaggle_ref"] == 777
     assert len(updated["history"]) == 1
+
+
+def test_unverified_fallback_is_never_submitted(tmp_path: Path) -> None:
+    """A release whose summary does not pin these bytes must not consume a slot."""
+    zip_path = tmp_path / "submission.zip"
+    zip_path.write_bytes(b"unverified-bytes")
+    # A summary that passes but pins a DIFFERENT archive.
+    s = _summary(33.7)
+    s["submission_zip_sha256"] = "f" * 64
+    (tmp_path / "verification_summary.json").write_text(json.dumps(s))
+    result = run_round(
+        candidate_zip=None,
+        fallback_zip=zip_path,
+        probe={"my_submissions": {"items": []}},
+        submit=True,
+        dry_run=False,
+        min_local_gm=33.6,
+    )
+    assert result.status == "skipped_unverified_fallback"
+    assert result.submitted is False
+
+
+def test_pinned_passing_fallback_reaches_submission(tmp_path: Path, monkeypatch) -> None:
+    """When the summary pins the exact bytes and passes, the round proceeds to upload."""
+    import hashlib
+
+    zip_path = tmp_path / "submission.zip"
+    zip_path.write_bytes(b"pinned-bytes")
+    sha = hashlib.sha256(b"pinned-bytes").hexdigest()
+    s = _summary(33.7)
+    s["submission_zip_sha256"] = sha
+    (tmp_path / "verification_summary.json").write_text(json.dumps(s))
+
+    calls = {}
+
+    def fake_submit(zip_path, **kwargs):
+        calls["zip"] = zip_path
+        calls.update(kwargs)
+        return {
+            "submitted": True,
+            "submission_ref": 12345,
+            "public_score": 33.7,
+            "status": "COMPLETE",
+            "transport": "kaggle_api",
+        }
+
+    import vqcc.record_round as rr
+
+    monkeypatch.setattr(rr, "submit_archive", fake_submit)
+    result = rr.run_round(
+        candidate_zip=None,
+        fallback_zip=zip_path,
+        probe={"my_submissions": {"items": []}},
+        submit=True,
+        dry_run=False,
+        min_local_gm=33.6,
+    )
+    assert calls["zip"] == zip_path
+    assert result.submitted is True
+    assert result.submission_ref == 12345
+    assert result.public_score == pytest.approx(33.7)
+    assert result.record is False  # 33.7 is not above 35.60678

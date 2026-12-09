@@ -271,6 +271,29 @@ def run_round(
         extra={"source": source, "summary_all_pass": summary_all_pass(summary) if summary else None},
     )
 
+    # A fallback archive is only admissible when its own summary passes every salt and
+    # pins this exact zip; otherwise we would spend a quota slot on bytes whose
+    # acceptance is unproven (the competition zeroes a submission if any task fails).
+    if source == "fallback":
+        pinned = summary.get("submission_zip_sha256")
+        verified = (
+            summary_all_pass(summary)
+            and local_gm is not None
+            and local_gm >= min_local_gm
+            and isinstance(pinned, str)
+            and pinned.lower() == sha.lower()
+        )
+        result.extra["fallback_verified"] = bool(verified)
+        if not verified:
+            result.status = "skipped_unverified_fallback"
+            result.detail = (
+                "the fallback archive is not pinned by a passing summary "
+                f"(all_salts_pass={summary_all_pass(summary) if summary else None}, "
+                f"sha_pinned={(pinned or '')[:12] if isinstance(pinned, str) else None} vs {sha[:12]}); "
+                "refusing to spend a daily slot on an archive whose acceptance is unproven."
+            )
+            return result
+
     prior = already_scored(probe, sha)
     today = submissions_today(probe)
     result.extra["submissions_today_before"] = len(today)
