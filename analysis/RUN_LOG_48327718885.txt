@@ -1,0 +1,52 @@
+# job log for run 48327718885
+48327718885 Sign Off Best Archive (publish submission.zip + submit) completed/failure arena/f275cbb9-google-verifiable-quantum-circ workflow_dispatch
+
+signoff	Attempt the Kaggle submission and record the answer	﻿2026-12-09T14:52:27.5601659Z ##[group]Run set -uo pipefail
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5602247Z ^[[36;1mset -uo pipefail^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5602718Z ^[[36;1mpython -m vqcc.arena_submit \^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5603214Z ^[[36;1m  --zip artifacts/best/submission.zip \^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5603655Z ^[[36;1m  --state state/best_submission.json \^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5604247Z ^[[36;1m  --out artifacts/best/submission_result.json \^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5604762Z ^[[36;1m  --summary artifacts/best/verification_summary.json \^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5605381Z ^[[36;1m  --poll-timeout 1500 > artifacts/best/submit.log 2>&1^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5605862Z ^[[36;1mSTATUS=$?^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5606289Z ^[[36;1mecho "arena_submit exit=${STATUS}"^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5606838Z ^[[36;1mtail -n 40 artifacts/best/submit.log || true^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5607426Z ^[[36;1mpython - <<PY^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5607832Z ^[[36;1mimport json, os^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5608290Z ^[[36;1mfrom pathlib import Path^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5608689Z ^[[36;1mstatus = int("${STATUS}")^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5609246Z ^[[36;1mresult = {}^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5609967Z ^[[36;1mp = Path("artifacts/best/submission_result.json")^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5610539Z ^[[36;1mif p.is_file():^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5610896Z ^[[36;1m    try:^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5611280Z ^[[36;1m        result = json.loads(p.read_text())^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5611610Z ^[[36;1m    except Exception:^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5611884Z ^[[36;1m        result = {}^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5612368Z ^[[36;1mlog = Path("artifacts/best/submit.log")^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5612813Z ^[[36;1mtail = log.read_text(errors="ignore")[-1500:] if log.is_file() else ""^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5613229Z ^[[36;1mpayload = {^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5613635Z ^[[36;1m    "signed_off_archive": json.loads(Path("artifacts/best/layout.json").read_text()),^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5614114Z ^[[36;1m    "arena_submit_exit": status,^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5614440Z ^[[36;1m    "kaggle_result": result or None,^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5614762Z ^[[36;1m    "kaggle_log_tail": tail,^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5615107Z ^[[36;1m    "submitted": bool(result.get("submitted")),^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5615492Z ^[[36;1m    "public_score": result.get("public_score"),^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5615813Z ^[[36;1m}^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5616228Z ^[[36;1mPath("analysis/BEST_ARCHIVE_SUBMIT.json").write_text(json.dumps(payload, indent=2) + "\n")^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5616942Z ^[[36;1mprint(json.dumps({k: payload[k] for k in ("arena_submit_exit", "submitted", "public_score")}, indent=2))^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5617456Z ^[[36;1mPY^[[0m
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5650785Z shell: /usr/bin/bash -e {0}
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5651065Z env:
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5651365Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5651849Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5652318Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5652731Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5653159Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5653583Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5653945Z   HAVE_VERIFIERS: 0
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5654181Z   TAG: apex-f0585759e2f1
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5654459Z   SIGNED_TAG: submission-f0585759e2f1
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5654943Z   KAGGLE_API_TOKEN: ***
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.5655208Z ##[endgroup]
+signoff	Attempt the Kaggle submission and record the answer	2026-12-09T14:52:27.7730286Z ##[error]Process completed with exit code 1.
