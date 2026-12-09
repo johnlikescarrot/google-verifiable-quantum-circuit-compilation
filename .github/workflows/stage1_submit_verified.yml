@@ -39,6 +39,16 @@ on:
         required: false
         default: "false"
         type: boolean
+      force_upload:
+        description: "Submit even when the best verified archive reproduces the recorded score (always-submit policy)"
+        required: false
+        default: "true"
+        type: boolean
+      restore_complete_salts:
+        description: "Re-verify on all four salts unless the archive's own summary already covers them"
+        required: false
+        default: "true"
+        type: boolean
       full_shots:
         description: "Use the grader's own shot counts (102,400 dqi shots)"
         required: false
@@ -110,11 +120,13 @@ jobs:
       - name: Unit tests
         run: PYTHONPATH=src pytest -q -m "not integration" tests/
 
-      - name: Cache competition binaries (kickmix, verifiers, chemistry inputs)
-        uses: actions/cache@v4
+      - name: Restore competition bundle cache (content-addressed, completeness-checked)
+        uses: actions/cache/restore@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-probe
+          restore-keys: |
+            competition-bundle-complete-v2-
 
       - name: Fetch essential verifier inputs
         env:
@@ -153,10 +165,28 @@ jobs:
               raise SystemExit(f"essential verifier inputs unavailable: {last}")
           PY
 
+      - name: Confirm the verifier bundle is complete before verifying
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -uo pipefail
+          python -m vqcc.comp_bundle json || true
+          if ! python -m vqcc.comp_bundle assert; then
+            echo "::warning::bundle incomplete after the essentials fetch; retrying once"
+            python - <<'PY'
+          from vqcc.kaggle_client import KaggleClient
+          files = KaggleClient(work_dir=".").download_competition_essentials(output_dir="downloads")
+          print(f"downloaded {len(files)} competition files")
+          PY
+            python -m vqcc.comp_bundle assert || \
+              echo "::warning::still incomplete; the multi-salt re-verification will be limited"
+          fi
+
       - name: Select the best verified archive (Release or local build)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_INPUT: ${{ inputs.release_tag }}
+          FORCE_UPLOAD: ${{ inputs.force_upload }}
         run: |
           set -uo pipefail
           mkdir -p artifacts
@@ -164,11 +194,16 @@ jobs:
             echo "explicit Release requested (${TAG_INPUT}); selection step skipped"
             exit 0
           fi
+          FORCE_FLAG=""
+          if [ "${FORCE_UPLOAD:-true}" = "true" ]; then
+            FORCE_FLAG="--force-upload"
+          fi
           PYTHONPATH=src python -m vqcc.finalize_submission \
             --artifacts artifacts \
             --out artifacts/submission.zip \
             --summary-out artifacts/verification_summary.json \
-            --report artifacts/finalize_report.json
+            --report artifacts/finalize_report.json \
+            ${FORCE_FLAG}
           RC=$?
           if [ "${RC}" -ne 0 ] && [ ! -f artifacts/submission.zip ]; then
             echo "::warning::finalize_submission exited ${RC}; falling back to newest Release archive."

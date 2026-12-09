@@ -241,3 +241,110 @@ def test_main_stages_the_winner(tmp_path):
     data = json.loads(report.read_text())
     assert data["upload"] is True
     assert data["staged"]["sha256"] == sha
+
+
+# --------------------------------------------------------------------------- #
+# Session contract: always submit the highest-scoring archive, and always
+# produce the deliverable even when the guard declines to upload.
+# --------------------------------------------------------------------------- #
+def test_decide_force_upload_overrides_the_no_gain_guard():
+    cand = fin.Candidate(source="release:t", tag="t", worst_salt_gm=33.62502, all_salts_pass=True)
+    out = fin.decide([cand], state={"best_kaggle_score": 33.62520}, force_upload=True)
+    assert out["upload"] is True
+    assert out["forced"] is True
+    assert "forced upload" in out["reason"]
+
+
+def test_decide_force_upload_overrides_a_regression_guard():
+    cand = fin.Candidate(source="release:t", tag="t", worst_salt_gm=20.0, all_salts_pass=True)
+    out = fin.decide([cand], state={"best_kaggle_score": 33.62520}, force_upload=True)
+    assert out["upload"] is True
+
+
+def test_decide_force_upload_still_refuses_an_unverified_archive():
+    cand = fin.Candidate(source="release:t", tag="t", worst_salt_gm=40.0, all_salts_pass=False)
+    out = fin.decide([cand], state={"best_kaggle_score": 33.6}, force_upload=True)
+    assert out["upload"] is False
+    assert "unverified" in out["reason"]
+
+
+def test_decide_force_upload_still_refuses_when_there_is_no_candidate():
+    out = fin.decide([], state={"best_kaggle_score": 33.6}, force_upload=True)
+    assert out["upload"] is False
+    assert "no usable submission.zip" in out["reason"]
+
+
+def test_main_stages_the_deliverable_even_when_the_guard_declines(tmp_path):
+    """A run must leave a submission.zip on disk even when nothing is uploaded."""
+    build = tmp_path / "artifacts"
+    build.mkdir()
+    z = _zip(build)
+    sha = fin.sha256_file(z)
+    _summary(build, gm=33.62502, sha=sha)
+    out = build / "staged" / "submission.zip"
+    report = tmp_path / "report.json"
+    rc = fin.main(
+        [
+            "--artifacts", str(build),
+            "--no-scan-releases",
+            "--state", str(tmp_path / "state.json"),
+            "--out", str(out),
+            "--summary-out", str(build / "staged" / "verification_summary.json"),
+            "--report", str(report),
+        ]
+    )
+    assert rc == 0  # nothing recorded yet -> uploads
+    assert out.is_file()
+    assert json.loads(report.read_text())["upload"] is True
+
+
+def test_main_stages_even_when_guard_says_nothing_to_gain(tmp_path):
+    build = tmp_path / "artifacts"
+    build.mkdir()
+    z = _zip(build)
+    sha = fin.sha256_file(z)
+    _summary(build, gm=33.62502, sha=sha)
+    state = tmp_path / "state.json"
+    state.write_text(json.dumps({"best_kaggle_score": 33.62520, "best_submission_sha256": sha}))
+    out = build / "staged" / "submission.zip"
+    report = tmp_path / "report.json"
+    rc = fin.main(
+        [
+            "--artifacts", str(build),
+            "--no-scan-releases",
+            "--state", str(state),
+            "--out", str(out),
+            "--summary-out", str(build / "staged" / "verification_summary.json"),
+            "--report", str(report),
+        ]
+    )
+    assert rc == 3  # nothing to upload
+    assert out.is_file(), "the deliverable must exist even when the upload is skipped"
+    assert json.loads(report.read_text())["staged"]["sha256"] == sha
+
+
+def test_main_force_upload_returns_zero_and_stages(tmp_path):
+    build = tmp_path / "artifacts"
+    build.mkdir()
+    z = _zip(build)
+    sha = fin.sha256_file(z)
+    _summary(build, gm=33.62502, sha=sha)
+    state = tmp_path / "state.json"
+    state.write_text(json.dumps({"best_kaggle_score": 33.62520}))
+    out = build / "staged" / "submission.zip"
+    report = tmp_path / "report.json"
+    rc = fin.main(
+        [
+            "--artifacts", str(build),
+            "--no-scan-releases",
+            "--state", str(state),
+            "--out", str(out),
+            "--summary-out", str(build / "staged" / "verification_summary.json"),
+            "--report", str(report),
+            "--force-upload",
+        ]
+    )
+    assert rc == 0
+    assert out.is_file()
+    payload = json.loads(report.read_text())
+    assert payload["upload"] is True and payload["forced"] is True

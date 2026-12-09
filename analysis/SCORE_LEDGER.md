@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-09T15:09:30Z`
-- Probe taken (UTC): `2026-12-09T15:09:14.588444+00:00`
+- Generated (UTC): `2026-12-09T15:20:25Z`
+- Probe taken (UTC): `2026-12-09T15:20:10.851212+00:00`
 - **Warning: probe data is degraded; carried-forward sources are not current.**
   - `code_entries` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`
   - `code_frontier` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`

@@ -5,6 +5,7 @@ from __future__ import annotations
 import inspect
 import io
 import json
+import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -135,6 +136,97 @@ def test_authenticate_requires_kaggle_api_token(monkeypatch: pytest.MonkeyPatch,
     client = KaggleClient(work_dir=tmp_path)
     with pytest.raises(RuntimeError, match="KAGGLE_API_TOKEN"):
         client.authenticate()
+
+
+class _SdkAuthExit:
+    """Stand-in for the kaggle SDK failure path (print_auth_help + exit(1))."""
+
+    CONFIG_NAME_TOKEN = "token"
+    CONFIG_NAME_USER = "username"
+    CONFIG_NAME_AUTH_METHOD = "auth_method"
+
+    def __init__(self, *args, **kwargs) -> None:
+        self.config_values: dict[str, str] = {}
+        self._authenticated = False
+
+    def authenticate(self) -> None:
+        raise SystemExit(1)
+
+    def _load_config(self) -> None:
+        self.config_values = {}
+
+
+def test_authenticate_falls_back_to_direct_token_when_sdk_exits(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """SDK introspection exit(1) must not kill the run: the bearer token is
+    configured directly and every data-plane call keeps working."""
+
+    class _FakeKaggleApi(_SdkAuthExit):
+        pass
+
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_test_token_value")
+    monkeypatch.setitem(sys.modules, "kaggle", SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "kaggle.api", SimpleNamespace())
+    monkeypatch.setitem(
+        sys.modules,
+        "kaggle.api.kaggle_api_extended",
+        SimpleNamespace(KaggleApi=_FakeKaggleApi),
+    )
+    monkeypatch.setattr(
+        "vqcc.kaggle_auth.ensure_kaggle_credentials", lambda **kwargs: None
+    )
+
+    class _MeSession:
+        def __init__(self) -> None:
+            self.headers: dict[str, str] = {}
+            self.calls: list[str] = []
+
+        def get(self, url: str, **kwargs):  # noqa: ANN001, ANN003
+            self.calls.append(url)
+            if url.endswith("/me"):
+                return SimpleNamespace(status_code=200, json=lambda: {"userName": "tester"})
+            return SimpleNamespace(status_code=404, json=lambda: {})
+
+    from vqcc.kaggle_client import build_authenticated_kaggle_api
+
+    session = _MeSession()
+    api = build_authenticated_kaggle_api(session=session)
+    assert isinstance(api, _FakeKaggleApi)
+    assert api.config_values["token"] == "KGAT_test_token_value"
+    assert api.config_values["username"] == "tester"
+    assert api.config_values["auth_method"] == "access_token"
+    assert api._authenticated is True
+
+
+def test_rest_download_competition_file_writes_nested_target(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_test_token_value")
+    payload = b"SO_BYTES"
+    url = f"https://www.kaggle.com/api/v1/competitions/data/download/{COMPETITION_SLUG}/kickmix/kickmix.so"
+    session = FakeHTTPSession(url_map={url: payload})
+    session.headers = {}
+    client = KaggleClient(work_dir=tmp_path, http_session=session, min_free_disk_bytes=0)
+    comp_dir = tmp_path / "downloads" / "competition"
+    info = client._rest_download_competition_file("kickmix/kickmix.so", comp_dir)
+    assert (comp_dir / "kickmix" / "kickmix.so").read_bytes() == payload
+    assert info["name"] == "kickmix/kickmix.so"
+    assert session.methods_called[-1][1] == url
+
+
+def test_rest_download_competition_file_extracts_zip_payload(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_test_token_value")
+    payload = _make_zip_bytes({"verifiers/dfthcsos/verify.py": b"VERIFY"})
+    url = f"https://www.kaggle.com/api/v1/competitions/data/download/{COMPETITION_SLUG}/verifiers.zip"
+    session = FakeHTTPSession(url_map={url: payload})
+    session.headers = {}
+    client = KaggleClient(work_dir=tmp_path, http_session=session, min_free_disk_bytes=0)
+    comp_dir = tmp_path / "downloads" / "competition"
+    client._rest_download_competition_file("verifiers.zip", comp_dir)
+    assert (comp_dir / "verifiers" / "dfthcsos" / "verify.py").read_bytes() == b"VERIFY"
 
 
 def test_fetch_top_kernels_filters_paginates_dedups_and_unpacks(tmp_path: Path) -> None:

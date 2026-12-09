@@ -127,13 +127,9 @@ def submit(
     if api is None:
         if not os.environ.get("KAGGLE_API_TOKEN", "").strip():
             raise RuntimeError("KAGGLE_API_TOKEN is missing or empty")
-        from vqcc.kaggle_auth import ensure_kaggle_credentials
+        from vqcc.kaggle_client import build_authenticated_kaggle_api
 
-        ensure_kaggle_credentials()
-        from kaggle.api.kaggle_api_extended import KaggleApi
-
-        api = KaggleApi()
-        api.authenticate()
+        api = build_authenticated_kaggle_api()
 
     zip_path = Path(zip_path).resolve()
     if not zip_path.is_file():
@@ -182,13 +178,9 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     if args.record_only:
-        from vqcc.kaggle_auth import ensure_kaggle_credentials
+        from vqcc.kaggle_client import build_authenticated_kaggle_api
 
-        ensure_kaggle_credentials()
-        from kaggle.api.kaggle_api_extended import KaggleApi
-
-        api = KaggleApi()
-        api.authenticate()
+        api = build_authenticated_kaggle_api()
         history = api.competition_submissions(COMPETITION_SLUG) or []
         latest = history[0] if history else None
         record = {
