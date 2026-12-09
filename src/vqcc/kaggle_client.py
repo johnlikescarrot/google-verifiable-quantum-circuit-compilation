@@ -504,6 +504,14 @@ class KaggleClient:
                 "Set KAGGLE_API_TOKEN before invoking KaggleClient."
             )
 
+        # The SDK only picks the token up when it is materialised in its own
+        # credential file (a run died here with "Authentication required" while
+        # KAGGLE_API_TOKEN was present in the environment).  `ensure_...` also
+        # keeps the token out of the working tree — it writes to $HOME only.
+        from vqcc.kaggle_auth import ensure_kaggle_credentials
+
+        ensure_kaggle_credentials(token=token)
+
         # Lazy import so unit tests using mocked `api` do not trigger kaggle.__init__ auto-auth.
         from kaggle.api.kaggle_api_extended import KaggleApi
 
@@ -1361,7 +1369,18 @@ def prepare_bundle_dir(
     bundle_dir: Path | str,
     max_bytes: int = DEFAULT_BUNDLE_MAX_BYTES,
 ) -> dict[str, Any]:
-    """Create a deduplicated <450 MB staging bundle unpacking at repo root downloads/top10/."""
+    """Build a bounded, lossless-as-possible top-10 evidence bundle.
+
+    The raw Actions download can be several GB because every ``submission.zip``
+    is also unpacked.  GitHub's artifact quota is much smaller.  Compressed
+    archives are therefore preserved *instead of* their redundant unpacked
+    members.  The returned audit maps every top-10 file either to a bundled
+    file, a deduplicated blob, or a member of a preserved archive; anything not
+    represented is listed explicitly in ``uncovered_top10_files``.
+
+    Notebooks, metadata, logs, receipts, competition essentials and referenced
+    auxiliary sources retain the priority policy of the original bundler.
+    """
     root = Path(work_dir).resolve()
     m_path = Path(manifest_path)
     if not m_path.is_absolute():
@@ -1386,15 +1405,107 @@ def prepare_bundle_dir(
         path.is_dir()
         for path in (top10_root, kickmix_dir, verifiers_dir, sample_dir, *auxiliary_roots)
     ):
-        return {"copied_files": 0, "total_bytes": 0, "skipped_files": 0}
+        return {
+            "copied_files": 0,
+            "total_bytes": 0,
+            "skipped_files": 0,
+            "top10_file_count": 0,
+            "covered_top10_file_count": 0,
+            "uncovered_top10_files": [],
+            "coverage_complete": True,
+            "preserved_archives": [],
+        }
 
-    # Priority order:
-    # 0: notebooks, metadata, logs, and small text/json receipts
-    # 1: invsqrt/dfthcsos candidates plus essential competition kickmix/verifier inputs
-    # 2: referenced dataset/kernel files and other non-zip outputs
-    # 3: sample submissions, archives, and large dqi*.kmb files (include only if space allows)
-    # Exclude raw submission.zip when unpacked files already exist. The bundle is
-    # intentionally bounded; the full download remains on the Actions runner.
+    top10_files = sorted(p for p in top10_root.rglob("*") if p.is_file()) if top10_root.exists() else []
+    representations: dict[Path, str] = {}
+    preserved_archives: list[dict[str, Any]] = []
+    preserved_archive_by_source: dict[Path, Path] = {}
+    archive_sources = [p for p in top10_files if p.suffix.lower() == ".zip"]
+    archive_source_set = set(archive_sources)
+    total_bytes = 0
+    copied_files = 0
+    skipped_files = 0
+
+    def _copy(source: Path, destination: Path) -> None:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+
+    # Preserve compressed outputs first.  A single 150 MB submission.zip is a
+    # much better artifact citizen than its ~1 GB unpacked dqi.kmb member.
+    seen_archive_hashes: dict[str, Path] = {}
+    for source in sorted(archive_sources, key=lambda p: (p.stat().st_size, str(p))):
+        rel = source.relative_to(root)
+        destination = b_dir / rel
+        sha = _sha256_file(source)
+        duplicate = seen_archive_hashes.get(sha)
+        if duplicate is not None:
+            preserved_archive_by_source[source] = duplicate
+            representations[source] = f"deduplicated_archive:{duplicate.relative_to(b_dir).as_posix()}"
+            skipped_files += 1
+            continue
+        size = source.stat().st_size
+        if total_bytes + size > max_bytes:
+            skipped_files += 1
+            continue
+        try:
+            _copy(source, destination)
+        except OSError:
+            skipped_files += 1
+            continue
+        seen_archive_hashes[sha] = destination
+        preserved_archive_by_source[source] = destination
+        representations[source] = f"archive:{destination.relative_to(b_dir).as_posix()}"
+        total_bytes += size
+        copied_files += 1
+        members: list[dict[str, Any]] = []
+        try:
+            with zipfile.ZipFile(destination) as zf:
+                for info in zf.infolist():
+                    if info.is_dir():
+                        continue
+                    name = posixpath.normpath(info.filename.replace("\\", "/")).lstrip("/")
+                    if not name or name.startswith("../") or "/../" in f"/{name}":
+                        continue
+                    members.append({"name": name, "size_bytes": info.file_size})
+        except (OSError, zipfile.BadZipFile):
+            # Keep the bytes anyway: the download audit records corrupt archives.
+            pass
+        preserved_archives.append(
+            {
+                "source": rel.as_posix(),
+                "bundle_path": destination.relative_to(b_dir).as_posix(),
+                "sha256": sha,
+                "size_bytes": size,
+                "members": members,
+            }
+        )
+
+    def _covered_archive_member(source: Path) -> tuple[Path, str, int] | None:
+        """Return this entry's preserved ZIP member for an unpacked file."""
+        try:
+            parts = source.relative_to(top10_root).parts
+        except ValueError:
+            return None
+        try:
+            idx = parts.index("_unpacked")
+        except ValueError:
+            return None
+        if idx + 2 >= len(parts):
+            return None
+        archive_source = top10_root.joinpath(*parts[:idx]) / "submission.zip"
+        archive_path = preserved_archive_by_source.get(archive_source)
+        if archive_path is None:
+            return None
+        member = posixpath.join(*parts[idx + 2 :])
+        try:
+            with zipfile.ZipFile(archive_path) as zf:
+                info = zf.getinfo(member)
+        except (OSError, KeyError, zipfile.BadZipFile):
+            return None
+        if source.stat().st_size != info.file_size:
+            return None
+        return archive_path, info.filename, info.file_size
+
     candidates: list[tuple[int, int, Path, Path]] = []
 
     def add_candidate(priority: int, source: Path) -> None:
@@ -1407,35 +1518,28 @@ def prepare_bundle_dir(
         if not resolved.is_file():
             return
         candidates.append((priority, resolved.stat().st_size, resolved, b_dir / rel))
-    if top10_root.exists():
-        for entry in manifest.get("entries", []):
-            for key in ("notebook_path", "metadata_path", "log_path"):
-                rel = entry.get(key)
-                if rel:
-                    if isinstance(rel, str):
-                        add_candidate(0, root / rel)
 
-        unpacked_dirs: set[Path] = set()
-        for p in sorted(top10_root.rglob("*")):
-            if p.is_dir() and p.name == "_unpacked":
-                unpacked_dirs.add(p.parent)
-
-        for p in sorted(top10_root.rglob("*")):
-            if not p.is_file():
-                continue
-            rel = _rel_path(p, root)
-            lname = p.name.lower()
-            if lname == "submission.zip" and p.parent in unpacked_dirs:
-                continue
-            if p.suffix.lower() in {".ipynb", ".py", ".json", ".log", ".md", ".txt"}:
-                prio = 0
-            elif lname.startswith("invsqrt") or "dfthcsos" in rel.lower() or lname.startswith("angle_k_") or lname == "submission.npz":
-                prio = 1
-            elif lname.startswith("dqi") and lname.endswith(".kmb"):
-                prio = 3
-            else:
-                prio = 2
-            add_candidate(prio, p)
+    for p in top10_files:
+        if p in archive_source_set:
+            continue
+        covered = _covered_archive_member(p)
+        if covered is not None:
+            archive_path, original_name, _ = covered
+            representations[p] = (
+                f"archive_member:{archive_path.relative_to(b_dir).as_posix()}!{original_name}"
+            )
+            continue
+        rel = _rel_path(p, root)
+        lname = p.name.lower()
+        if p.suffix.lower() in {".ipynb", ".py", ".json", ".log", ".md", ".txt"}:
+            prio = 0
+        elif lname.startswith("invsqrt") or "dfthcsos" in rel.lower() or lname.startswith("angle_k_") or lname == "submission.npz":
+            prio = 1
+        elif lname.startswith("dqi") and lname.endswith(".kmb"):
+            prio = 3
+        else:
+            prio = 2
+        add_candidate(prio, p)
 
     for comp_sub, priority in (
         (kickmix_dir, 1),
@@ -1447,8 +1551,6 @@ def prepare_bundle_dir(
                 if p.is_file():
                     add_candidate(priority, p)
 
-    # Preserve a bounded but useful slice of referenced dataset inputs and
-    # depth-1 kernel sources/outputs in the downloadable evidence artifact.
     for source_root in auxiliary_roots:
         if not source_root.is_dir():
             continue
@@ -1459,17 +1561,9 @@ def prepare_bundle_dir(
             priority = 0 if suffix in {".ipynb", ".py", ".r", ".jl", ".json", ".log", ".md", ".txt", ".yaml", ".yml"} else 2
             add_candidate(priority, p)
 
-    # Deduplicate destinations; deduplicate standalone files by SHA-256,
-    # while preserving all files inside distinct dfthcsos candidate directories
-    # and competition kickmix/verifiers directories
-    # (hardlinking identical blobs to save disk while keeping every directory complete).
     seen_dests: set[Path] = set()
     seen_hashes: dict[str, Path] = {}
-    total_bytes = 0
-    copied_files = 0
-    skipped_files = 0
     comp_root_resolved = comp_root.resolve()
-
     candidates.sort(key=lambda item: (item[0], item[1], str(item[2])))
     for _prio, size, src, dst in candidates:
         if dst in seen_dests:
@@ -1485,6 +1579,8 @@ def prepare_bundle_dir(
         existing_dst = seen_hashes.get(sha)
         if existing_dst is not None and not (is_dfthcsos_member or is_competition_member):
             skipped_files += 1
+            if src in representations or top10_root in src.parents:
+                representations[src] = f"deduplicated:{existing_dst.relative_to(b_dir).as_posix()}"
             continue
         if total_bytes + size > max_bytes:
             skipped_files += 1
@@ -1500,12 +1596,26 @@ def prepare_bundle_dir(
             seen_hashes[sha] = dst
         total_bytes += size
         copied_files += 1
+        if src in representations or top10_root in src.parents:
+            representations[src] = f"file:{dst.relative_to(b_dir).as_posix()}"
 
-    return {
+    uncovered = sorted(
+        p.relative_to(root).as_posix()
+        for p in top10_files
+        if p not in representations
+    )
+    stats = {
         "copied_files": copied_files,
         "skipped_files": skipped_files,
         "total_bytes": total_bytes,
+        "top10_file_count": len(top10_files),
+        "covered_top10_file_count": len(top10_files) - len(uncovered),
+        "uncovered_top10_files": uncovered,
+        "coverage_complete": not uncovered,
+        "preserved_archives": preserved_archives,
     }
+    (b_dir / "_bundle_report.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
+    return stats
 
 
 def main(argv: list[str] | None = None) -> int:
