@@ -179,13 +179,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--out", default=None, help="write the JSON report here")
     args = parser.parse_args(argv)
 
-    report = restore(
-        Path(args.root),
-        release_tag=args.release_tag,
-        asset=args.asset,
-        repo=args.repo,
-        use_kaggle=not args.no_kaggle,
-    )
+    try:
+        report = restore(
+            Path(args.root),
+            release_tag=args.release_tag,
+            asset=args.asset,
+            repo=args.repo,
+            use_kaggle=not args.no_kaggle,
+        )
+    except Exception as exc:  # noqa: BLE001 - the report must survive any failure
+        # A crash here is exactly the information the next reader needs, and the
+        # runner log is often unreachable: never let the traceback be the only
+        # record. Fail closed, but leave the evidence in the report file.
+        import traceback
+
+        report = {
+            "root": args.root,
+            "complete": False,
+            "action": "restore_raised",
+            "error": f"{type(exc).__name__}: {exc}",
+            "traceback": traceback.format_exc()[-4000:],
+            "missing_final": missing_members(Path(args.root)),
+        }
     payload = json.dumps(report, indent=2)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
