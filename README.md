@@ -11,11 +11,13 @@ The pipeline is organized into three automated stages executed on GitHub Actions
 ├── .github/workflows/
 │   ├── ci.yml                     # Unit tests (Python 3.13 & 3.14) + integration tests (Python 3.13)
 │   ├── download_top10.yml         # R1: Download & analyze top-10 Kaggle code entries
+│   ├── archive_top10_complete.yml # R1a: Preserve every top-10 file in a content-addressed artifact
 │   ├── build_and_optimize.yml     # R2: Optimize circuits, multi-salt verify, package submission.zip
 │   └── submit_and_sync.yml        # R3/R4: Monotonic guard, Kaggle submit/poll, Release & repo sync
 ├── src/vqcc/
 │   ├── __init__.py                # Shared constants (COMPETITION_SLUG, REF_COST, TARGET_GM_SCORE, quotas)
 │   ├── kaggle_client.py           # Kaggle Bearer API client, top-10 fetcher & disk-budget manager
+│   ├── top10_evidence.py          # Complete SHA-256 inventory + content-addressed top-10 archive
 │   ├── analyze_entries.py         # Notebook/log/output analyzer -> analysis/ANALYSIS_REPORT.md
 │   ├── verifier_runner.py         # Official 3-task multi-salt verifier adapter & GM calculator
 │   ├── optimizers/                # Targeted optimizers for invsqrt, dqi, and dfthcsos
@@ -49,6 +51,7 @@ Configure the Kaggle Bearer token strictly as a GitHub Actions Repository Secret
 | Workflow | Trigger | Purpose |
 | :--- | :--- | :--- |
 | `download_top10.yml` | `workflow_dispatch` / schedule | Downloads competition inputs, top-10 notebooks/outputs/logs (with `nextPageToken` pagination & SHA-256 deduplication), generates `analysis/top10_manifest.json` and `analysis/ANALYSIS_REPORT.md`, uploads `< 450 MB` `top10-bundle` artifact, and commits `analysis/` with `[skip ci]`. |
+| `archive_top10_complete.yml` | `workflow_dispatch` | Downloads all ten entries and every listed output, hashes all files (including unpacked members), uploads a complete content-addressed `top10-complete-<run>` artifact, and commits readable notebooks/logs/receipts plus the full inventory to the dispatched branch. Never submits to Kaggle. |
 | `build_and_optimize.yml` | `workflow_run` (`download_top10`) / `workflow_dispatch` | Runs targeted optimizers for `invsqrt`, `dqi`, and `dfthcsos`, verifies candidates across multiple salts (`""`, `private-1`, `private-2`, `private-3`), packages `artifacts/submission.zip`, and emits `artifacts/verification_summary.json`. |
 | `arena_submit_pipeline.yml` | `workflow_dispatch` | Optionally refreshes the top-10 and referenced sources, builds or reuses the best verified archive, uploads it to Kaggle by default, and publishes a bounded evidence bundle. |
 | `apex_submit.yml` | `workflow_dispatch` | Runs the probe → optional top-10 harvest (with optional referenced datasets/kernel sources) → build-or-reuse → highest fully verified selection → Kaggle submit/poll path in one job; submission is enabled by default. |
@@ -56,6 +59,36 @@ Configure the Kaggle Bearer token strictly as a GitHub Actions Repository Secret
 | `submit_and_sync.yml` | `workflow_run` (`Build and Optimize Submission`) / `workflow_dispatch` | Downloads `verification-summary` and `submission.zip` (artifact or Release), runs `vqcc.submission_guard`, submits to Kaggle only on strict monotonic improvement, polls until `COMPLETE`/`ERROR`, uploads `submission.zip` to GitHub Release `submission-<sha12>`, and commits `state/best_submission.json` + `README.md` with `[skip ci]`. |
 | `compact_probe.yml` | `workflow_dispatch` / `push` (probe module) | Builds the fresh-synthesis `invsqrt` family (`vqcc.compact_probe`), prices each `keep_bits` design with the official cost formula from static counts, verifies the competitive ones with the official verifier, and records `analysis/COMPACT_PROBE.{json,md}`. Never submits, so it cannot consume a daily slot. |
 | `ci.yml` | `push` / `pull_request` (`main`) | Runs mocked unit tests across Python `3.13` and `3.14`, plus Python `3.13` integration tests when competition binaries are present. |
+
+## Complete top-10 evidence vs. optimizer bundle
+
+The ordinary `top10-bundle` is a **bounded optimizer input**, not a complete
+archive: files are prioritised and anything beyond 440 MiB is skipped.  Use the
+complete workflow when the requirement is to preserve every submitted file:
+
+```bash
+gh workflow run archive_top10_complete.yml --ref <branch> \
+  -f limit=10 -f download_aux_sources=false -f retention_days=30
+```
+
+The resulting `top10-complete-<run>` Actions artifact contains:
+
+- `blobs/<sha256>/<filename>` — every distinct downloaded notebook, log,
+  metadata file, receipt, raw output, and submission ZIP exactly once;
+- `entries/<rank>_<owner>__<slug>/FILES.json` — an explicit mapping for all ten
+  entries, including byte-identical submissions that share a blob;
+- `text/` and `media/` — readable copies also committed under
+  `research/top10/<run>/`; and
+- `manifest.json`, `RESTORE.md`, and a verification report.
+
+Unpacked submission members are inventoried with their SHA-256 and mapped to the
+raw ZIP that contains them, so a 1 GB DQI circuit is not stored twice.  Re-run
+the integrity check with:
+
+```bash
+PYTHONPATH=src python -m vqcc.top10_evidence verify \
+  --stage-dir artifacts/top10_complete
+```
 
 ## Verification & Monotonic Submission Guard
 
