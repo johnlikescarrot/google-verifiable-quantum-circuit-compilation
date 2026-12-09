@@ -49,3 +49,11 @@ def test_lambda_gauge_defaults_to_the_fully_verified_four_salt_archive():
     text = (WORKFLOW.parent / "lambda_gauge.yml").read_text(encoding="utf-8")
     assert 'default: "record-dec6310efcbc"' in text
     assert 'default: "solve-f0585759e2f1"' not in text
+
+
+def test_lambda_gauge_fails_closed_when_exact_measurement_is_missing():
+    text = (WORKFLOW.parent / "lambda_gauge.yml").read_text(encoding="utf-8")
+    assert "- name: Require exact verifier-backed measurement" in text
+    assert "model-only fallback is not a measurement" in text
+    assert 'Path("analysis/razor_refit.json")' in text
+    assert 'Path("analysis/lambda_gauge_scan.json")' in text
