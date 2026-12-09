@@ -200,6 +200,12 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
+          echo "::notice::submitting archive sha256=$(sha256sum artifacts/submission.zip | cut -c1-12)"
+          python - <<'PY'
+          import json, pathlib
+          s = json.loads(pathlib.Path("artifacts/verification_summary.json").read_text())
+          print("::notice::local worst_salt_gm_score=" + str(s.get("worst_salt_gm_score")))
+          PY
           ARGS=(
             --zip artifacts/submission.zip
             --summary artifacts/verification_summary.json
@@ -220,8 +226,33 @@ jobs:
           PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}" 2>&1 | tee artifacts/submit.log
           STATUS="${PIPESTATUS[0]}"
           set -e
+          # Always mirror the machine-readable outcome into the run log AND the job
+          # summary: Actions artifacts/logs from this repo are frequently not
+          # retrievable (BlobNotFound / EOF), and the outcome of an upload is the one
+          # thing this job exists to record.
+          python - <<'PY'
+          import json, os, pathlib
+          res = pathlib.Path("artifacts/submission_result.json")
+          if not res.is_file():
+              print("::warning::no artifacts/submission_result.json was written")
+              raise SystemExit(0)
+          data = json.loads(res.read_text())
+          keep = {k: data.get(k) for k in (
+              "status", "submitted", "submission_ref", "public_score", "error",
+              "sha256", "local_worst_salt_gm_score", "today_submissions_before",
+              "live_best_kaggle_score_before", "already_submitted_refs", "transport",
+          ) if k in data}
+          blob = json.dumps(keep, indent=2)
+          print("::group::submission_result")
+          print(blob)
+          print("::endgroup::")
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if out:
+              with open(out, "a", encoding="utf-8") as fh:
+                  fh.write("#### submission_result.json\n```json\n" + blob + "\n```\n")
+          PY
           if [ "${STATUS}" != "0" ]; then
-            echo "::error::arena_submit exited ${STATUS} (see artifacts/submit.log)"
+            echo "::error::arena_submit exited ${STATUS} (see the submission_result block above)"
             exit "${STATUS}"
           fi
 
