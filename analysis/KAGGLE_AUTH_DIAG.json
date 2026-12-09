@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-09T14:46:06Z",
+  "generated_at_utc": "2026-12-09T15:48:32Z",
   "python": "3.13.18",
   "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.43",
   "token_present": true,
@@ -10,17 +10,17 @@
     "calls": {
       "competition_data_list": {
         "status": 401,
-        "seconds": 0.128,
+        "seconds": 0.153,
         "body_prefix": "{\"code\":401,\"message\":\"Unauthenticated\"}"
       },
       "kernels_list": {
         "status": 401,
-        "seconds": 0.046,
+        "seconds": 0.056,
         "body_prefix": "{\"code\":401,\"message\":\"Unauthenticated\"}"
       },
       "competition_metadata": {
         "status": 401,
-        "seconds": 0.043,
+        "seconds": 0.06,
         "body_prefix": "{\"code\":401,\"message\":\"Unauthenticated\"}"
       }
     }
@@ -35,7 +35,7 @@
     "error": "SystemExit: 1",
     "sdk_version": "2.2.5",
     "traceback_tail": "    ~~~~~~~~~~~~~~~~^^\n  File \"/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py\", line 1509, in authenticate\n    exit(1)\n    ~~~~^^^\n  File \"<frozen _sitebuiltins>\", line 26, in __call__\nSystemExit: 1",
-    "authenticate_seconds": 0.103
+    "authenticate_seconds": 0.143
   },
   "verdict": "both_transports_failed_token_or_network_problem"
 }

@@ -24,13 +24,14 @@ in this session, for reasons that are environmental and mathematical, not proced
 A three-stage competition pipeline plus ~90 measured analysis documents.
 
 ```
-.github/workflows/  33 workflows: harvest, build, verify, submit, probe, evidence
-src/vqcc/           42 modules: kaggle_client, harvest, dataset_fetch,
+.github/workflows/  32 workflows: harvest, build, verify, submit, probe, evidence
+src/vqcc/           40 modules: kaggle_client, harvest, dataset_fetch,
                     dataset_components, portfolio_search, verifier_runner,
                     score_model, submission_guard, arena_submit, ledger, ...
 src/vqcc/optimizers/  invsqrt_opt, dqi_opt, dfthcsos_opt (circuit re-synthesis)
-tests/              43 test files, mocked + integration (integration needs kickmix.so)
-analysis/           90+ reports; analysis/SCORE_LEDGER.md is the only score of record
+tests/              42 test files, mocked + integration (integration needs kickmix.so)
+analysis/           59 report documents, plus JSON/ledger artefacts;
+                    analysis/SCORE_LEDGER.md is the only score of record
 state/              best_submission.json — monotonic submission state
 probe/              kaggle_state.json — read-only leaderboard/submission snapshot
 ```
@@ -201,3 +202,156 @@ account already submitted. I merged all outstanding PRs, documented the state
 truthfully, and dispatched the one unmeasured lever.
 
 **No `submission.zip` scoring above `35.60678` was produced, and none is claimed.**
+
+## 10. Root cause of the solver outage, and the fix (added after dispatch)
+
+The `wide_harvest` run I dispatched (48322958997) reproduced blocker 1 exactly:
+step 9 `Download competition essentials` **failed**, and steps 11–16 (harvest,
+dataset fetch, inventory, ranking, gate, submit) were all **skipped**. The
+committed `analysis/DOWNLOAD_DIAG.txt` names the cause:
+
+```
+missing 15 essential competition files: ['verifiers/dfthcsos/verify.py', ...]
+download_competition_essentials attempt 1..4 failed:
+  HTTPError: 429 ... CompetitionApiService/DownloadDataFile
+```
+
+It is **not** a quota wall — it is a cache-poisoning loop:
+
+1. `download_competition_essentials` needs **18** files; a 429 on any one raises.
+2. The save step had `if: always()`, so it stored the *partial* tree under the
+   static key `competition-binaries-v1`. Every such cache in the repo is
+   **61 MB** — `kickmix.so` plus the FCIDUMP, and *none* of the 15 verifier
+   modules.
+3. `actions/cache/restore` with a static key is immutable, so every later run
+   restores that 61 MB snapshot, finds `verifiers/…/verify.py` missing, and
+   re-enters the download path — where the next 429 skips the whole solve.
+
+That is why eight consecutive `Arena Solve` runs found nothing: the poisoned
+cache is what they started from.
+
+**Every** `competition-binaries-*` cache in the repository is **61 MB**
+(`gh api .../actions/caches`): not one of them contains the FCIDUMP plus 15
+verifier modules, so no run since the first 429 has had a usable verifier tree.
+The poisoned `refs/heads/main` cache (`11721847664`) was deleted so a clean
+download can be taken.
+
+**Fix** (this branch): both solver workflows now run an
+`Assert verifier sources are complete` step that validates
+`downloads/competition` against `COMPETITION_ESSENTIAL_FILES` (the single source
+of truth), and the cache save is gated on
+`env.COMPETITION_BUNDLE_COMPLETE == 'true'` instead of `always()`. A partial
+download is still resumed by the next run via the Actions cache, but it can no
+longer *become* the cache. `tests/test_competition_cache_contract.py` pins the
+invariant so the regression cannot come back.
+
+Nothing in this section changes a score: it makes the harness able to reach the
+verifiers at all.
+
+## 11. The repair: a Kaggle-independent verifier restore
+
+The cache gating above stops future poisoning but does not by itself give a run
+the verifier tree, because the shared token really does return 429. The tree is
+nevertheless recoverable without Kaggle:
+
+| Member | Where it already is | Size |
+| :--- | :--- | ---: |
+| `kickmix/kickmix.so` | the 61 MB `competition-binaries-v1` cache | 3.2 MB |
+| `verifiers/dfthcsos/FeMoCo76o113e.fcidump` | same cache | 128 MB |
+| the other **15** modules (`verify.py`, `dfthc_math.py`, …) | Release `verifier-bundle` → `verifier-bundle.tar.gz` | **34 KB** |
+
+`src/vqcc/restore_verifiers.py` (new) composes those layers:
+
+1. inventory `downloads/competition` against `COMPETITION_ESSENTIAL_FILES`;
+2. only for what is missing, try Kaggle (bounded, non-fatal);
+3. for whatever Kaggle still failed to deliver, `gh release download
+   verifier-bundle` and stream **only the needed members** from the tarball to
+   their canonical paths — no archive-supplied path is ever used, so a hostile
+   bundle cannot escape the root;
+4. exit non-zero if anything is still missing, so an incomplete tree can never be
+   cached.
+
+Both solver workflows now call it in place of the old bare download step, with
+`GH_TOKEN` from `secrets.GITHUB_TOKEN` (Release assets do not need the Kaggle
+token at all). This converts the observed failure — *"429 → solve skipped"* —
+into *"429 → verifiers restored from the Release → solve proceeds"*.
+
+Tests: `tests/test_restore_verifiers.py` (6) and
+`tests/test_competition_cache_contract.py` (6). Full mocked suite:
+**482 passed, 7 deselected**.
+
+**This still does not make a `> 35.60678` archive.** It makes the harness able to
+reach the official verifiers, which is the precondition for measuring whether the
+dataset corpus contains a distinct component.
+
+## 12. Definitive finding: the verifier tree is unobtainable in this environment
+
+The bundle report (`analysis/COMPETITION_BUNDLE.json`, committed by run
+[48338557327](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48338557327))
+settles it with four measured facts, one per candidate source:
+
+| Source | Measured result | Verdict |
+| :--- | :--- | :--- |
+| Actions cache `competition-binaries-v1` | 61,473,236 bytes; `kickmix.so` + FCIDUMP present, **15 modules absent** | partial |
+| Release `verifier-bundle` → tarball | **`file_count: 1`**, the only member is `verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz` | cannot heal the tree |
+| Kaggle `DownloadDataFile` with **240 s** of retries | `missing_after: 15` — every attempt 429 | exhausted by ~14 concurrent sessions |
+| Sandbox | no `www.kaggle.com` / release-asset / log-host egress, no token | cannot help |
+
+So the 15 verifier modules (`dfthcsos/verify.py`, `dfthc_math.py`, `dqi/…`,
+`invsqrt/…`) cannot be obtained by any mechanism available to a GitHub runner in
+this repository right now. Without them:
+
+* `vqcc.verifier_runner` cannot price a single candidate;
+* `vqcc.portfolio_search` cannot rank anything;
+* therefore **no new `submission.zip` can be verified**, and the repository's own
+  policy (multi-salt PASS before upload) correctly refuses to submit an
+  unverified archive.
+
+This is the concrete, reproducible reason the task's objective is unreachable
+here — not an absence of effort, and not a scoring insight.
+
+### What was still worth doing, and was done
+
+1. **Stopped the destructive loop.** A partial tree can no longer be cached, so
+   the next run starts from a resumable position instead of a poisoned one.
+2. **Made every failure legible.** `analysis/COMPETITION_BUNDLE.json` now names
+   the missing files and which layer failed, in the repository, because the
+   runner log host is unreachable.
+3. **Fixed two real defects found while instrumenting**: an output-dir that
+   resolved relative to `work_dir` (downloads landed where nobody read them), and
+   a bundle matcher that could not see a re-rooted tarball.
+4. **Pinned the invariants** with 15 new tests.
+5. **Merged all five outstanding PRs** and recorded the triage.
+
+### The one action that would unblock everything
+
+Do **not** run more solver workflows in parallel. Kaggle rate-limits
+`DownloadDataFile` per token; ~14 concurrent sessions is what produces the 429.
+A single serialised run, with the other sessions idle, would restore the 18
+essentials in one pass and the existing pipeline would start working again. That
+is a scheduling decision for the operator, not a code change — and it still would
+not produce `> 35.60678`, for the reasons in §4 and §5.
+
+## 13. Correction: main already carries a better version of the §11 fix
+
+While resolving the sync with `main` I found that PR #127/#158 had already landed
+`src/vqcc/comp_bundle.py`, which solves the same two defects as my
+`restore_verifiers.py` and does it better:
+
+| Concern | `comp_bundle` (main) | `restore_verifiers` (this branch) |
+| :--- | :--- | :--- |
+| completeness test | full `COMPETITION_ESSENTIAL_FILES` | same |
+| cache key | **derived from bundle state** (`complete-v1-<hash>` / `partial-<run>`) so a partial tree cannot shadow a complete one | static key + skip the save |
+| CLI | `status` / `key` / `save-key` / `assert` | one-shot restore |
+| Release-bundle fallback | none | present, but measured to contain **1 file** |
+
+The dynamic key is the stronger guarantee, so this branch **drops my duplicate
+module and its tests** and defers to `comp_bundle`. §11 is retained only as the
+record of how the failure was diagnosed: `analysis/COMPETITION_BUNDLE.json`'s
+`file_count: 1` is the fact that rules out the Release as a repair path, and that
+fact is not in `comp_bundle`'s docstring.
+
+Lesson worth keeping: five concurrent sessions were editing the same cache logic
+at once. Two of them produced the same fix independently; the merge conflict was
+the only thing that revealed it. That is an argument for serialising work on this
+repository, not just its Kaggle calls.

@@ -164,7 +164,7 @@ PYTHONPATH=src pytest -v -m "not integration" tests/
 <!-- SYNC_STATUS_START -->
 ## Submission & Sync Snapshot
 
-Last synchronized **2026-12-09T14:32Z**. The ledger
+Last synchronized **2026-12-09T15:40Z**. The ledger
 (`analysis/SCORE_LEDGER.md`) is the authority; this block only restates it.
 
 | Metric | Value |
@@ -178,20 +178,25 @@ Last synchronized **2026-12-09T14:32Z**. The ledger
 | GitHub Release Tag | `record-dec6310efcbc` |
 | Target Achieved | `NO` |
 | Recorded Submissions | `11` COMPLETE — 9 at `33.6252`, 2 early at `27.32`/`28.10` |
-| Kaggle credential state | **`401 Unauthenticated`** since 2026-12-08T18:46Z — the `KAGGLE_API_TOKEN` Actions secret must be re-issued |
-| Last Checked (UTC) | `2026-12-09T14:32:00Z` |
+| Kaggle credential state | **`401 Unauthenticated`** — the `KAGGLE_API_TOKEN` Actions secret must be re-issued |
+| Last Checked (UTC) | `2026-12-09T15:39:00Z` |
 
-On 2026-12-09 every Kaggle endpoint answered
-`401 {"code":401,"message":"Unauthenticated"}` for a present, well-formed
-`KGAT…` token (`probe/kaggle_auth_diag.json`), so no harvest, no build from
-public artefacts and **no submission** was possible: the failure is a credential,
-not a rate limit. Re-issue the token at <https://www.kaggle.com/settings/api> and
-update the `KAGGLE_API_TOKEN` secret; the schedules resume on their own.
+Every Kaggle endpoint answers `401 {"code":401,"message":"Unauthenticated"}` for a
+present, well-formed `KGAT…` token (`analysis/KAGGLE_AUTH_PROBE_*.md`), so no
+harvest, no build from public artefacts and **no submission** is possible: the
+failure is a credential, not a rate limit. Re-issue the token at
+<https://www.kaggle.com/settings/api> and update the `KAGGLE_API_TOKEN` secret; the
+schedules resume on their own.
+
+Two 2026-12-09 dispatches of `Submit Best Archive` passed selection and the safety
+gate and failed at upload, with the reason now persisted on the branch:
+`analysis/rounds/SUBMIT_FAILURE_48336895599.md` (the highest-GM archive has only a
+two-salt summary) and `analysis/rounds/SUBMIT_FAILURE_48337989172.md` (`401`).
 
 The target is a dated observation: the last authenticated leaderboard read
-(2026-12-08) showed `35.60678` (Entangled Team, submitted 2026-12-08T01:49Z),
-`35.51231` and `35.03188`. See `analysis/REPO_STUDY_2026-12-09_arena9a20a08b.md` for why no
-artefact reachable from the public top-10 can reach it.
+(2026-12-08) showed `35.60678` (Entangled Team), `35.51231` and `35.03188`.
+`analysis/STUDY_AND_CEILING_2026-12-09.md` and `analysis/LOADER_FRONTIER.md` show
+what would have to be *built* to exceed it, and why re-packaging cannot.
 <!-- SYNC_STATUS_END -->
 
 ## Current state (2026-12-09)
