@@ -218,6 +218,32 @@ def _detect_techniques(text: str) -> list[str]:
     return found
 
 
+def harvest_warnings(manifest: dict[str, Any]) -> list[str]:
+    """Describe known gaps; an API success does not imply a complete harvest."""
+    warnings: list[str] = []
+    entries = manifest.get("entries", [])
+    expected = manifest.get("query", {}).get("limit", 10)
+    if len(entries) != expected:
+        warnings.append(f"Requested {expected} entries; recorded {len(entries)}.")
+    for entry in entries:
+        ref = entry.get("ref", "unknown")
+        if not entry.get("notebook_path"):
+            warnings.append(f"{ref}: notebook unavailable.")
+        if entry.get("output_status") != "ok":
+            warnings.append(f"{ref}: output status {entry.get('output_status', 'unknown')}.")
+        # Inspect records too: old manifests incorrectly used 'ok' for failures.
+        failed = sum(bool(f.get("error")) for f in entry.get("output_files", []))
+        if failed:
+            warnings.append(f"{ref}: {failed} output file(s) failed to download.")
+    for skipped in manifest.get("skipped_kernels", []):
+        warnings.append(f"{skipped.get('ref', 'unknown')}: kernel skipped.")
+    for kind, sources in manifest.get("auxiliary_sources", {}).items():
+        for source in sources:
+            if source.get("status") != "ok":
+                warnings.append(f"{kind}/{source.get('ref', 'unknown')}: {source.get('status', 'unknown')}.")
+    return warnings
+
+
 def analyze_manifest(
     work_dir: Path | str = ".",
     manifest_path: Path | str = "analysis/top10_manifest.json",
@@ -305,6 +331,7 @@ def analyze_manifest(
         "competition_id": manifest.get("competition_id", COMPETITION_ID),
         "analyzed_at_utc": datetime.now(timezone.utc).isoformat(),
         "target_gm_score": TARGET_GM_SCORE,
+        "harvest_warnings": harvest_warnings(manifest),
         "best_public_claimed": best_claimed,
         "required_product_ratio_multiplier": required_ratio_gain,
         "ref_cost": REF_COST,
@@ -330,6 +357,12 @@ def render_analysis_report(summary: dict[str, Any]) -> str:
         f"- **Competition:** `{summary['competition']}` (`competitionId={summary['competition_id']}`)",
         f"- **Analyzed (UTC):** `{summary['analyzed_at_utc']}`",
         f"- **Entries Analyzed:** `{len(summary['entries'])}`",
+        "- **Harvest coverage:** " + (
+            "KNOWN GAPS — do not describe this as an all-files download."
+            if summary.get("harvest_warnings") else
+            "No gaps recorded; this is not independent proof of completeness."
+        ),
+        *[f"  - {warning}" for warning in summary.get("harvest_warnings", [])],
         f"- **Best Public Claimed Score:** `{best_pub:.5f}`",
         f"- **Target Private SOTA Score:** `> {target:.5f}`",
         f"- **Required Product Cost-Ratio Multiplier:** `{mult:.4f}x` (**`+{pct_gain:.2f}%`** combined across `invsqrt`, `dqi`, `dfthcsos`)",
