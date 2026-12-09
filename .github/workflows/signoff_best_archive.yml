@@ -232,44 +232,64 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-      - name: Attempt the Kaggle submission and record the answer
+      - name: Attempt the Kaggle submission
         if: inputs.submit
+        continue-on-error: true
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
+          mkdir -p artifacts/best
           python -m vqcc.arena_submit \
             --zip artifacts/best/submission.zip \
             --state state/best_submission.json \
             --out artifacts/best/submission_result.json \
             --summary artifacts/best/verification_summary.json \
             --poll-timeout 1500 > artifacts/best/submit.log 2>&1
-          STATUS=$?
-          echo "arena_submit exit=${STATUS}"
+          echo "arena_submit exit=$?"
           tail -n 40 artifacts/best/submit.log || true
-          python - <<PY
+          exit 0
+
+      - name: Record the Kaggle answer (always)
+        if: always()
+        run: |
+          python - <<'PY'
           import json, os
           from pathlib import Path
-          status = int("${STATUS}")
+
           result = {}
-          p = Path("artifacts/best/submission_result.json")
-          if p.is_file():
-              try:
-                  result = json.loads(p.read_text())
-              except Exception:
-                  result = {}
+          for candidate in ("artifacts/best/submission_result.json",):
+              p = Path(candidate)
+              if p.is_file():
+                  try:
+                      result = json.loads(p.read_text())
+                  except Exception:
+                      result = {}
           log = Path("artifacts/best/submit.log")
-          tail = log.read_text(errors="ignore")[-1500:] if log.is_file() else ""
+          tail = log.read_text(errors="ignore")[-2000:] if log.is_file() else ""
+          layout = {}
+          lp = Path("artifacts/best/layout.json")
+          if lp.is_file():
+              try:
+                  layout = json.loads(lp.read_text())
+              except Exception:
+                  layout = {}
           payload = {
-              "signed_off_archive": json.loads(Path("artifacts/best/layout.json").read_text()),
-              "arena_submit_exit": status,
+              "signed_off_archive": layout,
               "kaggle_result": result or None,
               "kaggle_log_tail": tail,
               "submitted": bool(result.get("submitted")),
               "public_score": result.get("public_score"),
+              "note": (
+                  "A missing kaggle_result together with an 'Authentication required' log tail "
+                  "means the repository secret KAGGLE_API_TOKEN is not accepted by Kaggle; the "
+                  "archive itself is published and unchanged. See "
+                  "analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md."
+              ),
           }
           Path("analysis/BEST_ARCHIVE_SUBMIT.json").write_text(json.dumps(payload, indent=2) + "\n")
-          print(json.dumps({k: payload[k] for k in ("arena_submit_exit", "submitted", "public_score")}, indent=2))
+          print(json.dumps({k: payload[k] for k in ("submitted", "public_score")}, indent=2))
+          print(tail[-800:])
           PY
 
       - name: Commit the sign-off record
