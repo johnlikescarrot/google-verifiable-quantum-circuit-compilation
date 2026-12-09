@@ -66,6 +66,13 @@ def test_is_candidate_tag_only_accepts_known_prefixes():
     assert va.is_candidate_tag("candidate-abc123")
     assert va.is_candidate_tag("arena-abc123")
     assert va.is_candidate_tag("submission-abc123")
+    # Every prefix a workflow in this repository publishes under must be here,
+    # or the audit silently drops that archive (2026-12-09: solve-/apex-/
+    # wide-/record- releases were invisible).
+    assert va.is_candidate_tag("solve-f0585759e2f1")
+    assert va.is_candidate_tag("apex-f0585759e2f1")
+    assert va.is_candidate_tag("wide-abc123")
+    assert va.is_candidate_tag("record-abc123")
     assert not va.is_candidate_tag("v1.0")
     assert not va.is_candidate_tag("")
 

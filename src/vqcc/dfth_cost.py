@@ -181,6 +181,7 @@ def total_costs(
     angle_qubits: int | None = None,
     selection_qubits: int = 10,
     n_angles: int = ANGLE_CIRCUITS_REQUIRED,
+    batch_size: int | None = None,
 ) -> dict[str, float | int]:
     """Exact ``T_total`` and ``Q_total`` for a submission with this factorisation.
 
@@ -188,18 +189,33 @@ def total_costs(
     pass of the ANGLE family (half of ``angles["toffoli"]``).
 
     ``angle_qubits`` is ``max_k Circ.num_qubits`` when known; the ANGLE temporary
-    workspace then contributes ``angle_qubits - selection - J*brot`` exactly as
-    ``angles_costs`` computes it. When it is unknown the cap ``QUBIT_CAP`` is
-    assumed, which is the worst case (the family must fit in 128 qubits anyway).
+    workspace then contributes ``angle_qubits - selection - batch_size*brot``
+    exactly as ``angles_costs`` computes it.  When it is unknown the cap
+    ``QUBIT_CAP`` is assumed, which is the worst case (the family must fit in 128
+    qubits anyway).
+
+    ``batch_size`` is how many angle columns one ``ANGLE_k`` circuit writes.  The
+    official metric sets ``angles_persistent = batch_size * brot`` -- **not**
+    ``ceil(n_angles / brot) * brot`` -- because the ``n_angles`` word registers
+    are shared by the whole family: a family of 15 five-column circuits keeps 35
+    persistent qubits, while a family of 7 eleven-column circuits keeps 77 for
+    the same 75 angles.  Omitting it reproduces the historical overstatement of
+    ``Q_total`` (447 predicted vs 405 measured for the incumbent), so callers
+    that know the family layout must pass it.
     """
     model = SpinFreeCosts(R=R, B=B, C=C, beta=brot)
     j, padding = word_registers(brot, n_angles)
+    if batch_size is None:
+        batch_size = j
+    batch_size = int(batch_size)
+    if batch_size < 1:
+        raise ValueError(f"batch_size must be >= 1, got {batch_size}")
     heur_tof = model.heuristic_toffoli()
     pers, heur_temp = model.heuristic_qubits()
-    persistent = pers + j * brot
+    persistent = pers + batch_size * brot
     if angle_qubits is None:
         angle_qubits = QUBIT_CAP
-    angle_temp = angle_qubits - selection_qubits - j * brot
+    angle_temp = angle_qubits - selection_qubits - batch_size * brot
     if angle_temp < 0:
         raise ValueError("angle family does not fit the selection + word registers")
     total_t = 2 * float(angle_toffoli_per_pass) + heur_tof
@@ -211,6 +227,7 @@ def total_costs(
         "brot": brot,
         "J": j,
         "padding_words": padding,
+        "batch_size": batch_size,
         "heuristic_toffoli": heur_tof,
         "angles_toffoli": 2 * float(angle_toffoli_per_pass),
         "T_total": total_t,

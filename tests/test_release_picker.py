@@ -6,14 +6,27 @@ import json
 from pathlib import Path
 
 from vqcc.release_picker import (
+    REQUIRED_SALTS,
     ReleaseCandidate,
     _main,
     list_release_candidates,
     pick_best,
     resolve_best_release,
+    summary_is_submission_grade,
+    summary_salt_list,
 )
+from vqcc.verifier_runner import DEFAULT_SALTS
 
 REPO = "owner/repo"
+
+
+def _grade(score: float, salts: list[str] | None = None) -> dict:
+    """A submission-grade summary: all four Stage-B salts, passing."""
+    return {
+        "worst_salt_gm_score": score,
+        "all_salts_pass": True,
+        "salts_tested": list(salts if salts is not None else REQUIRED_SALTS),
+    }
 
 
 def _release(tag: str, created: str, names: list[str], base: str = "") -> dict:
@@ -54,8 +67,8 @@ def test_pick_best_ranks_by_summary_score_not_tag_or_age() -> None:
     ]
     cands = list_release_candidates(REPO, fetch=lambda url: payload)
     summaries = {
-        "apex-ffff": {"worst_salt_gm_score": 14.10863},
-        "candidate-0000": {"worst_salt_gm_score": 33.62502},
+        "apex-ffff": _grade(14.10863),
+        "candidate-0000": _grade(33.62502),
     }
     best = pick_best(cands, summaries)
     assert best is not None
@@ -69,9 +82,83 @@ def test_unparseable_summary_is_skipped_not_assumed_good() -> None:
         _release("good", "2026-12-01T00:00:00Z", ["submission.zip", "verification_summary.json"]),
     ]
     cands = list_release_candidates(REPO, fetch=lambda url: payload)
-    best = pick_best(cands, {"bad": {"worst_salt_gm_score": "n/a"}, "good": {"worst_salt_gm_score": 33.6}})
+    best = pick_best(
+        cands, {"bad": _grade("n/a"), "good": _grade(33.6)}
+    )
     assert best is not None and best[0].tag == "good"
     assert pick_best(cands, {"bad": {}, "good": {}}) is None
+
+
+def test_pick_best_rejects_a_partial_salt_summary_even_when_it_scores_higher() -> None:
+    """A 2-salt 33.62514 must never outrank a 4-salt 33.62502.
+
+    The worst private salt is by definition the one that was not run, so a
+    subset score is an estimate, not a score.  This is the exact shape of the
+    2026-12-09 release inventory (`solve-f0585759e2f1` 2-salt vs
+    `arena-38c9c78a3a5d` 4-salt).
+    """
+    payload = [
+        _release("solve-2salt", "2026-12-08T00:00:00Z", ["submission.zip", "verification_summary.json"]),
+        _release("arena-4salt", "2026-12-07T00:00:00Z", ["submission.zip", "verification_summary.json"]),
+    ]
+    cands = list_release_candidates(REPO, fetch=lambda url: payload)
+    summaries = {
+        "solve-2salt": {
+            "worst_salt_gm_score": 33.62514,
+            "all_salts_pass": True,
+            "salts_tested": ["", "private-1"],
+        },
+        "arena-4salt": _grade(33.62502),
+    }
+    best = pick_best(cands, summaries)
+    assert best is not None and best[0].tag == "arena-4salt"
+
+    # ... unless the caller explicitly asks for a warm-start-grade pick.
+    lenient = pick_best(cands, summaries, require_all_salts=False)
+    assert lenient is not None and lenient[0].tag == "solve-2salt"
+
+
+def test_pick_best_rejects_all_salts_pass_false_and_a_missing_salt_list() -> None:
+    payload = [
+        _release("failed", "2026-12-08T00:00:00Z", ["submission.zip", "verification_summary.json"]),
+        _release("silent", "2026-12-07T00:00:00Z", ["submission.zip", "verification_summary.json"]),
+    ]
+    cands = list_release_candidates(REPO, fetch=lambda url: payload)
+    assert (
+        pick_best(
+            cands,
+            {
+                "failed": {
+                    "worst_salt_gm_score": 99.0,
+                    "all_salts_pass": False,
+                    "salts_tested": list(REQUIRED_SALTS),
+                },
+                "silent": {"worst_salt_gm_score": 98.0, "all_salts_pass": True},
+            },
+        )
+        is None
+    )
+
+
+def test_summary_salt_list_accepts_every_spelling_and_splits_commas() -> None:
+    assert summary_salt_list({"salts_tested": ["", "private-1"]}) == ("", "private-1")
+    assert summary_salt_list({"salts": ("a", "b")}) == ("a", "b")
+    assert summary_salt_list({"tested_salts": " , private-1 , private-2 "}) == (
+        "",
+        "private-1",
+        "private-2",
+    )
+    assert summary_salt_list({"salts_tested": 7}) is None
+    assert summary_salt_list({}) is None
+
+
+def test_summary_is_submission_grade_matches_the_verifier_salt_set() -> None:
+    assert REQUIRED_SALTS == DEFAULT_SALTS
+    assert summary_is_submission_grade(_grade(33.6))
+    assert not summary_is_submission_grade({"worst_salt_gm_score": 33.6, "all_salts_pass": True})
+    assert not summary_is_submission_grade(_grade(33.6, salts=["", "private-1"]))
+    # required_salts=None keeps the pass flag but drops the salt-set requirement
+    assert summary_is_submission_grade(_grade(33.6, salts=[""]), required_salts=None)
 
 
 def test_resolve_best_release_fails_closed_when_every_summary_errors() -> None:
@@ -95,7 +182,7 @@ def test_resolve_best_release_reads_summaries_via_asset_urls() -> None:
     def _reader(url: str):
         seen.append(url)
         tag = url.split("/")[-2]
-        return {"worst_salt_gm_score": 33.0 if tag == "lo" else 33.62502}
+        return _grade(33.0 if tag == "lo" else 33.62502)
 
     resolved = resolve_best_release(REPO, fetch=lambda url: payload, read_json=_reader)
     assert resolved is not None
@@ -134,3 +221,64 @@ def test_cli_writes_the_selected_tag_and_summary(tmp_path: Path, monkeypatch) ->
     assert (out / "selected_release.txt").read_text().strip() == "apex-abc"
     assert json.loads((out / "pick.json").read_text())["tag"] == "apex-abc"
     assert written["dest"] == out / "submission.zip"
+
+
+def test_resolve_best_release_gh_ranks_with_the_same_gate(capsys) -> None:
+    """The gh transport must apply the identical strictness as the HTTP one."""
+    payload = [
+        _release("solve-2salt", "2026-12-08T00:00:00Z", ["submission.zip", "verification_summary.json"]),
+        _release("arena-4salt", "2026-12-07T00:00:00Z", ["submission.zip", "verification_summary.json"]),
+    ]
+    summaries = {
+        "solve-2salt": {
+            "worst_salt_gm_score": 33.62514,
+            "all_salts_pass": True,
+            "salts_tested": ["", "private-1"],
+        },
+        "arena-4salt": _grade(33.62502),
+    }
+
+    def _runner(args: list[str]) -> None:
+        tag = args[3]
+        assert args[4] == "--pattern"
+        target = Path(args[args.index("--dir") + 1])
+        target.mkdir(parents=True, exist_ok=True)
+        (target / "verification_summary.json").write_text(json.dumps(summaries[tag]))
+
+    import vqcc.release_picker as rp
+
+    original = rp.list_release_candidates
+    rp.list_release_candidates = lambda *a, **k: original(REPO, fetch=lambda url: payload)
+    try:
+        resolved = rp.resolve_best_release_gh(
+            REPO, require_all_salts=True, runner=_runner, workdir="/tmp/vqcc-test-summaries"
+        )
+    finally:
+        rp.list_release_candidates = original
+    assert resolved is not None
+    cand, gm, summary = resolved
+    assert cand.tag == "arena-4salt" and gm == 33.62502
+    assert summary["salts_tested"] == list(REQUIRED_SALTS)
+
+
+def test_resolve_best_release_gh_fails_closed_when_gh_cannot_fetch_a_summary() -> None:
+    payload = [
+        _release("x", "2026-12-08T00:00:00Z", ["submission.zip", "verification_summary.json"]),
+    ]
+
+    def _runner(args: list[str]) -> None:
+        raise OSError("gh: 404")
+
+    import vqcc.release_picker as rp
+
+    original = rp.list_release_candidates
+    rp.list_release_candidates = lambda *a, **k: original(REPO, fetch=lambda url: payload)
+    try:
+        assert (
+            rp.resolve_best_release_gh(
+                REPO, require_all_salts=True, runner=_runner, workdir="/tmp/vqcc-test-summaries"
+            )
+            is None
+        )
+    finally:
+        rp.list_release_candidates = original

@@ -34,7 +34,21 @@ from typing import Any, Callable, Iterable, Mapping, Protocol, Sequence
 
 #: Release tags this module may consider.  Anything else (e.g. ``v1.0``) is
 #: ignored so the audit never mistakes a hand-made release for a candidate.
-CANDIDATE_PREFIXES = ("candidate-", "arena-", "submission-")
+#:
+#: Every prefix a workflow in this repository actually publishes under must be
+#: listed here.  Until 2026-12-09 the list stopped at ``submission-``, so the
+#: ``solve-*`` / ``apex-*`` / ``wide-*`` / ``record-*`` archives -- including the
+#: two highest local-GM releases in the repository -- were invisible to the
+#: audit and to every consumer of :func:`is_candidate_tag`.
+CANDIDATE_PREFIXES = (
+    "candidate-",
+    "arena-",
+    "submission-",
+    "solve-",
+    "apex-",
+    "wide-",
+    "record-",
+)
 
 
 class Runner(Protocol):
@@ -177,9 +191,14 @@ def audit(
 
         digest = str(summary["submission_zip_sha256"]).lower()
         score = float(summary["worst_salt_gm_score"])
-        salts_raw = summary.get("salts") or summary.get("tested_salts") or []
+        salts_raw = summary.get("salts_tested") or summary.get("salts") or summary.get("tested_salts") or []
         if isinstance(salts_raw, str):
-            salts: tuple[str, ...] = tuple(part.strip() for part in salts_raw.split(",") if part.strip())
+            # Canonical salt-string parsing (same as ``build_submission``): the
+            # default salt is the empty string, so ``",private-1"`` must split
+            # into *two* salts.  Filtering falsy parts here silently dropped the
+            # default salt and made every summary look like it covered fewer
+            # salts than it did.
+            salts = tuple(part.strip() for part in salts_raw.split(","))
         else:
             salts = tuple(str(item) for item in salts_raw)
 
