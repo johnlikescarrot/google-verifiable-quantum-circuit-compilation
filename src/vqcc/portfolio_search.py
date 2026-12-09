@@ -42,6 +42,11 @@ from typing import Any, Mapping, Sequence
 
 from vqcc import REF_COST
 from vqcc.build_submission import pack_submission_zip
+from vqcc.dataset_components import (
+    Materializer,
+    canonical_member_name,
+    discover_components,
+)
 from vqcc.harvest import classify_asset, sha256_file
 from vqcc.score_model import clopper_pearson_upper, repetition_overhead
 from vqcc.verifier_runner import (
@@ -117,6 +122,9 @@ class Component:
     kernels: set[str] = field(default_factory=set)
     score_hint: float = 0.0
     files: list[Path] = field(default_factory=list)
+    #: Filename of the factorization inside ``path``; dataset families use
+    #: ``dfthcsos__submission.npz`` in a flat directory.
+    npz_name: str = "submission.npz"
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -153,8 +161,15 @@ def collect_components(
     *,
     include_sample_submission: bool = False,
     include_download_dirs: bool = True,
+    extra_roots: Sequence[Path] = (),
+    materializer: Materializer | None = None,
 ) -> dict[str, dict[str, Component]]:
-    """Deduplicate the harvest assets into per-task component pools."""
+    """Deduplicate the harvest assets into per-task component pools.
+
+    ``extra_roots`` are scanned with :mod:`vqcc.dataset_components`, so circuit
+    portfolios published as *datasets* (flat ``dfthcsos__*`` families,
+    ``dqi.kmb.xz`` …) enter the cross-product instead of being ignored.
+    """
     pools: dict[str, dict[str, Component]] = {t: {} for t in TASKS}
 
     def _add(task: str, key: str, path: Path, src: str, score: float, kernel: str | None) -> None:
@@ -219,6 +234,27 @@ def collect_components(
                 elif name.startswith("dqi") and name.endswith((".kmb", ".kmx")):
                     kernel = p.parts[len(p.parts) - 4] if len(p.parts) >= 4 else ""
                     _add("dqi", sha256_file(p), p, kernel, 0.0, kernel)
+
+    if extra_roots:
+        discovered = discover_components(
+            [Path(r) for r in extra_roots],
+            materializer=materializer or Materializer(cache_dir=work_dir / "artifacts" / "_xz_cache"),
+        )
+        for task, entries in discovered.items():
+            for entry in entries:
+                path = Path(entry["path"])
+                key = str(entry["key"])
+                src = str(entry.get("source") or path)
+                if task == "dfthcsos":
+                    comp = pools["dfthcsos"].get(key)
+                    if comp is None:
+                        comp = Component(task=task, key=key, path=path.parent, source=src)
+                        pools["dfthcsos"][key] = comp
+                    comp.files = [Path(angle_path) for _m, angle_path in entry["angles"]]
+                    comp.npz_name = Path(entry["path"]).name
+                    comp.source = src
+                else:
+                    _add(task, key, path, src, 0.0, None)
 
     if include_sample_submission:
         sample = work_dir / "downloads" / "competition" / "sample_submission"
@@ -303,10 +339,100 @@ def stage_components(
     dft.mkdir(parents=True, exist_ok=True)
     shutil.copy2(invsqrt.path, stage_dir / "invsqrt.kmb")
     shutil.copy2(dqi.path, stage_dir / "dqi.kmb")
-    shutil.copy2(dfthcsos.path / "submission.npz", dft / "submission.npz")
-    for angle in dfthcsos.files:
-        shutil.copy2(angle, dft / angle.name)
+    shutil.copy2(dfthcsos.path / (dfthcsos.npz_name or "submission.npz"), dft / "submission.npz")
+    for index, angle in enumerate(dfthcsos.files):
+        # Dataset families use flat, prefixed names (`dfthcsos__angle_k_3.kmb`);
+        # the verifier only accepts `angle_k_<n>.kmb`, so normalise on the way in.
+        target_name = canonical_member_name(angle.name) or f"angle_k_{index}.kmb"
+        if not target_name.startswith("angle_k_"):
+            target_name = f"angle_k_{index}.kmb"
+        shutil.copy2(angle, dft / target_name)
     return stage_dir
+
+
+def _dqi_compact_sweep(
+    *,
+    root: Path,
+    runner: VerifierRunner,
+    pools: dict[str, dict[str, Component]],
+    salt: str,
+    budget_s: float,
+    work_dir: Path,
+) -> None:
+    """Ancilla-compact and re-draw every DQI circuit, keeping only verified wins.
+
+    ``dqi`` costs ``R(eps+) * Q^2 * T``, so **one** qubit is worth ``2/900 = 0.22 %``
+    of the task score (``0.07 %`` GM) and clearing the two failed shots that two of the
+    three public re-draws carry is worth ``~0.4 %``.  Both come from rewriting the
+    circuit bytes: exact live-interval colouring of the ancilla wires, self-inverse gate
+    cancellation, and (when a salt fails) a commuting-``CX`` re-draw that changes the
+    archive hash the shot seeds are derived from.  Every candidate is re-verified here
+    with zero-failure enforcement, so an unverified rewrite can never enter the pool.
+    """
+    try:
+        from vqcc.optimizers.dqi_opt import optimize_dqi
+    except Exception as exc:  # pragma: no cover
+        print(f"::warning::dqi compaction unavailable: {type(exc).__name__}: {exc}")
+        return
+
+    _incumbent_dqi_cost: dict[str, float] = {}
+    for key, comp in pools["dqi"].items():
+        try:
+            base_res = runner.verify_dqi(
+                comp.path, salt=salt, num_shots=OFFICIAL_DQI_SHOTS, require_zero_failures=True
+            )
+        except Exception:  # pragma: no cover
+            continue
+        if base_res.get("cost") is not None:
+            _incumbent_dqi_cost[key] = float(base_res["cost"])
+    t0 = time.monotonic()
+    for key, comp in list(pools["dqi"].items()):
+        if time.monotonic() - t0 > budget_s:
+            print("::warning::dqi sweep stopped at its time budget")
+            return
+        dest = work_dir / f"{key[:12]}_compact.kmb"
+        try:
+            result = optimize_dqi(
+                comp.path,
+                dest,
+                verifier_runner=runner,
+                verify_salts=(salt,) if salt else ("",),
+                max_redraws=4,
+                max_seconds=max(60.0, budget_s - (time.monotonic() - t0)),
+            )
+        except Exception as exc:
+            print(f"::warning::dqi compaction failed for {key[:12]}: {type(exc).__name__}: {exc}")
+            continue
+        metrics = getattr(result, "metrics", None) or {}
+        print(
+            f"SOLVE dqi-compact {key[:12]} improved={getattr(result, 'improved', None)} "
+            f"metrics={ {k: metrics[k] for k in list(metrics)[:6]} }",
+            flush=True,
+        )
+        if not getattr(result, "improved", False) or not Path(result.output_path).is_file():
+            continue
+        new_path = Path(result.output_path)
+        res = runner.verify_dqi(new_path, salt=salt, num_shots=OFFICIAL_DQI_SHOTS, require_zero_failures=True)
+        print(
+            f"SOLVE dqi-compact-result {key[:12]} status={res.get('status')} cost={res.get('cost')} "
+            f"q={res.get('num_qubits')} err={(res.get('error') or '')[:160]}",
+            flush=True,
+        )
+        if res.get("status") != "PASS" or res.get("cost") is None:
+            continue
+        base_cost = _incumbent_dqi_cost.get(key)
+        if base_cost is not None and float(res["cost"]) >= float(base_cost):
+            print(f"SOLVE dqi-compact-result {key[:12]} rejected: {res['cost']} >= incumbent {base_cost}")
+            continue
+        new_key = f"{key[:12]}-compact"
+        pools["dqi"][new_key] = Component(
+            task="dqi",
+            key=new_key,
+            path=new_path,
+            source=f"compact:{comp.source}",
+            kernels=set(comp.kernels),
+            score_hint=comp.score_hint,
+        )
 
 
 def _dfthcsos_official_cost(
@@ -315,6 +441,7 @@ def _dfthcsos_official_cost(
     lambda_eff: float,
     brot: int,
     angle_toffoli_per_pass: float | None = None,
+    batch_size: int | None = None,
 ) -> tuple[float | None, dict[str, Any]]:
     """Exact ``lambda_eff * T_total * Q_total`` on the official cost model.
 
@@ -325,6 +452,11 @@ def _dfthcsos_official_cost(
     inner-prep term is piecewise (``k2_opt`` can jump one power of two).  Estimating
     the change from the Givens term alone is off by an order of magnitude, so the
     exact model is evaluated here instead.
+
+    ``batch_size`` is the loader width ``J`` recovered from the submitted family.
+    It is *not* a function of ``brot``: the shipped frontier is ``J = 5`` while the
+    legacy ``ceil(75 / brot)`` formula implies ``J = 11``, a ``6 * 7 = 42``-qubit
+    error on the persistent registers that made every ``brot`` comparison wrong.
     """
     import numpy as np
 
@@ -350,9 +482,137 @@ def _dfthcsos_official_cost(
         angle_toffoli_per_pass=float(angle_toffoli_per_pass),
         angle_qubits=128,
         selection_qubits=10,
+        batch_size=batch_size,
     )
     info["source_brot"] = u_brot
     return float(lambda_eff) * float(info["T_total"]) * float(info["Q_total"]), info
+
+
+#: The public frontier's loader width (angle columns per ANGLE circuit), and the
+#: value every shipped top-10 `dfthcsos` family reproduces.  Used only when the
+#: family itself cannot be inspected (no `kickmix` on this interpreter).
+DEFAULT_LOADER_WIDTH = 5
+
+
+def _loader_layout(
+    comp_files: Sequence[Path],
+    *,
+    brot: int,
+    kickmix_dir: Path | str | None = None,
+) -> tuple[int, int, str]:
+    """Recover ``(J, max_angle_qubits, source)`` from a submitted ANGLE family.
+
+    ``J`` is the loader width the official ``costs_prepare.register_layout``
+    recovers: it is a **free design knob** and it sets the persistent word
+    registers ``J * brot`` in ``Q_total``.  Reading it from the actual circuits is
+    the only way to price a ``brot`` change honestly; the legacy
+    ``ceil(75 / brot)`` formula is neither the layout nor the cost.
+    """
+    try:
+        from vqcc.optimizers import import_kickmix
+
+        km = import_kickmix(kickmix_dir)
+        fam = [km.Circuit.from_file(str(f), format="auto") for f in comp_files]
+        if not fam:
+            raise ValueError("empty ANGLE family")
+        counts = [int(c.num_bits) for c in fam]
+        max_q = max(int(c.num_qubits) for c in fam)
+        # A batch of J words uses brot classical word bits per address; the
+        # classical register width is the layout's own declaration of J * brot.
+        width = max(counts) if counts else 0
+        if width % int(brot) == 0 and width // int(brot) >= 1:
+            return int(width // int(brot)), max_q, "kickmix:num_bits"
+        return DEFAULT_LOADER_WIDTH, max_q, "kickmix:fallback"
+    except Exception as exc:  # pragma: no cover - kickmix is Actions-only
+        return DEFAULT_LOADER_WIDTH, 128, f"default({type(exc).__name__})"
+
+
+def _synthesize_angle_family(
+    *,
+    dest: Path,
+    words: "Any",
+    edges: "Any",
+    brot: int,
+    batch_size: int,
+    kickmix_dir: Path | str | None = None,
+    num_vectors: int | None = None,
+    num_angles: int | None = None,
+) -> tuple[list[Path], float | None, str]:
+    """Write a fresh `angle_k_*.kmb` family that prepares ``words`` at ``brot``.
+
+    The `brot` sweep re-quantises the word table, so the shipped circuits are
+    stale by construction and *cannot* be reused: they must be regenerated or the
+    family no longer prepares the table the verifier recovers.  (An earlier
+    version purged the old files and never wrote new ones, so every `brot`
+    candidate died with "re-quantised family produced no angle files" and the
+    sweep silently measured nothing.)
+
+    Tries the repository's bilinear-ANF compiler first (it is the cheaper
+    synthesizer) and falls back to the competition's own reference builder.
+    Returns ``(files, mean_toffoli_per_pass, source)``.
+    """
+    import numpy as np
+
+    from vqcc.optimizers.dfthcsos_opt import (
+        build_anf_angle_k_family,
+        list_angle_files,
+        purge_angle_files,
+    )
+
+    attempts: list[tuple[str, Any]] = []
+    try:
+        attempts.append(
+            (
+                "anf",
+                lambda: build_anf_angle_k_family(
+                    words,
+                    int(brot),
+                    int(batch_size),
+                    kickmix_dir=kickmix_dir,
+                    seed_restarts=2,
+                ),
+            )
+        )
+    except Exception:  # pragma: no cover
+        pass
+
+    def _reference_family() -> Any:
+        import sys
+
+        from dfthcsos.example_submission.angle_k_reference_circuit import (  # type: ignore
+            build_angle_k_family,
+        )
+
+        return build_angle_k_family(words, int(brot), int(batch_size))
+
+    attempts.append(("reference", _reference_family))
+
+    last_error = "no synthesizer available"
+    for source, factory in attempts:
+        try:
+            circs = list(factory())
+        except Exception as exc:  # pragma: no cover - synthesizer-specific
+            last_error = f"{source}: {type(exc).__name__}: {exc}"
+            continue
+        if not circs:
+            last_error = f"{source}: produced no circuits"
+            continue
+        try:
+            purge_angle_files(dest)
+            for k_idx, circ in enumerate(circs):
+                if int(circ.num_qubits) > 128:
+                    raise ValueError(f"{source}: circuit {k_idx} needs {circ.num_qubits} qubits")
+                circ.to_file(str(dest / f"angle_k_{k_idx}.kmb"), format="kmb")
+            files = list_angle_files(dest)
+            if not files:
+                last_error = f"{source}: wrote no angle files"
+                continue
+            total = sum(int(c.operation_statistics().num_toffoli_like) for c in circs)
+            return files, total / 2.0, source
+        except Exception as exc:  # pragma: no cover
+            last_error = f"{source}: {type(exc).__name__}: {exc}"
+            continue
+    return [], None, last_error
 
 
 def _brot_sweep(
@@ -365,6 +625,7 @@ def _brot_sweep(
     shots_per_address: int,
     budget_s: float,
     work_dir: Path,
+    kickmix_dir: Path | str | None = None,
 ) -> None:
     """Add re-quantised dfthcsos families (coarser ``brot``) to the component pool.
 
@@ -415,32 +676,38 @@ def _brot_sweep(
         # using the incumbent's real lambda_eff and measured per-pass loader Toffoli.
         lam = float(_verified.get("lambda_eff") or 46.86)
         per_pass = _verified.get("angles_toffoli_per_pass")
+        # `J` is a free design knob, so it must come from the submitted family's
+        # real layout rather than from `ceil(75 / brot)`.
+        loader_j, angle_qubits, layout_source = _loader_layout(comp.files, brot=src_brot)
         ranked: list[tuple[float, int]] = []
         for target in sorted({int(t) for t in targets}):
             if target >= src_brot or target < 1:
                 continue
-            f, _info = _dfthcsos_official_cost(
+            f, info_t = _dfthcsos_official_cost(
                 comp.path,
                 lambda_eff=lam,
                 brot=target,
                 angle_toffoli_per_pass=None if per_pass is None else float(per_pass) / 2.0,
+                batch_size=loader_j,
             )
             if f is not None:
                 ranked.append((f, target))
         ranked.sort()
-        print(f"[dfthcsos brot] {key[:12]} src_brot={src_brot} model ranking: "
-              + ", ".join(f"brot={t}:{c:.4e}" for c, t in ranked))
+        print(
+            f"[dfthcsos brot] {key[:12]} src_brot={src_brot} J={loader_j} "
+            f"angle_qubits={angle_qubits} layout={layout_source} model ranking: "
+            + ", ".join(f"brot={t}:{c:.4e}" for c, t in ranked)
+        )
         for _predicted, target in ranked:
             if time.monotonic() - t0 > budget_s:
                 return
+            print(f"SOLVE brot {key[:12]} target={target} predicted={_predicted:.4e}", flush=True)
             dest = work_dir / f"{key[:12]}_brot{target}"
             try:
                 if dest.exists():
                     shutil.rmtree(dest)
                 dest.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(npz_path, dest / "submission.npz")
-                for angle in comp.files:
-                    shutil.copy2(angle, dest / angle.name)
                 requant = encode_u_to_angle_words(
                     decode_angle_words(words, tree_edges, src_brot)[0], tree_edges, target
                 )
@@ -448,11 +715,34 @@ def _brot_sweep(
                     out = {name: np.array(data[name]) for name in data.files}
                 out["angle_words"] = requant
                 np.savez(dest / "submission.npz", **out)
-                purge_angle_files(dest)
-                angles = list_angle_files(dest)
+                # The shipped circuits prepare the *old* word table, so they are
+                # stale for this target: regenerate the whole family.
+                angles, family_tof_per_pass, family_source = _synthesize_angle_family(
+                    dest=dest,
+                    words=requant,
+                    edges=tree_edges,
+                    brot=int(target),
+                    batch_size=int(loader_j),
+                    kickmix_dir=kickmix_dir,
+                )
                 if not angles:
-                    print(f"::warning::brot{target}: re-quantised family produced no angle files")
+                    print(
+                        f"::warning::brot{target}: no ANGLE family could be synthesised "
+                        f"({family_source})"
+                    )
                     continue
+                _pred_angle, info_t = _dfthcsos_official_cost(
+                    dest,
+                    lambda_eff=lam,
+                    brot=int(target),
+                    angle_toffoli_per_pass=float(family_tof_per_pass),
+                    batch_size=int(loader_j),
+                )
+                print(
+                    f"[dfthcsos brot] {key[:12]} -> brot={target} synthesised "
+                    f"{len(angles)} circuits via {family_source} "
+                    f"(mean/pass {family_tof_per_pass:.1f}, modelled cost {_pred_angle})"
+                )
                 res = runner.verify_dfthcsos(
                     dest, salt=salt, shots_per_address=shots_per_address, strict_margins=True
                 )
@@ -460,8 +750,9 @@ def _brot_sweep(
                 print(f"::warning::brot{target} refit failed: {type(exc).__name__}: {exc}")
                 continue
             print(
-                f"[dfthcsos brot] {key[:12]} -> brot={target} {res.get('status')} "
-                f"cost={res.get('cost')} err={(res.get('error') or '')[:120]}"
+                f"SOLVE brot-result {key[:12]} target={target} status={res.get('status')} "
+                f"cost={res.get('cost')} err={(res.get('error') or '')[:200]}",
+                flush=True,
             )
             if res.get("status") != "PASS" or res.get("cost") is None:
                 continue
@@ -498,12 +789,52 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
         help="Comma-separated `brot` re-quantisation targets for dfthcsos, e.g. '6,5,4'",
     )
     ap.add_argument("--brot-work-dir", default="artifacts/_brot_sweep")
+    ap.add_argument(
+        "--dqi-compact",
+        default="1",
+        help="Run the DQI ancilla-compaction/redraw optimiser on every harvested dqi circuit",
+    )
+    ap.add_argument("--max-verifies-per-task", type=int, default=3)
     ap.add_argument("--md-out", default="analysis/PORTFOLIO_SEARCH.md")
+    ap.add_argument(
+        "--realtime-log",
+        default="",
+        help="Mirror all SOLVE-tagged progress lines to this file as they happen",
+    )
+    ap.add_argument(
+        "--extra-root",
+        action="append",
+        default=None,
+        help=(
+            "Additional tree(s) to scan for components (repeatable; default: "
+            "downloads/datasets and downloads/kernels). Pass an empty string to disable."
+        ),
+    )
+    ap.add_argument("--max-xz-mb", type=int, default=2048, help="Per-artifact cap when inflating .xz members")
     args = ap.parse_args(list(argv) if argv is not None else None)
 
+    root = Path(args.work_dir).resolve()
     t0 = time.monotonic()
     budget_s = float(args.budget_minutes) * 60.0
-    root = Path(args.work_dir).resolve()
+    if args.realtime_log:
+        # Actions logs for very long jobs are not always retrievable, and a lost log
+        # makes a 4-hour verification run unauditable. Mirror the progress lines into
+        # a file that is uploaded as an artifact and committed with the reports.
+        _log_path = Path(args.realtime_log)
+        if not _log_path.is_absolute():
+            _log_path = root / _log_path
+        _log_path.parent.mkdir(parents=True, exist_ok=True)
+        _log_path.write_text(f"# portfolio_search {_now()}\n", encoding="utf-8")
+        import builtins
+
+        _print = builtins.print
+
+        def print(*a: Any, **k: Any) -> None:  # noqa: A001 - deliberate shadow
+            _print(*a, **k)
+            text = " ".join(str(x) for x in a)
+            if text.startswith("SOLVE ") or "::" in text:
+                with _log_path.open("a", encoding="utf-8") as fh:
+                    fh.write(text + "\n")
     report_path = Path(args.report)
     if not report_path.is_absolute():
         report_path = root / report_path
@@ -519,8 +850,21 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
         salts = ["", "private-1"]
     salts = list(dict.fromkeys(salts))
 
+    if args.extra_root is None:
+        extra_roots = [root / "downloads" / "datasets", root / "downloads" / "kernels"]
+    else:
+        extra_roots = [Path(r) for r in args.extra_root if str(r).strip()]
+        extra_roots = [r if r.is_absolute() else root / r for r in extra_roots]
+    extra_roots = [r for r in extra_roots if r.exists()]
+    print(f"dataset roots scanned: {[str(r) for r in extra_roots]}")
     pools = collect_components(
-        root, report, include_sample_submission=bool(args.include_sample_submission)
+        root,
+        report,
+        include_sample_submission=bool(args.include_sample_submission),
+        extra_roots=extra_roots,
+        materializer=Materializer(
+            cache_dir=root / "artifacts" / "_xz_cache", max_bytes=int(args.max_xz_mb) * 1024 * 1024
+        ),
     )
     unique = {t: len(pools[t]) for t in TASKS}
     print(f"unique components: {unique}")
@@ -536,7 +880,19 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
 
     primary_salt = salts[0]
 
-    # ---- Stage 0: dfthcsos `brot` re-quantisation sweep ----
+    # ---- Stage 0a: DQI compaction + redraw sweep ----
+    if str(args.dqi_compact).lower() not in ("0", "false", "no", ""):
+        _dqi_compact_sweep(
+            root=root,
+            runner=runner,
+            pools=pools,
+            salt=primary_salt,
+            budget_s=budget_s * 0.35,
+            work_dir=root / "artifacts" / "_dqi_sweep",
+        )
+        unique = {t: len(pools[t]) for t in TASKS}
+
+    # ---- Stage 0b: dfthcsos `brot` re-quantisation sweep ----
     # `T_total` prices the loader family and `2*(N-1)*(2*brot-1)` Givens rotations, and
     # `Q_total` prices `J*brot` persistent word registers, so a coarser rotation word cuts
     # BOTH factors of `lambda_eff * T * Q` at once.  The factorization accuracy
@@ -552,14 +908,19 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             shots_per_address=args.stage_a_dfth_shots,
             budget_s=budget_s * 0.45,
             work_dir=root / args.brot_work_dir,
+            kickmix_dir=runner.paths.kickmix_dir,
         )
         unique = {t: len(pools[t]) for t in TASKS}
 
     results: dict[str, dict[str, dict[str, Any]]] = {t: {} for t in TASKS}
 
     # ---- Stage 1: verify each unique component once on the ranking salt ----
+    cap = max(1, int(args.max_verifies_per_task))
     for task in TASKS:
-        for key, comp in sorted(pools[task].items(), key=lambda kv: -kv[1].score_hint):
+        ordered = sorted(pools[task].items(), key=lambda kv: -kv[1].score_hint)
+        # Component keys are dedupe hashes, not quality proxies, so bound the work
+        # explicitly: a 9-family dfthcsos pool costs ~40 min of official verification.
+        for key, comp in ordered[:cap] if task == "dfthcsos" else ordered:
             if time.monotonic() - t0 > budget_s * 0.6:
                 print(f"::warning::time budget reached before finishing {task}; stopping stage 1")
                 break
@@ -584,8 +945,9 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             res.pop("raw", None)
             results[task][key] = res
             print(
-                f"[{task}] {key[:12]} {res.get('status')} cost={res.get('cost')} "
-                f"err={(res.get('error') or '')[:160]}"
+                f"SOLVE component {task} {key[:12]} status={res.get('status')} "
+                f"cost={res.get('cost')} err={(res.get('error') or '')[:200]}",
+                flush=True,
             )
 
     passed = {
@@ -695,7 +1057,11 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             "per_salt": per_salt,
         }
         multi.append(entry)
-        print(f"  verify {row['invsqrt_sha'][:8]}/{row['dqi_sha'][:8]}/{row['dfthcsos_sha'][:8]} worst={worst:.5f} pass={ok}")
+        print(
+            f"SOLVE verify {row['invsqrt_sha'][:8]}/{row['dqi_sha'][:8]}/{row['dfthcsos_sha'][:8]} "
+            f"worst={worst:.5f} pass={ok}",
+            flush=True,
+        )
         if best is None or (ok and (not best["all_salts_pass"] or worst > best["worst_salt_gm"])):
             best = entry
         if ok:

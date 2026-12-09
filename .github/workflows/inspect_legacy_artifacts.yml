@@ -1,0 +1,187 @@
+name: Inspect Legacy Top-10 Artifacts
+
+# Kaggle-independent evidence bridge.  Three older Actions artifacts may contain
+# a fuller corpus than the capped top10-bundle.  This workflow downloads them
+# with the GitHub token, hashes every file, measures coverage against the
+# checked-in top-10 manifest, and commits compact reports plus readable
+# notebook/log/source evidence.  It never submits to Kaggle.
+
+on:
+  workflow_dispatch:
+    inputs:
+      retention_days:
+        description: "Retention for the compact audit artifact"
+        required: false
+        default: "14"
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: inspect-legacy-artifacts-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Download legacy artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          declare -A RUNS=(
+            [16071475482]=47842143826
+            [16072705334]=47845271353
+            [16069444464]=47843970337
+          )
+          declare -A NAMES=(
+            [16071475482]=branch-kaggle-research-47842143826
+            [16072705334]=raw-probe-bundle
+            [16069444464]=raw-probe-bundle
+          )
+          for id in 16071475482 16072705334 16069444464; do
+            echo "=== downloading artifact ${id} from run ${RUNS[$id]} ==="
+            mkdir -p "artifacts/legacy/${id}"
+            gh run download "${RUNS[$id]}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              -n "${NAMES[$id]}" \
+              -D "artifacts/legacy/${id}" \
+              --clobber
+            du -sh "artifacts/legacy/${id}"
+          done
+
+      - name: Audit artifact coverage and copy readable evidence
+        run: |
+          set -uo pipefail
+          mkdir -p analysis/legacy_artifacts "research/legacy_artifacts/${GITHUB_RUN_ID}"
+          for id in 16071475482 16072705334 16069444464; do
+            echo "=== auditing artifact ${id} ==="
+            PYTHONPATH=src python -m vqcc.artifact_audit \
+              --root "artifacts/legacy/${id}" \
+              --manifest analysis/top10_manifest.json \
+              --out "analysis/legacy_artifacts/${id}.json" \
+              --readable-dir "research/legacy_artifacts/${GITHUB_RUN_ID}/${id}"
+            echo "audit rc=${?} (1 means incomplete coverage, retained as evidence)"
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          rows = []
+          for path in sorted(Path("analysis/legacy_artifacts").glob("16*.json")):
+              data = json.loads(path.read_text())
+              rows.append({
+                  "artifact_id": path.stem,
+                  "file_count": data["file_count"],
+                  "total_bytes": data["total_bytes"],
+                  "unique_file_count": data["unique_file_count"],
+                  "unique_bytes": data["unique_bytes"],
+                  "matched_outputs": data["matched_outputs"],
+                  "expected_outputs": data["expected_outputs"],
+                  "coverage_complete": data["coverage_complete"],
+                  "readable_file_count": data["readable_file_count"],
+              })
+          Path("analysis/legacy_artifacts/summary.json").write_text(json.dumps(rows, indent=2) + "\n")
+          lines = ["# Legacy artifact coverage", "", "| Artifact | Files | Bytes | Unique files | Outputs | Complete |", "| --- | ---: | ---: | ---: | ---: | :---: |"]
+          for row in rows:
+              lines.append(f"| {row['artifact_id']} | {row['file_count']} | {row['total_bytes']} | {row['unique_file_count']} | {row['matched_outputs']}/{row['expected_outputs']} | {row['coverage_complete']} |")
+          Path("analysis/legacy_artifacts/SUMMARY.md").write_text("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY
+
+      - name: Commit compact reports and readable evidence
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
+          while IFS= read -r -d '' f; do
+            size=$(wc -c < "${f}")
+            if [ "${size}" -gt $((20 * 1024 * 1024)) ]; then
+              echo "::error::${f} exceeds the 20 MB readable-evidence limit."
+              exit 1
+            fi
+            if grep -qE "${SECRET_REGEX}" "${f}"; then
+              echo "::error::Potential secret detected in ${f}; refusing to commit."
+              exit 1
+            fi
+          done < <(find "analysis/legacy_artifacts" "research/legacy_artifacts/${GITHUB_RUN_ID}" -type f -print0)
+          git add -- analysis/legacy_artifacts "research/legacy_artifacts/${GITHUB_RUN_ID}"
+          if git diff --cached --quiet; then
+            echo "No legacy artifact evidence changed."
+            exit 0
+          fi
+          if git diff --cached | grep -qE "${SECRET_REGEX}"; then
+            echo "::error::Potential secret detected in staged diff."
+            exit 1
+          fi
+          PYTHONPATH=src python -c "from pathlib import Path; from vqcc.repo_sync import verify_staged_safe; verify_staged_safe(Path('.'))"
+          git commit -m "research: audit legacy top-10 artifacts ${GITHUB_RUN_ID} [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::error::Could not push legacy artifact evidence."
+          exit 1
+
+      - name: Upload compact audit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: legacy-artifact-audit-${{ github.run_id }}
+          path: analysis/legacy_artifacts
+          retention-days: ${{ inputs.retention_days || '14' }}
+          if-no-files-found: error
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          lines = ["## Legacy top-10 artifact audit", ""]
+          summary = Path("analysis/legacy_artifacts/summary.json")
+          if summary.is_file():
+              for row in json.loads(summary.read_text()):
+                  lines.append(
+                      f"- **{row['artifact_id']}:** {row['matched_outputs']}/{row['expected_outputs']} outputs, "
+                      f"{row['file_count']} files, {row['total_bytes']} bytes, complete={row['coverage_complete']}"
+                  )
+          lines.append(f"- run: `{os.environ.get('GITHUB_RUN_ID')}`")
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if out:
+              with Path(out).open("a", encoding="utf-8") as handle:
+                  handle.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY
