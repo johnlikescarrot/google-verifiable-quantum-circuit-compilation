@@ -1,12 +1,12 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-09T15:36:38Z`
-- Probe taken (UTC): `2026-12-09T15:36:24.898258+00:00`
+- Generated (UTC): `2026-12-09T15:43:12Z`
+- Probe taken (UTC): `2026-12-09T15:42:56.932631+00:00`
 - **Warning: probe data is degraded; carried-forward sources are not current.**
-  - `code_entries` last observed (UTC): `2026-12-09T15:30:28.573507+00:00`
-  - `code_frontier` last observed (UTC): `2026-12-09T15:30:28.573507+00:00`
-  - `leaderboard` last observed (UTC): `2026-12-09T15:30:28.573507+00:00`
-  - `my_submissions` last observed (UTC): `2026-12-09T15:30:28.573507+00:00`
+  - `code_entries` last observed (UTC): `2026-12-09T15:36:24.898258+00:00`
+  - `code_frontier` last observed (UTC): `2026-12-09T15:36:24.898258+00:00`
+  - `leaderboard` last observed (UTC): `2026-12-09T15:36:24.898258+00:00`
+  - `my_submissions` last observed (UTC): `2026-12-09T15:36:24.898258+00:00`
 - Target GM: `35.60678`
 - Target achieved (verified only): `NO`
 
