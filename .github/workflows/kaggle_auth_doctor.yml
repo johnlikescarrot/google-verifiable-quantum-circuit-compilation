@@ -1,0 +1,187 @@
+name: Kaggle Auth Doctor
+
+# Read-only. Never prints, echoes, or commits the token: only presence, length,
+# a 4-character prefix, and the HTTP verdict of each auth route.
+#
+# Why this exists: on 2026-12-09 stage-1 runs 48340528027 / 48342443732 /
+# 48344200212 ended with `KaggleApi.authenticate()` -> sys.exit(1) and run
+# 48346725882 then got HTTP 401 from the Bearer REST transport. Both independent
+# auth paths failing means the stored credential itself is no longer valid, but
+# the repository cannot list its own secrets (`gh secret list` -> HTTP 403), so
+# this workflow reports what the runner actually sees.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "ci/auth-doctor"
+    paths:
+      - ".github/workflows/kaggle_auth_doctor.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kaggle-auth-doctor-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  doctor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Diagnose every Kaggle auth route
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          set +e
+          mkdir -p analysis
+          python3 - <<'PY' > analysis/KAGGLE_AUTH_DOCTOR.json
+          import base64, json, os, urllib.error, urllib.parse, urllib.request
+
+          SLUG = "google-verifiable-quantum-circuit-compilation"
+          tok = (os.environ.get("KAGGLE_API_TOKEN") or "").strip()
+          user = (os.environ.get("KAGGLE_USERNAME") or "").strip()
+          key = (os.environ.get("KAGGLE_KEY") or "").strip()
+
+          out = {
+              "kaggle_token": {
+                  "present": bool(tok),
+                  "length": len(tok),
+                  "prefix4": tok[:4],
+                  # a Kaggle email-login token starts with KGAT_; anything else
+                  # means the secret holds the wrong kind of value
+                  "looks_like_access_token": tok.startswith("KGAT_"),
+                  "first_char_class": (
+                      "alnum" if tok[:1].isalnum() else ("special" if tok else "empty")
+                  ),
+              },
+              "legacy_key": {
+                  "username_present": bool(user),
+                  "key_present": bool(key),
+                  "key_length": len(key),
+                  "usable": bool(user and key),
+              },
+              "routes": {},
+          }
+
+          def probe(label, url, auth):
+              if not auth:
+                  out["routes"][label] = {"skipped": "no credential"}
+                  return None
+              req = urllib.request.Request(
+                  url, headers={"Authorization": auth, "Accept": "application/json"}
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      body = json.loads(r.read() or b"{}")
+                  out["routes"][label] = {"status": 200, "ok": True}
+                  return body
+              except urllib.error.HTTPError as e:
+                  detail = e.read()[:300].decode("utf-8", "replace")
+                  out["routes"][label] = {
+                      "status": e.code,
+                      "ok": False,
+                      "error_body": detail,
+                  }
+              except Exception as e:  # noqa: BLE001 - report, never raise
+                  out["routes"][label] = {
+                      "status": None,
+                      "ok": False,
+                      "error": f"{type(e).__name__}: {e}",
+                  }
+              return None
+
+          base = "https://www.kaggle.com/api/v1"
+          auths = {
+              "bearer": f"Bearer {tok}" if tok else None,
+              "basic": (
+                  "Basic " + base64.b64encode(f"{user}:{key}".encode()).decode()
+                  if user and key
+                  else None
+              ),
+          }
+
+          # The leaderboard is public, so use it as the credential liveness probe
+          # on a route that needs no permission beyond being logged in.
+          for kind, auth in auths.items():
+              body = probe(
+                  f"leaderboard_{kind}",
+                  f"{base}/competitions/{SLUG}/leaderboard/view",
+                  auth,
+              )
+              if isinstance(body, dict):
+                  subs = body.get("submissions") or []
+                  out["routes"][f"leaderboard_{kind}"]["top3"] = [
+                      {"team": s.get("teamName"), "score": s.get("score")}
+                      for s in subs[:3]
+                  ]
+
+          # A private route: which submission refs this identity owns.
+          for kind, auth in auths.items():
+              body = probe(f"submissions_{kind}", f"{base}/competitions/submissions/list/{SLUG}", auth)
+              if isinstance(body, list):
+                  out["routes"][f"submissions_{kind}"]["count"] = len(body)
+                  if body:
+                      out["routes"][f"submissions_{kind}"]["newest_ref"] = body[0].get("ref")
+
+          # Token introspection: distinguishes "expired/invalid" from "wrong scope".
+          if tok:
+              req = urllib.request.Request(
+                  "https://www.kaggle.com/api/v1/oauth2/oauth2Server/token/introspect"
+                  "?token=" + urllib.parse.quote(tok),
+                  headers={"Accept": "application/json"},
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      body = json.loads(r.read() or b"{}")
+                  out["routes"]["introspect"] = {
+                      "status": 200,
+                      "active": body.get("active"),
+                      "username": body.get("username"),
+                  }
+              except urllib.error.HTTPError as e:
+                  out["routes"]["introspect"] = {
+                      "status": e.code,
+                      "error_body": e.read()[:300].decode("utf-8", "replace"),
+                  }
+              except Exception as e:  # noqa: BLE001
+                  out["routes"]["introspect"] = {
+                      "status": None,
+                      "error": f"{type(e).__name__}: {e}",
+                  }
+
+          good = [k for k, v in out["routes"].items() if v.get("ok")]
+          out["verdict"] = {
+              "working_routes": good,
+              "any_credential_works": bool(good),
+              "action": (
+                  "credentials_ok" if good else "replace_KAGGLE_API_TOKEN_secret"
+              ),
+          }
+          print(json.dumps(out, indent=2))
+          PY
+          cat analysis/KAGGLE_AUTH_DOCTOR.json || true
+          exit 0
+
+      - name: Commit the diagnosis
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f analysis/KAGGLE_AUTH_DOCTOR.json ] || exit 0
+          git add -f analysis/KAGGLE_AUTH_DOCTOR.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "chore(auth): Kaggle credential diagnosis ${GITHUB_RUN_ID} [skip ci]"
+          for i in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::could not push the diagnosis"
