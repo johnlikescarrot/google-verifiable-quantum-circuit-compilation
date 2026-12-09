@@ -1,17 +1,16 @@
 {
-  "generated_at_utc": "2026-12-09T14:47:52Z",
+  "generated_at_utc": "2026-12-09T15:15:35Z",
   "target_gm": 35.60678,
-  "status": "submit_error",
-  "detail": "ArenaSubmitError: Submission rejected: summary must show all four required Stage B salts ['', 'private-1', 'private-2', 'private-3'] passing",
+  "status": "skipped_unverified_fallback",
+  "detail": "the fallback archive is not pinned by a passing summary (all_salts_pass=False, sha_pinned=f0585759e2f1 vs f0585759e2f1); refusing to spend a daily slot on an archive whose acceptance is unproven.",
   "archive": "artifacts/fallback/submission.zip",
   "sha256": "f0585759e2f17833f25e8386d67f9196660bcf51922ed714eab5f235269232e8",
-  "local_worst_salt_gm": 33.62514367311312,
+  "local_worst_salt_gm": null,
   "submitted": false,
   "submission_ref": null,
   "public_score": null,
   "record_achieved": false,
   "source": "fallback",
-  "summary_all_pass": true,
-  "submissions_today_before": 0,
-  "already_scored_ref": null
+  "summary_all_pass": false,
+  "fallback_verified": false
 }

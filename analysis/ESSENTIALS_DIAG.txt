@@ -1,38 +1,48 @@
-missing 15 of 18 essentials
-pass 1: 15 still missing
-Authentication required to call the Kaggle API.
-
-First, you will need a Kaggle account. You can sign up at
-  https://www.kaggle.com/account/login
-
-Recommended: log in with OAuth via a web-based authorization flow.
-No token to manage; credentials are cached locally for you.
-    kaggle auth login
-
-If you'd rather not use OAuth, generate an API token at
-  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
-and supply it to the CLI in one of these ways:
-
-  Option A: Environment variable
-    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
-
-  Option B: API token file
-    Save the token to ~/.kaggle/access_token
-Authentication required to call the Kaggle API.
-
-First, you will need a Kaggle account. You can sign up at
-  https://www.kaggle.com/account/login
-
-Recommended: log in with OAuth via a web-based authorization flow.
-No token to manage; credentials are cached locally for you.
-    kaggle auth login
-
-If you'd rather not use OAuth, generate an API token at
-  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
-and supply it to the CLI in one of these ways:
-
-  Option A: Environment variable
-    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
-
-  Option B: API token file
-    Save the token to ~/.kaggle/access_token
+{
+  "present": {
+    "kickmix/kickmix.so": 3220392,
+    "verifiers/dfthcsos/FeMoCo76o113e.fcidump": 128128348,
+    "verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz": 61028
+  },
+  "fetched": {},
+  "failed": {
+    "verifiers/dfthcsos/SCORING_README.md": "HTTPError HTTP 401",
+    "verifiers/dfthcsos/__init__.py": "HTTPError HTTP 401",
+    "verifiers/dfthcsos/example_submission/angle_k_reference_circuit.py": "HTTPError HTTP 401",
+    "verifiers/dfthcsos/scoreinfra/__init__.py": "HTTPError HTTP 401",
+    "verifiers/dfthcsos/scoreinfra/circuits.py": "HTTPError HTTP 401",
+    "verifiers/dfthcsos/scoreinfra/costs_prepare.py": "HTTPError HTTP 401",
+    "verifiers/dfthcsos/scoreinfra/dfthc_math.py": "HTTPError HTTP 401",
+    "verifiers/dfthcsos/scoreinfra/reference.py": "HTTPError HTTP 401",
+    "verifiers/dfthcsos/verify.py": "HTTPError HTTP 401",
+    "verifiers/dqi/__init__.py": "HTTPError HTTP 401",
+    "verifiers/dqi/dqi_reference_circuit.py": "HTTPError HTTP 401",
+    "verifiers/dqi/verify_submission_dqi.py": "HTTPError HTTP 401",
+    "verifiers/invsqrt/__init__.py": "HTTPError HTTP 401",
+    "verifiers/invsqrt/nr_reference_circuit.py": "HTTPError HTTP 401",
+    "verifiers/invsqrt/verify_submission_invsqrt.py": "HTTPError HTTP 401"
+  },
+  "missing": [
+    "verifiers/dfthcsos/SCORING_README.md",
+    "verifiers/dfthcsos/__init__.py",
+    "verifiers/dfthcsos/example_submission/angle_k_reference_circuit.py",
+    "verifiers/dfthcsos/scoreinfra/__init__.py",
+    "verifiers/dfthcsos/scoreinfra/circuits.py",
+    "verifiers/dfthcsos/scoreinfra/costs_prepare.py",
+    "verifiers/dfthcsos/scoreinfra/dfthc_math.py",
+    "verifiers/dfthcsos/scoreinfra/reference.py",
+    "verifiers/dfthcsos/verify.py",
+    "verifiers/dqi/__init__.py",
+    "verifiers/dqi/dqi_reference_circuit.py",
+    "verifiers/dqi/verify_submission_dqi.py",
+    "verifiers/invsqrt/__init__.py",
+    "verifiers/invsqrt/nr_reference_circuit.py",
+    "verifiers/invsqrt/verify_submission_invsqrt.py"
+  ],
+  "measurement_critical_missing": [
+    "verifiers/dfthcsos/verify.py",
+    "verifiers/dfthcsos/scoreinfra/costs_prepare.py",
+    "verifiers/dfthcsos/scoreinfra/circuits.py",
+    "verifiers/dfthcsos/scoreinfra/dfthc_math.py"
+  ]
+}

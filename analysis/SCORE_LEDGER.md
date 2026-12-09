@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-09T14:47:52Z`
-- Probe taken (UTC): `2026-12-09T14:47:13.850164+00:00`
+- Generated (UTC): `2026-12-09T15:15:37Z`
+- Probe taken (UTC): `2026-12-09T15:14:27.374341+00:00`
 - Target GM: `35.60678`
 - Target achieved (verified only): `NO`
 
