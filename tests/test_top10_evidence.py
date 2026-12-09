@@ -124,6 +124,40 @@ def test_stage_reports_missing_files_instead_of_claiming_completeness(tmp_path: 
     assert summary["missing_file_count"] == 1
 
 
+def test_inventory_and_stage_preserve_supporting_inputs(tmp_path: Path) -> None:
+    manifest = _manifest(tmp_path, include_second=False)
+    competition = tmp_path / "downloads/competition/verifiers/dfthcsos/verify.py"
+    dataset = tmp_path / "downloads/datasets/alice__input/input.txt"
+    _write(competition, b"print('verifier')\n")
+    _write(dataset, b"input data\n")
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    data["competition_files"] = [
+        {"name": "verifiers/dfthcsos/verify.py", "local_path": competition.relative_to(tmp_path).as_posix()}
+    ]
+    data["auxiliary_sources"] = {
+        "datasets": [
+            {
+                "ref": "alice/input",
+                "status": "ok",
+                "files": [dataset.relative_to(tmp_path).as_posix()],
+            }
+        ],
+        "kernels": [],
+    }
+    manifest.write_text(json.dumps(data), encoding="utf-8")
+
+    inventory = build_inventory(tmp_path, manifest)
+    assert inventory["supporting_file_count"] == 2
+    assert inventory["role_counts"]["competition_input"] == 1
+    assert inventory["role_counts"]["auxiliary_dataset"] == 1
+    stage = tmp_path / "stage"
+    summary = stage_evidence(tmp_path, manifest, stage, inventory=inventory)
+    assert summary["supporting_file_count"] == 2
+    assert list((stage / "supporting/text").glob("competition_input__*__verify.py"))
+    assert list((stage / "supporting/text").glob("auxiliary_dataset__*__input.txt"))
+    assert verify_stage(stage)["ok"] is True
+
+
 def test_verify_detects_corrupt_blob(tmp_path: Path) -> None:
     manifest = _manifest(tmp_path, include_second=False)
     stage = tmp_path / "stage"

@@ -163,11 +163,33 @@ class SpinFreeCosts:
         return o["persistent"] + i["persistent"], max(o["temporary"], i["temporary"])
 
 
-def word_registers(brot: int, n_angles: int = ANGLE_CIRCUITS_REQUIRED) -> tuple[int, int]:
-    """``(J, padding)``: number of word registers needed and the padded words per batch."""
+def word_registers(
+    brot: int,
+    n_angles: int = ANGLE_CIRCUITS_REQUIRED,
+    batch_size: int | None = None,
+) -> tuple[int, int]:
+    """``(J, padding)``: angle columns per ANGLE circuit and the padded words.
+
+    ``J`` is a **free design knob**, not a function of ``brot``: the ANGLE family is
+    a list of ``ceil(n_angles / J)`` circuits, each holding ``J`` word registers of
+    ``brot`` qubits.  The official ``costs_prepare`` prices exactly the layout that
+    ``register_layout`` recovers from the submitted family, i.e. ``J = batch_size``
+    (the public frontier ships ``J = 5``), so ``Q_total`` carries ``J * brot`` and
+    ``T_total`` carries the family's *mean per-shot* loader Toffolis.
+
+    An earlier version of this module derived ``J = ceil(n_angles / brot)``, which
+    is neither the loader layout (it gives ``J = 11`` for ``brot = 7``) nor the
+    cost formula, and it therefore inflated ``Q_total`` for every small ``brot``.
+    When ``batch_size`` is omitted the legacy value is returned for compatibility.
+    """
     if brot < 1:
         raise ValueError("brot must be >= 1")
-    j = math.ceil(n_angles / brot)
+    if batch_size is None:
+        j = math.ceil(n_angles / brot)
+    else:
+        j = int(batch_size)
+        if j < 1:
+            raise ValueError("batch_size must be >= 1")
     return j, j * brot - n_angles
 
 
@@ -189,33 +211,22 @@ def total_costs(
     pass of the ANGLE family (half of ``angles["toffoli"]``).
 
     ``angle_qubits`` is ``max_k Circ.num_qubits`` when known; the ANGLE temporary
-    workspace then contributes ``angle_qubits - selection - batch_size*brot``
-    exactly as ``angles_costs`` computes it.  When it is unknown the cap
-    ``QUBIT_CAP`` is assumed, which is the worst case (the family must fit in 128
-    qubits anyway).
+    workspace then contributes ``angle_qubits - selection - J*brot`` exactly as
+    ``angles_costs`` computes it. When it is unknown the cap ``QUBIT_CAP`` is
+    assumed, which is the worst case (the family must fit in 128 qubits anyway).
 
-    ``batch_size`` is how many angle columns one ``ANGLE_k`` circuit writes.  The
-    official metric sets ``angles_persistent = batch_size * brot`` -- **not**
-    ``ceil(n_angles / brot) * brot`` -- because the ``n_angles`` word registers
-    are shared by the whole family: a family of 15 five-column circuits keeps 35
-    persistent qubits, while a family of 7 eleven-column circuits keeps 77 for
-    the same 75 angles.  Omitting it reproduces the historical overstatement of
-    ``Q_total`` (447 predicted vs 405 measured for the incumbent), so callers
-    that know the family layout must pass it.
+    ``batch_size`` is the loader width ``J`` (angle columns per ANGLE circuit).
+    Supply it whenever the real layout is known: it is the knob that moves
+    ``Q_total`` by ``brot`` qubits per column, independently of ``brot``.
     """
     model = SpinFreeCosts(R=R, B=B, C=C, beta=brot)
-    j, padding = word_registers(brot, n_angles)
-    if batch_size is None:
-        batch_size = j
-    batch_size = int(batch_size)
-    if batch_size < 1:
-        raise ValueError(f"batch_size must be >= 1, got {batch_size}")
+    j, padding = word_registers(brot, n_angles, batch_size=batch_size)
     heur_tof = model.heuristic_toffoli()
     pers, heur_temp = model.heuristic_qubits()
-    persistent = pers + batch_size * brot
+    persistent = pers + j * brot
     if angle_qubits is None:
         angle_qubits = QUBIT_CAP
-    angle_temp = angle_qubits - selection_qubits - batch_size * brot
+    angle_temp = angle_qubits - selection_qubits - j * brot
     if angle_temp < 0:
         raise ValueError("angle family does not fit the selection + word registers")
     total_t = 2 * float(angle_toffoli_per_pass) + heur_tof
@@ -227,7 +238,6 @@ def total_costs(
         "brot": brot,
         "J": j,
         "padding_words": padding,
-        "batch_size": batch_size,
         "heuristic_toffoli": heur_tof,
         "angles_toffoli": 2 * float(angle_toffoli_per_pass),
         "T_total": total_t,
@@ -284,6 +294,7 @@ def search_configs(
     angle_toffoli_per_pass: float = 3224.0,
     selection_bits: int = 10,
     top: int = 20,
+    batch_sizes: Iterable[int] = (5,),
 ) -> list[dict[str, Any]]:
     """Rank feasible factorisation shapes by ``T_total * Q_total``.
 
@@ -299,34 +310,132 @@ def search_configs(
                 continue
             for c in ensemble_c:
                 for brot in brot_values:
-                    try:
-                        j, _ = word_registers(brot)
-                        if selection_bits + j * brot + 4 > QUBIT_CAP:
+                    for j in batch_sizes:
+                        try:
+                            if selection_bits + j * brot + 4 > QUBIT_CAP:
+                                continue
+                            info = total_costs(
+                                R=r,
+                                B=b,
+                                C=c,
+                                brot=brot,
+                                angle_toffoli_per_pass=angle_toffoli_per_pass,
+                                angle_qubits=None,
+                                selection_qubits=selection_bits,
+                                batch_size=j,
+                            )
+                        except (ValueError, ZeroDivisionError):
                             continue
-                        info = total_costs(
-                            R=r,
-                            B=b,
-                            C=c,
-                            brot=brot,
-                            angle_toffoli_per_pass=angle_toffoli_per_pass,
-                            angle_qubits=None,
-                            selection_qubits=selection_bits,
-                        )
-                    except (ValueError, ZeroDivisionError):
-                        continue
-                    rows.append(info)
+                        rows.append(info)
     rows.sort(key=lambda item: item["T_times_Q"])
     return rows[:top]
 
 
+#: The public frontier as the official verifier measured it (2026-12-08).
+#: ``(R, B, C) = (9, 127, 45)``, loader ``J = 5`` words of ``brot = 7`` bits,
+#: ``angles_toffoli = 6448`` per submission (``3224`` per pass), which the official
+#: ``costs_prepare.resource_costs`` prices as ``T_total = 12870``, ``Q_total = 405``.
+FRONTIER_MEASURED: dict[str, float | int] = {
+    "R": 9,
+    "B": 127,
+    "C": 45,
+    "brot": 7,
+    "J": 5,
+    "angles_toffoli": 6448.0,
+    "heuristic_toffoli": 6422,
+    "persistent_heuristic_qubits": 83,
+    "temporary_heuristic_qubits": 287,
+    "angle_qubits": 128,
+    "selection_qubits": 10,
+    "T_total": 12870.0,
+    "Q_total": 405.0,
+    "T_times_Q": 5212350.0,
+}
+
+
+def frontier_layout_from_measurement() -> dict[str, float | int]:
+    """Re-derive the frontier ``(T_total, Q_total)`` from its measured layout.
+
+    This is the model's **calibration identity**: feeding the shipped loader
+    geometry (``J = 5``, ``brot = 7``, ``angle_qubits = 128``) into
+    :func:`total_costs` must reproduce the official verifier's exact
+    ``12870 * 405``.  ``Q_total = 405`` (not ``447``) because the ANGLE temporary
+    (``128 - 10 - 35 = 83``) does **not** dominate the inner state-prep temporary
+    (``287``).  A loader-width model that derives ``J`` from ``brot`` gets this
+    quantity wrong, and with it every ``brot`` comparison.
+    """
+    return total_costs(
+        R=int(FRONTIER_MEASURED["R"]),
+        B=int(FRONTIER_MEASURED["B"]),
+        C=int(FRONTIER_MEASURED["C"]),
+        brot=int(FRONTIER_MEASURED["brot"]),
+        angle_toffoli_per_pass=float(FRONTIER_MEASURED["angles_toffoli"]) / 2.0,
+        angle_qubits=int(FRONTIER_MEASURED["angle_qubits"]),
+        selection_qubits=int(FRONTIER_MEASURED["selection_qubits"]),
+        batch_size=int(FRONTIER_MEASURED["J"]),
+    )
+
+
+def loader_sweep(
+    *,
+    R: int = 9,
+    B: int = 127,
+    C: int = 45,
+    brot_values: Iterable[int] = (3, 4, 5, 6, 7, 8),
+    batch_sizes: Iterable[int] = (1, 2, 3, 4, 5, 6, 8),
+    angle_toffoli_per_pass: float = 3224.0,
+    angle_qubits: int = 128,
+    selection_qubits: int = 10,
+) -> list[dict[str, Any]]:
+    """Price every ``(brot, J)`` loader layout at a fixed factorisation shape.
+
+    ``brot`` and ``J`` are **independent** knobs.  ``brot`` moves the Givens term
+    ``2 (N-1) (2 brot - 1)``, the persistent word width ``J * brot`` and the
+    inner-prep QROM branch (via ``brot (N-1)``); ``J`` moves only the
+    ``J * brot`` persistent word qubits.
+
+    ``T_total`` also carries the submitted loader family's *mean per-shot*
+    Toffolis.  This function holds that term at the incumbent's measured value
+    (``2 * 3224``), so each row is a **lower-bound** price: it presumes a
+    re-synthesised family at the new ``(brot, J)`` whose mean Toffoli count does
+    not grow.  Accuracy gates (``error_1``, ``error_2``, ``E_gap``, ``Lambda``)
+    are *not* modelled here.
+    """
+    rows: list[dict[str, Any]] = []
+    for brot in brot_values:
+        for j in batch_sizes:
+            try:
+                info = total_costs(
+                    R=R,
+                    B=B,
+                    C=C,
+                    brot=brot,
+                    angle_toffoli_per_pass=angle_toffoli_per_pass,
+                    angle_qubits=angle_qubits,
+                    selection_qubits=selection_qubits,
+                    batch_size=j,
+                )
+            except (ValueError, ZeroDivisionError):
+                continue
+            info["ratio_vs_frontier"] = float(info["T_times_Q"]) / float(
+                FRONTIER_MEASURED["T_times_Q"]
+            )
+            rows.append(info)
+    rows.sort(key=lambda item: item["T_times_Q"])
+    return rows
+
+
 __all__ = [
     "ANGLE_CIRCUITS_REQUIRED",
+    "FRONTIER_MEASURED",
     "KEEP_BITS",
     "N_ORBITALS",
     "QUBIT_CAP",
     "REF_COST_DFTHCSOS",
     "SpinFreeCosts",
     "costs_from_official",
+    "frontier_layout_from_measurement",
+    "loader_sweep",
     "qi",
     "qr",
     "score",

@@ -13,73 +13,25 @@ downloaded candidate circuits; no submission content is modified.
 - `dfthcsos`: cost must fall to `0.8422x` of current
 
 ## invsqrt
-### `downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/invsqrt.kmb`
-- `.kmb` v2: Q=`36`, bits=`2142`, ops=`35426`, two-operand ops=`0`, file=`0.3 MB`
-- ops packet mismatch: `{'pkt_type': 0, 'pkt_num_ops': 97, 'ops_hdr_hex': '00000000000000006100000000000000', 'head128_hex': 'd750c7d5c329d326e3cc9f6834f2b8bf02000000240000005e08000001000000628a000000000000e206000000000000f3530000000000000f200000000000002d0b0000000000003f1a0000000000002e000000000000000000000000000000000000000000000000000000000000006100000000000000'}`
-
 ### `downloads/competition/sample_submission/invsqrt.kmb`
 - `.kmb` v2: Q=`260`, bits=`1`, ops=`62160`, two-operand ops=`0`, file=`0.6 MB`
 - ops packet mismatch: `{'pkt_type': 0, 'pkt_num_ops': 97, 'ops_hdr_hex': '00000000000000006100000000000000', 'head128_hex': 'd750c7d5c329d326e3cc9f6834f2b8bf02000000040100000100000001000000d0f2000000000000371e000000000000918a0000000000002247000000000000471a000000000000471a000000000000280000000000000074020000000000002c2000000000000000000000000000006100000000000000'}`
 
-### `artifacts/_harvest_stage/invsqrt.kmb`
-- analysis error: `ValueError: File specifies an unsupported kickmix binary format file version.`
 ## dqi
-### `downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dqi.kmb`
-- `.kmb` v2: Q=`900`, bits=`691866`, ops=`132046043`, two-operand ops=`0`, file=`1014.6 MB`
-- ops packet mismatch: `{'pkt_type': 0, 'pkt_num_ops': 58, 'ops_hdr_hex': '00000000000000003a00000000000000', 'head128_hex': 'd750c7d5c329d326e3cc9f6834f2b8bf02000000840300009a8e0a0045100000dbdcde0700000000f2dd04000000000096787402000000005c1b0b00000000008e30030400000000aaa71f040000000000000000000000000000000000000000000000000000000000000000000000003a00000000000000'}`
-
 ### `downloads/competition/sample_submission/dqi.kmb`
 - `.kmb` v2: Q=`1893`, bits=`49154`, ops=`86051014`, two-operand ops=`0`, file=`886.1 MB`
 - ops packet mismatch: `{'pkt_type': 0, 'pkt_num_ops': 58, 'ops_hdr_hex': '00000000000000003a00000000000000', 'head128_hex': 'd750c7d5c329d326e3cc9f6834f2b8bf020000006507000002c0000045100000c608210500000000155d57000000000087e5f50300000000849e32000000000060e080000000000013c0f30000000000000000000000000026b3310000000000290fb9030000000000000000000000003a00000000000000'}`
 
-### `artifacts/_harvest_stage/dqi.kmb`
-- analysis error: `ValueError: File specifies an unsupported kickmix binary format file version.`
 ## dfthcsos
-### `/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos`
-- npz sha256=`c31683db370d3449`
-- angle words: `1219` addresses x `75` angle columns, values `7` bits (max `127`), ones density=`0.959693738036642`
-- angle files: `15` (`5.44 MB`)
-  - `U`: shape=`[9, 127, 76]`, dtype=`float64`
-  - `W`: shape=`[9, 127, 45]`, dtype=`float64`
-  - `H2_I`: shape=`[9, 45]`, dtype=`float64`
+### `/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/competition/sample_submission/dfthcsos`
+- npz sha256=`14d5cc25eb3bf82a`
+- angle words: `3976` addresses x `75` angle columns, values `12` bits (max `4095`), ones density=`0.999131455399061`
+- angle files: `10` (`18.40 MB`)
+  - `tree_edges`: shape=`[75, 2]`, dtype=`int64`
+  - `angle_words`: shape=`[3976, 75]`, dtype=`int64`
+  - `U`: shape=`[65, 60, 76]`, dtype=`float32`
+  - `W`: shape=`[65, 60, 60]`, dtype=`float32`
+  - `H2_I`: shape=`[65, 60]`, dtype=`float32`
   - `H1_I`: shape=`[]`, dtype=`float32`
   - `Hsym_lower`: shape=`[2926]`, dtype=`float32`
-  - `tree_edges`: shape=`[75, 2]`, dtype=`int64`
-  - `angle_words`: shape=`[1219, 75]`, dtype=`int64`
-
-### `/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/c9acd09670a8/dfthcsos`
-- npz sha256=`27ee56ef73830f65`
-- angle words: `1219` addresses x `75` angle columns, values `7` bits (max `127`), ones density=`0.959693738036642`
-- angle files: `15` (`4.46 MB`)
-  - `U`: shape=`[9, 127, 76]`, dtype=`float64`
-  - `W`: shape=`[9, 127, 45]`, dtype=`float64`
-  - `H2_I`: shape=`[9, 45]`, dtype=`float64`
-  - `H1_I`: shape=`[]`, dtype=`float32`
-  - `Hsym_lower`: shape=`[2926]`, dtype=`float32`
-  - `tree_edges`: shape=`[75, 2]`, dtype=`int64`
-  - `angle_words`: shape=`[1219, 75]`, dtype=`int64`
-
-### `/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10/01_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos`
-- npz sha256=`91b65cdf2beee3c2`
-- angle words: `1219` addresses x `75` angle columns, values `7` bits (max `127`), ones density=`0.959693738036642`
-- angle files: `15` (`5.40 MB`)
-  - `U`: shape=`[9, 127, 76]`, dtype=`float64`
-  - `W`: shape=`[9, 127, 45]`, dtype=`float64`
-  - `H2_I`: shape=`[9, 45]`, dtype=`float64`
-  - `H1_I`: shape=`[]`, dtype=`float32`
-  - `Hsym_lower`: shape=`[2926]`, dtype=`float32`
-  - `tree_edges`: shape=`[75, 2]`, dtype=`int64`
-  - `angle_words`: shape=`[1219, 75]`, dtype=`int64`
-
-### `/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/downloads/top10/02_kozykappa__vqcc-33-62521-sota-apex-tightness-audit/output/_unpacked/submission/dfthcsos`
-- npz sha256=`738527f3287ca96d`
-- angle words: `1219` addresses x `75` angle columns, values `7` bits (max `127`), ones density=`0.959693738036642`
-- angle files: `15` (`5.44 MB`)
-  - `U`: shape=`[9, 127, 76]`, dtype=`float64`
-  - `W`: shape=`[9, 127, 45]`, dtype=`float64`
-  - `H2_I`: shape=`[9, 45]`, dtype=`float64`
-  - `H1_I`: shape=`[]`, dtype=`float32`
-  - `Hsym_lower`: shape=`[2926]`, dtype=`float32`
-  - `tree_edges`: shape=`[75, 2]`, dtype=`int64`
-  - `angle_words`: shape=`[1219, 75]`, dtype=`int64`
 

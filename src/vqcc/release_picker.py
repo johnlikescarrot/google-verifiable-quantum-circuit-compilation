@@ -30,68 +30,47 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
+
+from vqcc.verifier_runner import DEFAULT_SALTS
 
 API_ROOT = "https://api.github.com"
 
-#: The Stage-B salt set a summary must cover before its score may be treated as
-#: a submission-grade score.  Imported lazily-free: the tuple is duplicated here
-#: so that ranking a release never imports the verifier stack.  It is asserted
-#: against ``vqcc.verifier_runner.DEFAULT_SALTS`` in the test-suite.
-REQUIRED_SALTS: tuple[str, ...] = ("", "private-1", "private-2", "private-3")
+#: The salts a summary must cover before its archive may be handed to a
+#: submitter.  ``vqcc.arena_submit`` refuses anything narrower, so selecting a
+#: narrower archive here produces a run that verifies, selects, downloads 151 MB
+#: and then dies at the upload gate -- which is exactly what happened on
+#: 2026-12-09 with a two-salt ``solve-*`` release.
+REQUIRED_SALTS: tuple[str, ...] = tuple(DEFAULT_SALTS)
 
 
-def summary_salt_list(summary: dict[str, Any]) -> tuple[str, ...] | None:
-    """Salt names a verification summary says it tested, or ``None``.
-
-    Accepts the three spellings this repository has written over time
-    (``salts_tested``, ``salts``, ``tested_salts``) and both a JSON list and a
-    comma-separated string.
-    """
+def summary_salts(summary: Mapping[str, Any]) -> tuple[str, ...]:
+    """The salt set a verification summary reports (``salts_tested`` or ``salts``)."""
     raw = summary.get("salts_tested")
     if raw is None:
         raw = summary.get("salts")
     if raw is None:
         raw = summary.get("tested_salts")
     if raw is None:
-        return None
+        return ()
     if isinstance(raw, str):
         # Canonical parsing, identical to ``vqcc.build_submission``: the default
-        # salt is the empty string, so a filter on falsy parts would drop it and
-        # make a 4-salt summary look like a 3-salt one.
+        # salt is the *empty string*, so filtering falsy parts would drop it and
+        # make a four-salt summary look like a three-salt one.
         return tuple(part.strip() for part in raw.split(","))
     if isinstance(raw, (list, tuple)):
         return tuple(str(item) for item in raw)
-    return None
+    return ()
 
 
-def summary_is_submission_grade(
-    summary: Any,
-    *,
-    required_salts: Sequence[str] | None = REQUIRED_SALTS,
+def covers_required_salts(
+    summary: Mapping[str, Any],
+    required: Sequence[str] = REQUIRED_SALTS,
 ) -> bool:
-    """True only when ``summary`` is a passing, full-salt Stage-B verification.
-
-    A local score computed on a *subset* of the private salts is an estimate,
-    not a score: it can overstate the worst-salt GM by an unbounded amount,
-    because the worst salt is by definition the one that was not run.  Ranking
-    on such a summary is how a 2-salt archive can be picked over a 4-salt one.
-    """
-    if not isinstance(summary, dict):
-        return False
-    if summary.get("all_salts_pass") is not True:
-        return False
-    if required_salts is None:
+    """True when ``summary`` verified every salt the submitter demands."""
+    if not required:
         return True
-    salts = summary_salt_list(summary)
-    if salts is None:
-        # No salt evidence at all: fail closed, exactly like
-        # ``vqcc.select_submission.verified_summary``.
-        return False
-    if len(salts) != len(required_salts):
-        return False
-    return set(salts) == set(required_salts)
-
+    return set(required) <= set(summary_salts(summary))
 
 
 @dataclass(frozen=True)
@@ -170,21 +149,25 @@ def pick_best(
     candidates: Sequence[ReleaseCandidate],
     summaries: dict[str, dict[str, Any]],
     *,
-    require_all_salts: bool = True,
+    required_salts: Sequence[str] | None = None,
 ) -> tuple[ReleaseCandidate, float] | None:
     """Highest `worst_salt_gm_score`; skip any candidate without a parsed summary.
 
-    ``require_all_salts`` (the default) additionally demands that the summary be
-    *submission grade*: ``all_salts_pass is True`` **and** a salt list covering
-    the full Stage-B set.  Pass ``False`` only where a partial-salt archive is
-    an acceptable seed (e.g. a warm start), never where the pick is uploaded.
+    ``required_salts`` defaults to the full Stage-B set: a cheaper archive
+    verified on two salts is not a better archive, it is an unsubmittable one.
+    Pass ``()`` only where a partial-salt archive is an acceptable seed (a warm
+    start), never where the pick will be uploaded.  A summary must also report
+    ``all_salts_pass is True`` -- salt coverage alone does not mean it passed.
     """
+    required = REQUIRED_SALTS if required_salts is None else tuple(required_salts)
     best: tuple[ReleaseCandidate, float] | None = None
     for cand in candidates:
         summary = summaries.get(cand.tag)
         if not isinstance(summary, dict):
             continue
-        if require_all_salts and not summary_is_submission_grade(summary):
+        if summary.get("all_salts_pass") is not True:
+            continue
+        if required and not covers_required_salts(summary, required):
             continue
         try:
             gm = float(summary.get("worst_salt_gm_score"))
@@ -230,9 +213,14 @@ def resolve_best_release(
     fetch: Callable[[str], Any] | None = None,
     read_json: Callable[[str], dict[str, Any]] | None = None,
     limit: int = 100,
-    require_all_salts: bool = True,
+    required_salts: Sequence[str] | None = REQUIRED_SALTS,
 ) -> tuple[ReleaseCandidate, float, dict[str, Any]] | None:
-    """End-to-end: list, read every summary, rank, return the winner."""
+    """End-to-end: list, read every summary, rank, return the winner.
+
+    By default only summaries covering :data:`REQUIRED_SALTS` are eligible, so a
+    caller can never walk away with an archive the uploader will reject.  Pass
+    ``required_salts=None`` (CLI: ``--allow-partial-salts``) for research use.
+    """
     cands = list_release_candidates(repo, token, limit=limit, fetch=fetch)
     if not cands:
         return None
@@ -246,7 +234,7 @@ def resolve_best_release(
             summaries[cand.tag] = reader(asset.url)
         except (urllib.error.URLError, ValueError, OSError):
             continue
-    best = pick_best(cands, summaries, require_all_salts=require_all_salts)
+    best = pick_best(cands, summaries, required_salts=required_salts)
     if best is None:
         return None
     cand, gm = best
@@ -257,19 +245,19 @@ def resolve_best_release_gh(
     repo: str,
     *,
     token: str | None = None,
-    require_all_salts: bool = True,
+    required_salts: Sequence[str] | None = REQUIRED_SALTS,
     limit: int = 100,
     runner: Callable[[Sequence[str]], None] | None = None,
     workdir: Path | str | None = None,
 ) -> tuple[ReleaseCandidate, float, dict[str, Any]] | None:
-    """Same ranking as :func:`resolve_best_release`, but summaries via ``gh``.
+    """Same ranking as :func:`resolve_best_release`, with summaries via ``gh``.
 
     ``read_summary_asset`` follows the API's redirect to
-    ``release-assets.githubusercontent.com`` itself; on a runner that host is
-    reached through the ``gh`` CLI more reliably than through ``urllib`` (it
-    carries the token and retries).  This variant downloads each summary with
-    ``gh release download`` and then applies the *same*
-    :func:`pick_best` gate, so the ranking cannot drift between transports.
+    ``release-assets.githubusercontent.com`` itself.  On a runner that host is
+    reached more reliably through the ``gh`` CLI, which carries the token and
+    retries; this variant downloads each summary with ``gh release download``
+    and then applies the *same* :func:`pick_best` gate, so the ranking cannot
+    drift between transports.
     """
     import subprocess
     import tempfile
@@ -278,12 +266,11 @@ def resolve_best_release_gh(
     if not cands:
         return None
     summaries: dict[str, dict[str, Any]] = {}
-    base = Path(workdir) if workdir is not None else None
+    base = Path(workdir) if workdir is not None else Path(tempfile.mkdtemp(prefix="vqcc-summaries-"))
     for cand in cands:
-        asset = cand.asset("verification_summary.json")
-        if asset is None:
+        if cand.asset("verification_summary.json") is None:
             continue
-        target = (base or Path(tempfile.mkdtemp(prefix="vqcc-summaries-"))) / cand.tag
+        target = base / cand.tag
         target.mkdir(parents=True, exist_ok=True)
         args = [
             "gh",
@@ -308,7 +295,7 @@ def resolve_best_release_gh(
             )
         except (OSError, ValueError):
             continue
-    best = pick_best(cands, summaries, require_all_salts=require_all_salts)
+    best = pick_best(cands, summaries, required_salts=required_salts)
     if best is None:
         return None
     cand, gm = best
@@ -324,34 +311,30 @@ def _main(argv: Iterable[str] | None = None) -> int:
     p.add_argument("--dest", type=Path, default=Path("artifacts"))
     p.add_argument("--json-out", type=Path, default=None)
     p.add_argument(
-        "--transport",
-        choices=("http", "gh"),
-        default="http",
-        help="how to fetch verification summaries (gh is more reliable on runners)",
-    )
-    p.add_argument(
         "--allow-partial-salts",
         action="store_true",
         help=(
-            "also consider summaries that passed fewer than all four Stage-B "
-            "salts.  Only for warm-start seeding: never for an archive that "
-            "will be uploaded."
+            "Research escape hatch: accept a summary that does not cover all of "
+            f"{list(REQUIRED_SALTS)!r}.  Such an archive cannot be submitted."
         ),
+    )
+    p.add_argument(
+        "--transport",
+        choices=("http", "gh"),
+        default="http",
+        help="how to fetch summaries and the archive (gh is more reliable on runners)",
     )
     args = p.parse_args(list(argv) if argv is not None else None)
 
     if not args.repo:
         raise SystemExit("--repo (or GITHUB_REPOSITORY) is required")
+    required = None if args.allow_partial_salts else REQUIRED_SALTS
     if args.transport == "gh":
         resolved = resolve_best_release_gh(
-            args.repo,
-            token=args.token,
-            require_all_salts=not args.allow_partial_salts,
+            args.repo, token=args.token, required_salts=required
         )
     else:
-        resolved = resolve_best_release(
-            args.repo, args.token, require_all_salts=not args.allow_partial_salts
-        )
+        resolved = resolve_best_release(args.repo, args.token, required_salts=required)
     if resolved is None:
         print("no verified release candidate found")
         return 1
@@ -394,6 +377,8 @@ def _main(argv: Iterable[str] | None = None) -> int:
         "created_at": cand.created_at,
         "worst_salt_gm_score": gm,
         "archive_bytes": zip_asset.size,
+        "salts_tested": list(summary_salts(summary)),
+        "required_salts": list(required) if required else None,
     }
     text = json.dumps(payload, indent=2)
     print(text)

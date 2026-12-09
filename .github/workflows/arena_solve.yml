@@ -10,26 +10,20 @@ name: Arena Solve
 #      portfolio space (invsqrt x dqi x dfthcsos)
 #   4. multi-salt verify each portfolio with the OFFICIAL verifiers, parse the
 #      real per-task costs, and compute the exact competition GM
-#   5. pack + submit the best archive with a strict
-#      "best local GM > best Kaggle GM" guard and a daily-quota guard
+#   5. pack and ALWAYS submit the best verified archive to Kaggle, subject only
+#      to the platform's hard daily quota (and its real 429/upload failures)
 #
 # Every step writes a small JSON report so the run is auditable from the repo.
 
 on:
-  # Branch pushes let this workflow run before it is merged to `main` (GitHub only
-  # registers `workflow_dispatch` for workflow files present on the default branch).
-  push:
-    branches:
-      - "arena/b7637629-google-verifiable-quantum-circ"
-    paths:
-      - ".github/workflows/arena_solve.yml"
-      - "src/vqcc/portfolio_search.py"
+  # Dispatch explicitly: a push trigger on a session-specific branch either
+  # misses the active branch or starts expensive Kaggle work unexpectedly.
   workflow_dispatch:
     inputs:
       kernels:
-        description: "How many top public kernels to harvest"
+        description: "How many top public kernels to harvest (10 for the requested corpus)"
         required: false
-        default: "25"
+        default: "10"
         type: string
       max_portfolios:
         description: "Maximum portfolios to verify"
@@ -39,7 +33,7 @@ on:
       salts:
         description: "Comma-separated verification salts (first one is the ranking salt)"
         required: false
-        default: ",private-1"
+        default: ",private-1,private-2,private-3"
         type: string
       stage_a_shots_x:
         description: "invsqrt shots-per-x for verification (multiple of 64)"
@@ -51,20 +45,15 @@ on:
         required: false
         default: "102400"
         type: string
-      submit:
-        description: "Submit the best archive to Kaggle"
-        required: false
-        default: true
-        type: boolean
       force:
-        description: "Ignore the monotonic and quota guards (still rates-limited by Kaggle)"
+        description: "Ignore the local daily-quota precheck (Kaggle still enforces its hard limit)"
         required: false
         default: false
         type: boolean
       budget_minutes:
         description: "Wall-clock budget for harvest + verification"
         required: false
-        default: "220"
+        default: "250"
         type: string
       brot_sweep:
         description: "Comma-separated dfthcsos brot re-quantisation targets ('' disables)"
@@ -112,6 +101,27 @@ jobs:
             exit 1
           fi
 
+      - name: Kaggle credential preflight (SDK + REST agreement)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          # Newer `kaggle` SDK releases only accept the token from
+          # ~/.kaggle/access_token, not from the bare environment variable: a run
+          # died in `KaggleApi.authenticate()` with "Authentication required"
+          # while KAGGLE_API_TOKEN was present and masked in the log. This step
+          # materialises it and prints a *redacted* diagnosis.
+          python - <<'PY'
+          import json
+          from vqcc.kaggle_auth import auth_diagnose, ensure_kaggle_credentials
+
+          report = ensure_kaggle_credentials()
+          diag = auth_diagnose()
+          diag["access_token_written"] = report.get("access_token_written")
+          print("::notice::kaggle auth " + json.dumps(diag, sort_keys=True))
+          if not (diag["env_token_present"] or diag["legacy_env_present"] or diag["access_token_present"]):
+              raise SystemExit("::error::no Kaggle credential source available")
+          PY
+
       - name: Restore competition bundle cache (content-addressed, completeness-checked)
         id: comp-cache
         uses: actions/cache/restore@v4
@@ -129,6 +139,17 @@ jobs:
           mkdir -p probe artifacts
           python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 60 || \
             echo "::warning::probe failed"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("probe/kaggle_state.json")
+          if p.is_file():
+              d = json.loads(p.read_text())
+              ms = d.get("my_submissions") or {}
+              print(f"SOLVE probe today={ms.get('today_count')} best_public={ms.get('best_public_score')}")
+              lb = ((d.get("leaderboard") or {}).get("top") or [{}])[0]
+              print(f"SOLVE probe leader={lb.get('team')} {lb.get('score')}")
+          PY
 
       - name: Download competition essentials (kickmix + verifier sources)
         env:
@@ -180,7 +201,7 @@ jobs:
           python -m vqcc.harvest \
             --work-dir . \
             --mode assets \
-            --limit "${{ inputs.kernels || '25' }}" \
+            --limit "${{ inputs.kernels || '10' }}" \
             --out-json harvest/harvest_report.json \
             --selection-json harvest/selection.json || true
 
@@ -213,16 +234,23 @@ jobs:
             --out-zip artifacts/submission.zip \
             --summary-out artifacts/verification_summary.json \
             --max-portfolios "${{ inputs.max_portfolios || '40' }}" \
-            --salts "${{ inputs.salts || ',private-1' }}" \
+            --salts "${{ inputs.salts || ',private-1,private-2,private-3' }}" \
             --stage-a-shots-x "${{ inputs.stage_a_shots_x || '64' }}" \
             --stage-a-dqi-shots "${{ inputs.stage_a_dqi_shots || '102400' }}" \
             --stage-a-dfth-shots 4 \
-            --budget-minutes "${{ inputs.budget_minutes || '220' }}" \
-            --brot-sweep "${{ inputs.brot_sweep || '6,5,4,3' }}"
+            --budget-minutes "${{ inputs.budget_minutes || '250' }}" \
+            --realtime-log artifacts/portfolio_search.log \
+            --brot-sweep "${{ inputs.brot_sweep || '6,5,4,3' }}" \
+            --dqi-compact "1" \
+            --max-verifies-per-task 3
 
       - name: Portfolio search summary
         if: always()
         run: |
+          if [ -f artifacts/portfolio_search.log ]; then
+            echo "===== SOLVE progress ====="
+            tail -n 60 artifacts/portfolio_search.log || true
+          fi
           python - <<'PY'
           import json
           from pathlib import Path
@@ -237,51 +265,35 @@ jobs:
               print(f" {row.get('gm'):.5f}  inv={row.get('invsqrt_sha','')[:10]} dqi={row.get('dqi_sha','')[:10]} dft={row.get('dfthcsos_sha','')[:10]} costs={row.get('costs')}")
           PY
 
-      - name: Submit best archive (guarded)
-        if: inputs.submit
+      - name: Submit best archive (always-submit policy)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
-          # Never burn a daily slot on an archive that is already on the public board
-          # with the same score: the account is shared with other sessions and has a
-          # hard 5-per-UTC-day budget.
-          python - <<'PY'
-          import json, os, sys
-          from pathlib import Path
-          summary = Path("artifacts/verification_summary.json")
-          probe = Path("probe/kaggle_state.json")
-          local = None
-          if summary.is_file():
-              local = json.loads(summary.read_text()).get("worst_salt_gm_score")
-          best = None
-          if probe.is_file():
-              best = (json.loads(probe.read_text()).get("my_submissions") or {}).get("best_public_score")
-          print(f"local worst-salt GM={local} live best public={best}")
-          if local is not None and best is not None and float(local) <= float(best) + 1e-6:
-              print("::notice::archive does not beat the live best public score; skipping upload")
-              Path("artifacts/submission_result.json").write_text(json.dumps({
-                  "submitted": False, "status": "skipped_no_improvement",
-                  "local_worst_salt_gm_score": local, "live_best_public_score": best,
-              }, indent=2) + "\n")
-              sys.exit(0)
-          PY
-          if [ -f artifacts/submission_result.json ] && grep -q skipped_no_improvement artifacts/submission_result.json; then
-            echo "skipped: no improvement"
-            exit 0
-          fi
+          # The user requested unconditional submission of the highest-scoring
+          # verified archive.  Do not compare against the incumbent public score
+          # and do not silently skip a non-improving archive.  arena_submit still
+          # requires a four-salt, SHA-pinned Stage B summary and enforces Kaggle's
+          # hard daily limit unless force explicitly overrides the local precheck.
+          test -s artifacts/submission.zip
+          test -s artifacts/verification_summary.json
           ARGS=(--zip artifacts/submission.zip
                 --state state/best_submission.json
                 --out artifacts/submission_result.json
                 --poll-timeout 2700
-                --summary artifacts/verification_summary.json)
+                --summary artifacts/verification_summary.json
+                --allow-duplicate)
           if [ "${{ inputs.force }}" = "true" ]; then
             ARGS+=(--ignore-quota)
           fi
-          python -m vqcc.arena_submit "${ARGS[@]}" || {
-            echo "::warning::arena_submit reported a non-zero status"
-            exit 0
-          }
+          set +e
+          python -m vqcc.arena_submit "${ARGS[@]}"
+          STATUS=$?
+          set -e
+          if [ "${STATUS}" -ne 0 ]; then
+            echo "::error::arena_submit exited ${STATUS}; see artifacts/submission_result.json"
+          fi
+          exit "${STATUS}"
 
       - name: Upload artifacts
         if: always()
@@ -293,6 +305,7 @@ jobs:
             artifacts/verification_summary.json
             artifacts/submission_result.json
             artifacts/portfolio_search.json
+            artifacts/portfolio_search.log
             harvest/harvest_report.json
             harvest/selection.json
             probe/kaggle_state.json

@@ -127,6 +127,9 @@ def submit(
     if api is None:
         if not os.environ.get("KAGGLE_API_TOKEN", "").strip():
             raise RuntimeError("KAGGLE_API_TOKEN is missing or empty")
+        from vqcc.kaggle_auth import ensure_kaggle_credentials
+
+        ensure_kaggle_credentials()
         from kaggle.api.kaggle_api_extended import KaggleApi
 
         api = KaggleApi()
@@ -179,6 +182,9 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
 
     if args.record_only:
+        from vqcc.kaggle_auth import ensure_kaggle_credentials
+
+        ensure_kaggle_credentials()
         from kaggle.api.kaggle_api_extended import KaggleApi
 
         api = KaggleApi()
