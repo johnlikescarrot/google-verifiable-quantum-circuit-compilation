@@ -21,7 +21,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   probe:
@@ -96,6 +96,32 @@ jobs:
           path: kaggle_auth_probe.json
           retention-days: 7
           if-no-files-found: warn
+
+      - name: Publish the probe report to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p analysis
+          {
+            echo "# Kaggle auth probe ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+            echo
+            echo '```json'
+            cat kaggle_auth_probe.json
+            echo '```'
+          } > "analysis/KAGGLE_AUTH_PROBE_$(date -u +%Y%m%dT%H%M%SZ).md"
+          git add analysis/KAGGLE_AUTH_PROBE_*.md
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "diag(kaggle): record auth probe result [skip ci]"
+          for i in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::could not push the probe report"
 
       - name: Job summary
         if: always()
