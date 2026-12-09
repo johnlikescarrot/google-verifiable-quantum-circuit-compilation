@@ -41,6 +41,23 @@ wide-harvest  Download competition essentials (kickmix + verifier sources)
   ##[error]Process completed with exit code 1.
 ```
 
+### 2.1 Definitive confirmation: the guard is passed, Kaggle rejects the token
+
+Run 48331446058 (`signoff_best_archive.yml`, submission-only) uploaded the
+four-salt archive `38c9c78a3a5d` — SHA-256 re-verified against its pinned
+`verification_summary.json`, all four Stage B salts `''/private-1/private-2/private-3`
+passing — so every repository-side gate was satisfied. Kaggle's answer,
+captured verbatim in `analysis/SUBMIT_ATTEMPT_4SALT.json`:
+
+```text
+Authentication required to call the Kaggle API.
+If you'd rather not use OAuth, generate an API token at
+  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+```
+
+This rules out the two alternative explanations: it is **not** an HTTP 429 and
+**not** the local 4-salt guard. The stored token is not accepted.
+
 ## 3. What this blocks, and what it does not
 
 | Path | Status today | Why |
