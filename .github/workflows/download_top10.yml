@@ -63,6 +63,27 @@ jobs:
             exit 1
           fi
 
+      - name: Kaggle credential preflight (SDK + REST agreement)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          # Newer `kaggle` SDK releases only accept the token from
+          # ~/.kaggle/access_token, not from the bare environment variable: a run
+          # died in `KaggleApi.authenticate()` with "Authentication required"
+          # while KAGGLE_API_TOKEN was present and masked in the log. This step
+          # materialises it and prints a *redacted* diagnosis.
+          python - <<'PY'
+          import json
+          from vqcc.kaggle_auth import auth_diagnose, ensure_kaggle_credentials
+
+          report = ensure_kaggle_credentials()
+          diag = auth_diagnose()
+          diag["access_token_written"] = report.get("access_token_written")
+          print("::notice::kaggle auth " + json.dumps(diag, sort_keys=True))
+          if not (diag["env_token_present"] or diag["legacy_env_present"] or diag["access_token_present"]):
+              raise SystemExit("::error::no Kaggle credential source available")
+          PY
+
       - name: Restore competition-binaries cache
         id: cache_restore
         uses: actions/cache/restore@v4

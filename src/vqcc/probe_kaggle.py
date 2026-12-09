@@ -31,6 +31,15 @@ def _session() -> requests.Session:
     token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
     if not token:
         raise RuntimeError("KAGGLE_API_TOKEN is missing or empty")
+    # Keep the SDK's own credential file in step with the environment token so a
+    # later `KaggleApi.authenticate()` in the same job cannot fail while this
+    # REST probe succeeds (that asymmetry aborted a 2026-12-09 run).
+    try:
+        from vqcc.kaggle_auth import ensure_kaggle_credentials
+
+        ensure_kaggle_credentials(token=token)
+    except Exception:  # pragma: no cover - never let credential plumbing break a probe
+        pass
     s = requests.Session()
     s.headers.update({"Authorization": f"Bearer {token}", "Accept": "application/json"})
     return s
