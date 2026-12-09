@@ -257,8 +257,19 @@ def test_build_and_verify_submission_selects_private_salt_robust_candidate(tmp_p
     assert parsed.all_salts_pass is True
 
 
-def test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix(tmp_path: Path) -> None:
+def test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import vqcc.build_submission as build_submission_mod
     from vqcc.build_submission import BuildSubmissionError
+    from vqcc.optimizers import KickmixUnavailableError
+
+    # kickmix is a hard dependency of the optimizer legs now, so simulate its
+    # unavailability instead of relying on it not being installed.
+    def _unavailable(*_args: object, **_kwargs: object) -> object:
+        raise KickmixUnavailableError("kickmix unavailable in this test")
+
+    monkeypatch.setattr(build_submission_mod, "import_kickmix", _unavailable)
 
     inv_kmx = tmp_path / "invsqrt.kmx"
     dqi_kmb = tmp_path / "dqi.kmb"
