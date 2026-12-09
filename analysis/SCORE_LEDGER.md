@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-09T14:43:14Z`
-- Probe taken (UTC): `2026-12-09T14:43:01.358199+00:00`
+- Generated (UTC): `2026-12-09T14:47:52Z`
+- Probe taken (UTC): `2026-12-09T14:47:13.850164+00:00`
 - Target GM: `35.60678`
 - Target achieved (verified only): `NO`
 
@@ -17,7 +17,7 @@
 
 ## Best local (not a leaderboard score)
 
-Local worst-salt GM `33.62501924877879` for archive `38c9c78a3a5d`. This is the multi-salt verifier's estimate; it is **not** a Kaggle result and must not be quoted as one.
+Local worst-salt GM `33.62514367311312` for archive `f0585759e2f1`. This is the multi-salt verifier's estimate; it is **not** a Kaggle result and must not be quoted as one.
 
 ## Leaderboard (top rows)
 
