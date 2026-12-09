@@ -1,0 +1,311 @@
+name: DF-THC Fixed-Word Loader Sweep
+
+# Focused execution of the highest-leverage open chemistry lever: keep the
+# verified frontier's angle words and weights fixed, rebuild only the ANGLE_k
+# loader family with the reference-QROM and bilinear-ANF builders, then verify
+# the exact full submission.zip across all four Stage-B salts.
+#
+# The workflow submits/publishes only when the new archive is strictly better
+# than the incumbent. A bounded negative result is committed as evidence and
+# does not consume a Kaggle slot.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Verified baseline Release containing submission.zip and verification_summary.json"
+        required: false
+        default: "arena-38c9c78a3a5d"
+        type: string
+      max_minutes:
+        description: "Wall-clock budget for loader synthesis/search"
+        required: false
+        default: "60"
+        type: string
+      submit:
+        description: "Upload a strictly improved, all-salts-passing archive to Kaggle"
+        required: false
+        default: true
+        type: boolean
+      retention_days:
+        description: "Actions artifact retention for the candidate ZIP and receipts"
+        required: false
+        default: "7"
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: dfth-loader-sweep-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  loader-sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+          pip install -e . --no-deps
+
+      - name: Focused loader-sweep tests
+        run: PYTHONPATH=src pytest -q tests/test_loader_sweep.py
+
+      - name: Restore complete competition bundle
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-loader
+          restore-keys: |
+            competition-bundle-complete-v2-
+
+      - name: Ensure every essential verifier file is present
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if python -m vqcc.comp_bundle assert; then
+            exit 0
+          fi
+          python - <<'PY'
+          import time
+          from vqcc.kaggle_client import KaggleClient
+
+          client = KaggleClient(work_dir=".")
+          last = None
+          for attempt in (1, 2, 3, 4):
+              try:
+                  files = client.download_competition_essentials(output_dir="downloads")
+                  print(f"Downloaded/verified {len(files)} essential competition files.")
+                  last = None
+                  break
+              except Exception as exc:  # noqa: BLE001 - retried, then reported
+                  last = exc
+                  print(f"essential download attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                  time.sleep(30 * attempt)
+          if last is not None:
+              raise SystemExit(f"essential verifier inputs unavailable: {last}")
+          PY
+          python -m vqcc.comp_bundle assert
+
+      - name: Save complete competition bundle cache
+        id: comp-cache-key
+        run: python -m vqcc.comp_bundle save-key
+
+      - name: Cache the complete competition bundle
+        if: always() && steps.comp-cache-key.outputs.status == 'complete'
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: ${{ steps.comp-cache-key.outputs.key }}
+
+      - name: Download the verified baseline archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/loader_input
+          gh release download "${TAG}" -p submission.zip -D artifacts/loader_input --clobber
+          gh release download "${TAG}" -p verification_summary.json -D artifacts/loader_input --clobber
+          sha256sum artifacts/loader_input/submission.zip
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          summary = json.loads(Path("artifacts/loader_input/verification_summary.json").read_text())
+          costs = [v.get("dfthcsos_cost") for v in (summary.get("per_salt") or {}).values()]
+          print("baseline worst-salt GM:", summary.get("worst_salt_gm_score"))
+          print("baseline dfthcsos costs:", costs)
+          PY
+
+      - name: Run fixed-word loader sweep and four-salt verification
+        env:
+          MAX_MINUTES: ${{ inputs.max_minutes || '60' }}
+        run: |
+          set -uo pipefail
+          MAX_SECONDS=$((MAX_MINUTES * 60))
+          PYTHONPATH=src python -m vqcc.loader_sweep \
+            --work-dir . \
+            --archive artifacts/loader_input/submission.zip \
+            --baseline-summary artifacts/loader_input/verification_summary.json \
+            --out-dir artifacts/loader_sweep \
+            --max-seconds "${MAX_SECONDS}" \
+            --verify-budget-seconds 7200 \
+            --incumbent-gm 33.62501924877879 \
+            2>&1 | tee artifacts/loader_sweep.log
+          RC=${PIPESTATUS[0]}
+          if [ ! -f artifacts/loader_sweep/loader_sweep_report.json ]; then
+            echo "::error::loader sweep produced no report (rc=${RC})"
+            exit "${RC}"
+          fi
+          if [ "${RC}" -gt 1 ]; then
+            exit "${RC}"
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/loader_sweep/loader_sweep_report.json").read_text())
+          print("published:", report["published"])
+          print("worst-salt GM:", report["worst_salt_gm_score"])
+          print("optimizer improved:", report["optimizer_improved"])
+          PY
+
+      - name: Submit only a strictly improved archive
+        if: ${{ inputs.submit }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if ! python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/loader_sweep/loader_sweep_report.json").read_text())
+          raise SystemExit(0 if report.get("published") else 1)
+          PY
+          then
+            echo "No strictly improved archive; preserving the Kaggle quota."
+            exit 0
+          fi
+          PYTHONPATH=src python -m vqcc.arena_submit \
+            --zip artifacts/loader_sweep/submission.zip \
+            --summary artifacts/loader_sweep/verification_summary.json \
+            --state state/best_submission.json \
+            --out artifacts/loader_sweep/submission_result.json \
+            --description "vqcc fixed-word DF-THC loader sweep" \
+            --poll-timeout 2400 \
+            --quota-skip-exit-code 0 \
+            2>&1 | tee artifacts/loader_sweep/submission_upload.log
+
+      - name: Publish improved candidate Release
+        if: ${{ inputs.submit }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if ! python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/loader_sweep/loader_sweep_report.json").read_text())
+          raise SystemExit(0 if report.get("published") else 1)
+          PY
+          then
+            exit 0
+          fi
+          SHA12="$(sha256sum artifacts/loader_sweep/submission.zip | cut -c1-12)"
+          GM="$(python -c 'import json; print(json.load(open("artifacts/loader_sweep/verification_summary.json"))["worst_salt_gm_score"])')"
+          REF="$(python -c 'import json,os; p="artifacts/loader_sweep/submission_result.json"; print(json.load(open(p)).get("submission_ref", "") if os.path.exists(p) else "")')"
+          SCORE="$(python -c 'import json,os; p="artifacts/loader_sweep/submission_result.json"; print(json.load(open(p)).get("public_score", "") if os.path.exists(p) else "")')"
+          TAG="candidate-loader-${SHA12}"
+          FILES=(artifacts/loader_sweep/submission.zip artifacts/loader_sweep/verification_summary.json artifacts/loader_sweep/loader_sweep_report.json)
+          [ -f artifacts/loader_sweep/submission_result.json ] && FILES+=(artifacts/loader_sweep/submission_result.json)
+          NOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF} public_score=${SCORE} source=fixed-word-dfth-loader-sweep"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" "${FILES[@]}" --clobber
+            gh release edit "${TAG}" --notes "${NOTES}" --prerelease
+          else
+            gh release create "${TAG}" "${FILES[@]}" --title "DF-THC loader candidate ${SHA12}" --notes "${NOTES}" --prerelease
+          fi
+
+      - name: Commit compact loader-sweep receipts
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          DEST="analysis/loader_runs/${GITHUB_RUN_ID}"
+          mkdir -p "${DEST}"
+          for name in loader_sweep_report.json verification_summary.json submission_result.json; do
+            if [ -f "artifacts/loader_sweep/${name}" ]; then
+              cp "artifacts/loader_sweep/${name}" "${DEST}/${name}"
+            fi
+          done
+          if [ -f artifacts/loader_sweep.log ]; then
+            cp artifacts/loader_sweep.log "${DEST}/loader_sweep.log"
+          fi
+          if [ -f state/best_submission.json ]; then
+            cp state/best_submission.json "${DEST}/best_submission.json"
+          fi
+          git add -- "${DEST}"
+          if git diff --cached --quiet; then
+            echo "No loader-sweep receipts changed."
+            exit 0
+          fi
+          PYTHONPATH=src python -c "from pathlib import Path; from vqcc.repo_sync import verify_staged_safe; verify_staged_safe(Path('.'))"
+          git commit -m "research: fixed-word DF-THC loader sweep ${GITHUB_RUN_ID} [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::error::Could not push loader-sweep receipts."
+          exit 1
+
+      - name: Upload candidate archive and receipts
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dfth-loader-sweep-${{ github.run_id }}
+          path: |
+            artifacts/loader_sweep/submission.zip
+            artifacts/loader_sweep/verification_summary.json
+            artifacts/loader_sweep/loader_sweep_report.json
+            artifacts/loader_sweep/submission_result.json
+            artifacts/loader_sweep.log
+          retention-days: ${{ inputs.retention_days || '7' }}
+          if-no-files-found: error
+
+      - name: Job summary
+        if: always()
+        env:
+          RUN_ID: ${{ github.run_id }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          lines = ["## DF-THC fixed-word loader sweep", ""]
+          report_path = Path("artifacts/loader_sweep/loader_sweep_report.json")
+          if report_path.is_file():
+              report = json.loads(report_path.read_text())
+              for key in ("published", "optimizer_improved", "baseline_dfthcsos_cost",
+                          "optimizer_optimized_cost", "worst_salt_gm_score",
+                          "incumbent_worst_salt_gm", "submission_zip_sha256"):
+                  lines.append(f"- **{key}:** `{report.get(key)}`")
+          result_path = Path("artifacts/loader_sweep/submission_result.json")
+          if result_path.is_file():
+              result = json.loads(result_path.read_text())
+              lines.append(f"- **Kaggle ref:** `{result.get('submission_ref')}`")
+              lines.append(f"- **Kaggle public score:** `{result.get('public_score')}`")
+          lines.append(f"- **run id:** `{os.environ.get('RUN_ID')}`")
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if out:
+              with Path(out).open("a", encoding="utf-8") as handle:
+                  handle.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY
