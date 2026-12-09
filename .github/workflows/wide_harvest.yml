@@ -155,6 +155,22 @@ jobs:
             --release-tag verifier-bundle \
             --out analysis/COMPETITION_BUNDLE.json
 
+      - name: Publish the bundle report (always)
+        if: always()
+        run: |
+          set -euo pipefail
+          # The runner log is not always retrievable; the report is the evidence.
+          cat analysis/COMPETITION_BUNDLE.json 2>/dev/null || echo '{}' > analysis/COMPETITION_BUNDLE.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- analysis/COMPETITION_BUNDLE.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no bundle-report change"
+            exit 0
+          fi
+          git commit -m "chore(ci): competition bundle report [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" || echo "::warning::could not push bundle report"
+
       - name: Assert verifier sources are complete
         run: |
           set -euo pipefail
