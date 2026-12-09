@@ -13,8 +13,11 @@ name: Kaggle Auth Doctor
 on:
   workflow_dispatch:
   push:
+    # A new workflow file cannot be dispatched until GitHub registers it, and
+    # registration only happens via a push trigger. This one is read-only and
+    # never consumes a submission slot, so it may run on the working branch.
     branches:
-      - "ci/auth-doctor"
+      - "arena/e7d25ade-google-verifiable-quantum-circ"
     paths:
       - ".github/workflows/kaggle_auth_doctor.yml"
 
