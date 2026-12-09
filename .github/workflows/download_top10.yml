@@ -178,43 +178,12 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-      - name: Commit fresh analysis to the dispatched branch
-        if: github.ref != 'refs/heads/main'
-        run: |
-          set -euo pipefail
-          MAX_BYTES=$((95 * 1024 * 1024))
-          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md" "analysis/top10_bundle_report.json")
-          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
-          for f in "${ALLOWLIST[@]}"; do
-            test -f "$f" || { echo "::error::missing $f"; exit 1; }
-            size=$(wc -c < "$f")
-            if [ "$size" -gt "$MAX_BYTES" ]; then
-              echo "::error::$f exceeds 95 MB"; exit 1
-            fi
-            if grep -qE "$SECRET_REGEX" "$f"; then
-              echo "::error::potential secret in $f"; exit 1
-            fi
-          done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "${ALLOWLIST[@]}"
-          if git diff --cached --quiet; then
-            echo "No branch analysis changes."
-            exit 0
-          fi
-          if git diff --cached | grep -qE "$SECRET_REGEX"; then
-            echo "::error::potential secret in staged diff"; exit 1
-          fi
-          git commit -m "chore(m1): fresh top-10 manifest + complete-bundle audit [skip ci]"
-          for attempt in 1 2 3; do
-            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
-            git pull --rebase origin "${GITHUB_REF_NAME}" || true
-          done
-          echo "::error::could not push branch analysis"
-          exit 1
-
-      - name: Safety check and commit analysis artifacts to main
-        if: github.ref == 'refs/heads/main'
+      - name: Safety check and commit analysis artifacts to this branch
+        # Branch dispatches publish their own artifacts rather than syncing main,
+        # but the companion request requires every harvest result to reach git so
+        # it can flow through a PR. Commit the manifest + report to the
+        # dispatching ref (identical to the old main-only behaviour on main).
+        if: success()
         run: |
           set -euo pipefail
           MAX_BYTES=$((95 * 1024 * 1024))
@@ -257,13 +226,14 @@ jobs:
           git commit -m "chore(m1): update top-10 Kaggle manifest and analysis [skip ci]"
 
           for attempt in 1 2 3; do
-            if git push origin HEAD:main; then
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0
             fi
-            echo "Push attempt ${attempt} failed; rebasing on origin/main..."
-            git pull --rebase origin main
+            echo "Push attempt ${attempt} failed; rebasing on origin/${GITHUB_REF_NAME}..."
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
           done
-          echo "::error::Failed to push analysis commit to main after 3 attempts."
+          echo "::error::Failed to push analysis commit to ${GITHUB_REF_NAME} after 3 attempts."
           exit 1
 
       - name: Require complete top-10 evidence coverage

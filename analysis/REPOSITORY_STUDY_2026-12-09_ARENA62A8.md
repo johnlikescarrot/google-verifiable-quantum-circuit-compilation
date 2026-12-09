@@ -41,10 +41,10 @@ The audit inventoried every tracked area and parsed all historical transcripts:
 
 | Area | Inventory | Role |
 | :--- | ---: | :--- |
-| `src/vqcc/` | 47 Python modules, ~1.15 MB | acquisition, analysis, optimization, verification, submission, evidence |
-| `tests/` | 45 test files, ~0.52 MB | 485 mocked tests pass after integration with current main on Python 3.11 |
-| `.github/workflows/` | 32 workflows | probe, harvest, research probes, build, verify, submit, ledger, sync |
-| `analysis/` | 122 tracked files, ~0.93 MB | timestamped measurements, manifests, logs, reports |
+| `src/vqcc/` | 50 Python modules, ~1.20 MB | acquisition, analysis, optimization, verification, submission, evidence |
+| `tests/` | 48 test files, ~0.54 MB | 511 mocked tests pass after integration with current main on Python 3.11 |
+| `.github/workflows/` | 36 workflows | probe, harvest, research probes, build, verify, submit, ledger, sync |
+| `analysis/` | 143 tracked files, ~1.06 MB | timestamped measurements, manifests, logs, reports |
 | `conversations/` | 45 transcripts, 6,077 JSONL records, ~11.74 MB | historical agent memory; all records parsed with zero JSON errors |
 | `state/`, `probe/`, `harvest/`, `artifacts/` | small JSON evidence | current claims, dated Kaggle observations, selection and finalization receipts |
 | Releases | ZIP + verification summary + reports | byte-pinned candidate archives; large binaries intentionally not in Git |
@@ -74,7 +74,7 @@ Kaggle code list (sortBy=scoreDescending)
 
 | Responsibility | Modules |
 | :--- | :--- |
-| Kaggle transport and download | `kaggle_client.py`, `probe_kaggle.py` |
+| Kaggle transport and download | `kaggle_client.py`, `probe_kaggle.py`, `auth_diag.py`, `comp_bundle.py` |
 | Corpus analysis | `analyze_entries.py`, `circuit_anatomy.py`, `harvest.py`, `frontier_study.py` |
 | Exact metric arithmetic | `score_model.py`, `dfth_cost.py`, `dfth_lambda.py`, `metric_sensitivity.py` |
 | Circuit optimization | `optimizers/invsqrt_opt.py`, `optimizers/dqi_opt.py`, `optimizers/dfthcsos_opt.py` |
@@ -82,7 +82,7 @@ Kaggle code list (sortBy=scoreDescending)
 | Official-verifier adapter | `verifier_runner.py`, `frontier_probe.py`, `compact_probe.py` |
 | DF-THC research | `lambda_frontier.py`, `lambda_gauge.py`, `lambda_refit.py`, `lambda_lever.py`, `razor_refit.py`, `chemistry_challenger.py` |
 | Upload and safety | `arena_submit.py`, `submission_guard.py`, `submit_archive.py`, `finalize_submission.py` |
-| Evidence and sync | `ledger.py`, `evidence.py`, `verified_archives.py`, `reconcile_state.py`, `repo_sync.py` |
+| Evidence and sync | `ledger.py`, `evidence.py`, `verified_archives.py`, `reconcile_state.py`, `repo_sync.py`, `top10_evidence.py` |
 
 ## 3. Competition contract and grader-exact arithmetic
 
@@ -178,7 +178,7 @@ below states the current evidence boundary.
 | DF-THC compact refits | `(9,105,45)`, `(8,118,45)`, `(9,104,42)`, `(8,118,40)` reach `error_1 ~0.094` vs `<0.020` | infeasible |
 | DF-THC coarse `brot` | predicted cheaper, but `brot=3/4` candidates failed a salt | closed for tested families |
 | Public portfolio recombination | one component per task at the frontier | no-op |
-| DF-THC `W` razor-edge refit | exact gate-screened direction search added and dispatched in this session | **measured separately; see `RAZOR_REFIT.md`** |
+| DF-THC `W` razor-edge refit | exact gate-screened direction search added; Actions measurement pending | **measured separately; see `RAZOR_REFIT.md`** |
 
 ### Important correction to older notes
 
@@ -229,9 +229,11 @@ PRs are ordered by the score of the archive they carry:
    archive submission receipt, refreshed ledger and Release evidence.
 
 The uploader requires a Stage-B summary covering exactly `""`, `private-1`,
-`private-2`, `private-3`, `all_salts_pass=true`, and a matching ZIP SHA-256. It reads
-live submission history, refuses duplicate archives unless explicitly overridden,
-respects the five-per-UTC-day quota, uploads, and polls to a terminal state.
+`private-2`, `private-3`, `all_salts_pass=true`, and a matching ZIP SHA-256. The
+requested solve workflow now defaults to all four salts and always submits the
+selected archive, including an archive already present in submission history; only
+Kaggle's hard daily quota remains authoritative. Upload failures fail the job rather
+than being converted into a successful no-op.
 
 No local estimate, notebook title, release title or stale probe field is promoted to
 a leaderboard score.
@@ -241,7 +243,7 @@ a leaderboard score.
 The post-change mocked suite passes on the sandbox's Python 3.11 runtime:
 
 ```text
-485 passed, 7 deselected
+511 passed, 7 deselected
 ```
 
 Competition-binary integration remains the responsibility of the Python 3.13
@@ -254,9 +256,13 @@ PYTHONPATH=src python -m pytest -q -m "not integration" tests/
 # exact target arithmetic
 PYTHONPATH=src python -m vqcc.score_model --target 35.60678 --markdown
 
-# fresh complete top-10 harvest + audited bundle (GitHub Actions)
-gh workflow run download_top10.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \
-  -f max_kernels=10 -f download_aux_sources=true
+# fresh complete top-10 harvest + content-addressed evidence pack (GitHub Actions)
+gh workflow run archive_top10_complete.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \
+  -f limit=10 -f download_aux_sources=true -f retention_days=30
+
+# four-salt solve that always submits the best verified archive (GitHub Actions)
+gh workflow run arena_solve.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \
+  -f kernels=10 -f salts=',private-1,private-2,private-3'
 
 # exact W/H2_I gauge and razor-edge search on the best verified archive
 gh workflow run lambda_gauge.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \

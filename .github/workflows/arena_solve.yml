@@ -10,8 +10,8 @@ name: Arena Solve
 #      portfolio space (invsqrt x dqi x dfthcsos)
 #   4. multi-salt verify each portfolio with the OFFICIAL verifiers, parse the
 #      real per-task costs, and compute the exact competition GM
-#   5. pack + submit the best archive with a strict
-#      "best local GM > best Kaggle GM" guard and a daily-quota guard
+#   5. pack and ALWAYS submit the best verified archive to Kaggle, subject only
+#      to the platform's hard daily quota (and its real 429/upload failures)
 #
 # Every step writes a small JSON report so the run is auditable from the repo.
 
@@ -21,9 +21,9 @@ on:
   workflow_dispatch:
     inputs:
       kernels:
-        description: "How many top public kernels to harvest"
+        description: "How many top public kernels to harvest (10 for the requested corpus)"
         required: false
-        default: "25"
+        default: "10"
         type: string
       max_portfolios:
         description: "Maximum portfolios to verify"
@@ -33,7 +33,7 @@ on:
       salts:
         description: "Comma-separated verification salts (first one is the ranking salt)"
         required: false
-        default: ",private-1"
+        default: ",private-1,private-2,private-3"
         type: string
       stage_a_shots_x:
         description: "invsqrt shots-per-x for verification (multiple of 64)"
@@ -45,13 +45,8 @@ on:
         required: false
         default: "102400"
         type: string
-      submit:
-        description: "Submit the best archive to Kaggle"
-        required: false
-        default: true
-        type: boolean
       force:
-        description: "Ignore the monotonic and quota guards (still rates-limited by Kaggle)"
+        description: "Ignore the local daily-quota precheck (Kaggle still enforces its hard limit)"
         required: false
         default: false
         type: boolean
@@ -106,13 +101,14 @@ jobs:
             exit 1
           fi
 
-      - name: Restore competition binaries cache
+      - name: Restore competition bundle cache (content-addressed, completeness-checked)
+        id: comp-cache
         uses: actions/cache/restore@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-probe
           restore-keys: |
-            competition-binaries-
+            competition-bundle-complete-v2-
 
       - name: Read-only Kaggle probe
         env:
@@ -138,27 +134,43 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          set -euo pipefail
-          python - <<'PY'
+          set -uo pipefail
+          # Completeness is judged against the full essential list, never two
+          # files: a partial cache used to pass the old gate and then fail much
+          # later inside the verifier with FileNotFoundError/ModuleNotFoundError.
+          python -m vqcc.comp_bundle status
+          python -m vqcc.comp_bundle json || true
+          if python -m vqcc.comp_bundle assert; then
+            echo "competition essentials complete in cache"
+          else
+            echo "::warning::cache partial; downloading the missing essentials"
+            python - <<'PY'
           from pathlib import Path
-          from vqcc.kaggle_client import KaggleClient
+          from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient
 
-          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
-          need = need or not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file()
-          if not need:
-              print("competition essentials already cached")
-              raise SystemExit(0)
+          root = Path("downloads/competition")
+          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+          print(f"missing essentials: {len(missing)} -> {missing[:6]}")
           c = KaggleClient(work_dir=".")
           files = c.download_competition_essentials(output_dir="downloads")
           print(f"downloaded {len(files)} competition files")
           PY
+            python -m vqcc.comp_bundle assert || \
+              echo "::warning::bundle still incomplete (Kaggle 429?); downstream steps may degrade"
+          fi
 
-      - name: Save competition binaries cache
+      - name: Save competition bundle cache (complete key only)
+        # A partial tree must never be saved under the shared/complete key: that
+        # is exactly how a truncated cache shadowed every later job on 2026-12-09.
         if: always()
+        id: comp-cache-key
+        run: python -m vqcc.comp_bundle save-key
+      - name: Save competition bundle cache
+        if: always() && steps.comp-cache-key.outputs.status == 'complete'
         uses: actions/cache/save@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: ${{ steps.comp-cache-key.outputs.key }}
 
       - name: Harvest top public kernel outputs
         env:
@@ -168,7 +180,7 @@ jobs:
           python -m vqcc.harvest \
             --work-dir . \
             --mode assets \
-            --limit "${{ inputs.kernels || '25' }}" \
+            --limit "${{ inputs.kernels || '10' }}" \
             --out-json harvest/harvest_report.json \
             --selection-json harvest/selection.json || true
 
@@ -201,7 +213,7 @@ jobs:
             --out-zip artifacts/submission.zip \
             --summary-out artifacts/verification_summary.json \
             --max-portfolios "${{ inputs.max_portfolios || '40' }}" \
-            --salts "${{ inputs.salts || ',private-1' }}" \
+            --salts "${{ inputs.salts || ',private-1,private-2,private-3' }}" \
             --stage-a-shots-x "${{ inputs.stage_a_shots_x || '64' }}" \
             --stage-a-dqi-shots "${{ inputs.stage_a_dqi_shots || '102400' }}" \
             --stage-a-dfth-shots 4 \
@@ -232,51 +244,35 @@ jobs:
               print(f" {row.get('gm'):.5f}  inv={row.get('invsqrt_sha','')[:10]} dqi={row.get('dqi_sha','')[:10]} dft={row.get('dfthcsos_sha','')[:10]} costs={row.get('costs')}")
           PY
 
-      - name: Submit best archive (guarded)
-        if: inputs.submit
+      - name: Submit best archive (always-submit policy)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
-          # Never burn a daily slot on an archive that is already on the public board
-          # with the same score: the account is shared with other sessions and has a
-          # hard 5-per-UTC-day budget.
-          python - <<'PY'
-          import json, os, sys
-          from pathlib import Path
-          summary = Path("artifacts/verification_summary.json")
-          probe = Path("probe/kaggle_state.json")
-          local = None
-          if summary.is_file():
-              local = json.loads(summary.read_text()).get("worst_salt_gm_score")
-          best = None
-          if probe.is_file():
-              best = (json.loads(probe.read_text()).get("my_submissions") or {}).get("best_public_score")
-          print(f"local worst-salt GM={local} live best public={best}")
-          if local is not None and best is not None and float(local) <= float(best) + 1e-6:
-              print("::notice::archive does not beat the live best public score; skipping upload")
-              Path("artifacts/submission_result.json").write_text(json.dumps({
-                  "submitted": False, "status": "skipped_no_improvement",
-                  "local_worst_salt_gm_score": local, "live_best_public_score": best,
-              }, indent=2) + "\n")
-              sys.exit(0)
-          PY
-          if [ -f artifacts/submission_result.json ] && grep -q skipped_no_improvement artifacts/submission_result.json; then
-            echo "skipped: no improvement"
-            exit 0
-          fi
+          # The user requested unconditional submission of the highest-scoring
+          # verified archive.  Do not compare against the incumbent public score
+          # and do not silently skip a non-improving archive.  arena_submit still
+          # requires a four-salt, SHA-pinned Stage B summary and enforces Kaggle's
+          # hard daily limit unless force explicitly overrides the local precheck.
+          test -s artifacts/submission.zip
+          test -s artifacts/verification_summary.json
           ARGS=(--zip artifacts/submission.zip
                 --state state/best_submission.json
                 --out artifacts/submission_result.json
                 --poll-timeout 2700
-                --summary artifacts/verification_summary.json)
+                --summary artifacts/verification_summary.json
+                --allow-duplicate)
           if [ "${{ inputs.force }}" = "true" ]; then
             ARGS+=(--ignore-quota)
           fi
-          python -m vqcc.arena_submit "${ARGS[@]}" || {
-            echo "::warning::arena_submit reported a non-zero status"
-            exit 0
-          }
+          set +e
+          python -m vqcc.arena_submit "${ARGS[@]}"
+          STATUS=$?
+          set -e
+          if [ "${STATUS}" -ne 0 ]; then
+            echo "::error::arena_submit exited ${STATUS}; see artifacts/submission_result.json"
+          fi
+          exit "${STATUS}"
 
       - name: Upload artifacts
         if: always()
