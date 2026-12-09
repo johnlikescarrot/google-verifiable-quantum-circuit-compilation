@@ -172,27 +172,20 @@ jobs:
             exit 0
           fi
           # Exit 3 means "the best verified archive already reproduces the recorded
-          # Kaggle score": that is a *decision*, not an error, and the always-submit
-          # staging step below handles it. The job must never go red here, because
-          # every later step (including the upload) would be skipped.
+          # Kaggle score": a *decision*, not an error, and the always-submit staging
+          # step handles it. The job must never go red here, because every later
+          # step (including the upload) would be skipped.
+          set +e
           PYTHONPATH=src python -m vqcc.finalize_submission \
             --artifacts artifacts \
             --out artifacts/submission.zip \
             --summary-out artifacts/verification_summary.json \
             --report artifacts/finalize_report.json
-          echo "finalize_submission exit=$?"
+          RC=$?
+          set -e
+          echo "finalize_submission exit=${RC}"
           if [ -f artifacts/finalize_report.json ]; then
-            python - <<'PY'
-          import json
-          d = json.load(open("artifacts/finalize_report.json"))
-          print("upload:", d.get("upload"))
-          print("reason:", d.get("reason"))
-          b = d.get("best") or {}
-          print("best:", b.get("source"), b.get("worst_salt_gm_score"))
-          u = d.get("best_unpinned")
-          if u:
-              print("highest-GM unpinned:", u.get("source"), u.get("worst_salt_gm_score"))
-          PY
+            python -c "import json; d=json.load(open('artifacts/finalize_report.json')); b=d.get('best') or {}; u=d.get('best_unpinned'); print('upload:', d.get('upload')); print('reason:', d.get('reason')); print('best:', b.get('source'), b.get('worst_salt_gm_score')); print('highest-GM unpinned:', (u or {}).get('source'), (u or {}).get('worst_salt_gm_score'))"
           fi
           exit 0
 
@@ -283,7 +276,7 @@ jobs:
           # *always submit the highest verified archive*, so stage the highest-GM
           # byte-pinned 4-salt Stage-B Release ourselves.
           PYTHONPATH=src python - <<'PY'
-          import json, shutil, subprocess, tempfile
+          import json, shutil, subprocess, tempfile, time
           from pathlib import Path
 
           REQUIRED = {"", "private-1", "private-2", "private-3"}
@@ -302,6 +295,21 @@ jobs:
               if isinstance(obj, list):
                   releases.extend(obj)
 
+          def _download(tag, pattern, dest, attempts=3):
+              last = None
+              for _ in range(attempts):
+                  try:
+                      subprocess.run(
+                          ["gh", "release", "download", tag, "-p", pattern,
+                           "-D", str(dest), "--clobber"],
+                          check=True, capture_output=True, text=True,
+                      )
+                      return
+                  except Exception as exc:  # noqa: BLE001
+                      last = exc
+                      time.sleep(5)
+              raise last
+
           tmp = Path(tempfile.mkdtemp(prefix="stage1-"))
           best = None
           for rel in releases:
@@ -314,11 +322,7 @@ jobs:
               dest = tmp / tag
               dest.mkdir(parents=True, exist_ok=True)
               try:
-                  subprocess.run(
-                      ["gh", "release", "download", tag, "-p", "verification_summary.json",
-                       "-D", str(dest), "--clobber"],
-                      check=True, capture_output=True, text=True,
-                  )
+                  _download(tag, "verification_summary.json", dest)
                   summary = json.loads((dest / "verification_summary.json").read_text())
               except Exception as exc:  # noqa: BLE001
                   print(f"skip {tag}: unreadable summary ({exc})")
@@ -340,11 +344,7 @@ jobs:
               raise SystemExit("no pinned 4-salt Release archive found")
           gm, tag, sha, summary_path = best
           print(f"selected {tag} (worst-salt GM {gm:.8f}, sha256 {sha[:12]})")
-          subprocess.run(
-              ["gh", "release", "download", tag, "-p", "submission.zip",
-               "-D", "artifacts", "--clobber"],
-              check=True,
-          )
+          _download(tag, "submission.zip", Path("artifacts"))
           shutil.copyfile(summary_path, "artifacts/verification_summary.json")
           Path("artifacts/selection.json").write_text(
               json.dumps({"source": f"release:{tag}", "worst_salt_gm_score": gm,
