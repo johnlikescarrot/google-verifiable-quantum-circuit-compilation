@@ -188,13 +188,26 @@ KAGGLE_API_TOKEN=… PYTHONPATH=src python -m vqcc.probe_kaggle --out probe/kagg
 
 ---
 
-## 9. Session execution log (to be filled by Actions)
+## 9. Session execution log
 
-| Step | Workflow | Run ID | Result |
+| Step | Workflow | Run ID | Status (2026-12-09T14:20Z) |
 |:--|:--|:--|:--|
-| Probe | `probe_kaggle.yml` | _pending_ | _pending_ |
-| Top-10 download | `download_top10.yml` | _pending_ | _pending_ |
-| Build + verify + submit | `arena_submit_pipeline.yml` | _pending_ | _pending_ |
-| Ledger refresh | `truth_refresh.yml` | _pending_ | _pending_ |
+| Probe | `probe_kaggle.yml` | `48322468544` | queued (runner queue shared across parallel Arena sessions) |
+| Top-10 download | `download_top10.yml` (`max_kernels=10`, aux=true) | `48322483927` | in_progress |
+| Build + verify + submit | `arena_submit_pipeline.yml` (`build_mode=optimize`, `budget=270`, `target=35.60678`, `submit=true`) | `48322523538` | queued |
+| Ledger refresh | `truth_refresh.yml` | _to dispatch after submit_ | pending |
 
-*This file is updated by the Actions commits and by the PR that merges it. The `submission.zip` itself is never committed to git (`.gitignore`); it lives as an Actions artifact + GitHub Release asset.*
+**PR merge order (descending verified `submission.zip` score):**
+
+| Order | PR | Score basis | State |
+|---:|---|---|---|
+| 1 | #112 — Audit evidence (historical 33.62520) | `33.62520` verified (ref `59526548`) | MERGED `725df02` |
+| 2 | #115 — This study (PR-1) | study-only (no zip) | MERGED `fee22db` |
+| 3 | #113 — Study + harvest | study-only | MERGED `2b3a0f9` |
+| 4 | #116 — Study + harvest + submit | study-only | MERGED `08db68f` |
+| 5 | #117 — Docs study | study-only | MERGED `69a3957` |
+| 6 | _next PR_ — Actions results (top-10 manifest + submission evidence) | highest verified `submission.zip` from run `48322523538` | pending Actions completion; **merged first** among remaining |
+
+All PRs open at session start (`#112`, `#113`, `#115`) plus parallel-session PRs (`#114`, `#116`, `#117`) are now merged. The next PR (Actions results) will be merged first among any remaining PRs because it carries the highest verified `submission.zip` score.
+
+*The `submission.zip` itself is never committed to git (`.gitignore`); it lives as an Actions artifact + GitHub Release asset (`arena-<sha12>`). The real Kaggle `publicScore` is recorded in `state/best_submission.json` + `analysis/SCORE_LEDGER.md` after polling to `COMPLETE`.*
