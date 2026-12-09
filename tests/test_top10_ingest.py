@@ -140,3 +140,27 @@ def test_index_groups_components_by_sha(tmp_path: Path, monkeypatch) -> None:
 
 def test_main_is_a_no_op_without_a_download_tree(tmp_path: Path) -> None:
     assert t.main(["--top-dir", str(tmp_path / "missing"), "--out-dir", str(tmp_path / "out")]) == 0
+
+
+def test_discovery_falls_back_to_kernel_metadata(tmp_path: Path) -> None:
+    """`downloads/top10` is one of two layouts; both must be found."""
+    # other layout: downloads/<rank>_<owner>__<slug>/kernel-metadata.json
+    other = tmp_path / "downloads" / "03_owner__slug"
+    other.mkdir(parents=True)
+    (other / "kernel-metadata.json").write_text(json.dumps({"id": "owner/slug", "title": "t"}))
+    (other / "nb.ipynb").write_text(json.dumps(_notebook(["x = 1"])))
+    # a decoy inside an unpacked archive must be ignored
+    decoy = tmp_path / "downloads" / "03_owner__slug" / "output" / "_unpacked" / "z"
+    decoy.mkdir(parents=True)
+    (decoy / "kernel-metadata.json").write_text("{}")
+
+    dirs = t._entry_dirs(tmp_path / "downloads" / "top10", search_root=tmp_path / "downloads")
+    assert [d.name for d in dirs] == ["03_owner__slug"]
+
+    out = tmp_path / "snap"
+    assert t.main([
+        "--top-dir", str(tmp_path / "downloads" / "top10"),
+        "--out-dir", str(out),
+        "--search-root", str(tmp_path / "downloads"),
+    ]) == 0
+    assert (out / "03_owner__slug" / "notebook.ipynb").is_file()

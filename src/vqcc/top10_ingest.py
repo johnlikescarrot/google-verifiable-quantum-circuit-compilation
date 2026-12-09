@@ -118,10 +118,27 @@ def _tail_text(path: Path, limit: int = LOG_TAIL_BYTES) -> str:
     return f"{head}\n... [truncated {len(data) - limit} bytes] ...\n{tail}"
 
 
-def _entry_dirs(top_dir: Path) -> list[Path]:
-    if not top_dir.is_dir():
+def _entry_dirs(top_dir: Path, *, search_root: Path | None = None) -> list[Path]:
+    """Kernel directories to snapshot.
+
+    ``downloads/top10`` is the layout ``fetch_top_kernels`` writes; when a run
+    used the other client entry point the trees can land anywhere under
+    ``downloads/``, so fall back to discovering every directory that carries a
+    ``kernel-metadata.json`` and rank them by their ``NN_`` prefix.
+    """
+    if top_dir.is_dir():
+        found = sorted(p for p in top_dir.iterdir() if p.is_dir())
+        if found:
+            return found
+    root = search_root or top_dir.parent
+    if not root.is_dir():
         return []
-    return sorted(p for p in top_dir.iterdir() if p.is_dir())
+    seen: dict[str, Path] = {}
+    for meta in root.rglob("kernel-metadata.json"):
+        if "_unpacked" in meta.parts or "_staging" in meta.parts:
+            continue
+        seen.setdefault(meta.parent.name, meta.parent)
+    return sorted(seen.values(), key=lambda p: p.name)
 
 
 def _pick_notebook(entry_dir: Path) -> Path | None:
@@ -411,11 +428,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--out-dir", default="analysis/top10_entries", help="git snapshot dir")
     ap.add_argument("--max-text-bytes", type=int, default=DEFAULT_MAX_TEXT_BYTES)
     ap.add_argument("--max-entries", type=int, default=10)
+    ap.add_argument(
+        "--search-root",
+        default="downloads",
+        help="fallback tree scanned for kernel-metadata.json when --top-dir is empty",
+    )
     args = ap.parse_args(argv)
 
     top_dir = Path(args.top_dir)
     out_root = Path(args.out_dir)
-    dirs = _entry_dirs(top_dir)[: max(1, args.max_entries)]
+    search_root = Path(args.search_root) if args.search_root else Path("downloads")
+    dirs = _entry_dirs(top_dir, search_root=search_root)[: max(1, args.max_entries)]
     if not dirs:
         print(f"::warning::no downloaded entries under {top_dir}; nothing to ingest")
         return 0

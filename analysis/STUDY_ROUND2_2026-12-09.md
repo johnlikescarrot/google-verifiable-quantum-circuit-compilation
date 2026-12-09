@@ -270,3 +270,86 @@ The request asks for the PRs to be **merged and ordered by the score of the
 
 A PR is never merged on the strength of a *claimed* score in a notebook title;
 only the ledger's `verified` class counts.
+
+---
+
+## 10. Addendum (2026-12-09 14:4xZ): the ingest ran, and what it exposed
+
+Two facts learned after this study was first written, both measured — neither is
+a forecast:
+
+### 10.1 The ten highest-scoring entries download fine; their text output is tiny
+
+`Top-10 Ingest (contents into git)` run
+[48323940632](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48323940632)
+completed with `entries=10 skipped=0`. `analysis/top10_manifest.json` (on `main`)
+records all ten entries with `output_status = ok`, a notebook **and** a run log
+each. The complete uploaded artifact is **41 KB**: the entries publish their
+circuits only inside `submission.zip` (the binaries are `~151 MB` each and are
+git-ignored here), plus small receipts (`verification.json`, `ASTRA_HANDOFF.json`,
+`receipt.json`, `dqi-verification.json`). Entry `#5`
+(`ozertuu/…-sota-apex`) is the only one that also lists raw
+`submission/dfthcsos/angle_k_*.kmb` members.
+
+Consequence for the ingest order: `vqcc.kaggle_client` writes the trees but only
+`analysis/top10_manifest.json` is committed, while `vqcc.top10_ingest` snapshots
+`downloads/top10`. If the snapshot step finds no `top10/` tree (the client's other
+entry point can lay the same directories out directly under `downloads/`), it now
+falls back to discovering every `kernel-metadata.json` under `--search-root`
+(ignoring `_unpacked/`), so the run cannot silently produce an empty index. This
+was the one gap between "downloaded" and "readable in the repo"; it is closed.
+
+### 10.2 The Kaggle credential is the live blocker — a 401, not a plumbing bug
+
+`vqcc.kaggle_auth` was added because `Arena Solve` 48322633098 died in 1 s inside
+`KaggleApi.authenticate()` with *"Authentication required"* while
+`KAGGLE_API_TOKEN` was present in the environment. A dedicated diagnosis
+(`analysis/KAGGLE_AUTH_DIAG.json`, PR #132, workflow run 48324342931) then settled
+the cause:
+
+| Transport | Result |
+| :--- | :--- |
+| REST (`Authorization: Bearer <token>`) — `competition_data_list`, `kernels_list`, `competition_metadata` | **HTTP 401 `{"code":401,"message":"Unauthenticated"}`** on all three, in 0.05–0.16 s |
+| `kaggle` SDK `2.2.5` → `KaggleApi.authenticate()` | `SystemExit: 1` (`kaggle_api_extended.py:1509`) |
+| token shape | present, length 37, prefix `KGAT` |
+
+So the failure is **credential rejection, not model plumbing**: the 37-character
+`KGAT…` token in the repository secret is not accepted by Kaggle. It also explains
+why every probe since 2026-12-09T14:17Z is `degraded` with *all* sections
+carried forward, and why `state/best_submission.json` still carries the
+2026-12-08 numbers:
+
+| Probe | Fresh? | Note |
+| :--- | :--- | :--- |
+| 2026-12-08T05:42Z (`5a1ca48`) | **yes** | last fully successful probe |
+| 2026-12-09T14:17Z / 14:29Z | no | `carried_forward_from` = all sections |
+
+What that costs, exactly:
+
+* `Download and Analyze Top 10` answered `entries=10 skipped=0` from its
+  **manifest** (it degrades) but its competition-data / output listings are
+  429/401-limited, so `unpacked 0 archives` and no circuit bytes landed.
+* `Arena Solve` and `Wide Harvest` die in *Download competition essentials*
+  before verification, so they cannot build an archive at all.
+* `arena_submit` cannot upload: a submission needs the same credential.
+
+This is the first time in this repository's history that the blocker is a **revoked
+or expired account token** rather than a rate limit. Two mitigations are in the
+tree and independent of the token:
+
+1. **Stale-quota safety** — a carried-forward snapshot keeps
+   `my_submissions.today_utc = 2026-12-08` with `today_count = 5`; read
+   literally, "5/5 used today" would have suppressed uploads for the whole new
+   UTC day. `vqcc.evidence.latest_snapshot_age_seconds` /
+   `snapshot_is_stale` now make the upload gates treat a stale snapshot's
+   live-best comparison as advisory instead of blocking.
+2. **Credential agreement** — `vqcc.kaggle_auth.ensure_kaggle_credentials()`
+   writes the token to `~/.kaggle/access_token` (0600, `$HOME` only) before any
+   SDK call, and a redacted preflight step in five workflows logs which
+   credential source the SDK will use. If the secret is replaced with a valid
+   token, the pipelines work without touching the code again.
+
+**What only the account owner can do**: regenerate a Kaggle API token
+(`kaggle.com/settings/api`, then `gh secret set KAGGLE_API_TOKEN`) — or paste it
+in chat — and the next `Arena Solve` / `Wide Harvest` dispatch will harvest,
+verify across salts and upload for real.

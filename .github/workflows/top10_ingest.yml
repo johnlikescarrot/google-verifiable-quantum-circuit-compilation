@@ -148,7 +148,11 @@ jobs:
             --top-dir downloads/top10 \
             --out-dir analysis/top10_entries \
             --max-text-bytes "${{ inputs.max_text_bytes }}" \
-            --max-entries "${{ inputs.max_kernels }}"
+            --max-entries "${{ inputs.max_kernels }}" \
+            --search-root downloads
+          echo "--- snapshot inventory"
+          find analysis/top10_entries -type f | head -40 || true
+          du -sh analysis/top10_entries || true
 
       - name: Refresh the analysis report
         if: ${{ !inputs.probe_only }}
