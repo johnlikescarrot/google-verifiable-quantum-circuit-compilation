@@ -1,0 +1,42 @@
+{
+  "kaggle_token": {
+    "present": true,
+    "length": 37,
+    "prefix4": "KGAT",
+    "looks_like_access_token": true,
+    "first_char_class": "alnum"
+  },
+  "legacy_key": {
+    "username_present": false,
+    "key_present": false,
+    "key_length": 0,
+    "usable": false
+  },
+  "routes": {
+    "leaderboard_bearer": {
+      "status": 401,
+      "ok": false,
+      "error_body": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+    },
+    "leaderboard_basic": {
+      "skipped": "no credential"
+    },
+    "submissions_bearer": {
+      "status": 401,
+      "ok": false,
+      "error_body": "{\"code\":401,\"message\":\"Unauthenticated\"}"
+    },
+    "submissions_basic": {
+      "skipped": "no credential"
+    },
+    "introspect": {
+      "status": 404,
+      "error_body": "\r\n\r\n<!DOCTYPE html>\r\n<html lang=\"en\">\r\n\r\n<head>\r\n  <title>Kaggle: Your Home for Data Science</title>\r\n  <meta charset=\"utf-8\" />\r\n    <meta name=\"robots\" content=\"index, follow\" />\r\n  <meta name=\"description\" content=\"Discover what actually works in AI. Join millions of builders, researchers, and la"
+    }
+  },
+  "verdict": {
+    "working_routes": [],
+    "any_credential_works": false,
+    "action": "replace_KAGGLE_API_TOKEN_secret"
+  }
+}
