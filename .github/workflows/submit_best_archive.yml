@@ -222,6 +222,32 @@ jobs:
           set -e
           if [ "${STATUS}" != "0" ]; then
             echo "::error::arena_submit exited ${STATUS} (see artifacts/submit.log)"
+            # Actions logs and artifacts live outside the sandbox's egress, so a
+            # red step with an unreadable log is indistinguishable from a silent
+            # no-op. Persist the reason on the branch itself (small, redacted --
+            # arena_submit never prints the token).
+            mkdir -p analysis/rounds
+            {
+              echo "# Submission attempt failed (run ${GITHUB_RUN_ID}, $(date -u +%Y-%m-%dT%H:%M:%SZ))"
+              echo
+              echo "\`arena_submit\` exited \`${STATUS}\` after selecting"
+              echo "\`$(sha256sum artifacts/submission.zip 2>/dev/null | cut -c1-12)\`"
+              echo "(\`$(python -c "import json;print(json.load(open('artifacts/verification_summary.json')).get('worst_salt_gm_score'))" 2>/dev/null)\` local GM)."
+              echo
+              echo '```'
+              tail -c 4000 artifacts/submit.log 2>/dev/null || echo "(no submit.log)"
+              echo '```'
+            } > analysis/rounds/SUBMIT_FAILURE_${GITHUB_RUN_ID}.md
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "analysis/rounds/SUBMIT_FAILURE_${GITHUB_RUN_ID}.md" || true
+            if ! git diff --cached --quiet; then
+              git commit -m "ci(submit): persist the upload rejection reason [skip ci]" || true
+              for i in 1 2 3; do
+                git pull --rebase origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
+                if git push origin "HEAD:${GITHUB_REF_NAME}"; then break; fi
+              done
+            fi
             exit "${STATUS}"
           fi
 

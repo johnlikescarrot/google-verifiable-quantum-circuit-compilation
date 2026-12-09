@@ -188,3 +188,30 @@ def test_summary_from_asset_rejects_blank_scores_and_non_dicts(tmp_path: Path):
     assert va.summary_from_asset(path) is None
     path.write_text("not json", encoding="utf-8")
     assert va.summary_from_asset(path) is None
+
+
+def test_every_pipeline_release_prefix_is_eligible() -> None:
+    """The audit must see the archives the pipelines actually publish.
+
+    Regression: only ``candidate-/arena-/submission-`` tags were considered, so
+    ``apex-`` (the highest local GM, 33.62514), ``solve-``, ``record-`` and
+    ``wide-`` archives were invisible to the ledger and to
+    ``vqcc.select_submission``, which then picked an older, lower-scoring release.
+    """
+    from vqcc.verified_archives import CANDIDATE_PREFIXES, is_candidate_tag
+
+    for tag in (
+        "candidate-38c9c78a3a5d",
+        "arena-38c9c78a3a5d",
+        "submission-38c9c78a3a5d",
+        "apex-f0585759e2f1",
+        "solve-f0585759e2f1",
+        "record-dec6310efcbc",
+        "wide-abc123",
+        "signoff-abc123",
+    ):
+        assert is_candidate_tag(tag), tag
+    # hand-made / unrelated tags stay ignored
+    for tag in ("v1.0", "release-notes", "", "APEX-f0585759e2f1"):
+        assert not is_candidate_tag(tag), tag
+    assert "apex-" in CANDIDATE_PREFIXES
