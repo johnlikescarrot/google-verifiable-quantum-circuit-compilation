@@ -34,6 +34,13 @@ on:
         required: false
         default: ",private-1,private-2,private-3"
         type: string
+  # Keep the "always submit the highest verified archive" contract live without a
+  # human dispatch: once a day, re-select the best passing Release and attempt the
+  # upload.  While `KAGGLE_API_TOKEN` is rejected by Kaggle (see
+  # analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md) the run records the refusal and
+  # exits green; the first run after the token is rotated submits the archive.
+  schedule:
+    - cron: "41 3 * * *"
       publish:
         description: "Publish the archive as submission-<sha12> (disable for a submission-only attempt)"
         required: false
