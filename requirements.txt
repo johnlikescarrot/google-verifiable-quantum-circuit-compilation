@@ -5,3 +5,7 @@ pyyaml>=6.0
 scipy>=1.14.0
 requests>=2.32.0
 pytest>=8.0.0
+# Runtime algebra for the dfthcsos weights/gauge/refit optimizers and the
+# ANF/jsweep loader chain (vqcc.optimizers imports `kickmix` at call time;
+# without it the weights leg errors and the downstream legs stay skipped).
+kickmix>=1.0.0
