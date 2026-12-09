@@ -7,7 +7,7 @@ name: Archive Complete Top-10 Kaggle Submissions
 # blobs, so it cannot substantiate an "ALL submissions" claim.  This workflow:
 #
 #   1. downloads the ten highest-scoring code entries, notebooks, logs, metadata,
-#      competition inputs, and every listed session output;
+#      competition inputs, every listed session output, and referenced sources;
 #   2. hashes every downloaded file, including unpacked submission members;
 #   3. stores each distinct file once in a content-addressed blob store while
 #      retaining an explicit mapping for all ten entries;
@@ -26,10 +26,25 @@ on:
         default: "10"
         type: string
       download_aux_sources:
-        description: "Also fetch referenced dataset/kernel sources (optional; not required to preserve the ten submissions)"
+        description: "Fetch referenced dataset/kernel inputs and related files"
         required: false
-        default: false
+        default: true
         type: boolean
+      max_aux_seconds:
+        description: "Wall-clock budget for referenced dataset/kernel sources"
+        required: false
+        default: "900"
+        type: string
+      max_aux_kernels:
+        description: "Maximum referenced kernels to fetch"
+        required: false
+        default: "50"
+        type: string
+      max_aux_datasets:
+        description: "Maximum referenced datasets to fetch"
+        required: false
+        default: "50"
+        type: string
       retention_days:
         description: "Actions artifact retention"
         required: false
@@ -77,24 +92,105 @@ jobs:
             exit 1
           fi
 
-      - name: Restore competition-binaries cache
-        id: cache_restore
+      - name: Restore complete competition bundle
         uses: actions/cache/restore@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-archive
           restore-keys: |
-            competition-binaries-
+            competition-bundle-complete-v2-
+
+      - name: Ensure every essential competition input is present
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if python -m vqcc.comp_bundle assert; then
+            exit 0
+          fi
+          python - <<'PY'
+          import time
+          from vqcc.kaggle_client import KaggleClient
+
+          client = KaggleClient(work_dir=".")
+          last = None
+          for attempt in (1, 2, 3, 4):
+              try:
+                  files = client.download_competition_essentials(output_dir="downloads")
+                  print(f"Downloaded/verified {len(files)} essential competition files.")
+                  last = None
+                  break
+              except Exception as exc:  # noqa: BLE001 - retried, then reported
+                  last = exc
+                  print(f"essential download attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                  time.sleep(30 * attempt)
+          if last is not None:
+              raise SystemExit(f"essential competition inputs unavailable: {last}")
+          PY
+          python -m vqcc.comp_bundle assert
+
+      - name: Save complete competition bundle cache
+        id: comp-cache-key
+        run: python -m vqcc.comp_bundle save-key
+
+      - name: Cache the complete competition bundle
+        if: always() && steps.comp-cache-key.outputs.status == 'complete'
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: ${{ steps.comp-cache-key.outputs.key }}
 
       - name: Download all ten code entries and every listed output
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          AUX_ENABLED: ${{ inputs.download_aux_sources }}
+          AUX_SECONDS: ${{ inputs.max_aux_seconds || '900' }}
+          AUX_KERNELS: ${{ inputs.max_aux_kernels || '50' }}
+          AUX_DATASETS: ${{ inputs.max_aux_datasets || '50' }}
+          LIMIT: ${{ inputs.limit || '10' }}
         run: |
           set -o pipefail
           mkdir -p artifacts analysis
-          AUX_FLAG="--skip-aux-sources"
-          if [ "${{ inputs.download_aux_sources }}" = "true" ]; then
-            AUX_FLAG=""
+          cat > /tmp/check_complete_top10.py <<'PY'
+          import json
+          from pathlib import Path
+
+          manifest_path = Path("analysis/top10_manifest.json")
+          manifest = json.loads(manifest_path.read_text())
+          entries = manifest.get("entries") or []
+          if len(entries) != 10:
+              raise SystemExit(f"expected 10 entries, got {len(entries)}")
+          bad = []
+          missing = []
+          for entry in entries:
+              if entry.get("output_status") != "ok":
+                  bad.append(entry.get("ref"))
+              for key in ("notebook_path", "metadata_path", "log_path"):
+                  rel = entry.get(key)
+                  if rel and not Path(rel).is_file():
+                      missing.append(rel)
+              for item in entry.get("output_files") or []:
+                  rel = item.get("local_path")
+                  if rel and not Path(rel).is_file():
+                      missing.append(rel)
+          if bad:
+              raise SystemExit(f"entries without complete outputs: {bad}")
+          if missing:
+              raise SystemExit(f"missing downloaded files: {missing[:8]}")
+          if not manifest.get("competition_files"):
+              files = []
+              for path in sorted(Path("downloads/competition").rglob("*")):
+                  if path.is_file():
+                      files.append({"name": path.relative_to("downloads/competition").as_posix(),
+                                    "local_path": path.as_posix(), "size_bytes": path.stat().st_size})
+              manifest["competition_files"] = files
+              manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+          print(f"confirmed {len(entries)} entries, {len(manifest.get('competition_files') or [])} competition files, "
+                f"and {sum(len(v or []) for v in (manifest.get('auxiliary_sources') or {}).values())} auxiliary source records")
+          PY
+          AUX_ARGS=(--skip-aux-sources)
+          if [ "${AUX_ENABLED:-true}" = "true" ]; then
+            AUX_ARGS=(--max-aux-seconds "${AUX_SECONDS}" --max-aux-kernels "${AUX_KERNELS}" --max-aux-datasets "${AUX_DATASETS}")
           fi
           ok=0
           for attempt in 1 2 3 4; do
@@ -103,8 +199,10 @@ jobs:
                 --work-dir . \
                 --output-dir downloads \
                 --manifest analysis/top10_manifest.json \
-                --limit "${{ inputs.limit || '10' }}" \
-                ${AUX_FLAG} 2>&1 | tee artifacts/complete_download.log; then
+                --limit "${LIMIT}" \
+                --skip-competition \
+                "${AUX_ARGS[@]}" 2>&1 | tee artifacts/complete_download.log \
+              && python /tmp/check_complete_top10.py; then
               ok=1
               break
             fi
@@ -115,25 +213,6 @@ jobs:
             echo "::error::Complete top-10 download failed after four attempts."
             exit 1
           fi
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          manifest = json.loads(Path("analysis/top10_manifest.json").read_text())
-          entries = manifest.get("entries") or []
-          if len(entries) != 10:
-              raise SystemExit(f"expected 10 entries, got {len(entries)}")
-          bad = [e.get("ref") for e in entries if e.get("output_status") != "ok"]
-          if bad:
-              raise SystemExit(f"entries without complete outputs: {bad}")
-          print(f"confirmed {len(entries)} entries and {len(manifest.get('competition_files') or [])} competition files")
-          PY
-
-      - name: Save competition-binaries cache
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: downloads/competition
-          key: competition-binaries-v1
 
       - name: Analyze entries
         run: |
@@ -181,6 +260,9 @@ jobs:
                   if (entry / sub).is_dir():
                       shutil.copytree(entry / sub, dst / entry.name / sub, dirs_exist_ok=True)
               shutil.copy2(entry / "FILES.json", dst / entry.name / "FILES.json")
+          supporting = Path("artifacts/top10_complete/supporting")
+          if supporting.is_dir():
+              shutil.copytree(supporting, dst / "supporting", dirs_exist_ok=True)
           PY
           SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
           while IFS= read -r -d '' f; do
@@ -235,7 +317,8 @@ jobs:
           if summary.is_file():
               data = json.loads(summary.read_text())
               for key in ("entry_count", "file_count", "logical_bytes", "unique_file_count",
-                          "unique_bytes", "text_files", "media_files", "missing_file_count"):
+                          "unique_bytes", "text_files", "media_files", "supporting_file_count",
+                          "missing_file_count"):
                   if key in data:
                       lines.append(f"- **{key}:** `{data[key]}`")
               verification = data.get("verification") or {}

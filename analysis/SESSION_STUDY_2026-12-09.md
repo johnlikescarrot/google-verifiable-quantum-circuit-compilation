@@ -232,3 +232,33 @@ python -m vqcc.auth_diag --out analysis/KAGGLE_AUTH_DIAG.json
 # unit suite (mock-based, no competition binaries)
 PYTHONPATH=src pytest -q -m "not integration" tests/     # 454 passed
 ```
+
+---
+
+## Postscript — reconciled with `main` after the parallel sessions merged
+
+`main` moved a long way while this branch was open (PRs #138 and others, from the
+other Arena sessions working the same competition). Three of their findings matter
+here and are consistent with §7:
+
+1. **The upload path fails identically.** `analysis/SUBMIT_FAILURE.md` records
+   `arena_submit exit=1` with the same interactive banner — the same 401 that
+   `analysis/KAGGLE_AUTH_DIAG.md` isolates to the credential, not to the code.
+2. **A cache bug was masking the credential bug.**
+   `analysis/CACHE_POISONING_2026-12-09.md` documents `competition-binaries-v1`
+   being saved with `if: always()` under a static key plus a two-file
+   completeness gate, so truncated trees were restored and verification died
+   later with `FileNotFoundError`/`ModuleNotFoundError`. Fixed on `main`; it is
+   why several 2026-12-09 verification runs failed "for no reason".
+3. **`analysis/SUBMISSION_REGISTRY.md` ranks every archive.** Nothing in it
+   exceeds `33.62520`. The highest archive *by local GM* that has never been
+   submitted is **`apex-f0585759e2f1` (`f0585759e2f1`, 33.62514367, 2 salts)** —
+   `1.24e-4` above the submitted `38c9c78a3a5d`/`dec6310efcbc`
+   (`33.62501925`, 4 salts). That is the first archive to upload once the token
+   is valid, and it should be re-verified over four salts first; on the
+   leaderboard it is expected to land on the same 4-decimal value.
+
+So the ordering for the resume path in §9 becomes: rotate the secret → dispatch a
+four-salt verification of `apex-f0585759e2f1` → upload it only if it passes every
+salt → then spend the remaining slots on any genuinely new archive, never on
+re-uploading a known `33.62520`.
