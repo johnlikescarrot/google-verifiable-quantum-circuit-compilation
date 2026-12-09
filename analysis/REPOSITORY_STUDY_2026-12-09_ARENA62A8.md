@@ -16,7 +16,8 @@ The evidence in the checkout does **not** support a score above `35.60678`:
 | Evidence class | Best value | Archive / reference | Meaning |
 | :--- | ---: | :--- | :--- |
 | Kaggle `COMPLETE` public score | **33.6252** | refs `59500120`, `59501251`, `59502377`, `59525614`, `59526421`, `59526548` | Real leaderboard result for this account |
-| Best local four-salt worst-case GM found | **33.62514367311312** | `solve-f0585759e2f1` | Official-verifier screening result; not a Kaggle score |
+| Best local two-salt screening GM found | **33.62514367311312** | `solve-f0585759e2f1` | Higher local screen, but only 2/4 salts; not submittable |
+| Best fully verified four-salt archive | **33.62501924877879** | `record-dec6310efcbc` | All four salts pass; same portfolio already scored 33.62520 on Kaggle |
 | Requested target | **35.60678** | public #1 observed 2026-12-08 | Not achieved |
 
 The gap is `1.058931x` in GM, or `1.187418x` in the product of the three task costs.
@@ -289,13 +290,13 @@ gh workflow run archive_top10_complete.yml --ref arena/62a8b7bc-google-verifiabl
 gh workflow run arena_solve.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \
   -f kernels=10 -f salts=',private-1,private-2,private-3'
 
-# exact W/H2_I gauge and razor-edge search on the best verified archive
+# exact W/H2_I gauge and razor-edge search on the higher local screening archive
 gh workflow run lambda_gauge.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \
   -f release_tag=solve-f0585759e2f1 -f target_gm=35.60678
 
-# submit the best verified archive and poll Kaggle
+# always submit the best fully verified four-salt archive and poll Kaggle
 gh workflow run submit_best_archive.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \
-  -f source=release -f release_tag=solve-f0585759e2f1 -f submit=true
+  -f source=release -f release_tag=record-dec6310efcbc -f submit=true
 ```
 
 ## 10. Evidence index

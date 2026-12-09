@@ -43,3 +43,9 @@ def test_submission_failure_is_reported_and_fails_the_job():
     assert "::error::arena_submit exited" in step
     assert 'exit "${STATUS}"' in step
     assert 'exit 0' not in step
+
+
+def test_lambda_gauge_defaults_to_the_fully_verified_four_salt_archive():
+    text = (WORKFLOW.parent / "lambda_gauge.yml").read_text(encoding="utf-8")
+    assert 'default: "record-dec6310efcbc"' in text
+    assert 'default: "solve-f0585759e2f1"' not in text
