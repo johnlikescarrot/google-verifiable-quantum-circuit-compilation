@@ -304,12 +304,13 @@ gh workflow run submit_best_archive.yml --ref arena/62a8b7bc-google-verifiable-q
 | Claim | Primary evidence |
 | :--- | :--- |
 | Account best and submission history | `probe/kaggle_state.json`, `state/best_submission.json`, `analysis/SCORE_LEDGER.*` |
-| Best local archive | Release `solve-f0585759e2f1` and its `verification_summary.json` |
+| Best local screening archive (2/4 salts) | Release `solve-f0585759e2f1` and its `verification_summary.json` |
+| Best fully verified archive (4/4 salts) | Release `record-dec6310efcbc` and its `verification_summary.json` |
 | Exact score arithmetic | `src/vqcc/score_model.py`, `analysis/OPTIMIZATION_PLAN.md` |
 | Public corpus contents | `analysis/top10_manifest.json`, `analysis/ANALYSIS_REPORT.md`, `analysis/top10_bundle_report.json` |
 | Circuit bottlenecks | `analysis/PER_TASK_BREAKDOWN.md`, `analysis/CIRCUIT_ANATOMY.md`, `analysis/MECHANISM_AUDIT_2026-12-08.md` |
 | Closed InvSqrt/DQI levers | `analysis/COMPACT_PROBE.*`, `analysis/PORTFOLIO_SEARCH_RESULT_2026-12-08.md` |
 | DF-THC exact sensitivity | `analysis/LAMBDA_SENSITIVITY.json`, `analysis/LAMBDA_MEASURED_2026-12-08.md` |
 | Superseded / negative Lambda routes | `analysis/RECORD_CEILING_PROOF_2026-12-08.md`, `analysis/LAMBDA_REFIT_2026-12-08.md` |
-| This session's exact W search | `analysis/RAZOR_REFIT.md`, `analysis/razor_refit.json` |
-| This session's Kaggle result | `analysis/rounds/submission-<run-id>.json`, refreshed ledger |
+| This session's exact W search | blocked: `analysis/lambda_gauge.json` records missing official verifier sources; no razor report was produced |
+| This session's Kaggle result | `analysis/SESSION_EXECUTION_2026-12-09_ARENA62A8.md`; submit run `48330710260` failed before a receipt existed |
