@@ -1,3 +1,6 @@
+Competition binaries and verifiers already present; skipping Kaggle competition download.
+Candidates present before backfill: {'invsqrt': 0, 'dqi': 0, 'dfthcsos': 0}
+Backfilling missing candidates directly from Kaggle top-10 kernels...
 Authentication required to call the Kaggle API.
 
 First, you will need a Kaggle account. You can sign up at
@@ -34,3 +37,61 @@ and supply it to the CLI in one of these ways:
 
   Option B: API token file
     Save the token to ~/.kaggle/access_token
+::warning::kaggle SDK authentication attempt 1/3 failed (SystemExit); retrying in 15s
+Authentication required to call the Kaggle API.
+
+First, you will need a Kaggle account. You can sign up at
+  https://www.kaggle.com/account/login
+
+Recommended: log in with OAuth via a web-based authorization flow.
+No token to manage; credentials are cached locally for you.
+    kaggle auth login
+
+If you'd rather not use OAuth, generate an API token at
+  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+and supply it to the CLI in one of these ways:
+
+  Option A: Environment variable
+    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+
+  Option B: API token file
+    Save the token to ~/.kaggle/access_token
+::warning::kaggle SDK authentication attempt 2/3 failed (SystemExit); retrying in 30s
+Authentication required to call the Kaggle API.
+
+First, you will need a Kaggle account. You can sign up at
+  https://www.kaggle.com/account/login
+
+Recommended: log in with OAuth via a web-based authorization flow.
+No token to manage; credentials are cached locally for you.
+    kaggle auth login
+
+If you'd rather not use OAuth, generate an API token at
+  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+and supply it to the CLI in one of these ways:
+
+  Option A: Environment variable
+    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+
+  Option B: API token file
+    Save the token to ~/.kaggle/access_token
+Traceback (most recent call last):
+  File "/tmp/dl_backfill.py", line 65, in <module>
+    client.run_download(
+    ~~~~~~~~~~~~~~~~~~~^
+        output_dir="downloads",
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+        download_aux_sources=False,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1330, in run_download
+    entries = self.fetch_top_kernels(output_dir=output_dir, limit=limit)
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 862, in fetch_top_kernels
+    api = self.authenticate()
+  File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 548, in authenticate
+    raise RuntimeError(
+    ...<4 lines>...
+    )
+RuntimeError: KAGGLE_API_TOKEN was rejected by the Kaggle API (HTTP 401 on competitions/data/list). The Actions secret is expired or revoked: rotate the token at https://www.kaggle.com/settings/api and update the repository secret KAGGLE_API_TOKEN.
