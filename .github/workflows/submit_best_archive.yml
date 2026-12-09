@@ -283,6 +283,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Commit state, ledger and the submission record
+        continue-on-error: true
         if: always()
         run: |
           set -euo pipefail

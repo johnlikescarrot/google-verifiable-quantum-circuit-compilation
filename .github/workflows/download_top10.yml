@@ -103,6 +103,7 @@ jobs:
           fi
 
       - name: Save competition-binaries cache (always, so partial downloads resume)
+        continue-on-error: true
         if: always()
         uses: actions/cache/save@v4
         with:
@@ -110,6 +111,7 @@ jobs:
           key: competition-binaries-v1
 
       - name: Commit download diagnostics to branch on failure
+        continue-on-error: true
         if: failure()
         run: |
           set -euo pipefail
