@@ -183,7 +183,6 @@ jobs:
         if: inputs.run_refit
         run: |
           set -uo pipefail
-          DIR="$(cat downloads/archive/dfthcsos_dir.txt)"
           PYTHONPATH=src python -m vqcc.tools.lambda_search_runner refit \
             > artifacts/lambda_refit.log 2>&1 || true
           if [ ! -f artifacts/lambda_refit.json ]; then

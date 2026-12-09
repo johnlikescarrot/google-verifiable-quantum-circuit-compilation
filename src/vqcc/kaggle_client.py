@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, TypeVar
+from urllib.parse import quote
 
 import requests
 
@@ -54,6 +55,10 @@ DEFAULT_MIN_FREE_DISK_BYTES = 3 * 1024 * 1024 * 1024  # 3 GB min free disk guard
 DEFAULT_MAX_SOURCE_BYTES = int(1.5 * 1024 * 1024 * 1024)  # 1.5 GB per-source cap
 DEFAULT_BUNDLE_MAX_BYTES = 440 * 1024 * 1024  # < 450 MB Actions artifact cap
 CHUNK_SIZE = 1024 * 1024  # 1 MiB streaming chunks
+# Raw Bearer REST surface (the same api/v1 namespace probe_kaggle uses). The
+# SDK's introspective auth path can fail while this surface keeps accepting the
+# same KAGGLE_API_TOKEN, so downloads fall back to it per file.
+REST_API_BASE = "https://www.kaggle.com/api/v1"
 _RETRYABLE_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 # Kaggle rate-limits per API token, and several harvest runs can share one
@@ -389,6 +394,75 @@ def _discover_candidates(output_dir: Path, work_dir: Path) -> dict[str, list[dic
     return candidates
 
 
+def _whoami_username(token: str, session: Any | None = None) -> str | None:
+    """Best-effort username lookup on the raw Bearer REST surface."""
+    sess = session or requests.Session()
+    try:
+        resp = sess.get(
+            f"{REST_API_BASE}/me",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=60,
+        )
+        if resp.status_code == 200:
+            data = resp.json() or {}
+            for key in ("userName", "username", "name"):
+                value = data.get(key)
+                if isinstance(value, str) and value:
+                    return value
+    except Exception:  # noqa: BLE001 - username is cosmetic for these calls
+        return None
+    return None
+
+
+def build_authenticated_kaggle_api(token: str | None = None, session: Any | None = None) -> Any:
+    """Return a usable ``KaggleApi`` even when SDK introspection refuses the token.
+
+    Complements :meth:`KaggleClient.authenticate` for callers outside the client
+    (``submission_guard``, ``submit_archive``). The kaggle SDK's
+    ``authenticate()`` validates the token against
+    ``api.kaggle.com/api/v1/oauth2/introspect`` and *exits the whole process*
+    (``print_auth_help()`` + ``exit(1)``) when that endpoint cannot confirm it,
+    even when the data plane still accepts the same bearer token (raw REST
+    against ``www.kaggle.com/api/v1`` keeps working). Every call this package
+    makes goes through the data plane, so on that path the token is configured
+    directly instead of failing the run.
+    """
+    tok = (token if token is not None else os.environ.get("KAGGLE_API_TOKEN", "")).strip()
+    if not tok:
+        raise RuntimeError(
+            "KAGGLE_API_TOKEN environment variable is missing or empty. "
+            "Set KAGGLE_API_TOKEN before invoking KaggleClient."
+        )
+
+    # Newer SDK builds only consume the token from ~/.kaggle/access_token.
+    from vqcc.kaggle_auth import ensure_kaggle_credentials
+
+    ensure_kaggle_credentials(token=tok)
+
+    # Lazy import so unit tests using mocked `api` do not trigger kaggle.__init__ auto-auth.
+    from kaggle.api.kaggle_api_extended import KaggleApi
+
+    api = KaggleApi()
+    try:
+        api.authenticate()
+    except (SystemExit, Exception) as exc:  # noqa: BLE001 - documented fallback below
+        username = _whoami_username(tok, session) or "kaggle-api-token-user"
+        try:
+            api._load_config()
+        except Exception:  # noqa: BLE001 - config is optional for token auth
+            pass
+        api.config_values[api.CONFIG_NAME_TOKEN] = tok
+        api.config_values[api.CONFIG_NAME_USER] = username
+        api.config_values[api.CONFIG_NAME_AUTH_METHOD] = "access_token"
+        api._authenticated = True
+        print(
+            "kaggle SDK introspective auth unavailable "
+            f"({type(exc).__name__}); configured KAGGLE_API_TOKEN directly "
+            f"for data-plane calls (user={username})."
+        )
+    return api
+
+
 class KaggleClient:
     """Wrapper over Kaggle SDK/API v2.2.5 enforcing token auth, pagination, and disk budgets."""
 
@@ -558,6 +632,42 @@ class KaggleClient:
             "format problem; re-run the workflow."
         )
 
+    def _rest_download_competition_file(self, file_name: str, comp_dir: Path) -> dict[str, Any]:
+        """Download one competition file over the raw Bearer REST surface.
+
+        Mirrors ``api.competition_download_file(..., unzip=True)``: zip payloads
+        are extracted into ``comp_dir``; anything else lands at
+        ``comp_dir / file_name`` (nested names such as ``kickmix/kickmix.so``
+        keep their layout).
+        """
+        token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
+        if not token:
+            raise RuntimeError(
+                "KAGGLE_API_TOKEN missing; cannot REST-download competition file " + file_name
+            )
+        from urllib.parse import quote
+
+        comp_dir.mkdir(parents=True, exist_ok=True)
+        url = (
+            f"{REST_API_BASE}/competitions/data/download/{COMPETITION_SLUG}/"
+            f"{quote(file_name, safe='/')}"
+        )
+        self.http_session.headers.setdefault("Authorization", f"Bearer {token}")
+        dest = comp_dir / file_name
+        info = self._stream_download(url, dest)
+        # Zip parity with the SDK's unzip=True flag.
+        try:
+            with dest.open("rb") as fh:
+                magic = fh.read(4)
+        except OSError:
+            magic = b""
+        if magic[:2] == b"PK":
+            with zipfile.ZipFile(dest) as zf:
+                zf.extractall(comp_dir)
+        info["name"] = file_name
+        info["local_path"] = _rel_path(dest, self.work_dir)
+        return info
+
     def _stream_download(
         self,
         url: str,
@@ -691,17 +801,24 @@ class KaggleClient:
                 ok, reason = self.budget.check_available(comp_dir, total_bytes)
                 if not ok:
                     raise RuntimeError(f"Competition download stopped for {file_name}: {reason}")
-                _retry_kaggle_call(
-                    lambda fn=file_name: api.competition_download_file(
-                        COMPETITION_SLUG,
-                        file_name=fn,
-                        path=str(comp_dir),
-                        quiet=True,
-                        unzip=True,
-                    ),
-                    sleep_fn=self._sleep_fn,
-                    **KAGGLE_DATA_RETRY,
-                )
+                try:
+                    _retry_kaggle_call(
+                        lambda fn=file_name: api.competition_download_file(
+                            COMPETITION_SLUG,
+                            file_name=fn,
+                            path=str(comp_dir),
+                            quiet=True,
+                            unzip=True,
+                        ),
+                        sleep_fn=self._sleep_fn,
+                        **KAGGLE_DATA_RETRY,
+                    )
+                except Exception as exc:  # noqa: BLE001 - fall back to raw Bearer REST
+                    print(
+                        f"SDK download failed for {file_name} "
+                        f"({type(exc).__name__}: {exc}); retrying via REST fallback"
+                    )
+                    self._rest_download_competition_file(file_name, comp_dir)
                 actual_size = target.stat().st_size if target.exists() else total_bytes
                 self.budget.record(actual_size)
                 downloaded.append(
@@ -751,16 +868,23 @@ class KaggleClient:
                     }
                 )
                 continue
-            _retry_kaggle_call(
-                lambda fn=file_name: api.competition_download_file(
-                    COMPETITION_SLUG,
-                    file_name=fn,
-                    path=str(comp_dir),
-                    quiet=True,
-                    unzip=True,
-                ),
-                sleep_fn=self._sleep_fn,
-            )
+            try:
+                _retry_kaggle_call(
+                    lambda fn=file_name: api.competition_download_file(
+                        COMPETITION_SLUG,
+                        file_name=fn,
+                        path=str(comp_dir),
+                        quiet=True,
+                        unzip=True,
+                    ),
+                    sleep_fn=self._sleep_fn,
+                )
+            except Exception as exc:  # noqa: BLE001 - fall back to raw Bearer REST
+                print(
+                    f"SDK download failed for {file_name} "
+                    f"({type(exc).__name__}: {exc}); retrying via REST fallback"
+                )
+                self._rest_download_competition_file(file_name, comp_dir)
             actual_size = target.stat().st_size if target.exists() else 0
             self.budget.record(actual_size)
             downloaded.append(

@@ -376,15 +376,12 @@ class KaggleSubmissionClient:
         return {"Authorization": "Basic " + base64.b64encode(raw).decode()}
 
     def _build_kaggle_api(self) -> Any:
-        from vqcc.kaggle_auth import ensure_kaggle_credentials  # noqa: PLC0415
-        from kaggle.api.kaggle_api_extended import KaggleApi  # type: ignore
+        # Shared helper survives the SDK's introspection exit(1) by configuring
+        # the bearer token directly (see vqcc.kaggle_client). It materialises
+        # ~/.kaggle/access_token first via vqcc.kaggle_auth.
+        from vqcc.kaggle_client import build_authenticated_kaggle_api
 
-        # Materialise KAGGLE_API_TOKEN in ~/.kaggle/access_token first: newer SDK
-        # builds do not consume the bare environment variable.
-        ensure_kaggle_credentials(token=self._token)
-        api = KaggleApi()
-        api.authenticate()
-        return api
+        return build_authenticated_kaggle_api(token=self._token)
 
     def _build_kagglesdk_client(self) -> Any:
         import kagglesdk  # type: ignore
