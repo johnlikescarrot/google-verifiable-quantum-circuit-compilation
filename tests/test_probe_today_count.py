@@ -252,3 +252,31 @@ def test_rate_limited_history_still_uploads_when_guards_are_overridden(tmp_path)
     assert result["submission_history_source"] == "unavailable"
     assert "429" in result["submission_history_error"]
     assert client.submitted_with == [str(zip_path)]
+
+
+def test_failed_upload_still_writes_a_result_file(tmp_path, monkeypatch) -> None:
+    """A failure must leave a machine-readable record, not just a red step.
+
+    2026-12-09: every failed always-submit run wrote *no* submission_result.json,
+    so the reason for the failure was lost with the (unretrievable) logs.
+    """
+    from vqcc import arena_submit
+
+    out = tmp_path / "result.json"
+
+    def _boom(**kwargs):  # noqa: ANN003, ANN202 - test double
+        raise RuntimeError("All Kaggle submission transports failed (rest=invalid archive)")
+
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_" + "0" * 32)
+    monkeypatch.setattr(arena_submit, "submit_archive", _boom)
+    argv = [
+        "--zip", str(tmp_path / "submission.zip"),
+        "--state", str(tmp_path / "state.json"),
+        "--out", str(out),
+        "--dry-run",
+    ]
+    assert arena_submit.main(argv) == 1
+    data = json.loads(out.read_text())
+    assert data["submitted"] is False
+    assert "invalid archive" in data["error"]
+    assert data["status"] == "exception"

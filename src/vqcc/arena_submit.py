@@ -428,6 +428,34 @@ def _retry_after_seconds(exc: Exception) -> float | None:
     return None
 
 
+def _write_failure(
+    args: argparse.Namespace, status: str, message: str, code: int
+) -> int:
+    """Persist a machine-readable record of a *failed* attempt.
+
+    The 2026-12-09 runs wrote nothing at all when ``submit_archive`` raised, so the
+    upload attempt left no trace beyond one truncated annotation -- and a truncated
+    annotation is not enough to tell a 429 from a validation failure. The full
+    message (the three transports' errors) now lands in the result file.
+    """
+    result = {
+        "competition": getattr(args, "competition", COMPETITION_SLUG),
+        "archive": str(getattr(args, "zip", "")),
+        "submitted": False,
+        "status": status,
+        "error": message[:4000],
+        "checked_at_utc": _iso(_now_utc()),
+    }
+    out = getattr(args, "out", None)
+    if out is not None:
+        try:
+            Path(out).parent.mkdir(parents=True, exist_ok=True)
+            Path(out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        except OSError as exc:  # never mask the original failure
+            print(f"::warning::could not write {out}: {exc}", file=sys.stderr)
+    return code
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Always-submit Kaggle uploader for a verified archive")
     p.add_argument("--zip", type=Path, required=True, help="submission.zip to upload")
@@ -486,16 +514,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     except ArenaSubmitError as exc:
         print(f"::error::{exc}", file=sys.stderr)
-        return 1
+        return _write_failure(args, "error", f"{type(exc).__name__}: {exc}", 1)
     except MissingTokenError as exc:
         print(f"::error::{exc}", file=sys.stderr)
-        return 2
+        return _write_failure(args, "error", f"{type(exc).__name__}: {exc}", 2)
     except Exception as exc:  # noqa: BLE001 - an unhandled traceback hides the cause
         print(
             f"::error::arena_submit failed: {type(exc).__name__}: {exc}",
             file=sys.stderr,
         )
-        return 1
+        return _write_failure(args, "exception", f"{type(exc).__name__}: {exc}", 1)
     text = json.dumps(result, indent=2)
     print(text)
     if args.out is not None:
