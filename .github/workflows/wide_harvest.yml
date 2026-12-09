@@ -153,6 +153,7 @@ jobs:
             --root downloads/competition \
             --repo "${{ github.repository }}" \
             --release-tag verifier-bundle \
+            --kaggle-seconds 240 \
             --out analysis/COMPETITION_BUNDLE.json
 
       - name: Publish the bundle report (always)

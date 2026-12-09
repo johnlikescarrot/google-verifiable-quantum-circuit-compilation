@@ -56,18 +56,45 @@ def missing_members(root: Path, names: Sequence[str] = COMPETITION_ESSENTIAL_FIL
     return out
 
 
-def _try_kaggle(root_parent: Path, names: Sequence[str]) -> list[str]:
-    """Attempt the missing members through the Kaggle API. Returns still-missing."""
-    if not names:
-        return []
-    try:
-        from vqcc.kaggle_client import KaggleClient
+def _try_kaggle(root: Path, names: Sequence[str], *, deadline_s: float = 0.0) -> list[str]:
+    """Attempt the missing members through the Kaggle API. Returns still-missing.
 
-        client = KaggleClient(work_dir=str(root_parent))
-        client.download_competition_essentials(output_dir=str(root_parent / "downloads"), names=tuple(names))
-    except BaseException as exc:  # noqa: BLE001 - any API failure (incl. SystemExit) falls through
-        print(f"kaggle essentials attempt failed: {type(exc).__name__}: {str(exc)[:300]}")
-    return missing_members(root_parent / "downloads" / "competition", names)
+    ``root`` is the ``.../competition`` directory itself. ``download_competition_essentials``
+    appends ``competition/`` to its ``output_dir``, so the *parent* must be passed as
+    an absolute path -- passing a relative one re-resolves it against ``work_dir`` and
+    writes to ``<work_dir>/downloads/competition`` instead (the bug that made an
+    earlier version of this module "download" into a directory nobody read).
+
+    The Kaggle quota is shared with every concurrent session, so one attempt in a
+    3-minute window is usually a 429. ``deadline_s`` keeps retrying the *remaining*
+    files until the budget is spent; each successful file is already on disk and is
+    skipped on the next pass, so progress accumulates rather than restarting.
+    """
+    import time
+
+    start = time.monotonic()
+    sleep_s = 20.0
+    remaining = list(names)
+    while remaining:
+        try:
+            from vqcc.kaggle_client import KaggleClient
+
+            client = KaggleClient(work_dir=str(root.parent.parent))
+            client.download_competition_essentials(
+                output_dir=str(root.parent.resolve()), names=tuple(remaining)
+            )
+        except BaseException as exc:  # noqa: BLE001 - any API failure (incl. SystemExit) falls through
+            print(f"kaggle essentials attempt failed: {type(exc).__name__}: {str(exc)[:300]}")
+        remaining = missing_members(root, remaining)
+        if not remaining:
+            break
+        if time.monotonic() - start + sleep_s > deadline_s:
+            break
+        print(f"kaggle: {len(remaining)} file(s) still missing; retrying in {sleep_s:.0f}s")
+        time.sleep(sleep_s)
+        sleep_s = min(sleep_s * 1.5, 120.0)
+        remaining = missing_members(root, remaining)
+    return remaining
 
 
 def _download_release_asset(tag: str, asset: str, dest_dir: Path, repo: str | None) -> Path | None:
@@ -173,6 +200,7 @@ def restore(
     repo: str | None = None,
     use_kaggle: bool = True,
     prefer_release: bool = True,
+    kaggle_seconds: float = 0.0,
     asset_dir: Path | None = None,
 ) -> dict[str, object]:
     """Make ``root`` contain every essential competition file if at all possible."""
@@ -207,7 +235,7 @@ def restore(
         nonlocal missing
         if not missing or not use_kaggle:
             return
-        missing = _try_kaggle(root.parent, missing)
+        missing = _try_kaggle(root, missing, deadline_s=kaggle_seconds)
         report["layers"].append({"layer": "kaggle", "missing_after": list(missing)})
 
     # The Release asset is 34 KB and needs no Kaggle quota, so take it first and
@@ -232,6 +260,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--asset", default=DEFAULT_ASSET)
     parser.add_argument("--repo", default=None, help="owner/repo for gh release download")
     parser.add_argument("--no-kaggle", action="store_true", help="skip the Kaggle layer entirely")
+    parser.add_argument(
+        "--kaggle-seconds",
+        type=float,
+        default=0.0,
+        help="keep retrying the Kaggle layer for this long (0 = a single attempt)",
+    )
     parser.add_argument(
         "--kaggle-first",
         action="store_true",
@@ -266,6 +300,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             repo=args.repo,
             use_kaggle=not args.no_kaggle,
             prefer_release=not args.kaggle_first,
+            kaggle_seconds=args.kaggle_seconds,
         )
     except BaseException as exc:  # noqa: BLE001 - the report must survive any failure
         # A crash here is exactly the information the next reader needs, and the
