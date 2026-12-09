@@ -1059,3 +1059,72 @@ def test_round5_cancelled_or_failed_live_record_triggers_fresh_submit(
     assert len(client.submitted) == 1
     assert decision.approved is True
     assert completed == fresh_complete
+
+
+# ---------------------------------------------------------------------------
+# 2026-12-09: the "always submit" path was dead on GitHub runners
+# ---------------------------------------------------------------------------
+def test_should_fallback_matches_the_kaggle_cli_login_banner() -> None:
+    """`KaggleApi()` raises the CLI *login banner*, not a typed auth error.
+
+    On a runner where only ``KAGGLE_API_TOKEN`` is set, `kaggle` refuses with
+    "Authentication required to call the Kaggle API. ... kaggle auth login".
+    No needle in the original list matched that text, so `submit_file` treated
+    it as a hard failure and the bearer-token transports were never tried.
+    """
+    client = KaggleSubmissionClient(token="KGAT" + "_fake_unit_test_token_123456")
+    banner = (
+        "Authentication required to call the Kaggle API.\n\n"
+        "First, you will need a Kaggle account. You can sign up at\n"
+        "  https://www.kaggle.com/account/login\n\n"
+        "  Option A: Environment variable\n"
+        "    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx\n"
+        "  Option B: API token file\n"
+        "    Save the token to ~/.kaggle/access_token\n"
+    )
+    assert client._should_fallback(ValueError(banner)) is True
+    # A genuine competition-side rejection must still NOT trigger a fallback.
+    assert client._should_fallback(RuntimeError("Submission quota exceeded")) is False
+
+
+def test_submit_file_reaches_the_rest_transport_after_the_login_banner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    zip_path = tmp_path / "submission.zip"
+    _write_dummy_zip(zip_path)
+    client = KaggleSubmissionClient(token="KGAT" + "_fake_unit_test_token_123456")
+    monkeypatch.setattr(
+        client,
+        "_build_kaggle_api",
+        MagicMock(side_effect=ValueError("Authentication required to call the Kaggle API.")),
+    )
+    monkeypatch.setattr(
+        client,
+        "_build_kagglesdk_client",
+        MagicMock(side_effect=ImportError("kagglesdk missing")),
+    )
+    monkeypatch.setattr(
+        client,
+        "_rest_resumable_submit_file",
+        MagicMock(return_value=SubmitReceipt(ref=59599999, transport="rest_bearer_resumable")),
+    )
+    receipt = client.submit_file(
+        zip_path, "msg", "google-verifiable-quantum-circuit-compilation"
+    )
+    assert receipt.ref == 59599999
+    assert receipt.transport == "rest_bearer_resumable"
+
+
+def test_legacy_basic_headers_are_optional(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = KaggleSubmissionClient(token="KGAT" + "_fake_unit_test_token_123456")
+    monkeypatch.delenv("KAGGLE_USERNAME", raising=False)
+    monkeypatch.delenv("KAGGLE_KEY", raising=False)
+    assert client._legacy_basic_headers is None
+    monkeypatch.setenv("KAGGLE_USERNAME", "johnlikescarrot")
+    monkeypatch.setenv("KAGGLE_KEY", "abc123")
+    headers = client._legacy_basic_headers
+    assert headers is not None
+    import base64
+
+    expected = base64.b64encode(b"johnlikescarrot:abc123").decode()
+    assert headers["Authorization"] == "Basic " + expected
