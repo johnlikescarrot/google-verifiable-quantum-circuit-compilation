@@ -1,0 +1,485 @@
+# job log for run 48326503991
+48326503991 Archive Complete Top-10 Kaggle Submissions completed/failure arena/52b534e5-google-verifiable-quantum-circ workflow_dispatch
+
+archive	Download all ten code entries and every listed output	﻿2026-12-09T14:43:35.6437246Z ##[group]Run set -o pipefail
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6437662Z ^[[36;1mset -o pipefail^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6437958Z ^[[36;1mmkdir -p artifacts analysis^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6438279Z ^[[36;1mAUX_FLAG="--skip-aux-sources"^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6438576Z ^[[36;1mif [ "false" = "true" ]; then^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6438859Z ^[[36;1m  AUX_FLAG=""^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6439099Z ^[[36;1mfi^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6439300Z ^[[36;1mok=0^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6439526Z ^[[36;1mfor attempt in 1 2 3 4; do^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6439896Z ^[[36;1m  echo "=== complete top-10 download attempt ${attempt} ==="^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6440326Z ^[[36;1m  if python -m vqcc.kaggle_client \^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6440653Z ^[[36;1m      --work-dir . \^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6440948Z ^[[36;1m      --output-dir downloads \^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6441308Z ^[[36;1m      --manifest analysis/top10_manifest.json \^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6441652Z ^[[36;1m      --limit "10" \^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6442002Z ^[[36;1m      ${AUX_FLAG} 2>&1 | tee artifacts/complete_download.log; then^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6442404Z ^[[36;1m    ok=1^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6442625Z ^[[36;1m    break^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6442846Z ^[[36;1m  fi^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6443128Z ^[[36;1m  tail -n 12 artifacts/complete_download.log || true^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6443637Z ^[[36;1m  sleep $((60 * attempt))^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6444063Z ^[[36;1mdone^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6444366Z ^[[36;1mif [ "${ok}" != "1" ]; then^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6444772Z ^[[36;1m  echo "::error::Complete top-10 download failed after four attempts."^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6445188Z ^[[36;1m  exit 1^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6445403Z ^[[36;1mfi^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6445870Z ^[[36;1mpython - <<'PY'^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6446279Z ^[[36;1mimport json^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6446689Z ^[[36;1mfrom pathlib import Path^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6447389Z ^[[36;1mmanifest = json.loads(Path("analysis/top10_manifest.json").read_text())^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6447870Z ^[[36;1mentries = manifest.get("entries") or []^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6448214Z ^[[36;1mif len(entries) != 10:^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6448593Z ^[[36;1m    raise SystemExit(f"expected 10 entries, got {len(entries)}")^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6449090Z ^[[36;1mbad = [e.get("ref") for e in entries if e.get("output_status") != "ok"]^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6449471Z ^[[36;1mif bad:^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6449798Z ^[[36;1m    raise SystemExit(f"entries without complete outputs: {bad}")^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6450440Z ^[[36;1mprint(f"confirmed {len(entries)} entries and {len(manifest.get('competition_files') or [])} competition files")^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6450990Z ^[[36;1mPY^[[0m
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6483601Z shell: /usr/bin/bash -e {0}
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6483896Z env:
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6484190Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6484691Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6485160Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6485767Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6486193Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6486623Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6487165Z   KAGGLE_API_TOKEN: ***
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6487419Z ##[endgroup]
+archive	Download all ten code entries and every listed output	2026-12-09T14:43:35.6573659Z === complete top-10 download attempt 1 ===
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8837130Z Traceback (most recent call last):
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8854762Z   File "<frozen runpy>", line 203, in _run_module_as_main
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8856154Z   File "<frozen runpy>", line 88, in _run_code
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8857674Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1560, in <module>
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8859194Z     raise SystemExit(main())
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8859617Z                      ~~~~^^
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8860883Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1545, in main
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8862512Z     manifest = client.run_download(
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8862967Z         output_dir=args.output_dir,
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8863389Z     ...<6 lines>...
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8863778Z         aux_max_datasets=args.max_aux_datasets,
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8864231Z     )
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8865461Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1320, in run_download
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8867210Z     comp_files = self.download_competition_files(output_dir=output_dir)
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8868806Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 650, in download_competition_files
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8870190Z     api = self.authenticate()
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8871465Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 540, in authenticate
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8872811Z     raise RuntimeError(
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8873162Z     ...<4 lines>...
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8873492Z     )
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8874956Z RuntimeError: KAGGLE_API_TOKEN was rejected by the Kaggle API (HTTP 401 on competitions/data/list). The Actions secret is expired or revoked: rotate the token at https://www.kaggle.com/settings/api and update the repository secret KAGGLE_API_TOKEN.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8876947Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8877321Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8877564Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8878137Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8878469Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8878777Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8879467Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8880018Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8880237Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8880463Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8881225Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8881951Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8882312Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8882486Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8883115Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8883655Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8883816Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8884232Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8884766Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8885125Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8885372Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8886114Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8886447Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8886745Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8887452Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8888014Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8888236Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8888458Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8889178Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8889930Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8890263Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8890650Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8891267Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8891800Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8891963Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8892399Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8916477Z ##[warning]kaggle SDK authentication attempt 1/3 failed (SystemExit); retrying in 15s
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8927524Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8927920Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8928178Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8928750Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8929065Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8929370Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8930057Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8930584Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8930799Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8931044Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8931745Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8932434Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8932761Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8932924Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8933539Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8934042Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8934191Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8934612Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8936540Z ##[warning]kaggle SDK authentication attempt 2/3 failed (SystemExit); retrying in 30s
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8937963Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8938323Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8938565Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8939133Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8939454Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8939756Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8940453Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8940978Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8941197Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8941424Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8942121Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8942819Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8943150Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8943328Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8943977Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8944464Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8944625Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.8945047Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9401574Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9402365Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9402677Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9402977Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9403915Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9404640Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9404901Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9405029Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9405487Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9406162Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9406281Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:44:21.9406611Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:45:21.9445945Z === complete top-10 download attempt 2 ===
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8774267Z Traceback (most recent call last):
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8783691Z   File "<frozen runpy>", line 203, in _run_module_as_main
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8784744Z   File "<frozen runpy>", line 88, in _run_code
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8786720Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1560, in <module>
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8788899Z     raise SystemExit(main())
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8789504Z                      ~~~~^^
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8791046Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1545, in main
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8792907Z     manifest = client.run_download(
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8801062Z         output_dir=args.output_dir,
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8801584Z     ...<6 lines>...
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8802032Z         aux_max_datasets=args.max_aux_datasets,
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8802553Z     )
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8803997Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1320, in run_download
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8805299Z     comp_files = self.download_competition_files(output_dir=output_dir)
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8807250Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 650, in download_competition_files
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8808943Z     api = self.authenticate()
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8810527Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 540, in authenticate
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8812116Z     raise RuntimeError(
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8812597Z     ...<4 lines>...
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8813001Z     )
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8814714Z RuntimeError: KAGGLE_API_TOKEN was rejected by the Kaggle API (HTTP 401 on competitions/data/list). The Actions secret is expired or revoked: rotate the token at https://www.kaggle.com/settings/api and update the repository secret KAGGLE_API_TOKEN.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8817330Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8820876Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8821267Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8821991Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8822373Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8822765Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8836933Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8837549Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8837906Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8838345Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8839162Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8839829Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8840222Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8840608Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8841091Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8841427Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8841535Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8841843Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8842193Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8842424Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8842590Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8842972Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8843174Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8843372Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8844073Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8844641Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8844980Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8845440Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8846185Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8846667Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8846886Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8846996Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8847433Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8848017Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8848129Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8848420Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8850313Z ##[warning]kaggle SDK authentication attempt 1/3 failed (SystemExit); retrying in 15s
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8852335Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8852815Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8853430Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8854123Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8854511Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8854845Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8855318Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8855935Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8856093Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8856253Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8857092Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8857825Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8858232Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8860757Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8861561Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8862042Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8862168Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8862508Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8864810Z ##[warning]kaggle SDK authentication attempt 2/3 failed (SystemExit); retrying in 30s
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8866969Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8867432Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8867751Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8868448Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8868846Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8869213Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8870070Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8870723Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8871008Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8871293Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8872194Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8873130Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8873573Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8873785Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8874583Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8875222Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8875418Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.8876189Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9462250Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9463067Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9463461Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9463944Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9464806Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9465906Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9466402Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9466640Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9467578Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9468416Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9468684Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:46:07.9469334Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:07.9506846Z === complete top-10 download attempt 3 ===
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0278618Z Traceback (most recent call last):
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0286717Z   File "<frozen runpy>", line 203, in _run_module_as_main
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0287251Z   File "<frozen runpy>", line 88, in _run_code
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0288319Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1560, in <module>
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0289686Z     raise SystemExit(main())
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0289999Z                      ~~~~^^
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0290955Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1545, in main
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0291950Z     manifest = client.run_download(
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0292308Z         output_dir=args.output_dir,
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0292802Z     ...<6 lines>...
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0293113Z         aux_max_datasets=args.max_aux_datasets,
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0293505Z     )
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0297199Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1320, in run_download
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0299001Z     comp_files = self.download_competition_files(output_dir=output_dir)
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0300871Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 650, in download_competition_files
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0302552Z     api = self.authenticate()
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0304502Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 540, in authenticate
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0306288Z     raise RuntimeError(
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0306579Z     ...<4 lines>...
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0306797Z     )
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0307711Z RuntimeError: KAGGLE_API_TOKEN was rejected by the Kaggle API (HTTP 401 on competitions/data/list). The Actions secret is expired or revoked: rotate the token at https://www.kaggle.com/settings/api and update the repository secret KAGGLE_API_TOKEN.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0308763Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0308991Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0309158Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0309527Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0309729Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0309923Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0310370Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0310715Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0310860Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0311010Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0311472Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0311927Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0312147Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0312260Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0312657Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0312978Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0313084Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0313363Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0313712Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0313942Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0314095Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0314459Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0314656Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0314847Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0315287Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0315843Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0316000Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0316147Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0316601Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0317042Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0317253Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0317363Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0317762Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0318070Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0318175Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0318662Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0319847Z ##[warning]kaggle SDK authentication attempt 1/3 failed (SystemExit); retrying in 15s
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0321289Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0321749Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0322045Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0322715Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0323426Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0323819Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0324314Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0324667Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0324825Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0324983Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0325449Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0326183Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0326425Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0326542Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0326946Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0327266Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0327379Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0327663Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0329264Z ##[warning]kaggle SDK authentication attempt 2/3 failed (SystemExit); retrying in 30s
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0330604Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0331064Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0331367Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0332025Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0332380Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0332737Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0333569Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0334233Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0334515Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0334786Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0335898Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0336804Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0337169Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0337368Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0337786Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0338123Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0338232Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0338515Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0816683Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0817446Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0817646Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0817844Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0818479Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0819123Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0819566Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0819777Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0820574Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0821275Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0821511Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:48:54.0822129Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:51:54.0853033Z === complete top-10 download attempt 4 ===
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9478612Z Traceback (most recent call last):
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9486856Z   File "<frozen runpy>", line 203, in _run_module_as_main
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9487419Z   File "<frozen runpy>", line 88, in _run_code
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9488585Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1560, in <module>
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9489722Z     raise SystemExit(main())
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9490060Z                      ~~~~^^
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9491420Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1545, in main
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9492521Z     manifest = client.run_download(
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9492905Z         output_dir=args.output_dir,
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9493262Z     ...<6 lines>...
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9493597Z         aux_max_datasets=args.max_aux_datasets,
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9494147Z     )
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9495173Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1320, in run_download
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9497095Z     comp_files = self.download_competition_files(output_dir=output_dir)
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9500979Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 650, in download_competition_files
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9502616Z     api = self.authenticate()
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9504113Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 540, in authenticate
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9505286Z     raise RuntimeError(
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9505829Z     ...<4 lines>...
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9506114Z     )
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9507385Z RuntimeError: KAGGLE_API_TOKEN was rejected by the Kaggle API (HTTP 401 on competitions/data/list). The Actions secret is expired or revoked: rotate the token at https://www.kaggle.com/settings/api and update the repository secret KAGGLE_API_TOKEN.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9508442Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9508676Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9508837Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9509206Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9509407Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9509597Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9510058Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9510398Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9510548Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9510702Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9511166Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9511626Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9511846Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9511964Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9512378Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9512698Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9512803Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9513091Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9513433Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9513662Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9513821Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9514193Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9514397Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9514584Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9515036Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9515381Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9515768Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9515926Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9516404Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9516854Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9517085Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9517200Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9517598Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9517917Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9518024Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9518301Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9519850Z ##[warning]kaggle SDK authentication attempt 1/3 failed (SystemExit); retrying in 15s
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9521554Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9522028Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9522355Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9523103Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9523449Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9523770Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9524990Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9525782Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9526050Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9526323Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9527202Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9528026Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9528417Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9528622Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9529230Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9529564Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9529675Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9529959Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9532268Z ##[warning]kaggle SDK authentication attempt 2/3 failed (SystemExit); retrying in 30s
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9534136Z Authentication required to call the Kaggle API.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9534595Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9534902Z First, you will need a Kaggle account. You can sign up at
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9535813Z   https://www.kaggle.com/account/login
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9536218Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9536590Z Recommended: log in with OAuth via a web-based authorization flow.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9537457Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9538130Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9538412Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9538683Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9539554Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9540382Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9540783Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9540979Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9541695Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9542287Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9542489Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:39.9542997Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0004425Z No token to manage; credentials are cached locally for you.
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0004982Z     kaggle auth login
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0005173Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0005373Z If you'd rather not use OAuth, generate an API token at
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0006421Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0007005Z and supply it to the CLI in one of these ways:
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0007393Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0007637Z   Option A: Environment variable
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0008387Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0009015Z 
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0009225Z   Option B: API token file
+archive	Download all ten code entries and every listed output	2026-12-09T14:52:40.0009743Z     Save the token to ~/.kaggle/access_token
+archive	Download all ten code entries and every listed output	2026-12-09T14:56:40.0048573Z ##[error]Complete top-10 download failed after four attempts.
+archive	Download all ten code entries and every listed output	2026-12-09T14:56:40.0052081Z ##[error]Process completed with exit code 1.
