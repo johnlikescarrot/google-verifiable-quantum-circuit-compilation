@@ -69,7 +69,7 @@ complete workflow when the requirement is to preserve every submitted file:
 
 ```bash
 gh workflow run archive_top10_complete.yml --ref <branch> \
-  -f limit=10 -f download_aux_sources=false -f retention_days=30
+  -f limit=10 -f download_aux_sources=true -f retention_days=30
 ```
 
 The resulting `top10-complete-<run>` Actions artifact contains:
@@ -78,6 +78,9 @@ The resulting `top10-complete-<run>` Actions artifact contains:
   metadata file, receipt, raw output, and submission ZIP exactly once;
 - `entries/<rank>_<owner>__<slug>/FILES.json` — an explicit mapping for all ten
   entries, including byte-identical submissions that share a blob;
+- `supporting/` — readable competition-input and auxiliary dataset/kernel
+  files; `supporting_files` and `supporting_sources` in the manifest distinguish
+  downloaded files from sources skipped by the configured budget;
 - `text/` and `media/` — readable copies also committed under
   `research/top10/<run>/`; and
 - `manifest.json`, `RESTORE.md`, and a verification report.

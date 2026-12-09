@@ -13,6 +13,7 @@ The staged layout is::
         FILES.json                # every file belonging to this entry
         text/                     # readable notebooks, logs, metadata, receipts
         media/                    # small non-text outputs such as dashboards
+    supporting/                  # readable competition/auxiliary text and media
     RESTORE.md
 
 Unpacked submission members are inventoried and tied to their containing raw
@@ -156,6 +157,7 @@ def build_inventory(work_dir: Path | str, manifest_path: Path | str) -> dict[str
 
     entries: list[dict[str, Any]] = []
     all_records: list[dict[str, Any]] = []
+    all_seen_paths: set[Path] = set()
     for entry in manifest["entries"]:
         if not isinstance(entry, Mapping):
             continue
@@ -169,6 +171,7 @@ def build_inventory(work_dir: Path | str, manifest_path: Path | str) -> dict[str
             if path in seen:
                 continue
             seen.add(path)
+            all_seen_paths.add(path)
             if not path.is_file():
                 records.append(
                     {
@@ -220,6 +223,7 @@ def build_inventory(work_dir: Path | str, manifest_path: Path | str) -> dict[str
                             record["container_member_crc32"] = f"{info.CRC:08x}"
                 records.append(record)
                 seen.add(path)
+                all_seen_paths.add(path)
 
         for record in records:
             record["entry"] = entry_name
@@ -237,6 +241,80 @@ def build_inventory(work_dir: Path | str, manifest_path: Path | str) -> dict[str
             }
         )
         all_records.extend(records)
+
+    # Preserve competition inputs and every downloaded auxiliary dataset/kernel
+    # file as first-class evidence.  The ten entry mappings above remain the
+    # primary audit unit; this section makes the "related files" claim explicit
+    # instead of silently dropping multi-gigabyte supporting sources.
+    supporting_expected: dict[Path, str] = {}
+    for item in manifest.get("competition_files") or []:
+        if not isinstance(item, Mapping):
+            continue
+        rel = item.get("local_path")
+        if isinstance(rel, str) and rel:
+            supporting_expected[_resolve_under(root, rel)] = "competition_input"
+    auxiliary = manifest.get("auxiliary_sources") or {}
+    for kind, role in (("datasets", "auxiliary_dataset"), ("kernels", "auxiliary_kernel")):
+        for source in auxiliary.get(kind) or []:
+            if not isinstance(source, Mapping):
+                continue
+            for rel in source.get("files") or []:
+                if isinstance(rel, str) and rel:
+                    supporting_expected[_resolve_under(root, rel)] = role
+
+    supporting_records: list[dict[str, Any]] = []
+    supporting_seen: set[Path] = set()
+    for path, role in sorted(supporting_expected.items(), key=lambda item: str(item[0])):
+        if path in all_seen_paths or path in supporting_seen:
+            continue
+        supporting_seen.add(path)
+        if not path.is_file():
+            supporting_records.append(
+                {
+                    "role": role,
+                    "path": _relative(path, root),
+                    "name": path.name,
+                    "status": "missing",
+                }
+            )
+            continue
+        record = _file_record(root, path, role=role)
+        record["status"] = "ok"
+        supporting_records.append(record)
+
+    for subdir, role in (
+        ("competition", "competition_input"),
+        ("datasets", "auxiliary_dataset"),
+        ("kernels", "auxiliary_kernel"),
+    ):
+        support_root = root / "downloads" / subdir
+        if not support_root.is_dir():
+            continue
+        for path in sorted(support_root.rglob("*")):
+            if not path.is_file() or path in all_seen_paths or path in supporting_seen:
+                continue
+            supporting_seen.add(path)
+            record = _file_record(root, path, role=role)
+            record["status"] = "ok"
+            supporting_records.append(record)
+
+    supporting_records.sort(key=lambda item: (item.get("role", ""), item.get("path", "")))
+    supporting_sources: list[dict[str, Any]] = []
+    for kind in ("datasets", "kernels"):
+        for source in auxiliary.get(kind) or []:
+            if not isinstance(source, Mapping):
+                continue
+            supporting_sources.append(
+                {
+                    "kind": kind,
+                    "ref": source.get("ref"),
+                    "status": source.get("status"),
+                    "reason": source.get("reason"),
+                    "total_bytes": source.get("total_bytes"),
+                    "file_count": len(source.get("files") or []),
+                }
+            )
+    all_records.extend(supporting_records)
 
     role_counts = Counter(record.get("role", "unknown") for record in all_records)
     role_bytes = Counter()
@@ -263,6 +341,9 @@ def build_inventory(work_dir: Path | str, manifest_path: Path | str) -> dict[str
         "missing_file_count": len(missing),
         "role_counts": dict(sorted(role_counts.items())),
         "role_bytes": dict(sorted(role_bytes.items())),
+        "supporting_file_count": len(supporting_records),
+        "supporting_files": supporting_records,
+        "supporting_sources": supporting_sources,
         "entries": entries,
     }
 
@@ -395,6 +476,46 @@ def stage_evidence(
         )
         staged_entries.append(entry_manifest)
 
+    staged_supporting: list[dict[str, Any]] = []
+    for record in inventory.get("supporting_files", []):
+        rel = record.get("path")
+        if record.get("status") != "ok" or not isinstance(rel, str):
+            staged_supporting.append(record)
+            continue
+        source = _resolve_under(root, rel)
+        if not source.is_file():
+            continue
+        item = dict(record)
+        digest = str(record["sha256"])
+        blob = blob_paths.get(digest)
+        if blob is None:
+            blob = stage / "blobs" / digest / _blob_name(record)
+            _copy_or_link(source, blob)
+            blob_paths[digest] = blob
+            blob_records.append(
+                {
+                    "sha256": digest,
+                    "size_bytes": int(record.get("size_bytes") or source.stat().st_size),
+                    "path": _relative(blob, stage),
+                    "name": source.name,
+                }
+            )
+        item["blob"] = _relative(blob, stage)
+        suffix = source.suffix.lower()
+        if suffix in TEXT_SUFFIXES:
+            target = stage / "supporting" / "text" / f"{record.get('role', 'file')}__{digest[:12]}__{source.name}"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            item["readable_copy"] = _relative(target, stage)
+            text_files += 1
+        elif suffix in MEDIA_SUFFIXES:
+            target = stage / "supporting" / "media" / f"{digest[:12]}__{source.name}"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, target)
+            item["readable_copy"] = _relative(target, stage)
+            media_files += 1
+        staged_supporting.append(item)
+
     global_manifest = {
         "schema": 1,
         "competition": inventory.get("competition"),
@@ -407,6 +528,9 @@ def stage_evidence(
         "unique_file_count": len(blob_records),
         "unique_bytes": sum(int(item["size_bytes"]) for item in blob_records),
         "missing_file_count": inventory.get("missing_file_count"),
+        "supporting_file_count": len(staged_supporting),
+        "supporting_files": staged_supporting,
+        "supporting_sources": inventory.get("supporting_sources", []),
         "blobs": sorted(blob_records, key=lambda item: item["path"]),
         "entries": staged_entries,
         "restore": "RESTORE.md",
@@ -421,7 +545,10 @@ def stage_evidence(
 Every distinct downloaded file is stored once under `blobs/<sha256>/`.  Each
 entry's `FILES.json` maps its original relative path to the canonical blob.
 Byte-identical submissions therefore share one blob but remain separately and
-explicitly listed for all ten ranks.
+explicitly listed for all ten ranks. Competition inputs and auxiliary
+dataset/kernel files are mapped separately in `supporting_files`; skipped
+auxiliary sources remain explicit in `supporting_sources` rather than being
+silently treated as downloaded.
 
 To restore an entry, copy each referenced blob to its original `path` beneath a
 fresh workspace.  Files marked `unpacked_submission` also identify their raw
@@ -442,6 +569,7 @@ re-hash every blob and validate every entry reference.
         "unique_bytes": sum(int(item["size_bytes"]) for item in blob_records),
         "text_files": text_files,
         "media_files": media_files,
+        "supporting_file_count": len(staged_supporting),
         "missing_file_count": inventory.get("missing_file_count"),
     }
 
@@ -511,6 +639,10 @@ def verify_stage(stage_dir: Path | str, *, verify_unpacked: bool = True) -> dict
                 errors.append(f"{entry.get('ref')}: container size mismatch for {member}")
             if expected_crc is not None and f"{info.CRC:08x}" != str(expected_crc):
                 errors.append(f"{entry.get('ref')}: container CRC mismatch for {member}")
+    for item in manifest.get("supporting_files", []):
+        blob = item.get("blob")
+        if blob is not None and not (stage / blob).is_file():
+            errors.append(f"supporting file {item.get('path')}: missing referenced blob {blob}")
     return {
         "ok": not errors,
         "blobs_checked": checked,
