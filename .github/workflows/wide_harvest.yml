@@ -138,23 +138,22 @@ jobs:
           mkdir -p probe artifacts
           python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 60 || echo "::warning::probe failed"
 
-      - name: Download competition essentials (kickmix + verifier sources)
+      - name: Restore competition essentials (kickmix + verifier sources)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python - <<'PY'
-          from pathlib import Path
-          from vqcc.kaggle_client import KaggleClient
-
-          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
-          need = need or not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file()
-          if not need:
-              print("competition essentials already cached")
-              raise SystemExit(0)
-          c = KaggleClient(work_dir=".")
-          files = c.download_competition_essentials(output_dir="downloads")
-          print(f"downloaded {len(files)} competition files")
-          PY
+          set -euo pipefail
+          # Three layers, in order: the Actions cache (already restored), Kaggle,
+          # then the `verifier-bundle` Release. A 429 on the shared token used to
+          # abort the whole solve here; the Release carries the 15 small verifier
+          # modules, so a cache hit plus the Release completes the tree with zero
+          # Kaggle requests.
+          python -m vqcc.restore_verifiers \
+            --root downloads/competition \
+            --repo "${{ github.repository }}" \
+            --release-tag verifier-bundle \
+            --out analysis/COMPETITION_BUNDLE.json
 
       - name: Assert verifier sources are complete
         run: |

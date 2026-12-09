@@ -247,3 +247,39 @@ invariant so the regression cannot come back.
 
 Nothing in this section changes a score: it makes the harness able to reach the
 verifiers at all.
+
+## 11. The repair: a Kaggle-independent verifier restore
+
+The cache gating above stops future poisoning but does not by itself give a run
+the verifier tree, because the shared token really does return 429. The tree is
+nevertheless recoverable without Kaggle:
+
+| Member | Where it already is | Size |
+| :--- | :--- | ---: |
+| `kickmix/kickmix.so` | the 61 MB `competition-binaries-v1` cache | 3.2 MB |
+| `verifiers/dfthcsos/FeMoCo76o113e.fcidump` | same cache | 128 MB |
+| the other **15** modules (`verify.py`, `dfthc_math.py`, …) | Release `verifier-bundle` → `verifier-bundle.tar.gz` | **34 KB** |
+
+`src/vqcc/restore_verifiers.py` (new) composes those layers:
+
+1. inventory `downloads/competition` against `COMPETITION_ESSENTIAL_FILES`;
+2. only for what is missing, try Kaggle (bounded, non-fatal);
+3. for whatever Kaggle still failed to deliver, `gh release download
+   verifier-bundle` and stream **only the needed members** from the tarball to
+   their canonical paths — no archive-supplied path is ever used, so a hostile
+   bundle cannot escape the root;
+4. exit non-zero if anything is still missing, so an incomplete tree can never be
+   cached.
+
+Both solver workflows now call it in place of the old bare download step, with
+`GH_TOKEN` from `secrets.GITHUB_TOKEN` (Release assets do not need the Kaggle
+token at all). This converts the observed failure — *"429 → solve skipped"* —
+into *"429 → verifiers restored from the Release → solve proceeds"*.
+
+Tests: `tests/test_restore_verifiers.py` (6) and
+`tests/test_competition_cache_contract.py` (6). Full mocked suite:
+**482 passed, 7 deselected**.
+
+**This still does not make a `> 35.60678` archive.** It makes the harness able to
+reach the official verifiers, which is the precondition for measuring whether the
+dataset corpus contains a distinct component.
