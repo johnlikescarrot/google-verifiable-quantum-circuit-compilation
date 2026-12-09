@@ -42,6 +42,11 @@ from typing import Any, Mapping, Sequence
 
 from vqcc import REF_COST
 from vqcc.build_submission import pack_submission_zip
+from vqcc.dataset_components import (
+    Materializer,
+    canonical_member_name,
+    discover_components,
+)
 from vqcc.harvest import classify_asset, sha256_file
 from vqcc.score_model import clopper_pearson_upper, repetition_overhead
 from vqcc.verifier_runner import (
@@ -117,6 +122,9 @@ class Component:
     kernels: set[str] = field(default_factory=set)
     score_hint: float = 0.0
     files: list[Path] = field(default_factory=list)
+    #: Filename of the factorization inside ``path``; dataset families use
+    #: ``dfthcsos__submission.npz`` in a flat directory.
+    npz_name: str = "submission.npz"
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -153,8 +161,15 @@ def collect_components(
     *,
     include_sample_submission: bool = False,
     include_download_dirs: bool = True,
+    extra_roots: Sequence[Path] = (),
+    materializer: Materializer | None = None,
 ) -> dict[str, dict[str, Component]]:
-    """Deduplicate the harvest assets into per-task component pools."""
+    """Deduplicate the harvest assets into per-task component pools.
+
+    ``extra_roots`` are scanned with :mod:`vqcc.dataset_components`, so circuit
+    portfolios published as *datasets* (flat ``dfthcsos__*`` families,
+    ``dqi.kmb.xz`` …) enter the cross-product instead of being ignored.
+    """
     pools: dict[str, dict[str, Component]] = {t: {} for t in TASKS}
 
     def _add(task: str, key: str, path: Path, src: str, score: float, kernel: str | None) -> None:
@@ -219,6 +234,27 @@ def collect_components(
                 elif name.startswith("dqi") and name.endswith((".kmb", ".kmx")):
                     kernel = p.parts[len(p.parts) - 4] if len(p.parts) >= 4 else ""
                     _add("dqi", sha256_file(p), p, kernel, 0.0, kernel)
+
+    if extra_roots:
+        discovered = discover_components(
+            [Path(r) for r in extra_roots],
+            materializer=materializer or Materializer(cache_dir=work_dir / "artifacts" / "_xz_cache"),
+        )
+        for task, entries in discovered.items():
+            for entry in entries:
+                path = Path(entry["path"])
+                key = str(entry["key"])
+                src = str(entry.get("source") or path)
+                if task == "dfthcsos":
+                    comp = pools["dfthcsos"].get(key)
+                    if comp is None:
+                        comp = Component(task=task, key=key, path=path.parent, source=src)
+                        pools["dfthcsos"][key] = comp
+                    comp.files = [Path(angle_path) for _m, angle_path in entry["angles"]]
+                    comp.npz_name = Path(entry["path"]).name
+                    comp.source = src
+                else:
+                    _add(task, key, path, src, 0.0, None)
 
     if include_sample_submission:
         sample = work_dir / "downloads" / "competition" / "sample_submission"
@@ -303,9 +339,14 @@ def stage_components(
     dft.mkdir(parents=True, exist_ok=True)
     shutil.copy2(invsqrt.path, stage_dir / "invsqrt.kmb")
     shutil.copy2(dqi.path, stage_dir / "dqi.kmb")
-    shutil.copy2(dfthcsos.path / "submission.npz", dft / "submission.npz")
-    for angle in dfthcsos.files:
-        shutil.copy2(angle, dft / angle.name)
+    shutil.copy2(dfthcsos.path / (dfthcsos.npz_name or "submission.npz"), dft / "submission.npz")
+    for index, angle in enumerate(dfthcsos.files):
+        # Dataset families use flat, prefixed names (`dfthcsos__angle_k_3.kmb`);
+        # the verifier only accepts `angle_k_<n>.kmb`, so normalise on the way in.
+        target_name = canonical_member_name(angle.name) or f"angle_k_{index}.kmb"
+        if not target_name.startswith("angle_k_"):
+            target_name = f"angle_k_{index}.kmb"
+        shutil.copy2(angle, dft / target_name)
     return stage_dir
 
 
@@ -662,6 +703,16 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
     )
     ap.add_argument("--brot-work-dir", default="artifacts/_brot_sweep")
     ap.add_argument("--md-out", default="analysis/PORTFOLIO_SEARCH.md")
+    ap.add_argument(
+        "--extra-root",
+        action="append",
+        default=None,
+        help=(
+            "Additional tree(s) to scan for components (repeatable; default: "
+            "downloads/datasets and downloads/kernels). Pass an empty string to disable."
+        ),
+    )
+    ap.add_argument("--max-xz-mb", type=int, default=2048, help="Per-artifact cap when inflating .xz members")
     args = ap.parse_args(list(argv) if argv is not None else None)
 
     t0 = time.monotonic()
@@ -682,8 +733,21 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
         salts = ["", "private-1"]
     salts = list(dict.fromkeys(salts))
 
+    if args.extra_root is None:
+        extra_roots = [root / "downloads" / "datasets", root / "downloads" / "kernels"]
+    else:
+        extra_roots = [Path(r) for r in args.extra_root if str(r).strip()]
+        extra_roots = [r if r.is_absolute() else root / r for r in extra_roots]
+    extra_roots = [r for r in extra_roots if r.exists()]
+    print(f"dataset roots scanned: {[str(r) for r in extra_roots]}")
     pools = collect_components(
-        root, report, include_sample_submission=bool(args.include_sample_submission)
+        root,
+        report,
+        include_sample_submission=bool(args.include_sample_submission),
+        extra_roots=extra_roots,
+        materializer=Materializer(
+            cache_dir=root / "artifacts" / "_xz_cache", max_bytes=int(args.max_xz_mb) * 1024 * 1024
+        ),
     )
     unique = {t: len(pools[t]) for t in TASKS}
     print(f"unique components: {unique}")

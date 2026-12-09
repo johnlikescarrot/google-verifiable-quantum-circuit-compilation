@@ -936,3 +936,110 @@ def test_output_listing_retry_budget_is_patient() -> None:
     assert max_delay >= 90.0
     worst_case = sum(min(max_delay, base_delay * (2 ** i)) for i in range(attempts - 1))
     assert worst_case >= 300.0
+
+
+# --------------------------------------------------------------------------- #
+# Authentication resilience: SDK introspection vs direct Bearer REST
+# --------------------------------------------------------------------------- #
+def _status_session(status: int, calls: list[str] | None = None):
+    class _Resp:
+        status_code = status
+        text = ""
+
+    class _Sess:
+        def get(self, url, params=None, headers=None, timeout=None, **_kw):
+            if calls is not None:
+                calls.append(url)
+            return _Resp()
+
+    return _Sess()
+
+
+def _install_broken_sdk(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Model the observed SDK behaviour: construction succeeds, authenticate exits.
+
+    ``KaggleApi.authenticate`` calls ``exit(1)`` when token introspection does not
+    confirm the token, and ``SystemExit`` is not an ``Exception``, so the failure
+    escapes every ``except Exception`` in the pipeline.
+    """
+
+    class _BrokenSDK:
+        def __init__(self) -> None:
+            self.config_values: dict[str, str] = {}
+
+        def _load_config(self) -> None:  # pragma: no cover - trivial
+            return None
+
+        def authenticate(self) -> None:
+            raise SystemExit(1)
+
+    from kaggle.api import kaggle_api_extended as _kae
+
+    monkeypatch.setattr(_kae, "KaggleApi", _BrokenSDK)
+
+
+def test_authenticate_falls_back_when_only_sdk_introspection_breaks(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A valid token + broken introspection must still produce a usable client.
+
+    This is the exact failure observed in Actions run 48324342931: the SDK's
+    ``authenticate()`` called ``exit(1)`` while ``www.kaggle.com/api/v1``
+    answered the same token with HTTP 200.
+    """
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_unit_test_token_value")
+    monkeypatch.setattr("vqcc.kaggle_client.AUTH_RETRY_ATTEMPTS", 1)
+    sleeps: list[float] = []
+    client = KaggleClient(work_dir=tmp_path, http_session=_status_session(200), sleep_fn=sleeps.append)
+
+    _install_broken_sdk(monkeypatch)
+    api = client.authenticate()
+    # The fallback client carries the token the SDK would have installed.
+    assert api is not None
+    assert client.api is api
+    assert "KGAT_unit_test_token_value" in str(getattr(api, "config_values", {}))
+
+
+def test_authenticate_raises_actionable_error_on_revoked_token(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """HTTP 401 on REST means the secret is stale: say so, do not blame the network."""
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_revoked_token")
+    monkeypatch.setattr("vqcc.kaggle_client.AUTH_RETRY_ATTEMPTS", 1)
+    client = KaggleClient(work_dir=tmp_path, http_session=_status_session(401), sleep_fn=lambda _s: None)
+
+    _install_broken_sdk(monkeypatch)
+    with pytest.raises(RuntimeError, match="rejected by the Kaggle API"):
+        client.authenticate()
+
+
+def test_authenticate_distinguishes_outage_from_revocation(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_unit_test_token_value")
+    monkeypatch.setattr("vqcc.kaggle_client.AUTH_RETRY_ATTEMPTS", 1)
+    client = KaggleClient(work_dir=tmp_path, http_session=_status_session(503), sleep_fn=lambda _s: None)
+
+    _install_broken_sdk(monkeypatch)
+    with pytest.raises(RuntimeError, match="network/outage"):
+        client.authenticate()
+
+
+def test_rest_token_status_is_none_without_a_token(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
+    client = KaggleClient(work_dir=tmp_path, http_session=_status_session(200))
+    assert client.rest_token_status() is None
+def test_failed_output_download_is_partial_not_ok(tmp_path: Path) -> None:
+    ref = "u/k"
+    api = FakeKaggleApi(
+        [SimpleNamespace(ref=ref, title="K", author="u", last_run_time=None, total_votes=0)],
+        {ref: {"title": "K", "code_file": "k.ipynb", "competition_sources": [COMPETITION_SLUG]}},
+        {ref: [SimpleNamespace(files=[SimpleNamespace(file_name="lost.bin", url="https://example/lost")],
+                               log="available log", next_page_token="")]},
+    )
+    client = KaggleClient(work_dir=tmp_path, api=api, http_session=FakeHTTPSession({}),
+                          min_free_disk_bytes=1024, sleep_fn=lambda _: None)
+    entries = client.fetch_top_kernels(limit=1)
+    assert entries[0]["output_status"] == "partial_output"
+    assert entries[0]["output_files_listed"] == 1
+    assert entries[0]["output_files_failed"] == 1

@@ -72,6 +72,16 @@ KAGGLE_DATA_RETRY: dict[str, float] = {
 _KERNEL_PULL_ATTEMPTS = 7
 _KERNEL_PULL_BASE_DELAY_S = 10.0
 _KERNEL_PULL_MAX_DELAY_S = 180.0
+
+#: Base URL of the REST API the Bearer header authenticates against.
+KAGGLE_REST_ROOT = "https://www.kaggle.com/api/v1"
+
+# The SDK proves a token by introspecting it against api.kaggle.com, which
+# rate-limits hard when many harvest workflows share one token. Retry that gate
+# before falling back to a REST-validated client (see KaggleClient.authenticate).
+AUTH_RETRY_ATTEMPTS = int(os.environ.get("VQCC_AUTH_RETRY_ATTEMPTS", "3"))
+AUTH_RETRY_BASE_DELAY_S = float(os.environ.get("VQCC_AUTH_RETRY_BASE_DELAY_S", "15"))
+AUTH_RETRY_MAX_DELAY_S = float(os.environ.get("VQCC_AUTH_RETRY_MAX_DELAY_S", "120"))
 _T = TypeVar("_T")
 
 
@@ -409,8 +419,81 @@ class KaggleClient:
         # because Kaggle kept returning a transient error (HTTP 429/5xx).
         self.last_skipped_kernels: list[dict[str, Any]] = []
 
+    def rest_token_status(self, token: str | None = None) -> int | None:
+        """HTTP status of a direct Bearer call, or None when the call itself failed.
+
+        The official SDK proves a token by asking ``api.kaggle.com`` to introspect
+        it (``KaggleApi._authenticate_with_access_token`` -> ``_introspect_token``)
+        and then calls ``exit(1)`` -- a ``BaseException`` that ``except Exception``
+        never sees -- when that round-trip does not confirm the token.  The data
+        and submission paths only need ``www.kaggle.com/api/v1`` with a Bearer
+        header, so this probe is the ground truth for "is the token usable".
+        """
+        tok = (token if token is not None else os.environ.get("KAGGLE_API_TOKEN", "")).strip()
+        if not tok:
+            return None
+        url = f"{KAGGLE_REST_ROOT}/competitions/data/list/{COMPETITION_SLUG}"
+        try:
+            resp = self.http_session.get(
+                url,
+                params={"pageSize": 1},
+                headers={"Authorization": f"Bearer {tok}", "Accept": "application/json"},
+                timeout=60,
+            )
+            return int(getattr(resp, "status_code", 0) or 0)
+        except Exception:
+            return None
+
+    def _fallback_api_from_token(self, token: str) -> Any:
+        """Build a usable ``KaggleApi`` when only introspection is broken.
+
+        Verification has already established that the token is accepted by the
+        REST API (HTTP 200).  The SDK object is constructed with ``authenticate``
+        stubbed out, then its config is filled in exactly as the SDK would fill it
+        on a successful access-token authentication, so every SDK call keeps
+        working and no caller has to change.
+        """
+        from kaggle.api.kaggle_api_extended import KaggleApi
+
+        real_authenticate = KaggleApi.authenticate
+        KaggleApi.authenticate = lambda _self: None  # type: ignore[assignment]
+        try:
+            api = KaggleApi()
+        finally:
+            KaggleApi.authenticate = real_authenticate  # type: ignore[assignment]
+
+        load_config = getattr(api, "_load_config", None)
+        if callable(load_config):
+            try:
+                load_config()
+            except BaseException:  # pragma: no cover - config is optional here
+                pass
+        values = getattr(api, "config_values", None)
+        if not isinstance(values, dict):  # pragma: no cover - defensive
+            values = {}
+            api.config_values = values
+        values.setdefault("token", token)
+        values["token"] = token
+        values.setdefault("username", "kaggle-access-token")
+        values["auth_method"] = "ACCESS_TOKEN"
+        try:
+            api._authenticated = True
+        except BaseException:  # pragma: no cover - read-only property in some SDKs
+            pass
+        return api
+
     def authenticate(self) -> Any:
-        """Validate KAGGLE_API_TOKEN and return an authenticated KaggleApi instance."""
+        """Return an authenticated ``KaggleApi``, tolerating a flaky introspection.
+
+        Order of operations:
+
+        1. the SDK path (what the upstream docs recommend), retried with backoff
+           because ``api.kaggle.com`` rate-limits under concurrent harvests;
+        2. if the SDK still refuses, the token is re-validated against the REST
+           API and the SDK client is rebuilt from that token (no introspection);
+        3. if REST also refuses, raise a *clear* error naming the real problem
+           instead of letting the SDK's ``exit(1)`` look like a crash.
+        """
         if self.api is not None:
             return self.api
 
@@ -424,10 +507,48 @@ class KaggleClient:
         # Lazy import so unit tests using mocked `api` do not trigger kaggle.__init__ auto-auth.
         from kaggle.api.kaggle_api_extended import KaggleApi
 
-        api = KaggleApi()
-        api.authenticate()
-        self.api = api
-        return api
+        last_error: BaseException | None = None
+        for attempt in range(1, int(AUTH_RETRY_ATTEMPTS) + 1):
+            try:
+                api = KaggleApi()
+                api.authenticate()
+                self.api = api
+                return api
+            except BaseException as exc:  # noqa: BLE001 - SDK exits instead of raising
+                last_error = exc
+                if attempt >= int(AUTH_RETRY_ATTEMPTS):
+                    break
+                delay = min(float(AUTH_RETRY_MAX_DELAY_S), float(AUTH_RETRY_BASE_DELAY_S) * (2 ** (attempt - 1)))
+                print(
+                    f"::warning::kaggle SDK authentication attempt {attempt}/"
+                    f"{AUTH_RETRY_ATTEMPTS} failed ({type(exc).__name__}); retrying in {delay:.0f}s"
+                )
+                self._sleep_fn(delay)
+
+        status = self.rest_token_status(token)
+        if status == 200:
+            print(
+                "::warning::kaggle SDK introspection is unavailable but the token is "
+                "accepted by the REST API (HTTP 200); continuing with a REST-validated "
+                "SDK client"
+            )
+            api = self._fallback_api_from_token(token)
+            self.api = api
+            return api
+
+        if status in (401, 403):
+            raise RuntimeError(
+                "KAGGLE_API_TOKEN was rejected by the Kaggle API "
+                f"(HTTP {status} on competitions/data/list). The Actions secret is "
+                "expired or revoked: rotate the token at https://www.kaggle.com/settings/api "
+                "and update the repository secret KAGGLE_API_TOKEN."
+            )
+        raise RuntimeError(
+            "Kaggle authentication failed for both transports "
+            f"(SDK: {type(last_error).__name__ if last_error else 'unknown'}, "
+            f"REST status: {status}). This is a network/outage problem, not a credential "
+            "format problem; re-run the workflow."
+        )
 
     def _stream_download(
         self,
@@ -873,6 +994,8 @@ class KaggleClient:
                     downloaded_outputs.append(info)
 
                 output_status = "ok" if (downloaded_outputs or log_text) else "empty_output"
+                if any(item.get("error") for item in downloaded_outputs):
+                    output_status = "partial_output"
                 if output_error is not None:
                     output_status = "listing_error"
                 nb_text = _read_notebook_text(notebook_path if notebook_path.exists() else None)
@@ -903,6 +1026,8 @@ class KaggleClient:
                         "metadata_path": _rel_path(entry_dir / "kernel-metadata.json", self.work_dir),
                         "log_path": _rel_path(log_path, self.work_dir) if log_path else None,
                         "output_files": downloaded_outputs,
+                        "output_files_listed": len(output_files_raw),
+                        "output_files_failed": sum(bool(f.get("error")) for f in downloaded_outputs),
                         "data_sources": {
                             "competition": comp_sources,
                             "datasets": list(meta.get("dataset_sources") or []),
@@ -918,8 +1043,7 @@ class KaggleClient:
             if staging_dir.exists():
                 shutil.rmtree(staging_dir, ignore_errors=True)
 
-        if skipped:
-            self.last_skipped_kernels = skipped
+        self.last_skipped_kernels = skipped
         return entries
 
     def download_auxiliary_sources(
@@ -1219,6 +1343,7 @@ class KaggleClient:
             "downloaded_bytes": self.budget.downloaded_bytes,
             "competition_files": comp_files,
             "auxiliary_sources": aux_sources,
+            "skipped_kernels": self.last_skipped_kernels,
             "entries": entries,
         }
 
