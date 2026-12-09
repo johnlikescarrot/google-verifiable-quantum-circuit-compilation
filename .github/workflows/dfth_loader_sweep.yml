@@ -109,6 +109,40 @@ jobs:
           if python -m vqcc.comp_bundle assert; then
             exit 0
           fi
+          # Third layer: a pinned public mirror of the competition bundle
+          # (maxoubvd/google-quantum-ai @ 8b8630ceebbac8320b0df98533b4af6aa700782d)
+          # carries the full verifier tree, kickmix.so and the xz-compressed
+          # FCIDUMP. Runners have plain internet egress, so this needs neither
+          # the Kaggle token nor any Actions cache.
+          echo "::warning::restoring the competition bundle from the pinned public mirror"
+          rm -rf /tmp/mirror && mkdir -p /tmp/mirror
+          curl -sSL --retry 3 -o /tmp/mirror/repo.tar.gz \
+            "https://codeload.github.com/maxoubvd/google-quantum-ai/tar.gz/8b8630ceebbac8320b0df98533b4af6aa700782d" || true
+          if [ -s /tmp/mirror/repo.tar.gz ]; then
+            tar xzf /tmp/mirror/repo.tar.gz -C /tmp/mirror || true
+            SRC="$(find /tmp/mirror -type d -path '*google-verifiable-quantum-circuit-compilation/verifiers' -print -quit)"
+            KICK="$(find /tmp/mirror -type f -name kickmix.so -print -quit)"
+            if [ -n "${SRC}" ]; then
+              mkdir -p downloads/competition
+              cp -a "${SRC}" downloads/competition/
+              echo "restored verifier tree from mirror ${SRC}"
+            fi
+            if [ -n "${KICK}" ]; then
+              mkdir -p downloads/competition/kickmix
+              cp -a "${KICK}" downloads/competition/kickmix/
+              echo "restored kickmix.so from mirror"
+            fi
+            FCD="downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump"
+            if [ ! -s "${FCD}" ] && [ -s "${FCD}.xz" ]; then
+              xz -dk -c "${FCD}.xz" > "${FCD}"
+              echo "decompressed FCIDUMP from mirror ($(stat -c%s "${FCD}") bytes)"
+            fi
+          else
+            echo "::warning::mirror tarball download failed"
+          fi
+          if python -m vqcc.comp_bundle assert; then
+            exit 0
+          fi
           python - <<'PY'
           import time
           from vqcc.kaggle_client import KaggleClient

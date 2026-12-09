@@ -235,6 +235,56 @@ jobs:
                       for rel in COMPETITION_ESSENTIAL_FILES
                       if not (comp_root / rel).is_file() or (comp_root / rel).stat().st_size == 0
                   ]
+              # Third layer: a pinned public mirror of the competition bundle
+              # (maxoubvd/google-quantum-ai @ 8b8630ceebbac8320b0df98533b4af6aa700782d)
+              # carries the full verifier tree, kickmix.so and the xz-compressed
+              # FCIDUMP. Runners have plain internet egress, so this needs
+              # neither the Kaggle token nor any Actions cache.
+              if missing:
+                  print("::warning::restoring the competition bundle from the pinned public mirror")
+                  mirror = Path("/tmp/mirror")
+                  if mirror.exists():
+                      shutil.rmtree(mirror, ignore_errors=True)
+                  mirror.mkdir(parents=True, exist_ok=True)
+                  tarball = mirror / "repo.tar.gz"
+                  curl = subprocess.run(
+                      [
+                          "curl", "-sSL", "--retry", "3", "-o", str(tarball),
+                          "https://codeload.github.com/maxoubvd/google-quantum-ai/"
+                          "tar.gz/8b8630ceebbac8320b0df98533b4af6aa700782d",
+                      ],
+                      capture_output=True,
+                      text=True,
+                  )
+                  if tarball.is_file() and tarball.stat().st_size > 0:
+                      with tarfile.open(tarball) as tf:
+                          tf.extractall(mirror)
+                      ver_dirs = [
+                          p for p in mirror.rglob("verifiers")
+                          if p.is_dir() and p.parent.name == "google-verifiable-quantum-circuit-compilation"
+                      ]
+                      if ver_dirs:
+                          shutil.copytree(ver_dirs[0], comp_root / "verifiers", dirs_exist_ok=True)
+                          print(f"restored verifier tree from mirror {ver_dirs[0]}")
+                      kicks = list(mirror.rglob("kickmix.so"))
+                      if kicks:
+                          (comp_root / "kickmix").mkdir(parents=True, exist_ok=True)
+                          shutil.copy2(kicks[0], comp_root / "kickmix" / "kickmix.so")
+                          print("restored kickmix.so from mirror")
+                      fcd = comp_root / "verifiers" / "dfthcsos" / "FeMoCo76o113e.fcidump"
+                      fcd_xz = comp_root / "verifiers" / "dfthcsos" / "FeMoCo76o113e.fcidump.xz"
+                      if (not fcd.is_file() or fcd.stat().st_size == 0) and fcd_xz.is_file():
+                          import subprocess as _sp
+                          with open(fcd, "wb") as out:
+                              _sp.run(["xz", "-dk", "-c", str(fcd_xz)], stdout=out, check=True)
+                          print(f"decompressed FCIDUMP from mirror ({fcd.stat().st_size} bytes)")
+                  else:
+                      print(f"::warning::mirror tarball download failed: {curl.stderr[:200]}")
+                  missing = [
+                      rel
+                      for rel in COMPETITION_ESSENTIAL_FILES
+                      if not (comp_root / rel).is_file() or (comp_root / rel).stat().st_size == 0
+                  ]
               if missing:
                   # Essentials first (~135 MB): everything the build + local
                   # verifiers need. Resumable per file across cached runs.
