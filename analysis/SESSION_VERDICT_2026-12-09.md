@@ -230,6 +230,12 @@ It is **not** a quota wall — it is a cache-poisoning loop:
 That is why eight consecutive `Arena Solve` runs found nothing: the poisoned
 cache is what they started from.
 
+**Every** `competition-binaries-*` cache in the repository is **61 MB**
+(`gh api .../actions/caches`): not one of them contains the FCIDUMP plus 15
+verifier modules, so no run since the first 429 has had a usable verifier tree.
+The poisoned `refs/heads/main` cache (`11721847664`) was deleted so a clean
+download can be taken.
+
 **Fix** (this branch): both solver workflows now run an
 `Assert verifier sources are complete` step that validates
 `downloads/competition` against `COMPETITION_ESSENTIAL_FILES` (the single source
