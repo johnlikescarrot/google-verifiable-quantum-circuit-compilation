@@ -1,7 +1,12 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-09T11:42:14Z`
+- Generated (UTC): `2026-12-09T14:17:35Z`
 - Probe taken (UTC): `2026-12-09T11:41:57.985376+00:00`
+- **Warning: probe data is degraded; carried-forward sources are not current.**
+  - `code_entries` last observed (UTC): `2026-12-08T18:46:14.570002+00:00`
+  - `code_frontier` last observed (UTC): `2026-12-08T18:46:14.570002+00:00`
+  - `leaderboard` last observed (UTC): `2026-12-08T18:46:14.570002+00:00`
+  - `my_submissions` last observed (UTC): `2026-12-08T18:46:14.570002+00:00`
 - Target GM: `35.60678`
 - Target achieved (verified only): `NO`
 
