@@ -36,6 +36,16 @@ def test_the_three_stage_workflows_exist():
         assert "github.ref_name" in text
 
 
+def test_push_triggers_are_narrowed_to_dedicated_ci_refs():
+    """An `arena/**` push trigger fans out one submit run per commit (2026-12-09:
+    10+ queued stage-1 runs in minutes). Only a dedicated ref may auto-run."""
+    for path in (STAGE1, STAGE2, PROBE):
+        text = _text(path)
+        push = text[text.index("push:") : text.index("permissions:")]
+        assert "arena/**" not in push, path
+        assert "ci/" in push, path
+
+
 def test_essential_input_fetch_cannot_fail_the_job():
     text = _text(STAGE1)
     assert "best-effort, never fatal" in text

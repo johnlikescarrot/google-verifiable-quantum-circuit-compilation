@@ -18,7 +18,7 @@ on:
         type: string
   push:
     branches:
-      - "arena/**"
+      - "ci/probe-trigger"
     paths:
       - ".github/workflows/stage1_probe_kaggle.yml"
 

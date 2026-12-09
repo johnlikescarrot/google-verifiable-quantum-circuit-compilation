@@ -48,8 +48,9 @@ on:
         default: ",private-1,private-2,private-3"
         type: string
   push:
+    # Same guard as stage 1: only a dedicated trigger ref may auto-run a submit.
     branches:
-      - "arena/**"
+      - "ci/stage2-trigger"
     paths:
       - ".github/workflows/stage2_top10_harvest.yml"
 

@@ -55,8 +55,11 @@ on:
         default: "90"
         type: string
   push:
+    # Only a dedicated trigger ref re-runs this workflow. A broad per-branch
+    # trigger fanned out one submit run per commit (2026-12-09: 10+ queued runs
+    # in minutes, each holding a runner and a concurrency slot).
     branches:
-      - "arena/**"
+      - "ci/stage1-trigger"
     paths:
       - ".github/workflows/stage1_submit_verified.yml"
 
