@@ -1,0 +1,631 @@
+# job log for run 48323940632
+48323940632 Top-10 Ingest (contents into git) completed/success arena/cff0dfb6-google-verifiable-quantum-circ workflow_dispatch
+
+# full log for run 48323940632
+ingest	Set up job	﻿2026-12-09T14:30:09.5636442Z Current runner version: '2.338.2'
+ingest	Set up job	2026-12-09T14:30:09.5663091Z ##[group]Runner Image Provisioner
+ingest	Set up job	2026-12-09T14:30:09.5664087Z Hosted Compute Agent
+ingest	Set up job	2026-12-09T14:30:09.5664845Z Version: 20261111.635
+ingest	Set up job	2026-12-09T14:30:09.5665574Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+ingest	Set up job	2026-12-09T14:30:09.5666368Z Build Date: 2026-11-11T01:49:01Z
+ingest	Set up job	2026-12-09T14:30:09.5667106Z Worker ID: {2ebc2c79-6d80-435f-aa03-cfb8ee87e21d}
+ingest	Set up job	2026-12-09T14:30:09.5667853Z Region: westus3
+ingest	Set up job	2026-12-09T14:30:09.5668399Z Cloud: Azure
+ingest	Set up job	2026-12-09T14:30:09.5669018Z ##[endgroup]
+ingest	Set up job	2026-12-09T14:30:09.5670516Z ##[group]Operating System
+ingest	Set up job	2026-12-09T14:30:09.5671244Z Ubuntu
+ingest	Set up job	2026-12-09T14:30:09.5671788Z 26.04.1
+ingest	Set up job	2026-12-09T14:30:09.5672306Z LTS
+ingest	Set up job	2026-12-09T14:30:09.5672871Z ##[endgroup]
+ingest	Set up job	2026-12-09T14:30:09.5673532Z ##[group]Runner Image
+ingest	Set up job	2026-12-09T14:30:09.5674172Z Image: ubuntu-26.04
+ingest	Set up job	2026-12-09T14:30:09.5674952Z Version: 20261129.15.1
+ingest	Set up job	2026-12-09T14:30:09.5676064Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+ingest	Set up job	2026-12-09T14:30:09.5678371Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+ingest	Set up job	2026-12-09T14:30:09.5679428Z ##[endgroup]
+ingest	Set up job	2026-12-09T14:30:09.5680552Z ##[group]GITHUB_TOKEN Permissions
+ingest	Set up job	2026-12-09T14:30:09.5682740Z Contents: write
+ingest	Set up job	2026-12-09T14:30:09.5683452Z Metadata: read
+ingest	Set up job	2026-12-09T14:30:09.5684123Z ##[endgroup]
+ingest	Set up job	2026-12-09T14:30:09.5686660Z Secret source: Actions
+ingest	Set up job	2026-12-09T14:30:09.5687591Z Cache mode: write
+ingest	Set up job	2026-12-09T14:30:09.5688490Z Prepare workflow directory
+ingest	Set up job	2026-12-09T14:30:09.6035263Z Prepare all required actions
+ingest	Set up job	2026-12-09T14:30:09.6104829Z Getting action download info
+ingest	Set up job	2026-12-09T14:30:09.9933762Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+ingest	Set up job	2026-12-09T14:30:10.1039032Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+ingest	Set up job	2026-12-09T14:30:10.1619752Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+ingest	Set up job	2026-12-09T14:30:10.3561464Z Complete job name: ingest
+ingest	Checkout	﻿2026-12-09T14:30:10.4469819Z ##[group]Run actions/checkout@v4
+ingest	Checkout	2026-12-09T14:30:10.4470756Z with:
+ingest	Checkout	2026-12-09T14:30:10.4471191Z   fetch-depth: 0
+ingest	Checkout	2026-12-09T14:30:10.4471882Z   repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+ingest	Checkout	2026-12-09T14:30:10.4476214Z   token: ***
+ingest	Checkout	2026-12-09T14:30:10.4476665Z   ssh-strict: true
+ingest	Checkout	2026-12-09T14:30:10.4477103Z   ssh-user: git
+ingest	Checkout	2026-12-09T14:30:10.4477594Z   persist-credentials: true
+ingest	Checkout	2026-12-09T14:30:10.4478089Z   clean: true
+ingest	Checkout	2026-12-09T14:30:10.4478539Z   sparse-checkout-cone-mode: true
+ingest	Checkout	2026-12-09T14:30:10.4479057Z   fetch-tags: false
+ingest	Checkout	2026-12-09T14:30:10.4479503Z   show-progress: true
+ingest	Checkout	2026-12-09T14:30:10.4479956Z   lfs: false
+ingest	Checkout	2026-12-09T14:30:10.4480380Z   submodules: false
+ingest	Checkout	2026-12-09T14:30:10.4480831Z   set-safe-directory: true
+ingest	Checkout	2026-12-09T14:30:10.4481350Z   allow-unsafe-pr-checkout: false
+ingest	Checkout	2026-12-09T14:30:10.4482367Z ##[endgroup]
+ingest	Checkout	2026-12-09T14:30:10.7651399Z Syncing repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+ingest	Checkout	2026-12-09T14:30:10.7654890Z ##[group]Getting Git version info
+ingest	Checkout	2026-12-09T14:30:10.7657119Z Working directory is '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+ingest	Checkout	2026-12-09T14:30:10.7659680Z [command]/usr/bin/git version
+ingest	Checkout	2026-12-09T14:30:10.7660563Z git version 2.56.1
+ingest	Checkout	2026-12-09T14:30:10.7682748Z ##[endgroup]
+ingest	Checkout	2026-12-09T14:30:10.7697620Z Temporarily overriding HOME='/home/runner/work/_temp/2daf47c0-7776-46ef-8d68-e81002ba900b' before making global git config changes
+ingest	Checkout	2026-12-09T14:30:10.7699960Z Adding repository directory to the temporary git global config as a safe directory
+ingest	Checkout	2026-12-09T14:30:10.7704040Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+ingest	Checkout	2026-12-09T14:30:10.7779509Z Deleting the contents of '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+ingest	Checkout	2026-12-09T14:30:10.7789718Z ##[group]Initializing the repository
+ingest	Checkout	2026-12-09T14:30:10.7800111Z [command]/usr/bin/git init /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+ingest	Checkout	2026-12-09T14:30:10.7919778Z hint: Using 'master' as the name for the initial branch. This default branch name
+ingest	Checkout	2026-12-09T14:30:10.7921069Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+ingest	Checkout	2026-12-09T14:30:10.7922145Z hint: to use in all of your new repositories, which will suppress this warning,
+ingest	Checkout	2026-12-09T14:30:10.7922964Z hint: call:
+ingest	Checkout	2026-12-09T14:30:10.7923409Z hint:
+ingest	Checkout	2026-12-09T14:30:10.7923976Z hint: 	git config --global init.defaultBranch <name>
+ingest	Checkout	2026-12-09T14:30:10.7924985Z hint:
+ingest	Checkout	2026-12-09T14:30:10.7925642Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+ingest	Checkout	2026-12-09T14:30:10.7926680Z hint: 'development'. The just-created branch can be renamed via this command:
+ingest	Checkout	2026-12-09T14:30:10.7927535Z hint:
+ingest	Checkout	2026-12-09T14:30:10.7927982Z hint: 	git branch -m <name>
+ingest	Checkout	2026-12-09T14:30:10.7928505Z hint:
+ingest	Checkout	2026-12-09T14:30:10.7929227Z hint: Disable this message with "git config set advice.defaultBranchName false"
+ingest	Checkout	2026-12-09T14:30:10.7937568Z Initialized empty Git repository in /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/.git/
+ingest	Checkout	2026-12-09T14:30:10.7951737Z [command]/usr/bin/git remote add origin https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+ingest	Checkout	2026-12-09T14:30:10.8012180Z ##[endgroup]
+ingest	Checkout	2026-12-09T14:30:10.8013539Z ##[group]Disabling automatic garbage collection
+ingest	Checkout	2026-12-09T14:30:10.8017123Z [command]/usr/bin/git config --local gc.auto 0
+ingest	Checkout	2026-12-09T14:30:10.8054781Z ##[endgroup]
+ingest	Checkout	2026-12-09T14:30:10.8056464Z ##[group]Setting up auth
+ingest	Checkout	2026-12-09T14:30:10.8066400Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+ingest	Checkout	2026-12-09T14:30:10.8106316Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+ingest	Checkout	2026-12-09T14:30:10.8666413Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+ingest	Checkout	2026-12-09T14:30:10.8714773Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+ingest	Checkout	2026-12-09T14:30:10.9031309Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+ingest	Checkout	2026-12-09T14:30:10.9067388Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+ingest	Checkout	2026-12-09T14:30:10.9347985Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+ingest	Checkout	2026-12-09T14:30:10.9387919Z ##[endgroup]
+ingest	Checkout	2026-12-09T14:30:10.9388938Z ##[group]Fetching the repository
+ingest	Checkout	2026-12-09T14:30:10.9397973Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+ingest	Checkout	2026-12-09T14:30:12.0840872Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+ingest	Checkout	2026-12-09T14:30:12.0847468Z  * [new branch]      arena/0252b5bf-google-verifiable-quantum-circ -> origin/arena/0252b5bf-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0849531Z  * [new branch]      arena/06ade219-google-verifiable-quantum-circ -> origin/arena/06ade219-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0851719Z  * [new branch]      arena/0c003e38-google-verifiable-quantum-circ -> origin/arena/0c003e38-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0853965Z  * [new branch]      arena/0feae576-google-verifiable-quantum-circ -> origin/arena/0feae576-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0856354Z  * [new branch]      arena/122eb94e-google-verifiable-quantum-circ -> origin/arena/122eb94e-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0858907Z  * [new branch]      arena/1397c159-google-verifiable-quantum-circ -> origin/arena/1397c159-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0860992Z  * [new branch]      arena/1534a7a7-google-verifiable-quantum-circ -> origin/arena/1534a7a7-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0863120Z  * [new branch]      arena/188c1e07-google-verifiable-quantum-circ -> origin/arena/188c1e07-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0865184Z  * [new branch]      arena/205cca08-google-verifiable-quantum-circ -> origin/arena/205cca08-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0866978Z  * [new branch]      arena/209e759e-google-verifiable-quantum-circ -> origin/arena/209e759e-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0868797Z  * [new branch]      arena/22dd3077-google-verifiable-quantum-circ -> origin/arena/22dd3077-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0870822Z  * [new branch]      arena/278b671d-google-verifiable-quantum-circ -> origin/arena/278b671d-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0872307Z  * [new branch]      arena/31419a2d-google-verifiable-quantum-circ -> origin/arena/31419a2d-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0873490Z  * [new branch]      arena/3c8b6617-google-verifiable-quantum-circ -> origin/arena/3c8b6617-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0874857Z  * [new branch]      arena/413f92a3-google-verifiable-quantum-circ -> origin/arena/413f92a3-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0875955Z  * [new branch]      arena/495b1170-google-verifiable-quantum-circ -> origin/arena/495b1170-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0876985Z  * [new branch]      arena/52b534e5-google-verifiable-quantum-circ -> origin/arena/52b534e5-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0878034Z  * [new branch]      arena/53661aeb-google-verifiable-quantum-circ -> origin/arena/53661aeb-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0879558Z  * [new branch]      arena/53a3918d-google-verifiable-quantum-circ -> origin/arena/53a3918d-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0881690Z  * [new branch]      arena/5543cbc0-google-verifiable-quantum-circ -> origin/arena/5543cbc0-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0882913Z  * [new branch]      arena/58371121-google-verifiable-quantum-circ -> origin/arena/58371121-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0884120Z  * [new branch]      arena/583d9b73-google-verifiable-quantum-circ -> origin/arena/583d9b73-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0885564Z  * [new branch]      arena/5ac217cf-dft-brot-jsweep -> origin/arena/5ac217cf-dft-brot-jsweep
+ingest	Checkout	2026-12-09T14:30:12.0886506Z  * [new branch]      arena/5ac217cf-dft-collapse -> origin/arena/5ac217cf-dft-collapse
+ingest	Checkout	2026-12-09T14:30:12.0887406Z  * [new branch]      arena/5ac217cf-fetch-run-log -> origin/arena/5ac217cf-fetch-run-log
+ingest	Checkout	2026-12-09T14:30:12.0888469Z  * [new branch]      arena/5e07f641-google-verifiable-quantum-circ -> origin/arena/5e07f641-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0889697Z  * [new branch]      arena/6063422c-google-verifiable-quantum-circ -> origin/arena/6063422c-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0890956Z  * [new branch]      arena/60aa2250-google-verifiable-quantum-circ -> origin/arena/60aa2250-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0892216Z  * [new branch]      arena/61ee418a-google-verifiable-quantum-circ -> origin/arena/61ee418a-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0893553Z  * [new branch]      arena/686667db-google-verifiable-quantum-circ -> origin/arena/686667db-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0894959Z  * [new branch]      arena/6b10af05-google-verifiable-quantum-circ -> origin/arena/6b10af05-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0896166Z  * [new branch]      arena/6b2337c3-google-verifiable-quantum-circ -> origin/arena/6b2337c3-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0897372Z  * [new branch]      arena/6ee37fea-google-verifiable-quantum-circ -> origin/arena/6ee37fea-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0899378Z  * [new branch]      arena/6f66fe5d-google-verifiable-quantum-circ -> origin/arena/6f66fe5d-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0901120Z  * [new branch]      arena/71188850-google-verifiable-quantum-circ -> origin/arena/71188850-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0903424Z  * [new branch]      arena/74f61677-google-verifiable-quantum-circ -> origin/arena/74f61677-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0905996Z  * [new branch]      arena/76b74e5a-google-verifiable-quantum-circ -> origin/arena/76b74e5a-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0908311Z  * [new branch]      arena/7f493bd9-google-verifiable-quantum-circ -> origin/arena/7f493bd9-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0910657Z  * [new branch]      arena/80777b57-google-verifiable-quantum-circ -> origin/arena/80777b57-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0912339Z  * [new branch]      arena/8368587e-google-verifiable-quantum-circ -> origin/arena/8368587e-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0913637Z  * [new branch]      arena/84fe31b6-google-verifiable-quantum-circ -> origin/arena/84fe31b6-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0915377Z  * [new branch]      arena/87b80c3f-google-verifiable-quantum-circ -> origin/arena/87b80c3f-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0917032Z  * [new branch]      arena/87f1c5d7-google-verifiable-quantum-circ -> origin/arena/87f1c5d7-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0918524Z  * [new branch]      arena/8d3f05fb-google-verifiable-quantum-circ -> origin/arena/8d3f05fb-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0919808Z  * [new branch]      arena/8d954ee2-google-verifiable-quantum-circ -> origin/arena/8d954ee2-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0920967Z  * [new branch]      arena/8ef60a14-google-verifiable-quantum-circ -> origin/arena/8ef60a14-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0921941Z  * [new branch]      arena/98-merge-6b10af05 -> origin/arena/98-merge-6b10af05
+ingest	Checkout	2026-12-09T14:30:12.0923231Z  * [new branch]      arena/9a20a08b-google-verifiable-quantum-circ -> origin/arena/9a20a08b-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0924736Z  * [new branch]      arena/9e5982cd-google-verifiable-quantum-circ -> origin/arena/9e5982cd-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0925923Z  * [new branch]      arena/a045f048-google-verifiable-quantum-circ -> origin/arena/a045f048-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0927059Z  * [new branch]      arena/a252a518-google-verifiable-quantum-circ -> origin/arena/a252a518-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0928187Z  * [new branch]      arena/a2f37224-google-verifiable-quantum-circ -> origin/arena/a2f37224-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0929322Z  * [new branch]      arena/a472c2d0-google-verifiable-quantum-circ -> origin/arena/a472c2d0-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0930473Z  * [new branch]      arena/a7828a66-google-verifiable-quantum-circ -> origin/arena/a7828a66-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0931655Z  * [new branch]      arena/a88b80d2-google-verifiable-quantum-circ -> origin/arena/a88b80d2-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0932824Z  * [new branch]      arena/b0603048-google-verifiable-quantum-circ -> origin/arena/b0603048-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0933972Z  * [new branch]      arena/b49434f3-google-verifiable-quantum-circ -> origin/arena/b49434f3-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0935387Z  * [new branch]      arena/b7637629-google-verifiable-quantum-circ -> origin/arena/b7637629-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0936534Z  * [new branch]      arena/b7ce44be-google-verifiable-quantum-circ -> origin/arena/b7ce44be-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0937675Z  * [new branch]      arena/bad14830-google-verifiable-quantum-circ -> origin/arena/bad14830-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0938994Z  * [new branch]      arena/c049f388-google-verifiable-quantum-circ -> origin/arena/c049f388-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0940142Z  * [new branch]      arena/c141ffa7-google-verifiable-quantum-circ -> origin/arena/c141ffa7-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0941282Z  * [new branch]      arena/c1f0699d-google-verifiable-quantum-circ -> origin/arena/c1f0699d-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0943095Z  * [new branch]      arena/c229de69-google-verifiable-quantum-circ -> origin/arena/c229de69-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0944643Z  * [new branch]      arena/c4a505fe-google-verifiable-quantum-circ -> origin/arena/c4a505fe-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0945923Z  * [new branch]      arena/c54d442c-google-verifiable-quantum-circ -> origin/arena/c54d442c-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0947474Z  * [new branch]      arena/c70f89ec-google-verifiable-quantum-circ -> origin/arena/c70f89ec-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0948759Z  * [new branch]      arena/cdc2fad6-google-verifiable-quantum-circ -> origin/arena/cdc2fad6-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0949861Z  * [new branch]      arena/ceiling-proof-6b10af05 -> origin/arena/ceiling-proof-6b10af05
+ingest	Checkout	2026-12-09T14:30:12.0950909Z  * [new branch]      arena/cff0dfb6-google-verifiable-quantum-circ -> origin/arena/cff0dfb6-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0952129Z  * [new branch]      arena/da1771c8-google-verifiable-quantum-circ -> origin/arena/da1771c8-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0953478Z  * [new branch]      arena/eba84235-google-verifiable-quantum-circ -> origin/arena/eba84235-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.0955225Z  * [new branch]      arena/ee51261f-google-verifiable-quantum-circ -> origin/arena/ee51261f-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1039725Z  * [new branch]      arena/f0cd317d-google-verifiable-quantum-circ -> origin/arena/f0cd317d-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1042448Z  * [new branch]      arena/f275cbb9-google-verifiable-quantum-circ -> origin/arena/f275cbb9-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1044671Z  * [new branch]      arena/f409c5d8-google-verifiable-quantum-circ -> origin/arena/f409c5d8-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1046780Z  * [new branch]      arena/f92825b0-google-verifiable-quantum-circ -> origin/arena/f92825b0-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1048862Z  * [new branch]      arena/faf49831-google-verifiable-quantum-circ -> origin/arena/faf49831-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1050956Z  * [new branch]      arena/ff182afe-google-verifiable-quantum-circ -> origin/arena/ff182afe-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1052701Z  * [new branch]      arena/kaggle-429-6b10af05 -> origin/arena/kaggle-429-6b10af05
+ingest	Checkout	2026-12-09T14:30:12.1054156Z  * [new branch]      arena/pr-a-evidence-bridge -> origin/arena/pr-a-evidence-bridge
+ingest	Checkout	2026-12-09T14:30:12.1055866Z  * [new branch]      arena/pr-b-local-verifier -> origin/arena/pr-b-local-verifier
+ingest	Checkout	2026-12-09T14:30:12.1057325Z  * [new branch]      arena/probe-fix-6b10af05 -> origin/arena/probe-fix-6b10af05
+ingest	Checkout	2026-12-09T14:30:12.1058506Z  * [new branch]      arena/status-closeout-6b10af05 -> origin/arena/status-closeout-6b10af05
+ingest	Checkout	2026-12-09T14:30:12.1059298Z  * [new branch]      diag/run-logs           -> origin/diag/run-logs
+ingest	Checkout	2026-12-09T14:30:12.1059919Z  * [new branch]      main                    -> origin/main
+ingest	Checkout	2026-12-09T14:30:12.1060552Z  * [new branch]      probe/verifier_src      -> origin/probe/verifier_src
+ingest	Checkout	2026-12-09T14:30:12.1061376Z  * [new tag]         apex-dec6310efcbc       -> apex-dec6310efcbc
+ingest	Checkout	2026-12-09T14:30:12.1062070Z  * [new tag]         apex-f0585759e2f1       -> apex-f0585759e2f1
+ingest	Checkout	2026-12-09T14:30:12.1062674Z  * [new tag]         arena-38c9c78a3a5d      -> arena-38c9c78a3a5d
+ingest	Checkout	2026-12-09T14:30:12.1063282Z  * [new tag]         arena-40861bdd6de0      -> arena-40861bdd6de0
+ingest	Checkout	2026-12-09T14:30:12.1064137Z  * [new tag]         arena-dec6310efcbc      -> arena-dec6310efcbc
+ingest	Checkout	2026-12-09T14:30:12.1065073Z  * [new tag]         candidate-38c9c78a3a5d  -> candidate-38c9c78a3a5d
+ingest	Checkout	2026-12-09T14:30:12.1065730Z  * [new tag]         candidate-40861bdd6de0  -> candidate-40861bdd6de0
+ingest	Checkout	2026-12-09T14:30:12.1066361Z  * [new tag]         candidate-638e1a28eec2  -> candidate-638e1a28eec2
+ingest	Checkout	2026-12-09T14:30:12.1066994Z  * [new tag]         candidate-73b2fb191fd2  -> candidate-73b2fb191fd2
+ingest	Checkout	2026-12-09T14:30:12.1067621Z  * [new tag]         candidate-8744fbde8247  -> candidate-8744fbde8247
+ingest	Checkout	2026-12-09T14:30:12.1068264Z  * [new tag]         candidate-dec6310efcbc  -> candidate-dec6310efcbc
+ingest	Checkout	2026-12-09T14:30:12.1068891Z  * [new tag]         record-dec6310efcbc     -> record-dec6310efcbc
+ingest	Checkout	2026-12-09T14:30:12.1069509Z  * [new tag]         solve-449b5f74cdd3      -> solve-449b5f74cdd3
+ingest	Checkout	2026-12-09T14:30:12.1070118Z  * [new tag]         solve-4ad742159eb2      -> solve-4ad742159eb2
+ingest	Checkout	2026-12-09T14:30:12.1070729Z  * [new tag]         solve-656b555c0cd8      -> solve-656b555c0cd8
+ingest	Checkout	2026-12-09T14:30:12.1071334Z  * [new tag]         solve-f0585759e2f1      -> solve-f0585759e2f1
+ingest	Checkout	2026-12-09T14:30:12.1071959Z  * [new tag]         solve-fb98d58f55cc      -> solve-fb98d58f55cc
+ingest	Checkout	2026-12-09T14:30:12.1072574Z  * [new tag]         verifier-bundle         -> verifier-bundle
+ingest	Checkout	2026-12-09T14:30:12.1074093Z [command]/usr/bin/git branch --list --remote origin/arena/cff0dfb6-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1075238Z   origin/arena/cff0dfb6-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1076594Z [command]/usr/bin/git rev-parse refs/remotes/origin/arena/cff0dfb6-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1077316Z 4954ec5d65391e4930553e4bb7b5ef420b0c0bd9
+ingest	Checkout	2026-12-09T14:30:12.1078519Z ##[endgroup]
+ingest	Checkout	2026-12-09T14:30:12.1079187Z ##[group]Determining the checkout info
+ingest	Checkout	2026-12-09T14:30:12.1079887Z ##[endgroup]
+ingest	Checkout	2026-12-09T14:30:12.1080326Z [command]/usr/bin/git sparse-checkout disable
+ingest	Checkout	2026-12-09T14:30:12.1081522Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+ingest	Checkout	2026-12-09T14:30:12.1083074Z ##[group]Checking out the ref
+ingest	Checkout	2026-12-09T14:30:12.1084065Z [command]/usr/bin/git checkout --progress --force -B arena/cff0dfb6-google-verifiable-quantum-circ refs/remotes/origin/arena/cff0dfb6-google-verifiable-quantum-circ
+ingest	Checkout	2026-12-09T14:30:12.1750960Z Switched to a new branch 'arena/cff0dfb6-google-verifiable-quantum-circ'
+ingest	Checkout	2026-12-09T14:30:12.1756693Z branch 'arena/cff0dfb6-google-verifiable-quantum-circ' set up to track 'origin/arena/cff0dfb6-google-verifiable-quantum-circ'.
+ingest	Checkout	2026-12-09T14:30:12.1768895Z ##[endgroup]
+ingest	Checkout	2026-12-09T14:30:12.1822941Z [command]/usr/bin/git log -1 --format=%H
+ingest	Checkout	2026-12-09T14:30:12.1850373Z 4954ec5d65391e4930553e4bb7b5ef420b0c0bd9
+ingest	Set up Python 3.13	﻿2026-12-09T14:30:12.2132614Z ##[group]Run actions/setup-python@v5
+ingest	Set up Python 3.13	2026-12-09T14:30:12.2133198Z with:
+ingest	Set up Python 3.13	2026-12-09T14:30:12.2133622Z   python-version: 3.13
+ingest	Set up Python 3.13	2026-12-09T14:30:12.2134066Z   cache: pip
+ingest	Set up Python 3.13	2026-12-09T14:30:12.2134772Z   check-latest: false
+ingest	Set up Python 3.13	2026-12-09T14:30:12.2137672Z   token: ***
+ingest	Set up Python 3.13	2026-12-09T14:30:12.2138096Z   update-environment: true
+ingest	Set up Python 3.13	2026-12-09T14:30:12.2138566Z   allow-prereleases: false
+ingest	Set up Python 3.13	2026-12-09T14:30:12.2139015Z   freethreaded: false
+ingest	Set up Python 3.13	2026-12-09T14:30:12.2139438Z ##[endgroup]
+ingest	Set up Python 3.13	2026-12-09T14:30:12.3552610Z ##[group]Installed versions
+ingest	Set up Python 3.13	2026-12-09T14:30:12.3719774Z (node:2371) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+ingest	Set up Python 3.13	2026-12-09T14:30:12.3721754Z (Use `node --trace-deprecation ...` to show where the warning was created)
+ingest	Set up Python 3.13	2026-12-09T14:30:12.3723027Z Successfully set up CPython (3.13.18)
+ingest	Set up Python 3.13	2026-12-09T14:30:12.3724820Z ##[endgroup]
+ingest	Set up Python 3.13	2026-12-09T14:30:12.4946503Z [command]/opt/hostedtoolcache/Python/3.13.18/x64/bin/pip cache dir
+ingest	Set up Python 3.13	2026-12-09T14:30:12.8220796Z /home/runner/.cache/pip
+ingest	Set up Python 3.13	2026-12-09T14:30:13.0651716Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+ingest	Set up Python 3.13	2026-12-09T14:30:13.0799716Z (node:2371) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+ingest	Set up Python 3.13	2026-12-09T14:30:14.2831480Z Received 47807681 of 60390593 (79.2%), 45.6 MBs/sec
+ingest	Set up Python 3.13	2026-12-09T14:30:14.3475098Z Received 60390593 of 60390593 (100.0%), 54.1 MBs/sec
+ingest	Set up Python 3.13	2026-12-09T14:30:14.3476896Z Cache Size: ~58 MB (60390593 B)
+ingest	Set up Python 3.13	2026-12-09T14:30:14.3599238Z [command]/usr/bin/tar -xf /home/runner/work/_temp/72b5b84e-caa2-41fc-90f3-647b01e70434/cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --use-compress-program unzstd
+ingest	Set up Python 3.13	2026-12-09T14:30:14.4931671Z Cache restored successfully
+ingest	Set up Python 3.13	2026-12-09T14:30:14.4968498Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66
+ingest	Install dependencies	﻿2026-12-09T14:30:14.5166666Z ##[group]Run python -m pip install --upgrade pip
+ingest	Install dependencies	2026-12-09T14:30:14.5167182Z ^[[36;1mpython -m pip install --upgrade pip^[[0m
+ingest	Install dependencies	2026-12-09T14:30:14.5167549Z ^[[36;1mpip install -r requirements.txt^[[0m
+ingest	Install dependencies	2026-12-09T14:30:14.5167856Z ^[[36;1mpip install -e . --no-deps^[[0m
+ingest	Install dependencies	2026-12-09T14:30:14.5209263Z shell: /usr/bin/bash -e {0}
+ingest	Install dependencies	2026-12-09T14:30:14.5209578Z env:
+ingest	Install dependencies	2026-12-09T14:30:14.5209910Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Install dependencies	2026-12-09T14:30:14.5210408Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+ingest	Install dependencies	2026-12-09T14:30:14.5210886Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Install dependencies	2026-12-09T14:30:14.5211284Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Install dependencies	2026-12-09T14:30:14.5211686Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Install dependencies	2026-12-09T14:30:14.5212119Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+ingest	Install dependencies	2026-12-09T14:30:14.5212456Z ##[endgroup]
+ingest	Install dependencies	2026-12-09T14:30:15.2272685Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (26.3)
+ingest	Install dependencies	2026-12-09T14:30:15.7488770Z Collecting kaggle>=2.2.5 (from -r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:15.7503628Z   Using cached kaggle-2.2.5-py3-none-any.whl.metadata (17 kB)
+ingest	Install dependencies	2026-12-09T14:30:15.7702943Z Collecting six>=1.16.0 (from -r requirements.txt (line 2))
+ingest	Install dependencies	2026-12-09T14:30:15.7725276Z   Using cached six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+ingest	Install dependencies	2026-12-09T14:30:15.9922175Z Collecting numpy>=2.0.0 (from -r requirements.txt (line 3))
+ingest	Install dependencies	2026-12-09T14:30:15.9935441Z   Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.0345776Z Collecting pyyaml>=6.0 (from -r requirements.txt (line 4))
+ingest	Install dependencies	2026-12-09T14:30:16.0357090Z   Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.1562796Z Collecting scipy>=1.14.0 (from -r requirements.txt (line 5))
+ingest	Install dependencies	2026-12-09T14:30:16.1576821Z   Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.1942290Z Collecting requests>=2.32.0 (from -r requirements.txt (line 6))
+ingest	Install dependencies	2026-12-09T14:30:16.1954231Z   Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.2244890Z Collecting pytest>=8.0.0 (from -r requirements.txt (line 7))
+ingest	Install dependencies	2026-12-09T14:30:16.2256286Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.2469258Z Collecting bleach (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.2480420Z   Using cached bleach-6.4.0-py3-none-any.whl.metadata (32 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.2703292Z Collecting certifi>=2026.10.19 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.2714741Z   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.2994164Z Collecting jupytext (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.3270259Z   Downloading jupytext-1.19.8-py3-none-any.whl.metadata (15 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.3527740Z Collecting kagglesdk<1.0,>=0.1.38 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.3539336Z   Using cached kagglesdk-0.1.39-py3-none-any.whl.metadata (13 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.3784977Z Collecting packaging (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.3796414Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.5251325Z Collecting protobuf (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.5264242Z   Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+ingest	Install dependencies	2026-12-09T14:30:16.5440019Z Collecting python-dateutil (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.5451655Z   Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.5657905Z Collecting python-dotenv (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.5669880Z   Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.5874319Z Collecting python-slugify (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.5908005Z   Downloading python_slugify-9.2.1-py3-none-any.whl.metadata (13 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.6281305Z Collecting tqdm (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.6293769Z   Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.6615847Z Collecting urllib3>=1.15.1 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.6630808Z   Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.7992677Z Collecting charset_normalizer<4,>=2 (from requests>=2.32.0->-r requirements.txt (line 6))
+ingest	Install dependencies	2026-12-09T14:30:16.8007153Z   Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.8218551Z Collecting idna<4,>=2.5 (from requests>=2.32.0->-r requirements.txt (line 6))
+ingest	Install dependencies	2026-12-09T14:30:16.8230903Z   Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.8440113Z Collecting iniconfig>=2 (from pytest>=8.0.0->-r requirements.txt (line 7))
+ingest	Install dependencies	2026-12-09T14:30:16.8452760Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.8637459Z Collecting pluggy<2,>=1.6 (from pytest>=8.0.0->-r requirements.txt (line 7))
+ingest	Install dependencies	2026-12-09T14:30:16.8650522Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.8861701Z Collecting pygments>=2.15 (from pytest>=8.0.0->-r requirements.txt (line 7))
+ingest	Install dependencies	2026-12-09T14:30:16.8873847Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.9049924Z Collecting webencodings (from bleach->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.9062564Z   Using cached webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.9275180Z Collecting markdown-it-py>=1.0 (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.9287387Z   Using cached markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.9479334Z Collecting mdit-py-plugins (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.9491537Z   Using cached mdit_py_plugins-0.7.0-py3-none-any.whl.metadata (2.9 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.9689912Z Collecting nbformat (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.9715232Z   Using cached nbformat-5.11.1-py3-none-any.whl.metadata (3.7 kB)
+ingest	Install dependencies	2026-12-09T14:30:16.9866452Z Collecting mdurl~=0.1 (from markdown-it-py>=1.0->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:16.9877423Z   Using cached mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.0069889Z Collecting fastjsonschema>=2.15 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.0081178Z   Using cached fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.0344170Z Collecting jsonschema>=2.6 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.0355705Z   Using cached jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.0574712Z Collecting jupyter-core!=5.0.*,>=4.12 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.0586029Z   Using cached jupyter_core-5.9.1-py3-none-any.whl.metadata (1.5 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.0798505Z Collecting traitlets>=5.1 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.0809558Z   Using cached traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.1005080Z Collecting attrs>=22.2.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.1016492Z   Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.1190695Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.1201126Z   Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.1434141Z Collecting referencing>=0.28.4 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.1444868Z   Using cached referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.3949391Z Collecting rpds-py>=0.25.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.3962523Z   Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.4261344Z Collecting platformdirs>=2.5 (from jupyter-core!=5.0.*,>=4.12->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.4294750Z   Downloading platformdirs-4.14.10-py3-none-any.whl.metadata (5.7 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.4549103Z Collecting tzdata (from python-dateutil->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.4559929Z   Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.4707768Z Collecting text-unidecode>=1.3 (from python-slugify->kaggle>=2.2.5->-r requirements.txt (line 1))
+ingest	Install dependencies	2026-12-09T14:30:17.4718556Z   Using cached text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.4761725Z Using cached kaggle-2.2.5-py3-none-any.whl (140 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.4772906Z Using cached kagglesdk-0.1.39-py3-none-any.whl (300 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.4785044Z Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.4795979Z Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+ingest	Install dependencies	2026-12-09T14:30:17.4866073Z Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.4879468Z Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+ingest	Install dependencies	2026-12-09T14:30:17.5021762Z Using cached requests-2.34.2-py3-none-any.whl (73 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5033792Z Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5045808Z Using cached idna-3.21-py3-none-any.whl (69 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5057254Z Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5068853Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5081593Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5092712Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5103971Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5114752Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5126198Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+ingest	Install dependencies	2026-12-09T14:30:17.5141375Z Using cached bleach-6.4.0-py3-none-any.whl (165 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5176225Z Downloading jupytext-1.19.8-py3-none-any.whl (234 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5295307Z Using cached markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5306296Z Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5317191Z Using cached mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5328362Z Using cached nbformat-5.11.1-py3-none-any.whl (79 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5339551Z Using cached fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5350666Z Using cached jsonschema-4.26.0-py3-none-any.whl (90 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5361617Z Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5372393Z Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5382953Z Using cached jupyter_core-5.9.1-py3-none-any.whl (29 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5418374Z Downloading platformdirs-4.14.10-py3-none-any.whl (94 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5450666Z Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5461557Z Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (370 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5473645Z Using cached traitlets-5.16.1-py3-none-any.whl (86 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5484965Z Using cached protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5497005Z Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5508249Z Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5543510Z Downloading python_slugify-9.2.1-py3-none-any.whl (17 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5576919Z Using cached text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5588122Z Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5599329Z Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.5611452Z Using cached webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+ingest	Install dependencies	2026-12-09T14:30:17.8340161Z Installing collected packages: text-unidecode, webencodings, urllib3, tzdata, traitlets, tqdm, six, rpds-py, pyyaml, python-slugify, python-dotenv, pygments, protobuf, pluggy, platformdirs, packaging, numpy, mdurl, iniconfig, idna, fastjsonschema, charset_normalizer, certifi, attrs, scipy, requests, referencing, python-dateutil, pytest, markdown-it-py, jupyter-core, bleach, mdit-py-plugins, kagglesdk, jsonschema-specifications, jsonschema, nbformat, jupytext, kaggle
+ingest	Install dependencies	2026-12-09T14:30:27.0242409Z 
+ingest	Install dependencies	2026-12-09T14:30:27.0288589Z Successfully installed attrs-26.1.0 bleach-6.4.0 certifi-2026.11.20 charset_normalizer-3.5.3 fastjsonschema-2.22.3 idna-3.21 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 jupyter-core-5.9.1 jupytext-1.19.8 kaggle-2.2.5 kagglesdk-0.1.39 markdown-it-py-4.3.0 mdit-py-plugins-0.7.0 mdurl-0.1.2 nbformat-5.11.1 numpy-2.5.5 packaging-26.4 platformdirs-4.14.10 pluggy-1.7.0 protobuf-7.36.2 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 python-dotenv-1.2.4 python-slugify-9.2.1 pyyaml-6.0.4 referencing-0.37.0 requests-2.34.2 rpds-py-2026.9.1 scipy-1.18.1 six-1.17.0 text-unidecode-1.3 tqdm-4.70.1 traitlets-5.16.1 tzdata-2026.6 urllib3-2.8.0 webencodings-0.6.1
+ingest	Install dependencies	2026-12-09T14:30:27.4895368Z Obtaining file:///home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+ingest	Install dependencies	2026-12-09T14:30:27.4910180Z   Installing build dependencies: started
+ingest	Install dependencies	2026-12-09T14:30:28.1419397Z   Installing build dependencies: finished with status 'done'
+ingest	Install dependencies	2026-12-09T14:30:28.1425667Z   Checking if build backend supports build_editable: started
+ingest	Install dependencies	2026-12-09T14:30:28.5102972Z   Checking if build backend supports build_editable: finished with status 'done'
+ingest	Install dependencies	2026-12-09T14:30:28.5111229Z   Getting requirements to build editable: started
+ingest	Install dependencies	2026-12-09T14:30:28.8786813Z   Getting requirements to build editable: finished with status 'done'
+ingest	Install dependencies	2026-12-09T14:30:28.8796106Z   Preparing editable metadata (pyproject.toml): started
+ingest	Install dependencies	2026-12-09T14:30:29.0717504Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+ingest	Install dependencies	2026-12-09T14:30:29.0782589Z Building wheels for collected packages: vqcc
+ingest	Install dependencies	2026-12-09T14:30:29.0792002Z   Building editable for vqcc (pyproject.toml): started
+ingest	Install dependencies	2026-12-09T14:30:29.2986556Z   Building editable for vqcc (pyproject.toml): finished with status 'done'
+ingest	Install dependencies	2026-12-09T14:30:29.2993127Z   Created wheel for vqcc: filename=vqcc-0.1.0-0.editable-py3-none-any.whl size=5693 sha256=215292385740de1b20169c79a7ca8fb0c799ab1cb908f72d1f46dc085650c9e7
+ingest	Install dependencies	2026-12-09T14:30:29.2995603Z   Stored in directory: /tmp/pip-ephem-wheel-cache-6ms0f9qc/wheels/b9/33/38/1260f6c0a5f6522f589f0559665a738eed8397c9c0213ad7e6
+ingest	Install dependencies	2026-12-09T14:30:29.3018651Z Successfully built vqcc
+ingest	Install dependencies	2026-12-09T14:30:29.3182076Z Installing collected packages: vqcc
+ingest	Install dependencies	2026-12-09T14:30:29.3270520Z Successfully installed vqcc-0.1.0
+ingest	Guard KAGGLE_API_TOKEN	﻿2026-12-09T14:30:29.3891076Z ##[group]Run if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3891516Z ^[[36;1mif [ -z "${KAGGLE_API_TOKEN:-}" ]; then^[[0m
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3891956Z ^[[36;1m  echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."^[[0m
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3892352Z ^[[36;1m  exit 1^[[0m
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3892551Z ^[[36;1mfi^[[0m
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3927136Z shell: /usr/bin/bash -e {0}
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3927423Z env:
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3927706Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3928176Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3928631Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3929022Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3929423Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3929817Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3930353Z   KAGGLE_API_TOKEN: ***
+ingest	Guard KAGGLE_API_TOKEN	2026-12-09T14:30:29.3930612Z ##[endgroup]
+ingest	Read-only Kaggle probe	﻿2026-12-09T14:30:29.4017048Z ##[group]Run mkdir -p probe
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4017365Z ^[[36;1mmkdir -p probe^[[0m
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4017756Z ^[[36;1mpython -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 100 \^[[0m
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4018274Z ^[[36;1m  || echo "::warning::probe failed; keeping the previous snapshot"^[[0m
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4050020Z shell: /usr/bin/bash -e {0}
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4050284Z env:
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4050577Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4051044Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4051494Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4051881Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4052274Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4052673Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4053126Z   KAGGLE_API_TOKEN: ***
+ingest	Read-only Kaggle probe	2026-12-09T14:30:29.4053401Z ##[endgroup]
+ingest	Read-only Kaggle probe	2026-12-09T14:30:37.4882856Z leaderboard top: 35.60678
+ingest	Read-only Kaggle probe	2026-12-09T14:30:37.4883287Z my submissions: 15 (today 5)
+ingest	Read-only Kaggle probe	2026-12-09T14:30:37.4904153Z ##[warning]probe degraded (endpoint errors); carried forward: {'leaderboard': '2026-12-09T14:17:52.952978+00:00', 'my_submissions': '2026-12-09T14:17:52.952978+00:00', 'code_entries': '2026-12-09T14:17:52.952978+00:00', 'code_frontier': '2026-12-09T14:17:52.952978+00:00'}
+ingest	Download the highest-scoring entries	﻿2026-12-09T14:30:37.5148940Z ##[group]Run set +e
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5149253Z ^[[36;1mset +e^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5149655Z ^[[36;1mARGS=(--work-dir . --output-dir downloads --manifest analysis/top10_manifest.json^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5150115Z ^[[36;1m      --limit "10")^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5150379Z ^[[36;1mif [ "true" != "true" ]; then^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5150658Z ^[[36;1m  ARGS+=(--skip-aux-sources)^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5150917Z ^[[36;1mfi^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5151164Z ^[[36;1mpython -m vqcc.kaggle_client "${ARGS[@]}"^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5151462Z ^[[36;1mrc=$?^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5151656Z ^[[36;1mset -e^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5151870Z ^[[36;1mif [ "${rc}" -ne 0 ]; then^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5152255Z ^[[36;1m  echo "::warning::download exited ${rc}; ingesting whatever landed on disk"^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5152654Z ^[[36;1mfi^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5152850Z ^[[36;1mpython - <<'PY'^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5153273Z ^[[36;1mimport json^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5153505Z ^[[36;1mfrom pathlib import Path^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5153830Z ^[[36;1mp = Path("analysis/top10_manifest.json")^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5154145Z ^[[36;1mif not p.is_file():^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5154624Z ^[[36;1m    print("no manifest written")^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5154925Z ^[[36;1m    raise SystemExit(0)^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5155194Z ^[[36;1mm = json.loads(p.read_text())^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5155622Z ^[[36;1mprint(f"entries={len(m.get('entries') or [])} skipped={len(m.get('skipped') or [])}")^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5156064Z ^[[36;1mfor e in m.get("entries") or []:^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5156449Z ^[[36;1m    print(f"  #{e.get('rank')} {e.get('ref')} claim={e.get('claimed_score')} "^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5156987Z ^[[36;1m          f"status={e.get('output_status')} outputs={len(e.get('output_files') or [])}")^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5157399Z ^[[36;1mPY^[[0m
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5190246Z shell: /usr/bin/bash -e {0}
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5190519Z env:
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5190789Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5191247Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5191684Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5192064Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5192445Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5192843Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5193313Z   KAGGLE_API_TOKEN: ***
+ingest	Download the highest-scoring entries	2026-12-09T14:30:37.5193534Z ##[endgroup]
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3102432Z Authentication required to call the Kaggle API.
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3102832Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3103028Z First, you will need a Kaggle account. You can sign up at
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3103482Z   https://www.kaggle.com/account/login
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3103731Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3103962Z Recommended: log in with OAuth via a web-based authorization flow.
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3104858Z No token to manage; credentials are cached locally for you.
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3105385Z     kaggle auth login
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3105601Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3105825Z If you'd rather not use OAuth, generate an API token at
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3106546Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3107234Z and supply it to the CLI in one of these ways:
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3107568Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3107720Z   Option A: Environment variable
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3108306Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3108693Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3108813Z   Option B: API token file
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3109124Z     Save the token to ~/.kaggle/access_token
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3109529Z Authentication required to call the Kaggle API.
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3109786Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3109966Z First, you will need a Kaggle account. You can sign up at
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3110446Z   https://www.kaggle.com/account/login
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3110683Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3110908Z Recommended: log in with OAuth via a web-based authorization flow.
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3111878Z No token to manage; credentials are cached locally for you.
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3112277Z     kaggle auth login
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3112442Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3112616Z If you'd rather not use OAuth, generate an API token at
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3113151Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3114136Z and supply it to the CLI in one of these ways:
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3114620Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3114788Z   Option A: Environment variable
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3115236Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3115610Z 
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3115716Z   Option B: API token file
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3116022Z     Save the token to ~/.kaggle/access_token
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3578342Z ##[warning]download exited 1; ingesting whatever landed on disk
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3813489Z entries=10 skipped=0
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3814519Z   #1 evgendvorkin/google-quantum-ai-deep-eda-with-analogies claim=22.009 status=ok outputs=2
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3815801Z   #2 dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction claim=21.37712 status=ok outputs=2
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3817058Z   #3 areebbb/qai-trim-the-loader-tune-the-circuit-33-62524 claim=33.62524 status=ok outputs=2
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3818287Z   #4 alexchilton/33-63-lb-which-circuits-survive-private-salt claim=33.62172 status=ok outputs=1
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3819482Z   #5 ozertuu/google-quantum-ai-vqcc-33-62524-sota-apex claim=33.62524 status=ok outputs=20
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3820688Z   #6 mzishran/google-quantum-ai-stress-tested-chemistry-refit claim=33.62524 status=ok outputs=2
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3821899Z   #7 mizeroluckygall/quantum-circuits-33-62524-guarded-dqi-refit claim=33.62524 status=ok outputs=4
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3822865Z   #8 ranjeet258/qcc-final-verified-v31 claim=33.62524 status=ok outputs=3
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3823986Z   #9 ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc claim=33.29009 status=ok outputs=1
+ingest	Download the highest-scoring entries	2026-12-09T14:30:38.3825436Z   #10 goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62524 claim=33.530348 status=ok outputs=2
+ingest	Snapshot entry contents into the repo	﻿2026-12-09T14:30:38.3888447Z ##[group]Run python -m vqcc.top10_ingest \
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3888827Z ^[[36;1mpython -m vqcc.top10_ingest \^[[0m
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3889128Z ^[[36;1m  --top-dir downloads/top10 \^[[0m
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3889438Z ^[[36;1m  --out-dir analysis/top10_entries \^[[0m
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3889752Z ^[[36;1m  --max-text-bytes "262144" \^[[0m
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3890028Z ^[[36;1m  --max-entries "10"^[[0m
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3922492Z shell: /usr/bin/bash -e {0}
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3922755Z env:
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3923029Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3923494Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3923944Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3924469Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3924868Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3925279Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.3925648Z ##[endgroup]
+ingest	Snapshot entry contents into the repo	2026-12-09T14:30:38.4378476Z ##[warning]no downloaded entries under downloads/top10; nothing to ingest
+ingest	Refresh the analysis report	﻿2026-12-09T14:30:38.4466331Z ##[group]Run python -m vqcc.analyze_entries \
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4466746Z ^[[36;1mpython -m vqcc.analyze_entries \^[[0m
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4467097Z ^[[36;1m  --manifest analysis/top10_manifest.json \^[[0m
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4467589Z ^[[36;1m  --out analysis/ANALYSIS_REPORT.md || echo "::warning::analysis report refresh failed"^[[0m
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4499643Z shell: /usr/bin/bash -e {0}
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4499902Z env:
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4500175Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4500651Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4501095Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4501480Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4501872Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4502264Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+ingest	Refresh the analysis report	2026-12-09T14:30:38.4502596Z ##[endgroup]
+ingest	Refresh the analysis report	2026-12-09T14:30:38.5645046Z usage: analyze_entries.py [-h] [--work-dir WORK_DIR] [--manifest MANIFEST]
+ingest	Refresh the analysis report	2026-12-09T14:30:38.5674662Z                           [--report REPORT]
+ingest	Refresh the analysis report	2026-12-09T14:30:38.5675360Z analyze_entries.py: error: unrecognized arguments: --out analysis/ANALYSIS_REPORT.md
+ingest	Refresh the analysis report	2026-12-09T14:30:38.5768864Z ##[warning]analysis report refresh failed
+ingest	Upload the full download tree as an artifact	﻿2026-12-09T14:30:38.5833376Z ##[group]Run actions/upload-artifact@v4
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5833700Z with:
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5834089Z   name: top10-downloads-48323940632
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5834783Z   path: analysis/top10_entries
+ingest	Upload the full download tree as an artifact	analysis/top10_manifest.json
+ingest	Upload the full download tree as an artifact	analysis/ANALYSIS_REPORT.md
+ingest	Upload the full download tree as an artifact	probe/kaggle_state.json
+ingest	Upload the full download tree as an artifact	
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5835345Z   if-no-files-found: warn
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5835586Z   retention-days: 14
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5835809Z   compression-level: 6
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5836025Z   overwrite: false
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5836245Z   include-hidden-files: false
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5836479Z env:
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5836739Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5837183Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5837619Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5838008Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5838404Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5838821Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.5839162Z ##[endgroup]
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.7609201Z (node:2562) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.7610011Z (Use `node --trace-deprecation ...` to show where the warning was created)
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.7710573Z Multiple search paths detected. Calculating the least common ancestor of all paths
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.7713521Z The least common ancestor is /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation. This will be the root directory of the artifact
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.7715296Z With the provided path, there will be 3 files uploaded
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.7716133Z Artifact name is valid!
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:38.7716558Z Root directory input is valid!
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:39.1402344Z Beginning upload of artifact content to blob storage
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:39.1672762Z (node:2562) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:39.4109216Z Uploaded bytes 41133
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:39.4684869Z Finished uploading artifact content to blob storage!
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:39.4685884Z SHA256 digest of uploaded artifact zip is 8d0dcd66e75f755bd82f00003fc69c7e2c81458b2d6ca19e24863cc3fcf5f545
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:39.4687525Z Finalizing artifact upload
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:39.8558299Z Artifact top10-downloads-48323940632.zip successfully finalized. Artifact ID 16295986305
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:39.8559187Z Artifact top10-downloads-48323940632 has been successfully uploaded! Final size is 41133 bytes. Artifact ID is 16295986305
+ingest	Upload the full download tree as an artifact	2026-12-09T14:30:39.8565316Z Artifact download URL: https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48323940632/artifacts/16295986305
+ingest	Commit the text snapshot	﻿2026-12-09T14:30:39.8707234Z ##[group]Run set -euo pipefail
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8707594Z ^[[36;1mset -euo pipefail^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8708029Z ^[[36;1mgit config user.name "github-actions[bot]"^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8708584Z ^[[36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8709280Z ^[[36;1mgit add -- probe/kaggle_state.json analysis/top10_entries \^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8709927Z ^[[36;1m  analysis/top10_manifest.json analysis/ANALYSIS_REPORT.md 2>/dev/null || true^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8710493Z ^[[36;1mif git diff --cached --quiet; then^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8710993Z ^[[36;1m  echo "no snapshot changes"^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8711346Z ^[[36;1m  exit 0^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8722792Z ^[[36;1mfi^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8723260Z ^[[36;1mgit commit -m "chore(top10): snapshot the ten highest-scoring entries [skip ci]"^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8723728Z ^[[36;1mfor i in 1 2 3; do^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8724018Z ^[[36;1m  git fetch origin "${GITHUB_REF_NAME}"^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8724719Z ^[[36;1m  git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8725399Z ^[[36;1m  if git push origin "HEAD:${GITHUB_REF_NAME}"; then^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8725726Z ^[[36;1m    exit 0^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8725945Z ^[[36;1m  fi^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8726149Z ^[[36;1m  sleep 5^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8726361Z ^[[36;1mdone^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8726614Z ^[[36;1mecho "::warning::could not push the snapshot"^[[0m
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8759919Z shell: /usr/bin/bash -e {0}
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8760182Z env:
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8760469Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8760922Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8761363Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8761751Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8762142Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8762558Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8762896Z ##[endgroup]
+ingest	Commit the text snapshot	2026-12-09T14:30:39.8898346Z no snapshot changes
+ingest	Post Set up Python 3.13	﻿2026-12-09T14:30:39.8981550Z Post job cleanup.
+ingest	Post Set up Python 3.13	2026-12-09T14:30:40.0224607Z Cache hit occurred on the primary key setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-6548cf08085b0cf8908049e73d0591ab55409f22dd3937a8b9518817e5715e66, not saving cache.
+ingest	Post Set up Python 3.13	2026-12-09T14:30:40.0227084Z (node:2579) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+ingest	Post Set up Python 3.13	2026-12-09T14:30:40.0228073Z (Use `node --trace-deprecation ...` to show where the warning was created)
+ingest	Post Checkout	﻿2026-12-09T14:30:40.0372382Z Post job cleanup.
+ingest	Post Checkout	2026-12-09T14:30:40.1358023Z [command]/usr/bin/git version
+ingest	Post Checkout	2026-12-09T14:30:40.1422096Z git version 2.56.1
+ingest	Post Checkout	2026-12-09T14:30:40.1496758Z Temporarily overriding HOME='/home/runner/work/_temp/e08ff3fa-4882-4245-bf81-a1750aa08f61' before making global git config changes
+ingest	Post Checkout	2026-12-09T14:30:40.1527751Z Adding repository directory to the temporary git global config as a safe directory
+ingest	Post Checkout	2026-12-09T14:30:40.1537794Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+ingest	Post Checkout	2026-12-09T14:30:40.1565213Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+ingest	Post Checkout	2026-12-09T14:30:40.1626254Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+ingest	Post Checkout	2026-12-09T14:30:40.2041910Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+ingest	Post Checkout	2026-12-09T14:30:40.2087693Z http.https://github.com/.extraheader
+ingest	Post Checkout	2026-12-09T14:30:40.2102484Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+ingest	Post Checkout	2026-12-09T14:30:40.2168157Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+ingest	Post Checkout	2026-12-09T14:30:40.2506387Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+ingest	Post Checkout	2026-12-09T14:30:40.2543443Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+ingest	Complete job	﻿2026-12-09T14:30:40.2981996Z Cleaning up orphan processes
+ingest	Complete job	2026-12-09T14:30:40.3457313Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
