@@ -308,6 +308,17 @@ everywhere. Nothing at the level of "tune a parameter" produces 5.57 %.
 Two of the twelve have real magnitude (#6, #11); both are circuit-synthesis
 projects, not parameter fits.
 
+**A thirteenth lever is not a lever at all but a source**: public *datasets*. The
+top-10 harvest only sees circuits that the ten highest-scoring notebooks happen
+to reference (`kaggle_client` caps each source at 1.5 GiB / 3 minutes), while the
+public circuit atlases — several GB, with dozens of `invsqrt`/`dqi`/`dfthcsos`
+families each — were always skipped as `skipped_budget` before any verifier saw
+them. `src/vqcc/dataset_fetch.py` (added on `main` in parallel with this study)
+downloads named datasets under explicit budget and feeds them to the portfolio
+search. It cannot synthesise a new decoder, but it *can* discover a better
+existing one, which is the cheapest remaining way to move any benchmark. It is
+blocked today by the same 401 (§10.2).
+
 ---
 
 ## 9. Corrections to earlier notes in this repository
