@@ -197,7 +197,27 @@ def submit_archive(
     now = _now_utc()
     state = load_state(Path(state_path))
     api = client or KaggleSubmissionClient()
-    records = api.list_submissions(competition)
+    # The live history is *advisory*: it drives duplicate/quota protection and the
+    # recorded best-score bookkeeping, never the upload itself.  Kaggle's
+    # submissions/list endpoint rate-limits hard (429) while competition_submit
+    # still accepts the file, so a failed read must degrade to "policy unknown"
+    # instead of aborting the run before the archive is even offered.
+    # 2026-12-09: three consecutive always-submit runs died here.
+    history_error: str | None = None
+    history_source = "live"
+    try:
+        records = api.list_submissions(competition)
+    except Exception as exc:  # noqa: BLE001 - surface the reason, never the token
+        history_error = f"{type(exc).__name__}: {str(exc)[:400]}"
+        records = []
+        history_source = "unavailable"
+        if not (allow_duplicate or ignore_quota):
+            # Both guards are unavailable, so neither may silently pass.
+            raise ArenaSubmitError(
+                "Kaggle submission history is rate-limited and the duplicate/quota "
+                f"guards cannot be evaluated ({history_error}). Pass "
+                "--allow-duplicate and --ignore-quota to upload without them."
+            ) from exc
     resolved = reconcile_pending_refs(state=state, records=records, now=now)
     sync_state_from_live(state, records, now)
     live_best, live_best_ref, today_count = summarize_live_submissions(records, now)
@@ -209,6 +229,8 @@ def submit_archive(
         "sha256": sha256,
         "description": description,
         "local_worst_salt_gm_score": local_gm,
+        "submission_history_source": history_source,
+        "submission_history_error": history_error,
         "today_submissions_before": today_count,
         "max_daily_submissions": max_daily_submissions,
         "live_best_kaggle_score_before": live_best,

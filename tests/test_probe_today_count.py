@@ -165,3 +165,90 @@ def test_duplicate_refusal_is_success_not_failure(monkeypatch, tmp_path):
     ]
     assert arena_submit.main(argv) == 0
     assert json.loads(out_path.read_text())["status"] == "skipped_duplicate"
+
+
+class _RateLimitedHistory:
+    """A client whose ``list_submissions`` is 429 while ``submit_file`` works."""
+
+    def __init__(self) -> None:
+        self.submitted_with: list[str] = []
+
+    def list_submissions(self, competition):  # noqa: ANN001, D401 - test double
+        raise RuntimeError("Kaggle REST list_submissions failed with HTTP 429")
+
+    def submit_file(self, file_path, message, competition):  # noqa: ANN001, D401
+        from vqcc.submission_guard import SubmitReceipt
+
+        self.submitted_with.append(str(file_path))
+        return SubmitReceipt(ref=777, transport="fake")
+
+
+def _verified_archive(tmp_path):
+    import json
+    from pathlib import Path
+
+    from vqcc import arena_submit
+
+    zip_path = Path(tmp_path) / "submission.zip"
+    zip_path.write_bytes(b"PK\x03\x04fake")
+    summary = Path(tmp_path) / "verification_summary.json"
+    summary.write_text(
+        json.dumps(
+            {
+                "stage": "B",
+                "all_salts_pass": True,
+                "salts_tested": ["", "private-1", "private-2", "private-3"],
+                "submission_zip_sha256": arena_submit.compute_file_sha256(zip_path),
+                "worst_salt_gm_score": 33.62502,
+                "default_salt": {"gm_score": 33.62502},
+            }
+        ),
+        encoding="utf-8",
+    )
+    state = Path(tmp_path) / "state.json"
+    state.write_text("{}", encoding="utf-8")
+    return zip_path, summary, state
+
+
+def test_rate_limited_history_refuses_when_guards_are_required(tmp_path) -> None:
+    import pytest
+
+    from vqcc import arena_submit
+
+    zip_path, summary, state = _verified_archive(tmp_path)
+    with pytest.raises(arena_submit.ArenaSubmitError) as excinfo:
+        arena_submit.submit_archive(
+            zip_path=zip_path,
+            summary_path=summary,
+            state_path=state,
+            client=_RateLimitedHistory(),
+            poll_timeout_s=0.1,
+        )
+    assert "rate-limited" in str(excinfo.value)
+
+
+def test_rate_limited_history_still_uploads_when_guards_are_overridden(tmp_path) -> None:
+    """The upload must not depend on an unrelated, rate-limited read endpoint.
+
+    2026-12-09: three consecutive always-submit runs exited 1 with
+    "competition_submissions' is rate-limited" without ever offering the archive
+    to competition_submit, which is a separate endpoint with a separate limit.
+    """
+    from vqcc import arena_submit
+
+    zip_path, summary, state = _verified_archive(tmp_path)
+    client = _RateLimitedHistory()
+    result = arena_submit.submit_archive(
+        zip_path=zip_path,
+        summary_path=summary,
+        state_path=state,
+        client=client,
+        poll_timeout_s=0.1,
+        allow_duplicate=True,
+        ignore_quota=True,
+    )
+    assert result["submitted"] is True
+    assert result["submission_ref"] == 777
+    assert result["submission_history_source"] == "unavailable"
+    assert "429" in result["submission_history_error"]
+    assert client.submitted_with == [str(zip_path)]
