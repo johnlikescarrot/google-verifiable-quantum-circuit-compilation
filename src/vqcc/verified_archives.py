@@ -34,7 +34,27 @@ from typing import Any, Callable, Iterable, Mapping, Protocol, Sequence
 
 #: Release tags this module may consider.  Anything else (e.g. ``v1.0``) is
 #: ignored so the audit never mistakes a hand-made release for a candidate.
-CANDIDATE_PREFIXES = ("candidate-", "arena-", "submission-")
+#:
+#: Every pipeline in this repository publishes under its own prefix, and all of
+#: them can carry a passing ``verification_summary.json``.  The list used to be
+#: ``(candidate-, arena-, submission-)`` only, so the *highest-scoring* archives
+#: -- published by ``apex_submit`` (``apex-``), ``arena_solve`` (``solve-``,
+#: ``wide-``), ``record_attempt`` (``record-``) and ``submit_best_archive``
+#: (``arena-``) -- were silently ineligible for the ledger *and* for
+#: ``vqcc.select_submission``.  That made the selection fall back to an older,
+#: lower-scoring ``candidate-`` release even though a better verified archive
+#: existed.  The audit still cannot promote anything on the strength of its tag:
+#: eligibility is decided by the summary + SHA-256 re-hash, never by the name.
+CANDIDATE_PREFIXES = (
+    "candidate-",
+    "arena-",
+    "submission-",
+    "apex-",
+    "solve-",
+    "record-",
+    "wide-",
+    "signoff-",
+)
 
 
 class Runner(Protocol):
