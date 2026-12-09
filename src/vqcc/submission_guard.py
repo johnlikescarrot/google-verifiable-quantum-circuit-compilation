@@ -357,8 +357,12 @@ class KaggleSubmissionClient:
         return {"Authorization": f"Bearer {self._token}"}
 
     def _build_kaggle_api(self) -> Any:
+        from vqcc.kaggle_auth import ensure_kaggle_credentials  # noqa: PLC0415
         from kaggle.api.kaggle_api_extended import KaggleApi  # type: ignore
 
+        # Materialise KAGGLE_API_TOKEN in ~/.kaggle/access_token first: newer SDK
+        # builds do not consume the bare environment variable.
+        ensure_kaggle_credentials(token=self._token)
         api = KaggleApi()
         api.authenticate()
         return api
