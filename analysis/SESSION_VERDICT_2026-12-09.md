@@ -283,3 +283,51 @@ Tests: `tests/test_restore_verifiers.py` (6) and
 **This still does not make a `> 35.60678` archive.** It makes the harness able to
 reach the official verifiers, which is the precondition for measuring whether the
 dataset corpus contains a distinct component.
+
+## 12. Definitive finding: the verifier tree is unobtainable in this environment
+
+The bundle report (`analysis/COMPETITION_BUNDLE.json`, committed by run
+[48338557327](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48338557327))
+settles it with four measured facts, one per candidate source:
+
+| Source | Measured result | Verdict |
+| :--- | :--- | :--- |
+| Actions cache `competition-binaries-v1` | 61,473,236 bytes; `kickmix.so` + FCIDUMP present, **15 modules absent** | partial |
+| Release `verifier-bundle` → tarball | **`file_count: 1`**, the only member is `verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz` | cannot heal the tree |
+| Kaggle `DownloadDataFile` with **240 s** of retries | `missing_after: 15` — every attempt 429 | exhausted by ~14 concurrent sessions |
+| Sandbox | no `www.kaggle.com` / release-asset / log-host egress, no token | cannot help |
+
+So the 15 verifier modules (`dfthcsos/verify.py`, `dfthc_math.py`, `dqi/…`,
+`invsqrt/…`) cannot be obtained by any mechanism available to a GitHub runner in
+this repository right now. Without them:
+
+* `vqcc.verifier_runner` cannot price a single candidate;
+* `vqcc.portfolio_search` cannot rank anything;
+* therefore **no new `submission.zip` can be verified**, and the repository's own
+  policy (multi-salt PASS before upload) correctly refuses to submit an
+  unverified archive.
+
+This is the concrete, reproducible reason the task's objective is unreachable
+here — not an absence of effort, and not a scoring insight.
+
+### What was still worth doing, and was done
+
+1. **Stopped the destructive loop.** A partial tree can no longer be cached, so
+   the next run starts from a resumable position instead of a poisoned one.
+2. **Made every failure legible.** `analysis/COMPETITION_BUNDLE.json` now names
+   the missing files and which layer failed, in the repository, because the
+   runner log host is unreachable.
+3. **Fixed two real defects found while instrumenting**: an output-dir that
+   resolved relative to `work_dir` (downloads landed where nobody read them), and
+   a bundle matcher that could not see a re-rooted tarball.
+4. **Pinned the invariants** with 15 new tests.
+5. **Merged all five outstanding PRs** and recorded the triage.
+
+### The one action that would unblock everything
+
+Do **not** run more solver workflows in parallel. Kaggle rate-limits
+`DownloadDataFile` per token; ~14 concurrent sessions is what produces the 429.
+A single serialised run, with the other sessions idle, would restore the 18
+essentials in one pass and the existing pipeline would start working again. That
+is a scheduling decision for the operator, not a code change — and it still would
+not produce `> 35.60678`, for the reasons in §4 and §5.
