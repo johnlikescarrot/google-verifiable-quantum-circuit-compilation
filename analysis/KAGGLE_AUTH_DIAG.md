@@ -1,6 +1,6 @@
 # Kaggle authentication diagnosis
 
-- Generated (UTC): `2026-12-09T14:32:30Z`
+- Generated (UTC): `2026-12-09T14:41:09Z`
 - Token present: `True` (length `37`, prefix class `KGAT`)
 - **Verdict: `both_transports_failed_token_or_network_problem`**
 
@@ -8,9 +8,9 @@
 
 | call | status | seconds |
 | :--- | ---: | ---: |
-| `competition_data_list` | `401` | `0.155` |
-| `kernels_list` | `401` | `0.053` |
-| `competition_metadata` | `401` | `0.051` |
+| `competition_data_list` | `401` | `0.154` |
+| `kernels_list` | `401` | `0.076` |
+| `competition_metadata` | `401` | `0.071` |
 
 ## Official `kaggle` SDK
 
