@@ -187,7 +187,7 @@ update the `KAGGLE_API_TOKEN` secret; the schedules resume on their own.
 
 The target is a dated observation: the last authenticated leaderboard read
 (2026-12-08) showed `35.60678` (Entangled Team, submitted 2026-12-08T01:49Z),
-`35.51231` and `35.03188`. See `analysis/REPO_STUDY_2026-12-09.md` for why no
+`35.51231` and `35.03188`. See `analysis/REPO_STUDY_2026-12-09_arena9a20a08b.md` for why no
 artefact reachable from the public top-10 can reach it.
 <!-- SYNC_STATUS_END -->
 
@@ -198,7 +198,7 @@ artefact reachable from the public top-10 can reach it.
   `gh workflow run kaggle_auth_diag.yml`; the result is committed as
   `probe/kaggle_auth_diag.json`. Re-issue the token in Kaggle settings and update
   the secret to resume.
-* **Study:** `analysis/REPO_STUDY_2026-12-09.md` (whole repository, scoring
+* **Study:** `analysis/REPO_STUDY_2026-12-09_arena9a20a08b.md` (whole repository, scoring
   contract, evidence chain, 12-lever audit, corrections to earlier notes) and
   `analysis/SESSION_2026-12-09.md` (what this session ran and why it stopped).
 * **Pipeline fixes:** a degraded probe no longer reports a previous day's quota
