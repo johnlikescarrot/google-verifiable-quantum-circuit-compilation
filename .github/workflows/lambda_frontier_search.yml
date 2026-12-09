@@ -121,11 +121,13 @@ jobs:
           tail -40 artifacts/lambda_proxy.log || true
           exit 0
 
-      - name: Cache competition bundle
-        uses: actions/cache@v4
+      - name: Restore competition bundle cache (content-addressed, completeness-checked)
+        uses: actions/cache/restore@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-probe
+          restore-keys: |
+            competition-bundle-complete-v2-
 
       - name: Fetch competition bundle (kickmix + verifiers + FCIDUMP)
         env:
@@ -135,8 +137,20 @@ jobs:
           PYTHONPATH=src python -m vqcc.tools.lambda_search_runner bundle \
             > artifacts/bundle.log 2>&1 || true
           cat artifacts/bundle.log || true
-          test -f downloads/competition/verifiers/dfthcsos/verify.py || \
-            echo "::warning::verifier sources still missing; the search will degrade to relative mode"
+          # Full-essentials completeness, not one probe file: a tree that has
+          # verify.py but lacks scoreinfra/reference.py used to be accepted here
+          # and then failed deeper with FileNotFoundError.
+          python -m vqcc.comp_bundle json || true
+          if python -m vqcc.comp_bundle assert; then
+            echo "verifier bundle complete"
+          else
+            echo "::warning::verifier sources incomplete; retrying the essentials download once"
+            PYTHONPATH=src python -m vqcc.tools.lambda_search_runner bundle \
+              > artifacts/bundle_retry.log 2>&1 || true
+            tail -20 artifacts/bundle_retry.log || true
+            python -m vqcc.comp_bundle assert || \
+              echo "::warning::bundle still incomplete; the search will degrade"
+          fi
           # Record what the runner can actually see, so a cache miss is visible in
           # git rather than only in an unreadable Actions log.
           PYTHONPATH=src python - <<'PYEOF' > artifacts/bundle_state.txt 2>&1 || true

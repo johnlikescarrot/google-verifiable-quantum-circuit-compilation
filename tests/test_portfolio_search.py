@@ -206,12 +206,16 @@ def test_official_basis_cost_reproduces_the_known_frontier_gm() -> None:
 
 
 def test_dfthcsos_model_prices_brot(): 
-    """brot cuts T_total and Q_total at once; model must rank brot=3 best.
+    """brot cuts T_total at a fixed loader width; the model must rank coarser first.
 
     `scoreinfra/costs_prepare.py` charges `2(N-1)(2*brot-1)` Givens Toffolis,
-    `J*brot` persistent word qubits (J = ceil(75/brot)) and an inner-prep QROM whose
-    `k2_opt` branch changes with brot, so coarser words are strictly cheaper in the
-    model even though U/W/H2_I (and hence every accuracy metric) are unchanged.
+    `J*brot` persistent word qubits and an inner-prep QROM whose `k2_opt` branch
+    changes with brot, so coarser words are cheaper in the model even though
+    U/W/H2_I (hence every accuracy metric) are unchanged.
+
+    `J` is the **loader width**, not `ceil(75/brot)`: the persistence term is
+    `J*brot`, so the two are priced separately.  With the shipped `J = 5` every
+    `brot` in 3..7 monotonically reduces `T_total * Q_total`.
     """
     import numpy as np
 
@@ -221,11 +225,45 @@ def test_dfthcsos_model_prices_brot():
     np.savez(d / "submission.npz", U=np.zeros((9, 127, 7)), W=np.zeros((9, 45, 45)))
     (d / "angle_k_0.kmb").write_bytes(b"x")
     costs = {
-        b: _dfthcsos_official_cost(d, lambda_eff=46.86, brot=b)[0] for b in (7, 6, 5, 4, 3)
+        b: _dfthcsos_official_cost(d, lambda_eff=46.86, brot=b, batch_size=5)[0]
+        for b in (7, 6, 5, 4, 3)
     }
     assert all(v is not None for v in costs.values())
     assert costs[6] < costs[7]
-    assert costs[4] < costs[6]
+    assert costs[5] < costs[6]
+    assert costs[4] < costs[5]
     assert costs[3] < costs[4]
-    # the QROM branch at brot=3 is worth far more than the Givens term alone
-    assert costs[3] < 0.85 * costs[4]
+
+
+def test_dfthcsos_cost_calibrates_on_the_measured_frontier() -> None:
+    """The official price of the shipped layout is exactly `12870 * 405`.
+
+    `J=5`, `brot=7`, `angle_qubits=128`: the ANGLE workspace is then
+    `128 - 10 - 35 = 83` and the inner temporary (287) dominates, so `Q_total`
+    is 405.  Deriving `J` from `brot` (11) gives 447 and a spurious +10.4 %.
+    """
+    from vqcc import dfth_cost
+
+    info = dfth_cost.frontier_layout_from_measurement()
+    assert (info["T_total"], info["Q_total"]) == (12870, 405)
+
+
+def test_brot_sweep_regenerates_the_family_it_purges() -> None:
+    """A re-quantised word table needs new circuits; purging alone is a no-op.
+
+    Regression: `_brot_sweep` used to `purge_angle_files(dest)` and never write a
+    replacement, so every candidate failed with "re-quantised family produced no
+    angle files" and the sweep silently measured nothing.
+    """
+    import inspect
+
+    from vqcc import portfolio_search
+
+    src = inspect.getsource(portfolio_search._brot_sweep)
+    assert "_synthesize_angle_family(" in src
+    synth = inspect.getsource(portfolio_search._synthesize_angle_family)
+    assert "purge_angle_files" in synth
+    assert "angle_k_" in synth and "k_idx" in synth
+    # the loader width must come from the family layout, not be derived from brot
+    assert "loader_j, angle_qubits, layout_source = _loader_layout(" in src
+    assert "import_kickmix" in inspect.getsource(portfolio_search._loader_layout)

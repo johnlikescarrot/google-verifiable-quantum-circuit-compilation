@@ -1,0 +1,133 @@
+name: Ledger Evidence Refresh
+
+# Read-only evidence refresh that survives the sandbox's unreachable Actions
+# logs and artifacts: everything it learns is committed to the branch as small
+# text/JSON, including the *live* Kaggle submission history when the probe can
+# reach the API (the committed `probe/kaggle_state.json` is otherwise a
+# carried-forward snapshot from the last successful probe).
+#
+# It never submits, so it cannot spend a daily submission slot.
+
+on:
+  push:
+    branches:
+      - "arena/71dc79c9-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/ledger_evidence.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ledger-evidence-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Probe Kaggle (read-only)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set +e
+          mkdir -p probe artifacts
+          PYTHONPATH=src python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 60 \
+            > artifacts/probe.log 2>&1
+          echo "probe exit=$?" | tee -a artifacts/probe.log
+
+      - name: Summarise live readiness
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          PYTHONPATH=src python - <<'PY' | tee artifacts/live_state.json
+          import json, os
+          from pathlib import Path
+          from vqcc.probe_kaggle import probe_is_degraded
+
+          state = json.loads(Path("probe/kaggle_state.json").read_text())
+          mine = state.get("my_submissions") or {}
+          today = (state.get("carried_forward_from") or {})
+          summary = {
+              "probed_at_utc": state.get("probed_at_utc"),
+              "degraded": state.get("degraded"),
+              "degraded_recomputed": probe_is_degraded(state),
+              "carried_forward_from": today,
+              "today_utc": mine.get("today_utc"),
+              "today_count": mine.get("today_count"),
+              "slots_free_today": None,
+              "best_public_score": mine.get("best_public_score"),
+              "best_public_ref": mine.get("best_public_ref"),
+              "lb_top3": (state.get("leaderboard") or {}).get("top", [])[:3],
+          }
+          if isinstance(mine.get("today_count"), int):
+              summary["slots_free_today"] = max(0, 5 - int(mine["today_count"]))
+          print(json.dumps(summary, indent=2))
+          PY
+
+      - name: Rebuild the score ledger
+        run: |
+          set +e
+          PYTHONPATH=src python -m vqcc.ledger \
+            --probe probe/kaggle_state.json \
+            --state state/best_submission.json \
+            --verified-json artifacts/verified_archives.json \
+            --target-gm 35.60678 \
+            --out-json analysis/SCORE_LEDGER.json \
+            --out-md analysis/SCORE_LEDGER.md
+          echo "ledger exit=$?"
+
+      - name: Publish the evidence to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p analysis/evidence
+          stamp="$(date -u +%Y%m%dT%H%M%SZ)"
+          {
+            echo "# Ledger evidence ${stamp}"
+            echo
+            for f in artifacts/live_state.json artifacts/probe.log; do
+              [ -f "$f" ] || continue
+              echo "## ${f}"
+              echo
+              echo '```'
+              tail -c 4000 "$f"
+              echo '```'
+              echo
+            done
+          } > "analysis/evidence/LEDGER_EVIDENCE_${stamp}.md"
+          cp probe/kaggle_state.json "analysis/evidence/probe_${stamp}.json" 2>/dev/null || true
+          git add analysis/SCORE_LEDGER.json analysis/SCORE_LEDGER.md \
+                  "analysis/evidence/LEDGER_EVIDENCE_${stamp}.md" \
+                  "analysis/evidence/probe_${stamp}.json" probe/kaggle_state.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no evidence changes"
+            exit 0
+          fi
+          git commit -m "chore(evidence): live Kaggle readiness + ledger ${stamp} [skip ci]"
+          for i in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::could not push evidence"

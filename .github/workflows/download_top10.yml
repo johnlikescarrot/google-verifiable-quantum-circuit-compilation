@@ -63,6 +63,27 @@ jobs:
             exit 1
           fi
 
+      - name: Kaggle credential preflight (SDK + REST agreement)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          # Newer `kaggle` SDK releases only accept the token from
+          # ~/.kaggle/access_token, not from the bare environment variable: a run
+          # died in `KaggleApi.authenticate()` with "Authentication required"
+          # while KAGGLE_API_TOKEN was present and masked in the log. This step
+          # materialises it and prints a *redacted* diagnosis.
+          python - <<'PY'
+          import json
+          from vqcc.kaggle_auth import auth_diagnose, ensure_kaggle_credentials
+
+          report = ensure_kaggle_credentials()
+          diag = auth_diagnose()
+          diag["access_token_written"] = report.get("access_token_written")
+          print("::notice::kaggle auth " + json.dumps(diag, sort_keys=True))
+          if not (diag["env_token_present"] or diag["legacy_env_present"] or diag["access_token_present"]):
+              raise SystemExit("::error::no Kaggle credential source available")
+          PY
+
       - name: Restore competition-binaries cache
         id: cache_restore
         uses: actions/cache/restore@v4
@@ -128,13 +149,23 @@ jobs:
             --manifest analysis/top10_manifest.json \
             --report analysis/ANALYSIS_REPORT.md
 
-      - name: Build deduplicated top10-bundle (< 450 MB)
+      - name: Build lossless-audited top10-bundle (< 450 MB)
         run: |
           python -m vqcc.kaggle_client \
             --work-dir . \
             --manifest analysis/top10_manifest.json \
             --prepare-bundle-dir artifacts/top10_bundle \
             --bundle-max-mb 440
+          cp artifacts/top10_bundle/_bundle_report.json analysis/top10_bundle_report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("analysis/top10_bundle_report.json").read_text())
+          print(f"top10 coverage: {report['covered_top10_file_count']}/{report['top10_file_count']} files")
+          print(f"preserved archives: {len(report['preserved_archives'])}")
+          if not report["coverage_complete"]:
+              print("::warning::bundle budget left some top-10 files uncovered; see top10_bundle_report.json")
+          PY
 
       - name: Prune prior top10-bundle artifacts
         if: github.ref == 'refs/heads/main'
@@ -164,15 +195,20 @@ jobs:
           path: |
             analysis/top10_manifest.json
             analysis/ANALYSIS_REPORT.md
+            analysis/top10_bundle_report.json
           retention-days: 7
           if-no-files-found: error
 
-      - name: Safety check and commit analysis artifacts to main
-        if: github.ref == 'refs/heads/main'
+      - name: Safety check and commit analysis artifacts to this branch
+        # Branch dispatches publish their own artifacts rather than syncing main,
+        # but the companion request requires every harvest result to reach git so
+        # it can flow through a PR. Commit the manifest + report to the
+        # dispatching ref (identical to the old main-only behaviour on main).
+        if: success()
         run: |
           set -euo pipefail
           MAX_BYTES=$((95 * 1024 * 1024))
-          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md")
+          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md" "analysis/top10_bundle_report.json")
 
           SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
 
@@ -211,11 +247,27 @@ jobs:
           git commit -m "chore(m1): update top-10 Kaggle manifest and analysis [skip ci]"
 
           for attempt in 1 2 3; do
-            if git push origin HEAD:main; then
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0
             fi
-            echo "Push attempt ${attempt} failed; rebasing on origin/main..."
-            git pull --rebase origin main
+            echo "Push attempt ${attempt} failed; rebasing on origin/${GITHUB_REF_NAME}..."
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
           done
-          echo "::error::Failed to push analysis commit to main after 3 attempts."
+          echo "::error::Failed to push analysis commit to ${GITHUB_REF_NAME} after 3 attempts."
           exit 1
+
+      - name: Require complete top-10 evidence coverage
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("analysis/top10_bundle_report.json").read_text())
+          if not report.get("coverage_complete"):
+              missing = report.get("uncovered_top10_files") or []
+              print("::error::top-10 bundle is incomplete:")
+              for name in missing[:50]:
+                  print(f"  - {name}")
+              raise SystemExit(1)
+          print(f"complete: {report['covered_top10_file_count']}/{report['top10_file_count']} top-10 files represented")
+          PY

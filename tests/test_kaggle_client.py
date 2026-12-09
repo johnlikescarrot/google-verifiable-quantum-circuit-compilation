@@ -173,6 +173,9 @@ def test_authenticate_falls_back_to_direct_token_when_sdk_exits(
         "kaggle.api.kaggle_api_extended",
         SimpleNamespace(KaggleApi=_FakeKaggleApi),
     )
+    monkeypatch.setattr(
+        "vqcc.kaggle_auth.ensure_kaggle_credentials", lambda **kwargs: None
+    )
 
     class _MeSession:
         def __init__(self) -> None:
@@ -185,17 +188,15 @@ def test_authenticate_falls_back_to_direct_token_when_sdk_exits(
                 return SimpleNamespace(status_code=200, json=lambda: {"userName": "tester"})
             return SimpleNamespace(status_code=404, json=lambda: {})
 
+    from vqcc.kaggle_client import build_authenticated_kaggle_api
+
     session = _MeSession()
-    client = KaggleClient(work_dir=tmp_path, http_session=session, min_free_disk_bytes=0)
-    api = client.authenticate()
+    api = build_authenticated_kaggle_api(session=session)
     assert isinstance(api, _FakeKaggleApi)
     assert api.config_values["token"] == "KGAT_test_token_value"
     assert api.config_values["username"] == "tester"
     assert api.config_values["auth_method"] == "access_token"
     assert api._authenticated is True
-    assert client.http_session.headers["Authorization"] == "Bearer KGAT_test_token_value"
-    # Idempotent: the second call returns the same instance without re-auth.
-    assert client.authenticate() is api
 
 
 def test_rest_download_competition_file_writes_nested_target(
@@ -363,12 +364,17 @@ def test_fetch_top_kernels_filters_paginates_dedups_and_unpacks(tmp_path: Path) 
     ks_refs = [k["ref"] for k in manifest["auxiliary_sources"]["kernels"]]
     assert ks_refs == ["aux_owner/aux-kernel"]  # u3/k-valid-2 skipped because already in top entries
 
-    # Bundle prep check (<450 MB, deduplicates and excludes redundant submission.zip)
+    # Bundle prep preserves the compressed archive instead of its redundant
+    # unpacked members, and audits that every top-10 file is represented.
     bundle_dir = tmp_path / "artifacts" / "top10_bundle"
     stats = prepare_bundle_dir(tmp_path, "analysis/top10_manifest.json", bundle_dir, max_bytes=10 * 1024 * 1024)
     assert stats["copied_files"] > 0
+    assert stats["coverage_complete"] is True
+    assert stats["covered_top10_file_count"] == stats["top10_file_count"]
     assert (bundle_dir / "downloads" / "top10" / "01_u1__k-valid-1" / "k-valid-1.ipynb").is_file()
-    assert not (bundle_dir / "downloads" / "top10" / "01_u1__k-valid-1" / "output" / "submission.zip").exists()
+    assert (bundle_dir / "downloads" / "top10" / "01_u1__k-valid-1" / "output" / "submission.zip").is_file()
+    assert not (bundle_dir / "downloads" / "top10" / "01_u1__k-valid-1" / "output" / "_unpacked" / "submission" / "dqi.kmb").exists()
+    assert (bundle_dir / "_bundle_report.json").is_file()
 
 
 def test_budget_tracker_enforces_total_and_disk_guards(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -436,6 +442,36 @@ def test_duplicate_submission_zip_skips_unpack_and_tracks_budget(tmp_path: Path)
     # Budget tracked both compressed zip and extracted bytes for k1
     expected_unpacked = len(b"INVSQRT_KMB_BYTES") + len(b"ANGLE0") + len(b"NPZ_PAYLOAD")
     assert client.budget.downloaded_bytes >= len(sub_zip) + expected_unpacked
+
+    # The evidence bundle keeps one copy of the duplicate archive and accounts
+    # for both entries without dropping the corrupt third archive's bytes.
+    manifest_path = tmp_path / "analysis" / "top10_manifest.json"
+    manifest_path.parent.mkdir(parents=True)
+    manifest_path.write_text(json.dumps({"entries": entries}), encoding="utf-8")
+    bundle = tmp_path / "artifacts" / "top10_bundle"
+    stats = prepare_bundle_dir(tmp_path, manifest_path, bundle, max_bytes=10 * 1024 * 1024)
+    assert stats["coverage_complete"] is True
+    assert len(stats["preserved_archives"]) == 2  # one valid duplicate + one corrupt
+    assert stats["covered_top10_file_count"] == stats["top10_file_count"]
+
+
+def test_bundle_never_hides_unpacked_files_when_archive_does_not_fit(tmp_path: Path) -> None:
+    manifest = tmp_path / "analysis" / "top10_manifest.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(json.dumps({"entries": []}), encoding="utf-8")
+    output = tmp_path / "downloads" / "top10" / "01_owner__kernel" / "output"
+    archive = output / "submission.zip"
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(_make_zip_bytes({"dqi.kmb": b"DQI" * 100}))
+    unpacked = output / "_unpacked" / "submission" / "dqi.kmb"
+    unpacked.parent.mkdir(parents=True)
+    unpacked.write_bytes(b"DQI" * 100)
+
+    bundle = tmp_path / "artifacts" / "top10_bundle"
+    stats = prepare_bundle_dir(tmp_path, manifest, bundle, max_bytes=1)
+    assert stats["coverage_complete"] is False
+    assert stats["preserved_archives"] == []
+    assert any(name.endswith("dqi.kmb") for name in stats["uncovered_top10_files"])
 
 
 def test_http_429_retry_backoff_and_retry_after(tmp_path: Path) -> None:
@@ -1027,3 +1063,110 @@ def test_output_listing_retry_budget_is_patient() -> None:
     assert max_delay >= 90.0
     worst_case = sum(min(max_delay, base_delay * (2 ** i)) for i in range(attempts - 1))
     assert worst_case >= 300.0
+
+
+# --------------------------------------------------------------------------- #
+# Authentication resilience: SDK introspection vs direct Bearer REST
+# --------------------------------------------------------------------------- #
+def _status_session(status: int, calls: list[str] | None = None):
+    class _Resp:
+        status_code = status
+        text = ""
+
+    class _Sess:
+        def get(self, url, params=None, headers=None, timeout=None, **_kw):
+            if calls is not None:
+                calls.append(url)
+            return _Resp()
+
+    return _Sess()
+
+
+def _install_broken_sdk(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Model the observed SDK behaviour: construction succeeds, authenticate exits.
+
+    ``KaggleApi.authenticate`` calls ``exit(1)`` when token introspection does not
+    confirm the token, and ``SystemExit`` is not an ``Exception``, so the failure
+    escapes every ``except Exception`` in the pipeline.
+    """
+
+    class _BrokenSDK:
+        def __init__(self) -> None:
+            self.config_values: dict[str, str] = {}
+
+        def _load_config(self) -> None:  # pragma: no cover - trivial
+            return None
+
+        def authenticate(self) -> None:
+            raise SystemExit(1)
+
+    from kaggle.api import kaggle_api_extended as _kae
+
+    monkeypatch.setattr(_kae, "KaggleApi", _BrokenSDK)
+
+
+def test_authenticate_falls_back_when_only_sdk_introspection_breaks(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """A valid token + broken introspection must still produce a usable client.
+
+    This is the exact failure observed in Actions run 48324342931: the SDK's
+    ``authenticate()`` called ``exit(1)`` while ``www.kaggle.com/api/v1``
+    answered the same token with HTTP 200.
+    """
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_unit_test_token_value")
+    monkeypatch.setattr("vqcc.kaggle_client.AUTH_RETRY_ATTEMPTS", 1)
+    sleeps: list[float] = []
+    client = KaggleClient(work_dir=tmp_path, http_session=_status_session(200), sleep_fn=sleeps.append)
+
+    _install_broken_sdk(monkeypatch)
+    api = client.authenticate()
+    # The fallback client carries the token the SDK would have installed.
+    assert api is not None
+    assert client.api is api
+    assert "KGAT_unit_test_token_value" in str(getattr(api, "config_values", {}))
+
+
+def test_authenticate_raises_actionable_error_on_revoked_token(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """HTTP 401 on REST means the secret is stale: say so, do not blame the network."""
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_revoked_token")
+    monkeypatch.setattr("vqcc.kaggle_client.AUTH_RETRY_ATTEMPTS", 1)
+    client = KaggleClient(work_dir=tmp_path, http_session=_status_session(401), sleep_fn=lambda _s: None)
+
+    _install_broken_sdk(monkeypatch)
+    with pytest.raises(RuntimeError, match="rejected by the Kaggle API"):
+        client.authenticate()
+
+
+def test_authenticate_distinguishes_outage_from_revocation(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_unit_test_token_value")
+    monkeypatch.setattr("vqcc.kaggle_client.AUTH_RETRY_ATTEMPTS", 1)
+    client = KaggleClient(work_dir=tmp_path, http_session=_status_session(503), sleep_fn=lambda _s: None)
+
+    _install_broken_sdk(monkeypatch)
+    with pytest.raises(RuntimeError, match="network/outage"):
+        client.authenticate()
+
+
+def test_rest_token_status_is_none_without_a_token(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
+    client = KaggleClient(work_dir=tmp_path, http_session=_status_session(200))
+    assert client.rest_token_status() is None
+def test_failed_output_download_is_partial_not_ok(tmp_path: Path) -> None:
+    ref = "u/k"
+    api = FakeKaggleApi(
+        [SimpleNamespace(ref=ref, title="K", author="u", last_run_time=None, total_votes=0)],
+        {ref: {"title": "K", "code_file": "k.ipynb", "competition_sources": [COMPETITION_SLUG]}},
+        {ref: [SimpleNamespace(files=[SimpleNamespace(file_name="lost.bin", url="https://example/lost")],
+                               log="available log", next_page_token="")]},
+    )
+    client = KaggleClient(work_dir=tmp_path, api=api, http_session=FakeHTTPSession({}),
+                          min_free_disk_bytes=1024, sleep_fn=lambda _: None)
+    entries = client.fetch_top_kernels(limit=1)
+    assert entries[0]["output_status"] == "partial_output"
+    assert entries[0]["output_files_listed"] == 1
+    assert entries[0]["output_files_failed"] == 1
