@@ -241,3 +241,49 @@ def test_main_stages_the_winner(tmp_path):
     data = json.loads(report.read_text())
     assert data["upload"] is True
     assert data["staged"]["sha256"] == sha
+
+
+def test_decide_reports_the_highest_gm_unpinned_release_without_uploading_it():
+    """A Release that publishes only SHA-12 + GM must be *reported*, never *submitted*.
+
+    Production case (2026-12-08): `solve-f0585759e2f1` publishes
+    `sha256=f0585759e2f1 local_worst_salt_gm=33.62514367` and a `submission.zip`,
+    but no `verification_summary.json`. It is the highest-GM archive in the
+    repository, and the uploader must fall through to the best byte-pinned
+    archive (a 4-salt summary), reporting the unpinned one in the decision.
+    """
+    unpinned = fin.Candidate(
+        source="release:solve-f0585759e2f1",
+        tag="solve-f0585759e2f1",
+        sha256="f0585759e2f1",
+        worst_salt_gm=33.62514367,
+        all_salts_pass=False,
+    )
+    pinned = fin.Candidate(
+        source="release:candidate-38c9c78a3a5d",
+        tag="candidate-38c9c78a3a5d",
+        sha256="38c9c78a3a5d" + "0" * 52,
+        worst_salt_gm=33.62501924877879,
+        all_salts_pass=True,
+    )
+    out = fin.decide([unpinned, pinned], state={})
+    # The unpinned Release is the highest-GM archive in the repository and must be
+    # reported as such, but the upload target stays the byte-pinned verified one.
+    assert out["best_unpinned"]["source"] == "release:solve-f0585759e2f1"
+    assert "no verification summary" in out["unpinned_note"]
+    assert out["upload"] is True
+    assert out["best"]["source"] == "release:candidate-38c9c78a3a5d"
+
+
+def test_decide_refuses_when_only_an_unpinned_release_is_available():
+    unpinned = fin.Candidate(
+        source="release:solve-f0585759e2f1",
+        tag="solve-f0585759e2f1",
+        sha256="f0585759e2f1",
+        worst_salt_gm=40.0,
+        all_salts_pass=False,
+    )
+    out = fin.decide([unpinned], state={})
+    assert out["upload"] is False
+    assert out["best_unpinned"]["source"] == "release:solve-f0585759e2f1"
+    assert "refusing to spend a daily Kaggle slot" in out["reason"]

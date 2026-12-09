@@ -1,0 +1,104 @@
+name: Stage 1b - Kaggle state probe (evidence to git)
+
+# Compact, read-only evidence capture used by the stage 1/2 campaign.
+#
+# The probe is the only authoritative source for (a) the live leaderboard high,
+# (b) this account's submission history + today's UTC quota, and (c) the public
+# code frontier. It is committed to the branch as `probe/kaggle_state.json`
+# because Actions *artifacts* live in Azure blob storage that is unreachable from
+# outside the runner, while git is readable everywhere.
+
+on:
+  workflow_dispatch:
+    inputs:
+      top:
+        description: "Leaderboard rows to capture"
+        required: false
+        default: "40"
+        type: string
+  push:
+    branches:
+      - "arena/**"
+    paths:
+      - ".github/workflows/stage1_probe_kaggle.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stage1-probe-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Probe Kaggle (read-only, never submits)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          TOP_ROWS: ${{ inputs.top }}
+        run: |
+          set -uo pipefail
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::warning::KAGGLE_API_TOKEN missing; writing a placeholder report"
+            mkdir -p probe
+            printf '{"status":"missing_secret","probed_at_utc":"%s"}\n' "$(date -u +%FT%TZ)" > probe/kaggle_state.json
+            exit 0
+          fi
+          python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top "${TOP_ROWS:-40}" || {
+            echo "::warning::probe failed; keeping the previous report"
+            exit 0
+          }
+
+      - name: Summarize (leaderboard, quota, frontier)
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("probe/kaggle_state.json")
+          if not p.is_file():
+              raise SystemExit(0)
+          d = json.loads(p.read_text())
+          lb = (d.get("leaderboard") or {}).get("top") or []
+          print("leaderboard top 5:")
+          for row in lb[:5]:
+              print(f"  {row.get('score')}\t{row.get('team')}\t{row.get('submissionDate')}")
+          ms = d.get("my_submissions") or {}
+          print("own: count", ms.get("count"), "today", ms.get("today_utc"), ms.get("today_count"),
+                "best", ms.get("best_public_score"), "ref", ms.get("best_public_ref"))
+          cf = (d.get("code_frontier") or {}).get("items") or []
+          print(f"code frontier: {len(cf)} entries")
+          for it in cf[:10]:
+              print(f"  {it.get('score')}\t{it.get('ref')}\t{it.get('lastRunTime')}")
+          PY
+
+      - name: Commit the probe report
+        run: |
+          set -uo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f probe/kaggle_state.json
+          git diff --cached --quiet && { echo "no probe change"; exit 0; }
+          git commit -m "chore(stage1b): Kaggle probe snapshot [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::could not push the probe snapshot"

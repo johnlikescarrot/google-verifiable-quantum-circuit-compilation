@@ -467,12 +467,32 @@ def decide(
     if best is None or not best.usable:
         out["reason"] = "no usable submission.zip among local build and releases"
         return out
+    # Some Release bodies publish only the archive's SHA-12 with its local GM
+    # (e.g. `solve-f0585759e2f1`: `local_worst_salt_gm=33.62514367`) and no
+    # machine-readable `verification_summary.json`. Such an archive is not
+    # byte-pinned by a multi-salt summary, so it may never be *submitted* -- but it
+    # must still be *reported*, so nobody concludes that a lower-GM Release is the
+    # best archive this repository owns.
+    by_gm = [c for c in rows if c.worst_salt_gm is not None]
+    if by_gm:
+        top_gm = max(by_gm, key=lambda c: float(c.worst_salt_gm))
+        if not top_gm.verified:
+            out["best_unpinned"] = top_gm.as_dict()
+            out["unpinned_note"] = (
+                f"highest-GM archive {top_gm.source} (local GM {top_gm.worst_salt_gm}) "
+                "publishes no verification summary, so it cannot be submitted; "
+                "the upload target is the best byte-pinned verified archive"
+            )
     if not best.verified:
-        out["reason"] = (
-            "best candidate has no all-salts-passing verification summary; "
-            "refusing to spend a daily Kaggle slot on an unverified archive"
-        )
-        return out
+        pinned = [c for c in rows if c.usable and c.verified]
+        if not pinned:
+            out["reason"] = (
+                "best candidate has no all-salts-passing verification summary and no "
+                "pinned archive is available; refusing to spend a daily Kaggle slot on "
+                "an unverified archive"
+            )
+            return out
+        best = pinned[0]
     if isinstance(known_best_sha, str) and best.sha256 == known_best_sha and not allow_equal:
         out["reason"] = (
             "best verified candidate is the archive that already produced the recorded "
