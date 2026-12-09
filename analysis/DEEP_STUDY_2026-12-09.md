@@ -189,13 +189,31 @@ it is now measurable.
 
 ---
 
+## 4.2 Second blocker: the Kaggle token stopped authenticating
+
+Runs [48322557816](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48322557816)
+and 48323956769 die at the first Kaggle call with, verbatim:
+
+```text
+Authentication required to call the Kaggle API.
+```
+
+The secret exists (Actions prints `KAGGLE_API_TOKEN: ***`) but Kaggle rejects the
+value, so competition-file downloads, top-kernel harvests, dataset fetches and
+uploads all fail today. `analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md` records the
+scope, the evidence and the one-line fix (regenerate the token, `gh secret set
+KAGGLE_API_TOKEN`). It also records what still works without it: GitHub Release
+selection, layout validation, canonical archive staging, and republishing
+`submission.zip` — which is what `signoff_best_archive.yml` does.
+
 ## 5. Execution log for this session (2026-12-09)
 
 | Step | Run / ref | Result |
 | :--- | :--- | :--- |
 | Read-only probe | `probe_kaggle.yml` 48321616364 | leaderboard 35.60678 / 35.51231 / 35.03188; own best 33.62520 (ref 59526548); 2026-12-09 quota untouched |
 | Top-10 code ingest | `download_top10.yml` 48321660379 | see §3 — the code frontier re-deduplicates to the same portfolio |
-| Wide harvest (datasets + kernels) | `wide_harvest.yml` (dispatched on this branch) | first run that ranks dataset-published components; result recorded in the PR that this branch opens |
+| Wide harvest (datasets + kernels) | `wide_harvest.yml` 48322557816 / 48323956769 | **blocked**: Kaggle rejects the stored token (see §4.2); the workflow now retries four times and falls back to the `verifier-bundle` Release for the verifier tree |
+| Best-archive sign-off | `signoff_best_archive.yml` (dispatched on this branch) | selects the highest passing local GM Release, validates layout, re-verifies when the bundle is cached, republishes `submission.zip` as `submission-<sha12>`, then attempts the upload and logs Kaggle's answer |
 
 ## 6. Honest assessment against the 35.60678 target
 
