@@ -145,6 +145,7 @@ def merge_reports(previous: Mapping[str, Any] | None, current: Mapping[str, Any]
         if has_error(merged.get(key)) and not has_error(previous.get(key)):
             merged[key] = previous[key]
             carried[key] = previous.get("probed_at_utc")
+    merged["my_submissions"] = recount_today(merged.get("my_submissions"))
     merged["carried_forward_from"] = carried or None
     merged["degraded"] = probe_is_degraded(current)
     return merged
@@ -189,6 +190,11 @@ def probe_my_submissions(sess: requests.Session) -> dict[str, Any]:
         )
     today = datetime.now(timezone.utc).date().isoformat()
     todays = [r for r in rows if str(r.get("date", "")).startswith(today)]
+    today_count = len(todays)
+    #: UTC dates of the counted rows. ``merge_reports`` re-derives the counters from
+    #: these, so a carried-forward section can never claim a *yesterday* count for
+    #: *today* (the bug that made the ledger say "5/5 used today" on 2026-12-09).
+    today_refs = [r.get("ref") for r in todays]
     # The best public score already on the board is what any new upload has to beat;
     # recording it here keeps the submission guard honest without a second API call.
     scored = [
@@ -200,11 +206,40 @@ def probe_my_submissions(sess: requests.Session) -> dict[str, Any]:
     return {
         "count": len(rows),
         "today_utc": today,
-        "today_count": len(todays),
+        "today_count": today_count,
+        "today_refs": today_refs,
+        "counted_at_utc": datetime.now(timezone.utc).isoformat(),
         "best_public_score": best_score,
         "best_public_ref": best_ref,
         "items": rows,
     }
+
+
+def recount_today(section: Mapping[str, Any] | None, now_utc: datetime | None = None) -> dict[str, Any]:
+    """Re-derive ``today_count`` / ``today_utc`` from a ``my_submissions`` payload.
+
+    The counters are a *derived* view of ``items`` and of the current UTC date, so
+    they must never be carried forward verbatim.  When the authoritative
+    ``submissions/list`` endpoint is rate-limited the probe keeps the previously
+    fetched ``items`` (which is the correct thing to do -- the history is
+    append-only) but recomputes the two counters for *today*.  If the payload has
+    no item list at all the counters are left untouched, because then the numbers
+    are the only evidence available.
+    """
+    if not isinstance(section, dict) or has_error(section):
+        return dict(section) if isinstance(section, dict) else {}
+    items = section.get("items")
+    if not isinstance(items, list) or not items:
+        return dict(section)
+    now = now_utc or datetime.now(timezone.utc)
+    today = now.astimezone(timezone.utc).date().isoformat()
+    todays = [r for r in items if str(r.get("date", "")).startswith(today)]
+    out = dict(section)
+    out["today_utc"] = today
+    out["today_count"] = len(todays)
+    out["today_refs"] = [r.get("ref") for r in todays]
+    out["counted_at_utc"] = now.astimezone(timezone.utc).isoformat()
+    return out
 
 
 def probe_competition_meta(sess: requests.Session) -> dict[str, Any]:
