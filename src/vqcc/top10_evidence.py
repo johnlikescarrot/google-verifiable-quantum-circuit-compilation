@@ -28,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import zipfile
 from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
@@ -185,6 +186,13 @@ def build_inventory(work_dir: Path | str, manifest_path: Path | str) -> dict[str
         entry_root = _entry_root(root, entry)
         if entry_root is not None and entry_root.is_dir():
             raw_zip = entry_root / "output" / "submission.zip"
+            zip_members: dict[str, zipfile.ZipInfo] = {}
+            if raw_zip.is_file():
+                try:
+                    with zipfile.ZipFile(raw_zip) as archive:
+                        zip_members = {info.filename: info for info in archive.infolist()}
+                except zipfile.BadZipFile:
+                    zip_members = {}
             for path in sorted(entry_root.rglob("*")):
                 if not path.is_file() or path in seen:
                     continue
@@ -206,6 +214,10 @@ def build_inventory(work_dir: Path | str, manifest_path: Path | str) -> dict[str
                     if member is not None:
                         record["container"] = _relative(raw_zip, root)
                         record["member"] = member.as_posix()
+                        info = zip_members.get(member.as_posix())
+                        if info is not None:
+                            record["container_member_size"] = info.file_size
+                            record["container_member_crc32"] = f"{info.CRC:08x}"
                 records.append(record)
                 seen.add(path)
 
@@ -457,6 +469,25 @@ def verify_stage(stage_dir: Path | str) -> dict[str, Any]:
             blob = item.get("blob")
             if blob is not None and not (stage / blob).is_file():
                 errors.append(f"{entry.get('ref')}: missing referenced blob {blob}")
+            if item.get("role") != "unpacked_submission":
+                continue
+            container_blob = item.get("container_blob")
+            member = item.get("member")
+            if not container_blob or not member:
+                errors.append(f"{entry.get('ref')}: unpacked member has no container mapping")
+                continue
+            try:
+                with zipfile.ZipFile(stage / str(container_blob)) as archive:
+                    info = archive.getinfo(str(member))
+            except (KeyError, OSError, zipfile.BadZipFile) as exc:
+                errors.append(f"{entry.get('ref')}: cannot read {member} from {container_blob}: {exc}")
+                continue
+            expected_size = item.get("container_member_size")
+            expected_crc = item.get("container_member_crc32")
+            if expected_size is not None and info.file_size != int(expected_size):
+                errors.append(f"{entry.get('ref')}: container size mismatch for {member}")
+            if expected_crc is not None and f"{info.CRC:08x}" != str(expected_crc):
+                errors.append(f"{entry.get('ref')}: container CRC mismatch for {member}")
     return {
         "ok": not errors,
         "blobs_checked": checked,

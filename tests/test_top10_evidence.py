@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import zipfile
 from pathlib import Path
 
 from vqcc.top10_evidence import build_inventory, stage_evidence, verify_stage
@@ -16,7 +17,10 @@ def _write(path: Path, data: bytes) -> str:
 def _manifest(root: Path, *, include_second: bool = True) -> Path:
     entries = []
     refs = ["alice/frontier", "bob/copy"] if include_second else ["alice/frontier"]
-    shared_zip = _write(root / "downloads/top10/shared.zip", b"same submission bytes")
+    shared_zip = root / "downloads/top10/shared.zip"
+    shared_zip.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(shared_zip, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("dqi.kmb", b"decoder")
     for rank, ref in enumerate(refs, 1):
         owner, slug = ref.split("/", 1)
         entry_dir = root / "downloads/top10" / f"{rank:02d}_{owner}__{slug}"
