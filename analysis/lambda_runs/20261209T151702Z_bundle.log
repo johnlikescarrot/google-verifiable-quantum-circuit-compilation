@@ -1,0 +1,47 @@
+Authentication required to call the Kaggle API.
+
+First, you will need a Kaggle account. You can sign up at
+  https://www.kaggle.com/account/login
+
+Recommended: log in with OAuth via a web-based authorization flow.
+No token to manage; credentials are cached locally for you.
+    kaggle auth login
+
+If you'd rather not use OAuth, generate an API token at
+  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+and supply it to the CLI in one of these ways:
+
+  Option A: Environment variable
+    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+
+  Option B: API token file
+    Save the token to ~/.kaggle/access_token
+Authentication required to call the Kaggle API.
+
+First, you will need a Kaggle account. You can sign up at
+  https://www.kaggle.com/account/login
+
+Recommended: log in with OAuth via a web-based authorization flow.
+No token to manage; credentials are cached locally for you.
+    kaggle auth login
+
+If you'd rather not use OAuth, generate an API token at
+  https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+and supply it to the CLI in one of these ways:
+
+  Option A: Environment variable
+    export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+
+  Option B: API token file
+    Save the token to ~/.kaggle/access_token
+kaggle SDK introspective auth unavailable (SystemExit); configured KAGGLE_API_TOKEN directly for data-plane calls (user=kaggle-api-token-user).
+SDK download failed for verifiers/dfthcsos/SCORING_README.md (HTTPError: 401 Client Error: Unauthorized for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile); retrying via REST fallback
+attempt 1 failed: HTTPError: 404 Client Error: Not Found for url: https://www.kaggle.com/api/v1/competitions/data/download/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/SCORING_README.md
+SDK download failed for verifiers/dfthcsos/SCORING_README.md (HTTPError: 401 Client Error: Unauthorized for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile); retrying via REST fallback
+attempt 2 failed: HTTPError: 404 Client Error: Not Found for url: https://www.kaggle.com/api/v1/competitions/data/download/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/SCORING_README.md
+SDK download failed for verifiers/dfthcsos/SCORING_README.md (HTTPError: 401 Client Error: Unauthorized for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/DownloadDataFile); retrying via REST fallback
+attempt 3 failed: HTTPError: 404 Client Error: Not Found for url: https://www.kaggle.com/api/v1/competitions/data/download/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/SCORING_README.md
+{
+  "status": "failed",
+  "error": "HTTPError: 404 Client Error: Not Found for url: https://www.kaggle.com/api/v1/competitions/data/download/google-verifiable-quantum-circuit-compilation/verifiers/dfthcsos/SCORING_README.md"
+}
