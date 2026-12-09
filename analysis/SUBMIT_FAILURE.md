@@ -1,6 +1,6 @@
-# Kaggle upload failure — 2026-12-09T14:18:49Z
+# Kaggle upload failure — 2026-12-09T14:45:13Z
 
-- workflow run: `48321971984` on `arena/f409c5d8-google-verifiable-quantum-circ`
+- workflow run: `48326345819` on `arena/5e07f641-google-verifiable-quantum-circ`
 - archive: `dec6310efcbca2b7f4505b71d1caff08d3e0703b9a760afa1a1ca8c0c1833cd0`
 - archive bytes: `151417397`
 - selection: `n/a`

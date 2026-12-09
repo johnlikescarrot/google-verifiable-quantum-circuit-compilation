@@ -1,0 +1,130 @@
+name: Kaggle Auth Diagnostics
+
+# One-shot, read-only diagnostics for the Kaggle client auth failure that broke
+# every `download_top10` run on 2026-12-09 (login banner from
+# `KaggleApi.authenticate()` while `probe_kaggle`'s raw Bearer path still works).
+# Prints status codes and error shapes only — never the token.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auth-diag-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Run auth diagnostics
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          import json, os, sys, traceback
+
+          token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
+          report = {
+              "token_present": bool(token),
+              "token_len": len(token),
+              "token_kind": token[:4] if token else None,
+          }
+
+          # 1) kagglesdk env token helper
+          try:
+              from kagglesdk import get_access_token_from_env
+              t, src = get_access_token_from_env()
+              report["env_token"] = {"source": src, "got": bool(t), "len": len(t or "")}
+          except Exception as exc:
+              report["env_token"] = {"error": f"{type(exc).__name__}: {exc}"}
+
+          # 2) legacy KaggleApi.authenticate() — the failing path
+          try:
+              from kaggle.api.kaggle_api_extended import KaggleApi
+              api = KaggleApi()
+              api.authenticate()
+              report["kaggle_api_authenticate"] = "ok"
+          except SystemExit as exc:
+              report["kaggle_api_authenticate"] = f"SystemExit({exc.code})"
+          except BaseException as exc:
+              report["kaggle_api_authenticate"] = f"{type(exc).__name__}: {exc}"
+
+          # 3) raw introspection via kagglesdk client (the call authenticate() makes)
+          try:
+              import contextlib
+              from kagglesdk import KaggleClient
+              from kagglesdk.security.types.oauth_service import IntrospectTokenRequest
+              req = IntrospectTokenRequest()
+              req.token = token
+              client = KaggleClient()
+              ctx = client if hasattr(client, "__enter__") else contextlib.nullcontext(client)
+              with ctx as c:
+                  resp = c.security.oauth_client.introspect_token(req)
+              report["introspect"] = {
+                  "active": getattr(resp, "active", None),
+                  "username": getattr(resp, "username", None),
+              }
+          except BaseException as exc:
+              report["introspect"] = {
+                  "error_type": type(exc).__name__,
+                  "error": str(exc)[:500],
+                  "tb": traceback.format_exc()[-800:],
+              }
+
+          # 4) raw Bearer probes (what probe_kaggle uses)
+          import requests
+          probes = {
+              "submissions_list": "https://www.kaggle.com/api/v1/competitions/submissions/list/google-verifiable-quantum-circuit-compilation",
+              "leaderboard": "https://www.kaggle.com/api/v1/competitions/google-verifiable-quantum-circuit-compilation/leaderboard/view",
+              "kernels_list": "https://www.kaggle.com/api/v1/kernels/list?search=quantum&pageSize=5",
+              "comp_files": "https://www.kaggle.com/api/v1/competitions/data/list/google-verifiable-quantum-circuit-compilation",
+              "whoami": "https://www.kaggle.com/api/v1/users/current",
+          }
+          report["bearer"] = {}
+          for name, url in probes.items():
+              try:
+                  r = requests.get(
+                      url,
+                      headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+                      timeout=60,
+                  )
+                  report["bearer"][name] = {
+                      "status": r.status_code,
+                      "head": (r.text or "")[:180],
+                  }
+              except BaseException as exc:
+                  report["bearer"][name] = {"error": f"{type(exc).__name__}: {exc}"}
+
+          # 5) pip versions actually installed
+          try:
+              import importlib.metadata as md
+              report["versions"] = {
+                  "kaggle": md.version("kaggle"),
+                  "kagglesdk": md.version("kagglesdk"),
+              }
+          except Exception as exc:
+              report["versions"] = {"error": str(exc)}
+
+          print("===AUTH_DIAG_BEGIN===")
+          print(json.dumps(report, indent=2, default=str))
+          print("===AUTH_DIAG_END===")
+          PY
