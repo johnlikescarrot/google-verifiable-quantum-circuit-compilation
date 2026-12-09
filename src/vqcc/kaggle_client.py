@@ -994,6 +994,8 @@ class KaggleClient:
                     downloaded_outputs.append(info)
 
                 output_status = "ok" if (downloaded_outputs or log_text) else "empty_output"
+                if any(item.get("error") for item in downloaded_outputs):
+                    output_status = "partial_output"
                 if output_error is not None:
                     output_status = "listing_error"
                 nb_text = _read_notebook_text(notebook_path if notebook_path.exists() else None)
@@ -1024,6 +1026,8 @@ class KaggleClient:
                         "metadata_path": _rel_path(entry_dir / "kernel-metadata.json", self.work_dir),
                         "log_path": _rel_path(log_path, self.work_dir) if log_path else None,
                         "output_files": downloaded_outputs,
+                        "output_files_listed": len(output_files_raw),
+                        "output_files_failed": sum(bool(f.get("error")) for f in downloaded_outputs),
                         "data_sources": {
                             "competition": comp_sources,
                             "datasets": list(meta.get("dataset_sources") or []),
@@ -1039,8 +1043,7 @@ class KaggleClient:
             if staging_dir.exists():
                 shutil.rmtree(staging_dir, ignore_errors=True)
 
-        if skipped:
-            self.last_skipped_kernels = skipped
+        self.last_skipped_kernels = skipped
         return entries
 
     def download_auxiliary_sources(
@@ -1340,6 +1343,7 @@ class KaggleClient:
             "downloaded_bytes": self.budget.downloaded_bytes,
             "competition_files": comp_files,
             "auxiliary_sources": aux_sources,
+            "skipped_kernels": self.last_skipped_kernels,
             "entries": entries,
         }
 

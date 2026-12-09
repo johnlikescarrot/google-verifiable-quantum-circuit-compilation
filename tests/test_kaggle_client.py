@@ -1029,3 +1029,17 @@ def test_rest_token_status_is_none_without_a_token(monkeypatch: pytest.MonkeyPat
     monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
     client = KaggleClient(work_dir=tmp_path, http_session=_status_session(200))
     assert client.rest_token_status() is None
+def test_failed_output_download_is_partial_not_ok(tmp_path: Path) -> None:
+    ref = "u/k"
+    api = FakeKaggleApi(
+        [SimpleNamespace(ref=ref, title="K", author="u", last_run_time=None, total_votes=0)],
+        {ref: {"title": "K", "code_file": "k.ipynb", "competition_sources": [COMPETITION_SLUG]}},
+        {ref: [SimpleNamespace(files=[SimpleNamespace(file_name="lost.bin", url="https://example/lost")],
+                               log="available log", next_page_token="")]},
+    )
+    client = KaggleClient(work_dir=tmp_path, api=api, http_session=FakeHTTPSession({}),
+                          min_free_disk_bytes=1024, sleep_fn=lambda _: None)
+    entries = client.fetch_top_kernels(limit=1)
+    assert entries[0]["output_status"] == "partial_output"
+    assert entries[0]["output_files_listed"] == 1
+    assert entries[0]["output_files_failed"] == 1
