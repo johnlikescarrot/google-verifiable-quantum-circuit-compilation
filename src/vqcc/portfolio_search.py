@@ -315,6 +315,7 @@ def _dfthcsos_official_cost(
     lambda_eff: float,
     brot: int,
     angle_toffoli_per_pass: float | None = None,
+    batch_size: int | None = None,
 ) -> tuple[float | None, dict[str, Any]]:
     """Exact ``lambda_eff * T_total * Q_total`` on the official cost model.
 
@@ -325,6 +326,11 @@ def _dfthcsos_official_cost(
     inner-prep term is piecewise (``k2_opt`` can jump one power of two).  Estimating
     the change from the Givens term alone is off by an order of magnitude, so the
     exact model is evaluated here instead.
+
+    ``batch_size`` is the loader width ``J`` recovered from the submitted family.
+    It is *not* a function of ``brot``: the shipped frontier is ``J = 5`` while the
+    legacy ``ceil(75 / brot)`` formula implies ``J = 11``, a ``6 * 7 = 42``-qubit
+    error on the persistent registers that made every ``brot`` comparison wrong.
     """
     import numpy as np
 
@@ -350,9 +356,137 @@ def _dfthcsos_official_cost(
         angle_toffoli_per_pass=float(angle_toffoli_per_pass),
         angle_qubits=128,
         selection_qubits=10,
+        batch_size=batch_size,
     )
     info["source_brot"] = u_brot
     return float(lambda_eff) * float(info["T_total"]) * float(info["Q_total"]), info
+
+
+#: The public frontier's loader width (angle columns per ANGLE circuit), and the
+#: value every shipped top-10 `dfthcsos` family reproduces.  Used only when the
+#: family itself cannot be inspected (no `kickmix` on this interpreter).
+DEFAULT_LOADER_WIDTH = 5
+
+
+def _loader_layout(
+    comp_files: Sequence[Path],
+    *,
+    brot: int,
+    kickmix_dir: Path | str | None = None,
+) -> tuple[int, int, str]:
+    """Recover ``(J, max_angle_qubits, source)`` from a submitted ANGLE family.
+
+    ``J`` is the loader width the official ``costs_prepare.register_layout``
+    recovers: it is a **free design knob** and it sets the persistent word
+    registers ``J * brot`` in ``Q_total``.  Reading it from the actual circuits is
+    the only way to price a ``brot`` change honestly; the legacy
+    ``ceil(75 / brot)`` formula is neither the layout nor the cost.
+    """
+    try:
+        from vqcc.optimizers import import_kickmix
+
+        km = import_kickmix(kickmix_dir)
+        fam = [km.Circuit.from_file(str(f), format="auto") for f in comp_files]
+        if not fam:
+            raise ValueError("empty ANGLE family")
+        counts = [int(c.num_bits) for c in fam]
+        max_q = max(int(c.num_qubits) for c in fam)
+        # A batch of J words uses brot classical word bits per address; the
+        # classical register width is the layout's own declaration of J * brot.
+        width = max(counts) if counts else 0
+        if width % int(brot) == 0 and width // int(brot) >= 1:
+            return int(width // int(brot)), max_q, "kickmix:num_bits"
+        return DEFAULT_LOADER_WIDTH, max_q, "kickmix:fallback"
+    except Exception as exc:  # pragma: no cover - kickmix is Actions-only
+        return DEFAULT_LOADER_WIDTH, 128, f"default({type(exc).__name__})"
+
+
+def _synthesize_angle_family(
+    *,
+    dest: Path,
+    words: "Any",
+    edges: "Any",
+    brot: int,
+    batch_size: int,
+    kickmix_dir: Path | str | None = None,
+    num_vectors: int | None = None,
+    num_angles: int | None = None,
+) -> tuple[list[Path], float | None, str]:
+    """Write a fresh `angle_k_*.kmb` family that prepares ``words`` at ``brot``.
+
+    The `brot` sweep re-quantises the word table, so the shipped circuits are
+    stale by construction and *cannot* be reused: they must be regenerated or the
+    family no longer prepares the table the verifier recovers.  (An earlier
+    version purged the old files and never wrote new ones, so every `brot`
+    candidate died with "re-quantised family produced no angle files" and the
+    sweep silently measured nothing.)
+
+    Tries the repository's bilinear-ANF compiler first (it is the cheaper
+    synthesizer) and falls back to the competition's own reference builder.
+    Returns ``(files, mean_toffoli_per_pass, source)``.
+    """
+    import numpy as np
+
+    from vqcc.optimizers.dfthcsos_opt import (
+        build_anf_angle_k_family,
+        list_angle_files,
+        purge_angle_files,
+    )
+
+    attempts: list[tuple[str, Any]] = []
+    try:
+        attempts.append(
+            (
+                "anf",
+                lambda: build_anf_angle_k_family(
+                    words,
+                    int(brot),
+                    int(batch_size),
+                    kickmix_dir=kickmix_dir,
+                    seed_restarts=2,
+                ),
+            )
+        )
+    except Exception:  # pragma: no cover
+        pass
+
+    def _reference_family() -> Any:
+        import sys
+
+        from dfthcsos.example_submission.angle_k_reference_circuit import (  # type: ignore
+            build_angle_k_family,
+        )
+
+        return build_angle_k_family(words, int(brot), int(batch_size))
+
+    attempts.append(("reference", _reference_family))
+
+    last_error = "no synthesizer available"
+    for source, factory in attempts:
+        try:
+            circs = list(factory())
+        except Exception as exc:  # pragma: no cover - synthesizer-specific
+            last_error = f"{source}: {type(exc).__name__}: {exc}"
+            continue
+        if not circs:
+            last_error = f"{source}: produced no circuits"
+            continue
+        try:
+            purge_angle_files(dest)
+            for k_idx, circ in enumerate(circs):
+                if int(circ.num_qubits) > 128:
+                    raise ValueError(f"{source}: circuit {k_idx} needs {circ.num_qubits} qubits")
+                circ.to_file(str(dest / f"angle_k_{k_idx}.kmb"), format="kmb")
+            files = list_angle_files(dest)
+            if not files:
+                last_error = f"{source}: wrote no angle files"
+                continue
+            total = sum(int(c.operation_statistics().num_toffoli_like) for c in circs)
+            return files, total / 2.0, source
+        except Exception as exc:  # pragma: no cover
+            last_error = f"{source}: {type(exc).__name__}: {exc}"
+            continue
+    return [], None, last_error
 
 
 def _brot_sweep(
@@ -365,6 +499,7 @@ def _brot_sweep(
     shots_per_address: int,
     budget_s: float,
     work_dir: Path,
+    kickmix_dir: Path | str | None = None,
 ) -> None:
     """Add re-quantised dfthcsos families (coarser ``brot``) to the component pool.
 
@@ -415,21 +550,28 @@ def _brot_sweep(
         # using the incumbent's real lambda_eff and measured per-pass loader Toffoli.
         lam = float(_verified.get("lambda_eff") or 46.86)
         per_pass = _verified.get("angles_toffoli_per_pass")
+        # `J` is a free design knob, so it must come from the submitted family's
+        # real layout rather than from `ceil(75 / brot)`.
+        loader_j, angle_qubits, layout_source = _loader_layout(comp.files, brot=src_brot)
         ranked: list[tuple[float, int]] = []
         for target in sorted({int(t) for t in targets}):
             if target >= src_brot or target < 1:
                 continue
-            f, _info = _dfthcsos_official_cost(
+            f, info_t = _dfthcsos_official_cost(
                 comp.path,
                 lambda_eff=lam,
                 brot=target,
                 angle_toffoli_per_pass=None if per_pass is None else float(per_pass) / 2.0,
+                batch_size=loader_j,
             )
             if f is not None:
                 ranked.append((f, target))
         ranked.sort()
-        print(f"[dfthcsos brot] {key[:12]} src_brot={src_brot} model ranking: "
-              + ", ".join(f"brot={t}:{c:.4e}" for c, t in ranked))
+        print(
+            f"[dfthcsos brot] {key[:12]} src_brot={src_brot} J={loader_j} "
+            f"angle_qubits={angle_qubits} layout={layout_source} model ranking: "
+            + ", ".join(f"brot={t}:{c:.4e}" for c, t in ranked)
+        )
         for _predicted, target in ranked:
             if time.monotonic() - t0 > budget_s:
                 return
@@ -439,8 +581,6 @@ def _brot_sweep(
                     shutil.rmtree(dest)
                 dest.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(npz_path, dest / "submission.npz")
-                for angle in comp.files:
-                    shutil.copy2(angle, dest / angle.name)
                 requant = encode_u_to_angle_words(
                     decode_angle_words(words, tree_edges, src_brot)[0], tree_edges, target
                 )
@@ -448,11 +588,34 @@ def _brot_sweep(
                     out = {name: np.array(data[name]) for name in data.files}
                 out["angle_words"] = requant
                 np.savez(dest / "submission.npz", **out)
-                purge_angle_files(dest)
-                angles = list_angle_files(dest)
+                # The shipped circuits prepare the *old* word table, so they are
+                # stale for this target: regenerate the whole family.
+                angles, family_tof_per_pass, family_source = _synthesize_angle_family(
+                    dest=dest,
+                    words=requant,
+                    edges=tree_edges,
+                    brot=int(target),
+                    batch_size=int(loader_j),
+                    kickmix_dir=kickmix_dir,
+                )
                 if not angles:
-                    print(f"::warning::brot{target}: re-quantised family produced no angle files")
+                    print(
+                        f"::warning::brot{target}: no ANGLE family could be synthesised "
+                        f"({family_source})"
+                    )
                     continue
+                _pred_angle, info_t = _dfthcsos_official_cost(
+                    dest,
+                    lambda_eff=lam,
+                    brot=int(target),
+                    angle_toffoli_per_pass=float(family_tof_per_pass),
+                    batch_size=int(loader_j),
+                )
+                print(
+                    f"[dfthcsos brot] {key[:12]} -> brot={target} synthesised "
+                    f"{len(angles)} circuits via {family_source} "
+                    f"(mean/pass {family_tof_per_pass:.1f}, modelled cost {_pred_angle})"
+                )
                 res = runner.verify_dfthcsos(
                     dest, salt=salt, shots_per_address=shots_per_address, strict_margins=True
                 )
@@ -552,6 +715,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             shots_per_address=args.stage_a_dfth_shots,
             budget_s=budget_s * 0.45,
             work_dir=root / args.brot_work_dir,
+            kickmix_dir=runner.paths.kickmix_dir,
         )
         unique = {t: len(pools[t]) for t in TASKS}
 
