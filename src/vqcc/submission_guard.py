@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import base64
+import contextlib
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 import hashlib
@@ -356,6 +358,23 @@ class KaggleSubmissionClient:
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._token}"}
 
+    @property
+    def _legacy_basic_headers(self) -> dict[str, str] | None:
+        """``Authorization: Basic`` header for the username/API-key transports.
+
+        Kaggle's REST API still accepts the legacy key pair, and *some* endpoints
+        (the resumable-upload and create-submission routes in particular) have
+        been observed to answer a Bearer-only caller with the generic 401 banner
+        that points at ``kaggle auth login``.  Both credentials are optional and
+        only used as a second attempt; nothing is derived from the token.
+        """
+        username = (os.environ.get("KAGGLE_USERNAME") or "").strip()
+        key = (os.environ.get("KAGGLE_KEY") or "").strip()
+        if not username or not key:
+            return None
+        raw = f"{username}:{key}".encode()
+        return {"Authorization": "Basic " + base64.b64encode(raw).decode()}
+
     def _build_kaggle_api(self) -> Any:
         from vqcc.kaggle_auth import ensure_kaggle_credentials  # noqa: PLC0415
         from kaggle.api.kaggle_api_extended import KaggleApi  # type: ignore
@@ -390,6 +409,23 @@ class KaggleSubmissionClient:
                 "authenticate",
                 "not implemented",
                 "attributeerror",
+                # 2026-12-09: on a runner with only `KAGGLE_API_TOKEN` set, the
+                # `kaggle` CLI raises its *login banner* instead of a typed auth
+                # error ("Authentication required to call the Kaggle API. ...
+                # kaggle auth login / export KAGGLE_API_TOKEN=...").  None of the
+                # needles above matched that banner, so `submit_file` reported a
+                # hard failure and the bearer-token transports (kagglesdk
+                # resumable, REST resumable) were never tried -- the "always
+                # submit" path was dead on every runner.  Match the banner text.
+                "authentication required",
+                "kaggle auth login",
+                "access_token",
+                "api token",
+                "log in",
+                "login",
+                "not logged",
+                "no token",
+                "token to manage",
             )
         ) or isinstance(exc, (ImportError, AttributeError, KeyError))
 
@@ -408,6 +444,11 @@ class KaggleSubmissionClient:
 
         try:
             sdk_client = self._build_kagglesdk_client()
+            # `kagglesdk.KaggleClient` only supports the context-manager protocol
+            # when it was constructed with a token; the TypeError fallback above
+            # can return an object without `__enter__`. Use whichever works.
+            if not hasattr(sdk_client, "__enter__"):
+                sdk_client = contextlib.nullcontext(sdk_client)
             with sdk_client as client:
                 comp_api = client.competitions.competition_api_client
                 from kagglesdk.competitions.types.competition_api_service import (  # type: ignore
@@ -432,6 +473,9 @@ class KaggleSubmissionClient:
                 resp = requests.get(
                     url, headers=self._auth_headers, timeout=self._timeout_s
                 )
+                alternate = self._legacy_basic_headers
+                if resp.status_code in (401, 403) and alternate is not None:
+                    resp = requests.get(url, headers=alternate, timeout=self._timeout_s)
             except Exception as exc:
                 if _is_retryable_submission_error(exc, self._token):
                     raise _RetryableTransportError(
@@ -518,6 +562,8 @@ class KaggleSubmissionClient:
         file_size = file_path.stat().st_size
         last_mod = int(file_path.stat().st_mtime)
         sdk_client = self._build_kagglesdk_client()
+        if not hasattr(sdk_client, "__enter__"):
+            sdk_client = contextlib.nullcontext(sdk_client)
         with sdk_client as client:
             comp_api = client.competitions.competition_api_client
             start_req = ApiStartSubmissionUploadRequest()
@@ -591,6 +637,14 @@ class KaggleSubmissionClient:
                     json={"fileName": file_path.name},
                     timeout=self._timeout_s,
                 )
+                alternate = self._legacy_basic_headers
+                if resp.status_code in (401, 403) and alternate is not None:
+                    resp = requests.post(
+                        start_url,
+                        headers=alternate,
+                        json={"fileName": file_path.name},
+                        timeout=self._timeout_s,
+                    )
             except Exception as exc:
                 if _is_retryable_submission_error(exc, self._token):
                     raise _RetryableTransportError(
@@ -658,16 +712,25 @@ class KaggleSubmissionClient:
         submit_url = f"{self._base_url}/competitions/submissions/submit/{competition}"
 
         def _do_submit() -> Any:
+            payload = {
+                "blobFileTokens": blob_token,
+                "submissionDescription": message,
+            }
             try:
                 resp = requests.post(
                     submit_url,
                     headers=self._auth_headers,
-                    json={
-                        "blobFileTokens": blob_token,
-                        "submissionDescription": message,
-                    },
+                    json=payload,
                     timeout=self._timeout_s,
                 )
+                alternate = self._legacy_basic_headers
+                if resp.status_code in (401, 403) and alternate is not None:
+                    resp = requests.post(
+                        submit_url,
+                        headers=alternate,
+                        json=payload,
+                        timeout=self._timeout_s,
+                    )
             except Exception as exc:
                 if _is_retryable_submission_error(exc, self._token):
                     raise _RetryableTransportError(
