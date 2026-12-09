@@ -32,7 +32,17 @@ on:
       salts:
         description: "Salts for the re-verification pass"
         required: false
-        default: ",private-1"
+        default: ",private-1,private-2,private-3"
+        type: string
+      publish:
+        description: "Publish the archive as submission-<sha12> (disable for a submission-only attempt)"
+        required: false
+        default: true
+        type: boolean
+      record_name:
+        description: "Filename under analysis/ for the Kaggle answer record"
+        required: false
+        default: "BEST_ARCHIVE_SUBMIT.json"
         type: string
 
 permissions:
@@ -200,7 +210,7 @@ jobs:
           python -c "import json;d=json.load(open('artifacts/best/verification_summary.json'));print({k:d.get(k) for k in ('worst_salt_gm_score','all_salts_pass','salts_tested')})"
 
       - name: Publish the signed-off archive as a Release
-        if: always()
+        if: always() && inputs.publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -252,6 +262,8 @@ jobs:
 
       - name: Record the Kaggle answer (always)
         if: always()
+        env:
+          RECORD_NAME: ${{ inputs.record_name }}
         run: |
           python - <<'PY'
           import json, os
@@ -287,7 +299,9 @@ jobs:
                   "analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md."
               ),
           }
-          Path("analysis/BEST_ARCHIVE_SUBMIT.json").write_text(json.dumps(payload, indent=2) + "\n")
+          record = Path("analysis") / os.environ.get("RECORD_NAME", "BEST_ARCHIVE_SUBMIT.json")
+          record.parent.mkdir(parents=True, exist_ok=True)
+          record.write_text(json.dumps(payload, indent=2) + "\n")
           print(json.dumps({k: payload[k] for k in ("submitted", "public_score")}, indent=2))
           print(tail[-800:])
           PY
@@ -298,7 +312,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- analysis/BEST_ARCHIVE_SUBMIT.json state/best_submission.json 2>/dev/null || true
+          git add -- "analysis/${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}" state/best_submission.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no record changes"
             exit 0
@@ -316,7 +330,8 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          for name in ("artifacts/best/layout.json", "analysis/BEST_ARCHIVE_SUBMIT.json"):
+          for name in ("artifacts/best/layout.json", "analysis/BEST_ARCHIVE_SUBMIT.json",
+                       "analysis/SUBMIT_ATTEMPT_4SALT.json"):
               p = Path(name)
               if p.is_file():
                   print(f"--- {name}")
