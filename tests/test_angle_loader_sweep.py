@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import time
 from pathlib import Path
 
 import numpy as np
@@ -300,3 +301,10 @@ def test_rebuild_submission_requires_the_dfthcsos_npz(tmp_path: Path) -> None:
             out_zip=tmp_path / "out.zip",
             circuits=(_FakeCircuit(b"x"),),
         )
+
+
+def test_price_loader_stops_at_the_deadline_instead_of_overrunning() -> None:
+    words = _smooth_words(rows=37, n_angles=15, brot=7)
+    widths = als.uniform_widths(15, 3)
+    with pytest.raises(TimeoutError):
+        als.price_loader(words, 7, widths, temp_qubits=64, deadline=time.monotonic() - 1.0)

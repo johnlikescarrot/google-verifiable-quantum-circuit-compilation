@@ -279,19 +279,29 @@ def price_loader(
     dead_aligned: bool = False,
     temp_qubits: int | None = None,
     seeds: Sequence[int] = (0,),
+    deadline: float | None = None,
 ) -> LoaderPlan:
-    """Price one ``(widths, workspace, seeds)`` loader family for ``words``."""
+    """Price one ``(widths, workspace, seeds)`` loader family for ``words``.
+
+    ``deadline`` (a ``time.monotonic()`` timestamp) is checked *per batch*, so a
+    width that turns out to be expensive is abandoned mid-family instead of
+    running past the budget and losing the whole report.
+    """
     table = np.asarray(words, dtype=np.int64)
     num_addr_bits = int(max(0, (table.shape[0] - 1).bit_length()))
     if temp_qubits is None:
         temp_qubits = QUBIT_CAP - num_addr_bits - int(widths[0]) * int(brot)
-    batches = tuple(
-        price_batch(delta, brot, temp_qubits=temp_qubits, seeds=seeds)
-        for delta in _deltas(table, widths)
-    )
+    batches: list[BatchPlan] = []
+    for delta in _deltas(table, widths):
+        if deadline is not None and time.monotonic() >= deadline:
+            raise TimeoutError(
+                f"loader pricing hit the wall-clock budget after {len(batches)} of "
+                f"{len(widths)} batches"
+            )
+        batches.append(price_batch(delta, brot, temp_qubits=temp_qubits, seeds=seeds))
     return LoaderPlan(
         widths=tuple(int(w) for w in widths),
-        batches=batches,
+        batches=tuple(batches),
         dead_aligned=bool(dead_aligned),
     )
 
@@ -397,8 +407,9 @@ def sweep(
                     dead_aligned=dead,
                     temp_qubits=temp_qubits,
                     seeds=seed_list,
+                    deadline=deadline,
                 )
-            except (ValueError, RuntimeError) as exc:
+            except (ValueError, RuntimeError, TimeoutError) as exc:
                 # A batch wider than the table can be decomposed exactly at this
                 # workspace (``RuntimeError: GF(2) ANF synthesis failed to
                 # achieve exactness``) or wider than the qubit cap
@@ -472,8 +483,9 @@ def sweep(
                         dead_aligned=best_key[0],
                         temp_qubits=budget,
                         seeds=REFINE_SEEDS,
+                        deadline=deadline,
                     )
-                except ValueError:
+                except (ValueError, RuntimeError, TimeoutError):
                     continue
                 entry = predict_costs(plan, brot=brot, shape=shape, lambda_eff=lambda_eff)
                 entry.update(
