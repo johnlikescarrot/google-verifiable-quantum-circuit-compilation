@@ -24,13 +24,14 @@ in this session, for reasons that are environmental and mathematical, not proced
 A three-stage competition pipeline plus ~90 measured analysis documents.
 
 ```
-.github/workflows/  33 workflows: harvest, build, verify, submit, probe, evidence
-src/vqcc/           42 modules: kaggle_client, harvest, dataset_fetch,
+.github/workflows/  32 workflows: harvest, build, verify, submit, probe, evidence
+src/vqcc/           40 modules: kaggle_client, harvest, dataset_fetch,
                     dataset_components, portfolio_search, verifier_runner,
                     score_model, submission_guard, arena_submit, ledger, ...
 src/vqcc/optimizers/  invsqrt_opt, dqi_opt, dfthcsos_opt (circuit re-synthesis)
-tests/              43 test files, mocked + integration (integration needs kickmix.so)
-analysis/           90+ reports; analysis/SCORE_LEDGER.md is the only score of record
+tests/              42 test files, mocked + integration (integration needs kickmix.so)
+analysis/           59 report documents, plus JSON/ledger artefacts;
+                    analysis/SCORE_LEDGER.md is the only score of record
 state/              best_submission.json — monotonic submission state
 probe/              kaggle_state.json — read-only leaderboard/submission snapshot
 ```
