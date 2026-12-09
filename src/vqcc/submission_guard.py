@@ -357,11 +357,11 @@ class KaggleSubmissionClient:
         return {"Authorization": f"Bearer {self._token}"}
 
     def _build_kaggle_api(self) -> Any:
-        from kaggle.api.kaggle_api_extended import KaggleApi  # type: ignore
+        # Shared helper survives the SDK's introspection exit(1) by configuring
+        # the bearer token directly (see vqcc.kaggle_client).
+        from vqcc.kaggle_client import build_authenticated_kaggle_api
 
-        api = KaggleApi()
-        api.authenticate()
-        return api
+        return build_authenticated_kaggle_api(token=self._token)
 
     def _build_kagglesdk_client(self) -> Any:
         import kagglesdk  # type: ignore

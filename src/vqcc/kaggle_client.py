@@ -384,6 +384,69 @@ def _discover_candidates(output_dir: Path, work_dir: Path) -> dict[str, list[dic
     return candidates
 
 
+def _whoami_username(token: str, session: Any | None = None) -> str | None:
+    """Best-effort username lookup on the raw Bearer REST surface."""
+    sess = session or requests.Session()
+    try:
+        resp = sess.get(
+            f"{REST_API_BASE}/me",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=60,
+        )
+        if resp.status_code == 200:
+            data = resp.json() or {}
+            for key in ("userName", "username", "name"):
+                value = data.get(key)
+                if isinstance(value, str) and value:
+                    return value
+    except Exception:  # noqa: BLE001 - username is cosmetic for these calls
+        return None
+    return None
+
+
+def build_authenticated_kaggle_api(token: str | None = None, session: Any | None = None) -> Any:
+    """Return a usable ``KaggleApi`` even when SDK introspection refuses the token.
+
+    The kaggle SDK's ``authenticate()`` validates the token against
+    ``api.kaggle.com/api/v1/oauth2/introspect`` and *exits the whole process*
+    (``print_auth_help()`` + ``exit(1)``) when that endpoint cannot confirm it,
+    even when the data plane still accepts the same bearer token (raw REST
+    against ``www.kaggle.com/api/v1`` keeps working). Every call this package
+    makes goes through the data plane, so on that path the token is configured
+    directly instead of failing the run. Shared by ``KaggleClient``,
+    ``submission_guard`` and ``submit_archive``.
+    """
+    tok = (token if token is not None else os.environ.get("KAGGLE_API_TOKEN", "")).strip()
+    if not tok:
+        raise RuntimeError(
+            "KAGGLE_API_TOKEN environment variable is missing or empty. "
+            "Set KAGGLE_API_TOKEN before invoking KaggleClient."
+        )
+
+    # Lazy import so unit tests using mocked `api` do not trigger kaggle.__init__ auto-auth.
+    from kaggle.api.kaggle_api_extended import KaggleApi
+
+    api = KaggleApi()
+    try:
+        api.authenticate()
+    except (SystemExit, Exception) as exc:  # noqa: BLE001 - documented fallback below
+        username = _whoami_username(tok, session) or "kaggle-api-token-user"
+        try:
+            api._load_config()
+        except Exception:  # noqa: BLE001 - config is optional for token auth
+            pass
+        api.config_values[api.CONFIG_NAME_TOKEN] = tok
+        api.config_values[api.CONFIG_NAME_USER] = username
+        api.config_values[api.CONFIG_NAME_AUTH_METHOD] = "access_token"
+        api._authenticated = True
+        print(
+            "kaggle SDK introspective auth unavailable "
+            f"({type(exc).__name__}); configured KAGGLE_API_TOKEN directly "
+            f"for data-plane calls (user={username})."
+        )
+    return api
+
+
 class KaggleClient:
     """Wrapper over Kaggle SDK/API v2.2.5 enforcing token auth, pagination, and disk budgets."""
 
@@ -420,67 +483,12 @@ class KaggleClient:
             return self.api
 
         token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
-        if not token:
-            raise RuntimeError(
-                "KAGGLE_API_TOKEN environment variable is missing or empty. "
-                "Set KAGGLE_API_TOKEN before invoking KaggleClient."
-            )
-
-        # Lazy import so unit tests using mocked `api` do not trigger kaggle.__init__ auto-auth.
-        from kaggle.api.kaggle_api_extended import KaggleApi
-
-        api = KaggleApi()
-        try:
-            api.authenticate()
-        except (SystemExit, Exception) as exc:  # noqa: BLE001 - documented fallback below
-            # The kaggle SDK validates the token via
-            # api.kaggle.com/api/v1/oauth2/introspect and *exits the process*
-            # (print_auth_help + exit(1)) when that endpoint cannot confirm it,
-            # even when the data plane still accepts the same bearer token
-            # (raw REST against www.kaggle.com/api/v1 keeps working). Every call
-            # this client makes goes through the data plane, so configure the
-            # token directly instead of failing the whole run.
-            self._configure_sdk_token_directly(api, token, reason=exc)
-        self.api = api
-        return api
-
-    def _configure_sdk_token_directly(self, api: Any, token: str, *, reason: Any) -> None:
-        """Bypass SDK introspection: install the bearer token for data-plane calls."""
-        username = self._rest_whoami_username(token) or "kaggle-api-token-user"
-        try:
-            api._load_config()
-        except Exception:  # noqa: BLE001 - config is optional for token auth
-            pass
-        api.config_values[api.CONFIG_NAME_TOKEN] = token
-        api.config_values[api.CONFIG_NAME_USER] = username
-        api.config_values[api.CONFIG_NAME_AUTH_METHOD] = "access_token"
-        api._authenticated = True
+        api = build_authenticated_kaggle_api(token=token, session=self.http_session)
         # Data downloads through the REST fallback (and any other direct HTTP
         # call) reuse the same bearer token.
         self.http_session.headers["Authorization"] = f"Bearer {token}"
-        print(
-            "kaggle SDK introspective auth unavailable "
-            f"({type(reason).__name__}); configured KAGGLE_API_TOKEN directly "
-            f"for data-plane calls (user={username})."
-        )
-
-    def _rest_whoami_username(self, token: str) -> str | None:
-        """Best-effort username lookup on the raw Bearer REST surface."""
-        try:
-            resp = self.http_session.get(
-                f"{REST_API_BASE}/me",
-                headers={"Authorization": f"Bearer {token}"},
-                timeout=60,
-            )
-            if resp.status_code == 200:
-                data = resp.json() or {}
-                for key in ("userName", "username", "name"):
-                    value = data.get(key)
-                    if isinstance(value, str) and value:
-                        return value
-        except Exception:  # noqa: BLE001 - username is cosmetic for these calls
-            return None
-        return None
+        self.api = api
+        return api
 
     def _rest_download_competition_file(self, file_name: str, comp_dir: Path) -> dict[str, Any]:
         """Download one competition file over the raw Bearer REST surface.
