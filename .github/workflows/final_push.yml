@@ -139,33 +139,13 @@ jobs:
         run: |
           set +e
           mkdir -p analysis
-          python - <<'PY' 2>&1 | tee analysis/ESSENTIALS_DIAG.txt
-          import time
-          from pathlib import Path
-          from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient
-
-          root = Path("downloads/competition")
-          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
-          print(f"missing {len(missing)} of {len(COMPETITION_ESSENTIAL_FILES)} essentials")
-          if not missing:
-              raise SystemExit(0)
-          c = KaggleClient(work_dir=".")
-          # One file at a time so a single rate-limited fetch cannot abort the rest.
-          for attempt in range(1, 7):
-              still = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
-              if not still:
-                  break
-              print(f"pass {attempt}: {len(still)} still missing")
-              try:
-                  c.download_competition_essentials(output_dir="downloads", names=still)
-              except Exception as exc:  # noqa: BLE001
-                  print(f"  pass {attempt} raised {type(exc).__name__}: {exc}")
-              time.sleep(20 * attempt)
-          final = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
-          print(f"done: {len(COMPETITION_ESSENTIAL_FILES) - len(final)} present, {len(final)} missing")
-          for rel in final:
-              print(f"  MISSING {rel}")
-          PY
+          PYTHONPATH=src python -m vqcc.competition_files \
+            --root downloads/competition \
+            --passes 3 \
+            --json-out analysis/ESSENTIALS_DIAG.json 2>&1 | tee analysis/ESSENTIALS_DIAG.txt
+          rc=${PIPESTATUS[0]}
+          echo "competition essentials downloader exit=${rc}"
+          exit 0
 
       - name: Save competition-binaries cache
         if: always()
@@ -249,6 +229,19 @@ jobs:
             --repo "${GITHUB_REPOSITORY}" \
             --token "${GH_TOKEN}" \
             --dest artifacts/fallback || echo "::warning::no verified release could be resolved"
+
+      - name: Canonical Stage B re-verification of the fallback archive
+        if: ${{ !inputs.measure_only && inputs.dry_run != true && hashFiles('artifacts/fallback/submission.zip') != '' }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/fallback
+          python -m vqcc.verifier_runner \
+            --work-dir . \
+            --submission-zip artifacts/fallback/submission.zip \
+            --stage B \
+            --salts "${{ inputs.verify_salts || ',private-1,private-2,private-3' }}" \
+            --summary-out artifacts/fallback/verification_summary.json
 
       - name: Submit the highest-scoring archive and record the outcome
         env:
