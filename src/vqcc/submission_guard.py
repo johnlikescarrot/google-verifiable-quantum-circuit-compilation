@@ -354,6 +354,24 @@ class KaggleSubmissionClient:
                 self._sleep_fn(delay)
         raise AssertionError("unreachable")  # pragma: no cover
 
+    @staticmethod
+    def _guard_system_exit(fn: Callable[[], _T], label: str) -> _T:
+        """Run ``fn``, turning a library's ``SystemExit`` into a real exception.
+
+        ``kaggle.api.KaggleApi.authenticate()`` prints a help page and calls
+        ``exit(1)``. Inside a long-running CI job that is indistinguishable from
+        the process being killed: no traceback, no ``except Exception``, no
+        fallback. This wrapper makes such a call observable and recoverable.
+        """
+        try:
+            return fn()
+        except SystemExit as exc:  # noqa: PERF203 - rare, explicit
+            raise SubmissionGuardError(
+                f"{label} aborted via SystemExit({getattr(exc, 'code', None)}): "
+                "the Kaggle credentials could not be resolved (token introspection "
+                "failed or the anonymous CLI fallback is unavailable in this process)."
+            ) from exc
+
     @property
     def _auth_headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._token}"}
@@ -428,16 +446,20 @@ class KaggleSubmissionClient:
 
     def list_submissions(self, competition: str) -> list[KaggleSubmissionRecord]:
         try:
-            api = self._build_kaggle_api()
+            # Same SystemExit trap as in submit_file: authenticate() calls exit(1).
+            api = self._guard_system_exit(self._build_kaggle_api, "kaggle_api authenticate")
             raw_items = self._retry_transport(
                 lambda: api.competition_submissions(competition)
             )
             return [KaggleSubmissionRecord.from_raw(item) for item in (raw_items or [])]
         except Exception as exc:
-            if not self._should_fallback(exc):
-                raise SubmissionGuardError(
-                    f"Failed to list Kaggle submissions: {_redact_secret(str(exc), self._token)}"
-                ) from exc
+            # Do NOT consult _should_fallback here. Its purpose is to decide
+            # whether a *validation* failure is worth retrying on a different
+            # transport; a credentials failure (SystemExit from authenticate, HTTP
+            # 401/403, introspect rate limit) looks identical on every transport,
+            # so falling through is the only way to tell them apart -- and it is
+            # what makes the error message actionable instead of a bare 429.
+            _ = exc
 
         try:
             sdk_client = self._build_kagglesdk_client()
@@ -508,12 +530,25 @@ class KaggleSubmissionClient:
 
         kaggle_api_failure: Exception | None = None
         try:
-            api = self._build_kaggle_api()
+            # ``KaggleApi.authenticate()`` calls ``exit(1)`` when it cannot resolve
+            # credentials, and kaggle>=2.2 *introspects* the access token over the
+            # network -- so when that endpoint is rate-limited (or the process is
+            # not the Kaggle CLI, which disables the anonymous fallback) the whole
+            # uploader dies with ``SystemExit``. ``SystemExit`` is a
+            # ``BaseException``: every ``except Exception`` in this module, and in
+            # ``arena_submit``, silently skipped it, so runs 48324695279,
+            # 48326170125, 48329539796 and 48335974594 failed with no error text,
+            # no result file and no fallback transport attempted. Convert it into a
+            # normal exception so the kagglesdk and raw-REST transports can run.
+            api = self._guard_system_exit(self._build_kaggle_api, "kaggle_api authenticate")
             result = self._retry_transport(
-                lambda: api.competition_submit(
-                    file_name=str(file_path),
-                    message=message,
-                    competition=competition,
+                lambda: self._guard_system_exit(
+                    lambda: api.competition_submit(
+                        file_name=str(file_path),
+                        message=message,
+                        competition=competition,
+                    ),
+                    "kaggle_api competition_submit",
                 )
             )
             ref = _extract_ref_from_response(result)
@@ -535,10 +570,16 @@ class KaggleSubmissionClient:
                 ) from exc
 
         try:
-            return self._sdk_submit_file(file_path, message, competition)
+            return self._guard_system_exit(
+                lambda: self._sdk_submit_file(file_path, message, competition),
+                "kagglesdk resumable upload",
+            )
         except Exception as sdk_exc:
             try:
-                return self._rest_resumable_submit_file(file_path, message, competition)
+                return self._guard_system_exit(
+                    lambda: self._rest_resumable_submit_file(file_path, message, competition),
+                    "REST resumable upload",
+                )
             except Exception as rest_exc:
                 raise SubmissionGuardError(
                     "All Kaggle submission transports failed "

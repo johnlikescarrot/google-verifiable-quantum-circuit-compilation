@@ -350,6 +350,7 @@ jobs:
           retention-days: 14
 
       - name: Commit the feasibility record to this branch
+        continue-on-error: true
         if: always()
         run: |
           set -euo pipefail

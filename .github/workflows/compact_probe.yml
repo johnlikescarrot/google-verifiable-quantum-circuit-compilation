@@ -147,6 +147,7 @@ jobs:
             || echo "::warning::probe returned a non-zero status; publishing whatever it measured."
 
       - name: Record the measurement on the branch
+        continue-on-error: true
         if: always() && hashFiles('analysis/COMPACT_PROBE.json') != ''
         run: |
           set -euo pipefail

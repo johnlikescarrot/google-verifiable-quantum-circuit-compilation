@@ -197,7 +197,27 @@ def submit_archive(
     now = _now_utc()
     state = load_state(Path(state_path))
     api = client or KaggleSubmissionClient()
-    records = api.list_submissions(competition)
+    # The live history is *advisory*: it drives duplicate/quota protection and the
+    # recorded best-score bookkeeping, never the upload itself.  Kaggle's
+    # submissions/list endpoint rate-limits hard (429) while competition_submit
+    # still accepts the file, so a failed read must degrade to "policy unknown"
+    # instead of aborting the run before the archive is even offered.
+    # 2026-12-09: three consecutive always-submit runs died here.
+    history_error: str | None = None
+    history_source = "live"
+    try:
+        records = api.list_submissions(competition)
+    except Exception as exc:  # noqa: BLE001 - surface the reason, never the token
+        history_error = f"{type(exc).__name__}: {str(exc)[:400]}"
+        records = []
+        history_source = "unavailable"
+        if not (allow_duplicate or ignore_quota):
+            # Both guards are unavailable, so neither may silently pass.
+            raise ArenaSubmitError(
+                "Kaggle submission history is rate-limited and the duplicate/quota "
+                f"guards cannot be evaluated ({history_error}). Pass "
+                "--allow-duplicate and --ignore-quota to upload without them."
+            ) from exc
     resolved = reconcile_pending_refs(state=state, records=records, now=now)
     sync_state_from_live(state, records, now)
     live_best, live_best_ref, today_count = summarize_live_submissions(records, now)
@@ -209,6 +229,8 @@ def submit_archive(
         "sha256": sha256,
         "description": description,
         "local_worst_salt_gm_score": local_gm,
+        "submission_history_source": history_source,
+        "submission_history_error": history_error,
         "today_submissions_before": today_count,
         "max_daily_submissions": max_daily_submissions,
         "live_best_kaggle_score_before": live_best,
@@ -406,6 +428,34 @@ def _retry_after_seconds(exc: Exception) -> float | None:
     return None
 
 
+def _write_failure(
+    args: argparse.Namespace, status: str, message: str, code: int
+) -> int:
+    """Persist a machine-readable record of a *failed* attempt.
+
+    The 2026-12-09 runs wrote nothing at all when ``submit_archive`` raised, so the
+    upload attempt left no trace beyond one truncated annotation -- and a truncated
+    annotation is not enough to tell a 429 from a validation failure. The full
+    message (the three transports' errors) now lands in the result file.
+    """
+    result = {
+        "competition": getattr(args, "competition", COMPETITION_SLUG),
+        "archive": str(getattr(args, "zip", "")),
+        "submitted": False,
+        "status": status,
+        "error": message[:4000],
+        "checked_at_utc": _iso(_now_utc()),
+    }
+    out = getattr(args, "out", None)
+    if out is not None:
+        try:
+            Path(out).parent.mkdir(parents=True, exist_ok=True)
+            Path(out).write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        except OSError as exc:  # never mask the original failure
+            print(f"::warning::could not write {out}: {exc}", file=sys.stderr)
+    return code
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Always-submit Kaggle uploader for a verified archive")
     p.add_argument("--zip", type=Path, required=True, help="submission.zip to upload")
@@ -464,16 +514,23 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
     except ArenaSubmitError as exc:
         print(f"::error::{exc}", file=sys.stderr)
-        return 1
+        return _write_failure(args, "error", f"{type(exc).__name__}: {exc}", 1)
     except MissingTokenError as exc:
         print(f"::error::{exc}", file=sys.stderr)
-        return 2
+        return _write_failure(args, "error", f"{type(exc).__name__}: {exc}", 2)
     except Exception as exc:  # noqa: BLE001 - an unhandled traceback hides the cause
         print(
             f"::error::arena_submit failed: {type(exc).__name__}: {exc}",
             file=sys.stderr,
         )
-        return 1
+        return _write_failure(args, "exception", f"{type(exc).__name__}: {exc}", 1)
+    except SystemExit as exc:  # kaggle>=2.2 authenticate() calls exit(1)
+        message = (
+            "a dependency aborted the process via SystemExit"
+            f"({getattr(exc, 'code', None)}); the Kaggle token could not be resolved"
+        )
+        print(f"::error::arena_submit failed: {message}", file=sys.stderr)
+        return _write_failure(args, "system_exit", message, 1)
     text = json.dumps(result, indent=2)
     print(text)
     if args.out is not None:
@@ -486,6 +543,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return int(args.quota_skip_exit_code)
+    if result.get("status") == "skipped_duplicate":
+        # A duplicate is a *policy* refusal, not a failure: the archive is on the
+        # board already and re-uploading it cannot change the score.  It is
+        # reported as success so the caller records it and stops, instead of
+        # treating a deliberate no-op as an infrastructure error (run 48324695279,
+        # 2026-12-09: an already-scored archive was selected for upload).
+        print(
+            f"::notice::upload skipped: {result.get('error')}",
+            file=sys.stderr,
+        )
+        return 0
     return 0 if result.get("submitted") or result.get("dry_run") else 1
 
 
