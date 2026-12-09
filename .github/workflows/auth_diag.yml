@@ -125,26 +125,37 @@ jobs:
               report["versions"] = {"error": str(exc)}
 
           print("===AUTH_DIAG_BEGIN===")
-          print(json.dumps(report, indent=2, default=str))
+          text = json.dumps(report, indent=2, default=str)
+          print(text)
           print("===AUTH_DIAG_END===")
           from pathlib import Path
           Path("analysis").mkdir(exist_ok=True)
-          Path("analysis/MY_AUTH_DIAG.json").write_text(
-              json.dumps(report, indent=2, default=str)
-          )
+          Path("analysis/MY_AUTH_DIAG.json").write_text(text)
+          # Surface the report where it can be read without the logs host:
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a") as fh:
+                  fh.write("### Kaggle auth diagnostics\\n\\n```json\\n" + text + "\\n```\\n")
+          # Also as annotations (capped) so the API can return them.
+          flat = " ".join(text.split())
+          for i in range(0, min(len(flat), 24000), 3000):
+              print(f"::notice title=auth-diag::{flat[i:i+3000]}")
           PY
 
       - name: Commit diagnostics to branch
         run: |
-          set -euo pipefail
+          set -uo pipefail
           test -f analysis/MY_AUTH_DIAG.json || { echo "::error::missing report"; exit 1; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "${GITHUB_REF_NAME}" || true
           git add analysis/MY_AUTH_DIAG.json
           if git diff --cached --quiet; then echo "no changes"; exit 0; fi
-          git commit -m "diag(kaggle): auth transport report [skip ci]"
+          git commit -m "diag(kaggle): auth transport report [skip ci]" || exit 1
           for attempt in 1 2 3; do
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
-            git pull --rebase origin "${GITHUB_REF_NAME}"
+            echo "push attempt ${attempt} failed; rebasing"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
           done
+          echo "::error::failed to push diagnostics"
           exit 1
