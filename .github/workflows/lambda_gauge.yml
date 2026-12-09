@@ -26,7 +26,7 @@ on:
       release_tag:
         description: "Release tag to take submission.zip from (empty = newest)"
         required: false
-        default: "solve-f0585759e2f1"
+        default: "record-dec6310efcbc"
         type: string
 
 permissions:
@@ -252,6 +252,24 @@ jobs:
             --time-budget 1500 \
             --out analysis/RAZOR_REFIT.md \
             --json-out analysis/razor_refit.json
+
+      - name: Require exact verifier-backed measurement
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          required = [Path("analysis/lambda_gauge_scan.json"), Path("analysis/razor_refit.json")]
+          missing = [str(path) for path in required if not path.is_file()]
+          if missing:
+              raise SystemExit(f"exact measurement missing: {missing}; model-only fallback is not a measurement")
+          gauge = json.loads(Path("analysis/lambda_gauge.json").read_text())
+          rotation = gauge.get("rotation_budget") or {}
+          if rotation.get("error"):
+              raise SystemExit(f"exact gauge unavailable: {rotation['error']}")
+          print("exact gauge and razor-refit reports are present")
+          PY
 
       - name: Commit the measurement
         if: always()

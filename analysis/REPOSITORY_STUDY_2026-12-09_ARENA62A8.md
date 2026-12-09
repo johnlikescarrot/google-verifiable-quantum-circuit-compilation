@@ -16,7 +16,8 @@ The evidence in the checkout does **not** support a score above `35.60678`:
 | Evidence class | Best value | Archive / reference | Meaning |
 | :--- | ---: | :--- | :--- |
 | Kaggle `COMPLETE` public score | **33.6252** | refs `59500120`, `59501251`, `59502377`, `59525614`, `59526421`, `59526548` | Real leaderboard result for this account |
-| Best local four-salt worst-case GM found | **33.62514367311312** | `solve-f0585759e2f1` | Official-verifier screening result; not a Kaggle score |
+| Best local two-salt screening GM found | **33.62514367311312** | `solve-f0585759e2f1` | Higher local screen, but only 2/4 salts; not submittable |
+| Best fully verified four-salt archive | **33.62501924877879** | `record-dec6310efcbc` | All four salts pass; same portfolio already scored 33.62520 on Kaggle |
 | Requested target | **35.60678** | public #1 observed 2026-12-08 | Not achieved |
 
 The gap is `1.058931x` in GM, or `1.187418x` in the product of the three task costs.
@@ -28,9 +29,10 @@ This study therefore does three honest things:
 
 1. preserves and audits the complete public top-10 download rather than silently dropping
    large outputs;
-2. re-runs the one remaining exact numerical search (`W` razor-edge refit) on the best
-   verified archive through GitHub Actions;
-3. submits the highest verified archive available and records Kaggle's real response.
+2. attempts the remaining exact numerical search (`W` razor-edge refit) on the best
+   verified archive through GitHub Actions and fails closed if verifier inputs are absent;
+3. attempts unconditional submission of the highest fully verified archive and records
+   Kaggle's real response.
 
 A record is claimed only if the exact ZIP passes all four local salts, Kaggle returns
 `COMPLETE`, and `public_score > 35.60678`.
@@ -41,10 +43,10 @@ The audit inventoried every tracked area and parsed all historical transcripts:
 
 | Area | Inventory | Role |
 | :--- | ---: | :--- |
-| `src/vqcc/` | 53 Python modules, ~1.25 MB | acquisition, analysis, optimization, verification, submission, evidence |
-| `tests/` | 52 test files, ~0.56 MB | 540 mocked tests pass after integration with current main on Python 3.11 |
-| `.github/workflows/` | 40 workflows | probe, harvest, research probes, build, verify, submit, ledger, sync |
-| `analysis/` | 147 tracked files, ~1.27 MB | timestamped measurements, manifests, logs, reports |
+| `src/vqcc/` | 55 Python modules, ~1.29 MB | acquisition, analysis, optimization, verification, submission, evidence |
+| `tests/` | 54 test files, ~0.59 MB | 573 mocked tests pass after integration with current main on Python 3.11 |
+| `.github/workflows/` | 43 workflows | probe, harvest, research probes, build, verify, submit, ledger, sync |
+| `analysis/` | 171 tracked files, ~1.57 MB | timestamped measurements, manifests, logs, reports |
 | `conversations/` | 45 transcripts, 6,077 JSONL records, ~11.74 MB | historical agent memory; all records parsed with zero JSON errors |
 | `state/`, `probe/`, `harvest/`, `artifacts/` | small JSON evidence | current claims, dated Kaggle observations, selection and finalization receipts |
 | Releases | ZIP + verification summary + reports | byte-pinned candidate archives; large binaries intentionally not in Git |
@@ -80,7 +82,7 @@ Kaggle code list (sortBy=scoreDescending)
 | Circuit optimization | `optimizers/invsqrt_opt.py`, `optimizers/dqi_opt.py`, `optimizers/dfthcsos_opt.py` |
 | Portfolio construction | `build_submission.py`, `portfolio_search.py`, `portfolio_rank.py`, `select_submission.py` |
 | Official-verifier adapter | `verifier_runner.py`, `frontier_probe.py`, `compact_probe.py` |
-| DF-THC research | `lambda_frontier.py`, `lambda_gauge.py`, `lambda_refit.py`, `lambda_lever.py`, `razor_refit.py`, `chemistry_challenger.py` |
+| DF-THC research | `lambda_frontier.py`, `lambda_gauge.py`, `lambda_refit.py`, `lambda_lever.py`, `razor_refit.py`, `loader_frontier.py`, `loader_sweep.py`, `chemistry_challenger.py` |
 | Upload and safety | `arena_submit.py`, `submission_guard.py`, `submit_archive.py`, `finalize_submission.py` |
 | Evidence and sync | `ledger.py`, `evidence.py`, `verified_archives.py`, `reconcile_state.py`, `repo_sync.py`, `top10_evidence.py` |
 
@@ -201,7 +203,7 @@ below states the current evidence boundary.
 | DQI byte redraw | some public redraws have 1–2 failed shots; luck is not a cost lever | not a record path |
 | DF-THC `H2_I` collapse | `Lambda` falls, but `E_gap` rises and `lambda_eff` gets worse | closed |
 | DF-THC compact refits | `(9,105,45)`, `(8,118,45)`, `(9,104,42)`, `(8,118,40)` reach `error_1 ~0.094` vs `<0.020` | infeasible |
-| DF-THC coarse `brot` | predicted cheaper, but `brot=3/4` candidates failed a salt | closed for tested families |
+| DF-THC coarse `brot` | the old sweep deleted angle circuits and verified nothing; corrected synthesis is now wired. Model-only `brot=4` gives GM `34.8836`; official feasibility is unmeasured | open, not a verified gain |
 | Public portfolio recombination | one component per task at the frontier | no-op |
 | DF-THC `W` razor-edge refit | exact gate-screened direction search added; Actions measurement pending | **measured separately; see `RAZOR_REFIT.md`** |
 
@@ -226,6 +228,14 @@ The checkout also contains inconsistent intermediate `h2_scan` rows whose "now" 
 does not equal the verified incumbent. They must not be used as candidate evidence.
 The new razor search evaluates candidates with the exact model and requires every gate;
 only an official four-salt archive verification can promote a result to a submission.
+
+Current `main` also corrects two loader-search defects: `J` (angle columns per ANGLE
+circuit) is an independent layout knob rather than `ceil(75/brot)`, and the `brot`
+sweep now regenerates angle circuits instead of deleting them and verifying nothing.
+The calibrated model says `brot=4` alone would reach GM `34.8836`; combined with a
+DQI width reduction to `Q=864` it would reach `35.8459`. Those are arithmetic
+projections, not verified archives. The fixed-word loader sweep is the focused
+Actions path for testing them once Kaggle authentication is restored.
 
 ## 7. Pipeline issues found and fixed in this PR
 
@@ -268,7 +278,7 @@ a leaderboard score.
 The post-change mocked suite passes on the sandbox's Python 3.11 runtime:
 
 ```text
-540 passed, 7 deselected
+573 passed, 7 deselected
 ```
 
 Competition-binary integration remains the responsibility of the Python 3.13
@@ -289,13 +299,13 @@ gh workflow run archive_top10_complete.yml --ref arena/62a8b7bc-google-verifiabl
 gh workflow run arena_solve.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \
   -f kernels=10 -f salts=',private-1,private-2,private-3'
 
-# exact W/H2_I gauge and razor-edge search on the best verified archive
+# exact W/H2_I gauge and razor-edge search on the higher local screening archive
 gh workflow run lambda_gauge.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \
   -f release_tag=solve-f0585759e2f1 -f target_gm=35.60678
 
-# submit the best verified archive and poll Kaggle
+# always submit the best fully verified four-salt archive and poll Kaggle
 gh workflow run submit_best_archive.yml --ref arena/62a8b7bc-google-verifiable-quantum-circ \
-  -f source=release -f release_tag=solve-f0585759e2f1 -f submit=true
+  -f source=release -f release_tag=record-dec6310efcbc -f submit=true
 ```
 
 ## 10. Evidence index
@@ -303,12 +313,14 @@ gh workflow run submit_best_archive.yml --ref arena/62a8b7bc-google-verifiable-q
 | Claim | Primary evidence |
 | :--- | :--- |
 | Account best and submission history | `probe/kaggle_state.json`, `state/best_submission.json`, `analysis/SCORE_LEDGER.*` |
-| Best local archive | Release `solve-f0585759e2f1` and its `verification_summary.json` |
+| Best local screening archive (2/4 salts) | Release `solve-f0585759e2f1` and its `verification_summary.json` |
+| Best fully verified archive (4/4 salts) | Release `record-dec6310efcbc` and its `verification_summary.json` |
 | Exact score arithmetic | `src/vqcc/score_model.py`, `analysis/OPTIMIZATION_PLAN.md` |
 | Public corpus contents | `analysis/top10_manifest.json`, `analysis/ANALYSIS_REPORT.md`, `analysis/top10_bundle_report.json` |
 | Circuit bottlenecks | `analysis/PER_TASK_BREAKDOWN.md`, `analysis/CIRCUIT_ANATOMY.md`, `analysis/MECHANISM_AUDIT_2026-12-08.md` |
 | Closed InvSqrt/DQI levers | `analysis/COMPACT_PROBE.*`, `analysis/PORTFOLIO_SEARCH_RESULT_2026-12-08.md` |
 | DF-THC exact sensitivity | `analysis/LAMBDA_SENSITIVITY.json`, `analysis/LAMBDA_MEASURED_2026-12-08.md` |
 | Superseded / negative Lambda routes | `analysis/RECORD_CEILING_PROOF_2026-12-08.md`, `analysis/LAMBDA_REFIT_2026-12-08.md` |
-| This session's exact W search | `analysis/RAZOR_REFIT.md`, `analysis/razor_refit.json` |
-| This session's Kaggle result | `analysis/rounds/submission-<run-id>.json`, refreshed ledger |
+| Corrected loader layout / open `brot` path | `analysis/LOADER_FRONTIER.*`, `analysis/STUDY_AND_CEILING_2026-12-09.md`, `src/vqcc/loader_sweep.py` |
+| This session's exact W search | blocked: `analysis/lambda_gauge.json` records missing official verifier sources; no razor report was produced |
+| This session's Kaggle result | `analysis/SESSION_EXECUTION_2026-12-09_ARENA62A8.md`; submit run `48330710260` failed before a receipt existed |
