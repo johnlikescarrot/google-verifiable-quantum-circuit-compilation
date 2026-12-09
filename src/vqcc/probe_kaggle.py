@@ -136,7 +136,47 @@ def probe_is_degraded(report: Mapping[str, Any]) -> bool:
 CARRIED_SECTIONS = ("leaderboard", "my_submissions", "code_entries", "code_frontier", "meta")
 
 
-def merge_reports(previous: Mapping[str, Any] | None, current: Mapping[str, Any]) -> dict[str, Any]:
+def refresh_daily_quota(
+    section: Mapping[str, Any],
+    now_utc: datetime | None = None,
+    *,
+    mark_recomputed: bool = True,
+    history_as_of_utc: Any | None = None,
+) -> dict[str, Any]:
+    """Recompute a submissions section's ``today_*`` fields from its own items.
+
+    Kaggle allows five submissions per UTC day, so "how many have I spent
+    *today*" is a function of the current date and the submission history -- not
+    of when the history was fetched.  A carried-forward ``my_submissions`` block
+    keeps the ``today_utc``/``today_count`` of the run that produced it, so a
+    snapshot taken on one UTC day keeps advertising that day's spent slots after
+    the day rolls over.  Every reader of the field (the score ledger, the workflow
+    summaries, a human reading ``probe/kaggle_state.json``) then sees "5/5 used"
+    on a morning when all five slots are free.
+
+    The item list *is* the history, so the count is recomputable.  The result is
+    marked ``today_recomputed`` and carries ``history_as_of_utc`` so a reader can
+    tell a derived count from a fresh API answer.
+    """
+    now = now_utc or datetime.now(timezone.utc)
+    today = now.astimezone(timezone.utc).date().isoformat()
+    rows = section.get("items")
+    items = list(rows) if isinstance(rows, list) else []
+    out = dict(section)
+    out["today_utc"] = today
+    out["today_count"] = sum(1 for row in items if str(row.get("date", "")).startswith(today))
+    if mark_recomputed:
+        out["today_recomputed"] = True
+    if history_as_of_utc:
+        out["history_as_of_utc"] = history_as_of_utc
+    return out
+
+
+def merge_reports(
+    previous: Mapping[str, Any] | None,
+    current: Mapping[str, Any],
+    now_utc: datetime | None = None,
+) -> dict[str, Any]:
     """Keep the freshest *successful* section of a previous report.
 
     A degraded run (every endpoint 429, for instance) must never destroy good
@@ -159,6 +199,12 @@ def merge_reports(previous: Mapping[str, Any] | None, current: Mapping[str, Any]
             merged[key] = previous[key]
             carried[key] = previous_times.get(key) or previous.get("probed_at_utc")
             section_times[key] = carried[key]
+    if "my_submissions" in carried and not has_error(merged.get("my_submissions")):
+        merged["my_submissions"] = refresh_daily_quota(
+            merged["my_submissions"],
+            now_utc,
+            history_as_of_utc=carried.get("my_submissions"),
+        )
     merged["carried_forward_from"] = carried or None
     merged["section_probed_at_utc"] = section_times
     merged["degraded"] = probe_is_degraded(current)
@@ -207,7 +253,8 @@ def probe_my_submissions(sess: requests.Session) -> dict[str, Any]:
     todays = [r for r in rows if str(r.get("date", "")).startswith(today)]
     # A carried-forward snapshot keeps the *old* `today`: a fresh UTC day would
     # otherwise be counted with yesterday's 5/5 usage and a quota-guarded
-    # workflow would refuse to submit for the rest of the new day.
+    # workflow would refuse to submit for the rest of the new day.  That case is
+    # handled in ``merge_reports`` via ``refresh_daily_quota``.
     # The best public score already on the board is what any new upload has to beat;
     # recording it here keeps the submission guard honest without a second API call.
     scored = [
