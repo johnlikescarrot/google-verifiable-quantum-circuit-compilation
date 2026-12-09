@@ -168,42 +168,33 @@ jobs:
           set -uo pipefail
           mkdir -p artifacts
           if [ -n "${TAG_INPUT:-}" ]; then
-            echo "explicit Release requested (${TAG_INPUT}); selection step skipped"
+            echo "explicit Release requested (${TAG_INPUT}); selection skipped"
             exit 0
           fi
+          # Exit 3 means "the best verified archive already reproduces the recorded
+          # Kaggle score": that is a *decision*, not an error, and the always-submit
+          # staging step below handles it. The job must never go red here, because
+          # every later step (including the upload) would be skipped.
           PYTHONPATH=src python -m vqcc.finalize_submission \
             --artifacts artifacts \
             --out artifacts/submission.zip \
             --summary-out artifacts/verification_summary.json \
             --report artifacts/finalize_report.json
-          RC=$?
-          if [ "${RC}" -ne 0 ] && [ ! -f artifacts/submission.zip ]; then
-            echo "::warning::finalize_submission exited ${RC}; falling back to newest Release archive."
-            for TAG in $(gh release list --limit 80 --json tagName,createdAt --jq 'sort_by(.createdAt)|reverse|.[].tagName' 2>/dev/null); do
-              if gh release view "$TAG" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx "submission.zip"; then
-                gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
-                gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
-                echo "FALLBACK_TAG=$TAG" >> "$GITHUB_ENV"
-                break
-              fi
-            done
-          fi
-          test -f artifacts/submission.zip || { echo "::error::no submission.zip could be selected"; exit 1; }
-          if [ ! -f artifacts/verification_summary.json ]; then
-            echo "::warning::no verification_summary.json was staged; the uploader will refuse this archive"
-          fi
-          sha256sum artifacts/submission.zip
-          python - <<'PY'
-          import json, pathlib
-          for name in ("finalize_report.json", "verification_summary.json"):
-              p = pathlib.Path("artifacts") / name
-              if p.is_file():
-                  d = json.loads(p.read_text(encoding="utf-8"))
-                  if name == "finalize_report.json":
-                      print("selected:", json.dumps({k: d.get(k) for k in ("upload", "reason", "best", "staged")}, indent=2)[:2000])
-                  else:
-                      print("summary GM:", d.get("worst_salt_gm_score"), "salts:", d.get("salts_tested"), "sha:", (d.get("submission_zip_sha256") or "")[:12])
+          echo "finalize_submission exit=$?"
+          if [ -f artifacts/finalize_report.json ]; then
+            python - <<'PY'
+          import json
+          d = json.load(open("artifacts/finalize_report.json"))
+          print("upload:", d.get("upload"))
+          print("reason:", d.get("reason"))
+          b = d.get("best") or {}
+          print("best:", b.get("source"), b.get("worst_salt_gm_score"))
+          u = d.get("best_unpinned")
+          if u:
+              print("highest-GM unpinned:", u.get("source"), u.get("worst_salt_gm_score"))
           PY
+          fi
+          exit 0
 
       - name: Download an explicitly requested Release archive
         env:
@@ -278,38 +269,28 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -uo pipefail
-          cp artifacts/verification_summary.json artifacts/release_pinned_summary.json 2>/dev/null || true
-          if [ -f artifacts/finalize_report.json ]; then
-            UPLOAD="$(python -c 'import json; print(json.load(open("artifacts/finalize_report.json")).get("upload"))')"
-          else
-            UPLOAD=True
-          fi
-          if [ "${UPLOAD}" = "True" ] || [ "${ALLOW_EQUAL:-false}" = "true" ]; then
-            if [ -f artifacts/submission.zip ]; then
-              echo "finalize_submission already staged the highest verified archive"
-              exit 0
-            fi
-          fi
-          # `finalize_submission` refuses to re-stage an archive that already
-          # reproduces the recorded Kaggle score. The operating policy for this
-          # campaign is *always submit the highest verified archive*, so in that
-          # case we stage the highest-GM byte-pinned Release ourselves.
           if [ -f artifacts/submission.zip ]; then
-            echo "a staged archive already exists; keeping it"
+            echo "finalize_submission already staged the highest verified archive"
+            ls -l artifacts/submission.zip artifacts/verification_summary.json 2>/dev/null || true
             exit 0
           fi
-          echo "selecting the highest-GM verified Release directly"
-          python - <<'PY'
-          import json, os, subprocess, tempfile
+          if [ -n "${{ inputs.release_tag }}" ]; then
+            echo "explicit Release download already staged the archive"
+            exit 0
+          fi
+          # `finalize_submission` refuses to re-stage an archive that already
+          # reproduces the recorded Kaggle score (exit 3). This campaign's policy is
+          # *always submit the highest verified archive*, so stage the highest-GM
+          # byte-pinned 4-salt Stage-B Release ourselves.
+          PYTHONPATH=src python - <<'PY'
+          import json, shutil, subprocess, tempfile
           from pathlib import Path
 
           REQUIRED = {"", "private-1", "private-2", "private-3"}
           raw = subprocess.check_output(
-              ["gh", "api", "--paginate",
-               "repos/{owner}/{repo}/releases?per_page=100"],
+              ["gh", "api", "--paginate", "repos/{owner}/{repo}/releases?per_page=100"],
               text=True,
           )
-          # `--paginate` concatenates JSON arrays; parse them one at a time.
           decoder = json.JSONDecoder()
           idx, releases = 0, []
           while idx < len(raw):
@@ -321,8 +302,8 @@ jobs:
               if isinstance(obj, list):
                   releases.extend(obj)
 
-          best = None
           tmp = Path(tempfile.mkdtemp(prefix="stage1-"))
+          best = None
           for rel in releases:
               if rel.get("draft"):
                   continue
@@ -330,42 +311,50 @@ jobs:
               if not {"submission.zip", "verification_summary.json"} <= names:
                   continue
               tag = rel.get("tag_name")
+              dest = tmp / tag
+              dest.mkdir(parents=True, exist_ok=True)
               try:
-                  subprocess.run(["gh", "release", "download", tag,
-                                  "-p", "verification_summary.json", "-D", str(tmp), "--clobber"],
-                                 check=True, capture_output=True, text=True)
-                  summary = json.loads((tmp / "verification_summary.json").read_text())
+                  subprocess.run(
+                      ["gh", "release", "download", tag, "-p", "verification_summary.json",
+                       "-D", str(dest), "--clobber"],
+                      check=True, capture_output=True, text=True,
+                  )
+                  summary = json.loads((dest / "verification_summary.json").read_text())
               except Exception as exc:  # noqa: BLE001
                   print(f"skip {tag}: unreadable summary ({exc})")
                   continue
               salts = summary.get("salts_tested")
               sha = summary.get("submission_zip_sha256")
+              gm = summary.get("worst_salt_gm_score")
               if (summary.get("stage") != "B" or summary.get("all_salts_pass") is not True
                       or not isinstance(salts, list) or set(salts) != REQUIRED
-                      or not isinstance(sha, str) or len(sha) != 64):
+                      or not isinstance(sha, str) or len(sha) != 64
+                      or not isinstance(gm, (int, float)) or gm <= 0):
                   print(f"skip {tag}: not a pinned 4-salt Stage-B summary")
                   continue
-              gm = summary.get("worst_salt_gm_score")
-              if not isinstance(gm, (int, float)) or gm <= 0:
-                  continue
+              print(f"eligible {tag}: worst-salt GM {gm:.8f} sha {sha[:12]}")
               if best is None or gm > best[0]:
-                  best = (float(gm), tag, sha, str(tmp / "verification_summary.json"))
-                  (tmp / "verification_summary.json").replace(tmp / f"summary-{tag}.json")
-                  best = (float(gm), tag, sha, str(tmp / f"summary-{tag}.json"))
+                  best = (float(gm), tag, sha, dest / "verification_summary.json")
+
           if best is None:
               raise SystemExit("no pinned 4-salt Release archive found")
           gm, tag, sha, summary_path = best
-          print(f"best verified Release: {tag} (worst-salt GM {gm:.8f}, sha {sha[:12]})")
-          subprocess.run(["gh", "release", "download", tag, "-p", "submission.zip",
-                          "-D", "artifacts", "--clobber"], check=True)
-          import shutil
+          print(f"selected {tag} (worst-salt GM {gm:.8f}, sha256 {sha[:12]})")
+          subprocess.run(
+              ["gh", "release", "download", tag, "-p", "submission.zip",
+               "-D", "artifacts", "--clobber"],
+              check=True,
+          )
           shutil.copyfile(summary_path, "artifacts/verification_summary.json")
-          Path("artifacts/selection.json").write_text(json.dumps(
-              {"source": f"release:{tag}", "worst_salt_gm_score": gm, "submission_zip_sha256": sha},
-              indent=2) + "\n")
+          Path("artifacts/selection.json").write_text(
+              json.dumps({"source": f"release:{tag}", "worst_salt_gm_score": gm,
+                          "submission_zip_sha256": sha}, indent=2) + "\n",
+              encoding="utf-8",
+          )
           PY
+          test -f artifacts/submission.zip || { echo "::error::no archive staged"; exit 1; }
           sha256sum artifacts/submission.zip
-          python -c 'import json,hashlib,pathlib; s=json.load(open("artifacts/verification_summary.json")); h=hashlib.sha256(pathlib.Path("artifacts/submission.zip").read_bytes()).hexdigest(); print("summary sha matches zip:", h==s.get("submission_zip_sha256")); assert h==s.get("submission_zip_sha256"), "SHA-256 mismatch"'
+          python -c 'import hashlib,json,pathlib; s=json.load(open("artifacts/verification_summary.json")); h=hashlib.sha256(pathlib.Path("artifacts/submission.zip").read_bytes()).hexdigest(); print("summary sha matches zip:", h==s.get("submission_zip_sha256")); assert h==s.get("submission_zip_sha256"), "SHA-256 mismatch"'
 
       - name: Upload the highest verified archive to Kaggle (always-submit)
         env:
