@@ -338,3 +338,39 @@ def test_system_exit_is_reported_when_every_transport_fails(monkeypatch, tmp_pat
     with pytest.raises(SubmissionGuardError) as excinfo:
         client.submit_file(archive, "test", "some-competition")
     assert "SystemExit" in str(excinfo.value)
+
+
+def test_kaggle_client_authenticate_reports_a_system_exit_clearly(monkeypatch) -> None:
+    """A rejected token must surface as one actionable line, not a help page.
+
+    The 2026-12-09 download diagnostics recorded four identical passes of the
+    kaggle CLI help text ('kaggle auth login ... export KAGGLE_API_TOKEN=...')
+    because ``KaggleApi.authenticate()`` exits the process instead of raising.
+    """
+    import pytest
+
+    from vqcc.kaggle_client import KaggleClient
+
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_" + "0" * 32)
+
+    class _Api:
+        def authenticate(self):  # noqa: ANN202, D401 - test double
+            raise SystemExit(1)
+
+    import sys
+    import types
+
+    fake_client_mod = types.ModuleType("kaggle.api.kaggle_api_extended")
+    fake_client_mod.KaggleApi = lambda *a, **k: _Api()
+    fake_pkg = types.ModuleType("kaggle.api")
+    fake_pkg.kaggle_api_extended = fake_client_mod
+    monkeypatch.setitem(sys.modules, "kaggle", types.ModuleType("kaggle"))
+    monkeypatch.setitem(sys.modules, "kaggle.api", fake_pkg)
+    monkeypatch.setitem(sys.modules, "kaggle.api.kaggle_api_extended", fake_client_mod)
+    client = KaggleClient.__new__(KaggleClient)
+    client.api = None
+    with pytest.raises(RuntimeError) as excinfo:
+        KaggleClient.authenticate(client)
+    message = str(excinfo.value)
+    assert "SystemExit" in message
+    assert "KAGGLE_API_TOKEN was rejected" in message

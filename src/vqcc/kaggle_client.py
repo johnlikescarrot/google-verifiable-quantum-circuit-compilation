@@ -425,7 +425,21 @@ class KaggleClient:
         from kaggle.api.kaggle_api_extended import KaggleApi
 
         api = KaggleApi()
-        api.authenticate()
+        try:
+            api.authenticate()
+        except SystemExit as exc:
+            # kaggle>=2.2 prints a help page and calls ``exit(1)`` when it cannot
+            # resolve credentials. Uncaught, that poisons every retry loop in this
+            # module with an unparseable multi-line help text instead of an
+            # actionable error (see the 2026-12-09 download diagnostics), and it
+            # terminates the process rather than the attempt.
+            raise RuntimeError(
+                "KaggleApi.authenticate() aborted via SystemExit("
+                f"{getattr(exc, 'code', None)}): KAGGLE_API_TOKEN was rejected "
+                "(expired or revoked token, or the token introspection endpoint "
+                "refused the request). Regenerate the token and update the "
+                "KAGGLE_API_TOKEN repository secret."
+            ) from exc
         self.api = api
         return api
 
