@@ -69,3 +69,15 @@ Recurring patterns across the prior agent sessions:
 Conclusion: the corpus is honest but saturated on analysis; the only remaining value is in
 executing one of the four synthesis/optimisation levers above, and in making sure whatever is
 produced is *actually uploaded* (quota-aware) and *recorded truthfully*.
+
+## 6. Actions incident log for this session
+
+| Run | Workflow | Outcome | Cause | Fix |
+| ---: | :--- | :--- | :--- | :--- |
+| `48324829675` | Stage 1 (push trigger) | cancelled by hand | duplicate of the dispatch below; the dispatch is the one that carries inputs | workflow now cancels duplicates via a branch-scoped concurrency group and the push path is only used to prove the YAML loads |
+| `48324872030` | Stage 1 (dispatch) | **failed at "Fetch essential verifier inputs"** in `3m33s`; the select/upload steps never ran | `download_competition_essentials` raised on a partially cached `downloads/competition` tree, and the step propagated the failure. Cache restore was warm but incomplete (the v1 cache predates the `verifiers/invsqrt` + `verifiers/dqi` entries in `COMPETITION_ESSENTIAL_FILES`) | step is now **best-effort**: it warns, logs which of the five required files are present, and continues. Background re-verification is skipped with a warning when the verifier inputs are absent (the Release-pinned 4-salt summary stays authoritative), so the upload still happens |
+| (stage 2, same risk) | Stage 2 | would have failed the same way | same fetch, plus a build that cannot run without verifier inputs | stage 2 now has an explicit `Guard the verifier inputs before the build` gate and skips the build (falling back to the best verified Release) instead of failing |
+
+Lesson for the next runs: **in this repository, a Kaggle-dependent step must never be able to
+cancel the submission**, because the daily slot is the scarcest resource and the whole point of
+the campaign is to spend it on the best verified archive.

@@ -143,10 +143,15 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
-          python - <<'PY'
+          # Best-effort by design: stage 2 still analyses and ranks the top-10
+          # artefacts without the runner-local verifier inputs, and falls back
+          # to the best verified Release for the upload. A 429 here must not
+          # cost the run its submission slot.
+          python - <<'PY' || echo "::warning::competition bundle step failed without stopping stage 2"
           import time
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
+
           client = KaggleClient(work_dir=".")
           essential = (
               Path("downloads/competition/kickmix/kickmix.so"),
@@ -159,16 +164,16 @@ jobs:
           last = None
           for attempt in (1, 2, 3):
               try:
-                  n = client.download_competition_files(output_dir="downloads")
-                  print(f"downloaded {len(n)} competition files")
+                  n = client.download_competition_essentials(output_dir="downloads")
+                  print(f"essentials fetch returned {len(n)} entries")
                   last = None
                   break
               except Exception as exc:  # noqa: BLE001
                   last = exc
-                  print(f"competition download attempt {attempt} failed: {type(exc).__name__}: {exc}")
-                  time.sleep(45 * attempt)
+                  print(f"essentials attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                  time.sleep(30 * attempt)
           if last is not None:
-              print(f"::warning::competition bundle incomplete ({last}); essentials may still be enough")
+              print(f"::warning::competition bundle incomplete ({last}); stage 2 continues with harvested artefacts")
           PY
           ls -la downloads/competition 2>/dev/null || true
 
@@ -212,6 +217,22 @@ jobs:
             --report analysis/CIRCUIT_ANATOMY.md --json-out analysis/circuit_anatomy.json \
             || echo "::warning::circuit_anatomy failed"
 
+      - name: Guard the verifier inputs before the build
+        run: |
+          set -uo pipefail
+          ok=1
+          for f in downloads/competition/kickmix/kickmix.so \
+                   downloads/competition/verifiers/dfthcsos/verify.py \
+                   downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump \
+                   downloads/competition/verifiers/invsqrt/verify_submission_invsqrt.py \
+                   downloads/competition/verifiers/dqi/verify_submission_dqi.py; do
+            if [ ! -f "$f" ]; then
+              echo "::warning::missing verifier input: $f"
+              ok=0
+            fi
+          done
+          echo "VERIFIER_INPUTS_OK=${ok}" >> "$GITHUB_ENV"
+
       - name: Build + optimize + multi-salt verify the harvested portfolio
         env:
           OPT: ${{ inputs.run_optimizers }}
@@ -219,6 +240,10 @@ jobs:
           SALTS: ${{ inputs.salts }}
         run: |
           set -uo pipefail
+          if [ "${VERIFIER_INPUTS_OK:-0}" != "1" ]; then
+            echo "::warning::runner-local verifier inputs are incomplete; skipping the build and relying on the best verified Release"
+            exit 0
+          fi
           OPT_FLAG=""
           if [ "${OPT:-true}" != "true" ]; then OPT_FLAG="--no-optimize"; fi
           PYTHONPATH=src python -m vqcc.build_submission \

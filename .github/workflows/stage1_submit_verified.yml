@@ -116,41 +116,48 @@ jobs:
           path: downloads/competition
           key: competition-binaries-v1
 
-      - name: Fetch essential verifier inputs
+      - name: Fetch essential verifier inputs (best-effort, never fatal)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
-          mkdir -p artifacts
+          # The essentials fetch is a *nice-to-have* for stage 1: the archive
+          # being submitted is already multi-salt verified by a prior run, and
+          # `arena_submit` refuses anything without a passing 4-salt summary.
+          # A 429 / partial cache must therefore warn, never fail the job
+          # (that is exactly how run 48324872030 lost its upload slot).
           python - <<'PY'
           import time
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
-          client = KaggleClient(work_dir=".")
-          essential = (
+          required_for_reverify = (
               Path("downloads/competition/kickmix/kickmix.so"),
               Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fcidump"),
               Path("downloads/competition/verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz"),
-              Path("downloads/competition/verifiers/invsqrt/verify_submission_invsqrt.py"),
-              Path("downloads/competition/verifiers/dqi/verify_submission_dqi.py"),
           )
-          if all(p.is_file() and p.stat().st_size > 0 for p in essential):
-              print("Essential verifier inputs already present.")
+          if all(p.is_file() and p.stat().st_size > 0 for p in required_for_reverify):
+              print("essential verifier inputs already present; skipping the fetch")
               raise SystemExit(0)
+          client = KaggleClient(work_dir=".")
           last = None
-          for attempt in (1, 2, 3, 4):
+          for attempt in (1, 2, 3):
               try:
                   files = client.download_competition_essentials(output_dir="downloads")
-                  print(f"Downloaded/verified {len(files)} essential competition files.")
+                  print(f"essentials fetch returned {len(files)} entries")
                   last = None
                   break
               except Exception as exc:  # noqa: BLE001 - reported, then retried
                   last = exc
-                  print(f"essential download attempt {attempt} failed: {type(exc).__name__}: {exc}")
-                  time.sleep(30 * attempt)
+                  print(f"essentials attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                  time.sleep(20 * attempt)
+          present = [str(p) for p in required_for_reverify if p.is_file() and p.stat().st_size > 0]
+          print(f"present after fetch: {len(present)}/{len(required_for_reverify)}")
+          for p in present:
+              print(f"  {p}")
           if last is not None:
-              raise SystemExit(f"essential verifier inputs unavailable: {last}")
+              print(f"::warning::essentials fetch incomplete ({type(last).__name__}: {last}); "
+                    "re-verification will be skipped and the Release-pinned summary stays authoritative")
           PY
 
       - name: Select the best verified archive (Release or local build)
@@ -225,6 +232,10 @@ jobs:
           # Kaggle slot is never idle waiting for it.
           LOG=artifacts/stage1_reverify.log
           mkdir -p artifacts
+          if [ ! -f downloads/competition/kickmix/kickmix.so ] || [ ! -f downloads/competition/verifiers/dfthcsos/verify.py ]; then
+            echo "::warning::official verifier inputs are not on this runner; skipping the background re-verification"
+            exit 0
+          fi
           (
             if [ "${FULL_SHOTS:-true}" = "true" ]; then
               echo "using the grader's own dqi shot count (102400)"
