@@ -30,9 +30,42 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
+
+from vqcc.verifier_runner import DEFAULT_SALTS
 
 API_ROOT = "https://api.github.com"
+
+#: The salts a summary must cover before its archive may be handed to a
+#: submitter.  ``vqcc.arena_submit`` refuses anything narrower, so selecting a
+#: narrower archive here produces a run that verifies, selects, downloads 151 MB
+#: and then dies at the upload gate -- which is exactly what happened on
+#: 2026-12-09 with a two-salt ``solve-*`` release.
+REQUIRED_SALTS: tuple[str, ...] = tuple(DEFAULT_SALTS)
+
+
+def summary_salts(summary: Mapping[str, Any]) -> tuple[str, ...]:
+    """The salt set a verification summary reports (``salts_tested`` or ``salts``)."""
+    raw = summary.get("salts_tested")
+    if raw is None:
+        raw = summary.get("salts")
+    if raw is None:
+        return ()
+    if isinstance(raw, str):
+        return tuple(part.strip() for part in raw.split(",") if part.strip())
+    if isinstance(raw, (list, tuple)):
+        return tuple(str(item) for item in raw)
+    return ()
+
+
+def covers_required_salts(
+    summary: Mapping[str, Any],
+    required: Sequence[str] = REQUIRED_SALTS,
+) -> bool:
+    """True when ``summary`` verified every salt the submitter demands."""
+    if not required:
+        return True
+    return set(required) <= set(summary_salts(summary))
 
 
 @dataclass(frozen=True)
@@ -110,12 +143,21 @@ def list_release_candidates(
 def pick_best(
     candidates: Sequence[ReleaseCandidate],
     summaries: dict[str, dict[str, Any]],
+    *,
+    required_salts: Sequence[str] | None = None,
 ) -> tuple[ReleaseCandidate, float] | None:
-    """Highest `worst_salt_gm_score`; skip any candidate without a parsed summary."""
+    """Highest `worst_salt_gm_score`; skip any candidate without a parsed summary.
+
+    ``required_salts`` additionally drops summaries that did not verify every
+    salt in the set -- a cheaper archive verified on two salts is not a better
+    archive, it is an unsubmittable one.
+    """
     best: tuple[ReleaseCandidate, float] | None = None
     for cand in candidates:
         summary = summaries.get(cand.tag)
         if not isinstance(summary, dict):
+            continue
+        if required_salts and not covers_required_salts(summary, required_salts):
             continue
         try:
             gm = float(summary.get("worst_salt_gm_score"))
@@ -159,8 +201,14 @@ def resolve_best_release(
     fetch: Callable[[str], Any] | None = None,
     read_json: Callable[[str], dict[str, Any]] | None = None,
     limit: int = 100,
+    required_salts: Sequence[str] | None = REQUIRED_SALTS,
 ) -> tuple[ReleaseCandidate, float, dict[str, Any]] | None:
-    """End-to-end: list, read every summary, rank, return the winner."""
+    """End-to-end: list, read every summary, rank, return the winner.
+
+    By default only summaries covering :data:`REQUIRED_SALTS` are eligible, so a
+    caller can never walk away with an archive the uploader will reject.  Pass
+    ``required_salts=None`` (CLI: ``--allow-partial-salts``) for research use.
+    """
     cands = list_release_candidates(repo, token, limit=limit, fetch=fetch)
     if not cands:
         return None
@@ -174,7 +222,7 @@ def resolve_best_release(
             summaries[cand.tag] = reader(asset.url)
         except (urllib.error.URLError, ValueError, OSError):
             continue
-    best = pick_best(cands, summaries)
+    best = pick_best(cands, summaries, required_salts=required_salts)
     if best is None:
         return None
     cand, gm = best
@@ -189,11 +237,20 @@ def _main(argv: Iterable[str] | None = None) -> int:
     p.add_argument("--token", default=os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"))
     p.add_argument("--dest", type=Path, default=Path("artifacts"))
     p.add_argument("--json-out", type=Path, default=None)
+    p.add_argument(
+        "--allow-partial-salts",
+        action="store_true",
+        help=(
+            "Research escape hatch: accept a summary that does not cover all of "
+            f"{list(REQUIRED_SALTS)!r}.  Such an archive cannot be submitted."
+        ),
+    )
     args = p.parse_args(list(argv) if argv is not None else None)
 
     if not args.repo:
         raise SystemExit("--repo (or GITHUB_REPOSITORY) is required")
-    resolved = resolve_best_release(args.repo, args.token)
+    required = None if args.allow_partial_salts else REQUIRED_SALTS
+    resolved = resolve_best_release(args.repo, args.token, required_salts=required)
     if resolved is None:
         print("no verified release candidate found")
         return 1
@@ -211,6 +268,8 @@ def _main(argv: Iterable[str] | None = None) -> int:
         "created_at": cand.created_at,
         "worst_salt_gm_score": gm,
         "archive_bytes": zip_asset.size,
+        "salts_tested": list(summary_salts(summary)),
+        "required_salts": list(required) if required else None,
     }
     text = json.dumps(payload, indent=2)
     print(text)
