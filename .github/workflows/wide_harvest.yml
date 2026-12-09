@@ -141,8 +141,12 @@ jobs:
       - name: Download competition essentials (kickmix + verifier sources)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python - <<'PY'
+          set -uo pipefail
+          ok=0
+          for attempt in 1 2 3 4; do
+            if python - <<'PY'
           from pathlib import Path
           from vqcc.kaggle_client import KaggleClient
 
@@ -155,6 +159,34 @@ jobs:
           files = c.download_competition_essentials(output_dir="downloads")
           print(f"downloaded {len(files)} competition files")
           PY
+            then ok=1; break; fi
+            echo "::warning::essentials pass ${attempt} failed (shared Kaggle token, likely 429)"
+            sleep $((30 * attempt))
+          done
+          if [ "${ok}" != "1" ] || [ ! -f downloads/competition/verifiers/dfthcsos/verify.py ]; then
+            echo "::warning::restoring the verifier tree from the verifier-bundle release"
+            rm -rf /tmp/vb && mkdir -p /tmp/vb
+            gh release download verifier-bundle --pattern 'verifier-bundle.tar.gz' --dir /tmp/vb --clobber || true
+            if [ -f /tmp/vb/verifier-bundle.tar.gz ]; then
+              tar xzf /tmp/vb/verifier-bundle.tar.gz -C /tmp/vb
+              SRC="$(find /tmp/vb -type d -name verifiers -print -quit)"
+              if [ -n "${SRC}" ]; then
+                mkdir -p downloads/competition
+                cp -a "${SRC}" downloads/competition/
+                echo "restored verifier tree from ${SRC}"
+              fi
+            fi
+          fi
+          ls downloads/competition/kickmix 2>/dev/null || true
+          ls downloads/competition/verifiers/dfthcsos | head -n 12 || true
+          if [ ! -f downloads/competition/kickmix/kickmix.so ]; then
+            echo "::error::kickmix.so is missing and cannot be restored from the release bundle"
+            exit 1
+          fi
+          if [ ! -f downloads/competition/verifiers/dfthcsos/verify.py ]; then
+            echo "::error::official verifier sources are missing"
+            exit 1
+          fi
 
       - name: Save competition binaries cache
         if: always()
