@@ -409,16 +409,20 @@ class KaggleSubmissionClient:
 
     def list_submissions(self, competition: str) -> list[KaggleSubmissionRecord]:
         try:
-            api = self._build_kaggle_api()
+            # Same SystemExit trap as in submit_file: authenticate() calls exit(1).
+            api = self._guard_system_exit(self._build_kaggle_api, "kaggle_api authenticate")
             raw_items = self._retry_transport(
                 lambda: api.competition_submissions(competition)
             )
             return [KaggleSubmissionRecord.from_raw(item) for item in (raw_items or [])]
         except Exception as exc:
-            if not self._should_fallback(exc):
-                raise SubmissionGuardError(
-                    f"Failed to list Kaggle submissions: {_redact_secret(str(exc), self._token)}"
-                ) from exc
+            # Do NOT consult _should_fallback here. Its purpose is to decide
+            # whether a *validation* failure is worth retrying on a different
+            # transport; a credentials failure (SystemExit from authenticate, HTTP
+            # 401/403, introspect rate limit) looks identical on every transport,
+            # so falling through is the only way to tell them apart -- and it is
+            # what makes the error message actionable instead of a bare 429.
+            _ = exc
 
         try:
             sdk_client = self._build_kagglesdk_client()
