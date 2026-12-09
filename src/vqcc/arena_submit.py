@@ -254,7 +254,10 @@ def submit_archive(
 
     try:
         receipt = api.submit_file(file_path=zip_path, message=description, competition=competition)
-    except Exception as exc:  # noqa: BLE001 - surface the message, never the token
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 - kaggle>=2.2.5 exits on auth
+        # `KaggleApi.authenticate()` ends in a bare sys.exit(1); SystemExit is a
+        # BaseException, so it escaped this handler and killed stage-1 runs
+        # 48340528027 / 48342443732 / 48344200212 before the REST fallback ran.
         result["status"] = "submit_failed"
         result["error"] = str(exc)[:800]
         return result
@@ -468,7 +471,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     except MissingTokenError as exc:
         print(f"::error::{exc}", file=sys.stderr)
         return 2
-    except Exception as exc:  # noqa: BLE001 - an unhandled traceback hides the cause
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 - an unhandled traceback hides the cause
         print(
             f"::error::arena_submit failed: {type(exc).__name__}: {exc}",
             file=sys.stderr,

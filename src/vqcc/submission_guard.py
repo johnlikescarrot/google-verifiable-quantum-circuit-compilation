@@ -357,10 +357,26 @@ class KaggleSubmissionClient:
         return {"Authorization": f"Bearer {self._token}"}
 
     def _build_kaggle_api(self) -> Any:
+        """Return an authenticated `KaggleApi`.
+
+        `KaggleApi.authenticate()` ends in a bare ``sys.exit(1)`` when it cannot
+        validate the access token (kaggle>=2.2.5 `print_auth_help`). ``SystemExit``
+        derives from ``BaseException``, so it slipped through every
+        ``except Exception`` fallback in this module and terminated the whole
+        process: stage-1 runs 48340528027 / 48342443732 / 48344200212 all died in
+        the upload step with the library's help text and no submission. Converted
+        to an ordinary error here so the Bearer/REST transports get their turn.
+        """
         from kaggle.api.kaggle_api_extended import KaggleApi  # type: ignore
 
         api = KaggleApi()
-        api.authenticate()
+        try:
+            api.authenticate()
+        except SystemExit as exc:
+            raise SubmissionGuardError(
+                "KaggleApi.authenticate() aborted (token introspection failed); "
+                "falling back to the Bearer REST transport"
+            ) from exc
         return api
 
     def _build_kagglesdk_client(self) -> Any:
@@ -371,7 +387,11 @@ class KaggleSubmissionClient:
         except TypeError:
             return kagglesdk.KaggleClient()
 
-    def _should_fallback(self, exc: Exception) -> bool:
+    def _should_fallback(self, exc: BaseException) -> bool:
+        if isinstance(exc, SystemExit):
+            # kaggle>=2.2.5 exits the process when the access token fails
+            # introspection; the Bearer REST transports still work.
+            return True
         msg = _redact_secret(str(exc), self._token).lower()
         return any(
             needle in msg
@@ -396,7 +416,7 @@ class KaggleSubmissionClient:
                 lambda: api.competition_submissions(competition)
             )
             return [KaggleSubmissionRecord.from_raw(item) for item in (raw_items or [])]
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             if not self._should_fallback(exc):
                 raise SubmissionGuardError(
                     f"Failed to list Kaggle submissions: {_redact_secret(str(exc), self._token)}"
@@ -415,7 +435,7 @@ class KaggleSubmissionClient:
                 resp = self._retry_transport(lambda: comp_api.list_submissions(req))
                 items = getattr(resp, "submissions", resp) or []
                 return [KaggleSubmissionRecord.from_raw(item) for item in items]
-        except Exception:
+        except (Exception, SystemExit):
             return self._rest_list_submissions(competition)
 
     def _rest_list_submissions(self, competition: str) -> list[KaggleSubmissionRecord]:
@@ -479,7 +499,7 @@ class KaggleSubmissionClient:
                     f"receipt (ref={ref}, message={_redact_secret(raw_msg, self._token)!r})."
                 )
             return SubmitReceipt(ref=ref, transport="kaggle_api", raw_message=raw_msg)
-        except Exception as exc:
+        except (Exception, SystemExit) as exc:
             kaggle_api_failure = exc
             if not (
                 self._should_fallback(exc)
@@ -491,10 +511,10 @@ class KaggleSubmissionClient:
 
         try:
             return self._sdk_submit_file(file_path, message, competition)
-        except Exception as sdk_exc:
+        except (Exception, SystemExit) as sdk_exc:
             try:
                 return self._rest_resumable_submit_file(file_path, message, competition)
-            except Exception as rest_exc:
+            except (Exception, SystemExit) as rest_exc:
                 raise SubmissionGuardError(
                     "All Kaggle submission transports failed "
                     f"(kaggle_api={_redact_secret(str(kaggle_api_failure), self._token)}; "

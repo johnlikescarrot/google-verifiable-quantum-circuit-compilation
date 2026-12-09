@@ -1059,3 +1059,76 @@ def test_round5_cancelled_or_failed_live_record_triggers_fresh_submit(
     assert len(client.submitted) == 1
     assert decision.approved is True
     assert completed == fresh_complete
+
+
+def test_build_kaggle_api_converts_library_sys_exit_into_guard_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """kaggle>=2.2.5 `KaggleApi.authenticate()` ends in a bare `sys.exit(1)`.
+
+    `SystemExit` derives from `BaseException`, so it used to escape every
+    `except Exception` fallback and terminate the process before the Bearer REST
+    transport could run (stage-1 runs 48340528027 / 48342443732 / 48344200212 all
+    died this way with the library's help text and no submission).
+    """
+    fake_module = SimpleNamespace(KaggleApi=MagicMock())
+    fake_api = MagicMock()
+    fake_api.authenticate.side_effect = SystemExit(1)
+    fake_module.KaggleApi.return_value = fake_api
+    monkeypatch.setitem(
+        sys.modules, "kaggle.api.kaggle_api_extended", fake_module
+    )
+
+    client = KaggleSubmissionClient(token="KGAT" + "_fake_unit_test_token_123456")
+    with pytest.raises(SubmissionGuardError, match="token introspection failed"):
+        client._build_kaggle_api()
+
+
+def test_submit_file_survives_a_sdk_level_sys_exit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A `sys.exit()` inside kagglesdk must not skip the REST fallback."""
+    zip_path = tmp_path / "submission.zip"
+    _write_dummy_zip(zip_path)
+    client = KaggleSubmissionClient(token="KGAT" + "_fake_unit_test_token_123456")
+    monkeypatch.setattr(
+        client, "_build_kaggle_api", MagicMock(side_effect=SystemExit(1))
+    )
+    monkeypatch.setattr(
+        client, "_build_kagglesdk_client", MagicMock(side_effect=SystemExit(1))
+    )
+    rest = MagicMock(return_value=SubmitReceipt(ref=59599999, transport="rest_bearer_resumable"))
+    monkeypatch.setattr(client, "_rest_resumable_submit_file", rest)
+
+    receipt = client.submit_file(
+        zip_path, "always-submit", "google-verifiable-quantum-circuit-compilation"
+    )
+    assert receipt.ref == 59599999
+    assert rest.call_count == 1
+
+
+def test_list_submissions_survives_a_sdk_level_sys_exit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    client = KaggleSubmissionClient(token="KGAT" + "_fake_unit_test_token_123456")
+    monkeypatch.setattr(
+        client, "_build_kaggle_api", MagicMock(side_effect=SystemExit(1))
+    )
+    monkeypatch.setattr(
+        client, "_build_kagglesdk_client", MagicMock(side_effect=SystemExit(1))
+    )
+    rest = MagicMock(
+        return_value=[
+            KaggleSubmissionRecord(
+                ref=1,
+                status="COMPLETE",
+                public_score=33.6252,
+                private_score=None,
+                date_utc=datetime(2026, 12, 8, tzinfo=timezone.utc),
+                description="receipt",
+            )
+        ]
+    )
+    monkeypatch.setattr(client, "_rest_list_submissions", rest)
+    records = client.list_submissions("google-verifiable-quantum-circuit-compilation")
+    assert [r.ref for r in records] == [1]
