@@ -188,8 +188,12 @@ jobs:
           retention-days: 7
           if-no-files-found: error
 
-      - name: Safety check and commit analysis artifacts to main
-        if: github.ref == 'refs/heads/main'
+      - name: Safety check and commit analysis artifacts to this branch
+        # Branch dispatches publish their own artifacts rather than syncing main,
+        # but the companion request requires every harvest result to reach git so
+        # it can flow through a PR. Commit the manifest + report to the
+        # dispatching ref (identical to the old main-only behaviour on main).
+        if: success()
         run: |
           set -euo pipefail
           MAX_BYTES=$((95 * 1024 * 1024))
@@ -232,11 +236,12 @@ jobs:
           git commit -m "chore(m1): update top-10 Kaggle manifest and analysis [skip ci]"
 
           for attempt in 1 2 3; do
-            if git push origin HEAD:main; then
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0
             fi
-            echo "Push attempt ${attempt} failed; rebasing on origin/main..."
-            git pull --rebase origin main
+            echo "Push attempt ${attempt} failed; rebasing on origin/${GITHUB_REF_NAME}..."
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
           done
-          echo "::error::Failed to push analysis commit to main after 3 attempts."
+          echo "::error::Failed to push analysis commit to ${GITHUB_REF_NAME} after 3 attempts."
           exit 1

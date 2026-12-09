@@ -133,3 +133,27 @@ def test_analyze_manifest_and_generate_report(tmp_path: Path) -> None:
     assert "ozertuu/sota-apex" in report_text
     assert "Private-Salt" in report_text
     assert "Q^2 * T" in report_text
+
+
+def test_harvest_warnings_detects_legacy_false_ok_and_aux_gaps():
+    from vqcc.analyze_entries import harvest_warnings
+
+    warnings = harvest_warnings({
+        "query": {"limit": 10},
+        "entries": [{"ref": "u/k", "notebook_path": "k.ipynb", "output_status": "ok",
+                     "output_files": [{"error": "disk budget"}]}],
+        "skipped_kernels": [{"ref": "u/blocked"}],
+        "auxiliary_sources": {"datasets": [{"ref": "u/d", "status": "skipped_budget"}]},
+    })
+    assert len(warnings) == 4
+    assert any("failed to download" in w for w in warnings)
+    assert any("skipped_budget" in w for w in warnings)
+    assert any("recorded 1" in w for w in warnings)
+
+
+def test_harvest_warnings_no_recorded_gaps():
+    from vqcc.analyze_entries import harvest_warnings
+
+    assert harvest_warnings({"query": {"limit": 1}, "entries": [
+        {"ref": "u/k", "notebook_path": "k.ipynb", "output_status": "ok"}
+    ]}) == []

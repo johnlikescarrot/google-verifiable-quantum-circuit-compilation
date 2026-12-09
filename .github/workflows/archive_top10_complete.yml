@@ -1,0 +1,256 @@
+name: Archive Complete Top-10 Kaggle Submissions
+
+# Complete, auditable counterpart to the capped `top10-bundle` workflow.
+#
+# `download_top10.yml` downloads all ten entries but deliberately uploads only a
+# <450 MB optimizer bundle.  That bundle omits large DQI circuits and raw output
+# blobs, so it cannot substantiate an "ALL submissions" claim.  This workflow:
+#
+#   1. downloads the ten highest-scoring code entries, notebooks, logs, metadata,
+#      competition inputs, and every listed session output;
+#   2. hashes every downloaded file, including unpacked submission members;
+#   3. stores each distinct file once in a content-addressed blob store while
+#      retaining an explicit mapping for all ten entries;
+#   4. uploads the complete pack as a long-lived Actions artifact; and
+#   5. commits only readable text/media evidence plus the hash manifest to the
+#      dispatched branch, never multi-gigabyte binaries.
+#
+# No Kaggle submission is made and no daily submission quota is consumed.
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "Number of top-scoring code entries (must be 10 for this task)"
+        required: false
+        default: "10"
+        type: string
+      download_aux_sources:
+        description: "Also fetch referenced dataset/kernel sources (optional; not required to preserve the ten submissions)"
+        required: false
+        default: false
+        type: boolean
+      retention_days:
+        description: "Actions artifact retention"
+        required: false
+        default: "30"
+        type: string
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: archive-top10-complete-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Verify KAGGLE_API_TOKEN secret
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Restore competition-binaries cache
+        id: cache_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+          restore-keys: |
+            competition-binaries-
+
+      - name: Download all ten code entries and every listed output
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          mkdir -p artifacts analysis
+          AUX_FLAG="--skip-aux-sources"
+          if [ "${{ inputs.download_aux_sources }}" = "true" ]; then
+            AUX_FLAG=""
+          fi
+          ok=0
+          for attempt in 1 2 3 4; do
+            echo "=== complete top-10 download attempt ${attempt} ==="
+            if python -m vqcc.kaggle_client \
+                --work-dir . \
+                --output-dir downloads \
+                --manifest analysis/top10_manifest.json \
+                --limit "${{ inputs.limit || '10' }}" \
+                ${AUX_FLAG} 2>&1 | tee artifacts/complete_download.log; then
+              ok=1
+              break
+            fi
+            tail -n 12 artifacts/complete_download.log || true
+            sleep $((60 * attempt))
+          done
+          if [ "${ok}" != "1" ]; then
+            echo "::error::Complete top-10 download failed after four attempts."
+            exit 1
+          fi
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("analysis/top10_manifest.json").read_text())
+          entries = manifest.get("entries") or []
+          if len(entries) != 10:
+              raise SystemExit(f"expected 10 entries, got {len(entries)}")
+          bad = [e.get("ref") for e in entries if e.get("output_status") != "ok"]
+          if bad:
+              raise SystemExit(f"entries without complete outputs: {bad}")
+          print(f"confirmed {len(entries)} entries and {len(manifest.get('competition_files') or [])} competition files")
+          PY
+
+      - name: Save competition-binaries cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+
+      - name: Analyze entries
+        run: |
+          python -m vqcc.analyze_entries \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --report analysis/ANALYSIS_REPORT.md
+
+      - name: Inventory and stage the complete content-addressed evidence pack
+        run: |
+          PYTHONPATH=src python -m vqcc.top10_evidence stage \
+            --work-dir . \
+            --manifest analysis/top10_manifest.json \
+            --stage-dir artifacts/top10_complete \
+            --inventory-out analysis/top10_inventory.json \
+            --summary-out analysis/top10_evidence_summary.json
+
+      - name: Upload the complete raw evidence pack
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: top10-complete-${{ github.run_id }}
+          path: artifacts/top10_complete
+          retention-days: ${{ inputs.retention_days || '30' }}
+          if-no-files-found: error
+
+      - name: Commit readable evidence and hash manifests to this branch
+        run: |
+          set -euo pipefail
+          DEST="research/top10/${GITHUB_RUN_ID}"
+          mkdir -p "${DEST}"
+          cp artifacts/top10_complete/manifest.json "${DEST}/complete_manifest.json"
+          cp artifacts/top10_complete/RESTORE.md "${DEST}/RESTORE.md"
+          cp analysis/top10_inventory.json "${DEST}/top10_inventory.json"
+          cp analysis/top10_evidence_summary.json "${DEST}/top10_evidence_summary.json"
+          python - <<'PY'
+          import shutil
+          from pathlib import Path
+          src = Path("artifacts/top10_complete/entries")
+          dst = Path("research/top10") / __import__("os").environ["GITHUB_RUN_ID"]
+          for entry in sorted(src.iterdir()):
+              if not entry.is_dir():
+                  continue
+              for sub in ("text", "media"):
+                  if (entry / sub).is_dir():
+                      shutil.copytree(entry / sub, dst / entry.name / sub, dirs_exist_ok=True)
+              shutil.copy2(entry / "FILES.json", dst / entry.name / "FILES.json")
+          PY
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
+          while IFS= read -r -d '' f; do
+            size=$(wc -c < "${f}")
+            if [ "${size}" -gt $((20 * 1024 * 1024)) ]; then
+              echo "::error::${f} exceeds the 20 MB text-evidence limit."
+              exit 1
+            fi
+            if grep -qE "${SECRET_REGEX}" "${f}"; then
+              echo "::error::Potential secret detected in ${f}; refusing to commit."
+              exit 1
+            fi
+          done < <(find "${DEST}" -type f -print0)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${DEST}" analysis/top10_manifest.json analysis/ANALYSIS_REPORT.md \
+            analysis/top10_inventory.json analysis/top10_evidence_summary.json
+          if git diff --cached --quiet; then
+            echo "No evidence changes to commit."
+            exit 0
+          fi
+          if git diff --cached | grep -qE "${SECRET_REGEX}"; then
+            echo "::error::Potential secret detected in staged diff."
+            exit 1
+          fi
+          PYTHONPATH=src python -c "from pathlib import Path; from vqcc.repo_sync import verify_staged_safe; verify_staged_safe(Path('.'))"
+          git commit -m "research: complete top-10 evidence pack for run ${GITHUB_RUN_ID} [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "push attempt ${attempt} failed; rebasing on ${GITHUB_REF_NAME}"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::error::Could not push complete top-10 evidence."
+          exit 1
+
+      - name: Job summary
+        if: always()
+        env:
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          lines = ["## Complete top-10 archive", ""]
+          summary = Path("analysis/top10_evidence_summary.json")
+          if summary.is_file():
+              data = json.loads(summary.read_text())
+              for key in ("entry_count", "file_count", "logical_bytes", "unique_file_count",
+                          "unique_bytes", "text_files", "media_files", "missing_file_count"):
+                  if key in data:
+                      lines.append(f"- **{key}:** `{data[key]}`")
+              verification = data.get("verification") or {}
+              lines.append(f"- **blob verification:** `{verification.get('ok')}` "
+                           f"({verification.get('blobs_checked')} blobs, {verification.get('bytes_checked')} bytes)")
+          lines += [
+              f"- **artifact id:** `{os.environ.get('ARTIFACT_ID') or 'not uploaded'}`",
+              f"- **artifact digest:** `{os.environ.get('ARTIFACT_DIGEST') or 'not uploaded'}`",
+          ]
+          url = os.environ.get("ARTIFACT_URL")
+          if url:
+              lines.append(f"- **artifact:** {url}")
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if out:
+              with Path(out).open("a", encoding="utf-8") as handle:
+                  handle.write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PY

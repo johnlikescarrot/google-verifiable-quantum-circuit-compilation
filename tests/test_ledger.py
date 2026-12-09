@@ -237,3 +237,23 @@ def test_cli_fails_closed_without_a_probe_report(tmp_path: Path):
         "--out-md", str(tmp_path / "o.md"),
     ])
     assert code == 1
+
+
+def test_degraded_probe_marks_carried_forward_data_as_stale():
+    probe = _probe([], top=[{"team": "old leader", "score": "35.60678"}])
+    probe.update({"probed_at_utc": "2026-12-09T11:41:57Z", "degraded": True,
+                  "carried_forward_from": {"leaderboard": "2026-12-08T18:46:14Z",
+                                           "my_submissions": "2026-12-08T18:46:14Z"}})
+    snap = ledger.build_snapshot(probe=probe, state=None, generated_at_utc="2026-12-09T12:00:00Z")
+    assert snap["probe_degraded"] is True
+    assert snap["carried_forward_from"] == probe["carried_forward_from"]
+    text = ledger.render_markdown(snap)
+    assert "carried-forward sources are not current" in text
+    assert "`leaderboard` last observed (UTC): `2026-12-08T18:46:14Z`" in text
+
+
+def test_fresh_probe_does_not_claim_carried_forward_data():
+    snap = ledger.build_snapshot(probe=_probe([]), state=None, generated_at_utc="t")
+    assert snap["probe_degraded"] is False
+    assert snap["carried_forward_from"] == {}
+    assert "carried-forward sources are not current" not in ledger.render_markdown(snap)

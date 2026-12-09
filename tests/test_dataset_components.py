@@ -146,3 +146,39 @@ def test_stage_components_normalises_dataset_names(tmp_path: Path) -> None:
         "angle_k_1.kmb",
         "angle_k_2.kmb",
     ]
+
+
+class _FlakyClient:
+    """Client stub: fails the first pass with 429-shaped results, then succeeds."""
+
+    def __init__(self) -> None:
+        from types import SimpleNamespace
+
+        self.calls = 0
+        self.budget = SimpleNamespace(downloaded_bytes=0)
+        self._ns = SimpleNamespace
+
+    def download_auxiliary_sources(self, entries, **kwargs):  # type: ignore[no-untyped-def]
+        self.calls += 1
+        ref = entries[0]["data_sources"]["datasets"][0]
+        if self.calls == 1:
+            return {"datasets": [{"ref": ref, "status": "skipped_time_budget", "reason": "429"}], "kernels": []}
+        return {"datasets": [{"ref": ref, "status": "ok", "files": ["x"]}], "kernels": []}
+
+
+def test_dataset_fetch_retries_until_every_source_lands() -> None:
+    from vqcc.dataset_fetch import fetch
+
+    client = _FlakyClient()
+    receipt = fetch(
+        ["owner/slug"],
+        max_source_bytes=10,
+        max_total_bytes=10,
+        max_seconds=1,
+        attempts=3,
+        sleep_fn=lambda _s: None,
+        client=client,  # type: ignore[arg-type]
+    )
+    assert client.calls == 2
+    assert receipt["datasets"][0]["status"] == "ok"
+    assert receipt["requested"] == ["owner/slug"]
