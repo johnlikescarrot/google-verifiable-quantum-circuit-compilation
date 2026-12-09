@@ -1,21 +1,20 @@
-"""Top-10 ingest + refresh: download the ten highest-scoring entries, snapshot them.
-
-This is the workflow the study needs to be *self-contained*: after it runs, the
-repository contains the notebooks, run logs and small input/output data of the
-ten highest-scoring competition code entries
-(`sortBy=scoreDescending`, `excludeNonAccessedDatasources=true`), so
-`analysis/top10_entries/` can be read and diffed without a runner.
-
-Pipeline (single job, degrades instead of aborting):
-
-1. read-only Kaggle probe (leaderboard, own submissions, code frontier)
-2. `vqcc.kaggle_client` -> `downloads/top10` (notebooks, metadata, outputs, logs)
-3. `vqcc.top10_ingest` -> `analysis/top10_entries/` (text snapshot, hash manifest)
-4. `vqcc.analyze_entries` -> `analysis/ANALYSIS_REPORT.md`
-5. commit the small text reports back to the ref that dispatched the run
-
-It never submits and never consumes a Kaggle submission slot.
-"""
+# Top-10 ingest + refresh: download the ten highest-scoring entries, snapshot them.
+#
+# This is the workflow the study needs to be *self-contained*: after it runs, the
+# repository contains the notebooks, run logs and small input/output data of the
+# ten highest-scoring competition code entries
+# (`sortBy=scoreDescending`, `excludeNonAccessedDatasources=true`), so
+# `analysis/top10_entries/` can be read and diffed without a runner.
+#
+# Pipeline (single job, degrades instead of aborting):
+#
+# 1. read-only Kaggle probe (leaderboard, own submissions, code frontier)
+# 2. `vqcc.kaggle_client` -> `downloads/top10` (notebooks, metadata, outputs, logs)
+# 3. `vqcc.top10_ingest` -> `analysis/top10_entries/` (text snapshot, hash manifest)
+# 4. `vqcc.analyze_entries` -> `analysis/ANALYSIS_REPORT.md`
+# 5. commit the small text reports back to the ref that dispatched the run
+#
+# It never submits and never consumes a Kaggle submission slot.
 
 name: Top-10 Ingest (contents into git)
 
