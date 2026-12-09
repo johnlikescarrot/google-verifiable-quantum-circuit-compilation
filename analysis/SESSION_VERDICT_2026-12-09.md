@@ -331,3 +331,27 @@ A single serialised run, with the other sessions idle, would restore the 18
 essentials in one pass and the existing pipeline would start working again. That
 is a scheduling decision for the operator, not a code change — and it still would
 not produce `> 35.60678`, for the reasons in §4 and §5.
+
+## 13. Correction: main already carries a better version of the §11 fix
+
+While resolving the sync with `main` I found that PR #127/#158 had already landed
+`src/vqcc/comp_bundle.py`, which solves the same two defects as my
+`restore_verifiers.py` and does it better:
+
+| Concern | `comp_bundle` (main) | `restore_verifiers` (this branch) |
+| :--- | :--- | :--- |
+| completeness test | full `COMPETITION_ESSENTIAL_FILES` | same |
+| cache key | **derived from bundle state** (`complete-v1-<hash>` / `partial-<run>`) so a partial tree cannot shadow a complete one | static key + skip the save |
+| CLI | `status` / `key` / `save-key` / `assert` | one-shot restore |
+| Release-bundle fallback | none | present, but measured to contain **1 file** |
+
+The dynamic key is the stronger guarantee, so this branch **drops my duplicate
+module and its tests** and defers to `comp_bundle`. §11 is retained only as the
+record of how the failure was diagnosed: `analysis/COMPETITION_BUNDLE.json`'s
+`file_count: 1` is the fact that rules out the Release as a repair path, and that
+fact is not in `comp_bundle`'s docstring.
+
+Lesson worth keeping: five concurrent sessions were editing the same cache logic
+at once. Two of them produced the same fix independently; the merge conflict was
+the only thing that revealed it. That is an argument for serialising work on this
+repository, not just its Kaggle calls.

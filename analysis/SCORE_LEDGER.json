@@ -1,8 +1,33 @@
 {
   "schema": 1,
   "competition": "google-verifiable-quantum-circuit-compilation",
-  "generated_at_utc": "2026-12-09T11:42:14Z",
-  "probed_at_utc": "2026-12-09T11:41:57.985376+00:00",
+  "generated_at_utc": "2026-12-09T15:38:19Z",
+  "probed_at_utc": "2026-12-09T15:37:59.238260+00:00",
+  "evidence_freshness": {
+    "degraded": true,
+    "carried_forward_from": {
+      "leaderboard": "2026-12-09T14:19:14.381358+00:00",
+      "my_submissions": "2026-12-09T14:19:14.381358+00:00",
+      "code_entries": "2026-12-09T14:19:14.381358+00:00",
+      "code_frontier": "2026-12-09T14:19:14.381358+00:00"
+    },
+    "section_probed_at_utc": {
+      "leaderboard": "2026-12-09T14:19:14.381358+00:00",
+      "my_submissions": "2026-12-09T14:19:14.381358+00:00",
+      "code_entries": "2026-12-09T14:19:14.381358+00:00",
+      "code_frontier": "2026-12-09T14:19:14.381358+00:00",
+      "meta": "2026-12-09T15:37:59.238260+00:00"
+    },
+    "my_submissions_stale": true,
+    "leaderboard_stale": true
+  },
+  "probe_degraded": true,
+  "carried_forward_from": {
+    "leaderboard": "2026-12-09T14:19:14.381358+00:00",
+    "my_submissions": "2026-12-09T14:19:14.381358+00:00",
+    "code_entries": "2026-12-09T14:19:14.381358+00:00",
+    "code_frontier": "2026-12-09T14:19:14.381358+00:00"
+  },
   "target_gm": 35.60678,
   "leaderboard": {
     "count": 20,
@@ -71,8 +96,8 @@
   },
   "my_submissions": {
     "count": 15,
-    "today_utc": "2026-12-08",
-    "today_count": 5,
+    "today_utc": null,
+    "today_count": null,
     "items": [
       {
         "ref": 59526548,
@@ -196,19 +221,23 @@
     "kind": "verified"
   },
   "best_local_only": {
-    "score": 33.62501924877879,
+    "score": 33.62514367311312,
     "source": "state:local_verifier",
     "ref": null,
-    "sha12": "38c9c78a3a5d",
+    "sha12": "f0585759e2f1",
     "kind": "local_only"
   },
   "verified_archives": [
     "38c9c78a3a5d",
     "40861bdd6de0",
+    "449b5f74cdd3",
+    "4ad742159eb2",
     "638e1a28eec2",
+    "656b555c0cd8",
     "73b2fb191fd2",
     "8744fbde8247",
-    "dec6310efcbc"
+    "dec6310efcbc",
+    "f0585759e2f1"
   ],
   "target_achieved": false,
   "note": "Kaggle public scores only. A claim is 'verified' when its archive SHA-12 matches a published Release with a readable verification summary; 'local_only' numbers come from the local multi-salt verifier and are not leaderboard results."

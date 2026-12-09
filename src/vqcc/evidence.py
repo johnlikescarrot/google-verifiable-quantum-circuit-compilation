@@ -36,6 +36,50 @@ from vqcc import REF_COST, TARGET_GM_SCORE
 
 TASKS: tuple[str, ...] = ("invsqrt", "dqi", "dfthcsos")
 
+#: Age past which a probe snapshot is "stale" for quota decisions (one UTC day).
+STALE_SNAPSHOT_SECONDS = 24 * 3600
+
+
+def latest_snapshot_age_seconds(
+    payload: Mapping[str, Any] | None,
+    *,
+    now: datetime | None = None,
+) -> int | None:
+    """Age in seconds of a probe/report snapshot, or ``None`` when undated.
+
+    Accepts the several stamps this repository writes (``snapshot_utc``,
+    ``probed_at_utc``, ``generated_at_utc``) and returns the freshest.  A
+    *carried-forward* probe section is not "fresh": its own stamp is old, which
+    is exactly what the age is meant to expose.
+    """
+    if not payload:
+        return None
+    reference = now or datetime.now(timezone.utc)
+    for key in ("snapshot_utc", "probed_at_utc", "generated_at_utc"):
+        raw = payload.get(key)
+        if not raw:
+            continue
+        try:
+            stamp = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if stamp.tzinfo is None:
+            stamp = stamp.replace(tzinfo=timezone.utc)
+        return int((reference - stamp.astimezone(timezone.utc)).total_seconds())
+    return None
+
+
+def snapshot_is_stale(
+    payload: Mapping[str, Any] | None,
+    *,
+    now: datetime | None = None,
+    max_age_seconds: int = STALE_SNAPSHOT_SECONDS,
+) -> bool:
+    """True when a snapshot is older than ``max_age_seconds`` (or undated)."""
+    age = latest_snapshot_age_seconds(payload, now=now)
+    return age is None or age > int(max_age_seconds)
+
+
 #: Fields copied from a task block when present.  ``None`` means "not measured".
 TASK_FIELDS: tuple[str, ...] = (
     "status",
