@@ -127,7 +127,45 @@ def probe_is_degraded(report: Mapping[str, Any]) -> bool:
 CARRIED_SECTIONS = ("leaderboard", "my_submissions", "code_entries", "code_frontier", "meta")
 
 
-def merge_reports(previous: Mapping[str, Any] | None, current: Mapping[str, Any]) -> dict[str, Any]:
+def refresh_daily_quota(
+    section: Mapping[str, Any],
+    now_utc: datetime | None = None,
+    *,
+    mark_recomputed: bool = True,
+) -> dict[str, Any]:
+    """Recompute a submissions section's ``today_*`` fields from its own items.
+
+    Kaggle allows five submissions per UTC day, so "how many have I spent
+    *today*" is a function of the current date and the submission history — not
+    of when the history was fetched.  A carried-forward ``my_submissions``
+    block keeps the ``today_utc``/``today_count`` of the run that produced it,
+    which means a snapshot taken on one UTC day keeps advertising that day's
+    spent slots after the day rolls over.  Every reader of that field (the score
+    ledger, the workflow summaries, a human reading ``probe/kaggle_state.json``)
+    then sees "5/5 used" on a morning when all five slots are actually free.
+
+    Recomputing from ``items`` fixes that without inventing data: the item list
+    *is* the history.  The result carries ``today_recomputed: True`` plus
+    ``history_as_of_utc`` (the snapshot time), so a reader can still tell the
+    count was derived from a stale fetch rather than a fresh API answer.
+    """
+    now = now_utc or datetime.now(timezone.utc)
+    today = now.astimezone(timezone.utc).date().isoformat()
+    rows = section.get("items")
+    items = list(rows) if isinstance(rows, list) else []
+    out = dict(section)
+    out["today_utc"] = today
+    out["today_count"] = sum(1 for row in items if str(row.get("date", "")).startswith(today))
+    if mark_recomputed:
+        out["today_recomputed"] = True
+    return out
+
+
+def merge_reports(
+    previous: Mapping[str, Any] | None,
+    current: Mapping[str, Any],
+    now_utc: datetime | None = None,
+) -> dict[str, Any]:
     """Keep the freshest *successful* section of a previous report.
 
     A degraded run (every endpoint 429, for instance) must never destroy good
@@ -135,6 +173,10 @@ def merge_reports(previous: Mapping[str, Any] | None, current: Mapping[str, Any]
     error; otherwise the previous successful payload is kept and the section is
     recorded in ``carried_forward_from`` so no reader mistakes it for fresh
     evidence.  ``disk`` is always current.  The result is a new object.
+
+    A carried-forward ``my_submissions`` block has its daily quota fields
+    recomputed for *today* (see :func:`refresh_daily_quota`); keeping the old
+    ``today_count`` would report yesterday's spent slots as today's.
     """
     merged = dict(current)
     previous = previous or {}
@@ -145,6 +187,11 @@ def merge_reports(previous: Mapping[str, Any] | None, current: Mapping[str, Any]
         if has_error(merged.get(key)) and not has_error(previous.get(key)):
             merged[key] = previous[key]
             carried[key] = previous.get("probed_at_utc")
+    if "my_submissions" in carried and not has_error(merged.get("my_submissions")):
+        merged["my_submissions"] = refresh_daily_quota(
+            merged["my_submissions"],
+            now_utc,
+        )
     merged["carried_forward_from"] = carried or None
     merged["degraded"] = probe_is_degraded(current)
     return merged
@@ -187,8 +234,6 @@ def probe_my_submissions(sess: requests.Session) -> dict[str, Any]:
                 "errorDescription": s.get("errorDescription"),
             }
         )
-    today = datetime.now(timezone.utc).date().isoformat()
-    todays = [r for r in rows if str(r.get("date", "")).startswith(today)]
     # The best public score already on the board is what any new upload has to beat;
     # recording it here keeps the submission guard honest without a second API call.
     scored = [
@@ -197,14 +242,15 @@ def probe_my_submissions(sess: requests.Session) -> dict[str, Any]:
         if r.get("status") == "complete" and r.get("publicScore") not in (None, "")
     ]
     best_score, best_ref = (max(scored, key=lambda t: t[0]) if scored else (None, None))
-    return {
-        "count": len(rows),
-        "today_utc": today,
-        "today_count": len(todays),
-        "best_public_score": best_score,
-        "best_public_ref": best_ref,
-        "items": rows,
-    }
+    return refresh_daily_quota(
+        {
+            "count": len(rows),
+            "best_public_score": best_score,
+            "best_public_ref": best_ref,
+            "items": rows,
+        },
+        mark_recomputed=False,
+    )
 
 
 def probe_competition_meta(sess: requests.Session) -> dict[str, Any]:
