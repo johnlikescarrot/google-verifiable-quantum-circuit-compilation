@@ -127,4 +127,24 @@ jobs:
           print("===AUTH_DIAG_BEGIN===")
           print(json.dumps(report, indent=2, default=str))
           print("===AUTH_DIAG_END===")
+          from pathlib import Path
+          Path("analysis").mkdir(exist_ok=True)
+          Path("analysis/MY_AUTH_DIAG.json").write_text(
+              json.dumps(report, indent=2, default=str)
+          )
           PY
+
+      - name: Commit diagnostics to branch
+        run: |
+          set -euo pipefail
+          test -f analysis/MY_AUTH_DIAG.json || { echo "::error::missing report"; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add analysis/MY_AUTH_DIAG.json
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "diag(kaggle): auth transport report [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          exit 1
