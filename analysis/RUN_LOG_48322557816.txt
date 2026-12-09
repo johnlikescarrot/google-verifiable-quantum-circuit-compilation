@@ -1,0 +1,64 @@
+# job log for run 48322557816
+48322557816 Wide Harvest (datasets + kernels) and Submit completed/failure arena/f275cbb9-google-verifiable-quantum-circ workflow_dispatch
+
+wide-harvest	Download competition essentials (kickmix + verifier sources)	﻿2026-12-09T14:23:18.1611189Z ##[group]Run python - <<'PY'
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1611576Z ^[[36;1mpython - <<'PY'^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1611864Z ^[[36;1mfrom pathlib import Path^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1612225Z ^[[36;1mfrom vqcc.kaggle_client import KaggleClient^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1612564Z ^[[36;1m^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1612937Z ^[[36;1mneed = not Path("downloads/competition/kickmix/kickmix.so").is_file()^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1613535Z ^[[36;1mneed = need or not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file()^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1614014Z ^[[36;1mif not need:^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1614606Z ^[[36;1m    print("competition essentials already cached")^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1614981Z ^[[36;1m    raise SystemExit(0)^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1615287Z ^[[36;1mc = KaggleClient(work_dir=".")^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1615708Z ^[[36;1mfiles = c.download_competition_essentials(output_dir="downloads")^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1616203Z ^[[36;1mprint(f"downloaded {len(files)} competition files")^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1616792Z ^[[36;1mPY^[[0m
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1652653Z shell: /usr/bin/bash -e {0}
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1652949Z env:
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1653258Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1653734Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1654390Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1654828Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1655240Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1655656Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1656240Z   KAGGLE_API_TOKEN: ***
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.1656516Z ##[endgroup]
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8462083Z Authentication required to call the Kaggle API.
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8462582Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8462846Z First, you will need a Kaggle account. You can sign up at
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8463965Z   https://www.kaggle.com/account/login
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8464528Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8464831Z Recommended: log in with OAuth via a web-based authorization flow.
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8465506Z No token to manage; credentials are cached locally for you.
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8466028Z     kaggle auth login
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8466242Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8466469Z If you'd rather not use OAuth, generate an API token at
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8467159Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8467848Z and supply it to the CLI in one of these ways:
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8468177Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8468330Z   Option A: Environment variable
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8468944Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8469426Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8469571Z   Option B: API token file
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8469983Z     Save the token to ~/.kaggle/access_token
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8470486Z Authentication required to call the Kaggle API.
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8470814Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8471048Z First, you will need a Kaggle account. You can sign up at
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8471582Z   https://www.kaggle.com/account/login
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8471878Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8472163Z Recommended: log in with OAuth via a web-based authorization flow.
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8472829Z No token to manage; credentials are cached locally for you.
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8473314Z     kaggle auth login
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8473530Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8473741Z If you'd rather not use OAuth, generate an API token at
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8474576Z   https://www.kaggle.com/settings/api  (click "Generate New Token" under "API")
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8475241Z and supply it to the CLI in one of these ways:
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8475560Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8475713Z   Option A: Environment variable
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8476319Z     export KAGGLE_API_TOKEN=xxxxxxxxxxxxxx  # token copied from the settings UI
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8476822Z 
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8476961Z   Option B: API token file
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8477678Z     Save the token to ~/.kaggle/access_token
+wide-harvest	Download competition essentials (kickmix + verifier sources)	2026-12-09T14:23:18.8984773Z ##[error]Process completed with exit code 1.
