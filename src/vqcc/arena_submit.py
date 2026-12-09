@@ -524,6 +524,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return _write_failure(args, "exception", f"{type(exc).__name__}: {exc}", 1)
+    except SystemExit as exc:  # kaggle>=2.2 authenticate() calls exit(1)
+        message = (
+            "a dependency aborted the process via SystemExit"
+            f"({getattr(exc, 'code', None)}); the Kaggle token could not be resolved"
+        )
+        print(f"::error::arena_submit failed: {message}", file=sys.stderr)
+        return _write_failure(args, "system_exit", message, 1)
     text = json.dumps(result, indent=2)
     print(text)
     if args.out is not None:

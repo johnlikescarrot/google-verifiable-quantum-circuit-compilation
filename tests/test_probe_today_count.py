@@ -280,3 +280,61 @@ def test_failed_upload_still_writes_a_result_file(tmp_path, monkeypatch) -> None
     assert data["submitted"] is False
     assert "invalid archive" in data["error"]
     assert data["status"] == "exception"
+
+
+def test_system_exit_from_kaggle_authenticate_falls_back_to_rest(monkeypatch, tmp_path) -> None:
+    """kaggle>=2.2 `authenticate()` calls exit(1); that must not kill the upload.
+
+    It is a ``SystemExit`` (a ``BaseException``), so every ``except Exception`` in
+    the upload path skipped it. Four always-submit runs on 2026-12-09 died this
+    way with no error text, no result file and no fallback transport attempt.
+    """
+    import pytest
+
+    from vqcc.submission_guard import (
+        KaggleSubmissionClient,
+        SubmissionGuardError,
+        SubmitReceipt,
+    )
+
+    client = KaggleSubmissionClient(token="KGAT_" + "0" * 32)
+
+    def _auth_then_exit():
+        raise SystemExit(1)
+
+    monkeypatch.setattr(client, "_build_kaggle_api", _auth_then_exit)
+    monkeypatch.setattr(
+        client,
+        "_sdk_submit_file",
+        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("sdk unavailable")),
+    )
+    monkeypatch.setattr(
+        client,
+        "_rest_resumable_submit_file",
+        lambda *a, **k: SubmitReceipt(ref=4242, transport="rest"),
+    )
+    archive = tmp_path / "submission.zip"
+    archive.write_bytes(b"PK\x03\x04fake")
+    receipt = client.submit_file(archive, "test", "some-competition")
+    assert receipt.ref == 4242
+    assert receipt.transport == "rest"
+
+
+def test_system_exit_is_reported_when_every_transport_fails(monkeypatch, tmp_path) -> None:
+    import pytest
+
+    from vqcc.submission_guard import KaggleSubmissionClient, SubmissionGuardError
+
+    client = KaggleSubmissionClient(token="KGAT_" + "0" * 32)
+
+    def _boom(*a, **k):  # noqa: ANN002, ANN003, ANN202
+        raise SystemExit(1)
+
+    monkeypatch.setattr(client, "_build_kaggle_api", _boom)
+    monkeypatch.setattr(client, "_sdk_submit_file", _boom)
+    monkeypatch.setattr(client, "_rest_resumable_submit_file", _boom)
+    archive = tmp_path / "submission.zip"
+    archive.write_bytes(b"PK\x03\x04fake")
+    with pytest.raises(SubmissionGuardError) as excinfo:
+        client.submit_file(archive, "test", "some-competition")
+    assert "SystemExit" in str(excinfo.value)
