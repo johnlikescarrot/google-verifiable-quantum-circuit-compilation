@@ -306,13 +306,23 @@ def build_snapshot(
     )
 
     my_submissions = probe.get("my_submissions") or {}
+    carried = probe.get("carried_forward_from") or {}
+    submissions_stale = "my_submissions" in carried
+    leaderboard_stale = "leaderboard" in carried
+    freshness = {
+        "degraded": bool(probe.get("degraded")),
+        "carried_forward_from": carried or None,
+        "section_probed_at_utc": probe.get("section_probed_at_utc") or {},
+        "my_submissions_stale": submissions_stale,
+        "leaderboard_stale": leaderboard_stale,
+    }
     snapshot = {
         "schema": 1,
         "competition": probe.get("competition"),
         "generated_at_utc": generated_at_utc,
         "probed_at_utc": probe.get("probed_at_utc"),
-        # A successful refresh can still carry forward individual failed sources.
-        # Preserve their timestamps so a fresh ledger is not mistaken for live data.
+        "evidence_freshness": freshness,
+        # Backward-compatible top-level freshness fields used by earlier ledgers.
         "probe_degraded": bool(probe.get("degraded")),
         "carried_forward_from": dict(probe.get("carried_forward_from") or {}),
         "target_gm": target,
@@ -322,8 +332,8 @@ def build_snapshot(
         },
         "my_submissions": {
             "count": my_submissions.get("count"),
-            "today_utc": my_submissions.get("today_utc"),
-            "today_count": my_submissions.get("today_count"),
+            "today_utc": None if submissions_stale else my_submissions.get("today_utc"),
+            "today_count": None if submissions_stale else my_submissions.get("today_count"),
             "items": archive_ledger(probe=probe, state=state, verified_sha12=verified),
         },
         "best_claim": verdict.as_dict() if verdict else None,
@@ -375,6 +385,14 @@ def render_markdown(snapshot: Mapping[str, Any]) -> str:
     lines.append(f"- Target GM: `{snapshot.get('target_gm')}`")
     achieved = bool(snapshot.get("target_achieved"))
     lines.append(f"- Target achieved (verified only): `{'YES' if achieved else 'NO'}`")
+    freshness = snapshot.get("evidence_freshness") or {}
+    if freshness.get("degraded"):
+        carried = freshness.get("carried_forward_from") or {}
+        lines.append(
+            f"- **Stale evidence warning:** Kaggle probe degraded; carried sections: "
+            f"`{', '.join(sorted(carried)) or 'none'}`. Historical scores remain evidence, "
+            "but stale quota fields are suppressed."
+        )
     lines.append("")
 
     claim = snapshot.get("best_claim")

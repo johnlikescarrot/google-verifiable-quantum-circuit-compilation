@@ -1,14 +1,15 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-09T15:43:12Z`
-- Probe taken (UTC): `2026-12-09T15:42:56.932631+00:00`
+- Generated (UTC): `2026-12-09T15:38:19Z`
+- Probe taken (UTC): `2026-12-09T15:37:59.238260+00:00`
 - **Warning: probe data is degraded; carried-forward sources are not current.**
-  - `code_entries` last observed (UTC): `2026-12-09T15:36:24.898258+00:00`
-  - `code_frontier` last observed (UTC): `2026-12-09T15:36:24.898258+00:00`
-  - `leaderboard` last observed (UTC): `2026-12-09T15:36:24.898258+00:00`
-  - `my_submissions` last observed (UTC): `2026-12-09T15:36:24.898258+00:00`
+  - `code_entries` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`
+  - `code_frontier` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`
+  - `leaderboard` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`
+  - `my_submissions` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`
 - Target GM: `35.60678`
 - Target achieved (verified only): `NO`
+- **Stale evidence warning:** Kaggle probe degraded; carried sections: `code_entries, code_frontier, leaderboard, my_submissions`. Historical scores remain evidence, but stale quota fields are suppressed.
 
 ## Best claim
 
@@ -22,7 +23,7 @@
 
 ## Best local (not a leaderboard score)
 
-Local worst-salt GM `33.62501924877879` for archive `38c9c78a3a5d`. This is the multi-salt verifier's estimate; it is **not** a Kaggle result and must not be quoted as one.
+Local worst-salt GM `33.62514367311312` for archive `f0585759e2f1`. This is the multi-salt verifier's estimate; it is **not** a Kaggle result and must not be quoted as one.
 
 ## Gap to target
 

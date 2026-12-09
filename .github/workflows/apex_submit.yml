@@ -95,10 +95,28 @@ jobs:
             exit 1
           fi
 
-      # The suite guards the code, but the submission is the deliverable: a red
-      # unit test must not prevent an archive from being selected and uploaded.
-      - name: Unit tests (non-blocking)
-        continue-on-error: true
+      - name: Kaggle credential preflight (SDK + REST agreement)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          # Newer `kaggle` SDK releases only accept the token from
+          # ~/.kaggle/access_token, not from the bare environment variable: a run
+          # died in `KaggleApi.authenticate()` with "Authentication required"
+          # while KAGGLE_API_TOKEN was present and masked in the log. This step
+          # materialises it and prints a *redacted* diagnosis.
+          python - <<'PY'
+          import json
+          from vqcc.kaggle_auth import auth_diagnose, ensure_kaggle_credentials
+
+          report = ensure_kaggle_credentials()
+          diag = auth_diagnose()
+          diag["access_token_written"] = report.get("access_token_written")
+          print("::notice::kaggle auth " + json.dumps(diag, sort_keys=True))
+          if not (diag["env_token_present"] or diag["legacy_env_present"] or diag["access_token_present"]):
+              raise SystemExit("::error::no Kaggle credential source available")
+          PY
+
+      - name: Unit tests
         run: PYTHONPATH=src pytest -q -m "not integration" tests/
 
       - name: Probe Kaggle (read-only)
@@ -129,26 +147,19 @@ jobs:
               print(f"  {it.get('ref')} {it.get('date')} {it.get('status')} {it.get('publicScore')} {it.get('description','')[:70]}")
           PY
 
-      # Bookkeeping must NEVER abort the pipeline: on run 48322421368 (2026-12-09) a
-      # failed rebase/push in this step under `set -euo pipefail` marked the job failed
-      # and skipped every later step -- including "Upload the archive to Kaggle", i.e.
-      # an entire daily slot worth of work was thrown away by a `git push`.
-      # `continue-on-error` makes the failure non-blocking at the step level, and the
-      # shell body is written so that no individual git command can propagate.
       - name: Commit probe snapshot
         if: always()
-        continue-on-error: true
         run: |
-          set -u
-          git config user.name "github-actions[bot]" || true
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com" || true
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- probe/kaggle_state.json 2>/dev/null || true
-          if git diff --cached --quiet; then echo "no probe change"; exit 0; fi
-          git commit -m "chore(probe): Kaggle state snapshot [skip ci]" || true
+          git diff --cached --quiet && { echo "no probe change"; exit 0; }
+          git commit -m "chore(probe): Kaggle state snapshot [skip ci]"
           for i in 1 2 3; do
-            git fetch origin "${GITHUB_REF_NAME}" || true
-            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::warning::rebase failed; leaving worktree"; exit 0; }
-            if git push origin "HEAD:${GITHUB_REF_NAME}" 2>/dev/null; then
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
+            if git push origin "HEAD:${GITHUB_REF_NAME}" 2>/dev/null || git push origin "HEAD:${GITHUB_REF_NAME}" 2>/dev/null; then
               exit 0
             fi
             sleep 5
@@ -271,7 +282,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          set -u
+          set -euo pipefail
           mkdir -p artifacts
           if [ -s artifacts/submission.zip ] && [ -s artifacts/verification_summary.json ]; then
             echo "using the freshly built archive"
@@ -281,24 +292,7 @@ jobs:
           PYTHONPATH=src python -m vqcc.release_picker \
             --repo "${GITHUB_REPOSITORY}" \
             --dest artifacts \
-            --json-out artifacts/selected_release.json || \
-            echo "::warning::release picker failed"
-          # Belt-and-braces: if the picker produced no zip, pull the newest Release
-          # that actually carries a submission.zip. Run 48322421368 (2026-12-09) showed
-          # that an empty artifacts/ here silently skips the upload step.
-          if [ ! -s artifacts/submission.zip ]; then
-            echo "::warning::picker produced no archive; falling back to gh release download"
-            for tag in $(gh release list --limit 30 --json tagName,isPrerelease \
-                           --jq '.[] | select(.isPrerelease) | .tagName'); do
-              if gh release download "$tag" --pattern submission.zip --dir artifacts --clobber 2>/dev/null; then
-                if [ -s artifacts/submission.zip ]; then
-                  echo "downloaded submission.zip from release $tag"
-                  break
-                fi
-              fi
-            done
-          fi
-          test -s artifacts/submission.zip || echo "::warning::no archive could be selected"
+            --json-out artifacts/selected_release.json
 
       - name: Gap report against the record
         if: ${{ !inputs.probe_only }}
@@ -314,11 +308,7 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          set -eu
-          if [ ! -s artifacts/submission.zip ]; then
-            echo "::error::no artifacts/submission.zip to upload (selection failed)"
-            exit 1
-          fi
+          set -euo pipefail
           ARGS=(--zip artifacts/submission.zip
                 --state state/best_submission.json
                 --out artifacts/submission_result.json
@@ -390,17 +380,16 @@ jobs:
 
       - name: Commit state and analysis back to this branch
         if: always()
-        continue-on-error: true
         run: |
-          set -u
-          git config user.name "github-actions[bot]" || true
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com" || true
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- state/best_submission.json analysis/GAP_REPORT.md probe/kaggle_state.json 2>/dev/null || true
-          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -m "chore(state): apex submit result [skip ci]" || true
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "chore(state): apex submit result [skip ci]"
           for i in 1 2 3 4; do
-            git fetch origin "${GITHUB_REF_NAME}" || true
-            git rebase "origin/${GITHUB_REF_NAME}" || { echo "::warning::rebase failed; leaving worktree"; exit 0; }
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then
               exit 0
             fi

@@ -1,0 +1,184 @@
+{
+  "current_gm": 33.62501924877879,
+  "target": 35.60678,
+  "cost_product_multiplier_needed": 1.1874367310129714,
+  "cost_reduction_needed_pct": 15.784986780143983,
+  "single_levers": [
+    {
+      "lever": "dqi Q 900->900",
+      "dqi_cost": 305026837208.251,
+      "gm": 33.62501924877879,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q 900->890",
+      "dqi_cost": 298286120682.2909,
+      "gm": 33.87642272031593,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q 900->880",
+      "dqi_cost": 291620719424.7772,
+      "gm": 34.132578665291724,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q 900->864",
+      "dqi_cost": 281112733171.1241,
+      "gm": 34.5526785295553,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q 900->850",
+      "dqi_cost": 272076407262.91522,
+      "gm": 34.93104654586686,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q 900->840",
+      "dqi_cost": 265712267079.18753,
+      "gm": 35.20772990375846,
+      "clears_target": false
+    },
+    {
+      "lever": "dfthcsos brot 7->4",
+      "dfthcsos_cost": 218763670.49959284,
+      "gm": 34.883565900605205,
+      "clears_target": false
+    },
+    {
+      "lever": "dfthcsos brot 7->5",
+      "dfthcsos_cost": 227121423.9930706,
+      "gm": 34.450318368886954,
+      "clears_target": false
+    },
+    {
+      "lever": "dfthcsos brot 7->6",
+      "dfthcsos_cost": 235619762.07012245,
+      "gm": 34.03105160061843,
+      "clears_target": false
+    },
+    {
+      "lever": "dfthcsos brot 7->7",
+      "dfthcsos_cost": 244258684.73074841,
+      "gm": 33.62502396147079,
+      "clears_target": false
+    }
+  ],
+  "combinations": [
+    {
+      "lever": "dqi Q->900 + brot 7->4",
+      "gm": 34.883565900605205,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q->900 + brot 7->5",
+      "gm": 34.450318368886954,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q->900 + brot 7->6",
+      "gm": 34.03105160061843,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q->864 + brot 7->4",
+      "gm": 35.84594642490634,
+      "clears_target": true
+    },
+    {
+      "lever": "dqi Q->864 + brot 7->5",
+      "gm": 35.40074630244908,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q->864 + brot 7->6",
+      "gm": 34.96991264983685,
+      "clears_target": false
+    },
+    {
+      "lever": "dqi Q->840 + brot 7->4",
+      "gm": 36.52551563529803,
+      "clears_target": true
+    },
+    {
+      "lever": "dqi Q->840 + brot 7->5",
+      "gm": 36.07187538708433,
+      "clears_target": true
+    },
+    {
+      "lever": "dqi Q->840 + brot 7->6",
+      "gm": 35.6328739689556,
+      "clears_target": true
+    }
+  ],
+  "calibration": {
+    "layout": {
+      "R": 9,
+      "B": 127,
+      "C": 45,
+      "brot": 7,
+      "J": 5,
+      "padding_words": -40,
+      "heuristic_toffoli": 6422,
+      "angles_toffoli": 6448.0,
+      "T_total": 12870.0,
+      "persistent_qubits": 118,
+      "temporary_qubits": 287,
+      "Q_total": 405,
+      "T_times_Q": 5212350.0
+    },
+    "expected": {
+      "T_total": 12870.0,
+      "Q_total": 405.0,
+      "T_times_Q": 5212350.0
+    },
+    "matches": true
+  },
+  "price_table": [
+    {
+      "brot": 4,
+      "J": 5,
+      "T_total": 11970.0,
+      "Q_total": 390,
+      "cost": 218763670.49959284,
+      "ratio": 15.338925245916377,
+      "gm_if_only": 34.883565900605205,
+      "gm_gain_pct": 3.742887528226846,
+      "cost_vs_frontier_pct": -10.437710437710434
+    },
+    {
+      "brot": 5,
+      "J": 5,
+      "T_total": 12270.0,
+      "Q_total": 395,
+      "cost": 227121423.9930706,
+      "ratio": 14.774474064665581,
+      "gm_if_only": 34.450318368886954,
+      "gm_gain_pct": 2.454419769999494,
+      "cost_vs_frontier_pct": -7.016029238251464
+    },
+    {
+      "brot": 6,
+      "J": 5,
+      "T_total": 12570.0,
+      "Q_total": 400,
+      "cost": 235619762.07012245,
+      "ratio": 14.241588052011025,
+      "gm_if_only": 34.03105160061843,
+      "gm_gain_pct": 1.2075304666312903,
+      "cost_vs_frontier_pct": -3.536792425681312
+    },
+    {
+      "brot": 7,
+      "J": 5,
+      "T_total": 12870.0,
+      "Q_total": 405,
+      "cost": 244258684.73074841,
+      "ratio": 13.737892644490762,
+      "gm_if_only": 33.62502396147079,
+      "gm_gain_pct": 1.4015432858727195e-05,
+      "cost_vs_frontier_pct": 0.0
+    }
+  ]
+}

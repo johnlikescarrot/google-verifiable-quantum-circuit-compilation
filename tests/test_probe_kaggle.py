@@ -301,6 +301,8 @@ def test_degraded_probe_carries_previous_sections_forward():
     assert merged["code_entries"]["count"] == 2
     assert merged["degraded"] is True
     assert merged["carried_forward_from"]["leaderboard"] == "2026-12-07T19:06:22Z"
+    assert merged["section_probed_at_utc"]["leaderboard"] == "2026-12-07T19:06:22Z"
+    assert merged["section_probed_at_utc"]["my_submissions"] == "2026-12-07T19:06:22Z"
     assert merged["disk"]["free_bytes"] == 10
 
 
@@ -345,3 +347,80 @@ def test_main_keeps_the_committed_report_when_kaggle_is_rate_limited(tmp_path: P
     assert report["my_submissions"]["count"] == 1
     assert report["degraded"] is True
     assert report["carried_forward_from"]["leaderboard"] == "2026-12-07T19:06:22Z"
+
+
+def test_carried_forward_submissions_recompute_todays_quota():
+    """A snapshot from yesterday must not report yesterday's slots as today's.
+
+    This is the failure mode a degraded (all-429, all-401) probe produces: the
+    previous ``my_submissions`` block is kept verbatim, including
+    ``today_count: 5`` from the day it was fetched.  On the following UTC day all
+    five slots are free, so the recomputed count has to be zero.
+    """
+    previous = {
+        "probed_at_utc": "2026-12-08T11:42:00Z",
+        "my_submissions": {
+            "count": 2,
+            "today_utc": "2026-12-08",
+            "today_count": 2,
+            "best_public_score": 33.6252,
+            "items": [
+                {"ref": 2, "date": "2026-12-08T04:27:30Z", "status": "complete", "publicScore": "33.62520"},
+                {"ref": 1, "date": "2026-12-07T16:26:01Z", "status": "complete", "publicScore": "33.62520"},
+            ],
+        },
+    }
+    degraded = {"my_submissions": {"__error__": "HTTP 401"}}
+    now = datetime(2026, 12, 9, 14, 18, tzinfo=timezone.utc)
+    merged = probe_kaggle.merge_reports(previous, degraded, now_utc=now)
+    section = merged["my_submissions"]
+    assert section["count"] == 2
+    assert section["today_utc"] == "2026-12-09"
+    assert section["today_count"] == 0
+    assert section["today_recomputed"] is True
+    assert section["history_as_of_utc"] == "2026-12-08T11:42:00Z"
+    # the history itself is never rewritten
+    assert [row["ref"] for row in section["items"]] == [2, 1]
+
+
+def test_carried_forward_submissions_count_items_from_the_current_day():
+    previous = {
+        "probed_at_utc": "2026-12-09T00:10:00Z",
+        "my_submissions": {
+            "count": 3,
+            "today_utc": "2026-12-08",
+            "today_count": 3,
+            "items": [
+                {"ref": 3, "date": "2026-12-09T00:05:00Z", "status": "complete"},
+                {"ref": 2, "date": "2026-12-08T23:55:00Z", "status": "complete"},
+                {"ref": 1, "date": "2026-12-08T04:27:30Z", "status": "complete"},
+            ],
+        },
+    }
+    now = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.utc)
+    merged = probe_kaggle.merge_reports(
+        previous, {"my_submissions": {"__error__": "HTTP 401"}}, now_utc=now
+    )
+    assert merged["my_submissions"]["today_count"] == 1
+
+
+def test_fresh_submissions_section_is_not_marked_recomputed():
+    previous = {"my_submissions": {"count": 1, "today_count": 5, "items": []}}
+    current = {"my_submissions": {"count": 2, "today_count": 1, "items": [{"ref": 9}]}}
+    merged = probe_kaggle.merge_reports(previous, current)
+    assert merged["my_submissions"]["count"] == 2
+    assert "today_recomputed" not in merged["my_submissions"]
+    assert merged["carried_forward_from"] is None
+
+
+def test_probe_my_submissions_reports_snapshot_without_recompute_marker():
+    today = datetime.now(timezone.utc).date().isoformat()
+    payload = [
+        {"ref": 2, "date": f"{today}T01:00:00Z", "status": "complete", "publicScore": "33.62520"},
+    ]
+    sess = _Session({"/competitions/submissions/list/google-verifiable-quantum-circuit-compilation": payload})
+    out = probe_kaggle.probe_my_submissions(sess)
+    assert out["today_count"] == 1
+    assert out["today_utc"] == today
+    assert "snapshot_utc" in out
+    assert "today_recomputed" not in out

@@ -200,12 +200,6 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
-          echo "::notice::submitting archive sha256=$(sha256sum artifacts/submission.zip | cut -c1-12)"
-          python - <<'PY'
-          import json, pathlib
-          s = json.loads(pathlib.Path("artifacts/verification_summary.json").read_text())
-          print("::notice::local worst_salt_gm_score=" + str(s.get("worst_salt_gm_score")))
-          PY
           ARGS=(
             --zip artifacts/submission.zip
             --summary artifacts/verification_summary.json
@@ -221,71 +215,39 @@ jobs:
           if [ "${SUBMIT_REQUESTED}" != "true" ]; then
             ARGS+=(--dry-run)
             echo "::notice::dry run (inputs.submit='${SUBMIT_REQUESTED}'); no Kaggle quota will be consumed"
-          else
-            # Kaggle's submissions/list endpoint is rate-limited far more aggressively
-            # than competition_submit. The history only feeds the duplicate/quota
-            # guards, and this repository's always-submit policy means an explicit
-            # dispatch is an *instruction* to upload, not a request to be talked out
-            # of it. Both guards are therefore overridden here; the outcome (and any
-            # history error) is still recorded in submission_result.json.
-            ARGS+=(--allow-duplicate --ignore-quota)
-            echo "::notice::always-submit policy: duplicate/quota guards are advisory for this dispatch"
           fi
           set +e
-          # Unbuffered: if the process is killed (OOM, timeout) the partial stdout --
-          # including arena_submit's ::error:: lines -- is still in the log.
-          PYTHONPATH=src python -u -m vqcc.arena_submit "${ARGS[@]}" 2>&1 | tee artifacts/submit.log
+          PYTHONPATH=src python -m vqcc.arena_submit "${ARGS[@]}" 2>&1 | tee artifacts/submit.log
           STATUS="${PIPESTATUS[0]}"
           set -e
-          # stdout was teed, so the JSON blob is also in the log even when the
-          # process died before writing the file. Recover it from there.
-          if [ ! -s artifacts/submission_result.json ]; then
-            echo "::warning::recovering submission_result.json from the captured stdout"
-            python - <<'PY'
-          import json, pathlib
-          text = pathlib.Path("artifacts/submit.log").read_text(errors="replace")
-          start = text.find("{")
-          while start != -1:
-              try:
-                  data = json.loads(text[start:])
-              except Exception:
-                  start = text.find("{", start + 1)
-                  continue
-              if isinstance(data, dict) and "status" in data:
-                  pathlib.Path("artifacts/submission_result.json").write_text(
-                      json.dumps(data, indent=2) + "\n")
-                  print("recovered" , data.get("status"))
-                  break
-              start = text.find("{", start + 1)
-          PY
-          fi
-          # Always mirror the machine-readable outcome into the run log AND the job
-          # summary: Actions artifacts/logs from this repo are frequently not
-          # retrievable (BlobNotFound / EOF), and the outcome of an upload is the one
-          # thing this job exists to record.
-          python - <<'PY'
-          import json, os, pathlib
-          res = pathlib.Path("artifacts/submission_result.json")
-          if not res.is_file():
-              print("::warning::no artifacts/submission_result.json was written")
-              raise SystemExit(0)
-          data = json.loads(res.read_text())
-          keep = {k: data.get(k) for k in (
-              "status", "submitted", "submission_ref", "public_score", "error",
-              "sha256", "local_worst_salt_gm_score", "today_submissions_before",
-              "live_best_kaggle_score_before", "already_submitted_refs", "transport",
-          ) if k in data}
-          blob = json.dumps(keep, indent=2)
-          print("::group::submission_result")
-          print(blob)
-          print("::endgroup::")
-          out = os.environ.get("GITHUB_STEP_SUMMARY")
-          if out:
-              with open(out, "a", encoding="utf-8") as fh:
-                  fh.write("#### submission_result.json\n```json\n" + blob + "\n```\n")
-          PY
           if [ "${STATUS}" != "0" ]; then
-            echo "::error::arena_submit exited ${STATUS} (see the submission_result block above)"
+            echo "::error::arena_submit exited ${STATUS} (see artifacts/submit.log)"
+            # Actions logs and artifacts live outside the sandbox's egress, so a
+            # red step with an unreadable log is indistinguishable from a silent
+            # no-op. Persist the reason on the branch itself (small, redacted --
+            # arena_submit never prints the token).
+            mkdir -p analysis/rounds
+            {
+              echo "# Submission attempt failed (run ${GITHUB_RUN_ID}, $(date -u +%Y-%m-%dT%H:%M:%SZ))"
+              echo
+              echo "\`arena_submit\` exited \`${STATUS}\` after selecting"
+              echo "\`$(sha256sum artifacts/submission.zip 2>/dev/null | cut -c1-12)\`"
+              echo "(\`$(python -c "import json;print(json.load(open('artifacts/verification_summary.json')).get('worst_salt_gm_score'))" 2>/dev/null)\` local GM)."
+              echo
+              echo '```'
+              tail -c 4000 artifacts/submit.log 2>/dev/null || echo "(no submit.log)"
+              echo '```'
+            } > analysis/rounds/SUBMIT_FAILURE_${GITHUB_RUN_ID}.md
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "analysis/rounds/SUBMIT_FAILURE_${GITHUB_RUN_ID}.md" || true
+            if ! git diff --cached --quiet; then
+              git commit -m "ci(submit): persist the upload rejection reason [skip ci]" || true
+              for i in 1 2 3; do
+                git pull --rebase origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
+                if git push origin "HEAD:${GITHUB_REF_NAME}"; then break; fi
+              done
+            fi
             exit "${STATUS}"
           fi
 
@@ -347,31 +309,12 @@ jobs:
           if-no-files-found: warn
 
       - name: Commit state, ledger and the submission record
-        continue-on-error: true
         if: always()
         run: |
           set -euo pipefail
           mkdir -p analysis/rounds
           if [ -f artifacts/submission_result.json ]; then
             cp artifacts/submission_result.json "analysis/rounds/submission-${GITHUB_RUN_ID}.json"
-          else
-            # Never commit a silent no-op: without a result file, say so explicitly
-            # and keep the tail of the submit log next to it.
-            python - <<'PY'
-          import json, os, pathlib
-          run = os.environ.get("GITHUB_RUN_ID", "unknown")
-          log = pathlib.Path("artifacts/submit.log")
-          tail = log.read_text(errors="replace")[-4000:] if log.is_file() else ""
-          pathlib.Path(f"analysis/rounds/submission-{run}.json").write_text(
-              json.dumps({
-                  "run_id": run,
-                  "submitted": False,
-                  "status": "no_result_file",
-                  "note": "arena_submit wrote no result file; submit.log tail kept below",
-                  "submit_log_tail": tail,
-              }, indent=2) + "\n"
-          )
-          PY
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

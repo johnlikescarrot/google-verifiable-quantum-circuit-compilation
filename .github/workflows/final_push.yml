@@ -1,0 +1,355 @@
+name: Final Push (measure ANGLE loader -> verify -> submit -> record)
+
+# One dispatchable round that closes the loop this repository has been missing:
+#
+#   1. probe Kaggle (leaderboard, own submissions, remaining daily quota)
+#   2. download the competition bundle (kickmix + verifiers + FCIDUMP)
+#   3. download the best *verified* Release archive
+#   4. MEASURE the dfthcsos ANGLE loader on that archive with the official model:
+#      exact ANF cost bracket + a compiled bilinear-ANF family proven bit-exact
+#      with the verifier's own `recover_words_from_circuits`
+#   5. if (and only if) the candidate is bit-exact, under the 128-qubit cap, and
+#      cheaper, re-verify the assembled archive on all four salts
+#   6. submit the highest-scoring archive that exists (always), obeying the
+#      5/UTC-day quota and refusing to re-upload an archive already scored
+#   7. COMMIT every report to the branch, because the sandbox cannot read Actions
+#      logs -- `analysis/ANGLE_MEASURE.md` is the audit trail.
+#
+# It never claims a record: `analysis/ROUND_RESULT.json` reports the Kaggle
+# `publicScore` verbatim and only sets `record_achieved` when that score is
+# strictly greater than the 35.60678 target.
+
+on:
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: "Submit the highest-scoring archive to Kaggle"
+        required: false
+        default: true
+        type: boolean
+      dry_run:
+        description: "Assemble and verify but do not upload"
+        required: false
+        default: false
+        type: boolean
+      measure_only:
+        description: "Only measure the ANGLE loader (no assembly, no submission)"
+        required: false
+        default: false
+        type: boolean
+      verify_salts:
+        description: "Comma-separated salts for the assembled candidate"
+        required: false
+        default: ",private-1,private-2,private-3"
+        type: string
+      measure_budget_minutes:
+        description: "Wall-clock budget for the ANF measurement"
+        required: false
+        default: "40"
+        type: string
+      verify_budget_minutes:
+        description: "Wall-clock budget for multi-salt verification"
+        required: false
+        default: "150"
+        type: string
+      min_local_gm:
+        description: "Lowest worst-salt GM that may be submitted"
+        required: false
+        default: "33.6"
+        type: string
+  push:
+    branches:
+      - "arena/b7ce44be-google-verifiable-quantum-circ"
+    paths:
+      - ".github/workflows/final_push.yml"
+      - "src/vqcc/angle_measure.py"
+      - "src/vqcc/angle_synth.py"
+      - "src/vqcc/record_round.py"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: final-push-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  round:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          df -h /
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Guard KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Unit tests (fast gate)
+        run: PYTHONPATH=src pytest -q -m "not integration" tests/test_angle_synth.py tests/test_record_round.py
+
+      - name: Restore competition-binaries cache
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+          restore-keys: |
+            competition-binaries-
+
+      - name: Read-only Kaggle probe
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p probe artifacts
+          python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 40 || \
+            echo "::warning::probe failed; quota accounting falls back to committed state"
+
+      - name: Download competition essentials (kickmix + verifiers + FCIDUMP)
+        continue-on-error: true
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set +e
+          mkdir -p analysis
+          PYTHONPATH=src python -m vqcc.competition_files \
+            --root downloads/competition \
+            --passes 3 \
+            --json-out analysis/ESSENTIALS_DIAG.json 2>&1 | tee analysis/ESSENTIALS_DIAG.txt
+          rc=${PIPESTATUS[0]}
+          echo "competition essentials downloader exit=${rc}"
+          exit 0
+
+      - name: Save competition-binaries cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1-${{ github.run_id }}
+
+      - name: Measure the ANGLE loader on the best verified archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VQCC_MEASURE_BUDGET_S: ${{ inputs.measure_budget_minutes }}
+        run: |
+          set -euo pipefail
+          BUDGET_S=$(( ${VQCC_MEASURE_BUDGET_S:-40} * 60 ))
+          python -m vqcc.angle_measure \
+            --work-dir . \
+            --repo "${GITHUB_REPOSITORY}" \
+            --token "${GH_TOKEN}" \
+            --verifiers-dir downloads/competition/verifiers \
+            --kickmix-dir downloads/competition/kickmix \
+            --json-out analysis/ANGLE_MEASURE.json \
+            --md-out analysis/ANGLE_MEASURE.md \
+            --emit-zip artifacts/candidate/submission.zip \
+            --budget-seconds "${BUDGET_S}" || {
+              echo "::warning::angle measurement raised; recording a partial report"
+              mkdir -p analysis
+              [ -f analysis/ANGLE_MEASURE.md ] || printf '# ANGLE measurement did not complete\n\nThe measurement step raised before it could write a report. See this run\x27s `ESSENTIALS_DIAG.txt` artifact and the job summary.\n' > analysis/ANGLE_MEASURE.md
+            }
+          if [ ! -f analysis/ANGLE_MEASURE.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          Path("analysis/ANGLE_MEASURE.json").write_text(json.dumps({
+              "status": "not_measured",
+              "verdict": "The ANGLE measurement did not run to completion; no claim is made.",
+          }, indent=2) + "\n")
+          PY
+          fi
+
+      - name: Show the measurement
+        if: always()
+        run: |
+          echo "===== analysis/ANGLE_MEASURE.md ====="
+          cat analysis/ANGLE_MEASURE.md 2>/dev/null || echo "(missing)"
+          echo
+          echo "===== analysis/ANGLE_MEASURE.json (head) ====="
+          python - <<'PY' || true
+          import json
+          from pathlib import Path
+          p = Path("analysis/ANGLE_MEASURE.json")
+          if p.is_file():
+              d = json.loads(p.read_text())
+              print(json.dumps({k: d.get(k) for k in ("archive_source", "tag", "record_cut", "incumbent", "anf_model", "candidate", "verdict")}, indent=2, default=str)[:6000])
+          PY
+
+      - name: Re-verify the assembled candidate on every salt
+        if: ${{ !inputs.measure_only && inputs.dry_run != true && hashFiles('artifacts/candidate/submission.zip') != '' }}
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/candidate
+          python -m vqcc.verifier_runner \
+            --work-dir . \
+            --submission-zip artifacts/candidate/submission.zip \
+            --stage B \
+            --salts "${{ inputs.verify_salts || ',private-1,private-2,private-3' }}" \
+            --summary-out artifacts/candidate/verification_summary.json || {
+              echo "::warning::candidate verification did not pass; falling back to the best verified archive"
+              rm -f artifacts/candidate/verification_summary.json
+            }
+
+      - name: Fetch the best verified archive as the fallback
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/fallback
+          python -m vqcc.release_picker \
+            --repo "${GITHUB_REPOSITORY}" \
+            --token "${GH_TOKEN}" \
+            --dest artifacts/fallback || echo "::warning::no verified release could be resolved"
+
+      - name: Canonical Stage B re-verification of the fallback archive
+        if: ${{ !inputs.measure_only && inputs.dry_run != true && hashFiles('artifacts/fallback/submission.zip') != '' }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts/fallback
+          python -m vqcc.verifier_runner \
+            --work-dir . \
+            --submission-zip artifacts/fallback/submission.zip \
+            --stage B \
+            --salts "${{ inputs.verify_salts || ',private-1,private-2,private-3' }}" \
+            --summary-out artifacts/fallback/verification_summary.json
+
+      - name: Submit the highest-scoring archive and record the outcome
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VQCC_POLL_TIMEOUT_S: "2400"
+        run: |
+          set -euo pipefail
+          ARGS=(--probe probe/kaggle_state.json
+                --out analysis/ROUND_RESULT.json
+                --min-local-gm "${{ inputs.min_local_gm || '33.6' }}")
+          [ -f artifacts/candidate/submission.zip ] && ARGS+=(--candidate-zip artifacts/candidate/submission.zip)
+          [ -f artifacts/fallback/submission.zip ] && ARGS+=(--fallback-zip artifacts/fallback/submission.zip)
+          if [ "${{ inputs.measure_only }}" = "true" ] || [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--no-submit)
+          fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python -m vqcc.record_round "${ARGS[@]}" || {
+            echo "::warning::record_round reported a non-zero status; see analysis/ROUND_RESULT.json"
+          }
+          echo "===== ROUND RESULT ====="
+          cat analysis/ROUND_RESULT.json 2>/dev/null || true
+
+      - name: Refresh the score ledger
+        if: always()
+        run: |
+          set +e
+          if [ -f probe/kaggle_state.json ]; then
+            python -m vqcc.verified_archives --out artifacts/verified_archives.json --no-zip-check
+            python -m vqcc.ledger \
+              --probe probe/kaggle_state.json \
+              --state state/best_submission.json \
+              --verified-json artifacts/verified_archives.json || true
+          fi
+
+      - name: Publish the archive as a Release
+        if: always() && hashFiles('artifacts/candidate/submission.zip') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(sha256sum artifacts/candidate/submission.zip | cut -c1-12)"
+          TAG="push-${SHA12}"
+          FILES="artifacts/candidate/submission.zip"
+          [ -f artifacts/candidate/verification_summary.json ] && FILES="$FILES artifacts/candidate/verification_summary.json"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES \
+              --title "Final push candidate ${SHA12}" \
+              --notes "measured ANGLE candidate; see analysis/ANGLE_MEASURE.md" \
+              --prerelease
+          fi
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-push
+          path: |
+            analysis/ANGLE_MEASURE.json
+            analysis/ANGLE_MEASURE.md
+            analysis/ROUND_RESULT.json
+            analysis/SCORE_LEDGER.md
+            probe/kaggle_state.json
+            artifacts/candidate/verification_summary.json
+            artifacts/rounds
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Commit every report to the branch
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A analysis probe state 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no report changes to commit"
+            exit 0
+          fi
+          git commit -m "evidence(final-push): ANGLE loader measurement + round result [skip ci]"
+          for i in 1 2 3; do
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::could not push the reports"
+
+      - name: Job summary
+        if: always()
+        run: |
+          python - <<'PY' || true
+          import json, os
+          from pathlib import Path
+          out = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not out:
+              raise SystemExit(0)
+          lines = ["### Final push round"]
+          for name in ("analysis/ROUND_RESULT.json", "analysis/ANGLE_MEASURE.md"):
+              p = Path(name)
+              if p.is_file():
+                  lines.append(f"<details><summary>{name}</summary>")
+                  lines.append("")
+                  lines.append("```")
+                  lines.append(p.read_text()[:12000])
+                  lines.append("```")
+                  lines.append("</details>")
+          Path(out).open("a", encoding="utf-8").write("\n".join(lines) + "\n")
+          PY

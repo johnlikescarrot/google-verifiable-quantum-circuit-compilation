@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, TypeVar
+from urllib.parse import quote
 
 import requests
 
@@ -54,6 +55,10 @@ DEFAULT_MIN_FREE_DISK_BYTES = 3 * 1024 * 1024 * 1024  # 3 GB min free disk guard
 DEFAULT_MAX_SOURCE_BYTES = int(1.5 * 1024 * 1024 * 1024)  # 1.5 GB per-source cap
 DEFAULT_BUNDLE_MAX_BYTES = 440 * 1024 * 1024  # < 450 MB Actions artifact cap
 CHUNK_SIZE = 1024 * 1024  # 1 MiB streaming chunks
+# Raw Bearer REST surface (the same api/v1 namespace probe_kaggle uses). The
+# SDK's introspective auth path can fail while this surface keeps accepting the
+# same KAGGLE_API_TOKEN, so downloads fall back to it per file.
+REST_API_BASE = "https://www.kaggle.com/api/v1"
 _RETRYABLE_HTTP_STATUSES = frozenset({429, 500, 502, 503, 504})
 
 # Kaggle rate-limits per API token, and several harvest runs can share one
@@ -72,6 +77,16 @@ KAGGLE_DATA_RETRY: dict[str, float] = {
 _KERNEL_PULL_ATTEMPTS = 7
 _KERNEL_PULL_BASE_DELAY_S = 10.0
 _KERNEL_PULL_MAX_DELAY_S = 180.0
+
+#: Base URL of the REST API the Bearer header authenticates against.
+KAGGLE_REST_ROOT = "https://www.kaggle.com/api/v1"
+
+# The SDK proves a token by introspecting it against api.kaggle.com, which
+# rate-limits hard when many harvest workflows share one token. Retry that gate
+# before falling back to a REST-validated client (see KaggleClient.authenticate).
+AUTH_RETRY_ATTEMPTS = int(os.environ.get("VQCC_AUTH_RETRY_ATTEMPTS", "3"))
+AUTH_RETRY_BASE_DELAY_S = float(os.environ.get("VQCC_AUTH_RETRY_BASE_DELAY_S", "15"))
+AUTH_RETRY_MAX_DELAY_S = float(os.environ.get("VQCC_AUTH_RETRY_MAX_DELAY_S", "120"))
 _T = TypeVar("_T")
 
 
@@ -379,6 +394,75 @@ def _discover_candidates(output_dir: Path, work_dir: Path) -> dict[str, list[dic
     return candidates
 
 
+def _whoami_username(token: str, session: Any | None = None) -> str | None:
+    """Best-effort username lookup on the raw Bearer REST surface."""
+    sess = session or requests.Session()
+    try:
+        resp = sess.get(
+            f"{REST_API_BASE}/me",
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=60,
+        )
+        if resp.status_code == 200:
+            data = resp.json() or {}
+            for key in ("userName", "username", "name"):
+                value = data.get(key)
+                if isinstance(value, str) and value:
+                    return value
+    except Exception:  # noqa: BLE001 - username is cosmetic for these calls
+        return None
+    return None
+
+
+def build_authenticated_kaggle_api(token: str | None = None, session: Any | None = None) -> Any:
+    """Return a usable ``KaggleApi`` even when SDK introspection refuses the token.
+
+    Complements :meth:`KaggleClient.authenticate` for callers outside the client
+    (``submission_guard``, ``submit_archive``). The kaggle SDK's
+    ``authenticate()`` validates the token against
+    ``api.kaggle.com/api/v1/oauth2/introspect`` and *exits the whole process*
+    (``print_auth_help()`` + ``exit(1)``) when that endpoint cannot confirm it,
+    even when the data plane still accepts the same bearer token (raw REST
+    against ``www.kaggle.com/api/v1`` keeps working). Every call this package
+    makes goes through the data plane, so on that path the token is configured
+    directly instead of failing the run.
+    """
+    tok = (token if token is not None else os.environ.get("KAGGLE_API_TOKEN", "")).strip()
+    if not tok:
+        raise RuntimeError(
+            "KAGGLE_API_TOKEN environment variable is missing or empty. "
+            "Set KAGGLE_API_TOKEN before invoking KaggleClient."
+        )
+
+    # Newer SDK builds only consume the token from ~/.kaggle/access_token.
+    from vqcc.kaggle_auth import ensure_kaggle_credentials
+
+    ensure_kaggle_credentials(token=tok)
+
+    # Lazy import so unit tests using mocked `api` do not trigger kaggle.__init__ auto-auth.
+    from kaggle.api.kaggle_api_extended import KaggleApi
+
+    api = KaggleApi()
+    try:
+        api.authenticate()
+    except (SystemExit, Exception) as exc:  # noqa: BLE001 - documented fallback below
+        username = _whoami_username(tok, session) or "kaggle-api-token-user"
+        try:
+            api._load_config()
+        except Exception:  # noqa: BLE001 - config is optional for token auth
+            pass
+        api.config_values[api.CONFIG_NAME_TOKEN] = tok
+        api.config_values[api.CONFIG_NAME_USER] = username
+        api.config_values[api.CONFIG_NAME_AUTH_METHOD] = "access_token"
+        api._authenticated = True
+        print(
+            "kaggle SDK introspective auth unavailable "
+            f"({type(exc).__name__}); configured KAGGLE_API_TOKEN directly "
+            f"for data-plane calls (user={username})."
+        )
+    return api
+
+
 class KaggleClient:
     """Wrapper over Kaggle SDK/API v2.2.5 enforcing token auth, pagination, and disk budgets."""
 
@@ -409,8 +493,81 @@ class KaggleClient:
         # because Kaggle kept returning a transient error (HTTP 429/5xx).
         self.last_skipped_kernels: list[dict[str, Any]] = []
 
+    def rest_token_status(self, token: str | None = None) -> int | None:
+        """HTTP status of a direct Bearer call, or None when the call itself failed.
+
+        The official SDK proves a token by asking ``api.kaggle.com`` to introspect
+        it (``KaggleApi._authenticate_with_access_token`` -> ``_introspect_token``)
+        and then calls ``exit(1)`` -- a ``BaseException`` that ``except Exception``
+        never sees -- when that round-trip does not confirm the token.  The data
+        and submission paths only need ``www.kaggle.com/api/v1`` with a Bearer
+        header, so this probe is the ground truth for "is the token usable".
+        """
+        tok = (token if token is not None else os.environ.get("KAGGLE_API_TOKEN", "")).strip()
+        if not tok:
+            return None
+        url = f"{KAGGLE_REST_ROOT}/competitions/data/list/{COMPETITION_SLUG}"
+        try:
+            resp = self.http_session.get(
+                url,
+                params={"pageSize": 1},
+                headers={"Authorization": f"Bearer {tok}", "Accept": "application/json"},
+                timeout=60,
+            )
+            return int(getattr(resp, "status_code", 0) or 0)
+        except Exception:
+            return None
+
+    def _fallback_api_from_token(self, token: str) -> Any:
+        """Build a usable ``KaggleApi`` when only introspection is broken.
+
+        Verification has already established that the token is accepted by the
+        REST API (HTTP 200).  The SDK object is constructed with ``authenticate``
+        stubbed out, then its config is filled in exactly as the SDK would fill it
+        on a successful access-token authentication, so every SDK call keeps
+        working and no caller has to change.
+        """
+        from kaggle.api.kaggle_api_extended import KaggleApi
+
+        real_authenticate = KaggleApi.authenticate
+        KaggleApi.authenticate = lambda _self: None  # type: ignore[assignment]
+        try:
+            api = KaggleApi()
+        finally:
+            KaggleApi.authenticate = real_authenticate  # type: ignore[assignment]
+
+        load_config = getattr(api, "_load_config", None)
+        if callable(load_config):
+            try:
+                load_config()
+            except BaseException:  # pragma: no cover - config is optional here
+                pass
+        values = getattr(api, "config_values", None)
+        if not isinstance(values, dict):  # pragma: no cover - defensive
+            values = {}
+            api.config_values = values
+        values.setdefault("token", token)
+        values["token"] = token
+        values.setdefault("username", "kaggle-access-token")
+        values["auth_method"] = "ACCESS_TOKEN"
+        try:
+            api._authenticated = True
+        except BaseException:  # pragma: no cover - read-only property in some SDKs
+            pass
+        return api
+
     def authenticate(self) -> Any:
-        """Validate KAGGLE_API_TOKEN and return an authenticated KaggleApi instance."""
+        """Return an authenticated ``KaggleApi``, tolerating a flaky introspection.
+
+        Order of operations:
+
+        1. the SDK path (what the upstream docs recommend), retried with backoff
+           because ``api.kaggle.com`` rate-limits under concurrent harvests;
+        2. if the SDK still refuses, the token is re-validated against the REST
+           API and the SDK client is rebuilt from that token (no introspection);
+        3. if REST also refuses, raise a *clear* error naming the real problem
+           instead of letting the SDK's ``exit(1)`` look like a crash.
+        """
         if self.api is not None:
             return self.api
 
@@ -421,27 +578,95 @@ class KaggleClient:
                 "Set KAGGLE_API_TOKEN before invoking KaggleClient."
             )
 
+        # The SDK only picks the token up when it is materialised in its own
+        # credential file (a run died here with "Authentication required" while
+        # KAGGLE_API_TOKEN was present in the environment).  `ensure_...` also
+        # keeps the token out of the working tree — it writes to $HOME only.
+        from vqcc.kaggle_auth import ensure_kaggle_credentials
+
+        ensure_kaggle_credentials(token=token)
+
         # Lazy import so unit tests using mocked `api` do not trigger kaggle.__init__ auto-auth.
         from kaggle.api.kaggle_api_extended import KaggleApi
 
-        api = KaggleApi()
-        try:
-            api.authenticate()
-        except SystemExit as exc:
-            # kaggle>=2.2 prints a help page and calls ``exit(1)`` when it cannot
-            # resolve credentials. Uncaught, that poisons every retry loop in this
-            # module with an unparseable multi-line help text instead of an
-            # actionable error (see the 2026-12-09 download diagnostics), and it
-            # terminates the process rather than the attempt.
+        last_error: BaseException | None = None
+        for attempt in range(1, int(AUTH_RETRY_ATTEMPTS) + 1):
+            try:
+                api = KaggleApi()
+                api.authenticate()
+                self.api = api
+                return api
+            except BaseException as exc:  # noqa: BLE001 - SDK exits instead of raising
+                last_error = exc
+                if attempt >= int(AUTH_RETRY_ATTEMPTS):
+                    break
+                delay = min(float(AUTH_RETRY_MAX_DELAY_S), float(AUTH_RETRY_BASE_DELAY_S) * (2 ** (attempt - 1)))
+                print(
+                    f"::warning::kaggle SDK authentication attempt {attempt}/"
+                    f"{AUTH_RETRY_ATTEMPTS} failed ({type(exc).__name__}); retrying in {delay:.0f}s"
+                )
+                self._sleep_fn(delay)
+
+        status = self.rest_token_status(token)
+        if status == 200:
+            print(
+                "::warning::kaggle SDK introspection is unavailable but the token is "
+                "accepted by the REST API (HTTP 200); continuing with a REST-validated "
+                "SDK client"
+            )
+            api = self._fallback_api_from_token(token)
+            self.api = api
+            return api
+
+        if status in (401, 403):
             raise RuntimeError(
-                "KaggleApi.authenticate() aborted via SystemExit("
-                f"{getattr(exc, 'code', None)}): KAGGLE_API_TOKEN was rejected "
-                "(expired or revoked token, or the token introspection endpoint "
-                "refused the request). Regenerate the token and update the "
-                "KAGGLE_API_TOKEN repository secret."
-            ) from exc
-        self.api = api
-        return api
+                "KAGGLE_API_TOKEN was rejected by the Kaggle API "
+                f"(HTTP {status} on competitions/data/list). The Actions secret is "
+                "expired or revoked: rotate the token at https://www.kaggle.com/settings/api "
+                "and update the repository secret KAGGLE_API_TOKEN."
+            )
+        raise RuntimeError(
+            "Kaggle authentication failed for both transports "
+            f"(SDK: {type(last_error).__name__ if last_error else 'unknown'}, "
+            f"REST status: {status}). This is a network/outage problem, not a credential "
+            "format problem; re-run the workflow."
+        )
+
+    def _rest_download_competition_file(self, file_name: str, comp_dir: Path) -> dict[str, Any]:
+        """Download one competition file over the raw Bearer REST surface.
+
+        Mirrors ``api.competition_download_file(..., unzip=True)``: zip payloads
+        are extracted into ``comp_dir``; anything else lands at
+        ``comp_dir / file_name`` (nested names such as ``kickmix/kickmix.so``
+        keep their layout).
+        """
+        token = os.environ.get("KAGGLE_API_TOKEN", "").strip()
+        if not token:
+            raise RuntimeError(
+                "KAGGLE_API_TOKEN missing; cannot REST-download competition file " + file_name
+            )
+        from urllib.parse import quote
+
+        comp_dir.mkdir(parents=True, exist_ok=True)
+        url = (
+            f"{REST_API_BASE}/competitions/data/download/{COMPETITION_SLUG}/"
+            f"{quote(file_name, safe='/')}"
+        )
+        self.http_session.headers.setdefault("Authorization", f"Bearer {token}")
+        dest = comp_dir / file_name
+        info = self._stream_download(url, dest)
+        # Zip parity with the SDK's unzip=True flag.
+        try:
+            with dest.open("rb") as fh:
+                magic = fh.read(4)
+        except OSError:
+            magic = b""
+        if magic[:2] == b"PK":
+            with zipfile.ZipFile(dest) as zf:
+                zf.extractall(comp_dir)
+        info["name"] = file_name
+        info["local_path"] = _rel_path(dest, self.work_dir)
+        return info
 
     def _stream_download(
         self,
@@ -576,17 +801,24 @@ class KaggleClient:
                 ok, reason = self.budget.check_available(comp_dir, total_bytes)
                 if not ok:
                     raise RuntimeError(f"Competition download stopped for {file_name}: {reason}")
-                _retry_kaggle_call(
-                    lambda fn=file_name: api.competition_download_file(
-                        COMPETITION_SLUG,
-                        file_name=fn,
-                        path=str(comp_dir),
-                        quiet=True,
-                        unzip=True,
-                    ),
-                    sleep_fn=self._sleep_fn,
-                    **KAGGLE_DATA_RETRY,
-                )
+                try:
+                    _retry_kaggle_call(
+                        lambda fn=file_name: api.competition_download_file(
+                            COMPETITION_SLUG,
+                            file_name=fn,
+                            path=str(comp_dir),
+                            quiet=True,
+                            unzip=True,
+                        ),
+                        sleep_fn=self._sleep_fn,
+                        **KAGGLE_DATA_RETRY,
+                    )
+                except Exception as exc:  # noqa: BLE001 - fall back to raw Bearer REST
+                    print(
+                        f"SDK download failed for {file_name} "
+                        f"({type(exc).__name__}: {exc}); retrying via REST fallback"
+                    )
+                    self._rest_download_competition_file(file_name, comp_dir)
                 actual_size = target.stat().st_size if target.exists() else total_bytes
                 self.budget.record(actual_size)
                 downloaded.append(
@@ -636,16 +868,23 @@ class KaggleClient:
                     }
                 )
                 continue
-            _retry_kaggle_call(
-                lambda fn=file_name: api.competition_download_file(
-                    COMPETITION_SLUG,
-                    file_name=fn,
-                    path=str(comp_dir),
-                    quiet=True,
-                    unzip=True,
-                ),
-                sleep_fn=self._sleep_fn,
-            )
+            try:
+                _retry_kaggle_call(
+                    lambda fn=file_name: api.competition_download_file(
+                        COMPETITION_SLUG,
+                        file_name=fn,
+                        path=str(comp_dir),
+                        quiet=True,
+                        unzip=True,
+                    ),
+                    sleep_fn=self._sleep_fn,
+                )
+            except Exception as exc:  # noqa: BLE001 - fall back to raw Bearer REST
+                print(
+                    f"SDK download failed for {file_name} "
+                    f"({type(exc).__name__}: {exc}); retrying via REST fallback"
+                )
+                self._rest_download_competition_file(file_name, comp_dir)
             actual_size = target.stat().st_size if target.exists() else 0
             self.budget.record(actual_size)
             downloaded.append(
@@ -1254,7 +1493,18 @@ def prepare_bundle_dir(
     bundle_dir: Path | str,
     max_bytes: int = DEFAULT_BUNDLE_MAX_BYTES,
 ) -> dict[str, Any]:
-    """Create a deduplicated <450 MB staging bundle unpacking at repo root downloads/top10/."""
+    """Build a bounded, lossless-as-possible top-10 evidence bundle.
+
+    The raw Actions download can be several GB because every ``submission.zip``
+    is also unpacked.  GitHub's artifact quota is much smaller.  Compressed
+    archives are therefore preserved *instead of* their redundant unpacked
+    members.  The returned audit maps every top-10 file either to a bundled
+    file, a deduplicated blob, or a member of a preserved archive; anything not
+    represented is listed explicitly in ``uncovered_top10_files``.
+
+    Notebooks, metadata, logs, receipts, competition essentials and referenced
+    auxiliary sources retain the priority policy of the original bundler.
+    """
     root = Path(work_dir).resolve()
     m_path = Path(manifest_path)
     if not m_path.is_absolute():
@@ -1279,15 +1529,107 @@ def prepare_bundle_dir(
         path.is_dir()
         for path in (top10_root, kickmix_dir, verifiers_dir, sample_dir, *auxiliary_roots)
     ):
-        return {"copied_files": 0, "total_bytes": 0, "skipped_files": 0}
+        return {
+            "copied_files": 0,
+            "total_bytes": 0,
+            "skipped_files": 0,
+            "top10_file_count": 0,
+            "covered_top10_file_count": 0,
+            "uncovered_top10_files": [],
+            "coverage_complete": True,
+            "preserved_archives": [],
+        }
 
-    # Priority order:
-    # 0: notebooks, metadata, logs, and small text/json receipts
-    # 1: invsqrt/dfthcsos candidates plus essential competition kickmix/verifier inputs
-    # 2: referenced dataset/kernel files and other non-zip outputs
-    # 3: sample submissions, archives, and large dqi*.kmb files (include only if space allows)
-    # Exclude raw submission.zip when unpacked files already exist. The bundle is
-    # intentionally bounded; the full download remains on the Actions runner.
+    top10_files = sorted(p for p in top10_root.rglob("*") if p.is_file()) if top10_root.exists() else []
+    representations: dict[Path, str] = {}
+    preserved_archives: list[dict[str, Any]] = []
+    preserved_archive_by_source: dict[Path, Path] = {}
+    archive_sources = [p for p in top10_files if p.suffix.lower() == ".zip"]
+    archive_source_set = set(archive_sources)
+    total_bytes = 0
+    copied_files = 0
+    skipped_files = 0
+
+    def _copy(source: Path, destination: Path) -> None:
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, destination)
+
+    # Preserve compressed outputs first.  A single 150 MB submission.zip is a
+    # much better artifact citizen than its ~1 GB unpacked dqi.kmb member.
+    seen_archive_hashes: dict[str, Path] = {}
+    for source in sorted(archive_sources, key=lambda p: (p.stat().st_size, str(p))):
+        rel = source.relative_to(root)
+        destination = b_dir / rel
+        sha = _sha256_file(source)
+        duplicate = seen_archive_hashes.get(sha)
+        if duplicate is not None:
+            preserved_archive_by_source[source] = duplicate
+            representations[source] = f"deduplicated_archive:{duplicate.relative_to(b_dir).as_posix()}"
+            skipped_files += 1
+            continue
+        size = source.stat().st_size
+        if total_bytes + size > max_bytes:
+            skipped_files += 1
+            continue
+        try:
+            _copy(source, destination)
+        except OSError:
+            skipped_files += 1
+            continue
+        seen_archive_hashes[sha] = destination
+        preserved_archive_by_source[source] = destination
+        representations[source] = f"archive:{destination.relative_to(b_dir).as_posix()}"
+        total_bytes += size
+        copied_files += 1
+        members: list[dict[str, Any]] = []
+        try:
+            with zipfile.ZipFile(destination) as zf:
+                for info in zf.infolist():
+                    if info.is_dir():
+                        continue
+                    name = posixpath.normpath(info.filename.replace("\\", "/")).lstrip("/")
+                    if not name or name.startswith("../") or "/../" in f"/{name}":
+                        continue
+                    members.append({"name": name, "size_bytes": info.file_size})
+        except (OSError, zipfile.BadZipFile):
+            # Keep the bytes anyway: the download audit records corrupt archives.
+            pass
+        preserved_archives.append(
+            {
+                "source": rel.as_posix(),
+                "bundle_path": destination.relative_to(b_dir).as_posix(),
+                "sha256": sha,
+                "size_bytes": size,
+                "members": members,
+            }
+        )
+
+    def _covered_archive_member(source: Path) -> tuple[Path, str, int] | None:
+        """Return this entry's preserved ZIP member for an unpacked file."""
+        try:
+            parts = source.relative_to(top10_root).parts
+        except ValueError:
+            return None
+        try:
+            idx = parts.index("_unpacked")
+        except ValueError:
+            return None
+        if idx + 2 >= len(parts):
+            return None
+        archive_source = top10_root.joinpath(*parts[:idx]) / "submission.zip"
+        archive_path = preserved_archive_by_source.get(archive_source)
+        if archive_path is None:
+            return None
+        member = posixpath.join(*parts[idx + 2 :])
+        try:
+            with zipfile.ZipFile(archive_path) as zf:
+                info = zf.getinfo(member)
+        except (OSError, KeyError, zipfile.BadZipFile):
+            return None
+        if source.stat().st_size != info.file_size:
+            return None
+        return archive_path, info.filename, info.file_size
+
     candidates: list[tuple[int, int, Path, Path]] = []
 
     def add_candidate(priority: int, source: Path) -> None:
@@ -1300,35 +1642,28 @@ def prepare_bundle_dir(
         if not resolved.is_file():
             return
         candidates.append((priority, resolved.stat().st_size, resolved, b_dir / rel))
-    if top10_root.exists():
-        for entry in manifest.get("entries", []):
-            for key in ("notebook_path", "metadata_path", "log_path"):
-                rel = entry.get(key)
-                if rel:
-                    if isinstance(rel, str):
-                        add_candidate(0, root / rel)
 
-        unpacked_dirs: set[Path] = set()
-        for p in sorted(top10_root.rglob("*")):
-            if p.is_dir() and p.name == "_unpacked":
-                unpacked_dirs.add(p.parent)
-
-        for p in sorted(top10_root.rglob("*")):
-            if not p.is_file():
-                continue
-            rel = _rel_path(p, root)
-            lname = p.name.lower()
-            if lname == "submission.zip" and p.parent in unpacked_dirs:
-                continue
-            if p.suffix.lower() in {".ipynb", ".py", ".json", ".log", ".md", ".txt"}:
-                prio = 0
-            elif lname.startswith("invsqrt") or "dfthcsos" in rel.lower() or lname.startswith("angle_k_") or lname == "submission.npz":
-                prio = 1
-            elif lname.startswith("dqi") and lname.endswith(".kmb"):
-                prio = 3
-            else:
-                prio = 2
-            add_candidate(prio, p)
+    for p in top10_files:
+        if p in archive_source_set:
+            continue
+        covered = _covered_archive_member(p)
+        if covered is not None:
+            archive_path, original_name, _ = covered
+            representations[p] = (
+                f"archive_member:{archive_path.relative_to(b_dir).as_posix()}!{original_name}"
+            )
+            continue
+        rel = _rel_path(p, root)
+        lname = p.name.lower()
+        if p.suffix.lower() in {".ipynb", ".py", ".json", ".log", ".md", ".txt"}:
+            prio = 0
+        elif lname.startswith("invsqrt") or "dfthcsos" in rel.lower() or lname.startswith("angle_k_") or lname == "submission.npz":
+            prio = 1
+        elif lname.startswith("dqi") and lname.endswith(".kmb"):
+            prio = 3
+        else:
+            prio = 2
+        add_candidate(prio, p)
 
     for comp_sub, priority in (
         (kickmix_dir, 1),
@@ -1340,8 +1675,6 @@ def prepare_bundle_dir(
                 if p.is_file():
                     add_candidate(priority, p)
 
-    # Preserve a bounded but useful slice of referenced dataset inputs and
-    # depth-1 kernel sources/outputs in the downloadable evidence artifact.
     for source_root in auxiliary_roots:
         if not source_root.is_dir():
             continue
@@ -1352,17 +1685,9 @@ def prepare_bundle_dir(
             priority = 0 if suffix in {".ipynb", ".py", ".r", ".jl", ".json", ".log", ".md", ".txt", ".yaml", ".yml"} else 2
             add_candidate(priority, p)
 
-    # Deduplicate destinations; deduplicate standalone files by SHA-256,
-    # while preserving all files inside distinct dfthcsos candidate directories
-    # and competition kickmix/verifiers directories
-    # (hardlinking identical blobs to save disk while keeping every directory complete).
     seen_dests: set[Path] = set()
     seen_hashes: dict[str, Path] = {}
-    total_bytes = 0
-    copied_files = 0
-    skipped_files = 0
     comp_root_resolved = comp_root.resolve()
-
     candidates.sort(key=lambda item: (item[0], item[1], str(item[2])))
     for _prio, size, src, dst in candidates:
         if dst in seen_dests:
@@ -1378,6 +1703,8 @@ def prepare_bundle_dir(
         existing_dst = seen_hashes.get(sha)
         if existing_dst is not None and not (is_dfthcsos_member or is_competition_member):
             skipped_files += 1
+            if src in representations or top10_root in src.parents:
+                representations[src] = f"deduplicated:{existing_dst.relative_to(b_dir).as_posix()}"
             continue
         if total_bytes + size > max_bytes:
             skipped_files += 1
@@ -1393,12 +1720,26 @@ def prepare_bundle_dir(
             seen_hashes[sha] = dst
         total_bytes += size
         copied_files += 1
+        if src in representations or top10_root in src.parents:
+            representations[src] = f"file:{dst.relative_to(b_dir).as_posix()}"
 
-    return {
+    uncovered = sorted(
+        p.relative_to(root).as_posix()
+        for p in top10_files
+        if p not in representations
+    )
+    stats = {
         "copied_files": copied_files,
         "skipped_files": skipped_files,
         "total_bytes": total_bytes,
+        "top10_file_count": len(top10_files),
+        "covered_top10_file_count": len(top10_files) - len(uncovered),
+        "uncovered_top10_files": uncovered,
+        "coverage_complete": not uncovered,
+        "preserved_archives": preserved_archives,
     }
+    (b_dir / "_bundle_report.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8")
+    return stats
 
 
 def main(argv: list[str] | None = None) -> int:
