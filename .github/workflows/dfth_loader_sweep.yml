@@ -321,8 +321,11 @@ jobs:
             artifacts/loader_sweep/loader_sweep_report.json
             artifacts/loader_sweep/submission_result.json
             artifacts/loader_sweep.log
+            artifacts/angle_loader_sweep.json
           retention-days: ${{ inputs.retention_days || '7' }}
-          if-no-files-found: error
+          # `warn`, not `error`: the bundle-free price runs even when the
+          # bundle-gated receipts do not exist, and must not fail the upload.
+          if-no-files-found: warn
 
       - name: Job summary
         if: always()

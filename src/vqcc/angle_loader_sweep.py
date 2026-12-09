@@ -102,6 +102,15 @@ DEAD_AMPLITUDE_TOL = 1e-13
 #: Stage-B salts a rebuild must pass before its predicted score means anything.
 REQUIRED_VERIFIER_SALTS: tuple[str, ...] = ("", "private-1", "private-2", "private-3")
 
+#: The *officially measured* incumbent loader, so a sweep can be compared
+#: against the archive it is trying to beat even when that archive's family
+#: cannot be re-priced offline (the shipped family is the competition's
+#: reference-QROM construction, which lives in the bundle, not in this repo).
+#: Source: worst-salt Stage-B verification of `arena-38c9c78a3a5d`
+#: (`T_total = 12 870`, `Q_total = 405`, 15 circuits of 5 columns).
+INCUMBENT_TOFFOLI_PER_PASS = 3224
+INCUMBENT_BATCH_SIZE = 5
+
 
 @dataclass(frozen=True)
 class BatchPlan:
@@ -238,7 +247,7 @@ def price_batch(
     if temp_qubits < 4:
         raise ValueError(f"temp_qubits must be >= 4, got {temp_qubits}")
     width = int(delta.shape[1])
-    best: tuple[tuple[int, int], dict[str, Any]] | None = None
+    best: tuple[tuple[int, int], dict[str, Any], int] | None = None
     for seed in seeds:
         plan = synthesize_anf_table(delta, brot, max_temp_qubits=temp_qubits, seed=int(seed))
         if not plan.get("exact"):
@@ -258,7 +267,7 @@ def price_batch(
             raise AssertionError("plan qubit count does not match its register layout")
         key = (int(plan["total_toffoli_per_pass"]), int(plan["num_qubits"]))
         if best is None or key < best[0]:
-            best = (key, plan)
+            best = (key, plan, int(seed))
     assert best is not None
     plan = best[1]
     return BatchPlan(
@@ -267,7 +276,9 @@ def price_batch(
         qubits=int(plan["num_qubits"]),
         basis_monomials=int(plan["W_init"]),
         temp_qubits=int(temp_qubits),
-        seed=int(min(seed for seed in seeds)),
+        # The seed that actually produced this decomposition -- reporting any
+        # other seed would make the rebuilt circuit differ from the priced one.
+        seed=int(best[2]),
     )
 
 
@@ -502,12 +513,29 @@ def sweep(
         refinements.sort(key=lambda item: (item["toffoli_per_pass"], item["max_qubits"]))
 
     best_costs = predict_costs(best_plan, brot=brot, shape=shape, lambda_eff=lambda_eff)
-    incumbent = plans.get((False, 11))
-    incumbent_costs = (
-        predict_costs(incumbent, brot=brot, shape=shape, lambda_eff=lambda_eff)
-        if incumbent is not None
-        else None
-    )
+    # The shipped family is the competition's reference-QROM construction, which
+    # only exists inside the bundle, so it cannot be re-priced here.  Compare
+    # against its *officially measured* cost instead of against an in-plan width:
+    # otherwise a sweep reports "no incumbent" precisely when it is most needed.
+    incumbent_costs = {
+        "toffoli_per_pass": INCUMBENT_TOFFOLI_PER_PASS,
+        "batch_size": INCUMBENT_BATCH_SIZE,
+        "source": "official Stage-B verification of the shipped archive",
+        **{
+            k: v
+            for k, v in total_costs(
+                R=shape[0],
+                B=shape[1],
+                C=shape[2],
+                brot=brot,
+                angle_toffoli_per_pass=INCUMBENT_TOFFOLI_PER_PASS,
+                batch_size=INCUMBENT_BATCH_SIZE,
+            ).items()
+        },
+    }
+    incumbent_costs["gm_score"] = gm_score(baseline_costs())
+    incumbent_costs["gm_delta"] = 0.0
+    same_width = plans.get((False, INCUMBENT_BATCH_SIZE))
     return {
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "table_shape": list(table.shape),
@@ -516,8 +544,13 @@ def sweep(
         "lambda_eff": float(lambda_eff),
         "scan": scan,
         "refinements": refinements,
-        "incumbent_width": 11,
+        "incumbent_width": INCUMBENT_BATCH_SIZE,
         "incumbent": incumbent_costs,
+        "incumbent_repriced": (
+            predict_costs(same_width, brot=brot, shape=shape, lambda_eff=lambda_eff)
+            if same_width is not None
+            else None
+        ),
         "best": {**best_costs, "plan": best_plan.as_dict()},
         "elapsed_s": time.monotonic() - started,
     }
@@ -678,6 +711,11 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         f"`{best['toffoli_per_pass']}` Toffolis/pass, `T_total = {best['T_total']:.0f}`, "
         f"`Q_total = {best['Q_total']:.0f}`, predicted GM "
         f"`{best['gm_score']:.5f}` (`{best['gm_delta']:+.5f}`).",
+        "",
+        f"**Official incumbent** (shipped archive, measured): "
+        f"`{incumbent['toffoli_per_pass']}` Toffolis/pass, "
+        f"`T_total = {incumbent['T_total']:.0f}`, `Q_total = {incumbent['Q_total']:.0f}`, "
+        f"GM `{incumbent['gm_score']:.5f}`.",
         "",
         "A prediction is not a score: it is only believed after the official",
         "four-salt verifier accepts the rebuilt archive.",

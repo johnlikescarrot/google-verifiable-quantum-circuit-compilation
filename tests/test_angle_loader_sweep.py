@@ -155,9 +155,11 @@ def test_sweep_reports_the_incumbent_width_and_ranks_by_toffoli() -> None:
         for i in range(len(feasible) - 1)
     )
     assert report["best"]["toffoli_per_pass"] == feasible[0]["toffoli_per_pass"]
-    assert report["incumbent_width"] == 11
-    # incumbent is the unaligned, 11-wide plan -> infeasible for this small table
-    assert report["incumbent"] is None
+    # the incumbent is the *officially measured* shipped family, always present
+    assert report["incumbent_width"] == 5
+    assert report["incumbent"]["toffoli_per_pass"] == als.INCUMBENT_TOFFOLI_PER_PASS
+    # ... while the same-width plan on *this* table is repriced separately
+    assert report["incumbent_repriced"]["toffoli_per_pass"] == feasible[0]["toffoli_per_pass"]
     assert als.render_markdown(report).startswith("# ANGLE loader sweep")
 
 
@@ -308,3 +310,32 @@ def test_price_loader_stops_at_the_deadline_instead_of_overrunning() -> None:
     widths = als.uniform_widths(15, 3)
     with pytest.raises(TimeoutError):
         als.price_loader(words, 7, widths, temp_qubits=64, deadline=time.monotonic() - 1.0)
+
+
+def test_sweep_compares_against_the_official_incumbent_cost() -> None:
+    """The shipped family lives in the bundle, so compare against its measurement.
+
+    Without this the report says `incumbent: None` exactly when the sweep is
+    most needed -- which is what the first real run printed.
+    """
+    words = _smooth_words(rows=37, n_angles=15, brot=7)
+    report = als.sweep(words, 7, widths=(5,), temp_qubits=64, seeds=(0,), refine=False)
+    incumbent = report["incumbent"]
+    assert incumbent["toffoli_per_pass"] == als.INCUMBENT_TOFFOLI_PER_PASS == 3224
+    assert incumbent["batch_size"] == 5
+    assert incumbent["T_total"] == 12870
+    assert incumbent["Q_total"] == 405
+    assert incumbent["gm_score"] == pytest.approx(33.62501924877879, rel=1e-6)
+    assert report["incumbent_width"] == 5
+    assert "Official incumbent" in als.render_markdown(report)
+
+
+def test_price_batch_reports_the_seed_that_won() -> None:
+    """The plan must carry the winning seed, or the rebuild prices a different circuit."""
+    words = _smooth_words(rows=37, n_angles=15, brot=7)
+    plan = als.price_loader(words, 7, als.uniform_widths(15, 5), temp_qubits=96, seeds=(0, 1, 2, 3))
+    for batch in plan.batches:
+        assert batch.seed in (0, 1, 2, 3)
+    # a single-seed sweep must report exactly that seed
+    single = als.price_loader(words, 7, als.uniform_widths(15, 5), temp_qubits=96, seeds=(2,))
+    assert all(batch.seed == 2 for batch in single.batches)
