@@ -101,11 +101,43 @@ def _index_members(tar_path: Path) -> dict[str, str]:
         for member in tar.getmembers():
             if not member.isfile():
                 continue
-            normalised = member.name.replace("\\", "/").lstrip("./")
+            normalised = member.name.replace("\\", "/")
+            while normalised.startswith("./"):
+                normalised = normalised[2:]
+            parts = [p for p in normalised.split("/") if p]
             for wanted in COMPETITION_ESSENTIAL_FILES:
                 if normalised == wanted or normalised.endswith("/" + wanted):
                     index.setdefault(wanted, member.name)
+                    continue
+                # A bundle that flattened or re-rooted the tree still keeps the
+                # tail of each path (e.g. ``dfthcsos/verify.py`` or just
+                # ``verify.py``); accept a suffix match on path components.
+                want_parts = wanted.split("/")
+                if len(parts) >= len(want_parts) and parts[-len(want_parts):] == want_parts:
+                    index.setdefault(wanted, member.name)
+                elif len(parts) >= 1 and parts[-1] == want_parts[-1] and want_parts[-1] not in {
+                    "__init__.py",
+                }:
+                    # last resort for uniquely-named leaves such as verify.py
+                    if sum(1 for w in COMPETITION_ESSENTIAL_FILES if w.endswith("/" + parts[-1])) == 1:
+                        index.setdefault(wanted, member.name)
     return index
+
+
+def describe_bundle(tar_path: Path, limit: int = 60) -> dict[str, object]:
+    """Describe what a bundle actually contains, for evidence when nothing matches."""
+    try:
+        with tarfile.open(tar_path, "r:*") as tar:
+            files = [m.name for m in tar.getmembers() if m.isfile()]
+    except Exception as exc:  # noqa: BLE001 - a broken bundle is the finding
+        return {"readable": False, "error": f"{type(exc).__name__}: {exc}"}
+    index = _index_members(tar_path)
+    return {
+        "readable": True,
+        "file_count": len(files),
+        "files_sample": files[:limit],
+        "matched": sorted(index),
+    }
 
 
 def extract_members(tar_path: Path, root: Path, wanted: Iterable[str]) -> list[str]:
@@ -164,7 +196,11 @@ def restore(
             report["layers"].append({"layer": "release_bundle", "placed": [], "note": "unavailable"})
             return
         placed = extract_members(fetched, root, missing)
-        report["layers"].append({"layer": "release_bundle", "placed": placed})
+        layer: dict[str, object] = {"layer": "release_bundle", "placed": placed}
+        if not placed:
+            # Nothing matched: the bundle's own inventory is the evidence.
+            layer["bundle"] = describe_bundle(fetched)
+        report["layers"].append(layer)
         missing = missing_members(root)
 
     def _kaggle_layer() -> None:

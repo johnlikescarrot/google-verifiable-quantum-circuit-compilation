@@ -107,3 +107,43 @@ def test_restore_with_bundle_only_fills_the_gap(tmp_path: Path, monkeypatch) -> 
     assert missing_members(root) == []
     layers = {layer["layer"]: layer for layer in report["layers"]}
     assert len(layers["release_bundle"]["placed"]) == len(COMPETITION_ESSENTIAL_FILES) - 2
+
+
+def test_index_matches_flattened_bundle(tmp_path: Path) -> None:
+    """A bundle that dropped the ``verifiers/`` root must still match."""
+    from vqcc.restore_verifiers import _index_members
+
+    bundle = tmp_path / "flat.tar.gz"
+    _make_bundle(bundle, ["dfthcsos/verify.py", "dqi/verify_submission_dqi.py"])
+
+    index = _index_members(bundle)
+
+    assert "verifiers/dfthcsos/verify.py" in index
+    assert "verifiers/dqi/verify_submission_dqi.py" in index
+
+
+def test_index_matches_basename_only_bundle(tmp_path: Path) -> None:
+    from vqcc.restore_verifiers import _index_members
+
+    bundle = tmp_path / "bare.tar.gz"
+    _make_bundle(bundle, ["verify.py", "dfthc_math.py", "__init__.py"])
+
+    index = _index_members(bundle)
+
+    assert "verifiers/dfthcsos/verify.py" in index
+    assert "verifiers/dfthcsos/scoreinfra/dfthc_math.py" in index
+    # an ambiguous leaf must not be guessed
+    assert len([k for k in index if k.endswith("__init__.py")]) == 0
+
+
+def test_describe_bundle_reports_inventory(tmp_path: Path) -> None:
+    from vqcc.restore_verifiers import describe_bundle
+
+    bundle = tmp_path / "b.tar.gz"
+    _make_bundle(bundle, ["verifiers/dqi/verify_submission_dqi.py"])
+
+    info = describe_bundle(bundle)
+
+    assert info["readable"] is True
+    assert info["file_count"] == 1
+    assert "verifiers/dqi/verify_submission_dqi.py" in info["matched"]
