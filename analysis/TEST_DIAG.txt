@@ -1,1 +1,33 @@
-no test diag captured
+..................................................................F..... [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 44%]
+........................................................................ [ 55%]
+........................................................................ [ 67%]
+........................................................................ [ 78%]
+........................................................................ [ 89%]
+...................................................................      [100%]
+[vqcc-conftest] python=3.13 verifiers_dir=True dfthcsos_scoreinfra=True kickmix.so=True
+
+=================================== FAILURES ===================================
+________ test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix ________
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_stage_submission_dir_refu0')
+
+    def test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix(tmp_path: Path) -> None:
+        from vqcc.build_submission import BuildSubmissionError
+    
+        inv_kmx = tmp_path / "invsqrt.kmx"
+        dqi_kmb = tmp_path / "dqi.kmb"
+        inv_kmx.write_text("X q0\n", encoding="utf-8")
+        dqi_kmb.write_bytes(b"DQI")
+        dft_src = _make_dfth_dir(tmp_path / "src_dft", b"NPZ", [b"A0"])
+    
+>       with pytest.raises(BuildSubmissionError, match="Cannot convert"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BuildSubmissionError
+
+tests/test_build_submission.py:269: Failed
+=========================== short test summary info ============================
+FAILED tests/test_build_submission.py::test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix - Failed: DID NOT RAISE BuildSubmissionError
+1 failed, 642 passed, 7 deselected in 71.50s (0:01:11)
