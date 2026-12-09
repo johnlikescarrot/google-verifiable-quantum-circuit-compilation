@@ -120,6 +120,27 @@ jobs:
             exit 1
           fi
 
+      - name: Kaggle credential preflight (SDK + REST agreement)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          # Newer `kaggle` SDK releases only accept the token from
+          # ~/.kaggle/access_token, not from the bare environment variable: a run
+          # died in `KaggleApi.authenticate()` with "Authentication required"
+          # while KAGGLE_API_TOKEN was present and masked in the log. This step
+          # materialises it and prints a *redacted* diagnosis.
+          python - <<'PY'
+          import json
+          from vqcc.kaggle_auth import auth_diagnose, ensure_kaggle_credentials
+
+          report = ensure_kaggle_credentials()
+          diag = auth_diagnose()
+          diag["access_token_written"] = report.get("access_token_written")
+          print("::notice::kaggle auth " + json.dumps(diag, sort_keys=True))
+          if not (diag["env_token_present"] or diag["legacy_env_present"] or diag["access_token_present"]):
+              raise SystemExit("::error::no Kaggle credential source available")
+          PY
+
       - name: Report runner disk
         run: df -h /home/runner /tmp | sed -n '1,5p'
 
@@ -141,6 +162,7 @@ jobs:
       - name: Ensure the competition bundle is complete (all essentials)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -uo pipefail
           python -m vqcc.comp_bundle status
@@ -149,7 +171,9 @@ jobs:
             echo "competition essentials complete in cache"
           else
             echo "::warning::cache partial; downloading the missing essentials"
-            python - <<'PY'
+            ok=0
+            for attempt in 1 2 3 4; do
+              if python - <<'PY'
           from pathlib import Path
           from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient
 
@@ -160,8 +184,28 @@ jobs:
           files = c.download_competition_essentials(output_dir="downloads")
           print(f"downloaded {len(files)} competition files")
           PY
-            python -m vqcc.comp_bundle assert || \
-              echo "::warning::bundle still incomplete (Kaggle 429?); downstream steps may degrade"
+              then ok=1; break; fi
+              echo "::warning::essentials pass ${attempt} failed (bad/expired token or HTTP 429)"
+              sleep $((30 * attempt))
+            done
+            if ! python -m vqcc.comp_bundle assert; then
+              # The verifier tree is tiny and also published as a Release asset, so a
+              # dead Kaggle token need not block verification-only runs.
+              echo "::warning::restoring the verifier tree from the verifier-bundle release"
+              rm -rf /tmp/vb && mkdir -p /tmp/vb
+              gh release download verifier-bundle --pattern 'verifier-bundle.tar.gz' --dir /tmp/vb --clobber || true
+              if [ -f /tmp/vb/verifier-bundle.tar.gz ]; then
+                tar xzf /tmp/vb/verifier-bundle.tar.gz -C /tmp/vb
+                SRC="$(find /tmp/vb -type d -name verifiers -print -quit)"
+                if [ -n "${SRC}" ]; then
+                  mkdir -p downloads/competition
+                  cp -a "${SRC}" downloads/competition/
+                  echo "restored verifier tree from ${SRC}"
+                fi
+              fi
+              python -m vqcc.comp_bundle assert || \
+                echo "::warning::bundle still incomplete (Kaggle auth/429); downstream steps may degrade"
+            fi
           fi
 
       - name: Save competition bundle cache (complete key only)
@@ -288,7 +332,13 @@ jobs:
                   {"submitted": False, "status": "salts_failed", "local": local}, indent=2) + "\n")
               sys.exit(0)
           force = "${{ inputs.force }}" == "true"
-          if not force and local is not None and best is not None and float(local) <= float(best) + 1e-6:
+          from vqcc.evidence import latest_snapshot_age_seconds, snapshot_is_stale
+
+          state = json.loads(probe.read_text()) if probe.is_file() else None
+          age = latest_snapshot_age_seconds(state)
+          stale = snapshot_is_stale(state)
+          print(f"probe snapshot age={age}s stale={stale}")
+          if not force and not stale and local is not None and best is not None and float(local) <= float(best) + 1e-6:
               print("::notice::archive does not beat the live best public score; skipping upload")
               Path("artifacts/submission_result.json").write_text(json.dumps(
                   {"submitted": False, "status": "skipped_no_improvement",

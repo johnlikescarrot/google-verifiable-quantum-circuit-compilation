@@ -307,6 +307,89 @@ jobs:
           set -euo pipefail
           PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts
 
+      - name: Diagnose Kaggle credential transports (no secret is printed)
+        if: inputs.submit
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+          KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
+        run: |
+          set +e
+          mkdir -p artifacts analysis
+          python - <<'PY' 2>&1 | tee artifacts/credential_diag.log | tee analysis/CREDENTIAL_DIAG.log
+          import json, os, sys, traceback
+
+          report = {
+              "token_present": bool(os.environ.get("KAGGLE_API_TOKEN", "").strip()),
+              "token_len": len(os.environ.get("KAGGLE_API_TOKEN", "").strip()),
+              "token_prefix_kind": (
+                  "KGAT" if os.environ.get("KAGGLE_API_TOKEN", "").strip().startswith("KGAT")
+                  else "legacy-or-other"
+                  if os.environ.get("KAGGLE_API_TOKEN", "").strip()
+                  else "absent"
+              ),
+              "username_present": bool(os.environ.get("KAGGLE_USERNAME", "").strip()),
+              "key_present": bool(os.environ.get("KAGGLE_KEY", "").strip()),
+              "kaggle_cli": {},
+              "rest_probe": {},
+          }
+          try:
+              import kaggle
+              report["kaggle_cli"]["version"] = getattr(kaggle, "__version__", "?")
+          except Exception as exc:
+              report["kaggle_cli"]["import_error"] = f"{type(exc).__name__}: {exc}"
+
+          # 1) legacy CLI path
+          try:
+              from kaggle.api.kaggle_api_extended import KaggleApi
+              api = KaggleApi()
+              api.authenticate()
+              report["kaggle_cli"]["authenticate"] = "ok"
+              subs = api.competition_submissions(
+                  "google-verifiable-quantum-circuit-compilation"
+              )
+              report["kaggle_cli"]["list_submissions"] = f"ok ({len(subs or [])} rows)"
+          except BaseException as exc:  # noqa: BLE001
+              report["kaggle_cli"]["authenticate"] = "fail"
+              report["kaggle_cli"]["error_type"] = type(exc).__name__
+              report["kaggle_cli"]["error_mro"] = [c.__name__ for c in type(exc).__mro__[:4]]
+              report["kaggle_cli"]["error"] = str(exc)[:400]
+
+          # 2) bearer REST path (the transport arena_submit must be able to use)
+          try:
+              import requests
+              tok = os.environ.get("KAGGLE_API_TOKEN", "").strip()
+              r = requests.get(
+                  "https://www.kaggle.com/api/v1/competitions/submissions/list/"
+                  "google-verifiable-quantum-circuit-compilation",
+                  headers={"Authorization": f"Bearer {tok}"},
+                  timeout=60,
+              )
+              report["rest_probe"] = {
+                  "status": r.status_code,
+                  "body_head": (r.text or "")[:200],
+              }
+          except BaseException as exc:  # noqa: BLE001
+              report["rest_probe"] = {
+                  "error_type": type(exc).__name__,
+                  "error": str(exc)[:400],
+              }
+
+          print(json.dumps(report, indent=2))
+          PY
+          echo "::notice::credential diagnostics written to artifacts/credential_diag.log"
+          # Actions artifacts are not always retrievable; commit the report so it is
+          # readable from the repository itself (it contains no secret material).
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f analysis/CREDENTIAL_DIAG.log
+          git diff --cached --quiet || git commit -m "diag(submit): credential transport report [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then break; fi
+            echo "push attempt ${attempt} failed; rebasing"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+
       - name: Upload best submission.zip to Kaggle
         if: inputs.submit
         env:
