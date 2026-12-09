@@ -197,6 +197,11 @@ benchmark. Three consequences drive every decision:
 | `dfthcsos` | 244,258,685 | 13.7379 | `Q_total = 405`, `T_total = 12,870`, `λ_eff = 46.8615`, `error_1 = error_2 = 0.0199999999`, `E_gap` 8e-8 above its floor |
 | **GM** | | **33.62502** | locally, worst of 4 salts; Kaggle `33.62520` |
 
+The highest *local* number in the repository is `33.62514367` for
+`solve/apex-f0585759e2f1` — but that archive was verified on two salts only, so
+it is not submittable and is not a leaderboard claim. The distinction matters:
+a two-salt archive is cheaper to verify, not better.
+
 Local↔Kaggle agreement is `2e-4`, so local verification is a usable forecast.
 
 ---
@@ -341,17 +346,23 @@ HTTP 429 (three agent sessions were harvesting concurrently on the same
 below, which performs the same harvest inside its single job and commits the
 manifest to this branch.
 
-### 10.2 Read-only probe (14:18Z)
+### 10.2 Read-only probe (14:18Z) and the root cause it exposed
 
 `probe_kaggle.yml` on this branch completed but fully degraded: every endpoint
 returned an error, so `probe/kaggle_state.json` is carried forward from the
-11:41Z snapshot. What it still proves:
+11:41Z snapshot (which itself carries 2026-12-08T18:46Z). The carried data still
+shows the leaderboard at `35.60678` / `35.51231` / `35.03188` / `34.50487` /
+`34.16873`, this account's best at `33.6252` (ref `59526548`), and 40 code-frontier
+kernels with `score: null` — the same API gap §6 describes.
 
-* the leaderboard is unchanged: `35.60678` / `35.51231` / `35.03188` /
-  `34.50487` / `34.16873`;
-* this account's best is `33.6252` (ref `59526548`);
-* the code frontier lists 40 kernels with `score: null` — the same API gap
-  §6 describes.
+A dedicated diagnostic (`kaggle_auth_diag.yml`, §10.5) then established that the
+errors are **not** rate limiting. The `KAGGLE_API_TOKEN` secret is present and
+well formed (`KGAT…`, 37 chars) but every endpoint answers
+`401 {"code":401,"message":"Unauthenticated"}`, and `kaggle==2.2.5`'s
+`KaggleApi().authenticate()` exits 1 because token introspection reports the
+token inactive. The last genuinely successful Kaggle call was
+**2026-12-08T18:46Z**. Re-issuing the secret is a repository-owner action; no
+workflow change can work around it.
 
 ### 10.3 Quota-accounting fix (`vqcc/probe_kaggle.py`)
 
@@ -366,20 +377,48 @@ section is never marked as recomputed. Full suite: **453 passed, 7 deselected**.
 This matters operationally: it is the difference between "five slots free this
 morning" and "5/5 used yesterday, so skip the upload".
 
-### 10.4 Build, verify and submit (`apex_submit.yml`)
+### 10.4 Build, verify and submit (`apex_submit.yml`, run `48322430148`)
 
 Dispatched at 14:19Z (`mode=optimize`, `download_top10=true`,
 `budget_minutes=150`, `submit=true`): probe → top-10 harvest → build/optimize →
-multi-salt verify → select the highest verified archive (build output, then the
-newest verified Releases as a fallback) → **upload to Kaggle and poll to a
-terminal status**. The workflow is designed so that an archive is never left
-unuploaded, and so that every step that can fail degrades instead of aborting.
+multi-salt verify → select the highest verified archive → **upload to Kaggle and
+poll**. The run completed in four minutes, and every short-circuit is
+instructive:
 
-Its result is recorded in `analysis/SUBMISSION_2026-12-09.md` and
-`analysis/rounds/` once the run completes. The expectation, stated before the
-fact so it can be checked against it: the best archive this run can assemble is
-the existing `33.625` portfolio, because §6–§9 say nothing better exists in the
-reachable artefact set.
+1. **harvest**: `unpacked 0 archives` — the token 401s, so `entries=10` are the
+   committed manifest's metadata only;
+2. **build**: `BuildSubmissionError: All candidates failed Stage A verification
+   for task 'invsqrt'` — no candidate circuits to verify;
+3. **selection**: fell back to the best Release and chose
+   `solve-f0585759e2f1`, local GM **`33.62514367`**, the highest local GM in the
+   repository (a redraw of the same portfolio: `+3.7e-6` relative);
+4. **upload**: refused —
+   `summary must show all four required Stage B salts ['', 'private-1',
+   'private-2', 'private-3'] passing`, because that archive was verified on two
+   salts only. A real selector/submitter inconsistency, fixed in §10.6.
+
+The prediction in the previous revision of this document — that no better
+archive exists in the reachable artefact set — held: the best the pipeline could
+find was a statistical twin of the `33.625` portfolio.
+
+### 10.5 Kaggle auth diagnosis (`kaggle_auth_diag.yml`)
+
+New workflow: it queries four endpoints with the raw Bearer header, records
+status / `Retry-After` / body head for each, then asks `kaggle` to authenticate
+and records the exception, committing the result to `probe/kaggle_auth_diag.json`.
+It prints only the token's presence, length and prefix class — never the secret.
+This is what separates "wait for the 429 window" from "someone must re-issue the
+credential", a distinction earlier sessions could not make because Actions logs
+are unreachable from the agent sandbox and the probe only records "degraded".
+
+### 10.6 Selector/submitter consistency (`fix(select)`)
+
+`release_picker` ranked Releases by `worst_salt_gm_score` and ignored the salt
+set, while `vqcc.arena_submit` requires all four Stage-B salts. It now exposes
+`REQUIRED_SALTS`, `summary_salts` and `covers_required_salts`; `pick_best` and
+`resolve_best_release` drop summaries that miss a required salt by default, and
+`--allow-partial-salts` keeps the research path. Six new tests; selection can no
+longer return an archive the uploader will refuse.
 
 ---
 

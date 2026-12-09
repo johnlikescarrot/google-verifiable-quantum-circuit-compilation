@@ -57,6 +57,7 @@ Configure the Kaggle Bearer token strictly as a GitHub Actions Repository Secret
 | `apex_submit.yml` | `workflow_dispatch` | Runs the probe → optional top-10 harvest (with optional referenced datasets/kernel sources) → build-or-reuse → highest fully verified selection → Kaggle submit/poll path in one job; submission is enabled by default. |
 | `chemistry_challenger.yml` | `workflow_dispatch` | Selectively downloads chemistry metadata and only the referenced public parts, verifies candidate assemblies with the official verifier, and submits only an exact archive that passes every salt and beats the baseline. |
 | `submit_and_sync.yml` | `workflow_run` (`Build and Optimize Submission`) / `workflow_dispatch` | Downloads `verification-summary` and `submission.zip` (artifact or Release), runs `vqcc.submission_guard`, submits to Kaggle only on strict monotonic improvement, polls until `COMPLETE`/`ERROR`, uploads `submission.zip` to GitHub Release `submission-<sha12>`, and commits `state/best_submission.json` + `README.md` with `[skip ci]`. |
+| `kaggle_auth_diag.yml` | `workflow_dispatch` | Records the exact HTTP status of four Kaggle endpoints plus the `kaggle` SDK's `authenticate()` outcome into `probe/kaggle_auth_diag.json`, so a revoked credential is distinguishable from a 429 storm. Never submits. |
 | `compact_probe.yml` | `workflow_dispatch` / `push` (probe module) | Builds the fresh-synthesis `invsqrt` family (`vqcc.compact_probe`), prices each `keep_bits` design with the official cost formula from static counts, verifies the competitive ones with the official verifier, and records `analysis/COMPACT_PROBE.{json,md}`. Never submits, so it cannot consume a daily slot. |
 | `ci.yml` | `push` / `pull_request` (`main`) | Runs mocked unit tests across Python `3.13` and `3.14`, plus Python `3.13` integration tests when competition binaries are present. |
 
@@ -160,23 +161,46 @@ PYTHONPATH=src pytest -v -m "not integration" tests/
 <!-- SYNC_STATUS_START -->
 ## Submission & Sync Snapshot
 
-The account and score values below were last synchronized on 2026-12-07. The target was retargeted to the user-specified `35.60678` on 2026-12-08; refresh the Kaggle probe before treating those historical account values as current.
+Last synchronized **2026-12-09T14:32Z**. The ledger
+(`analysis/SCORE_LEDGER.md`) is the authority; this block only restates it.
 
 | Metric | Value |
 | :--- | :--- |
 | Competition | `google-verifiable-quantum-circuit-compilation` |
 | Target GM Score | `> 35.60678` |
-| Best Verified Kaggle Score | `33.6252` (ref `59500120`, COMPLETE) |
-| Best Local Worst-Salt GM | `33.62501925` |
-| Best Local Default-Salt GM | `33.62501925` |
-| Best Archive SHA-256 | `38c9c78a3a5d…` |
-| GitHub Release Tag | `arena-38c9c78a3a5d` |
+| Best Verified Kaggle Score | `33.6252` (ref `59526548`, COMPLETE) |
+| Best Local Worst-Salt GM (4/4 salts) | `33.62501925` (archive `dec6310efcbc`) |
+| Highest local GM (2 salts, not submittable) | `33.62514367` (`f0585759e2f1`) |
+| Best Verified Archive SHA-256 | `dec6310efcbc…` |
+| GitHub Release Tag | `record-dec6310efcbc` |
 | Target Achieved | `NO` |
-| Recorded Submissions | `1` (ref `59500120`, 2026-12-07T16:26Z) |
-| Last Checked (UTC) | `2026-12-07T16:26:01Z` |
+| Recorded Submissions | `11` COMPLETE — 9 at `33.6252`, 2 early at `27.32`/`28.10` |
+| Kaggle credential state | **`401 Unauthenticated`** since 2026-12-08T18:46Z — the `KAGGLE_API_TOKEN` Actions secret must be re-issued |
+| Last Checked (UTC) | `2026-12-09T14:32:00Z` |
+
+On 2026-12-09 every Kaggle endpoint answered
+`401 {"code":401,"message":"Unauthenticated"}` for a present, well-formed
+`KGAT…` token (`probe/kaggle_auth_diag.json`), so no harvest, no build from
+public artefacts and **no submission** was possible: the failure is a credential,
+not a rate limit. Re-issue the token at <https://www.kaggle.com/settings/api> and
+update the `KAGGLE_API_TOKEN` secret; the schedules resume on their own.
+
+The target is a dated observation: the last authenticated leaderboard read
+(2026-12-08) showed `35.60678` (Entangled Team, submitted 2026-12-08T01:49Z),
+`35.51231` and `35.03188`. See `analysis/REPO_STUDY_2026-12-09.md` for why no
+artefact reachable from the public top-10 can reach it.
 <!-- SYNC_STATUS_END -->
 
-The target is based on the read-only Kaggle probe from 2026-12-08T03:49:47Z, which
-observed a public leaderboard high of `35.60678` (GitHub Actions run
-[47981756498](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/47981756498)).
-This is a dated observation, not a guarantee that the leaderboard has not changed since.
+## Current state (2026-12-09)
+
+* **Blocker:** the `KAGGLE_API_TOKEN` Actions secret is inactive (`401
+  Unauthenticated` on every endpoint since 2026-12-08T18:46Z). Diagnose with
+  `gh workflow run kaggle_auth_diag.yml`; the result is committed as
+  `probe/kaggle_auth_diag.json`. Re-issue the token in Kaggle settings and update
+  the secret to resume.
+* **Study:** `analysis/REPO_STUDY_2026-12-09.md` (whole repository, scoring
+  contract, evidence chain, 12-lever audit, corrections to earlier notes) and
+  `analysis/SESSION_2026-12-09.md` (what this session ran and why it stopped).
+* **Pipeline fixes:** a degraded probe no longer reports a previous day's quota
+  as today's, and the Release picker no longer selects an archive the uploader
+  will refuse for incomplete salt coverage.
