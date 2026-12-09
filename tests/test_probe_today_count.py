@@ -132,3 +132,36 @@ def test_probe_my_submissions_records_the_counted_refs(monkeypatch) -> None:
     assert out["today_count"] == 1
     assert out["today_refs"] == [7]
     assert out["today_utc"] == today
+
+
+def test_duplicate_refusal_is_success_not_failure(monkeypatch, tmp_path):
+    """An already-scored archive is a policy no-op, so the CLI must exit 0.
+
+    Run 48324695279 (2026-12-09) selected a release archive whose SHA-256 was
+    already on the board, `submit_archive` correctly refused to spend a slot, and
+    the CLI still exited non-zero -- which made the workflow report a red
+    "Submit" step for a deliberate, correct refusal.
+    """
+    from vqcc import arena_submit
+
+    zip_path = tmp_path / "submission.zip"
+    zip_path.write_bytes(b"PK\x03\x04 not really a zip")
+    state_path = tmp_path / "state.json"
+    out_path = tmp_path / "result.json"
+
+    def _fake_submit(**kwargs):  # noqa: ANN003, ANN202 - test double
+        return {
+            "status": "skipped_duplicate",
+            "submitted": False,
+            "error": "archive sha256 deadbeef0000 was already submitted (refs [1])",
+        }
+
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_" + "0" * 32)
+    monkeypatch.setattr(arena_submit, "submit_archive", _fake_submit)
+    argv = [
+        "--zip", str(zip_path),
+        "--state", str(state_path),
+        "--out", str(out_path),
+    ]
+    assert arena_submit.main(argv) == 0
+    assert json.loads(out_path.read_text())["status"] == "skipped_duplicate"

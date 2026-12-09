@@ -486,6 +486,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             file=sys.stderr,
         )
         return int(args.quota_skip_exit_code)
+    if result.get("status") == "skipped_duplicate":
+        # A duplicate is a *policy* refusal, not a failure: the archive is on the
+        # board already and re-uploading it cannot change the score.  It is
+        # reported as success so the caller records it and stops, instead of
+        # treating a deliberate no-op as an infrastructure error (run 48324695279,
+        # 2026-12-09: an already-scored archive was selected for upload).
+        print(
+            f"::notice::upload skipped: {result.get('error')}",
+            file=sys.stderr,
+        )
+        return 0
     return 0 if result.get("submitted") or result.get("dry_run") else 1
 
 
