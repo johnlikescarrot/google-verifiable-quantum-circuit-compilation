@@ -504,6 +504,14 @@ class KaggleClient:
                 "Set KAGGLE_API_TOKEN before invoking KaggleClient."
             )
 
+        # The SDK only picks the token up when it is materialised in its own
+        # credential file (a run died here with "Authentication required" while
+        # KAGGLE_API_TOKEN was present in the environment).  `ensure_...` also
+        # keeps the token out of the working tree — it writes to $HOME only.
+        from vqcc.kaggle_auth import ensure_kaggle_credentials
+
+        ensure_kaggle_credentials(token=token)
+
         # Lazy import so unit tests using mocked `api` do not trigger kaggle.__init__ auto-auth.
         from kaggle.api.kaggle_api_extended import KaggleApi
 

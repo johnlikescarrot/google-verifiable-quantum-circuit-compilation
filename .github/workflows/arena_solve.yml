@@ -112,6 +112,27 @@ jobs:
             exit 1
           fi
 
+      - name: Kaggle credential preflight (SDK + REST agreement)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          # Newer `kaggle` SDK releases only accept the token from
+          # ~/.kaggle/access_token, not from the bare environment variable: a run
+          # died in `KaggleApi.authenticate()` with "Authentication required"
+          # while KAGGLE_API_TOKEN was present and masked in the log. This step
+          # materialises it and prints a *redacted* diagnosis.
+          python - <<'PY'
+          import json
+          from vqcc.kaggle_auth import auth_diagnose, ensure_kaggle_credentials
+
+          report = ensure_kaggle_credentials()
+          diag = auth_diagnose()
+          diag["access_token_written"] = report.get("access_token_written")
+          print("::notice::kaggle auth " + json.dumps(diag, sort_keys=True))
+          if not (diag["env_token_present"] or diag["legacy_env_present"] or diag["access_token_present"]):
+              raise SystemExit("::error::no Kaggle credential source available")
+          PY
+
       - name: Restore competition bundle cache (content-addressed, completeness-checked)
         id: comp-cache
         uses: actions/cache/restore@v4
@@ -258,7 +279,17 @@ jobs:
           if probe.is_file():
               best = (json.loads(probe.read_text()).get("my_submissions") or {}).get("best_public_score")
           print(f"local worst-salt GM={local} live best public={best}")
-          if local is not None and best is not None and float(local) <= float(best) + 1e-6:
+          # A carried-forward probe snapshot can be a day old; comparing against it
+          # would silently suppress an upload for a whole new UTC day.
+          from vqcc.evidence import latest_snapshot_age_seconds, snapshot_is_stale
+
+          state = json.loads(probe.read_text()) if probe.is_file() else None
+          age = latest_snapshot_age_seconds(state)
+          stale = snapshot_is_stale(state)
+          print(f"probe snapshot age={age}s stale={stale}")
+          if stale:
+              print("::warning::probe snapshot is stale; the live-best comparison is advisory only")
+          if not stale and local is not None and best is not None and float(local) <= float(best) + 1e-6:
               print("::notice::archive does not beat the live best public score; skipping upload")
               Path("artifacts/submission_result.json").write_text(json.dumps({
                   "submitted": False, "status": "skipped_no_improvement",
