@@ -133,30 +133,38 @@ jobs:
             echo "::warning::probe failed; quota accounting falls back to committed state"
 
       - name: Download competition essentials (kickmix + verifiers + FCIDUMP)
+        continue-on-error: true
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
-          python - <<'PY'
+          mkdir -p analysis
+          python - <<'PY' 2>&1 | tee analysis/ESSENTIALS_DIAG.txt
           import time
           from pathlib import Path
           from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient
 
           root = Path("downloads/competition")
           missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+          print(f"missing {len(missing)} of {len(COMPETITION_ESSENTIAL_FILES)} essentials")
           if not missing:
-              print("competition essentials already present")
               raise SystemExit(0)
-          print(f"missing {len(missing)} essentials")
           c = KaggleClient(work_dir=".")
-          for attempt in range(1, 6):
-              try:
-                  files = c.download_competition_essentials(output_dir="downloads")
-                  print(f"downloaded/verified {len(files)} essentials")
+          # One file at a time so a single rate-limited fetch cannot abort the rest.
+          for attempt in range(1, 7):
+              still = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+              if not still:
                   break
+              print(f"pass {attempt}: {len(still)} still missing")
+              try:
+                  c.download_competition_essentials(output_dir="downloads", names=still)
               except Exception as exc:  # noqa: BLE001
-                  print(f"attempt {attempt}: {type(exc).__name__}: {exc}")
-                  time.sleep(30 * attempt)
+                  print(f"  pass {attempt} raised {type(exc).__name__}: {exc}")
+              time.sleep(20 * attempt)
+          final = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+          print(f"done: {len(COMPETITION_ESSENTIAL_FILES) - len(final)} present, {len(final)} missing")
+          for rel in final:
+              print(f"  MISSING {rel}")
           PY
 
       - name: Save competition-binaries cache
@@ -185,8 +193,18 @@ jobs:
             --budget-seconds "${BUDGET_S}" || {
               echo "::warning::angle measurement raised; recording a partial report"
               mkdir -p analysis
-              [ -f analysis/ANGLE_MEASURE.md ] || echo "# ANGLE measurement did not complete" > analysis/ANGLE_MEASURE.md
+              [ -f analysis/ANGLE_MEASURE.md ] || printf '# ANGLE measurement did not complete\n\nThe measurement step raised before it could write a report. See this run\x27s `ESSENTIALS_DIAG.txt` artifact and the job summary.\n' > analysis/ANGLE_MEASURE.md
             }
+          if [ ! -f analysis/ANGLE_MEASURE.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          Path("analysis/ANGLE_MEASURE.json").write_text(json.dumps({
+              "status": "not_measured",
+              "verdict": "The ANGLE measurement did not run to completion; no claim is made.",
+          }, indent=2) + "\n")
+          PY
+          fi
 
       - name: Show the measurement
         if: always()
