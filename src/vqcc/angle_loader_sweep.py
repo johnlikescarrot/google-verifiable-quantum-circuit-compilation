@@ -712,10 +712,15 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         f"`Q_total = {best['Q_total']:.0f}`, predicted GM "
         f"`{best['gm_score']:.5f}` (`{best['gm_delta']:+.5f}`).",
         "",
-        f"**Official incumbent** (shipped archive, measured): "
-        f"`{incumbent['toffoli_per_pass']}` Toffolis/pass, "
-        f"`T_total = {incumbent['T_total']:.0f}`, `Q_total = {incumbent['Q_total']:.0f}`, "
-        f"GM `{incumbent['gm_score']:.5f}`.",
+        (
+            f"**Official incumbent** (shipped archive, measured): "
+            f"`{incumbent['toffoli_per_pass']}` Toffolis/pass, "
+            f"`T_total = {incumbent['T_total']:.0f}`, "
+            f"`Q_total = {incumbent['Q_total']:.0f}`, "
+            f"GM `{incumbent['gm_score']:.5f}`."
+            if incumbent
+            else "**Official incumbent:** unknown for this report."
+        ),
         "",
         "A prediction is not a score: it is only believed after the official",
         "four-salt verifier accepts the rebuilt archive.",
