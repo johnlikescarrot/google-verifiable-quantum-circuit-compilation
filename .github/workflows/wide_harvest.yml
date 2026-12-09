@@ -123,13 +123,13 @@ jobs:
       - name: Report runner disk
         run: df -h /home/runner /tmp | sed -n '1,5p'
 
-      - name: Restore competition binaries cache
+      - name: Restore competition bundle cache (content-addressed, completeness-checked)
         uses: actions/cache/restore@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-probe
           restore-keys: |
-            competition-binaries-
+            competition-bundle-complete-v2-
 
       - name: Read-only Kaggle probe
         env:
@@ -138,62 +138,65 @@ jobs:
           mkdir -p probe artifacts
           python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 60 || echo "::warning::probe failed"
 
-      - name: Download competition essentials (kickmix + verifier sources)
+      - name: Ensure the competition bundle is complete (all essentials)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -uo pipefail
-          ok=0
-          for attempt in 1 2 3 4; do
-            if python - <<'PY'
+          python -m vqcc.comp_bundle status
+          python -m vqcc.comp_bundle json || true
+          if python -m vqcc.comp_bundle assert; then
+            echo "competition essentials complete in cache"
+          else
+            echo "::warning::cache partial; downloading the missing essentials"
+            ok=0
+            for attempt in 1 2 3 4; do
+              if python - <<'PY'
           from pathlib import Path
-          from vqcc.kaggle_client import KaggleClient
+          from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient
 
-          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
-          need = need or not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file()
-          if not need:
-              print("competition essentials already cached")
-              raise SystemExit(0)
+          root = Path("downloads/competition")
+          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+          print(f"missing essentials: {len(missing)} -> {missing[:6]}")
           c = KaggleClient(work_dir=".")
           files = c.download_competition_essentials(output_dir="downloads")
           print(f"downloaded {len(files)} competition files")
           PY
-            then ok=1; break; fi
-            echo "::warning::essentials pass ${attempt} failed (shared Kaggle token, likely 429)"
-            sleep $((30 * attempt))
-          done
-          if [ "${ok}" != "1" ] || [ ! -f downloads/competition/verifiers/dfthcsos/verify.py ]; then
-            echo "::warning::restoring the verifier tree from the verifier-bundle release"
-            rm -rf /tmp/vb && mkdir -p /tmp/vb
-            gh release download verifier-bundle --pattern 'verifier-bundle.tar.gz' --dir /tmp/vb --clobber || true
-            if [ -f /tmp/vb/verifier-bundle.tar.gz ]; then
-              tar xzf /tmp/vb/verifier-bundle.tar.gz -C /tmp/vb
-              SRC="$(find /tmp/vb -type d -name verifiers -print -quit)"
-              if [ -n "${SRC}" ]; then
-                mkdir -p downloads/competition
-                cp -a "${SRC}" downloads/competition/
-                echo "restored verifier tree from ${SRC}"
+              then ok=1; break; fi
+              echo "::warning::essentials pass ${attempt} failed (bad/expired token or HTTP 429)"
+              sleep $((30 * attempt))
+            done
+            if ! python -m vqcc.comp_bundle assert; then
+              # The verifier tree is tiny and also published as a Release asset, so a
+              # dead Kaggle token need not block verification-only runs.
+              echo "::warning::restoring the verifier tree from the verifier-bundle release"
+              rm -rf /tmp/vb && mkdir -p /tmp/vb
+              gh release download verifier-bundle --pattern 'verifier-bundle.tar.gz' --dir /tmp/vb --clobber || true
+              if [ -f /tmp/vb/verifier-bundle.tar.gz ]; then
+                tar xzf /tmp/vb/verifier-bundle.tar.gz -C /tmp/vb
+                SRC="$(find /tmp/vb -type d -name verifiers -print -quit)"
+                if [ -n "${SRC}" ]; then
+                  mkdir -p downloads/competition
+                  cp -a "${SRC}" downloads/competition/
+                  echo "restored verifier tree from ${SRC}"
+                fi
               fi
+              python -m vqcc.comp_bundle assert || \
+                echo "::warning::bundle still incomplete (Kaggle auth/429); downstream steps may degrade"
             fi
           fi
-          ls downloads/competition/kickmix 2>/dev/null || true
-          ls downloads/competition/verifiers/dfthcsos | head -n 12 || true
-          if [ ! -f downloads/competition/kickmix/kickmix.so ]; then
-            echo "::error::kickmix.so is missing and cannot be restored from the release bundle"
-            exit 1
-          fi
-          if [ ! -f downloads/competition/verifiers/dfthcsos/verify.py ]; then
-            echo "::error::official verifier sources are missing"
-            exit 1
-          fi
 
-      - name: Save competition binaries cache
+      - name: Save competition bundle cache (complete key only)
         if: always()
+        id: comp-cache-key
+        run: python -m vqcc.comp_bundle save-key
+      - name: Save competition bundle cache
+        if: always() && steps.comp-cache-key.outputs.status == 'complete'
         uses: actions/cache/save@v4
         with:
           path: downloads/competition
-          key: competition-binaries-${{ github.run_id }}-${{ github.run_attempt }}
+          key: ${{ steps.comp-cache-key.outputs.key }}
 
       - name: Harvest top kernel outputs
         env:

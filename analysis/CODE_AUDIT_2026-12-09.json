@@ -1,0 +1,472 @@
+{
+  "python_files": 93,
+  "lines": 42677,
+  "bytes": 1688663,
+  "files": [
+    {
+      "path": "src/vqcc/__init__.py",
+      "lines": 33,
+      "bytes": 959
+    },
+    {
+      "path": "src/vqcc/analyze_entries.py",
+      "lines": 519,
+      "bytes": 23073
+    },
+    {
+      "path": "src/vqcc/arena_submit.py",
+      "lines": 494,
+      "bytes": 19517
+    },
+    {
+      "path": "src/vqcc/build_submission.py",
+      "lines": 845,
+      "bytes": 35340
+    },
+    {
+      "path": "src/vqcc/chemistry_challenger.py",
+      "lines": 981,
+      "bytes": 37173
+    },
+    {
+      "path": "src/vqcc/circuit_anatomy.py",
+      "lines": 587,
+      "bytes": 24228
+    },
+    {
+      "path": "src/vqcc/compact_probe.py",
+      "lines": 545,
+      "bytes": 22198
+    },
+    {
+      "path": "src/vqcc/dfth_cost.py",
+      "lines": 323,
+      "bytes": 11702
+    },
+    {
+      "path": "src/vqcc/dfth_lambda.py",
+      "lines": 463,
+      "bytes": 16843
+    },
+    {
+      "path": "src/vqcc/evidence.py",
+      "lines": 676,
+      "bytes": 26931
+    },
+    {
+      "path": "src/vqcc/finalize_submission.py",
+      "lines": 584,
+      "bytes": 23970
+    },
+    {
+      "path": "src/vqcc/frontier_probe.py",
+      "lines": 504,
+      "bytes": 21059
+    },
+    {
+      "path": "src/vqcc/frontier_search.py",
+      "lines": 522,
+      "bytes": 20171
+    },
+    {
+      "path": "src/vqcc/frontier_study.py",
+      "lines": 672,
+      "bytes": 28885
+    },
+    {
+      "path": "src/vqcc/gap_report.py",
+      "lines": 290,
+      "bytes": 11992
+    },
+    {
+      "path": "src/vqcc/harvest.py",
+      "lines": 635,
+      "bytes": 23659
+    },
+    {
+      "path": "src/vqcc/kaggle_client.py",
+      "lines": 1561,
+      "bytes": 65952
+    },
+    {
+      "path": "src/vqcc/kickmix_lab.py",
+      "lines": 307,
+      "bytes": 12290
+    },
+    {
+      "path": "src/vqcc/lambda_candidate.py",
+      "lines": 201,
+      "bytes": 7783
+    },
+    {
+      "path": "src/vqcc/lambda_frontier.py",
+      "lines": 783,
+      "bytes": 33755
+    },
+    {
+      "path": "src/vqcc/lambda_gauge.py",
+      "lines": 493,
+      "bytes": 20035
+    },
+    {
+      "path": "src/vqcc/lambda_lever.py",
+      "lines": 296,
+      "bytes": 13644
+    },
+    {
+      "path": "src/vqcc/lambda_refit.py",
+      "lines": 496,
+      "bytes": 19115
+    },
+    {
+      "path": "src/vqcc/ledger.py",
+      "lines": 520,
+      "bytes": 20215
+    },
+    {
+      "path": "src/vqcc/metric_sensitivity.py",
+      "lines": 518,
+      "bytes": 20320
+    },
+    {
+      "path": "src/vqcc/metric_sensitivity_cli.py",
+      "lines": 267,
+      "bytes": 10798
+    },
+    {
+      "path": "src/vqcc/portfolio_rank.py",
+      "lines": 258,
+      "bytes": 8926
+    },
+    {
+      "path": "src/vqcc/portfolio_search.py",
+      "lines": 898,
+      "bytes": 37682
+    },
+    {
+      "path": "src/vqcc/probe_kaggle.py",
+      "lines": 410,
+      "bytes": 15230
+    },
+    {
+      "path": "src/vqcc/reconcile_state.py",
+      "lines": 239,
+      "bytes": 9289
+    },
+    {
+      "path": "src/vqcc/release_picker.py",
+      "lines": 225,
+      "bytes": 8276
+    },
+    {
+      "path": "src/vqcc/repo_sync.py",
+      "lines": 677,
+      "bytes": 21634
+    },
+    {
+      "path": "src/vqcc/score_model.py",
+      "lines": 680,
+      "bytes": 27378
+    },
+    {
+      "path": "src/vqcc/select_submission.py",
+      "lines": 158,
+      "bytes": 6690
+    },
+    {
+      "path": "src/vqcc/submission_guard.py",
+      "lines": 1466,
+      "bytes": 54973
+    },
+    {
+      "path": "src/vqcc/submit_archive.py",
+      "lines": 222,
+      "bytes": 7813
+    },
+    {
+      "path": "src/vqcc/verified_archives.py",
+      "lines": 261,
+      "bytes": 9590
+    },
+    {
+      "path": "src/vqcc/verifier_runner.py",
+      "lines": 715,
+      "bytes": 28632
+    },
+    {
+      "path": "src/vqcc/top10_evidence.py",
+      "lines": 585,
+      "bytes": 24511
+    },
+    {
+      "path": "src/vqcc/auth_diag.py",
+      "lines": 254,
+      "bytes": 8997
+    },
+    {
+      "path": "src/vqcc/dataset_components.py",
+      "lines": 267,
+      "bytes": 10148
+    },
+    {
+      "path": "src/vqcc/dataset_fetch.py",
+      "lines": 105,
+      "bytes": 3993
+    },
+    {
+      "path": "src/vqcc/optimizers/__init__.py",
+      "lines": 573,
+      "bytes": 21246
+    },
+    {
+      "path": "src/vqcc/optimizers/dfthcsos_opt.py",
+      "lines": 3297,
+      "bytes": 147083
+    },
+    {
+      "path": "src/vqcc/optimizers/dqi_opt.py",
+      "lines": 1055,
+      "bytes": 44224
+    },
+    {
+      "path": "src/vqcc/optimizers/invsqrt_opt.py",
+      "lines": 2165,
+      "bytes": 83425
+    },
+    {
+      "path": "src/vqcc/tools/__init__.py",
+      "lines": 1,
+      "bytes": 0
+    },
+    {
+      "path": "src/vqcc/tools/lambda_search_runner.py",
+      "lines": 238,
+      "bytes": 9408
+    },
+    {
+      "path": "tests/conftest.py",
+      "lines": 45,
+      "bytes": 1799
+    },
+    {
+      "path": "tests/test_acceptance_e2e.py",
+      "lines": 1082,
+      "bytes": 44727
+    },
+    {
+      "path": "tests/test_analyze_entries.py",
+      "lines": 160,
+      "bytes": 6782
+    },
+    {
+      "path": "tests/test_arena_submit.py",
+      "lines": 477,
+      "bytes": 18285
+    },
+    {
+      "path": "tests/test_build_submission.py",
+      "lines": 776,
+      "bytes": 30834
+    },
+    {
+      "path": "tests/test_challenger_regressions.py",
+      "lines": 662,
+      "bytes": 24310
+    },
+    {
+      "path": "tests/test_chemistry_challenger.py",
+      "lines": 206,
+      "bytes": 6625
+    },
+    {
+      "path": "tests/test_circuit_anatomy.py",
+      "lines": 205,
+      "bytes": 7135
+    },
+    {
+      "path": "tests/test_compact_probe.py",
+      "lines": 224,
+      "bytes": 8898
+    },
+    {
+      "path": "tests/test_dfth_cost.py",
+      "lines": 115,
+      "bytes": 4435
+    },
+    {
+      "path": "tests/test_dfth_lambda.py",
+      "lines": 385,
+      "bytes": 14040
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "lines": 221,
+      "bytes": 8142
+    },
+    {
+      "path": "tests/test_finalize_submission.py",
+      "lines": 244,
+      "bytes": 8699
+    },
+    {
+      "path": "tests/test_frontier_probe.py",
+      "lines": 111,
+      "bytes": 4202
+    },
+    {
+      "path": "tests/test_frontier_u_reconstruction.py",
+      "lines": 83,
+      "bytes": 2786
+    },
+    {
+      "path": "tests/test_gap_report.py",
+      "lines": 176,
+      "bytes": 6630
+    },
+    {
+      "path": "tests/test_harvest.py",
+      "lines": 243,
+      "bytes": 8612
+    },
+    {
+      "path": "tests/test_kaggle_client.py",
+      "lines": 1046,
+      "bytes": 45169
+    },
+    {
+      "path": "tests/test_lambda_candidate.py",
+      "lines": 177,
+      "bytes": 6678
+    },
+    {
+      "path": "tests/test_lambda_frontier.py",
+      "lines": 181,
+      "bytes": 6051
+    },
+    {
+      "path": "tests/test_lambda_gauge.py",
+      "lines": 147,
+      "bytes": 5563
+    },
+    {
+      "path": "tests/test_lambda_inputs_loader.py",
+      "lines": 220,
+      "bytes": 6596
+    },
+    {
+      "path": "tests/test_lambda_lever.py",
+      "lines": 63,
+      "bytes": 2560
+    },
+    {
+      "path": "tests/test_lambda_refit.py",
+      "lines": 412,
+      "bytes": 17220
+    },
+    {
+      "path": "tests/test_lambda_search_runner.py",
+      "lines": 121,
+      "bytes": 3962
+    },
+    {
+      "path": "tests/test_ledger.py",
+      "lines": 260,
+      "bytes": 11021
+    },
+    {
+      "path": "tests/test_metric_sensitivity.py",
+      "lines": 164,
+      "bytes": 5530
+    },
+    {
+      "path": "tests/test_optimizers.py",
+      "lines": 1617,
+      "bytes": 62948
+    },
+    {
+      "path": "tests/test_portfolio_rank.py",
+      "lines": 118,
+      "bytes": 4739
+    },
+    {
+      "path": "tests/test_portfolio_search.py",
+      "lines": 232,
+      "bytes": 9791
+    },
+    {
+      "path": "tests/test_probe_kaggle.py",
+      "lines": 348,
+      "bytes": 13044
+    },
+    {
+      "path": "tests/test_reconcile_state.py",
+      "lines": 142,
+      "bytes": 4538
+    },
+    {
+      "path": "tests/test_release_picker.py",
+      "lines": 137,
+      "bytes": 5269
+    },
+    {
+      "path": "tests/test_repo_sync.py",
+      "lines": 346,
+      "bytes": 12565
+    },
+    {
+      "path": "tests/test_score_model.py",
+      "lines": 201,
+      "bytes": 8288
+    },
+    {
+      "path": "tests/test_select_submission.py",
+      "lines": 112,
+      "bytes": 4420
+    },
+    {
+      "path": "tests/test_source_integrity.py",
+      "lines": 55,
+      "bytes": 2262
+    },
+    {
+      "path": "tests/test_submission_guard.py",
+      "lines": 1062,
+      "bytes": 36411
+    },
+    {
+      "path": "tests/test_submit_archive.py",
+      "lines": 176,
+      "bytes": 5843
+    },
+    {
+      "path": "tests/test_submit_workflow_contract.py",
+      "lines": 68,
+      "bytes": 2294
+    },
+    {
+      "path": "tests/test_verified_archives.py",
+      "lines": 191,
+      "bytes": 7110
+    },
+    {
+      "path": "tests/test_verifier_runner.py",
+      "lines": 458,
+      "bytes": 17283
+    },
+    {
+      "path": "tests/test_top10_evidence.py",
+      "lines": 174,
+      "bytes": 7645
+    },
+    {
+      "path": "tests/test_dataset_components.py",
+      "lines": 149,
+      "bytes": 5245
+    },
+    {
+      "path": "tests/test_record_attempt_workflow.py",
+      "lines": 21,
+      "bytes": 922
+    }
+  ]
+}
