@@ -95,11 +95,13 @@ jobs:
       - name: Unit tests
         run: PYTHONPATH=src pytest -q -m "not integration" tests/
 
-      - name: Restore competition-binaries cache
+      - name: Restore competition bundle cache (content-addressed, completeness-checked)
         uses: actions/cache/restore@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-probe
+          restore-keys: |
+            competition-bundle-complete-v2-
 
       - name: Download competition inputs and the top-10 Kaggle code entries
         if: inputs.download_top10
@@ -127,12 +129,16 @@ jobs:
             exit 1
           fi
 
-      - name: Save competition-binaries cache
+      - name: Save competition bundle cache (complete key only)
         if: always()
+        id: comp-cache-key
+        run: python -m vqcc.comp_bundle save-key
+      - name: Save competition bundle cache
+        if: always() && steps.comp-cache-key.outputs.status == 'complete'
         uses: actions/cache/save@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1-${{ github.run_id }}
+          key: ${{ steps.comp-cache-key.outputs.key }}
 
       - name: Analyze the top-10 entries
         run: |

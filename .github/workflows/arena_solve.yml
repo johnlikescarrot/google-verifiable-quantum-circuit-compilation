@@ -112,13 +112,14 @@ jobs:
             exit 1
           fi
 
-      - name: Restore competition binaries cache
+      - name: Restore competition bundle cache (content-addressed, completeness-checked)
+        id: comp-cache
         uses: actions/cache/restore@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-probe
           restore-keys: |
-            competition-binaries-
+            competition-bundle-complete-v2-
 
       - name: Read-only Kaggle probe
         env:
@@ -133,27 +134,43 @@ jobs:
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          set -euo pipefail
-          python - <<'PY'
+          set -uo pipefail
+          # Completeness is judged against the full essential list, never two
+          # files: a partial cache used to pass the old gate and then fail much
+          # later inside the verifier with FileNotFoundError/ModuleNotFoundError.
+          python -m vqcc.comp_bundle status
+          python -m vqcc.comp_bundle json || true
+          if python -m vqcc.comp_bundle assert; then
+            echo "competition essentials complete in cache"
+          else
+            echo "::warning::cache partial; downloading the missing essentials"
+            python - <<'PY'
           from pathlib import Path
-          from vqcc.kaggle_client import KaggleClient
+          from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient
 
-          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
-          need = need or not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file()
-          if not need:
-              print("competition essentials already cached")
-              raise SystemExit(0)
+          root = Path("downloads/competition")
+          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (root / rel).is_file()]
+          print(f"missing essentials: {len(missing)} -> {missing[:6]}")
           c = KaggleClient(work_dir=".")
           files = c.download_competition_essentials(output_dir="downloads")
           print(f"downloaded {len(files)} competition files")
           PY
+            python -m vqcc.comp_bundle assert || \
+              echo "::warning::bundle still incomplete (Kaggle 429?); downstream steps may degrade"
+          fi
 
-      - name: Save competition binaries cache
+      - name: Save competition bundle cache (complete key only)
+        # A partial tree must never be saved under the shared/complete key: that
+        # is exactly how a truncated cache shadowed every later job on 2026-12-09.
         if: always()
+        id: comp-cache-key
+        run: python -m vqcc.comp_bundle save-key
+      - name: Save competition bundle cache
+        if: always() && steps.comp-cache-key.outputs.status == 'complete'
         uses: actions/cache/save@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: ${{ steps.comp-cache-key.outputs.key }}
 
       - name: Harvest top public kernel outputs
         env:
