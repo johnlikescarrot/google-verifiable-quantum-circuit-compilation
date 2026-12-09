@@ -95,11 +95,13 @@ jobs:
       - name: Unit tests
         run: PYTHONPATH=src pytest -q -m "not integration" tests/
 
-      - name: Restore competition-binaries cache
+      - name: Restore competition bundle cache (content-addressed, completeness-checked)
         uses: actions/cache/restore@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1
+          key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-probe
+          restore-keys: |
+            competition-bundle-complete-v2-
 
       - name: Download competition inputs and the top-10 Kaggle code entries
         if: inputs.download_top10
@@ -114,8 +116,7 @@ jobs:
                 --work-dir . \
                 --output-dir downloads \
                 --manifest analysis/top10_manifest.json \
-                --limit 10 \
-                --skip-aux-sources 2>&1 | tee artifacts/download_diag.txt; then
+                --limit 10 2>&1 | tee artifacts/download_diag.txt; then
               ok=1
               break
             fi
@@ -128,12 +129,16 @@ jobs:
             exit 1
           fi
 
-      - name: Save competition-binaries cache
+      - name: Save competition bundle cache (complete key only)
         if: always()
+        id: comp-cache-key
+        run: python -m vqcc.comp_bundle save-key
+      - name: Save competition bundle cache
+        if: always() && steps.comp-cache-key.outputs.status == 'complete'
         uses: actions/cache/save@v4
         with:
           path: downloads/competition
-          key: competition-binaries-v1-${{ github.run_id }}
+          key: ${{ steps.comp-cache-key.outputs.key }}
 
       - name: Analyze the top-10 entries
         run: |
@@ -237,17 +242,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
-          PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts || {
-            echo "::warning::Selection failed; falling back to the newest Release archive."
-            for TAG in $(gh release list --limit 60 --json tagName,createdAt --jq 'sort_by(.createdAt)|reverse|.[].tagName'); do
-              if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx "submission.zip"; then
-                gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
-                gh release download "$TAG" -p "verification_summary.json" -D artifacts --clobber || true
-                echo "FALLBACK_TAG=$TAG" >> "$GITHUB_ENV"
-                break
-              fi
-            done
-          }
+          # Fail closed: the newest Release need not be the highest-scoring,
+          # nor have a matching, multi-salt verification certificate.
+          PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts
           test -f artifacts/submission.zip || { echo "::error::No submission.zip available."; exit 1; }
           sha256sum artifacts/submission.zip
 
