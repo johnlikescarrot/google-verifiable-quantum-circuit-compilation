@@ -162,7 +162,10 @@ jobs:
                   print(f"essential download attempt {attempt} failed: {type(exc).__name__}: {exc}")
                   time.sleep(30 * attempt)
           if last is not None:
-              raise SystemExit(f"essential verifier inputs unavailable: {last}")
+              # Never abort the job here: the upload of an already-verified Release
+              # archive does not need the verifier tree, and losing the Kaggle slot
+              # is strictly worse than losing a re-verification. Degrade instead.
+              print(f"::warning::essential verifier inputs unavailable: {last}")
           PY
 
       - name: Confirm the verifier bundle is complete before verifying
@@ -178,8 +181,14 @@ jobs:
           files = KaggleClient(work_dir=".").download_competition_essentials(output_dir="downloads")
           print(f"downloaded {len(files)} competition files")
           PY
-            python -m vqcc.comp_bundle assert || \
-              echo "::warning::still incomplete; the multi-salt re-verification will be limited"
+            if python -m vqcc.comp_bundle assert; then
+              echo "bundle complete after retry"
+            else
+              # Degrade, do not abort: the always-submit contract outranks the
+              # optional re-verification, which is recorded as limited.
+              echo "::warning::still incomplete; the multi-salt re-verification will be limited (upload proceeds)"
+              echo "REVERIFY_LIMITED=true" >> "$GITHUB_ENV"
+            fi
           fi
 
       - name: Select the best verified archive (Release or local build)
