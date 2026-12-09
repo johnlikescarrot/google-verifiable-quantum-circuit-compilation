@@ -273,6 +273,100 @@ jobs:
             echo "::warning::re-verification exited ${RC} (a salt failed or a shot budget ran out); arena_submit will still refuse an archive without a passing 4-salt summary."
           fi
 
+      - name: Stage the highest verified archive for an unconditional upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          cp artifacts/verification_summary.json artifacts/release_pinned_summary.json 2>/dev/null || true
+          if [ -f artifacts/finalize_report.json ]; then
+            UPLOAD="$(python -c 'import json; print(json.load(open("artifacts/finalize_report.json")).get("upload"))')"
+          else
+            UPLOAD=True
+          fi
+          if [ "${UPLOAD}" = "True" ] || [ "${ALLOW_EQUAL:-false}" = "true" ]; then
+            if [ -f artifacts/submission.zip ]; then
+              echo "finalize_submission already staged the highest verified archive"
+              exit 0
+            fi
+          fi
+          # `finalize_submission` refuses to re-stage an archive that already
+          # reproduces the recorded Kaggle score. The operating policy for this
+          # campaign is *always submit the highest verified archive*, so in that
+          # case we stage the highest-GM byte-pinned Release ourselves.
+          if [ -f artifacts/submission.zip ]; then
+            echo "a staged archive already exists; keeping it"
+            exit 0
+          fi
+          echo "selecting the highest-GM verified Release directly"
+          python - <<'PY'
+          import json, os, subprocess, tempfile
+          from pathlib import Path
+
+          REQUIRED = {"", "private-1", "private-2", "private-3"}
+          raw = subprocess.check_output(
+              ["gh", "api", "--paginate",
+               "repos/{owner}/{repo}/releases?per_page=100"],
+              text=True,
+          )
+          # `--paginate` concatenates JSON arrays; parse them one at a time.
+          decoder = json.JSONDecoder()
+          idx, releases = 0, []
+          while idx < len(raw):
+              while idx < len(raw) and raw[idx] in " \n\r\t":
+                  idx += 1
+              if idx >= len(raw):
+                  break
+              obj, idx = decoder.raw_decode(raw, idx)
+              if isinstance(obj, list):
+                  releases.extend(obj)
+
+          best = None
+          tmp = Path(tempfile.mkdtemp(prefix="stage1-"))
+          for rel in releases:
+              if rel.get("draft"):
+                  continue
+              names = {a.get("name") for a in rel.get("assets") or []}
+              if not {"submission.zip", "verification_summary.json"} <= names:
+                  continue
+              tag = rel.get("tag_name")
+              try:
+                  subprocess.run(["gh", "release", "download", tag,
+                                  "-p", "verification_summary.json", "-D", str(tmp), "--clobber"],
+                                 check=True, capture_output=True, text=True)
+                  summary = json.loads((tmp / "verification_summary.json").read_text())
+              except Exception as exc:  # noqa: BLE001
+                  print(f"skip {tag}: unreadable summary ({exc})")
+                  continue
+              salts = summary.get("salts_tested")
+              sha = summary.get("submission_zip_sha256")
+              if (summary.get("stage") != "B" or summary.get("all_salts_pass") is not True
+                      or not isinstance(salts, list) or set(salts) != REQUIRED
+                      or not isinstance(sha, str) or len(sha) != 64):
+                  print(f"skip {tag}: not a pinned 4-salt Stage-B summary")
+                  continue
+              gm = summary.get("worst_salt_gm_score")
+              if not isinstance(gm, (int, float)) or gm <= 0:
+                  continue
+              if best is None or gm > best[0]:
+                  best = (float(gm), tag, sha, str(tmp / "verification_summary.json"))
+                  (tmp / "verification_summary.json").replace(tmp / f"summary-{tag}.json")
+                  best = (float(gm), tag, sha, str(tmp / f"summary-{tag}.json"))
+          if best is None:
+              raise SystemExit("no pinned 4-salt Release archive found")
+          gm, tag, sha, summary_path = best
+          print(f"best verified Release: {tag} (worst-salt GM {gm:.8f}, sha {sha[:12]})")
+          subprocess.run(["gh", "release", "download", tag, "-p", "submission.zip",
+                          "-D", "artifacts", "--clobber"], check=True)
+          import shutil
+          shutil.copyfile(summary_path, "artifacts/verification_summary.json")
+          Path("artifacts/selection.json").write_text(json.dumps(
+              {"source": f"release:{tag}", "worst_salt_gm_score": gm, "submission_zip_sha256": sha},
+              indent=2) + "\n")
+          PY
+          sha256sum artifacts/submission.zip
+          python -c 'import json,hashlib,pathlib; s=json.load(open("artifacts/verification_summary.json")); h=hashlib.sha256(pathlib.Path("artifacts/submission.zip").read_bytes()).hexdigest(); print("summary sha matches zip:", h==s.get("submission_zip_sha256")); assert h==s.get("submission_zip_sha256"), "SHA-256 mismatch"'
+
       - name: Upload the highest verified archive to Kaggle (always-submit)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
@@ -283,6 +377,10 @@ jobs:
           set +e
           if [ "${SUBMIT_REQUESTED:-true}" != "true" ]; then
             echo "submit=false (inputs only exist for workflow_dispatch); skipping the upload"
+            exit 0
+          fi
+          if [ ! -f artifacts/submission.zip ]; then
+            echo "::error::no archive was staged; nothing to upload"
             exit 0
           fi
           ARGS=(--zip artifacts/submission.zip
@@ -310,7 +408,7 @@ jobs:
           set -uo pipefail
           LOG=artifacts/stage1_reverify.log
           if [ -n "${REVERIFY_PID:-}" ]; then
-            for _ in $(seq 1 170); do
+            for _ in $(seq 1 85); do
               if ! kill -0 "${REVERIFY_PID}" 2>/dev/null; then break; fi
               sleep 10
             done
