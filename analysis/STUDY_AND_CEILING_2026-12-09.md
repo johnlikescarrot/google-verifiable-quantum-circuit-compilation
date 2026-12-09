@@ -232,3 +232,57 @@ ledger end to end; the pipeline is otherwise wired and unit-tested.
 A record claim requires all three of: an official-verifier `PASS` on the exact archive
 across salts, a `COMPLETE` Kaggle submission, and `public_score > 35.60678` returned by
 Kaggle. None of the three exists today, and the third is unreachable until §7 is fixed.
+
+---
+
+## 9. Addendum: reconciling `analysis/STRUCTURAL_LEVERS_2026-12-09.md` §3.1
+
+A parallel session's document (merged to `main` as `2953a15`) reaches a different
+conclusion about the same quantity, and a reader will meet the contradiction, so it is
+settled here with arithmetic rather than authority.
+
+### Their claim
+
+> **`J` is already minimal.** `word_registers(7) = (11, 2)`, i.e. `J = ⌈75/7⌉ = 11` with 2
+> padding words. `angles_persistent = J·brot = 77`, so `brot` and `J` trade qubits 1:1 and
+> the minimum of `J·brot` over feasible `(J, brot)` with `J·brot ≥ 75` is exactly 77.
+
+and, separately:
+
+> `Q_total` from the measured **405** to a predicted **447** … a 10.4 % `Q` overstatement
+
+They attribute the 405-vs-447 gap to `angle_qubits` modelling. It is not.
+
+### The arithmetic that decides it
+
+`Q_total = outer_persistent + inner_persistent + J·brot + max(inner_temp, angles_temp)`
+with the measured `outer+inner persistent = 40 + 43 = 83`, `inner_temp = 287`,
+`angle_qubits = 128`, `selection = 10`. Solving `Q_total = 405`:
+
+| `J·brot` | `angles_temp = 118 − J·brot` | `max(287, angles_temp)` | `Q_total` |
+| --: | --: | --: | --: |
+| 77 (their `J = 11`) | 41 | 287 | `83 + 77 + 287 = 447` |
+| **35** (`J = 5`) | **83** | **287** | `83 + 35 + 287 = 405` ← the measurement |
+| 21 (`J = 3`) | 97 | 287 | `83 + 21 + 287 = 391` |
+
+`J·brot = 35` is the **unique** solution: while `J·brot ≤ 83` the `angles_temp` term is
+hidden under `inner_temp = 287`, so `Q_total = 370 + J·brot` moves 1:1 with the word
+registers. `405` therefore says the shipped archive carries **35** word qubits, i.e.
+`J = 5` words of `brot = 7` bits — not 77.
+
+### Consequences
+
+1. The `447` figure was never an `angle_qubits` artefact; it was the `ceil(75/brot)`
+   derivation of `J` placing 77 word qubits in a submission that has 35. §4.1 of this
+   document fixes that (`batch_size`, `FRONTIER_MEASURED`, calibration test).
+2. **The `J` lever is open, and it is the only one with zero accuracy risk.** Reducing
+   the loader width does not touch `angle_words`, `U`, `W`, `H2_I`, `Λ` or `E_gap` — the
+   verifier recovers the *same* words either way (their §3.2 point is exactly right about
+   why). `J: 5 → 3` is `−3.46 %` on `dfthcsos` cost (`Q_total 405 → 391`) *if* the
+   re-synthesised family keeps its mean per-shot Toffoli count; the repository already
+   ships the machinery to build and price those families (`ANF_J_SWEEP`,
+   `_sweep_reference_family`, and now `_synthesize_angle_family`).
+3. Their lever-1 ceiling argument ("the loader is the whole record") is therefore even
+   stronger than they stated: the loader has *two* independent knobs (`brot`, which
+   carries accuracy risk, and `J`, which does not), and the repository's sweep had been
+   silently failing on both.
