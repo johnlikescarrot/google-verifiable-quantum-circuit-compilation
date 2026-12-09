@@ -107,3 +107,15 @@ def test_probe_workflow_never_submits():
     assert "probe_kaggle" in text
     assert "arena_submit" not in text
     assert "submit_archive" not in text
+
+
+def test_heartbeat_step_cannot_fail_the_job():
+    """A `[ … ] && …` guard as the last command returns 1 when the guard is false,
+    which is exactly how run 48336542975 skipped its upload step."""
+    text = _text(STAGE1)
+    block = text[text.index("Re-verification heartbeat") : text.index(
+        "Stage the highest verified archive"
+    )]
+    assert "exit 0" in block
+    tail = [ln.strip() for ln in block.splitlines() if ln.strip() and not ln.strip().startswith("-")]
+    assert tail[-1] == "exit 0"
