@@ -176,10 +176,14 @@ jobs:
         if: ${{ !inputs.challenger_mode }}
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -o pipefail
           cat > /tmp/dl_backfill.py <<'PY'
           import json
+          import shutil
+          import subprocess
+          import tarfile
           import time
           from pathlib import Path
           from vqcc.build_submission import discover_candidate_pool
@@ -191,31 +195,71 @@ jobs:
 
           client = KaggleClient(work_dir=".")
           comp_root = Path("downloads/competition")
-          missing = [rel for rel in COMPETITION_ESSENTIAL_FILES if not (comp_root / rel).is_file()]
+          missing = [
+              rel
+              for rel in COMPETITION_ESSENTIAL_FILES
+              if not (comp_root / rel).is_file() or (comp_root / rel).stat().st_size == 0
+          ]
           if missing:
               print(f"missing {len(missing)} essential competition files: {missing}")
-              # Essentials first (~135 MB): everything the build + local
-              # verifiers need. Resumable per file across cached runs.
-              last_exc = None
-              for attempt in (1, 2, 3, 4):
+              # The verifier tree is tiny (~35 KB) and also published as the
+              # verifier-bundle Release asset, so a dead/expired Kaggle token
+              # or a zero-byte poisoned cache must not block the build.
+              if any(rel.startswith("verifiers/") for rel in missing):
+                  print("::warning::restoring the verifier tree from the verifier-bundle release")
+                  vb = Path("/tmp/vb")
+                  if vb.exists():
+                      shutil.rmtree(vb, ignore_errors=True)
+                  vb.mkdir(parents=True, exist_ok=True)
+                  dl = subprocess.run(
+                      [
+                          "gh", "release", "download", "verifier-bundle",
+                          "--pattern", "verifier-bundle.tar.gz",
+                          "--dir", str(vb), "--clobber",
+                      ],
+                      capture_output=True,
+                      text=True,
+                  )
+                  tarball = vb / "verifier-bundle.tar.gz"
+                  if tarball.is_file():
+                      with tarfile.open(tarball) as tf:
+                          tf.extractall(vb)
+                      srcs = [p for p in vb.rglob("verifiers") if p.is_dir()]
+                      if srcs:
+                          shutil.copytree(srcs[0], comp_root / "verifiers", dirs_exist_ok=True)
+                          print(f"restored verifier tree from {srcs[0]}")
+                  else:
+                      print(f"verifier-bundle release download failed: {dl.stderr[:200]}")
+                  missing = [
+                      rel
+                      for rel in COMPETITION_ESSENTIAL_FILES
+                      if not (comp_root / rel).is_file() or (comp_root / rel).stat().st_size == 0
+                  ]
+              if missing:
+                  # Essentials first (~135 MB): everything the build + local
+                  # verifiers need. Resumable per file across cached runs.
+                  last_exc = None
+                  for attempt in (1, 2, 3, 4):
+                      try:
+                          ess = client.download_competition_essentials(output_dir="downloads")
+                          print(f"Downloaded/verified {len(ess)} essential competition files.")
+                          last_exc = None
+                          break
+                      except Exception as exc:
+                          last_exc = exc
+                          print(f"download_competition_essentials attempt {attempt} failed: {type(exc).__name__}: {exc}")
+                          time.sleep(45 * attempt)
+                  if last_exc is not None:
+                      raise last_exc
+                  # Full bundle (sample_submission fallbacks etc.) is best effort:
+                  # builds survive Kaggle 429s on the optional ~2 GB tail.
                   try:
-                      ess = client.download_competition_essentials(output_dir="downloads")
-                      print(f"Downloaded/verified {len(ess)} essential competition files.")
-                      last_exc = None
-                      break
+                      comp_files = client.download_competition_files(output_dir="downloads")
+                      print(f"Downloaded {len(comp_files)} competition files.")
                   except Exception as exc:
-                      last_exc = exc
-                      print(f"download_competition_essentials attempt {attempt} failed: {type(exc).__name__}: {exc}")
-                      time.sleep(45 * attempt)
-              if last_exc is not None:
-                  raise last_exc
-              # Full bundle (sample_submission fallbacks etc.) is best effort:
-              # builds survive Kaggle 429s on the optional ~2 GB tail.
-              try:
-                  comp_files = client.download_competition_files(output_dir="downloads")
-                  print(f"Downloaded {len(comp_files)} competition files.")
-              except Exception as exc:
-                  print(f"::warning::Full competition download failed (non-fatal): {type(exc).__name__}: {exc}")
+                      print(f"::warning::Full competition download failed (non-fatal): {type(exc).__name__}: {exc}")
+              else:
+                  print("Verifier tree restored from the verifier-bundle release; Kaggle download skipped.")
           else:
               print("Competition binaries and verifiers already present; skipping Kaggle competition download.")
 

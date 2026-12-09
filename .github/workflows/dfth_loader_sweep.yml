@@ -85,8 +85,27 @@ jobs:
       - name: Ensure every essential verifier file is present
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          if python -m vqcc.comp_bundle assert; then
+            exit 0
+          fi
+          # The verifier tree is tiny (~35 KB) and also published as the
+          # verifier-bundle Release asset, so a dead/expired Kaggle token or a
+          # zero-byte poisoned cache must not block verification-only runs.
+          echo "::warning::restoring the verifier tree from the verifier-bundle release"
+          rm -rf /tmp/vb && mkdir -p /tmp/vb
+          gh release download verifier-bundle --pattern 'verifier-bundle.tar.gz' --dir /tmp/vb --clobber || true
+          if [ -f /tmp/vb/verifier-bundle.tar.gz ]; then
+            tar xzf /tmp/vb/verifier-bundle.tar.gz -C /tmp/vb
+            SRC="$(find /tmp/vb -type d -name verifiers -print -quit)"
+            if [ -n "${SRC}" ]; then
+              mkdir -p downloads/competition
+              cp -a "${SRC}" downloads/competition/
+              echo "restored verifier tree from ${SRC}"
+            fi
+          fi
           if python -m vqcc.comp_bundle assert; then
             exit 0
           fi
