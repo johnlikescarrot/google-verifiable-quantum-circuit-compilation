@@ -22,6 +22,11 @@ on:
         required: false
         default: "60"
         type: string
+      budget_seconds:
+        description: "Wall-clock budget for the offline (bundle-free) loader price"
+        required: false
+        default: "1500"
+        type: string
       submit:
         description: "Upload a strictly improved, all-salts-passing archive to Kaggle"
         required: false
@@ -82,11 +87,17 @@ jobs:
             competition-bundle-complete-v2-
 
       - name: Ensure every essential verifier file is present
+        id: essentials
+        # Not fatal on purpose: the offline loader price below needs no bundle,
+        # and a dead Kaggle token must not cancel the only measurement that can
+        # still run (2026-12-09: every bundle-gated run died right here).
+        continue-on-error: true
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           if python -m vqcc.comp_bundle assert; then
+            echo "bundle=complete" >> "$GITHUB_ENV"
             exit 0
           fi
           python - <<'PY'
@@ -109,6 +120,7 @@ jobs:
               raise SystemExit(f"essential verifier inputs unavailable: {last}")
           PY
           python -m vqcc.comp_bundle assert
+          echo "bundle=complete" >> "$GITHUB_ENV"
 
       - name: Save complete competition bundle cache
         id: comp-cache-key
@@ -140,7 +152,35 @@ jobs:
           print("baseline dfthcsos costs:", costs)
           PY
 
+      - name: Price the loader offline (no competition bundle, no Kaggle)
+        # The synthesis itself is pure NumPy: it needs only the word table.  This
+        # is the measurement that still runs while the bundle is unavailable.
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          PYTHONPATH=src python -m vqcc.angle_loader_sweep sweep \
+            --npz artifacts/loader_input/submission.zip \
+            --brot 7 \
+            --shape 9,127,45 \
+            --widths "75,25,15,11,7,5,3,2,1" \
+            --seeds "0,1" \
+            --budget-seconds "${{ inputs.budget_seconds }}" \
+            --json-out artifacts/angle_loader_sweep.json \
+            --md-out analysis/ANGLE_LOADER_SWEEP.md
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rep = json.loads(Path("artifacts/angle_loader_sweep.json").read_text())
+          best = rep["best"]
+          print("best widths:", best["plan"]["widths"])
+          print("best toffoli/pass:", best["toffoli_per_pass"], "Q:", best["Q_total"])
+          print("predicted GM:", round(best["gm_score"], 5), "delta:", round(best["gm_delta"], 5))
+          if rep["incumbent"]:
+              print("incumbent toffoli/pass:", rep["incumbent"]["toffoli_per_pass"])
+          PY
+
       - name: Run fixed-word loader sweep and four-salt verification
+        if: steps.essentials.outcome == 'success'
         env:
           MAX_MINUTES: ${{ inputs.max_minutes || '60' }}
         run: |
@@ -173,7 +213,7 @@ jobs:
           PY
 
       - name: Submit only a strictly improved archive
-        if: ${{ inputs.submit }}
+        if: ${{ inputs.submit && steps.essentials.outcome == 'success' }}
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -199,7 +239,7 @@ jobs:
             2>&1 | tee artifacts/loader_sweep/submission_upload.log
 
       - name: Publish improved candidate Release
-        if: ${{ inputs.submit }}
+        if: ${{ inputs.submit && steps.essentials.outcome == 'success' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -243,6 +283,12 @@ jobs:
           done
           if [ -f artifacts/loader_sweep.log ]; then
             cp artifacts/loader_sweep.log "${DEST}/loader_sweep.log"
+          fi
+          if [ -f artifacts/angle_loader_sweep.json ]; then
+            cp artifacts/angle_loader_sweep.json "${DEST}/angle_loader_sweep.json"
+          fi
+          if [ -f analysis/ANGLE_LOADER_SWEEP.md ]; then
+            cp analysis/ANGLE_LOADER_SWEEP.md "${DEST}/ANGLE_LOADER_SWEEP.md"
           fi
           if [ -f state/best_submission.json ]; then
             cp state/best_submission.json "${DEST}/best_submission.json"

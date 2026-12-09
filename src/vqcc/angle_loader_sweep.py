@@ -43,6 +43,16 @@ This module prices all four with the exact planner
 :mod:`vqcc.score_model`.  Nothing here claims a score: the prediction is only
 believed after the official multi-salt verifier accepts the rebuilt archive.
 
+Relationship to the neighbouring modules
+----------------------------------------
+:mod:`vqcc.loader_frontier` prices the ``(brot, J)`` plane *analytically*, at a
+fixed assumed ``angle_toffoli_per_pass`` -- it answers "what would this layout be
+worth if the loader cost nothing to change?".  :mod:`vqcc.loader_sweep` runs the
+real optimizer and the official verifier, so it needs the competition bundle.
+This module sits between them: it *synthesises* every candidate (so the Toffoli
+count is measured, not assumed) and needs only the word table, which is why it
+is the one loader measurement that still runs when the bundle is unavailable.
+
 CLI::
 
     python -m vqcc.angle_loader_sweep --npz dfthcsos/submission.npz \\
@@ -326,7 +336,7 @@ def predict_costs(
         "Q_total": float(costs["Q_total"]),
         "angles_toffoli": float(costs["angles_toffoli"]),
         "angles_persistent": float(costs["persistent_qubits"]),
-        "batch_size": int(costs["batch_size"]),
+        "batch_size": int(costs["J"]),
         "dfthcsos_cost": cost,
         "dfthcsos_ratio": float(REF_COST["dfthcsos"]) / cost if cost > 0 else 0.0,
         "gm_score": gm,

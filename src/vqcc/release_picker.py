@@ -153,22 +153,24 @@ def pick_best(
 ) -> tuple[ReleaseCandidate, float] | None:
     """Highest `worst_salt_gm_score`; skip any candidate without a parsed summary.
 
-    ``required_salts`` defaults to the full Stage-B set: a cheaper archive
-    verified on two salts is not a better archive, it is an unsubmittable one.
-    Pass ``()`` only where a partial-salt archive is an acceptable seed (a warm
-    start), never where the pick will be uploaded.  A summary must also report
-    ``all_salts_pass is True`` -- salt coverage alone does not mean it passed.
+    ``required_salts`` drops summaries that did not verify every salt in the set
+    -- a cheaper archive verified on two salts is not a better archive, it is an
+    unsubmittable one -- and additionally demands ``all_salts_pass is True``,
+    because salt coverage alone does not mean the verification passed.  Pass it
+    (or use :func:`resolve_best_release`, which defaults to the full Stage-B set)
+    wherever the pick can be uploaded; omit it only for a research ranking.
     """
-    required = REQUIRED_SALTS if required_salts is None else tuple(required_salts)
+    required = tuple(required_salts) if required_salts else ()
     best: tuple[ReleaseCandidate, float] | None = None
     for cand in candidates:
         summary = summaries.get(cand.tag)
         if not isinstance(summary, dict):
             continue
-        if summary.get("all_salts_pass") is not True:
-            continue
-        if required and not covers_required_salts(summary, required):
-            continue
+        if required:
+            if summary.get("all_salts_pass") is not True:
+                continue
+            if not covers_required_salts(summary, required):
+                continue
         try:
             gm = float(summary.get("worst_salt_gm_score"))
         except (TypeError, ValueError):
