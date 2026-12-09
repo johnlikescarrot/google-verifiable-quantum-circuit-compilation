@@ -322,6 +322,9 @@ def build_snapshot(
         "generated_at_utc": generated_at_utc,
         "probed_at_utc": probe.get("probed_at_utc"),
         "evidence_freshness": freshness,
+        # Backward-compatible top-level freshness fields used by earlier ledgers.
+        "probe_degraded": bool(probe.get("degraded")),
+        "carried_forward_from": dict(probe.get("carried_forward_from") or {}),
         "target_gm": target,
         "leaderboard": {
             "count": len(board),
@@ -374,6 +377,11 @@ def render_markdown(snapshot: Mapping[str, Any]) -> str:
     lines.append("")
     lines.append(f"- Generated (UTC): `{snapshot.get('generated_at_utc')}`")
     lines.append(f"- Probe taken (UTC): `{snapshot.get('probed_at_utc')}`")
+    carried = snapshot.get("carried_forward_from") or {}
+    if snapshot.get("probe_degraded") or carried:
+        lines.append("- **Warning: probe data is degraded; carried-forward sources are not current.**")
+        for source, timestamp in sorted(carried.items()):
+            lines.append(f"  - `{source}` last observed (UTC): `{timestamp}`")
     lines.append(f"- Target GM: `{snapshot.get('target_gm')}`")
     achieved = bool(snapshot.get("target_achieved"))
     lines.append(f"- Target achieved (verified only): `{'YES' if achieved else 'NO'}`")

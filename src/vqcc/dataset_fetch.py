@@ -1,0 +1,104 @@
+"""Fetch *named* public datasets (circuit atlases) with explicit budget control.
+
+``vqcc.kaggle_client`` only downloads the datasets that the ten highest-scoring
+kernels happen to reference, under a 1.5 GiB per-source cap and a 3-minute
+timeout — so the large public circuit portfolios (several GB, dozens of
+candidate ``invsqrt``/``dqi``/``dfthcsos`` families each) were always skipped as
+``skipped_budget`` / ``skipped_time_budget`` before any verifier saw them.
+
+This module is the narrow, auditable path for those sources: give it dataset
+refs, and it downloads exactly those into ``downloads/datasets/<ref>`` using the
+same retry/backoff client, then writes a JSON receipt that the portfolio search
+can be reproduced from.  It never claims a score.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Sequence
+
+from vqcc.kaggle_client import (
+    DEFAULT_MAX_TOTAL_BYTES,
+    KaggleClient,
+)
+
+
+def fetch(
+    refs: Sequence[str],
+    *,
+    work_dir: Path | str = ".",
+    output_dir: Path | str = "downloads",
+    max_source_bytes: int,
+    max_total_bytes: int,
+    max_seconds: float,
+) -> dict:
+    """Download ``refs`` and return a receipt describing what landed on disk."""
+    cleaned = [r.strip() for r in refs if r and r.strip()]
+    client = KaggleClient(
+        work_dir=work_dir,
+        max_source_bytes=max_source_bytes,
+        max_total_bytes=max_total_bytes,
+    )
+    entries = [
+        {"ref": f"@{index}", "data_sources": {"datasets": [ref], "kernels": []}}
+        for index, ref in enumerate(cleaned)
+    ]
+    result = client.download_auxiliary_sources(
+        entries,
+        output_dir=output_dir,
+        max_aux_seconds=max_seconds,
+        max_aux_kernels=0,
+        max_aux_datasets=len(cleaned),
+        aux_spacing_s=1.0,
+    )
+    receipt = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "requested": cleaned,
+        "max_source_bytes": max_source_bytes,
+        "max_total_bytes": max_total_bytes,
+        "max_seconds": max_seconds,
+        "downloaded_bytes": client.budget.downloaded_bytes,
+        "datasets": result.get("datasets", []),
+        "kernels": result.get("kernels", []),
+    }
+    return receipt
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="Download named public circuit datasets")
+    ap.add_argument("--work-dir", default=".")
+    ap.add_argument("--output-dir", default="downloads")
+    ap.add_argument("--datasets", required=True, help="Comma-separated dataset refs (owner/slug)")
+    ap.add_argument("--max-source-gb", type=float, default=8.0, help="Per-dataset size cap in GiB")
+    ap.add_argument("--max-total-gb", type=float, default=12.0, help="Total download cap in GiB")
+    ap.add_argument("--max-seconds", type=float, default=3600.0)
+    ap.add_argument("--out", default="analysis/DATASET_FETCH.json")
+    args = ap.parse_args(list(argv) if argv is not None else None)
+
+    refs = [r for r in (args.datasets or "").split(",") if r.strip()]
+    max_source = int(args.max_source_gb * 1024**3)
+    max_total = max(int(args.max_total_gb * 1024**3), DEFAULT_MAX_TOTAL_BYTES if max_source > DEFAULT_MAX_TOTAL_BYTES else 0)
+    receipt = fetch(
+        refs,
+        work_dir=args.work_dir,
+        output_dir=args.output_dir,
+        max_source_bytes=max_source,
+        max_total_bytes=max_total,
+        max_seconds=args.max_seconds,
+    )
+    out = Path(args.out)
+    if not out.is_absolute():
+        out = Path(args.work_dir) / out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+    print(json.dumps({k: receipt[k] for k in ("requested", "downloaded_bytes")}, indent=2))
+    for ds in receipt["datasets"]:
+        print(f" - {ds.get('ref')}: {ds.get('status')} {ds.get('reason') or ''}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
