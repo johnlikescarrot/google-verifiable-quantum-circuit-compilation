@@ -65,7 +65,7 @@ def _try_kaggle(root_parent: Path, names: Sequence[str]) -> list[str]:
 
         client = KaggleClient(work_dir=str(root_parent))
         client.download_competition_essentials(output_dir=str(root_parent / "downloads"), names=tuple(names))
-    except Exception as exc:  # noqa: BLE001 - any API failure falls through to the Release
+    except BaseException as exc:  # noqa: BLE001 - any API failure (incl. SystemExit) falls through
         print(f"kaggle essentials attempt failed: {type(exc).__name__}: {str(exc)[:300]}")
     return missing_members(root_parent / "downloads" / "competition", names)
 
@@ -82,7 +82,8 @@ def _download_release_asset(tag: str, asset: str, dest_dir: Path, repo: str | No
     try:
         subprocess.run(cmd, check=True, capture_output=True, text=True)
     except subprocess.CalledProcessError as exc:
-        print(f"gh release download failed: {exc.stderr.strip()[:300]}")
+        detail = (exc.stderr or "").strip() or (exc.stdout or "").strip()
+        print(f"gh release download failed rc={exc.returncode}: {detail[:800]}")
         return None
     path = dest_dir / asset
     return path if path.is_file() and path.stat().st_size > 0 else None
@@ -139,6 +140,7 @@ def restore(
     asset: str = DEFAULT_ASSET,
     repo: str | None = None,
     use_kaggle: bool = True,
+    prefer_release: bool = True,
     asset_dir: Path | None = None,
 ) -> dict[str, object]:
     """Make ``root`` contain every essential competition file if at all possible."""
@@ -151,18 +153,36 @@ def restore(
         report["action"] = "already_complete"
         return report
 
-    if use_kaggle:
-        still = _try_kaggle(root.parent.parent if root.name == "competition" else root, missing)
-        report["layers"].append({"layer": "kaggle", "missing_after": list(still)})
-        missing = still
-
     bundle = (asset_dir or Path(tempfile.mkdtemp(prefix="vbundle-"))) / asset
-    if missing:
+
+    def _release_layer() -> None:
+        nonlocal missing
+        if not missing:
+            return
         fetched = _download_release_asset(release_tag, asset, bundle.parent, repo)
-        if fetched is not None:
-            placed = extract_members(fetched, root, missing)
-            report["layers"].append({"layer": "release_bundle", "placed": placed})
-            missing = missing_members(root)
+        if fetched is None:
+            report["layers"].append({"layer": "release_bundle", "placed": [], "note": "unavailable"})
+            return
+        placed = extract_members(fetched, root, missing)
+        report["layers"].append({"layer": "release_bundle", "placed": placed})
+        missing = missing_members(root)
+
+    def _kaggle_layer() -> None:
+        nonlocal missing
+        if not missing or not use_kaggle:
+            return
+        missing = _try_kaggle(root.parent, missing)
+        report["layers"].append({"layer": "kaggle", "missing_after": list(missing)})
+
+    # The Release asset is 34 KB and needs no Kaggle quota, so take it first and
+    # leave Kaggle only the two large members (kickmix.so, the FCIDUMP) that the
+    # bundle deliberately omits.
+    if prefer_release:
+        _release_layer()
+        _kaggle_layer()
+    else:
+        _kaggle_layer()
+        _release_layer()
 
     report["missing_final"] = list(missing)
     report["complete"] = not missing
@@ -176,8 +196,31 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--asset", default=DEFAULT_ASSET)
     parser.add_argument("--repo", default=None, help="owner/repo for gh release download")
     parser.add_argument("--no-kaggle", action="store_true", help="skip the Kaggle layer entirely")
+    parser.add_argument(
+        "--kaggle-first",
+        action="store_true",
+        help="try Kaggle before the Release bundle (default: Release first, it is free)",
+    )
     parser.add_argument("--out", default=None, help="write the JSON report here")
     args = parser.parse_args(argv)
+
+    out = Path(args.out) if args.out else None
+
+    def _write(payload: str) -> None:
+        if out is None:
+            return
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(payload, encoding="utf-8")
+
+    # Pre-write the inventory: if the interpreter dies (SystemExit, OOM, signal)
+    # the evidence of what was missing is still on disk.
+    _write(
+        json.dumps(
+            {"root": args.root, "stage": "pre", "missing_initial": missing_members(Path(args.root))},
+            indent=2,
+        )
+        + "\n"
+    )
 
     try:
         report = restore(
@@ -186,8 +229,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             asset=args.asset,
             repo=args.repo,
             use_kaggle=not args.no_kaggle,
+            prefer_release=not args.kaggle_first,
         )
-    except Exception as exc:  # noqa: BLE001 - the report must survive any failure
+    except BaseException as exc:  # noqa: BLE001 - the report must survive any failure
         # A crash here is exactly the information the next reader needs, and the
         # runner log is often unreachable: never let the traceback be the only
         # record. Fail closed, but leave the evidence in the report file.
@@ -202,9 +246,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "missing_final": missing_members(Path(args.root)),
         }
     payload = json.dumps(report, indent=2)
-    if args.out:
-        Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(payload + "\n", encoding="utf-8")
+    _write(payload + "\n")
     print(payload)
     if not report["complete"]:
         print(f"::error::competition bundle still incomplete: {report['missing_final']}")
