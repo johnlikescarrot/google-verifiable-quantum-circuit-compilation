@@ -1,0 +1,652 @@
+{
+  "workflow_count": 34,
+  "workflows": [
+    {
+      "file": ".github/workflows/apex_submit.yml",
+      "name": "Apex Submit (branch-scoped, single job)",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "apex-submit-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "apex"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/archive_top10_complete.yml",
+      "name": "Archive Complete Top-10 Kaggle Submissions",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "archive-top10-complete-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "archive"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/arena_probe_env.yml",
+      "name": "Arena Probe Env",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write"
+      },
+      "concurrency": null,
+      "jobs": [
+        "probe"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/arena_solve.yml",
+      "name": "Arena Solve",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "arena-solve",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "solve"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/arena_submit_pipeline.yml",
+      "name": "Arena Submit Pipeline",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "arena-submit-pipeline-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "pipeline"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/build_and_optimize.yml",
+      "name": "Build and Optimize Submission",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "build-and-optimize-${{ (github.event_name == 'push' || github.event_name == 'workflow_run') && 'main-auto' || github.run_id }}",
+        "cancel-in-progress": true
+      },
+      "jobs": [
+        "build-and-optimize"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/build_verify_submit.yml",
+      "name": "Build, Verify and Submit Best Archive",
+      "triggers": [
+        "workflow_dispatch",
+        "schedule",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "build-verify-submit-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "build-verify-submit"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/chemistry_challenger.yml",
+      "name": "Chemistry Parts Challenger",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "chemistry-parts-challenger",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "challenge"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "name": "CI",
+      "triggers": [
+        "push",
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "read"
+      },
+      "concurrency": null,
+      "jobs": [
+        "unit-tests",
+        "integration-tests"
+      ],
+      "job_count": 2
+    },
+    {
+      "file": ".github/workflows/compact_probe.yml",
+      "name": "Compact InvSqrt Probe",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "compact-probe-${{ github.ref }}",
+        "cancel-in-progress": true
+      },
+      "jobs": [
+        "probe"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/deep_frontier.yml",
+      "name": "Deep Frontier Analysis",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "deep-frontier-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "deep-frontier"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/dfth_feasibility.yml",
+      "name": "DF-THC Feasibility (factorization vs the 0.020 wall)",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "dfth-feasibility-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "feasibility"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/diag_tests.yml",
+      "name": "Diag Tests",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "permissions": null,
+      "concurrency": {
+        "group": "diag-tests-${{ github.ref }}",
+        "cancel-in-progress": true
+      },
+      "jobs": [
+        "diag-tests"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/download_top10.yml",
+      "name": "Download and Analyze Top 10 Kaggle Entries",
+      "triggers": [
+        "workflow_dispatch",
+        "schedule",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "repo-sync-${{ github.ref }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "download-and-analyze"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/evidence_ledger.yml",
+      "name": "Evidence Ledger",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write"
+      },
+      "concurrency": {
+        "group": "evidence-ledger-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "ledger"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/fetch_run_log.yml",
+      "name": "Fetch Run Log",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "actions": "read",
+        "contents": "write"
+      },
+      "concurrency": {
+        "group": "fetch-run-log-${{ github.ref }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "fetch"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/frontier_scout.yml",
+      "name": "Frontier Scout",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write"
+      },
+      "concurrency": {
+        "group": "frontier-scout-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "scout"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/frontier_study.yml",
+      "name": "Frontier Study",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "frontier-study-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "study"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/harvest_record_evidence.yml",
+      "name": "Harvest Record Evidence",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write"
+      },
+      "concurrency": {
+        "group": "harvest-evidence-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "harvest"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/harvest_top10.yml",
+      "name": "Harvest Top-10 Kaggle Outputs",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "harvest-top10",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "harvest"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/kaggle_auth_diag.yml",
+      "name": "Kaggle Auth Diagnosis",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write"
+      },
+      "concurrency": {
+        "group": "kaggle-auth-diag-${{ github.ref }}",
+        "cancel-in-progress": true
+      },
+      "jobs": [
+        "diag"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/kickmix_lab.yml",
+      "name": "kickmix Lab",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "kickmix-lab-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "lab"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/lambda_frontier_search.yml",
+      "name": "Lambda Frontier Search",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "read"
+      },
+      "concurrency": {
+        "group": "lambda-frontier-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "search"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/lambda_gauge.yml",
+      "name": "Lambda Gauge (isolated)",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "read"
+      },
+      "concurrency": {
+        "group": "lambda-gauge-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "gauge"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/local_frontier_probe.yml",
+      "name": "Local Frontier Probe",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "local-frontier-probe-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "probe"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/metric_sensitivity.yml",
+      "name": "Metric Sensitivity and Finalize",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "metric-finalize-${{ github.ref }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "sensitivity",
+        "finalize"
+      ],
+      "job_count": 2
+    },
+    {
+      "file": ".github/workflows/probe_kaggle.yml",
+      "name": "Probe Kaggle State",
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write"
+      },
+      "concurrency": {
+        "group": "probe-kaggle-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "probe"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/record_attempt.yml",
+      "name": "Record Attempt (isolated)",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "read"
+      },
+      "concurrency": {
+        "group": "record-attempt-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "record"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/run_probe_verifiers.yml",
+      "name": "Run Verifier Source Probe",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "read"
+      },
+      "concurrency": null,
+      "jobs": [
+        "probe"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/submit_and_sync.yml",
+      "name": "Submit Best Archive and Sync Repo",
+      "triggers": [
+        "workflow_run",
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "read"
+      },
+      "concurrency": {
+        "group": "repo-sync-main",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "submit-and-sync"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/submit_best_archive.yml",
+      "name": "Submit Best Archive (gated + recorded)",
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write"
+      },
+      "concurrency": {
+        "group": "submit-best-archive-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "submit"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/submit_verified_archive.yml",
+      "name": "Submit Verified Archive",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write"
+      },
+      "concurrency": {
+        "group": "submit-verified-archive-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "submit"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/truth_refresh.yml",
+      "name": "Truth Refresh (probe -> release audit -> ledger)",
+      "triggers": [
+        "workflow_dispatch",
+        "schedule",
+        "push"
+      ],
+      "permissions": {
+        "contents": "write"
+      },
+      "concurrency": {
+        "group": "truth-refresh-${{ github.ref_name }}",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "refresh"
+      ],
+      "job_count": 1
+    },
+    {
+      "file": ".github/workflows/wide_harvest.yml",
+      "name": "Wide Harvest (datasets + kernels) and Submit",
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "permissions": {
+        "contents": "write",
+        "actions": "write"
+      },
+      "concurrency": {
+        "group": "wide-harvest",
+        "cancel-in-progress": false
+      },
+      "jobs": [
+        "wide-harvest"
+      ],
+      "job_count": 1
+    }
+  ]
+}
