@@ -80,6 +80,7 @@ jobs:
           key: competition-bundle-complete-v2-${{ hashFiles('src/vqcc/kaggle_client.py') }}-loader
           restore-keys: |
             competition-bundle-complete-v2-
+            competition-binaries-v1
 
       - name: Ensure every essential verifier file is present
         env:
