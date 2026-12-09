@@ -197,9 +197,10 @@ def price_incumbent(
     brot = int(layout.brot)
     batch_size = int(layout.batch_size)
     angles_qubits = max(int(c.num_qubits) for c in circuits)
-    per_pass = float(
-        sum(c.operation_statistics().num_toffoli_like for c in circuits) / max(1, len(circuits))
-    )
+    # Verifier convention: `angles_toffoli` is the mean per-circuit count taken over both
+    # the forward and reverse passes, so `T_total` adds 2x the one-pass family total.
+    # Keeping the TOTAL (not a mean) here makes `2 * one_pass + heuristics` exact.
+    one_pass = float(sum(c.operation_statistics().num_toffoli_like for c in circuits))
     import numpy as np
 
     npz = dict(np.load(dfth_dir / "submission.npz", allow_pickle=False))
@@ -219,7 +220,7 @@ def price_incumbent(
     persistent = persistent_heur + batch_size * brot
     angles_temp = max(0, angles_qubits - selection - batch_size * brot)
     q_total = persistent + max(temporary_heur, angles_temp)
-    t_total = per_pass + outer + inner + givens
+    t_total = 2.0 * one_pass + outer + inner + givens
     return {
         "shape": [int(rank_r), int(bases_b), int(ensemble_c)],
         "brot": brot,
@@ -227,8 +228,9 @@ def price_incumbent(
         "selection_qubits": selection,
         "num_circuits": len(circuits),
         "angles_qubits": angles_qubits,
-        "angles_toffoli_both_passes": per_pass,
-        "per_pass": per_pass / 2.0,
+        "angles_toffoli_both_passes": 2.0 * one_pass,
+        "one_pass_toffolis": one_pass,
+        "per_circuit_mean": one_pass / max(1, len(circuits)),
         "outer": outer,
         "inner": inner,
         "givens": givens,
@@ -251,9 +253,7 @@ def price_candidate(
     lambda_eff: float | None,
 ) -> dict[str, Any]:
     """Price a candidate ANGLE family with the same official machinery."""
-    per_pass = float(
-        sum(c.operation_statistics().num_toffoli_like for c in circuits) / max(1, len(circuits))
-    )
+    one_pass = float(sum(c.operation_statistics().num_toffoli_like for c in circuits))
     angles_qubits = max(int(c.num_qubits) for c in circuits)
     selection = int(incumbent["selection_qubits"])
     batch = int(incumbent["batch_size"])
@@ -262,7 +262,7 @@ def price_candidate(
     temp_heur = int(incumbent["temporary"])
     angles_temp = max(0, angles_qubits - selection - batch * brot)
     q_total = persistent + max(temp_heur, angles_temp)
-    t_total = per_pass + int(incumbent["outer"]) + int(incumbent["inner"]) + int(incumbent["givens"])
+    t_total = 2.0 * one_pass + int(incumbent["outer"]) + int(incumbent["inner"]) + int(incumbent["givens"])
     lam = float(lambda_eff) if lambda_eff is not None else 46.8615
     cost = lam * t_total * q_total
     ref_cost = lam * INCUMBENT_T_TOTAL * INCUMBENT_Q_TOTAL
@@ -271,8 +271,9 @@ def price_candidate(
     return {
         "num_circuits": len(circuits),
         "angles_qubits": angles_qubits,
-        "angles_toffoli_both_passes": per_pass,
-        "per_pass": per_pass / 2.0,
+        "angles_toffoli_both_passes": 2.0 * one_pass,
+        "one_pass_toffolis": one_pass,
+        "per_circuit_mean": one_pass / max(1, len(circuits)),
         "T_total": t_total,
         "Q_total": q_total,
         "angles_temp": angles_temp,

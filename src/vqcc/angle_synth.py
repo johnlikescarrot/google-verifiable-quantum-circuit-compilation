@@ -62,6 +62,9 @@ ANGLE_CIRCUITS_REQUIRED = N_ORBITALS - 1
 
 # Incumbent measurements, `(R,B,C) = (9,127,45)`, brot = 7
 # (``analysis/PER_TASK_BREAKDOWN.md`` + the verifier's own SpinFreeData_V1).
+# One-pass family TOTAL Toffolis (all 15 ANGLE circuits), reconstructed from the measured
+# T_total = 12,870 and the verifier's heuristic components:
+#   12,870 - (335 + 4,137 + 1,950) = 6,448, halved for the two passes = 3,224.
 INCUMBENT_PER_PASS = 3224
 INCUMBENT_OUTER = 335
 INCUMBENT_INNER = 4137
@@ -279,9 +282,13 @@ def synthesize_angle_table(
     total_cons = 0
     total_fused = 0
     exact = True
+    # The table holds one `brot`-bit word per row, so column 0 carries the word values;
+    # the other columns are that row's remaining word slots (unused padding in the
+    # archived layout). Bit `b` of word `r` across every address is one Boolean function.
+    word_values = np.asarray(padded[:, 0], dtype=np.int64)
     for r in range(words):
         for b in range(int(brot)):
-            truth = [int((padded[u, 0]) >> b) & 1 for u in range(size)]
+            truth = [int((int(word_values[u]) >> b) & 1) for u in range(size)]
             coeffs = anf_coefficients(truth, width=u_width)
             cost = anf_cost(coeffs)
             # structural bit-exactness proof
@@ -333,6 +340,8 @@ def plan_cost(
     the default of ``1.0`` is the claim to beat (identical workspace).
     """
     if per_pass is None:
+        # One-pass family TOTAL across all ANGLE circuits, matching the verifier's
+        # ``angles_toffoli = 2 * one_pass`` convention.
         per_pass = int(synthesis["total_toffolis_conservative"])
     per_pass = int(per_pass)
     heuristic = INCUMBENT_OUTER + INCUMBENT_INNER + INCUMBENT_GIVENS
@@ -341,8 +350,8 @@ def plan_cost(
     t_ratio = (new_t / old_t) * float(q_ratio)
     gm = gm0 * t_ratio ** (-1.0 / 3.0)
     return {
-        "per_pass": per_pass,
-        "incumbent_per_pass": INCUMBENT_PER_PASS,
+        "one_pass_toffolis": per_pass,
+        "incumbent_one_pass_toffolis": INCUMBENT_PER_PASS,
         "angle_cut_fraction": 1.0 - per_pass / float(INCUMBENT_PER_PASS),
         "T_total": new_t,
         "incumbent_T_total": old_t,

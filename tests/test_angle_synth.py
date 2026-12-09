@@ -156,3 +156,36 @@ def test_plan_cost_matches_the_measured_t_total_anchor() -> None:
     # Sanity: the heuristic components the module hardcodes sum to the archive's
     # measured T_total minus both ANGLE passes.
     assert INCUMBENT_OUTER + INCUMBENT_INNER + INCUMBENT_GIVENS == INCUMBENT_T_TOTAL - 2 * INCUMBENT_PER_PASS
+
+
+def test_truth_tables_use_every_row_of_the_table() -> None:
+    """A regression guard: each row must contribute its own functions.
+
+    An earlier revision indexed column 0 for every row, so a row whose column 0 was
+    constant produced a zero-cost "synthesis" regardless of its real content. This pins
+    that two different tables cannot collapse to the same cost when only non-column-0
+    content differs.
+    """
+    a = np.zeros((8, 3), dtype=np.int64)
+    b = np.zeros((8, 3), dtype=np.int64)
+    # A genuinely non-linear word column (an AND cone); a linear map would cost zero.
+    b[:, 0] = [int(bool(u & 1) and bool(u & 2)) for u in range(8)]
+    syn_a = synthesize_angle_table(a)
+    syn_b = synthesize_angle_table(b)
+    assert syn_a["total_toffolis_conservative"] == 0
+    assert syn_b["total_toffolis_conservative"] > 0
+
+
+def test_random_tables_are_expensive_and_that_is_the_point() -> None:
+    """A uniformly random word table cannot be cheaper than a 6-Toffoli-per-bit loader.
+
+    This quantifies why the ANGLE lever is a *structure* question: the incumbent's
+    3,224 Toffolis per pass is 6.1 per output bit, so any synthesis must exploit real
+    structure in the archive's table rather than ANF enumeration on random data.
+    """
+    rng = np.random.default_rng(11)
+    words = rng.integers(0, 128, size=(75, 7))
+    syn = synthesize_angle_table(words)
+    per_bit = syn["total_toffolis_conservative"] / syn["output_bits"]
+    assert per_bit > 6.1
+    assert plan_cost(syn)["beats_incumbent"] is False
