@@ -90,6 +90,10 @@ def test_upload_step_is_always_submit_and_quota_aware():
     assert "arena_submit" in block
     assert "exit 0" in block  # a spent quota is reported, never a build failure
     assert 'SUBMIT_REQUESTED' in block
+    # the always-submit policy overrides the duplicate refusal, and a duplicate
+    # refusal is retried once explicitly (the archive is already byte-verified).
+    assert 'ALLOW_DUPLICATE:-true' in block
+    assert "--allow-duplicate" in block
 
 
 def test_stage2_guards_the_build_on_verifier_inputs():
