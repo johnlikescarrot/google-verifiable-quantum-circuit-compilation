@@ -128,13 +128,23 @@ jobs:
             --manifest analysis/top10_manifest.json \
             --report analysis/ANALYSIS_REPORT.md
 
-      - name: Build deduplicated top10-bundle (< 450 MB)
+      - name: Build lossless-audited top10-bundle (< 450 MB)
         run: |
           python -m vqcc.kaggle_client \
             --work-dir . \
             --manifest analysis/top10_manifest.json \
             --prepare-bundle-dir artifacts/top10_bundle \
             --bundle-max-mb 440
+          cp artifacts/top10_bundle/_bundle_report.json analysis/top10_bundle_report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("analysis/top10_bundle_report.json").read_text())
+          print(f"top10 coverage: {report['covered_top10_file_count']}/{report['top10_file_count']} files")
+          print(f"preserved archives: {len(report['preserved_archives'])}")
+          if not report["coverage_complete"]:
+              print("::warning::bundle budget left some top-10 files uncovered; see top10_bundle_report.json")
+          PY
 
       - name: Prune prior top10-bundle artifacts
         if: github.ref == 'refs/heads/main'
@@ -164,15 +174,51 @@ jobs:
           path: |
             analysis/top10_manifest.json
             analysis/ANALYSIS_REPORT.md
+            analysis/top10_bundle_report.json
           retention-days: 7
           if-no-files-found: error
+
+      - name: Commit fresh analysis to the dispatched branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          MAX_BYTES=$((95 * 1024 * 1024))
+          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md" "analysis/top10_bundle_report.json")
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
+          for f in "${ALLOWLIST[@]}"; do
+            test -f "$f" || { echo "::error::missing $f"; exit 1; }
+            size=$(wc -c < "$f")
+            if [ "$size" -gt "$MAX_BYTES" ]; then
+              echo "::error::$f exceeds 95 MB"; exit 1
+            fi
+            if grep -qE "$SECRET_REGEX" "$f"; then
+              echo "::error::potential secret in $f"; exit 1
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${ALLOWLIST[@]}"
+          if git diff --cached --quiet; then
+            echo "No branch analysis changes."
+            exit 0
+          fi
+          if git diff --cached | grep -qE "$SECRET_REGEX"; then
+            echo "::error::potential secret in staged diff"; exit 1
+          fi
+          git commit -m "chore(m1): fresh top-10 manifest + complete-bundle audit [skip ci]"
+          for attempt in 1 2 3; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::error::could not push branch analysis"
+          exit 1
 
       - name: Safety check and commit analysis artifacts to main
         if: github.ref == 'refs/heads/main'
         run: |
           set -euo pipefail
           MAX_BYTES=$((95 * 1024 * 1024))
-          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md")
+          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md" "analysis/top10_bundle_report.json")
 
           SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
 
@@ -219,3 +265,18 @@ jobs:
           done
           echo "::error::Failed to push analysis commit to main after 3 attempts."
           exit 1
+
+      - name: Require complete top-10 evidence coverage
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("analysis/top10_bundle_report.json").read_text())
+          if not report.get("coverage_complete"):
+              missing = report.get("uncovered_top10_files") or []
+              print("::error::top-10 bundle is incomplete:")
+              for name in missing[:50]:
+                  print(f"  - {name}")
+              raise SystemExit(1)
+          print(f"complete: {report['covered_top10_file_count']}/{report['top10_file_count']} top-10 files represented")
+          PY

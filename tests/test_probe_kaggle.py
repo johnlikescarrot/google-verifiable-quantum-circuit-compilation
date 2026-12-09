@@ -301,6 +301,8 @@ def test_degraded_probe_carries_previous_sections_forward():
     assert merged["code_entries"]["count"] == 2
     assert merged["degraded"] is True
     assert merged["carried_forward_from"]["leaderboard"] == "2026-12-07T19:06:22Z"
+    assert merged["section_probed_at_utc"]["leaderboard"] == "2026-12-07T19:06:22Z"
+    assert merged["section_probed_at_utc"]["my_submissions"] == "2026-12-07T19:06:22Z"
     assert merged["disk"]["free_bytes"] == 10
 
 

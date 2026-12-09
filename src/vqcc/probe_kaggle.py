@@ -139,13 +139,19 @@ def merge_reports(previous: Mapping[str, Any] | None, current: Mapping[str, Any]
     merged = dict(current)
     previous = previous or {}
     carried: dict[str, Any] = {}
+    section_times: dict[str, Any] = {}
+    previous_times = previous.get("section_probed_at_utc") or {}
     for key in CARRIED_SECTIONS:
-        if key not in previous:
+        if key not in merged and key not in previous:
             continue
-        if has_error(merged.get(key)) and not has_error(previous.get(key)):
+        if key in merged and not has_error(merged.get(key)):
+            section_times[key] = current.get("probed_at_utc")
+        elif key in previous and not has_error(previous.get(key)):
             merged[key] = previous[key]
-            carried[key] = previous.get("probed_at_utc")
+            carried[key] = previous_times.get(key) or previous.get("probed_at_utc")
+            section_times[key] = carried[key]
     merged["carried_forward_from"] = carried or None
+    merged["section_probed_at_utc"] = section_times
     merged["degraded"] = probe_is_degraded(current)
     return merged
 

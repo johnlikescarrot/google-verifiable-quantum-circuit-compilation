@@ -190,6 +190,23 @@ def test_archive_ledger_orders_by_score_and_marks_verified():
     assert rows[1]["verified"] is False
 
 
+def test_stale_submission_section_suppresses_quota_fields():
+    probe = _probe(
+        [{"ref": 1, "status": "complete", "publicScore": "33.6252",
+          "description": "sha256=" + STATE_SHA[:12]}],
+        top=[{"team": "Entangled Team", "score": "35.60678"}],
+    )
+    probe["degraded"] = True
+    probe["carried_forward_from"] = {"my_submissions": "2026-12-08T18:46:14Z"}
+    probe["section_probed_at_utc"] = {"my_submissions": "2026-12-08T18:46:14Z"}
+    snap = ledger.build_snapshot(probe=probe, state=None, verified_sha12=[STATE_SHA[:12]],
+                                 generated_at_utc="2026-12-09T12:00:00Z")
+    assert snap["my_submissions"]["today_count"] is None
+    assert snap["my_submissions"]["today_utc"] is None
+    assert snap["evidence_freshness"]["my_submissions_stale"] is True
+    assert "Stale evidence warning" in ledger.render_markdown(snap)
+
+
 def test_render_markdown_states_target_not_achieved_and_flags_local_numbers():
     probe = _probe([{"ref": 1, "status": "complete", "publicScore": "33.6252",
                      "description": "sha256=" + STATE_SHA[:12]}],

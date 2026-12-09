@@ -272,12 +272,17 @@ def test_fetch_top_kernels_filters_paginates_dedups_and_unpacks(tmp_path: Path) 
     ks_refs = [k["ref"] for k in manifest["auxiliary_sources"]["kernels"]]
     assert ks_refs == ["aux_owner/aux-kernel"]  # u3/k-valid-2 skipped because already in top entries
 
-    # Bundle prep check (<450 MB, deduplicates and excludes redundant submission.zip)
+    # Bundle prep preserves the compressed archive instead of its redundant
+    # unpacked members, and audits that every top-10 file is represented.
     bundle_dir = tmp_path / "artifacts" / "top10_bundle"
     stats = prepare_bundle_dir(tmp_path, "analysis/top10_manifest.json", bundle_dir, max_bytes=10 * 1024 * 1024)
     assert stats["copied_files"] > 0
+    assert stats["coverage_complete"] is True
+    assert stats["covered_top10_file_count"] == stats["top10_file_count"]
     assert (bundle_dir / "downloads" / "top10" / "01_u1__k-valid-1" / "k-valid-1.ipynb").is_file()
-    assert not (bundle_dir / "downloads" / "top10" / "01_u1__k-valid-1" / "output" / "submission.zip").exists()
+    assert (bundle_dir / "downloads" / "top10" / "01_u1__k-valid-1" / "output" / "submission.zip").is_file()
+    assert not (bundle_dir / "downloads" / "top10" / "01_u1__k-valid-1" / "output" / "_unpacked" / "submission" / "dqi.kmb").exists()
+    assert (bundle_dir / "_bundle_report.json").is_file()
 
 
 def test_budget_tracker_enforces_total_and_disk_guards(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -345,6 +350,36 @@ def test_duplicate_submission_zip_skips_unpack_and_tracks_budget(tmp_path: Path)
     # Budget tracked both compressed zip and extracted bytes for k1
     expected_unpacked = len(b"INVSQRT_KMB_BYTES") + len(b"ANGLE0") + len(b"NPZ_PAYLOAD")
     assert client.budget.downloaded_bytes >= len(sub_zip) + expected_unpacked
+
+    # The evidence bundle keeps one copy of the duplicate archive and accounts
+    # for both entries without dropping the corrupt third archive's bytes.
+    manifest_path = tmp_path / "analysis" / "top10_manifest.json"
+    manifest_path.parent.mkdir(parents=True)
+    manifest_path.write_text(json.dumps({"entries": entries}), encoding="utf-8")
+    bundle = tmp_path / "artifacts" / "top10_bundle"
+    stats = prepare_bundle_dir(tmp_path, manifest_path, bundle, max_bytes=10 * 1024 * 1024)
+    assert stats["coverage_complete"] is True
+    assert len(stats["preserved_archives"]) == 2  # one valid duplicate + one corrupt
+    assert stats["covered_top10_file_count"] == stats["top10_file_count"]
+
+
+def test_bundle_never_hides_unpacked_files_when_archive_does_not_fit(tmp_path: Path) -> None:
+    manifest = tmp_path / "analysis" / "top10_manifest.json"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_text(json.dumps({"entries": []}), encoding="utf-8")
+    output = tmp_path / "downloads" / "top10" / "01_owner__kernel" / "output"
+    archive = output / "submission.zip"
+    archive.parent.mkdir(parents=True)
+    archive.write_bytes(_make_zip_bytes({"dqi.kmb": b"DQI" * 100}))
+    unpacked = output / "_unpacked" / "submission" / "dqi.kmb"
+    unpacked.parent.mkdir(parents=True)
+    unpacked.write_bytes(b"DQI" * 100)
+
+    bundle = tmp_path / "artifacts" / "top10_bundle"
+    stats = prepare_bundle_dir(tmp_path, manifest, bundle, max_bytes=1)
+    assert stats["coverage_complete"] is False
+    assert stats["preserved_archives"] == []
+    assert any(name.endswith("dqi.kmb") for name in stats["uncovered_top10_files"])
 
 
 def test_http_429_retry_backoff_and_retry_after(tmp_path: Path) -> None:

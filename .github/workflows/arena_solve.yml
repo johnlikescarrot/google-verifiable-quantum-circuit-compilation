@@ -16,14 +16,8 @@ name: Arena Solve
 # Every step writes a small JSON report so the run is auditable from the repo.
 
 on:
-  # Branch pushes let this workflow run before it is merged to `main` (GitHub only
-  # registers `workflow_dispatch` for workflow files present on the default branch).
-  push:
-    branches:
-      - "arena/b7637629-google-verifiable-quantum-circ"
-    paths:
-      - ".github/workflows/arena_solve.yml"
-      - "src/vqcc/portfolio_search.py"
+  # Dispatch explicitly: a push trigger on a session-specific branch either
+  # misses the active branch or starts expensive Kaggle work unexpectedly.
   workflow_dispatch:
     inputs:
       kernels:
@@ -64,7 +58,7 @@ on:
       budget_minutes:
         description: "Wall-clock budget for harvest + verification"
         required: false
-        default: "220"
+        default: "250"
         type: string
       brot_sweep:
         description: "Comma-separated dfthcsos brot re-quantisation targets ('' disables)"
@@ -128,6 +122,17 @@ jobs:
           mkdir -p probe artifacts
           python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 60 || \
             echo "::warning::probe failed"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("probe/kaggle_state.json")
+          if p.is_file():
+              d = json.loads(p.read_text())
+              ms = d.get("my_submissions") or {}
+              print(f"SOLVE probe today={ms.get('today_count')} best_public={ms.get('best_public_score')}")
+              lb = ((d.get("leaderboard") or {}).get("top") or [{}])[0]
+              print(f"SOLVE probe leader={lb.get('team')} {lb.get('score')}")
+          PY
 
       - name: Download competition essentials (kickmix + verifier sources)
         env:
@@ -200,12 +205,19 @@ jobs:
             --stage-a-shots-x "${{ inputs.stage_a_shots_x || '64' }}" \
             --stage-a-dqi-shots "${{ inputs.stage_a_dqi_shots || '102400' }}" \
             --stage-a-dfth-shots 4 \
-            --budget-minutes "${{ inputs.budget_minutes || '220' }}" \
-            --brot-sweep "${{ inputs.brot_sweep || '6,5,4,3' }}"
+            --budget-minutes "${{ inputs.budget_minutes || '250' }}" \
+            --realtime-log artifacts/portfolio_search.log \
+            --brot-sweep "${{ inputs.brot_sweep || '6,5,4,3' }}" \
+            --dqi-compact "1" \
+            --max-verifies-per-task 3
 
       - name: Portfolio search summary
         if: always()
         run: |
+          if [ -f artifacts/portfolio_search.log ]; then
+            echo "===== SOLVE progress ====="
+            tail -n 60 artifacts/portfolio_search.log || true
+          fi
           python - <<'PY'
           import json
           from pathlib import Path
@@ -276,6 +288,7 @@ jobs:
             artifacts/verification_summary.json
             artifacts/submission_result.json
             artifacts/portfolio_search.json
+            artifacts/portfolio_search.log
             harvest/harvest_report.json
             harvest/selection.json
             probe/kaggle_state.json
