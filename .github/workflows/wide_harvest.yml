@@ -1,0 +1,355 @@
+name: Wide Harvest (datasets + kernels) and Submit
+
+# The ten highest-scoring public *kernels* deduplicate to one portfolio, which is
+# why every harvest so far reproduced `33.62521` and stopped.  The circuit space
+# the leaderboard actually competes in is published as *datasets*
+# (`dqi.kmb.xz`, flat `dfthcsos__angle_k_*.kmb` families, multi-GB atlases), and
+# those were previously downloaded and then ignored: the ranker only scanned the
+# per-kernel output trees, and the client's 1.5 GiB / 3-minute guards skipped the
+# big sources.  This workflow fixes both ends of that:
+#
+#   1. harvest the top-N kernel outputs (as before),
+#   2. fetch an explicit, auditable list of public circuit datasets with a
+#      per-source and total byte budget,
+#   3. rank the *union* cross-product with the official verifiers
+#      (`vqcc.portfolio_search --extra-root downloads/datasets`),
+#   4. submit the best fully verified archive, guarded by the live best public
+#      score and the 5-per-UTC-day quota.
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernels:
+        description: "Top public kernels to harvest"
+        required: false
+        default: "25"
+        type: string
+      datasets:
+        description: "Comma-separated dataset refs to fetch (owner/slug)"
+        required: false
+        default: >-
+          heliosli/qcc-circuits-live,
+          maoxin123/qcc-dqi-392k-toffoli-decoder,
+          syed3000/vqcc-own-circuit-portfolio,
+          evgendvorkin/proba-2,
+          prvsiyan/vqcc-verified-best-of-circuits-1106a
+        type: string
+      max_source_gb:
+        description: "Per-dataset byte cap (GiB)"
+        required: false
+        default: "8"
+        type: string
+      max_total_gb:
+        description: "Total download cap (GiB)"
+        required: false
+        default: "14"
+        type: string
+      dataset_seconds:
+        description: "Wall-clock budget for dataset downloads (s)"
+        required: false
+        default: "4200"
+        type: string
+      max_portfolios:
+        description: "Maximum portfolios to re-verify end-to-end"
+        required: false
+        default: "40"
+        type: string
+      salts:
+        description: "Comma-separated verification salts (first one ranks)"
+        required: false
+        default: ",private-1,private-2"
+        type: string
+      dqi_shots:
+        description: "DQI shots for verification (official basis is 102400)"
+        required: false
+        default: "102400"
+        type: string
+      budget_minutes:
+        description: "Wall-clock budget for ranking + verification"
+        required: false
+        default: "300"
+        type: string
+      submit:
+        description: "Submit the best verified archive to Kaggle"
+        required: false
+        default: true
+        type: boolean
+      force:
+        description: "Submit even when the archive does not beat the live best score"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: wide-harvest
+  cancel-in-progress: false
+
+jobs:
+  wide-harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e . --no-deps
+
+      - name: Guard KAGGLE_API_TOKEN
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
+            exit 1
+          fi
+
+      - name: Report runner disk
+        run: df -h /home/runner /tmp | sed -n '1,5p'
+
+      - name: Restore competition binaries cache
+        uses: actions/cache/restore@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-v1
+          restore-keys: |
+            competition-binaries-
+
+      - name: Read-only Kaggle probe
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          mkdir -p probe artifacts
+          python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 60 || echo "::warning::probe failed"
+
+      - name: Download competition essentials (kickmix + verifier sources)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import KaggleClient
+
+          need = not Path("downloads/competition/kickmix/kickmix.so").is_file()
+          need = need or not Path("downloads/competition/verifiers/dfthcsos/verify.py").is_file()
+          if not need:
+              print("competition essentials already cached")
+              raise SystemExit(0)
+          c = KaggleClient(work_dir=".")
+          files = c.download_competition_essentials(output_dir="downloads")
+          print(f"downloaded {len(files)} competition files")
+          PY
+
+      - name: Save competition binaries cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: downloads/competition
+          key: competition-binaries-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Harvest top kernel outputs
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m vqcc.harvest \
+            --work-dir . \
+            --mode assets \
+            --limit "${{ inputs.kernels }}" \
+            --out-json harvest/harvest_report.json \
+            --selection-json harvest/selection.json || true
+
+      - name: Fetch named public circuit datasets
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m vqcc.dataset_fetch \
+            --work-dir . \
+            --datasets "${{ inputs.datasets }}" \
+            --max-source-gb "${{ inputs.max_source_gb }}" \
+            --max-total-gb "${{ inputs.max_total_gb }}" \
+            --max-seconds "${{ inputs.dataset_seconds }}" \
+            --out analysis/DATASET_FETCH.json
+
+      - name: Inventory the union component space
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from vqcc.dataset_components import Materializer, discover_components
+
+          roots = [p for p in (Path("downloads/datasets"), Path("downloads/kernels")) if p.exists()]
+          found = discover_components(roots, materializer=Materializer(cache_dir=Path("artifacts/_xz_cache")))
+          inv = {e["key"] for e in found["invsqrt"]}
+          dqi = {e["key"] for e in found["dqi"]}
+          dft = {e["key"] for e in found["dfthcsos"]}
+          summary = {
+              "roots": [str(r) for r in roots],
+              "unique_invsqrt": len(inv),
+              "unique_dqi": len(dqi),
+              "unique_dfthcsos": len(dft),
+              "dfthcsos_families": [
+                  {"source": e["source"], "angles": len(e["angles"])} for e in found["dfthcsos"]
+              ],
+          }
+          Path("analysis/DATASET_INVENTORY.json").write_text(json.dumps(summary, indent=2) + "\n")
+          print(json.dumps(summary, indent=2)[:4000])
+          PY
+
+      - name: Rank the union cross-product with the official verifiers
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          python -m vqcc.portfolio_search \
+            --work-dir . \
+            --report harvest/harvest_report.json \
+            --out artifacts/portfolio_search.json \
+            --stage-dir artifacts/_chosen_stage \
+            --out-zip artifacts/submission.zip \
+            --summary-out artifacts/verification_summary.json \
+            --max-portfolios "${{ inputs.max_portfolios }}" \
+            --salts "${{ inputs.salts }}" \
+            --stage-a-shots-x 64 \
+            --stage-a-dqi-shots "${{ inputs.dqi_shots }}" \
+            --stage-a-dfth-shots 4 \
+            --budget-minutes "${{ inputs.budget_minutes }}" \
+            --extra-root downloads/datasets \
+            --extra-root downloads/kernels
+
+      - name: Report ranking
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("artifacts/portfolio_search.json")
+          if not p.is_file():
+              print("::warning::no portfolio search report")
+              raise SystemExit(0)
+          d = json.loads(p.read_text())
+          print("unique components:", d.get("unique_components"))
+          print("best:", json.dumps(d.get("best"), indent=2)[:2000])
+          for row in (d.get("ranked") or [])[:15]:
+              print(f" {row.get('gm'):.5f} inv={str(row.get('invsqrt_sha'))[:10]} dqi={str(row.get('dqi_sha'))[:10]} dft={str(row.get('dfthcsos_sha'))[:10]}")
+          PY
+
+      - name: Gate and submit
+        if: inputs.submit
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, sys
+          from pathlib import Path
+          summary = Path("artifacts/verification_summary.json")
+          if not summary.is_file():
+              print("::warning::no verification summary; not submitting")
+              Path("artifacts/submission_result.json").write_text(json.dumps(
+                  {"submitted": False, "status": "no_verified_archive"}, indent=2) + "\n")
+              sys.exit(0)
+          s = json.loads(summary.read_text())
+          local = s.get("worst_salt_gm_score")
+          probe = Path("probe/kaggle_state.json")
+          best = None
+          if probe.is_file():
+              best = ((json.loads(probe.read_text()).get("my_submissions") or {})
+                      .get("best_public_score"))
+          print(f"local worst-salt GM={local} live best public={best} all_salts_pass={s.get('all_salts_pass')}")
+          if not s.get("all_salts_pass"):
+              Path("artifacts/submission_result.json").write_text(json.dumps(
+                  {"submitted": False, "status": "salts_failed", "local": local}, indent=2) + "\n")
+              sys.exit(0)
+          force = "${{ inputs.force }}" == "true"
+          if not force and local is not None and best is not None and float(local) <= float(best) + 1e-6:
+              print("::notice::archive does not beat the live best public score; skipping upload")
+              Path("artifacts/submission_result.json").write_text(json.dumps(
+                  {"submitted": False, "status": "skipped_no_improvement",
+                   "local_worst_salt_gm_score": local,
+                   "live_best_public_score": best}, indent=2) + "\n")
+          PY
+          if [ -f artifacts/submission_result.json ]; then
+            echo "gate: $(cat artifacts/submission_result.json)"
+            exit 0
+          fi
+          ARGS=(--zip artifacts/submission.zip
+                --state state/best_submission.json
+                --out artifacts/submission_result.json
+                --poll-timeout 2700
+                --summary artifacts/verification_summary.json)
+          if [ "${{ inputs.force }}" = "true" ]; then
+            ARGS+=(--ignore-quota)
+          fi
+          python -m vqcc.arena_submit "${ARGS[@]}" || echo "::warning::arena_submit reported a non-zero status"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wide-harvest
+          path: |
+            artifacts/submission.zip
+            artifacts/verification_summary.json
+            artifacts/portfolio_search.json
+            artifacts/submission_result.json
+            analysis/DATASET_FETCH.json
+            analysis/DATASET_INVENTORY.json
+            harvest/harvest_report.json
+            probe/kaggle_state.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Publish release
+        if: always() && hashFiles('artifacts/submission.zip') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          SHA12="$(sha256sum artifacts/submission.zip | cut -c1-12)"
+          GM="$(python -c "import json,os; p='artifacts/verification_summary.json'; print(json.load(open(p)).get('worst_salt_gm_score','n/a') if os.path.exists(p) else 'n/a')" || echo n/a)"
+          SCORE="$(python -c "import json,os; p='artifacts/submission_result.json'; print(json.load(open(p)).get('public_score') if os.path.exists(p) else None)" || echo None)"
+          TAG="wide-${SHA12}"
+          NOTES="sha256=${SHA12} local_worst_salt_gm=${GM} kaggle_public=${SCORE} source=wide-harvest(datasets+kernels)"
+          FILES="artifacts/submission.zip"
+          for f in artifacts/verification_summary.json artifacts/portfolio_search.json artifacts/submission_result.json analysis/DATASET_FETCH.json analysis/DATASET_INVENTORY.json; do
+            [ -f "$f" ] && FILES="$FILES $f"
+          done
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES --title "Wide harvest candidate ${SHA12} (local GM ${GM}, kaggle ${SCORE})" --notes "$NOTES" --prerelease
+          fi
+
+      - name: Commit small reports
+        if: always()
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- probe/kaggle_state.json harvest/selection.json analysis/DATASET_FETCH.json \
+            analysis/DATASET_INVENTORY.json analysis/PORTFOLIO_SEARCH.md state/best_submission.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "no report changes"
+            exit 0
+          fi
+          git commit -m "chore(wide-harvest): dataset inventory + portfolio ranking [skip ci]"
+          for i in 1 2 3; do
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+          done
+          echo "::warning::could not push reports"
