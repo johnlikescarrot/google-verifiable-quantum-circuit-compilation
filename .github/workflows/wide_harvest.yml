@@ -156,8 +156,27 @@ jobs:
           print(f"downloaded {len(files)} competition files")
           PY
 
+      - name: Assert verifier sources are complete
+        run: |
+          set -euo pipefail
+          missing="$(python - <<'PY'
+          from pathlib import Path
+          from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES
+          root = Path("downloads/competition")
+          missing = [n for n in COMPETITION_ESSENTIAL_FILES
+                     if not (root / n).is_file() or (root / n).stat().st_size == 0]
+          print(" ".join(missing))
+          PY
+          )"
+          if [ -n "$missing" ]; then
+            echo "::error::downloads/competition is incomplete: $missing"
+            echo "COMPETITION_BUNDLE_COMPLETE=false" >> "$GITHUB_ENV"
+            exit 1
+          fi
+          echo "COMPETITION_BUNDLE_COMPLETE=true" >> "$GITHUB_ENV"
+
       - name: Save competition binaries cache
-        if: always()
+        if: always() && env.COMPETITION_BUNDLE_COMPLETE == 'true'
         uses: actions/cache/save@v4
         with:
           path: downloads/competition

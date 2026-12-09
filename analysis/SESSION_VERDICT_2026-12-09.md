@@ -202,3 +202,42 @@ account already submitted. I merged all outstanding PRs, documented the state
 truthfully, and dispatched the one unmeasured lever.
 
 **No `submission.zip` scoring above `35.60678` was produced, and none is claimed.**
+
+## 10. Root cause of the solver outage, and the fix (added after dispatch)
+
+The `wide_harvest` run I dispatched (48322958997) reproduced blocker 1 exactly:
+step 9 `Download competition essentials` **failed**, and steps 11–16 (harvest,
+dataset fetch, inventory, ranking, gate, submit) were all **skipped**. The
+committed `analysis/DOWNLOAD_DIAG.txt` names the cause:
+
+```
+missing 15 essential competition files: ['verifiers/dfthcsos/verify.py', ...]
+download_competition_essentials attempt 1..4 failed:
+  HTTPError: 429 ... CompetitionApiService/DownloadDataFile
+```
+
+It is **not** a quota wall — it is a cache-poisoning loop:
+
+1. `download_competition_essentials` needs **18** files; a 429 on any one raises.
+2. The save step had `if: always()`, so it stored the *partial* tree under the
+   static key `competition-binaries-v1`. Every such cache in the repo is
+   **61 MB** — `kickmix.so` plus the FCIDUMP, and *none* of the 15 verifier
+   modules.
+3. `actions/cache/restore` with a static key is immutable, so every later run
+   restores that 61 MB snapshot, finds `verifiers/…/verify.py` missing, and
+   re-enters the download path — where the next 429 skips the whole solve.
+
+That is why eight consecutive `Arena Solve` runs found nothing: the poisoned
+cache is what they started from.
+
+**Fix** (this branch): both solver workflows now run an
+`Assert verifier sources are complete` step that validates
+`downloads/competition` against `COMPETITION_ESSENTIAL_FILES` (the single source
+of truth), and the cache save is gated on
+`env.COMPETITION_BUNDLE_COMPLETE == 'true'` instead of `always()`. A partial
+download is still resumed by the next run via the Actions cache, but it can no
+longer *become* the cache. `tests/test_competition_cache_contract.py` pins the
+invariant so the regression cannot come back.
+
+Nothing in this section changes a score: it makes the harness able to reach the
+verifiers at all.
