@@ -29,7 +29,7 @@ ______________ test_workflows_yaml_wiring_and_security_contracts _______________
         # Core pipeline workflows are mandatory; additional research workflows are
         # allowed but every workflow must parse and pass the secret scan below.
         assert core_files <= actual_files, sorted(core_files - actual_files)
-    
+
         parsed: dict[str, dict] = {}
         raw_texts: dict[str, str] = {}
         for fname in sorted(actual_files):
@@ -38,8 +38,8 @@ ______________ test_workflows_yaml_wiring_and_security_contracts _______________
 >           data = yaml.safe_load(text)
                    ^^^^^^^^^^^^^^^^^^^^
 
-tests/test_acceptance_e2e.py:761: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_acceptance_e2e.py:761:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/__init__.py:125: in safe_load
     return load(stream, SafeLoader)
            ^^^^^^^^^^^^^^^^^^^^^^^^
@@ -55,16 +55,16 @@ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/parser.py:98: in check_event
     self.current_event = self.state()
                          ^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 self = <yaml.loader.SafeLoader object at 0x7938535bd1d0>
 
     def parse_document_start(self):
-    
+
         # Parse any extra document end indicators.
         while self.check_token(DocumentEndToken):
             self.get_token()
-    
+
         # Parse an explicit document.
         if not self.check_token(StreamEndToken):
             token = self.peek_token()
@@ -77,15 +77,8 @@ self = <yaml.loader.SafeLoader object at 0x7938535bd1d0>
                         self.peek_token().start_mark)
 E               yaml.parser.ParserError: expected '<document start>', but found '<scalar>'
 E                 in "<unicode string>", line 1, column 3:
-E                   """Top-10 ingest + refresh: downlo ... 
+E                   """Top-10 ingest + refresh: downlo ...
 E                     ^
 
 /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/yaml/parser.py:171: ParserError
-=========================== short test summary info ============================
-FAILED tests/test_acceptance_e2e.py::test_workflows_yaml_wiring_and_security_contracts - yaml.parser.ParserError: expected '<document start>', but found '<scalar>'
-  in "<unicode string>", line 1, column 3:
-    """Top-10 ingest + refresh: downlo ... 
-      ^
-1 failed, 469 passed, 7 deselected in 67.26s (0:01:07)
-=======
-no test diag captured
+=========================== short test summary info =====================
