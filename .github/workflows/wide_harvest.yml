@@ -141,6 +141,7 @@ jobs:
       - name: Ensure the competition bundle is complete (all essentials)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -uo pipefail
           python -m vqcc.comp_bundle status
@@ -149,7 +150,9 @@ jobs:
             echo "competition essentials complete in cache"
           else
             echo "::warning::cache partial; downloading the missing essentials"
-            python - <<'PY'
+            ok=0
+            for attempt in 1 2 3 4; do
+              if python - <<'PY'
           from pathlib import Path
           from vqcc.kaggle_client import COMPETITION_ESSENTIAL_FILES, KaggleClient
 
@@ -160,8 +163,28 @@ jobs:
           files = c.download_competition_essentials(output_dir="downloads")
           print(f"downloaded {len(files)} competition files")
           PY
-            python -m vqcc.comp_bundle assert || \
-              echo "::warning::bundle still incomplete (Kaggle 429?); downstream steps may degrade"
+              then ok=1; break; fi
+              echo "::warning::essentials pass ${attempt} failed (bad/expired token or HTTP 429)"
+              sleep $((30 * attempt))
+            done
+            if ! python -m vqcc.comp_bundle assert; then
+              # The verifier tree is tiny and also published as a Release asset, so a
+              # dead Kaggle token need not block verification-only runs.
+              echo "::warning::restoring the verifier tree from the verifier-bundle release"
+              rm -rf /tmp/vb && mkdir -p /tmp/vb
+              gh release download verifier-bundle --pattern 'verifier-bundle.tar.gz' --dir /tmp/vb --clobber || true
+              if [ -f /tmp/vb/verifier-bundle.tar.gz ]; then
+                tar xzf /tmp/vb/verifier-bundle.tar.gz -C /tmp/vb
+                SRC="$(find /tmp/vb -type d -name verifiers -print -quit)"
+                if [ -n "${SRC}" ]; then
+                  mkdir -p downloads/competition
+                  cp -a "${SRC}" downloads/competition/
+                  echo "restored verifier tree from ${SRC}"
+                fi
+              fi
+              python -m vqcc.comp_bundle assert || \
+                echo "::warning::bundle still incomplete (Kaggle auth/429); downstream steps may degrade"
+            fi
           fi
 
       - name: Save competition bundle cache (complete key only)
