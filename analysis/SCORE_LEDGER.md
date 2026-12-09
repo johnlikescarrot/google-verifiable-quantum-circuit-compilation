@@ -1,14 +1,15 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-09T14:48:00Z`
-- Probe taken (UTC): `2026-12-09T14:47:46.883996+00:00`
+- Generated (UTC): `2026-12-09T15:20:25Z`
+- Probe taken (UTC): `2026-12-09T15:20:10.851212+00:00`
 - **Warning: probe data is degraded; carried-forward sources are not current.**
-  - `code_entries` last observed (UTC): `2026-12-09T14:43:46.763369+00:00`
-  - `code_frontier` last observed (UTC): `2026-12-09T14:43:46.763369+00:00`
-  - `leaderboard` last observed (UTC): `2026-12-09T14:43:46.763369+00:00`
-  - `my_submissions` last observed (UTC): `2026-12-09T14:43:46.763369+00:00`
+  - `code_entries` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`
+  - `code_frontier` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`
+  - `leaderboard` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`
+  - `my_submissions` last observed (UTC): `2026-12-09T14:19:14.381358+00:00`
 - Target GM: `35.60678`
 - Target achieved (verified only): `NO`
+- **Stale evidence warning:** Kaggle probe degraded; carried sections: `code_entries, code_frontier, leaderboard, my_submissions`. Historical scores remain evidence, but stale quota fields are suppressed.
 
 ## Best claim
 
