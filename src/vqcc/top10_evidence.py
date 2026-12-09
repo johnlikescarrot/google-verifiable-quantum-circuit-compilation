@@ -446,13 +446,22 @@ re-hash every blob and validate every entry reference.
     }
 
 
-def verify_stage(stage_dir: Path | str) -> dict[str, Any]:
-    """Re-hash staged blobs and validate all per-entry references."""
+def verify_stage(stage_dir: Path | str, *, verify_unpacked: bool = True) -> dict[str, Any]:
+    """Re-hash staged blobs and validate all per-entry references.
+
+    ``verify_unpacked`` decompresses every member represented by a raw
+    ``submission.zip`` and compares it with the unpacked-file hash recorded in
+    the inventory.  This is intentionally opt-out for extremely large packs:
+    central-directory size/CRC checks still run, but full member decompression
+    can be disabled when the staged bytes have already been stream-verified.
+    """
     stage = Path(stage_dir).resolve()
     manifest = json.loads((stage / "manifest.json").read_text(encoding="utf-8"))
     errors: list[str] = []
     checked = 0
     checked_bytes = 0
+    member_checked = 0
+    member_bytes = 0
     for blob in manifest.get("blobs", []):
         path = stage / str(blob["path"])
         expected = str(blob["sha256"])
@@ -479,6 +488,20 @@ def verify_stage(stage_dir: Path | str) -> dict[str, Any]:
             try:
                 with zipfile.ZipFile(stage / str(container_blob)) as archive:
                     info = archive.getinfo(str(member))
+                    if verify_unpacked:
+                        actual_digest = hashlib.sha256()
+                        size = 0
+                        with archive.open(str(member)) as handle:
+                            for chunk in iter(lambda: handle.read(4 * 1024 * 1024), b""):
+                                actual_digest.update(chunk)
+                                size += len(chunk)
+                        member_checked += 1
+                        member_bytes += size
+                        expected_digest = item.get("sha256")
+                        if expected_digest is not None and actual_digest.hexdigest() != str(expected_digest):
+                            errors.append(f"{entry.get('ref')}: unpacked member sha256 mismatch for {member}")
+                        if item.get("size_bytes") is not None and size != int(item["size_bytes"]):
+                            errors.append(f"{entry.get('ref')}: unpacked member size mismatch for {member}")
             except (KeyError, OSError, zipfile.BadZipFile) as exc:
                 errors.append(f"{entry.get('ref')}: cannot read {member} from {container_blob}: {exc}")
                 continue
@@ -492,6 +515,9 @@ def verify_stage(stage_dir: Path | str) -> dict[str, Any]:
         "ok": not errors,
         "blobs_checked": checked,
         "bytes_checked": checked_bytes,
+        "unpacked_members_checked": member_checked,
+        "unpacked_member_bytes": member_bytes,
+        "unpacked_verification": "full" if verify_unpacked else "metadata",
         "errors": errors,
     }
 
@@ -517,6 +543,11 @@ def build_parser() -> argparse.ArgumentParser:
     verify = sub.add_parser("verify", help="verify a staged evidence pack")
     verify.add_argument("--stage-dir", type=Path, default=Path("artifacts/top10_complete"))
     verify.add_argument("--out", type=Path, default=None)
+    verify.add_argument(
+        "--metadata-only",
+        action="store_true",
+        help="skip decompressing unpacked submission members (default verifies full member hashes)",
+    )
     return parser
 
 
@@ -541,7 +572,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(summary, indent=2))
         return 0 if verification["ok"] and summary["missing_file_count"] == 0 else 1
     if args.command == "verify":
-        report = verify_stage(args.stage_dir)
+        report = verify_stage(args.stage_dir, verify_unpacked=not args.metadata_only)
         if args.out is not None:
             _write_json(args.out, report)
         print(json.dumps(report, indent=2))

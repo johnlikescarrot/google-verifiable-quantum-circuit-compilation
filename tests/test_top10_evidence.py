@@ -133,3 +133,41 @@ def test_verify_detects_corrupt_blob(tmp_path: Path) -> None:
     report = verify_stage(stage)
     assert report["ok"] is False
     assert any("sha256 mismatch" in error for error in report["errors"])
+
+
+def test_verify_hashes_unpacked_members_and_supports_metadata_only(tmp_path: Path) -> None:
+    manifest = _manifest(tmp_path, include_second=False)
+    inventory = build_inventory(tmp_path, manifest)
+    stage = tmp_path / "stage"
+    stage_evidence(tmp_path, manifest, stage, inventory=inventory)
+
+    # A valid ZIP can carry a member whose bytes differ from the unpacked tree.
+    raw_zip = next((stage / "blobs").glob("*/submission.zip"))
+    staged = json.loads((stage / "manifest.json").read_text(encoding="utf-8"))
+    unpacked_record = next(
+        item for item in staged["entries"][0]["files"] if item["role"] == "unpacked_submission"
+    )
+    container = tmp_path / unpacked_record["container"]
+    with zipfile.ZipFile(container, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("dqi.kmb", b"tampered")
+    raw_zip.write_bytes(container.read_bytes())
+    old_blob = stage / unpacked_record["container_blob"]
+    old_blob.write_bytes(container.read_bytes())
+    for blob in staged["blobs"]:
+        if blob["path"] == unpacked_record["container_blob"]:
+            blob["sha256"] = hashlib.sha256(container.read_bytes()).hexdigest()
+            blob["size_bytes"] = container.stat().st_size
+    for item in staged["entries"][0]["files"]:
+        if item.get("container_member_crc32") is not None:
+            # Keep directory metadata accurate while deliberately retaining the
+            # original unpacked hash recorded from the on-disk tree.
+            item["container_member_crc32"] = f"{zipfile.ZipFile(container).getinfo('dqi.kmb').CRC:08x}"
+    (stage / "manifest.json").write_text(json.dumps(staged), encoding="utf-8")
+    report = verify_stage(stage)
+    assert report["ok"] is False
+    assert report["unpacked_members_checked"] == 1
+    assert any("unpacked member sha256 mismatch" in error for error in report["errors"])
+
+    metadata = verify_stage(stage, verify_unpacked=False)
+    assert metadata["unpacked_members_checked"] == 0
+    assert metadata["unpacked_verification"] == "metadata"
