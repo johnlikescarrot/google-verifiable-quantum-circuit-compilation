@@ -297,7 +297,13 @@ jobs:
                   {"submitted": False, "status": "salts_failed", "local": local}, indent=2) + "\n")
               sys.exit(0)
           force = "${{ inputs.force }}" == "true"
-          if not force and local is not None and best is not None and float(local) <= float(best) + 1e-6:
+          from vqcc.evidence import latest_snapshot_age_seconds, snapshot_is_stale
+
+          state = json.loads(probe.read_text()) if probe.is_file() else None
+          age = latest_snapshot_age_seconds(state)
+          stale = snapshot_is_stale(state)
+          print(f"probe snapshot age={age}s stale={stale}")
+          if not force and not stale and local is not None and best is not None and float(local) <= float(best) + 1e-6:
               print("::notice::archive does not beat the live best public score; skipping upload")
               Path("artifacts/submission_result.json").write_text(json.dumps(
                   {"submitted": False, "status": "skipped_no_improvement",
