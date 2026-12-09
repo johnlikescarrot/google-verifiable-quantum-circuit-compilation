@@ -62,3 +62,22 @@ Local worst-salt GM `33.62501924877879` for archive `38c9c78a3a5d`. This is the 
 ## How to read this
 
 Only a `verified` claim may be compared with the leaderboard: it requires a Kaggle `COMPLETE` score whose archive SHA-12 is published in a Release with a readable `verification_summary.json`. Everything else in this repository (local worst-salt GM, notebook titles, claimed scores in `top10_manifest.json`) is an estimate.
+
+## 2026-12-09 — PR triage record (this session, `arena/da1771c8`)
+
+There are five concurrent agent sessions on this repository. Their open PRs were
+audited and merged in score order. The only one carrying a pipeline change (114)
+cannot merge: its `src/vqcc/portfolio_search.py` hunk is applied on top of a base
+where `load_components(...)` is called with an `extra_roots` keyword, i.e. the
+branch was written before PR 106/111 landed that signature.
+
+| PR | Head | Scope | Action |
+| ---: | :--- | :--- | :--- |
+| 114 | `f275cbb9` | dataset components + `wide_harvest` + `portfolio_search --extra-root` | **cannot merge — conflicted** |
+| 112 | `87b80c3f` | tests + evidence audit docs + ledger refresh | stale `portfolio_search` hunk, **conflicted** |
+| 116 | `a88b80d2` | study doc only | mergeable (unstable checks) |
+| 113 | `d0deece0` | study doc only | mergeable (unstable checks) |
+| 115 | `a7828a66` | study doc only | mergeable (CLEAN) |
+
+None of these PRs, and none of the Releases in this repository, reports a Kaggle
+`publicScore > 35.60678`. The verified account best remains `33.62520`.
