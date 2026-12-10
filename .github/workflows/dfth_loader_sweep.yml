@@ -188,7 +188,18 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/loader_input
           gh release download "${TAG}" -p submission.zip -D artifacts/loader_input --clobber
-          gh release download "${TAG}" -p verification_summary.json -D artifacts/loader_input --clobber
+          # Releases are published by several different workflows and the summary
+          # asset is named either `verification_summary.json` or
+          # `verification_summary.release.json`. Resolve whichever exists instead of
+          # failing the whole run on an asset-name detail.
+          if ! gh release download "${TAG}" -p verification_summary.json -D artifacts/loader_input --clobber 2>/dev/null; then
+            gh release download "${TAG}" -p 'verification_summary*.json' -D artifacts/loader_input --clobber
+          fi
+          if [ ! -f artifacts/loader_input/verification_summary.json ]; then
+            ALT="$(ls artifacts/loader_input/verification_summary*.json 2>/dev/null | head -1)"
+            [ -n "${ALT}" ] && cp "${ALT}" artifacts/loader_input/verification_summary.json
+          fi
+          test -s artifacts/loader_input/verification_summary.json
           sha256sum artifacts/loader_input/submission.zip
           python - <<'PY'
           import json
