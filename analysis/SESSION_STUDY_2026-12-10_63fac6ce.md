@@ -1,0 +1,219 @@
+# Whole-repository study, top-10 campaign, and record attempt — 2026-12-10
+
+Branch `arena/63fac6ce-google-verifiable-quantum-circ` (base `3799b7c`).
+Every number below is either a file fact in this repository, an arithmetic
+identity of the official cost model, or a GitHub Actions observation recorded
+in `probe/`, `analysis/`, or the run list cited inline.
+
+---
+
+## 1. Headline
+
+| claim | value | evidence |
+| :--- | :--- | :--- |
+| Live leaderboard #1 (record to beat) | **`35.66331`** — Entangled Team, `2026-12-09T23:50:50Z` | fresh authenticated probe `probe/kaggle_state.json` (run on `main`, `2026-12-10T03:16:49Z`) |
+| Our best Kaggle-confirmed score | `33.62520` (9 × `COMPLETE`) | `analysis/SCORE_LEDGER.md`, refs `59500120 … 59526548` |
+| Our best local worst-salt GM (4/4 salts) | `33.62514367` (archive `f0585759e2f1`) | `state/best_submission.json` |
+| Gap to the record | cost product **−16.18 %** (`×1.1931` ratio product) | `(35.66331/33.62520)³ = 1.19308` |
+| Kaggle credential | **healthy** — `both_transports_ok` | `analysis/KAGGLE_AUTH_DIAG.json` (`2026-12-10T03:14:39Z`) |
+| Today's quota (2026-12-10 UTC) | `0 / 5` used at probe time | `probe/kaggle_state.json` `my_submissions` |
+| Public-corpus ceiling (recombination) | ≈ `33.62521` (previous harvest) → re-measured this session | §4 |
+
+The `35.66331` threshold in the task is **confirmed as the current public
+record**, not a stale figure: the fresh probe shows Entangled Team moved from
+`35.60678` (2026-12-08) to `35.66331` on 2026-12-09T23:50Z, and Z³C¹oherence
+to `35.57662`.
+
+---
+
+## 2. Repository anatomy (complete examination)
+
+### 2.1 Workflow layer — `.github/workflows/` (47 workflows)
+
+| class | workflows | role in this session |
+| :--- | :--- | :--- |
+| Top-10 acquisition | `download_top10`, `archive_top10_complete`, `top10_ingest`, `harvest_top10`, `wide_harvest` | **`archive_top10_complete` dispatched** (run `48463024048`) — downloads all ten entries + every listed output into a content-addressed pack |
+| Build / verify | `build_and_optimize`, `build_verify_submit`, `stage1_submit_verified`, `stage2_top10_harvest`, `arena_solve`, `apex_submit` | **`stage2_top10_harvest` dispatched** (run `48464785020`) — deep harvest → rebuild consensus portfolio → 4-salt official verification → always-submit |
+| Record lever | `final_push` | **dispatched** (run `48464859676`) — measures the `dfthcsos` ANGLE loader with the official model, re-verifies if bit-exact & cheaper, then always-submits |
+| Submit / guard | `submit_and_sync`, `submit_best_archive`, `submit_verified_archive`, `arena_submit_pipeline` | monotonic + quota guard path (`vqcc.submission_guard`) |
+| Evidence | `probe_kaggle`, `kaggle_auth_*`, `truth_refresh`, `ledger_evidence`, `pr_ranking` | probe + ledger + PR ranking refreshed this session |
+| CI | `ci`, `diag_tests` | unit/integration tests on 3.13/3.14 |
+
+### 2.2 Source layer — `src/vqcc/` (≈27 k lines)
+
+- **Kaggle I/O**: `kaggle_client` (Bearer + SDK dual transport, pagination,
+  429 backoff), `kaggle_auth` (token materialisation + diagnosis).
+- **Harvest**: `harvest`, `portfolio_search`, `top10_evidence`,
+  `top10_ingest`, `dataset_fetch` — SHA-256 dedupe of every published
+  artifact, cross-product portfolio selection, per-component official
+  verification.
+- **Optimizers**: `optimizers/invsqrt_opt` (2.2 k), `dqi_opt` (1.1 k),
+  `dfthcsos_opt` (3.3 k) — gauge sweeps, SLSQP weight refits, bilinear-ANF
+  loader compiler (`synthesize_anf_table`, `best_anf_plan`, `ANF_J_SWEEP`),
+  `brot` re-quantisation (`requantize_angle_words`), dead-word alignment.
+- **Metric truth**: `score_model` (reproduces all three official costs to
+  ≤1.3e-6 relative), `dfth_cost` (calibrated `J`-aware loader pricing,
+  `FRONTIER_MEASURED` identity), `dfth_lambda`, `metric_sensitivity`.
+- **Verification**: `verifier_runner` — the three official verifiers on
+  salts `["", "private-1", "private-2", "private-3"]`, strict margins.
+- **Packaging/submission**: `build_submission` (exact member-set packer),
+  `submission_guard` (multi-salt gate, monotonic gate, daily-quota
+  reservation), `arena_submit` (always-submit uploader with duplicate-SHA
+  refusal), `record_round` (measure → select → verify → submit → record).
+- **Evidence**: `ledger`, `verified_archives`, `release_picker`,
+  `pr_ranking`, `repo_sync` (secret- and size-safe sync).
+
+### 2.3 State layer
+
+- `state/best_submission.json` — monotonic state: best Kaggle `33.6252`,
+  best local worst-salt GM `33.62514367`, full submission history.
+- `probe/kaggle_state.json` — live leaderboard/quota snapshot (refreshed
+  this session).
+- `analysis/SCORE_LEDGER.md` — the authority for every score claim, with
+  evidence classes `verified` / `unverified` / `local_only`.
+- `analysis/PR_RANKING.md` — PR merge order by archive score (tier A/B/C).
+
+---
+
+## 3. Scoring contract (exact)
+
+```
+GM = ( REF_invsqrt/C_invsqrt · REF_dqi/C_dqi · REF_dfthcsos/C_dfthcsos )^(1/3)
+REF = { invsqrt: 2076774.233715282, dqi: 24439463583672.93, dfthcsos: 3355599588.3155365 }
+```
+
+Incumbent frontier portfolio (measured, `analysis/PER_TASK_BREAKDOWN.md`):
+
+| task | cost | ratio | binding structure |
+| :--- | ---: | ---: | :--- |
+| `invsqrt` | 60 127.786 | 34.539 | `Q=36`, 1433 Toffoli-like, 1670 Toffoli-equivalents |
+| `dqi` | 3.05026837e11 | 80.122 | `R=1.19126` (floor), `Q=900`, `T=316 116` |
+| `dfthcsos` | 2.44258788e8 | 13.738 | `λ_eff=46.8615`, `T=12 870`, `Q=405` |
+
+**Record arithmetic (35.66331):** required cost-product multiplier
+`1.193082` ⇒ **−16.183 %** total cost. Single-task equivalents:
+
+| single-task route | threshold |
+| :--- | ---: |
+| `invsqrt` alone | 60 127.8 → ≤ 49 689 (−16.18 %) |
+| `dqi` alone | 3.05027e11 → ≤ 2.55640e11 (−16.18 %; `Q: 900 → 820`) |
+| `dfthcsos` alone | 2.44259e8 → ≤ 2.04727e8 (−16.18 %) |
+| all three | −5.73 % each |
+
+Acceptance gates (a violation rejects, not degrades): `invsqrt` scratch-clean
++ `2^-24/√x`; `dqi` syndrome restored + no `Z_POW` + zero failures;
+`dfthcsos` `error_1,error_2 < 0.020`, `Λ > 49.0`, `E_gap > 3.914898`,
+`max Q ≤ 128`.
+
+---
+
+## 4. Top-10 corpus — what "the 10 highest-scoring submissions" contain
+
+### 4.1 Previous complete harvest (2026-12-09, 3.21 GB, 10/10 entries)
+
+`analysis/ANALYSIS_REPORT.md` + `analysis/top10_manifest.json`:
+
+- claimed scores: `33.62524 ×6`, `33.530348`, `33.29009`, `22.009`, `21.37712`;
+- after SHA-256 dedupe the entire corpus collapses to **one portfolio**:
+  1 × `invsqrt`, 1 × `dqi`, 3 × `dfthcsos` weight sets (one frontier-grade);
+- therefore **recombination ceiling ≈ 33.62521** — repackaging cannot reach
+  35.66331 (measured three times: 12-07, 12-08, 12-09).
+
+### 4.2 What changed since (fresh probe, 2026-12-10)
+
+The live `code_frontier` now shows new public kernels that postdate the last
+harvest:
+
+| kernel | claim | note |
+| :--- | ---: | :--- |
+| `ozertuu/google-quantum-ai-vqcc-33-63185-sota-apex` | `33.63185` | last run `2026-12-10T02:24Z`, 114 votes |
+| `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader` | `33.632` | "3,220-CCX chemistry loader" |
+
+If either output carries a materially better artifact, the fresh harvest run
+this session will pick it up (both the `archive_top10_complete` pack and the
+Stage-2 deep harvest re-list the code page live). Even a `33.632` result
+would be a new account best (`+0.007`), though still `−2.03` from the record.
+
+### 4.3 This session's acquisition runs
+
+| run | workflow | status | product |
+| --- | --- | --- | --- |
+| `48463024048` | `Archive Complete Top-10 Kaggle Submissions` | dispatched `03:16Z` | complete content-addressed pack (`blobs/<sha256>/…`, `entries/<rank>_…/FILES.json`, readable `research/top10/<run>/` committed to this branch) |
+| `48464785020` | `Stage 2 - Deep Top-10 Harvest, Verify, Always Submit` | dispatched `03:29Z` | deep download incl. published `submission.zip` members → pool inventory → consensus rebuild → 4-salt verify → **always-submit** |
+| `48464859676` | `Final Push (measure ANGLE → verify → submit → record)` | dispatched `03:30Z` | official ANGLE-loader measurement on the best release; bit-exact cheaper family ⇒ new candidate; always-submit |
+
+---
+
+## 5. Lever audit — what could produce −16.18 %
+
+Ranked by measured/derived GM if realised (from
+`analysis/STUDY_AND_CEILING_2026-12-09.md`, `analysis/STRUCTURAL_LEVERS_2026-12-09.md`,
+`analysis/LOADER_FRONTIER.md`):
+
+| # | lever | GM if realised | status |
+| ---: | :--- | ---: | :--- |
+| 1 | `ANGLE_k` loader re-synthesis (mean per-shot Toffolis = 50.1 % of `T_total`) | up to **35.66+** (−15.8 % on `T_total` alone = the record) | machinery shipped (`synthesize_anf_table`, `best_anf_plan`, `angle_measure`); **measurement run this session** (`final_push`) |
+| 2 | `dqi Q: 900 → 820` | 35.66 at `Q=820` | blocked: 840 syndrome wires fixed by RS(4095,4025), only ~60 workspace qubits of headroom (measured: `Q→840` ⇒ 35.21) |
+| 3 | `dfthcsos brot: 7 → 5/4` | 34.45 / 34.88 | accuracy wall: incumbent `error_2 = 0.0199999999` vs `0.020`; `brot=6` measured to break the wall — but now *measurable*, not assumed (fixed `_synthesize_angle_family`) |
+| 4 | `dfthcsos J: 5 → 3` (zero accuracy risk) | ≈ 33.99 (`−3.46 %` cost) | shipped (`loader_sweep`, `ANF_J_SWEEP`); needs re-synthesised family to keep mean Toffoli count |
+| 5 | `λ_eff` refit (`Λ 282 → 200.9`) | 35.61 | measured shut: `E_gap`/`Λ` anti-correlated through the same variables; every `H2_I` route measured worse |
+| 6 | `dqi T: 316 116 → 266 000` | 35.2 | needs a new Chien/Forney GF(2¹²) inverse family — days of `kickmix` work, no builder |
+| 7 | `invsqrt Q: 36 → 31` | 36.4 | blocked: 22-qubit `x` + clean scratch; compact synthesiser measured 22.7× worse |
+| 8 | public-corpus recombination | ≤ 33.62521 | **closed (measured)** — 1×1×3 unique artifacts |
+
+Combinations from the calibrated model that clear `35.66331`:
+`dqi Q→840 + brot 7→5 ⇒ 36.07`, `dqi Q→864 + brot 7→4 ⇒ 35.85` — each needs
+the blocked lever plus the unmeasured accuracy wall, i.e. both hard parts at
+once. **Lever 1 is the only single lever whose ceiling clears the record and
+whose machinery exists today**, which is why `final_push` is in this batch.
+
+---
+
+## 6. Execution plan (this session) and results
+
+| # | action | run | result |
+| ---: | :--- | --- | :--- |
+| 1 | Diagnose credential | `48462967912` (auth probe) + `main` diag | ✅ `both_transports_ok` — token healthy, 401 blocker from 12-09 is gone |
+| 2 | Fresh state probe (leaderboard/quota) | `48463145307` | ✅ record `35.66331` confirmed; `0/5` quota today |
+| 3 | **Download ALL 10 highest-scoring submissions** | `48463024048` archive-complete | ⏳ running |
+| 4 | **Build `submission.zip` + verify + ALWAYS submit** | `48464785020` stage-2 deep harvest | ⏳ queued |
+| 5 | **Record lever: ANGLE measure → verify → submit** | `48464859676` final-push | ⏳ queued |
+| 6 | In-depth analysis | this document + `analysis/` | ✅ |
+| 7 | Open/merge PR, rank PRs by `submission.zip` score | `pr_ranking` + `gh pr merge` | ⏳ (§7) |
+
+Submission policy obeyed: only archives that pass **all four salts** on the
+official verifiers are eligible; `arena_submit` refuses a SHA-256 already in
+today's history (no slot burned on byte-identical re-uploads); the 5/day
+quota and the monotonic guard remain in force; the **highest-scoring**
+eligible archive is the one uploaded, and the run records Kaggle's
+`publicScore` verbatim.
+
+---
+
+## 7. PR synchronisation & ranking
+
+- All pre-existing PRs were merged before this session started (open PR
+  list empty at `03:14Z`); merge debt = 0.
+- `analysis/PR_RANKING.md` (tier A: Kaggle-scored release-pinned archive >
+  tier B: locally verified archive > tier C: study/tooling; inside a tier,
+  score descending) is regenerated by the `PR Ranking` workflow on every
+  PR event and on a 6-hour schedule, and is re-run after this session's PR
+  merges so the ordering always reflects the newest `submission.zip` scores.
+- This session's PR carries this study, the fresh probe snapshot, and the
+  top-10 readable evidence; it is merged with
+  `gh pr merge --merge` once CI is green, then `PR Ranking` is re-dispatched.
+
+---
+
+## 8. Honest bottom line
+
+- The record `35.66331` requires **−16.18 %** cost product; no archive in
+  this repository, in the previous public corpus, or synthesised by any
+  shipped tool verifies above `33.62521` today.
+- This session therefore attacks the two live openings in order: (a) the
+  **fresh top-10 bytes** (new `33.632`-claiming kernels, harvested by two
+  independent runs), and (b) the **ANGLE-loader re-synthesis lever** whose
+  ceiling alone clears the record.
+- Whatever the outcome, the highest-scoring `submission.zip` that passes
+  four-salt verification is submitted today (quota `0/5` at start), and
+  every claim is pinned to a SHA-256 + Kaggle ref in the score ledger.
