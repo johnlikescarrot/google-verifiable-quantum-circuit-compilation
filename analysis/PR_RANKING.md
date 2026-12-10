@@ -1,6 +1,6 @@
 # All pull requests ranked by `submission.zip` score
 
-Generated `2026-12-10T09:17:11.386845+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
+Generated `2026-12-10T09:50:41.725363+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
 
 Ordering rule: tier `A` (Kaggle `COMPLETE` score for a release-pinned
 archive) before tier `B` (locally verified archive, all salts pass) before
@@ -210,10 +210,14 @@ ranking — it is reported only to expose an overstatement.
 | 198 | #197 `arena/47336c84-google-verifiable-quantum-circ` | C | — | none | no archive |
 | 199 | #198 `arena/794e29b6-google-verifiable-quantum-circ` | C | — | none | no archive |
 | 200 | #200 `arena/63fac6ce-google-verifiable-quantum-circ` | C | — | none | no archive |
+| 201 | #201 `arena/47336c84-google-verifiable-quantum-circ` | C | — | none | no archive |
+| 202 | #202 `arena/82fc82b9-google-verifiable-quantum-circ` | C | — | none | no archive |
+| 203 | #203 `arena/0b4f7da6-google-verifiable-quantum-circ` | C | — | none | no archive |
 
 ## Merge order
 
-1. PR #200 — research(2026-12-10): whole-repo study, complete top-10 acquisition, pipeline fixes, ranked PR merges (target >35.66331)
+1. PR #202 — docs+research(2026-12-10): session record finalization + top-10 evidence pack run 48512257831 (verified through run)
+2. PR #203 — Stage-1 always-submit is now unblockable (RC default, unconditional upload, summary staging fix) + session checkpoint
 
 Tier `C` rows are merged last because they carry no archive: merging them
 first would only add review surface for zero score.
@@ -229,4 +233,4 @@ first row.
 | ---: | :--- | :---: | ---: | :--- | :--- | :--- |
 | 1 | #127 `arena/b7ce44be-google-verifiable-quantum-circ` | B | 33.62514 | local | release `solve-f0585759e2f1`, sha12 `f0585759e2f1` |  |
 | 2 | #39 `arena/a2f37224-google-verifiable-quantum-circ` | B | 33.62502 | local | release `arena-38c9c78a3a5d`, sha12 `38c9c78a3a5d`, ref `59500120` (+4 byte-identical re-runs) |  |
-| 3 | #1 `arena/c1f0699d-google-verifiable-quantum-circ` | C | — | none | no archive (+180 byte-identical re-runs) |  |
+| 3 | #1 `arena/c1f0699d-google-verifiable-quantum-circ` | C | — | none | no archive (+182 byte-identical re-runs) |  |
