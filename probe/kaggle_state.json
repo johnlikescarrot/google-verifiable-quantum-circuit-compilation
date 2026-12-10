@@ -1,19 +1,11 @@
 {
   "competition": "google-verifiable-quantum-circuit-compilation",
   "competition_id": 161954,
-  "probed_at_utc": "2026-12-10T07:59:43.509873+00:00",
+  "probed_at_utc": "2026-12-10T08:10:00.871238+00:00",
   "max_attempts": 5,
   "meta": {
-    "source": "/competitions/list",
-    "ref": "https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation",
-    "title": "Google Quantum AI - Verifiable Quantum Circuit Compilation",
-    "deadline": "2027-01-20T23:59:00Z",
-    "reward": "150,000 Usd",
-    "category": "Featured",
-    "teamCount": 4537,
-    "maxTeamSize": 5,
-    "evaluationMetric": "Google Quantum AI Metric",
-    "userHasEntered": true
+    "source": null,
+    "note": "no competition metadata endpoint answered"
   },
   "leaderboard": {
     "count": 20,
@@ -161,13 +153,63 @@
     ]
   },
   "my_submissions": {
-    "count": 15,
+    "count": 20,
     "today_utc": "2026-12-10",
-    "today_count": 0,
-    "snapshot_utc": "2026-12-10T03:16:54Z",
+    "today_count": 5,
+    "snapshot_utc": "2026-12-10T08:17:26Z",
     "best_public_score": 33.6252,
     "best_public_ref": 59526548,
     "items": [
+      {
+        "ref": 59642949,
+        "date": "2026-12-10T08:03:40.993Z",
+        "description": "vqcc fixed-word DF-THC loader sweep",
+        "status": "pending",
+        "publicScore": "",
+        "privateScore": "",
+        "fileName": "submission.zip",
+        "errorDescription": ""
+      },
+      {
+        "ref": 59636963,
+        "date": "2026-12-10T05:32:06.477Z",
+        "description": "vqcc fixed-word DF-THC loader sweep",
+        "status": "complete",
+        "publicScore": "33.57394",
+        "privateScore": "",
+        "fileName": "submission.zip",
+        "errorDescription": ""
+      },
+      {
+        "ref": 59636356,
+        "date": "2026-12-10T05:14:33.607Z",
+        "description": "vqcc worst_salt=33.6251325343872 default=33.62531871807364 sha256=bd8b87975eeb",
+        "status": "complete",
+        "publicScore": "33.57394",
+        "privateScore": "",
+        "fileName": "submission.zip",
+        "errorDescription": ""
+      },
+      {
+        "ref": 59634897,
+        "date": "2026-12-10T04:26:45.767Z",
+        "description": "vqcc fixed-word DF-THC loader sweep",
+        "status": "complete",
+        "publicScore": "33.57394",
+        "privateScore": "",
+        "fileName": "submission.zip",
+        "errorDescription": ""
+      },
+      {
+        "ref": 59633109,
+        "date": "2026-12-10T03:29:31.053Z",
+        "description": "vqcc worst_salt=33.6251325343872 default=33.62531871807364 sha256=ee58ebd46329",
+        "status": "complete",
+        "publicScore": "33.57394",
+        "privateScore": "",
+        "fileName": "submission.zip",
+        "errorDescription": ""
+      },
       {
         "ref": 59526548,
         "date": "2026-12-08T04:27:30.39Z",
@@ -318,13 +360,19 @@
         "fileName": "submission.zip",
         "errorDescription": ""
       }
-    ],
-    "today_recomputed": true,
-    "history_as_of_utc": "2026-12-10T03:16:49.504792+00:00"
+    ]
   },
   "code_frontier": {
     "count": 40,
     "items": [
+      {
+        "ref": "alexchilton/33-63-lb-which-circuits-survive-private-salt",
+        "title": "33.63 LB | Which Circuits Survive Private Salt?",
+        "score": null,
+        "totalVotes": 123,
+        "lastRunTime": "2026-12-10T07:28:30.08Z",
+        "author": "alex chilton"
+      },
       {
         "ref": "ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex",
         "title": "Google Quantum AI VQCC 33.63200 SOTA Apex",
@@ -418,7 +466,7 @@
         "title": "The Real $150K Was the Friends We Made",
         "score": null,
         "totalVotes": 143,
-        "lastRunTime": "2026-12-10T07:53:33.08Z",
+        "lastRunTime": "2026-12-10T08:11:49.22Z",
         "author": "manwithacat"
       },
       {
@@ -438,20 +486,12 @@
         "author": "ThomasG"
       },
       {
-        "ref": "areebbb/qai-trim-the-loader-tune-the-circuit-33-62699",
-        "title": "QAI | Trim the Loader, Tune the Circuit | 33.62699",
+        "ref": "areebbb/qai-trim-the-loader-tune-the-circuit-33-63201",
+        "title": "QAI | Trim the Loader, Tune the Circuit | 33.63201",
         "score": null,
         "totalVotes": 103,
-        "lastRunTime": "2026-12-09T18:53:13.383Z",
+        "lastRunTime": "2026-12-10T08:13:05.02Z",
         "author": "Areeb Ali"
-      },
-      {
-        "ref": "alexchilton/33-63-lb-which-circuits-survive-private-salt",
-        "title": "33.63 LB | Which Circuits Survive Private Salt?",
-        "score": null,
-        "totalVotes": 123,
-        "lastRunTime": "2026-12-10T07:28:30.08Z",
-        "author": "alex chilton"
       },
       {
         "ref": "mzishran/google-quantum-ai-constrained-chemistry-refit",
@@ -5156,24 +5196,25 @@
   },
   "disk": {
     "work_dir": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation",
-    "free_bytes": 112364556288,
+    "free_bytes": 92801912832,
     "total_bytes": 154993672192,
     "dir_bytes": {
       "downloads": 0,
       "downloads/competition": 0,
       "downloads/top10": 0,
-      "artifacts": 153322800
+      "artifacts": 4078
     }
   },
   "carried_forward_from": {
-    "my_submissions": "2026-12-10T03:16:49.504792+00:00"
+    "leaderboard": "2026-12-10T07:59:43.509873+00:00",
+    "code_entries": "2026-12-10T07:59:43.509873+00:00"
   },
   "section_probed_at_utc": {
     "leaderboard": "2026-12-10T07:59:43.509873+00:00",
-    "my_submissions": "2026-12-10T03:16:49.504792+00:00",
+    "my_submissions": "2026-12-10T08:10:00.871238+00:00",
     "code_entries": "2026-12-10T07:59:43.509873+00:00",
-    "code_frontier": "2026-12-10T07:59:43.509873+00:00",
-    "meta": "2026-12-10T07:59:43.509873+00:00"
+    "code_frontier": "2026-12-10T08:10:00.871238+00:00",
+    "meta": "2026-12-10T08:10:00.871238+00:00"
   },
   "degraded": true
 }
