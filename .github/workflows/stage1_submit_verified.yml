@@ -64,11 +64,6 @@ on:
         required: false
         default: "90"
         type: string
-  push:
-    branches:
-      - "arena/**"
-    paths:
-      - ".github/workflows/stage1_submit_verified.yml"
 
 permissions:
   contents: write
