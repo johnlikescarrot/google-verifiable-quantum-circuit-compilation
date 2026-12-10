@@ -6,6 +6,11 @@ on:
     types: [completed]
   workflow_dispatch:
     inputs:
+      kaggle_api_token:
+        description: "Optional KAGGLE_API_TOKEN override (masked; prefer repo secret)"
+        required: false
+        default: ""
+        type: string
       source_run_id:
         description: "Optional Build and Optimize Submission run ID (defaults to latest successful run)"
         required: false
@@ -120,18 +125,29 @@ jobs:
             exit 1
           fi
 
-      - name: Verify KAGGLE_API_TOKEN secret is set
+      - name: Resolve Kaggle token
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          SECRET_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || '' }}
         run: |
-          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
-            echo "::error::GitHub secret KAGGLE_API_TOKEN is missing. Configure it in Repository Settings -> Secrets and variables -> Actions."
+          # Prefer explicit input (allows overriding a stale/dead secret), then fall back to secret.
+          TOKEN="${INPUT_TOKEN:-}"
+          if [ -z "$TOKEN" ]; then
+            TOKEN="${SECRET_TOKEN:-}"
+          fi
+          if [ -z "$TOKEN" ]; then
+            echo "::error::KAGGLE_API_TOKEN is missing (set repository secret or pass kaggle_api_token input)."
             exit 1
           fi
+          echo "::add-mask::${TOKEN}"
+          echo "KAGGLE_API_TOKEN=${TOKEN}" >> "$GITHUB_ENV"
+          mkdir -p ~/.kaggle
+          printf '%s' "$TOKEN" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
 
       - name: Run monotonic guard and submit to Kaggle
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           ARGS=(
