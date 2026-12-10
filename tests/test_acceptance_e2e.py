@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import re
 import subprocess
 import zipfile
 from datetime import datetime, timezone
@@ -838,7 +839,8 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     int_py = [s for s in ci_int["steps"] if str(s.get("uses", "")).startswith("actions/setup-python@")]
     assert str(int_py[0]["with"]["python-version"]) == "3.13"
 
-    # KAGGLE_API_TOKEN passed strictly via secrets
+    # KAGGLE_API_TOKEN passed strictly via the secrets context (optionally behind
+    # the masked kaggle_token dispatch-input fallback), never a literal token
     for fname in (
         "download_top10.yml",
         "build_and_optimize.yml",
@@ -846,7 +848,10 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         "submit_and_sync.yml",
         "probe_kaggle.yml",
     ):
-        assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
+        assert "secrets.KAGGLE_API_TOKEN" in raw_texts[fname]
+        # no literal Kaggle token may ever be committed (the scanner regex above
+        # legitimately contains the KGAT_ prefix, so match the full token shape)
+        assert re.search(r"KGAT_[0-9a-f]{32}", raw_texts[fname]) is None
 
     # Permissions & concurrency declarations
     assert dl["permissions"] == {"contents": "write", "actions": "write"}
