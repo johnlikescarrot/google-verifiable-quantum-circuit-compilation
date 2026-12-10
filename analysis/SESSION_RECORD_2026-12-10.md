@@ -33,21 +33,81 @@ One entry (`alexchilton/…`, rank 6) carries the claimed score `33.63 LB` in it
 title while its recorded score is `24.59425` — a private-salt collapse of `1.37×`
 that shows why every candidate here is re-verified on four salts before upload.
 
-## 3. Submission run
+## 3. Submission run — what was built, and what Kaggle returned
 
-`apex_submit` run
-[48463075766](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48463075766)
-on this branch: probe → complete top-10 harvest (≈3 h under a shared-token 429
-storm) → unpack → build/optimise → four-salt verify → upload → poll → Release.
+Three Actions runs on this branch carried the submission stage.
 
-The measured harvest duration is the evidence for the fix merged in §1: a
-rate-limited harvest alone exceeded two hours, which is longer than the build it
-is supposed to feed.
+### 3.1 `apex_submit` run 48463075766 — build + verify + upload attempt
 
-**Upload outcome:** recorded in `state/best_submission.json` and in
-`analysis/GAP_REPORT.md` by the run itself; the value Kaggle returns is the only
-number this repository treats as a score. The account's confirmed best as of the
-start of this session was `33.62520` (ref `59526548`).
+| Step | Result |
+| :--- | :--- |
+| probe (read-only) | `probe/kaggle_state.json`, `2026-12-10T03:19Z` |
+| complete top-10 harvest | finished after ≈ **3 h** under a shared-token 429 storm |
+| unpack + build + multi-salt verify | **success** |
+| `submission.zip` | SHA-256 `13a9b0b334f7…`, 4/4 salts pass |
+| local GM | worst-salt `33.6251325343872`, default-salt `33.625318` |
+| gap report | `analysis/GAP_REPORT.md` (target `35.66331`, gap `+2.03799`, product `1.1931×`) |
+| Kaggle upload | **refused — daily quota already spent** (5/5). No new ref was created. |
+| Release | `apex-13a9b0b334f7` (archive + summary published for a future slot) |
+| state | `state/best_submission.json` reconciled against Kaggle's live history |
+
+The upload was refused, not failed: `vqcc.arena_submit` is quota-aware and exits
+cleanly when `today_count >= MAX_DAILY_SUBMISSIONS`. Five submissions had already
+been made today by parallel sessions on this repository (03:29, 04:26, 05:14,
+05:32, 08:03 UTC), so the sixth had nowhere to go.
+
+### 3.2 The five submissions of 2026-12-10 measured `33.57394` — the important negative
+
+`state/best_submission.json` (reconciled from Kaggle's live history) and
+`probe/kaggle_state.json` agree on all five refs:
+
+| Kaggle ref | UTC | Public score | Description |
+| ---: | :--- | ---: | :--- |
+| `59633109` | 03:29 | `33.57394` | `vqcc worst_salt=33.6251325343872 default=33.625318` |
+| `59634897` | 04:26 | `33.57394` | `vqcc fixed-word DF-THC loader sweep` |
+| `59636356` | 05:14 | `33.57394` | `vqcc worst_salt=33.6251325343872 default=33.625318` |
+| `59636963` | 05:32 | `33.57394` | `vqcc fixed-word DF-THC loader sweep` |
+| `59642949` | 08:03 | `33.57394` | `vqcc fixed-word DF-THC loader sweep` |
+
+So the portfolio rebuilt from **today's** harvested `dfthcsos` variants verifies
+locally at `33.62513` (four salts, all PASS) but scores **`33.57394` publicly —
+`0.05126` *below* the incumbent `33.62520`** whose bytes are the older
+`38c9c78a3a5d / dec6310efcbc` circuits.
+
+This is the session's most useful measurement: replacing only the `dfthcsos`
+factorization with today's public variants is **not** an improvement, even though
+those notebooks claim 33.63–33.632. The four local salts do not resolve the
+difference; the Kaggle public salt does. It is the same failure mode as rank 6 of
+the top-10 pack, whose title claims `33.63 LB` while its recorded score is
+`24.59425`.
+
+Consequence: the account's best is unchanged at **`33.62520`** (ref `59526548`),
+and the honest conclusion is that the public frontier is *saturated and
+non-transferable* beyond that number — not merely saturated.
+
+### 3.3 `dfth_loader_sweep` run 48466970129 — the record lever, measured
+
+Dispatched on the incumbent release `arena-38c9c78a3a5d` with 60 minutes of
+synthesis budget. Committed receipts:
+`analysis/loader_runs/48466970129/{loader_sweep_report.json,verification_summary.json,loader_sweep.log}`.
+
+| Quantity | Value |
+| :--- | ---: |
+| Input archive | `38c9c78a3a5d…` |
+| Baseline `dfthcsos` cost | `244 258 787.432` |
+| Optimised `dfthcsos` cost | `244 258 787.432` (**no change**) |
+| `optimizer_improved` | `False` |
+| ANF family | `tried_J: []` — the builder emitted no candidate |
+| `J` sweep | skipped — `no finite lambda_eff` |
+| `brot` sweep / collapse | skipped |
+| Re-verified archive | `8547fba9c10f…`, 4/4 salts pass, worst-salt `33.62501924877879` |
+| `published` | `False` — not strictly better, so no slot consumed |
+
+That is the bounded negative the study's §7 predicted: at fixed angle words the
+ANF/linear-predictor family produced nothing cheaper than the reference-QROM
+tree, and the `J`-sweep cannot even be priced because no finite `lambda_eff`
+comes out of the refit. The lever remains open but unbuilt, and the record
+remains out of reach.
 
 ## 4. Pull requests and their ranking
 
