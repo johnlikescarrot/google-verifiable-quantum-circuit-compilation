@@ -704,6 +704,7 @@ class KaggleClient:
                 expected_bytes = int(content_length_raw)
             except ValueError:
                 expected_bytes = 0
+                content_length_raw = None
 
         if self.max_output_file_bytes is not None and expected_bytes > self.max_output_file_bytes:
             resp.close()
@@ -732,6 +733,17 @@ class KaggleClient:
                         )
                     h.update(chunk)
                     f.write(chunk)
+            # requests decodes Content-Encoding while streaming, so compare the
+            # wire Content-Length only for an identity response. Never promote a
+            # truncated .part file to a complete, hash-inventoried artifact.
+            encoding = (resp.headers.get("Content-Encoding") or
+                        resp.headers.get("content-encoding") or "identity").lower()
+            if content_length_raw is not None and encoding == "identity" and expected_bytes >= 0:
+                if total_written != expected_bytes:
+                    raise RuntimeError(
+                        f"Incomplete download for {dest_path.name}: "
+                        f"expected {expected_bytes} bytes, received {total_written}"
+                    )
         except Exception:
             tmp_path.unlink(missing_ok=True)
             raise

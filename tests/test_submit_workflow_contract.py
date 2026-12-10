@@ -116,3 +116,27 @@ def test_signoff_dispatch_inputs_are_not_nested_under_schedule():
     triggers = workflow.get('on', workflow.get(True))
     assert {'publish', 'record_name', 'salts', 'submit'} <= triggers['workflow_dispatch']['inputs'].keys()
     assert all(set(item) == {'cron'} for item in triggers['schedule'])
+
+
+def test_complete_archive_writes_failure_checkpoint_without_claiming_raw_resume():
+    import yaml
+    workflow = yaml.safe_load(WORKFLOW.with_name('archive_top10_complete.yml').read_text())
+    steps = workflow['jobs']['archive']['steps']
+    checkpoint = next(s for s in steps if s['name'] == 'Persist stage checkpoint on the dispatched branch')
+    assert checkpoint['if'] == 'always()'
+    assert 'complete_raw_archive_uploaded' in checkpoint['run']
+    assert 'does not preserve partial multi-gigabyte downloads' in checkpoint['run']
+    assert 'HEAD:${GITHUB_REF_NAME}' in checkpoint['run']
+
+
+def test_build_verify_submit_compares_releases_and_does_not_swallow_upload_failure():
+    import yaml
+    workflow = yaml.safe_load(WORKFLOW.with_name('build_verify_submit.yml').read_text())
+    steps = workflow['jobs']['build-verify-submit']['steps']
+    compare = next(i for i, s in enumerate(steps) if s['name'] == 'Compare the build with every eligible published archive')
+    upload = next(i for i, s in enumerate(steps) if s['name'] == 'Submit highest fully verified archive to Kaggle')
+    assert compare < upload
+    assert 'vqcc.select_submission' in steps[compare]['run']
+    assert "inputs.submit == true" in steps[upload]['if']
+    assert 'vqcc.arena_submit' in steps[upload]['run']
+    assert '|| echo' not in steps[upload]['run']
