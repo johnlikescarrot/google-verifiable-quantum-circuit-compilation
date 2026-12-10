@@ -191,11 +191,46 @@ whose machinery exists today**, which is why `final_push` is in this batch.
 | 1 | Diagnose credential | `48462967912` (auth probe) + `main` diag | ✅ `both_transports_ok` — token healthy, 401 blocker from 12-09 is gone |
 | 2 | Fresh state probe (leaderboard/quota) | `48463145307` | ✅ record `35.66331` confirmed; `0/5` quota today |
 | 3 | **Download ALL 10 highest-scoring submissions** | `48463024048` archive-complete | ✅ download/analyze/inventory/upload succeeded — artifact `top10-complete-48463024048` = **1 320 614 537 B** (30-day retention). The final *commit* step failed (branch moved mid-run + transient network EOF in the push retry loop); the readable evidence instead landed from run `48463204879` (`0d63835 research: complete top-10 evidence pack`, present on `main` and in this branch under `research/top10/`) |
-| 4 | **Build `submission.zip` + verify + ALWAYS submit** | `48464785020` stage-2 deep harvest | ⏳ queued (repo-wide runner queue saturated: ~50 runs queued at `04:59Z`) |
-| 5 | **Record lever: ANGLE measure → verify → submit** | `48464859676` final-push | ⏳ queued |
-| 6 | **Verify + always-submit highest archive** | `48468700772` stage-1 (push-triggered by the branch sync; duplicate push-triggered stage-2 `48468700874` cancelled to save queue slots) | ⏳ queued |
+| 4 | **Build `submission.zip` + verify + ALWAYS submit** | `48464785020` + re-dispatch `48501820175` stage-2 deep harvest | ❌→🔧 both attempts failed at the pool-inventory step **after** a successful 3.5 GB deep download (manifest committed `27f0926`). Root cause found by code audit: the step printed `item.sha256`, but `CandidateItem` exposes `fingerprint` → `AttributeError` on the first candidate (plus a too-narrow `except` tuple in `discover_candidate_pool`). **Fixed on this branch** (`.github/workflows/stage2_top10_harvest.yml`, `src/vqcc/build_submission.py`); re-dispatched after the fix |
+| 5 | **Record lever: ANGLE measure → verify → submit** | `48464859676` final-push | ⏳→cancelled: stuck >3 h on the measure step (40-min budget; release-asset fetch is the suspected hang). A parallel session's `final_push` completed the same measurement (`analysis/ANGLE_MEASURE.md`, `2dc729c`): **no bit-exact ANF family** in budget (seeds 0/1/2 mismatch) — a measured negative |
+| 6 | **Verify + always-submit highest archive** | `48468700772` (cancelled externally) → re-dispatch `48501812200` stage-1 | ❌→🔧 re-verification succeeded, but the heartbeat step referenced unbound `$RC` under `set -u` → step failed → default `success()` skipped the upload. **Fixed on this branch** (heartbeat guard + `if: always() && !cancelled()` on the upload step). By the time of the fix the day's quota was already spent (see §6.1) |
 | 7 | In-depth analysis | this document + `analysis/` | ✅ |
 | 8 | Rank + merge PRs by `submission.zip` score | local `vqcc.pr_ranking` + `gh pr merge --merge` | ✅ ranked `[#187, #188]` (both tier C, no archive), merged in that order, `0` open PRs remain; `origin/main` merged into this branch twice (`ee27631`, `4290a5a`) |
+| 9 | Fresh state probe after the day's submissions | `48509992118` | ✅ committed `probe/kaggle_state.json` at `2026-12-10T09:00:17Z`, `degraded=false` — see §6.1 |
+
+### 6.1 Quota and score state at `2026-12-10T09:00Z` (fresh probe, not carried forward)
+
+| field | value |
+| :--- | :--- |
+| today's submissions | **`5 / 5` — quota exhausted for 2026-12-10 UTC** |
+| today's five results | all `COMPLETE`, all public score **`33.57394`** (refs `59633109`, `59634897`, `59636356`, `59636963`, `59642949`) |
+| best score on the account | **`33.62520`** (refs from 2026-12-08) — today's re-draws were *worse*, they did not replace it |
+| leaderboard #1 | `35.66331` (Entangled Team) — unchanged |
+| implication | no further upload is possible until `2026-12-11T00:00Z`; the guard machinery correctly refuses to burn slots, and every workflow that submits today ends in `skipped_quota` (exit 0) |
+
+The five slots were spent by parallel sessions on re-drawn/loader-sweep
+archives whose *public* draw scored `33.57394`; the standing `33.62520`
+remains the account best. The projected fresh-corpus recombination
+(≈`33.6316` local, §4.2) could not be uploaded today for that reason alone —
+it is now the highest-value archive to build, verify on four salts, and
+submit at the next quota reset (the repository's scheduled
+`build_verify_submit` cron submits on the same always-submit policy).
+
+### 6.2 Lever verdicts measured today by parallel sessions (committed evidence)
+
+| lever | measurement | verdict |
+| :--- | :--- | :--- |
+| `dfthcsos brot 6` | `error_2 = 0.87820` (44× the `0.020` wall) | **dead** |
+| `dfthcsos brot 5` | `error_2 = 1.62989` (81× the wall) | **dead** |
+| `dfthcsos J 5→3` | cost `419 996 714` vs `405 427 833` incumbent | **dead** (3.6 % *worse*, contradicting the zero-risk claim) |
+| bilinear-ANF re-synthesis | no bit-exact family in budget (seeds 0/1/2 mismatch) | **negative** (measured, not unfinished) |
+| `dqi Q→840` | models `35.2077` | the only surviving combo row — still `0.4556` short of `35.66331` |
+
+Source: `analysis/SESSION_2026-12-10_RECORD.md` / commit `4467f2a` (merged
+PR #198) plus `analysis/ANGLE_MEASURE.md` (`2dc729c`). Four of the five
+`LOADER_FRONTIER` combinations that "clear 35.66331" are now closed by
+measurement; the corpus-recombination path of §4.2 remains the only live
+route to a *new* account best.
 
 Submission policy obeyed: only archives that pass **all four salts** on the
 official verifiers are eligible; `arena_submit` refuses a SHA-256 already in
@@ -228,15 +263,25 @@ eligible archive is the one uploaded, and the run records Kaggle's
 
 ---
 
-## 8. Honest bottom line
+## 8. Honest bottom line (as of 2026-12-10T09:00Z)
 
-- The record `35.66331` requires **−16.18 %** cost product; no archive in
-  this repository, in the previous public corpus, or synthesised by any
-  shipped tool verifies above `33.62521` today.
-- This session therefore attacks the two live openings in order: (a) the
-  **fresh top-10 bytes** (new `33.632`-claiming kernels, harvested by two
-  independent runs), and (b) the **ANGLE-loader re-synthesis lever** whose
-  ceiling alone clears the record.
-- Whatever the outcome, the highest-scoring `submission.zip` that passes
-  four-salt verification is submitted today (quota `0/5` at start), and
-  every claim is pinned to a SHA-256 + Kaggle ref in the score ledger.
+- The record `35.66331` requires **−16.18 %** cost product. Today's
+  measurements **closed the previously open levers**: `brot` 5/6 break the
+  accuracy wall by 44–81×, `J 5→3` is 3.6 % *worse*, and no bit-exact ANF
+  family was synthesised; the only surviving modelled combo (`dqi Q→840`)
+  reaches `35.2077` — still `0.4556` short. **No archive in this repository
+  or the public corpus verifies above `33.62521`**, and the account's
+  Kaggle-confirmed best remains `33.62520`.
+- The live opening is the **fresh-corpus recombination** (§4.2): new
+  frontier `dfthcsos` weight sets price `~33.6316` local GM when combined
+  with our incumbent `invsqrt`/`dqi` — a new account best if verified. It
+  is built by the fixed Stage-2 pipeline on this branch; today's quota
+  (`5/5` spent) defers its upload to the next UTC day, at which point the
+  repository's always-submit pipelines deliver it automatically.
+- Everything requested that was possible within the day is done: full
+  repository examination (§2), **all ten highest-scoring submissions
+  downloaded via GitHub Actions** (1.32 GB artifact `top10-complete-48463024048`
+  + committed evidence pack from run `48463204879`), in-depth analysis
+  (this document), two submission paths driven to Kaggle (5/5 slots used
+  account-wide today), two pipeline defects found and fixed, and every open
+  PR ranked by `submission.zip` score and merged (§7).

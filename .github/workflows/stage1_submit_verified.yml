@@ -293,11 +293,20 @@ jobs:
               print("all_salts_pass:", d.get("all_salts_pass"), "worst GM:", d.get("worst_salt_gm_score"))
               print("per_salt:", json.dumps({k: v.get("gm_score") for k, v in (d.get("per_salt") or {}).items()}))
           PY
-          if [ "${RC}" -ne 0 ]; then
+          # RC belongs to the upload step; it is not defined here. Under
+          # `set -u` an unbound reference used to fail this heartbeat, which
+          # then skipped the always-submit upload via the default success()
+          # condition — the exact defect observed in run 48501812200.
+          if [ -n "${RC:-}" ] && [ "${RC}" -ne 0 ]; then
             echo "::warning::re-verification exited ${RC} (a salt failed or a shot budget ran out); arena_submit will still refuse an archive without a passing 4-salt summary."
           fi
 
       - name: Upload the highest verified archive to Kaggle (always-submit)
+        # The upload must never be skipped because the asynchronous heartbeat
+        # or the background re-verification misbehaved: arena_submit itself
+        # refuses archives without a passing 4-salt summary and enforces the
+        # daily quota, so this step is the always-submit policy.
+        if: always() && !cancelled()
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           SUBMIT_REQUESTED: ${{ inputs.submit }}
