@@ -1,17 +1,43 @@
 {
   "signed_off_archive": {
-    "source_release": "apex-f0585759e2f1",
-    "sha256": "f0585759e2f17833f25e8386d67f9196660bcf51922ed714eab5f235269232e8",
-    "bytes": 151354909,
+    "source_release": "submission-bd8b87975eeb",
+    "sha256": "bd8b87975eeb7227210f3ff33af32960df347f8cb4754689888a8043603af8d6",
+    "bytes": 151428147,
     "members": 18,
     "angle_members": 15,
     "missing": [],
     "layout_ok": true,
     "pinned_sha_match": true
   },
-  "kaggle_result": null,
-  "kaggle_log_tail": "::error::Submission rejected: summary must show all four required Stage B salts ['', 'private-1', 'private-2', 'private-3'] passing\n",
+  "kaggle_result": {
+    "competition": "google-verifiable-quantum-circuit-compilation",
+    "archive": "artifacts/best/submission.zip",
+    "archive_bytes": 151428147,
+    "sha256": "bd8b87975eeb7227210f3ff33af32960df347f8cb4754689888a8043603af8d6",
+    "description": "vqcc worst_salt=33.6251325343872 default=33.62531871807364 sha256=bd8b87975eeb",
+    "local_worst_salt_gm_score": 33.6251325343872,
+    "submission_history_source": "live",
+    "submission_history_error": null,
+    "today_submissions_before": 5,
+    "max_daily_submissions": 5,
+    "live_best_kaggle_score_before": 33.6252,
+    "live_best_kaggle_ref_before": 59526548,
+    "resolved_pending_refs": [],
+    "dry_run": false,
+    "submitted": false,
+    "submission_ref": null,
+    "status": "submit_failed",
+    "public_score": null,
+    "private_score": null,
+    "error": "Kaggle competition_submit failed: 400 Client Error: Bad Request for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/CreateSubmission",
+    "checked_at_utc": "2026-12-10T19:38:50Z",
+    "already_submitted_refs": [
+      59636356
+    ]
+  },
+  "kaggle_log_tail": "\n  0%|          | 0.00/144M [00:00<?, ?B/s]\n  5%|\u258c         | 7.31M/144M [00:00<00:01, 76.7MB/s]\n 12%|\u2588\u258f        | 17.4M/144M [00:00<00:01, 92.3MB/s]\n 23%|\u2588\u2588\u258e       | 32.7M/144M [00:00<00:00, 123MB/s] \n 31%|\u2588\u2588\u2588\u258f      | 45.2M/144M [00:00<00:00, 125MB/s]\n 40%|\u2588\u2588\u2588\u2589      | 57.1M/144M [00:00<00:00, 111MB/s]\n 47%|\u2588\u2588\u2588\u2588\u258b     | 67.9M/144M [00:00<00:00, 109MB/s]\n 55%|\u2588\u2588\u2588\u2588\u2588\u258c    | 79.7M/144M [00:00<00:00, 114MB/s]\n 63%|\u2588\u2588\u2588\u2588\u2588\u2588\u258e   | 90.7M/144M [00:00<00:00, 103MB/s]\n 71%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588   | 102M/144M [00:00<00:00, 106MB/s] \n 78%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258a  | 112M/144M [00:01<00:00, 104MB/s]\n 87%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b | 126M/144M [00:01<00:00, 110MB/s]\n 97%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258b| 140M/144M [00:01<00:00, 113MB/s]\n100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 144M/144M [00:01<00:00, 79.5MB/s]\n{\n  \"competition\": \"google-verifiable-quantum-circuit-compilation\",\n  \"archive\": \"artifacts/best/submission.zip\",\n  \"archive_bytes\": 151428147,\n  \"sha256\": \"bd8b87975eeb7227210f3ff33af32960df347f8cb4754689888a8043603af8d6\",\n  \"description\": \"vqcc worst_salt=33.6251325343872 default=33.62531871807364 sha256=bd8b87975eeb\",\n  \"local_worst_salt_gm_score\": 33.6251325343872,\n  \"submission_history_source\": \"live\",\n  \"submission_history_error\": null,\n  \"today_submissions_before\": 5,\n  \"max_daily_submissions\": 5,\n  \"live_best_kaggle_score_before\": 33.6252,\n  \"live_best_kaggle_ref_before\": 59526548,\n  \"resolved_pending_refs\": [],\n  \"dry_run\": false,\n  \"submitted\": false,\n  \"submission_ref\": null,\n  \"status\": \"submit_failed\",\n  \"public_score\": null,\n  \"private_score\": null,\n  \"error\": \"Kaggle competition_submit failed: 400 Client Error: Bad Request for url: https://api.kaggle.com/v1/competitions.CompetitionApiService/CreateSubmission\",\n  \"checked_at_utc\": \"2026-12-10T19:38:50Z\",\n  \"already_submitted_refs\": [\n    59636356\n  ]\n}\n",
   "submitted": false,
   "public_score": null,
-  "note": "A missing kaggle_result together with an 'Authentication required' log tail means the repository secret KAGGLE_API_TOKEN is not accepted by Kaggle; the archive itself is published and unchanged. See analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md."
+  "note": "A missing kaggle_result together with an 'Authentication required' log tail means the repository secret KAGGLE_API_TOKEN is not accepted by Kaggle; the archive itself is published and unchanged. See analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md.",
+  "actions_run_id": "48621861820"
 }
