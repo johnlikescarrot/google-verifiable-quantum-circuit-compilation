@@ -410,7 +410,7 @@ jobs:
           FILES=(artifacts/submission.zip)
           [ -f artifacts/verification_summary.json ] && FILES+=(artifacts/verification_summary.json)
           [ -f artifacts/submission_result.json ] && FILES+=(artifacts/submission_result.json)
-          NOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF} kaggle_status=${STATUS} public_score=${SCORE} target=35.60678"
+          NOTES="sha256=${SHA12} worst_salt_gm=${GM} kaggle_ref=${REF} kaggle_status=${STATUS} public_score=${SCORE} target=35.66331"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber
             gh release edit "$TAG" --notes "${NOTES}" --prerelease

@@ -98,7 +98,7 @@ jobs:
           FILES=(/tmp/record-evidence/submission.zip)
           [ -f /tmp/record-evidence/verification_summary.json ] && FILES+=(/tmp/record-evidence/verification_summary.json)
           [ -f /tmp/record-evidence/submission_result.json ] && FILES+=(/tmp/record-evidence/submission_result.json)
-          NOTES="sha256=${SHA12} worst_salt_gm=${GM} target=35.60678 source_run=${{ inputs.run_id }} (submit skipped: daily quota exhausted)"
+          NOTES="sha256=${SHA12} worst_salt_gm=${GM} target=35.66331 source_run=${{ inputs.run_id }} (submit skipped: daily quota exhausted)"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${FILES[@]}" --clobber
           else
