@@ -72,7 +72,7 @@ INCUMBENT_GIVENS = 1950
 INCUMBENT_T_TOTAL = 12870
 INCUMBENT_Q_TOTAL = 405
 INCUMBENT_GM = 33.624847
-TARGET_GM = 35.60678
+TARGET_GM = 35.66331
 
 
 # ---------------------------------------------------------------------------

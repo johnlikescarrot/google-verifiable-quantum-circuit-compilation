@@ -448,7 +448,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Explicit dfthcsos directory (default: richest npz under downloads/)",
     )
     parser.add_argument("--verifiers-dir", default=None)
-    parser.add_argument("--target-gm", type=float, default=35.60678)
+    parser.add_argument("--target-gm", type=float, default=35.66331)
     parser.add_argument("--report", default="analysis/FRONTIER_PROBE.md")
     parser.add_argument("--json-out", default="analysis/frontier_probe.json")
     args = parser.parse_args(list(argv) if argv is not None else None)

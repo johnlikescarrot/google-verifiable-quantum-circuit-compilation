@@ -214,11 +214,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(info, indent=2))
         elif stage == "proxy":
             info = json.loads(Path("artifacts/lambda_inputs.json").read_text())
-            print(json.dumps(run_proxy(info["dfthcsos_dir"], 7, 35.60678), indent=2, default=str))
+            print(json.dumps(run_proxy(info["dfthcsos_dir"], 7, 35.66331), indent=2, default=str))
         elif stage == "search":
             dfth = Path("artifacts/lambda_inputs.json")
             info = json.loads(dfth.read_text())
-            print(json.dumps(run_search(info["dfthcsos_dir"], 7, 35.60678, 10), indent=2))
+            print(json.dumps(run_search(info["dfthcsos_dir"], 7, 35.66331, 10), indent=2))
         elif stage == "refit":
             info = json.loads(Path("artifacts/lambda_inputs.json").read_text())
             print(json.dumps(run_refit(info["dfthcsos_dir"], 7, "match"), indent=2))
