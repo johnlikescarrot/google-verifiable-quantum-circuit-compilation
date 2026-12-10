@@ -109,3 +109,40 @@ def test_release_listing_paginates_without_slurp(monkeypatch):
     assert len(items) == 101 and items[-1]["tag_name"] == "last"
     assert calls[-1][-1].endswith("page=2")
     assert "--slurp" not in calls[0]
+
+
+def test_failed_summary_download_does_not_block_valid_release(tmp_path):
+    artifacts, high, low = tmp_path / "build", tmp_path / "high", tmp_path / "low"
+    candidate(high, 35, b"high")
+    candidate(low, 34, b"low")
+
+    class Unavailable(Releases):
+        def download(self, tag, asset, directory):
+            if tag == "unavailable":
+                raise RuntimeError("asset unavailable")
+            return super().download(tag, asset, directory)
+
+    result = select_best(artifacts, Unavailable({"unavailable": high, "ok": low}))
+    assert result["source"] == "ok"
+
+
+def test_failed_zip_download_falls_through_to_next_rank(tmp_path):
+    artifacts, high, low = tmp_path / "build", tmp_path / "high", tmp_path / "low"
+    candidate(high, 35, b"high")
+    candidate(low, 34, b"low")
+
+    class Unavailable(Releases):
+        def download(self, tag, asset, directory):
+            if tag == "unavailable" and asset == "submission.zip":
+                raise RuntimeError("asset unavailable")
+            return super().download(tag, asset, directory)
+
+    result = select_best(artifacts, Unavailable({"unavailable": high, "ok": low}))
+    assert result["source"] == "ok"
+
+
+def test_infinite_score_is_ineligible(tmp_path):
+    artifacts, release = tmp_path / "build", tmp_path / "release"
+    candidate(artifacts, 33, b"build")
+    candidate(release, float("inf"), b"infinite")
+    assert select_best(artifacts, Releases({"bad": release}))["source"] == "built"
