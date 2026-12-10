@@ -3,11 +3,6 @@ name: Download and Analyze Top 10 Kaggle Entries
 on:
   workflow_dispatch:
     inputs:
-      kaggle_api_token:
-        description: "Optional KAGGLE_API_TOKEN override (masked; prefer repo secret)"
-        required: false
-        default: ""
-        type: string
       max_kernels:
         description: "Number of top-scoring kernels to download"
         required: false
@@ -19,11 +14,6 @@ on:
         default: "true"
         type: boolean
 
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
   schedule:
     - cron: "0 6 * * *"
   push:
@@ -53,7 +43,6 @@ jobs:
         with:
           fetch-depth: 0
 
-
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
@@ -66,30 +55,18 @@ jobs:
           pip install -r requirements.txt
           pip install -e .
 
-
-      - name: Resolve Kaggle token
+      - name: Verify KAGGLE_API_TOKEN secret
         env:
-          SECRET_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || github.event.inputs.kaggle_token || inputs.kaggle_token || '' }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          # Prefer explicit input (allows overriding a stale/dead secret), then fall back to secret.
-          TOKEN="${INPUT_TOKEN:-}"
-          if [ -z "$TOKEN" ]; then
-            TOKEN="${SECRET_TOKEN:-}"
-          fi
-          if [ -z "$TOKEN" ]; then
-            echo "::error::KAGGLE_API_TOKEN is missing (set repository secret or pass kaggle_api_token input)."
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
             exit 1
           fi
-          echo "::add-mask::${TOKEN}"
-          echo "KAGGLE_API_TOKEN=${TOKEN}" >> "$GITHUB_ENV"
-          mkdir -p ~/.kaggle
-          printf '%s' "$TOKEN" > ~/.kaggle/access_token
-          chmod 600 ~/.kaggle/access_token
 
       - name: Kaggle credential preflight (SDK + REST agreement)
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           # Newer `kaggle` SDK releases only accept the token from
           # ~/.kaggle/access_token, not from the bare environment variable: a run
@@ -117,7 +94,7 @@ jobs:
 
       - name: Download competition inputs and top-10 Kaggle entries
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -o pipefail
           AUX_FLAG=""

@@ -19,11 +19,6 @@ name: Apex Submit (branch-scoped, single job)
 on:
   workflow_dispatch:
     inputs:
-      kaggle_api_token:
-        description: "Optional KAGGLE_API_TOKEN override (masked; prefer repo secret)"
-        required: false
-        default: ""
-        type: string
       mode:
         description: "reuse = upload the best verified Release as-is; optimize = full build"
         required: false
@@ -60,12 +55,6 @@ on:
         type: boolean
         default: false
 
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
-
 permissions:
   contents: write
   actions: write
@@ -85,7 +74,6 @@ jobs:
         with:
           fetch-depth: 0
 
-
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
@@ -98,30 +86,18 @@ jobs:
           pip install -r requirements.txt pytest
           pip install -e . --no-deps
 
-
-      - name: Resolve Kaggle token
+      - name: Verify KAGGLE_API_TOKEN
         env:
-          SECRET_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || github.event.inputs.kaggle_token || inputs.kaggle_token || '' }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          # Prefer explicit input (allows overriding a stale/dead secret), then fall back to secret.
-          TOKEN="${INPUT_TOKEN:-}"
-          if [ -z "$TOKEN" ]; then
-            TOKEN="${SECRET_TOKEN:-}"
-          fi
-          if [ -z "$TOKEN" ]; then
-            echo "::error::KAGGLE_API_TOKEN is missing (set repository secret or pass kaggle_api_token input)."
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
             exit 1
           fi
-          echo "::add-mask::${TOKEN}"
-          echo "KAGGLE_API_TOKEN=${TOKEN}" >> "$GITHUB_ENV"
-          mkdir -p ~/.kaggle
-          printf '%s' "$TOKEN" > ~/.kaggle/access_token
-          chmod 600 ~/.kaggle/access_token
 
       - name: Kaggle credential preflight (SDK + REST agreement)
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           # Newer `kaggle` SDK releases only accept the token from
           # ~/.kaggle/access_token, not from the bare environment variable: a run
@@ -145,7 +121,7 @@ jobs:
 
       - name: Probe Kaggle (read-only)
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
           python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 100
@@ -193,7 +169,7 @@ jobs:
       - name: Harvest top-10 Kaggle code entries
         if: ${{ inputs.download_top10 && !inputs.probe_only }}
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
           ARGS=(--work-dir . --output-dir downloads --manifest analysis/top10_manifest.json --limit 10)
@@ -229,7 +205,7 @@ jobs:
       - name: Fetch competition essentials if the cache is cold
         if: ${{ !inputs.probe_only }}
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
           python - <<'PY'
@@ -330,7 +306,7 @@ jobs:
       - name: Upload the archive to Kaggle
         if: ${{ inputs.submit && !inputs.probe_only }}
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           ARGS=(--zip artifacts/submission.zip
@@ -348,7 +324,7 @@ jobs:
       - name: Reconcile the recorded score with Kaggle's live history
         if: always()
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
           PYTHONPATH=src python -m vqcc.reconcile_state \

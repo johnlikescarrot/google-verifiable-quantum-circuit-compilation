@@ -22,16 +22,6 @@ name: Final Push (measure ANGLE loader -> verify -> submit -> record)
 on:
   workflow_dispatch:
     inputs:
-      kaggle_api_token:
-        description: "Optional KAGGLE_API_TOKEN override (masked; prefer repo secret)"
-        required: false
-        default: ""
-        type: string
-      kaggle_token:
-        description: "Alias for kaggle_api_token (masked; prefer repo secret)"
-        required: false
-        default: ""
-        type: string
       submit:
         description: "Submit the highest-scoring archive to Kaggle"
         required: false
@@ -113,26 +103,14 @@ jobs:
           pip install -r requirements.txt
           pip install -e . --no-deps
 
-
-      - name: Resolve Kaggle token
+      - name: Guard KAGGLE_API_TOKEN
         env:
-          SECRET_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || github.event.inputs.kaggle_token || inputs.kaggle_token || '' }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          # Prefer explicit input (allows overriding a stale/dead secret), then fall back to secret.
-          TOKEN="${INPUT_TOKEN:-}"
-          if [ -z "$TOKEN" ]; then
-            TOKEN="${SECRET_TOKEN:-}"
-          fi
-          if [ -z "$TOKEN" ]; then
-            echo "::error::KAGGLE_API_TOKEN is missing (set repository secret or pass kaggle_api_token input)."
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
             exit 1
           fi
-          echo "::add-mask::${TOKEN}"
-          echo "KAGGLE_API_TOKEN=${TOKEN}" >> "$GITHUB_ENV"
-          mkdir -p ~/.kaggle
-          printf '%s' "$TOKEN" > ~/.kaggle/access_token
-          chmod 600 ~/.kaggle/access_token
 
       - name: Unit tests (fast gate)
         run: PYTHONPATH=src pytest -q -m "not integration" tests/test_angle_synth.py tests/test_record_round.py
@@ -147,7 +125,7 @@ jobs:
 
       - name: Read-only Kaggle probe
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p probe artifacts
@@ -157,7 +135,7 @@ jobs:
       - name: Download competition essentials (kickmix + verifiers + FCIDUMP)
         continue-on-error: true
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
           mkdir -p analysis
@@ -227,7 +205,7 @@ jobs:
       - name: Re-verify the assembled candidate on every salt
         if: ${{ !inputs.measure_only && inputs.dry_run != true && hashFiles('artifacts/candidate/submission.zip') != '' }}
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p artifacts/candidate
@@ -267,7 +245,7 @@ jobs:
 
       - name: Submit the highest-scoring archive and record the outcome
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VQCC_POLL_TIMEOUT_S: "2400"
         run: |

@@ -1,0 +1,25 @@
+## Contributors and scope of our addition
+
+The score-scale circuit gains belong to the public contributors below. Our extra contribution is a **numeric-margin reserve and verification/packaging**, not another gate reduction or a claim of beating33.17033.
+
+- **Evgeny Dvorkin (evgendvorkin)**: the complete33.17033 public file set and chemistry refit in [Google Quantum AI | Deep EDA with Analogies](https://www.kaggle.com/code/evgendvorkin/google-quantum-ai-deep-eda-with-analogies), output version372775380; dataset `evgendvorkin/proba-2`.
+- **Rithvik Redrouthu**, **varianceofx**, **mizeroluckygall**: the37-qubit inverse-square-root line and the later three-T reduction, as attributed by the attached contributor report. **tonylica**: inverse-square-root and DQI architecture on which later public variants build. Dvorkin's DQI variant supplies the selected900-qubit decoder.
+- **maoxin123**: selected3357-Toffoli-per-pass chemistry loaders and earlier chemistry improvements. **goodpjw2008**: dead-word loader chain. **rupam2020**, **boristown**, **ozertuu/Ertuğrul Özer**: portfolio assembly, DAG splicing and chemistry tables. **Areeb Ali**: chemistry fitting.
+- **Asterios Panoras (asteriospanoras)**: attached ablation/floors/human-vs-AI report, negative experiments, lineage and the hash-pinned public reproduction recipe. Its stated limitations matter: the ablation is arithmetic on reported costs, and restricted failed rewrite families are not general lower bounds.
+- **Danish Ali / team ThemBones**, **Almond Labs/almondlabs**, **prvsiyan**: arithmetic, decoder and chemistry architecture; LEND29, livescan/LDH, loader compilation, weight/gauge polish and GRG solver prior work.
+- Earlier public lineage retained: **Syed Asad Ali**, **Ali Haydar Özdağ/yoyobar**, **James Barlow/manwithacat** and their AI-assisted work, **Craig Gidney**, **Hayato Hikawa**, **Lera/marculera**, **SomeJoint/Agniv Banerjee**, **Atakan Aldemir**, **Grant Prater/grantprater**, **Alex Chilton**, **Koushik Rudra**, **Manvender Singh**, **Leo Tang**, **Balram Srinivasan**, **jeffemerson**, **Busya PRIME/Akmal Xodarev**, **Ahmed Berat Özer**, **James Day**, **Kirill Tymchishin**, **Isabe11aM00re**, **Heliosli**, and the other authors named in the inherited notices.
+- **Thomas Gamet with OpenAI Codex**: earlier experiments and confirmed31.69052 baseline reproduction; this full-hash compatibility review, full-reference numeric-margin refit, actual local checks, independent audits and safe combined notebook.
+
+Nineteen supplied historical notices are preserved verbatim in `licenses/`, with an additional readable notice for the newer frontier. They document historical lineage and are not claimed to be a complete new upstream notice bundle. The attached report identifies the public work as Apache-2.0; inherited work retains its own terms. Our new code is Apache-2.0. No arbitrary dataset code is executed. We preserve source DQI tags and do not perform ticket or salt searches.
+
+Competition, Kickmix, authoritative verifiers and benchmark design: Google Quantum AI/Qualtran and Kaggle.
+
+```bibtex
+@misc{google-verifiable-quantum-circuit-compilation,
+  author = {Tanuj Khattar and Nicholas Rubin and Craig Gidney and Michael Broughton and Guang Hao Low and Ryan Babbush and Sohier Dane and Brandon Horton and María Cruz},
+  title = {Google Quantum AI - Verifiable Quantum Circuit Compilation},
+  year = {2026},
+  howpublished = {\url{https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation}},
+  note = {Kaggle}
+}
+```

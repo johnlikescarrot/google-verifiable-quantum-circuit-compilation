@@ -3,16 +3,6 @@ name: Build, Verify and Submit Best Archive
 on:
   workflow_dispatch:
     inputs:
-      kaggle_api_token:
-        description: "Optional KAGGLE_API_TOKEN override (masked; prefer repo secret)"
-        required: false
-        default: ""
-        type: string
-      kaggle_token:
-        description: "Alias for kaggle_api_token (masked; prefer repo secret)"
-        required: false
-        default: ""
-        type: string
       limit:
         description: "Top-scoring kernels to harvest from Kaggle"
         required: false
@@ -95,26 +85,14 @@ jobs:
           pip install -r requirements.txt
           pip install -e . --no-deps
 
-
-      - name: Resolve Kaggle token
+      - name: Guard KAGGLE_API_TOKEN
         env:
-          SECRET_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || github.event.inputs.kaggle_token || inputs.kaggle_token || '' }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
-          # Prefer explicit input (allows overriding a stale/dead secret), then fall back to secret.
-          TOKEN="${INPUT_TOKEN:-}"
-          if [ -z "$TOKEN" ]; then
-            TOKEN="${SECRET_TOKEN:-}"
-          fi
-          if [ -z "$TOKEN" ]; then
-            echo "::error::KAGGLE_API_TOKEN is missing (set repository secret or pass kaggle_api_token input)."
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
             exit 1
           fi
-          echo "::add-mask::${TOKEN}"
-          echo "KAGGLE_API_TOKEN=${TOKEN}" >> "$GITHUB_ENV"
-          mkdir -p ~/.kaggle
-          printf '%s' "$TOKEN" > ~/.kaggle/access_token
-          chmod 600 ~/.kaggle/access_token
 
       - name: Cache competition binaries (kickmix, verifiers, sample inputs)
         uses: actions/cache@v4
@@ -124,7 +102,7 @@ jobs:
 
       - name: Download competition inputs (kickmix, verifiers, sample submission)
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           PYTHONPATH=src python - <<'PY'
@@ -152,7 +130,7 @@ jobs:
 
       - name: Harvest top-scoring Kaggle code outputs
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           PYTHONPATH=src python -m vqcc.harvest \
@@ -190,7 +168,7 @@ jobs:
 
       - name: Verify harvested consensus archive (multi-salt, official verifiers)
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           if [ ! -f artifacts/harvest/submission.zip ]; then
@@ -206,9 +184,9 @@ jobs:
             || echo "::warning::harvested archive failed multi-salt verification"
 
       - name: Build candidate pool from top-10 outputs (optional optimizers)
-        if: inputs.include_pipeline_build != 'false'
+        if: github.event_name == 'schedule' || inputs.include_pipeline_build == true
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           OPT_FLAG=""
@@ -282,25 +260,31 @@ jobs:
           echo "Selected ${BEST_ZIP} (${BEST_SUMMARY})"
           python -c "import json;d=json.load(open('artifacts/verification_summary.json'));print('worst_salt_gm=',d.get('worst_salt_gm_score'))"
 
-      - name: Submit best archive to Kaggle (monotonic guard)
-        if: inputs.submit != 'false'
+      - name: Compare the build with every eligible published archive
         env:
-          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python -m vqcc.select_submission --artifacts artifacts | tee artifacts/selection.log
+
+      - name: Submit highest fully verified archive to Kaggle
+        if: github.event_name == 'schedule' || inputs.submit == true
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           if [ ! -f artifacts/submission.zip ] || [ ! -f artifacts/verification_summary.json ]; then
             echo "::warning::nothing to submit"
             exit 0
           fi
-          ARGS=(
-            --summary artifacts/verification_summary.json
-            --submission-zip artifacts/submission.zip
-            --state state/best_submission.json
-            --decision-out artifacts/submission_decision.json
+          # Always attempt the selected archive, retaining verification, duplicate
+          # and hard-quota checks. Do not hide transport failures behind a warning.
+          PYTHONPATH=src python -m vqcc.arena_submit \
+            --summary artifacts/verification_summary.json \
+            --zip artifacts/submission.zip \
+            --state state/best_submission.json \
+            --out artifacts/submission_decision.json \
             --poll-timeout 2400
-          )
-          if [ "${{ inputs.force_reserve }}" = "true" ]; then ARGS+=(--force-reserve); fi
-          PYTHONPATH=src python -m vqcc.submission_guard "${ARGS[@]}" || echo "::warning::guard rejected or failed"
 
       - name: Upload submission + certificates artifact
         if: always() && hashFiles('artifacts/submission.zip') != ''
@@ -336,14 +320,22 @@ jobs:
           fi
 
       - name: Sync decision + state back to branch
-        if: always() && hashFiles('artifacts/rank_report.json') != ''
+        if: always() && (hashFiles('artifacts/rank_report.json') != '' || hashFiles('artifacts/submission_decision.json') != '')
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p analysis
-          cp artifacts/rank_report.json analysis/certificate_ranking.json
-          git add analysis/certificate_ranking.json state/best_submission.json || true
+          if [ -f artifacts/rank_report.json ]; then
+            cp artifacts/rank_report.json analysis/certificate_ranking.json
+            git add analysis/certificate_ranking.json
+          fi
+          if [ -f artifacts/submission_decision.json ]; then
+            mkdir -p analysis/rounds
+            cp artifacts/submission_decision.json "analysis/rounds/submission-${GITHUB_RUN_ID}.json"
+            git add "analysis/rounds/submission-${GITHUB_RUN_ID}.json"
+          fi
+          git add state/best_submission.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "chore(submit): record certificate ranking and submission state [skip ci]"
           for attempt in 1 2 3; do

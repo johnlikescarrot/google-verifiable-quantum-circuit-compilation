@@ -74,7 +74,7 @@ jobs:
 
       - name: Guard KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -83,7 +83,7 @@ jobs:
 
       - name: Kaggle credential preflight (SDK + REST agreement)
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           # Newer `kaggle` SDK releases only accept the token from
           # ~/.kaggle/access_token, not from the bare environment variable: a run
@@ -104,7 +104,7 @@ jobs:
 
       - name: Read-only Kaggle probe
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           mkdir -p probe
           python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 100 \
@@ -113,7 +113,7 @@ jobs:
       - name: Download the highest-scoring entries
         if: ${{ !inputs.probe_only }}
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
           ARGS=(--work-dir . --output-dir downloads --manifest analysis/top10_manifest.json
