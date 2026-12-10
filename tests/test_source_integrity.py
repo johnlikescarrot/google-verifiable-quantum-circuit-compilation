@@ -67,10 +67,11 @@ def test_signoff_schedule_has_dispatch_defaults_and_always_submit_fallbacks():
     schedule_block = workflow[schedule : workflow.index("\n\npermissions:", schedule)]
     assert "description:" not in schedule_block
     assert "- cron:" in schedule_block
-    assert "SIGNOFF_SUBMIT: ${{ github.event_name == 'schedule' || inputs.submit }}" in workflow
-    assert "SIGNOFF_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}" in workflow
-    assert "SIGNOFF_SALTS: ${{ inputs.salts || ',private-1,private-2,private-3' }}" in workflow
-    assert "SIGNOFF_RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}" in workflow
+    assert "if: github.event_name == 'schedule' || inputs.submit" in workflow
+    assert "if: github.event_name == 'schedule' || inputs.publish" in workflow
+    assert "VERIFY_SALTS: ${{ inputs.salts || ',private-1,private-2,private-3' }}" in workflow
+    assert "RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}" in workflow
+    assert "inputs.kaggle_token" not in workflow
     assert "--allow-duplicate" in workflow
     assert "--ignore-quota" in workflow
 

@@ -11,6 +11,7 @@ name: Kaggle Auth Diagnosis
 
 on:
   workflow_dispatch:
+    inputs:
   push:
     paths:
       - ".github/workflows/kaggle_auth_diag.yml"
@@ -32,9 +33,20 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Materialize repository Kaggle token (diagnostic)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+            echo "::warning::KAGGLE_API_TOKEN repository secret is missing; recording the unauthenticated diagnosis."
+            exit 0
+          fi
+          mkdir -p ~/.kaggle
+          printf '%s' "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: \"3.13\"
           cache: pip
 
       - name: Install dependencies

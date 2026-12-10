@@ -57,6 +57,7 @@ on:
         required: false
         default: "45"
         type: string
+
   push:
     branches:
       - "arena/205cca08-google-verifiable-quantum-circ"
@@ -81,6 +82,7 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
@@ -98,7 +100,8 @@ jobs:
           pip install -r requirements.txt
           pip install -e . --no-deps
 
-      - name: Guard KAGGLE_API_TOKEN
+
+      - name: Materialize repository Kaggle token
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -106,7 +109,9 @@ jobs:
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
             exit 1
           fi
-
+          mkdir -p ~/.kaggle
+          printf '%s' "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
       - name: Unit tests (fast gate)
         run: PYTHONPATH=src pytest -q -m "not integration" tests/
 

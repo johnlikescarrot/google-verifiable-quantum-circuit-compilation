@@ -44,11 +44,7 @@ on:
         required: false
         default: "BEST_ARCHIVE_SUBMIT.json"
         type: string
-  # Keep the "always submit the highest verified archive" contract live without a
-  # human dispatch: once a day, re-select the best passing Release and attempt the
-  # upload.  While `KAGGLE_API_TOKEN` is rejected by Kaggle (see
-  # analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md) the run records the refusal and
-  # exits green; the first run after the token is rotated submits the archive.
+  # Re-select the highest verified Release on each scheduled attempt.
   schedule:
     - cron: "41 3 * * *"
 
@@ -64,15 +60,6 @@ jobs:
   signoff:
     runs-on: ubuntu-latest
     timeout-minutes: 200
-    env:
-      # `schedule` events have no workflow inputs. Keep the scheduled contract
-      # explicit instead of relying on missing `inputs.*` expressions, which
-      # otherwise make publication/submission silently skip.
-      SIGNOFF_RELEASE_TAG: ${{ inputs.release_tag || '' }}
-      SIGNOFF_SUBMIT: ${{ github.event_name == 'schedule' || inputs.submit }}
-      SIGNOFF_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
-      SIGNOFF_SALTS: ${{ inputs.salts || ',private-1,private-2,private-3' }}
-      SIGNOFF_RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -114,7 +101,7 @@ jobs:
       - name: Select and download the best archive
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EXPLICIT: ${{ env.SIGNOFF_RELEASE_TAG }}
+          EXPLICIT: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           mkdir -p artifacts/best
@@ -126,20 +113,16 @@ jobs:
             # Pick the release whose verification_summary.json reports the highest
             # local worst-salt GM and whose zip re-hashes to the pinned SHA.
             python - <<'PY'
-          import json, os, subprocess, tempfile
+          import json, math, os, re, subprocess, tempfile
+
+          from vqcc.verifier_runner import DEFAULT_SALTS
           from pathlib import Path
 
           repo = os.environ["GITHUB_REPOSITORY"]
           listing = subprocess.run(
-              ["gh", "api", "--paginate", f"repos/{repo}/releases?per_page=100"],
+              ["gh", "api", "--paginate", f"repos/{repo}/releases?per_page=100", "--jq", ".[] | @json"],
               capture_output=True, text=True, check=True).stdout
-          # gh --paginate concatenates JSON arrays; re-parse defensively
-          releases: list[dict] = []
-          for chunk in listing.replace("][", "]\x00[").split("\x00"):
-              try:
-                  releases.extend(json.loads(chunk))
-              except json.JSONDecodeError:
-                  continue
+          releases = [json.loads(line) for line in listing.splitlines() if line.strip()]
           print(f"releases considered: {len(releases)}")
           best = None
           with tempfile.TemporaryDirectory() as tmp:
@@ -157,10 +140,16 @@ jobs:
                       continue
                   try:
                       summary = json.loads((out / "verification_summary.json").read_text())
-                  except Exception:
+                      gm = float(summary.get("worst_salt_gm_score"))
+                      salts = summary.get("salts_tested")
+                      sha = summary.get("submission_zip_sha256")
+                      eligible = (summary.get("all_salts_pass") is True and summary.get("stage") == "B"
+                                  and isinstance(salts, list) and sorted(salts) == sorted(DEFAULT_SALTS)
+                                  and isinstance(sha, str) and re.fullmatch(r"[a-f0-9]{64}", sha)
+                                  and math.isfinite(gm) and gm > 0)
+                  except (AttributeError, OSError, TypeError, ValueError):
                       continue
-                  gm = float(summary.get("worst_salt_gm_score") or 0.0)
-                  if not summary.get("all_salts_pass"):
+                  if not eligible:
                       continue
                   if best is None or gm > best["gm"]:
                       best = {"tag": tag, "gm": gm, "sha": summary.get("submission_zip_sha256")}
@@ -181,24 +170,31 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, json, zipfile
+          import json, re, zipfile
+
+          from vqcc.submission_guard import compute_file_sha256
           from pathlib import Path
 
           zpath = Path("artifacts/best/submission.zip")
-          sha = hashlib.sha256(zpath.read_bytes()).hexdigest()
+          sha = compute_file_sha256(zpath)
           with zipfile.ZipFile(zpath) as zf:
               names = [n for n in zf.namelist() if not n.endswith("/")]
           required = {"invsqrt.kmb", "dqi.kmb", "dfthcsos/submission.npz"}
-          angles = [n for n in names if n.startswith("dfthcsos/angle_k_") and n.endswith(".kmb")]
+          indices = sorted(int(m.group(1)) for name in names
+                           if (m := re.fullmatch(r"dfthcsos/angle_k_([0-9]+)\.kmb", name)))
+          # One circuit per loader batch, not per tree edge. The released
+          # frontier has 15 batches for 75 tree edges.
+          angles = {f"dfthcsos/angle_k_{i}.kmb" for i in range(len(indices))}
+          required |= angles
           missing = required - set(names)
           report = {
               "source_release": __import__("os").environ.get("TAG"),
               "sha256": sha,
               "bytes": zpath.stat().st_size,
               "members": len(names),
-              "angle_members": len(angles),
+              "angle_members": len(indices),
               "missing": sorted(missing),
-              "layout_ok": not missing and len(angles) >= 10,
+              "layout_ok": bool(indices) and set(names) == required and len(names) == len(required),
           }
           Path("artifacts/best/layout.json").write_text(json.dumps(report, indent=2) + "\n")
           print(json.dumps(report, indent=2))
@@ -209,24 +205,28 @@ jobs:
               print(f"pinned sha={expected} sha_match={expected == sha}")
               report["pinned_sha_match"] = expected == sha
               Path("artifacts/best/layout.json").write_text(json.dumps(report, indent=2) + "\n")
-          if missing:
-              raise SystemExit(f"archive is missing required members: {sorted(missing)}")
+          if not report["layout_ok"]:
+              raise SystemExit(f"unexpected archive members; missing: {sorted(missing)}")
+          if not report.get("pinned_sha_match"):
+              raise SystemExit("archive bytes do not match the published verification summary")
           PY
 
       - name: Re-verify across salts with the official verifiers (when available)
         if: env.HAVE_VERIFIERS == '1'
+        env:
+          VERIFY_SALTS: ${{ inputs.salts || ',private-1,private-2,private-3' }}
         run: |
           set -euo pipefail
           python -m vqcc.verifier_runner \
             --work-dir . \
             --submission-zip artifacts/best/submission.zip \
-            --salts "${SIGNOFF_SALTS}" \
+            --salts "$VERIFY_SALTS" \
             --stage B \
             --summary-out artifacts/best/verification_summary.json
           python -c "import json;d=json.load(open('artifacts/best/verification_summary.json'));print({k:d.get(k) for k in ('worst_salt_gm_score','all_salts_pass','salts_tested')})"
 
       - name: Publish the signed-off archive as a Release
-        if: always() && env.SIGNOFF_PUBLISH == 'true'
+        if: github.event_name == 'schedule' || inputs.publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -235,12 +235,14 @@ jobs:
           GM="$(python -c "import json,os; p='artifacts/best/verification_summary.json'; print(json.load(open(p)).get('worst_salt_gm_score') if os.path.exists(p) else 'unknown')" || echo unknown)"
           TAG2="submission-${SHA12}"
           echo "SIGNED_TAG=${TAG2}" >> "${GITHUB_ENV}"
-          FILES="artifacts/best/submission.zip"
-          for f in artifacts/best/verification_summary.json artifacts/best/layout.json artifacts/best/selection.json; do
+          FILES="artifacts/best/submission.zip artifacts/best/verification_summary.json"
+          for f in artifacts/best/layout.json artifacts/best/selection.json; do
             [ -f "$f" ] || continue
             cp "$f" "artifacts/best/$(basename "$f" .json).release.json"
             FILES="$FILES artifacts/best/$(basename "$f" .json).release.json"
           done
+          # Avoid overwriting the source certificate when the winning release is already signed off.
+          if [ "$TAG" = "$TAG2" ]; then exit 0; fi
           NOTES="source_release=${TAG} sha256=${SHA12} local_worst_salt_gm=${GM} signed_off_at=$(date -u +%FT%TZ)"
           if gh release view "${TAG2}" >/dev/null 2>&1; then
             gh release upload "${TAG2}" $FILES --clobber
@@ -259,7 +261,7 @@ jobs:
           if-no-files-found: error
 
       - name: Attempt the Kaggle submission
-        if: env.SIGNOFF_SUBMIT == 'true'
+        if: github.event_name == 'schedule' || inputs.submit
         continue-on-error: true
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
@@ -281,7 +283,7 @@ jobs:
       - name: Record the Kaggle answer (always)
         if: always()
         env:
-          RECORD_NAME: ${{ env.SIGNOFF_RECORD_NAME }}
+          RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}
         run: |
           python - <<'PY'
           import json, os
@@ -317,20 +319,31 @@ jobs:
                   "analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md."
               ),
           }
-          record = Path("analysis") / os.environ.get("RECORD_NAME", "BEST_ARCHIVE_SUBMIT.json")
+          payload["actions_run_id"] = os.environ["GITHUB_RUN_ID"]
+          name = os.environ["RECORD_NAME"]
+          if Path(name).name != name or not name.endswith(".json"):
+              raise SystemExit("record_name must be a JSON basename")
+          record = Path("analysis") / name
           record.parent.mkdir(parents=True, exist_ok=True)
           record.write_text(json.dumps(payload, indent=2) + "\n")
+          checkpoint = Path("analysis/rounds") / f"signoff-{os.environ['GITHUB_RUN_ID']}-{os.environ['GITHUB_RUN_ATTEMPT']}.json"
+          checkpoint.parent.mkdir(parents=True, exist_ok=True)
+          checkpoint.write_text(record.read_text())
           print(json.dumps({k: payload[k] for k in ("submitted", "public_score")}, indent=2))
           print(tail[-800:])
           PY
 
       - name: Commit the sign-off record
         if: always()
+        env:
+          RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "analysis/${SIGNOFF_RECORD_NAME}" state/best_submission.json 2>/dev/null || true
+          CHECKPOINT="analysis/rounds/signoff-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.json"
+          [ -f "$CHECKPOINT" ] || exit 0
+          git add -- "$CHECKPOINT" "analysis/$RECORD_NAME" state/best_submission.json
           if git diff --cached --quiet; then
             echo "no record changes"
             exit 0
