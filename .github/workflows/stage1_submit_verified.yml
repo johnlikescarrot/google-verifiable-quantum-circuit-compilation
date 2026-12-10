@@ -293,7 +293,10 @@ jobs:
               print("all_salts_pass:", d.get("all_salts_pass"), "worst GM:", d.get("worst_salt_gm_score"))
               print("per_salt:", json.dumps({k: v.get("gm_score") for k, v in (d.get("per_salt") or {}).items()}))
           PY
-          if [ "${RC}" -ne 0 ]; then
+          # RC is not defined in this step's shell (it belongs to the finalize
+          # and upload steps); with `set -u` the bare reference aborted the
+          # heartbeat in run 48476735424 BEFORE the upload step ran. Guard it.
+          if [ "${RC:-0}" -ne 0 ]; then
             echo "::warning::re-verification exited ${RC} (a salt failed or a shot budget ran out); arena_submit will still refuse an archive without a passing 4-salt summary."
           fi
 
