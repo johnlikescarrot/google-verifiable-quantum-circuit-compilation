@@ -363,3 +363,49 @@ def test_main_force_upload_returns_zero_and_stages(tmp_path):
     assert out.is_file()
     payload = json.loads(report.read_text())
     assert payload["upload"] is True and payload["forced"] is True
+
+
+def test_discover_releases_fetches_summary_asset_even_when_body_has_record(tmp_path, monkeypatch):
+    """Regression: a Release whose body already carries worst_salt_gm used to
+    skip the summary-asset download, so `materialise` had no summary to stage
+    and arena_submit refused the upload with 'A full Stage B
+    verification_summary.json is required before upload'."""
+    releases = [
+        {
+            "tag": "candidate-ee58ebd46329",
+            "created_at": "2026-12-10T03:00:00Z",
+            "body": (
+                "Automated build candidate ee58ebd46329 | "
+                "worst_salt_gm_score=33.62513 | all_salts_pass=True"
+            ),
+            "assets": {
+                "submission.zip": {"id": 1},
+                "verification_summary.json": {"id": 2},
+            },
+        }
+    ]
+    monkeypatch.setattr(fin, "list_releases", lambda repo, limit=60: releases)
+    downloaded: list[int] = []
+
+    def fake_download(repo, asset_id, dest, *, api=None):
+        downloaded.append(asset_id)
+        Path(dest).write_text(
+            json.dumps(
+                {
+                    "all_salts_pass": True,
+                    "worst_salt_gm_score": 33.62513,
+                    "submission_zip_sha256": "ab" * 32,
+                }
+            ),
+            encoding="utf-8",
+        )
+        return Path(dest)
+
+    monkeypatch.setattr(fin, "download_asset", fake_download)
+    cands = fin.discover_releases(tmp_path)
+    assert len(cands) == 1
+    cand = cands[0]
+    assert downloaded == [2]
+    assert cand.summary_path is not None and cand.summary_path.is_file()
+    assert cand.worst_salt_gm == pytest.approx(33.62513)
+    assert cand.all_salts_pass is True

@@ -354,16 +354,25 @@ def discover_releases(dest: Path, *, limit: int = 60, repo: str | None = None) -
                 cand.sha256 = None  # only a 12-char prefix is published; verified after download
             cand.notes.append("ranked from release body")
         asset = names.get("verification_summary.json")
-        if asset is not None and cand.worst_salt_gm is None:
+        if asset is not None:
+            # Always fetch the small summary asset, even when the release body
+            # already carries the ranking numbers: `materialise` stages the
+            # *summary file* for the uploader, and arena_submit refuses an
+            # upload without it.  Skipping the download here whenever the body
+            # parsed successfully made every well-documented Release
+            # unstageable ("A full Stage B verification_summary.json is
+            # required before upload") and silently blocked always-submit.
             side = dest / f"{tag}.verification_summary.json"
-            try:
-                download_asset(slug, asset.get("id"), side)
-            except FinalizeError as exc:
-                cand.notes.append(f"summary download failed: {exc}")
+            if not side.is_file():
+                try:
+                    download_asset(slug, asset.get("id"), side)
+                except FinalizeError as exc:
+                    cand.notes.append(f"summary download failed: {exc}")
             if side.is_file():
                 cand.summary_path = side
-                apply_summary(cand, read_summary(side))
-        elif asset is None and cand.worst_salt_gm is None:
+                if cand.worst_salt_gm is None:
+                    apply_summary(cand, read_summary(side))
+        elif cand.worst_salt_gm is None:
             cand.notes.append("release has neither body record nor verification summary")
         out.append(cand)
     return out
