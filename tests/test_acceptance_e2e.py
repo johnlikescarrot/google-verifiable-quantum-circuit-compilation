@@ -897,9 +897,13 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
             ]
             assert py_steps, f"{fname}:{job_name} missing actions/setup-python"
             assert str(py_steps[0]["with"]["python-version"]) == "3.13"
-        assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
-        # never interpolate the secret into a run: line
-        assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
+        assert "secrets.KAGGLE_API_TOKEN" in raw_texts[fname]
+        # never interpolate the secret into a run: line — env wiring only, either
+        # the plain secret or the masked kaggle_token input with secret fallback
+        assert re.search(
+            r"KAGGLE_API_TOKEN: \$\{\{ (inputs\.kaggle_token \|\| )?secrets\.KAGGLE_API_TOKEN \}\}",
+            raw_texts[fname],
+        )
     assert harvest["permissions"] == {"contents": "write", "actions": "write"}
     assert bvs["permissions"] == {"contents": "write", "actions": "write"}
     assert "vqcc.harvest" in raw_texts["harvest_top10.yml"]
