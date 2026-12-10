@@ -50,7 +50,7 @@ on:
       target_gm:
         description: "Record target the ledger reports against"
         required: false
-        default: "35.60678"
+        default: "35.66331"
         type: string
       poll_timeout_minutes:
         description: "How long to poll Kaggle for the final score"
@@ -141,10 +141,8 @@ jobs:
             echo "Using explicitly requested release ${EXPLICIT}"
             gh release download "${EXPLICIT}" -p submission.zip -D artifacts --clobber
             gh release download "${EXPLICIT}" -p verification_summary.json -D artifacts --clobber
-          elif [ -f artifacts/submission.zip ] && [ -f artifacts/verification_summary.json ]; then
-            echo "Using the archive built in this run."
           else
-            echo "Selecting the best verified Release via vqcc.select_submission."
+            echo "Comparing the build against every eligible Release via vqcc.select_submission."
             PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts \
               2>&1 | tee artifacts/select.log
           fi
@@ -157,9 +155,11 @@ jobs:
           PYTHONPATH=src python - <<'PY'
           import json, pathlib, sys, zipfile
           from vqcc.verified_archives import sha256_file
+          from vqcc.select_submission import verified_summary
 
           zip_path = pathlib.Path("artifacts/submission.zip")
           summary_path = pathlib.Path("artifacts/verification_summary.json")
+          verified_summary(summary_path, zip_path)
           summary = json.loads(summary_path.read_text())
           failures = []
 
@@ -175,7 +175,7 @@ jobs:
 
           with zipfile.ZipFile(zip_path) as zf:
               names = set(zf.namelist())
-          required = {"invsqrt.kmb", "dqi.kmb"}
+          required = {"invsqrt.kmb", "dqi.kmb", "dfthcsos/submission.npz"}
           missing = sorted(required - names)
           if missing:
               failures.append(f"archive is missing {missing}")
@@ -268,7 +268,7 @@ jobs:
             --probe probe/kaggle_state.json \
             --state state/best_submission.json \
             --verified-json artifacts/verified_archives.json \
-            --target-gm "${{ inputs.target_gm || '35.60678' }}" \
+            --target-gm "${{ inputs.target_gm || '35.66331' }}" \
             --out-json analysis/SCORE_LEDGER.json \
             --out-md analysis/SCORE_LEDGER.md || echo "::warning::ledger failed"
 

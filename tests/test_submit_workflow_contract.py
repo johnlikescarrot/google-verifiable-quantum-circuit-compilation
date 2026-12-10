@@ -97,3 +97,22 @@ def test_final_push_never_claims_a_record_above_the_target():
     assert "result.public_score > TARGET_GM_SCORE" in src
     # no hard-coded success path that sets record without a Kaggle score
     assert "record = True" not in src
+
+
+def test_fresh_build_is_compared_with_release_incumbent():
+    text = _text()
+    step = text.split('- name: Select the archive to submit', 1)[1].split('- name: Safety gate', 1)[0]
+    assert 'Using the archive built in this run.' not in step
+    assert 'vqcc.select_submission --artifacts artifacts' in step
+    gate = text.split('- name: Safety gate', 1)[1].split('- name: Submit (or dry-run)', 1)[0]
+    assert 'verified_summary(summary_path, zip_path)' in gate
+    assert 'dfthcsos/submission.npz' in gate
+
+
+def test_signoff_dispatch_inputs_are_not_nested_under_schedule():
+    import yaml
+    path = WORKFLOW.with_name('signoff_best_archive.yml')
+    workflow = yaml.safe_load(path.read_text())
+    triggers = workflow.get('on', workflow.get(True))
+    assert {'publish', 'record_name', 'salts', 'submit'} <= triggers['workflow_dispatch']['inputs'].keys()
+    assert all(set(item) == {'cron'} for item in triggers['schedule'])
