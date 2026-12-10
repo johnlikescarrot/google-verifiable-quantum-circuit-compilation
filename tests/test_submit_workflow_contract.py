@@ -140,3 +140,31 @@ def test_build_verify_submit_compares_releases_and_does_not_swallow_upload_failu
     assert "inputs.submit == true" in steps[upload]['if']
     assert 'vqcc.arena_submit' in steps[upload]['run']
     assert '|| echo' not in steps[upload]['run']
+
+
+def test_signoff_accepts_packed_angle_family_not_75_files(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import zipfile
+    import yaml
+    workflow = yaml.safe_load(WORKFLOW.with_name('signoff_best_archive.yml').read_text())
+    steps = workflow['jobs']['signoff']['steps']
+    step = next(s for s in steps if s['name'] == 'Validate the archive layout')
+    script = step['run'].split("python - <<'PY'\n", 1)[1].rsplit('\nPY', 1)[0]
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / 'artifacts/best'
+    out.mkdir(parents=True)
+    archive = out / 'submission.zip'
+    with zipfile.ZipFile(archive, 'w') as zf:
+        for name in ['invsqrt.kmb', 'dqi.kmb', 'dfthcsos/submission.npz']:
+            zf.writestr(name, b'fixture')
+        for i in range(15):
+            zf.writestr(f'dfthcsos/angle_k_{i}.kmb', b'fixture')
+    (out / 'verification_summary.json').write_text(json.dumps({
+        'stage': 'B', 'all_salts_pass': True,
+        'salts_tested': ['', 'private-1', 'private-2', 'private-3'],
+        'worst_salt_gm_score': 33.6,
+        'submission_zip_sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
+    }))
+    exec(compile(script, 'signoff_layout', 'exec'), {})
+    assert json.loads((out / 'layout.json').read_text())['layout_ok'] is True
