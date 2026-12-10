@@ -24,7 +24,7 @@ except ImportError:  # pragma: no cover - fallback when package metadata is not 
 COMPETITION_SLUG: str = getattr(
     _vqcc, "COMPETITION_SLUG", "google-verifiable-quantum-circuit-compilation"
 )
-TARGET_GM_SCORE: float = float(getattr(_vqcc, "TARGET_GM_SCORE", 35.60678))
+TARGET_GM_SCORE: float = float(getattr(_vqcc, "TARGET_GM_SCORE", 35.66331))
 MAX_DAILY_SUBMISSIONS: int = int(getattr(_vqcc, "MAX_DAILY_SUBMISSIONS", 5))
 MIN_SUBMISSION_DELTA: float = float(getattr(_vqcc, "MIN_SUBMISSION_DELTA", 0.005))
 DEFAULT_RESERVE_SLOTS: int = 2
