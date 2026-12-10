@@ -40,7 +40,7 @@ on:
         description: "Record score the gap report aims at"
         required: false
         type: string
-        default: "35.60678"
+        default: "35.66331"
       salts:
         description: "Comma-separated verification salts"
         required: false
@@ -90,7 +90,7 @@ jobs:
 
       - name: Verify KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -111,7 +111,7 @@ jobs:
       - name: Download competition inputs and the top-10 Kaggle code entries
         if: inputs.download_top10
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -o pipefail
           mkdir -p artifacts
@@ -158,7 +158,7 @@ jobs:
 
       - name: Ensure competition binaries are present
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           python - <<'PY'
@@ -263,7 +263,7 @@ jobs:
       - name: Upload the selected archive to Kaggle and poll to terminal
         if: inputs.submit
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           ARGS=(--zip artifacts/submission.zip --state state/best_submission.json

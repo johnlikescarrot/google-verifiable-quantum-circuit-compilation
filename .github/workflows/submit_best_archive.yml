@@ -50,7 +50,7 @@ on:
       target_gm:
         description: "Record target the ledger reports against"
         required: false
-        default: "35.60678"
+        default: "35.66331"
         type: string
       poll_timeout_minutes:
         description: "How long to poll Kaggle for the final score"
@@ -58,11 +58,6 @@ on:
         default: "45"
         type: string
 
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
   push:
     branches:
       - "arena/205cca08-google-verifiable-quantum-circ"
@@ -87,12 +82,6 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
-      - name: Mask optional Kaggle token input
-        if: ${{ inputs.kaggle_token != '' }}
-        env:
-          TOKEN_INPUT: ${{ inputs.kaggle_token }}
-        run: echo "::add-mask::${TOKEN_INPUT}"
-
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
@@ -112,7 +101,7 @@ jobs:
 
       - name: Guard KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -125,7 +114,7 @@ jobs:
       - name: Build a fresh candidate (source=build)
         if: inputs.source == 'build'
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p artifacts
@@ -153,10 +142,8 @@ jobs:
             echo "Using explicitly requested release ${EXPLICIT}"
             gh release download "${EXPLICIT}" -p submission.zip -D artifacts --clobber
             gh release download "${EXPLICIT}" -p verification_summary.json -D artifacts --clobber
-          elif [ -f artifacts/submission.zip ] && [ -f artifacts/verification_summary.json ]; then
-            echo "Using the archive built in this run."
           else
-            echo "Selecting the best verified Release via vqcc.select_submission."
+            echo "Comparing the build against every eligible Release via vqcc.select_submission."
             PYTHONPATH=src python -m vqcc.select_submission --artifacts artifacts \
               2>&1 | tee artifacts/select.log
           fi
@@ -169,9 +156,11 @@ jobs:
           PYTHONPATH=src python - <<'PY'
           import json, pathlib, sys, zipfile
           from vqcc.verified_archives import sha256_file
+          from vqcc.select_submission import verified_summary
 
           zip_path = pathlib.Path("artifacts/submission.zip")
           summary_path = pathlib.Path("artifacts/verification_summary.json")
+          verified_summary(summary_path, zip_path)
           summary = json.loads(summary_path.read_text())
           failures = []
 
@@ -187,7 +176,7 @@ jobs:
 
           with zipfile.ZipFile(zip_path) as zf:
               names = set(zf.namelist())
-          required = {"invsqrt.kmb", "dqi.kmb"}
+          required = {"invsqrt.kmb", "dqi.kmb", "dfthcsos/submission.npz"}
           missing = sorted(required - names)
           if missing:
               failures.append(f"archive is missing {missing}")
@@ -209,7 +198,7 @@ jobs:
 
       - name: Submit (or dry-run) and poll for the score
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           ARGS=(
@@ -266,7 +255,7 @@ jobs:
       - name: Refresh the score ledger
         if: always()
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
@@ -280,7 +269,7 @@ jobs:
             --probe probe/kaggle_state.json \
             --state state/best_submission.json \
             --verified-json artifacts/verified_archives.json \
-            --target-gm "${{ inputs.target_gm || '35.60678' }}" \
+            --target-gm "${{ inputs.target_gm || '35.66331' }}" \
             --out-json analysis/SCORE_LEDGER.json \
             --out-md analysis/SCORE_LEDGER.md || echo "::warning::ledger failed"
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -37,7 +38,8 @@ def verified_summary(path: Path, archive: Path | None = None) -> VerificationSum
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
         raise ValueError(f"{path}: missing or invalid submission SHA-256")
     summary = VerificationSummary.from_file(path, archive)
-    if not summary.all_salts_pass or summary.worst_salt_gm_score <= 0:
+    if (not summary.all_salts_pass or not math.isfinite(summary.worst_salt_gm_score)
+            or summary.worst_salt_gm_score <= 0):
         raise ValueError(f"{path}: invalid verification results")
     return summary
 
@@ -104,10 +106,10 @@ def select_best(artifacts: Path, releases: Any | None = None) -> dict[str, Any]:
                 continue
             # Summary downloads are small. Keep each under a unique path while
             # the client downloads later candidates to the same temporary dir.
-            release_summary = releases.download(tag, "verification_summary.json", directory)
             try:
+                release_summary = releases.download(tag, "verification_summary.json", directory)
                 candidate = verified_summary(release_summary)
-            except (ValueError, TypeError, json.JSONDecodeError) as exc:
+            except Exception as exc:  # one inaccessible release must not block selection
                 print(f"Release {tag} is not eligible: {exc}")
                 continue
             summary_copy = directory / f"summary-{len(release_candidates)}.json"
@@ -123,8 +125,8 @@ def select_best(artifacts: Path, releases: Any | None = None) -> dict[str, Any]:
                 break
             # Verify candidates in descending score order so a corrupt highest
             # Release cannot block a lower valid archive (or the built candidate).
-            release_zip = releases.download(tag, "submission.zip", directory)
             try:
+                release_zip = releases.download(tag, "submission.zip", directory)
                 verified_summary(selected_summary, release_zip)
             except Exception as exc:
                 print(f"Release {tag} failed archive integrity checks: {exc}")

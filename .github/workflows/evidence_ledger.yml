@@ -85,7 +85,7 @@ jobs:
       - name: Harvest top-10 Kaggle code entries
         if: inputs.harvest_top10
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then

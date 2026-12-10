@@ -1,0 +1,40 @@
+boristown (team 暗黑AGI) - notice and attribution for the DQI PW4 patch and the
+portfolio-combination work on this file set
+====================================================================================================
+
+Source: https://www.kaggle.com/code/boristown/qcc-gap-3-residue-repair-and-c43-native-compiler
+(Apache-2.0 lineage throughout).
+
+Files related to that public output as shipped here:
+
+  dqi.kmb (sha256 5f901c556cafd02dc11641eee7766171a454e3a0b6687d890ff9f99944e1934c)
+    - boristown's PW4 patch applied on top of Grant Prater's merged-closings file
+      575b043f4fee91a0fc3a9fd6fc1e9290e7b2a0669cae79886be2bf999f7ec155 (890 qubits):
+      three exact 02_chain AND-retention product-retention sites (wires 865, 866 and 880)
+      applied before Prater's merged closings, six fewer Toffoli-likes than 575b043f
+      (367,983 static Toffoli-likes). The full NOTICE of the 575b043f base - original
+      builder Syed Asad Ali first, then Hayato Hikawa, boristown, Balram Srinivasan,
+      leotang09 and Grant Prater - is carried verbatim in GRANTPRATER_DQI_NOTICE.txt.
+
+  dfthcsos/ (parent lineage note)
+    - The chemistry weights shipped here (submission.npz, sha256
+      4d63be3d5c26cfa447a3464eeaf515a652814a1dd4c78f1f1af2f5b7d9e9b8b3) are leotang09's
+      refit at fixed words (see LEOTANG_CHEM_CREDITS.txt) on the shared-weights lineage whose
+      immediately preceding public step was the boristown continued refit npz 703843d3
+      (Stage A/B Schur-nullspace reduced-gradient L-BFGS refit, lambda_eff 46.92158337179646);
+      that file is NOT shipped here but is the named parent of the shipped weights in
+      leotang09's own attribution.
+
+Re-verified here with the competition's unchanged official verifiers:
+- dqi PASS at the default salt, 102,400 shots (score 346404203610.1118,
+  0 value errors / 0 phase errors);
+- the invsqrt member 864f81cd is maoxin123's 2026-11-18 rerun output of
+  qcc-28-17-4-022-toffoli-chemistry-loaders (see MAOXIN123_CREDITS.txt), and the chemistry
+  loader system shipped here is maoxin123's 15 public 4,022-Toffoli loaders (CC0).
+
+boristown is also the combiner of the predecessor three-task portfolio (invsqrt 563d0583 +
+dqi 5f901c55 + his chemistry refit 703843d3) whose combination pattern this dataset repackages;
+the (W) combination itself is junmiaotiao's portfolio assembly.
+
+Licensed under the Apache License, Version 2.0. Upstream NOTICE obligations are preserved in the
+licences shipped in this directory.

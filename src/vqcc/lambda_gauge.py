@@ -1,7 +1,7 @@
 """Where `Lambda` lives, and the one `dfthcsos` degree of freedom nobody has swept.
 
 The competition score is a geometric mean of three reference/cost ratios, so reaching the
-requested record `35.60678` from the public frontier `33.6252` needs the product of the
+The prior public observation `35.60678` from the frontier `33.6252` needs the product of the
 three costs to shrink by `x1.18744`. One of the three costs is
 
     C_dfthcsos = lambda_eff * T_total * Q_total
@@ -57,9 +57,9 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-from vqcc import REF_COST
+from vqcc import REF_COST, TARGET_GM_SCORE
 
-RECORD_GM = 35.60678
+RECORD_GM = TARGET_GM_SCORE
 
 #: Official `dfthcsos` acceptance gates (equality fails).
 ERROR_1_MAX = 0.020

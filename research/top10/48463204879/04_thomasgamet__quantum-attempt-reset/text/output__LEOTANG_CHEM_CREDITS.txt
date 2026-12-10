@@ -1,0 +1,34 @@
+leotang09 - notice and attribution for the chemistry member shipped in this dataset
+====================================================================================================
+
+Source: https://www.kaggle.com/code/leotang09/vqcc-t7421-submission (Apache-2.0; the dfthcsos
+members shipped here - submission.npz sha256 4d63be3d5c26cfa447a3464eeaf515a652814a1dd4c78f1f1af2f5b7d9e9b8b3
+and the 15 angle loaders - are byte-identical to the dfthcsos/* members of that notebook's
+published submission output).
+
+The notebook's own attribution for its dfthcsos component (quoted verbatim from its header):
+
+  dfthcsos: origin dataset marculera/dfthc-c44-build: Lera's (marculera) DF-THC words, table and
+  tree (Copyright 2026 marculera, Apache-2.0, NOTICE carried below), with maoxin123's 15 loaders
+  at 4,022 Toffolis per pass (CC0 by his text, public notebook
+  maoxin123/qcc-28-14-4-022-toffoli-chemistry-loaders, run 2026-11-17T02:16Z) and Atakan Aldemir's
+  (atakanaldemir) weights 703843d3 on boristown's seed lineage (Apache-2.0, dataset
+  atakanaldemir/qcc-shared-4022-loaders-and-own703-weights, 2026-11-17T06:53Z), with the weights
+  W and H2_I then refitted by us at fixed words (our own refit code, Apache-2.0; parent candidate
+  2243, npz 703843d3). Further lineage as credited by maoxin123: weight-refit work of prvsiyan,
+  Asterios Panoras, boristown and ozertuu; ideas from Syed Asad Ali's published chemistry source
+  (Apache-2.0); loader design after Syed Asad Ali, Lera (marculera), Ahmed Berat Ozer and Atakan
+  Aldemir; busyaprime, Heliosli, James Barlow (manwithacat).
+
+(Quote note: the "maoxin123/qcc-28-14-4-022-toffoli-chemistry-loaders" link in leotang09's text
+is his citation of the loader source; that kernel now lives at
+maoxin123/qcc-28-17-4-022-toffoli-chemistry-loaders, whose 2026-11-18 rerun output contains the
+same 15 loaders byte-identical. The "npz 703843d3" inside his parenthetical is the parent
+candidate's weights; his own output npz is the 4d63be3d given in the same line's sha256 field.)
+
+Cost of this exact chemistry file set with the competition's unchanged official verifier:
+294,642,170.565169 (deterministic, no sampling; the dfthcsos verifier reports PASS).
+
+Licensed under the Apache License, Version 2.0 (weights/words/table); the maoxin123 loaders are
+CC0-1.0. Upstream NOTICE obligations are preserved in the licences shipped in this directory
+(MARCULERA_NOTICE/LICENSE, CHEM_SOURCE_NOTICE/LICENSE, MAOXIN123_CREDITS.txt).

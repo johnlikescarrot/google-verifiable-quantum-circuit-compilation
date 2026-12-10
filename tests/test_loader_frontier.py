@@ -30,7 +30,7 @@ def test_frontier_prices_brot_monotonically() -> None:
 
 def test_reachability_is_honest_about_what_clears_the_target() -> None:
     report = lf.reachability()
-    assert report["cost_reduction_needed_pct"] == pytest.approx(15.785, abs=0.01)
+    assert report["cost_reduction_needed_pct"] == pytest.approx(16.185, abs=0.01)
     # no single lever reaches 35.60678 (that is the whole finding)
     assert not any(row["clears_target"] for row in report["single_levers"])
     clearing = [row for row in report["combinations"] if row["clears_target"]]

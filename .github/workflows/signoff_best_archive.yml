@@ -115,57 +115,16 @@ jobs:
             gh release download "${TAG}" -p submission.zip -D artifacts/best --clobber
             gh release download "${TAG}" -p verification_summary.json -D artifacts/best --clobber || true
           else
-            # Pick the release whose verification_summary.json reports the highest
-            # local worst-salt GM and whose zip re-hashes to the pinned SHA.
             python - <<'PY'
-          import json, math, os, re, subprocess, tempfile
-
-          from vqcc.verifier_runner import DEFAULT_SALTS
+          import json
           from pathlib import Path
+          from vqcc.select_submission import select_best
 
-          repo = os.environ["GITHUB_REPOSITORY"]
-          listing = subprocess.run(
-              ["gh", "api", "--paginate", "--slurp", f"repos/{repo}/releases?per_page=100"],
-              capture_output=True, text=True, check=True).stdout
-          releases = [release for page in json.loads(listing) for release in page]
-          print(f"releases considered: {len(releases)}")
-          best = None
-          with tempfile.TemporaryDirectory() as tmp:
-              for rel in releases:
-                  tag = rel.get("tag_name")
-                  assets = {a["name"]: a for a in rel.get("assets", [])}
-                  if "submission.zip" not in assets or "verification_summary.json" not in assets:
-                      continue
-                  out = Path(tmp) / tag
-                  out.mkdir(parents=True, exist_ok=True)
-                  ok = subprocess.run(["gh", "release", "download", tag,
-                                       "-p", "verification_summary.json", "-D", str(out), "--clobber"],
-                                      capture_output=True, text=True)
-                  if ok.returncode != 0:
-                      continue
-                  try:
-                      summary = json.loads((out / "verification_summary.json").read_text())
-                      gm = float(summary.get("worst_salt_gm_score"))
-                      salts = summary.get("salts_tested")
-                      sha = summary.get("submission_zip_sha256")
-                      eligible = (summary.get("all_salts_pass") is True and summary.get("stage") == "B"
-                                  and isinstance(salts, list) and sorted(salts) == sorted(DEFAULT_SALTS)
-                                  and isinstance(sha, str) and re.fullmatch(r"[a-f0-9]{64}", sha)
-                                  and math.isfinite(gm) and gm > 0)
-                  except (AttributeError, OSError, TypeError, ValueError):
-                      continue
-                  if not eligible:
-                      continue
-                  if best is None or gm > best["gm"]:
-                      best = {"tag": tag, "gm": gm, "sha": summary.get("submission_zip_sha256")}
-          if not best:
-              raise SystemExit("no release carries a passing verification_summary.json")
-          Path("artifacts/best/selection.json").write_text(json.dumps(best, indent=2) + "\n")
-          print(f"selected {best['tag']} local worst-salt GM={best['gm']} sha={best['sha']}")
+          selection = select_best(Path("artifacts/best"))
+          selection["tag"] = selection["source"]
+          Path("artifacts/best/selection.json").write_text(json.dumps(selection, indent=2) + "\n")
           PY
             TAG="$(python -c 'import json;print(json.load(open("artifacts/best/selection.json"))["tag"])')"
-            gh release download "${TAG}" -p submission.zip -D artifacts/best --clobber
-            gh release download "${TAG}" -p verification_summary.json -D artifacts/best --clobber || true
           fi
           echo "TAG=${TAG}" >> "${GITHUB_ENV}"
           ls -l artifacts/best
@@ -175,9 +134,10 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, zipfile
+          import json, re, zipfile
 
           from vqcc.submission_guard import compute_file_sha256
+          from vqcc.select_submission import verified_summary
           from pathlib import Path
 
           zpath = Path("artifacts/best/submission.zip")
@@ -185,7 +145,10 @@ jobs:
           with zipfile.ZipFile(zpath) as zf:
               names = [n for n in zf.namelist() if not n.endswith("/")]
           required = {"invsqrt.kmb", "dqi.kmb", "dfthcsos/submission.npz"}
-          angles = {f"dfthcsos/angle_k_{i}.kmb" for i in range(75)}
+          # Each circuit packs J words; 75 angle words do not imply 75 files.
+          angles = {name for name in names if re.fullmatch(r"dfthcsos/angle_k_\d+\.kmb", name)}
+          indices = sorted(int(name.rsplit("_", 1)[1].split(".")[0]) for name in angles)
+          contiguous = bool(indices) and indices == list(range(len(indices)))
           required |= angles
           missing = required - set(names)
           report = {
@@ -193,14 +156,15 @@ jobs:
               "sha256": sha,
               "bytes": zpath.stat().st_size,
               "members": len(names),
-              "angle_members": len(angles & set(names)),
+              "angle_members": len(indices),
               "missing": sorted(missing),
-              "layout_ok": set(names) == required and len(names) == len(required),
+              "layout_ok": contiguous and set(names) == required and len(names) == len(required),
           }
           Path("artifacts/best/layout.json").write_text(json.dumps(report, indent=2) + "\n")
           print(json.dumps(report, indent=2))
           pinned = Path("artifacts/best/verification_summary.json")
           if pinned.is_file():
+              verified_summary(pinned, zpath)
               summary = json.loads(pinned.read_text())
               expected = summary.get("submission_zip_sha256")
               print(f"pinned sha={expected} sha_match={expected == sha}")
@@ -265,7 +229,7 @@ jobs:
         if: github.event_name == 'schedule' || inputs.submit
         continue-on-error: true
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
           mkdir -p artifacts/best
@@ -274,6 +238,8 @@ jobs:
             --state state/best_submission.json \
             --out artifacts/best/submission_result.json \
             --summary artifacts/best/verification_summary.json \
+            --allow-duplicate \
+            --ignore-quota \
             --poll-timeout 1500 > artifacts/best/submit.log 2>&1
           echo "arena_submit exit=$?"
           tail -n 40 artifacts/best/submit.log || true
