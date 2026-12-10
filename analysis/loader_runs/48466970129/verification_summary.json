@@ -1,0 +1,179 @@
+{
+  "generated_at_utc": "2026-12-10T07:33:56.224680+00:00",
+  "stage": "B",
+  "submission_zip_path": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/artifacts/loader_sweep/submission.zip",
+  "submission_zip_sha256": "8547fba9c10f8efd3ddedcf03ea0ef4b671240224f266a5f5f3674ed6e3e4032",
+  "submission_zip_bytes": 151417397,
+  "salts_tested": [
+    "",
+    "private-1",
+    "private-2",
+    "private-3"
+  ],
+  "all_salts_pass": true,
+  "default_salt": {
+    "gm_score": 33.62501924877879,
+    "invsqrt": {
+      "status": "PASS",
+      "cost": 60127.786384860774,
+      "ratio": 34.539342932441315,
+      "num_qubits": 36,
+      "toffoli_equivalent": 1670.2162884683548,
+      "toffoli_count": 1433.2505200833618,
+      "rotation_count": 33.0,
+      "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+      "error": null
+    },
+    "dqi": {
+      "status": "PASS",
+      "cost": 305026837208.251,
+      "ratio": 80.12233876649803,
+      "num_qubits": 900,
+      "toffoli_count": 316115.873359375,
+      "failed_shots": 0,
+      "sha256": "0af13d330e757dbf0acf8f1fd1a44a04483191877a1f359dff1463cb06e84c44",
+      "error": null
+    },
+    "dfthcsos": {
+      "status": "PASS",
+      "cost": 244258787.43249878,
+      "ratio": 13.737886868217016,
+      "num_qubits": 405,
+      "toffoli_count": 12870.0,
+      "error_1": 0.01999950000691173,
+      "error_2": 0.01999950000189945,
+      "e_gap": 3.914898000082758,
+      "lambda_raw": 282.42511888798686,
+      "lambda_eff": 46.86154756156029,
+      "submission_sha256": "39e69bfb6492264b0eb2be810ac6d82c5532192cb5f8bed3b6daf4d75abfbf7c",
+      "error": null
+    }
+  },
+  "per_salt": {
+    "": {
+      "gm_score": 33.62501924877879,
+      "all_pass": true,
+      "invsqrt_cost": 60127.786384860774,
+      "dqi_cost": 305026837208.251,
+      "dfthcsos_cost": 244258787.43249878
+    },
+    "private-1": {
+      "gm_score": 33.62510504954815,
+      "all_pass": true,
+      "invsqrt_cost": 60127.79191691357,
+      "dqi_cost": 305024474150.7025,
+      "dfthcsos_cost": 244258787.43249878
+    },
+    "private-2": {
+      "gm_score": 33.625108944557184,
+      "all_pass": true,
+      "invsqrt_cost": 60127.78338930268,
+      "dqi_cost": 305024411411.993,
+      "dfthcsos_cost": 244258787.43249878
+    },
+    "private-3": {
+      "gm_score": 33.625157284049,
+      "all_pass": true,
+      "invsqrt_cost": 60127.76139424639,
+      "dqi_cost": 305023207484.61365,
+      "dfthcsos_cost": 244258787.43249878
+    }
+  },
+  "worst_salt_gm_score": 33.62501924877879,
+  "candidate_provenance": {
+    "invsqrt": "unchanged from baseline archive",
+    "dqi": "unchanged from baseline archive",
+    "dfthcsos": "fixed-word reference/ANF loader sweep"
+  },
+  "loader_sweep": {
+    "baseline_dfthcsos_cost": 244258787.43249878,
+    "optimizer_improved": false,
+    "optimizer_baseline_cost": 244258787.43249878,
+    "optimizer_optimized_cost": 244258787.43249878,
+    "optimizer_metrics": {
+      "loader": {
+        "gates_cancelled": 0,
+        "max_qubits": 0
+      },
+      "weights": {
+        "status": "no_improvement",
+        "gauge": {},
+        "refit": {}
+      },
+      "compact": {
+        "status": "skipped"
+      },
+      "anf": {
+        "tried_J": [
+          {
+            "J": 1,
+            "status": "PASS",
+            "cost": 542759534.9982183,
+            "tof": 24300.0
+          },
+          {
+            "J": 2,
+            "status": "PASS",
+            "cost": 451994247.0340882,
+            "tof": 18696.0
+          },
+          {
+            "J": 3,
+            "status": "PASS",
+            "cost": 419996713.74357927,
+            "tof": 16500.0
+          },
+          {
+            "J": 4,
+            "status": "PASS",
+            "cost": 413191948.4221651,
+            "tof": 15732.0
+          },
+          {
+            "J": 5,
+            "status": "PASS",
+            "cost": 405427833.49907064,
+            "tof": 14940.0
+          },
+          {
+            "J": 6,
+            "status": "PASS",
+            "cost": 443751113.37181956,
+            "tof": 16562.0
+          },
+          {
+            "J": 7,
+            "status": "PASS",
+            "cost": 471239722.2790503,
+            "tof": 17578.0
+          },
+          {
+            "J": 8,
+            "status": "PASS",
+            "cost": 533611504.85253584,
+            "tof": 20308.0
+          }
+        ]
+      },
+      "jsweep": {
+        "status": "skipped",
+        "reason": "no finite lambda_eff"
+      },
+      "brot": {
+        "status": "skipped"
+      },
+      "collapse": {
+        "status": "skipped"
+      }
+    },
+    "input_archive_sha256": "38c9c78a3a5d6707a50e8d3033d0c948b703c23ba1482b0a5c4e9b4cd06cee56",
+    "fixed_words": true,
+    "brot_candidates": []
+  },
+  "monotonic_gate": {
+    "incumbent_worst_salt_gm": 33.62501924877879,
+    "candidate_worst_salt_gm": 33.62501924877879,
+    "passed": false
+  },
+  "published": false
+}
