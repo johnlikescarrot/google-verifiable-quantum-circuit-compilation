@@ -1,33 +1,163 @@
-..................................................................F..... [ 11%]
+...F.................................................................... [ 11%]
 ........................................................................ [ 22%]
 ........................................................................ [ 33%]
 ........................................................................ [ 44%]
 ........................................................................ [ 55%]
-........................................................................ [ 67%]
-........................................................................ [ 78%]
-........................................................................ [ 89%]
-...................................................................      [100%]
+........................................................................ [ 66%]
+...........................F............................................ [ 77%]
+........................................................................ [ 88%]
+........................................................................ [ 99%]
+......                                                                   [100%]
 [vqcc-conftest] python=3.13 verifiers_dir=True dfthcsos_scoreinfra=True kickmix.so=True
 
 =================================== FAILURES ===================================
-________ test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix ________
+______________ test_workflows_yaml_wiring_and_security_contracts _______________
 
-tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_stage_submission_dir_refu0')
-
-    def test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix(tmp_path: Path) -> None:
-        from vqcc.build_submission import BuildSubmissionError
+    def test_workflows_yaml_wiring_and_security_contracts() -> None:
+        """Verify YAML validity, workflow_run chain, Python 3.13, secrets, permissions, and concurrency."""
+        wf_dir = REPO_ROOT / ".github" / "workflows"
+        core_files = {
+            "download_top10.yml",
+            "build_and_optimize.yml",
+            "chemistry_challenger.yml",
+            "submit_and_sync.yml",
+            "harvest_top10.yml",
+            "build_verify_submit.yml",
+            "ci.yml",
+            "arena_submit_pipeline.yml",
+            "probe_kaggle.yml",
+            "run_probe_verifiers.yml",
+            "submit_verified_archive.yml",
+        }
+        actual_files = {p.name for p in wf_dir.glob("*.yml")}
+        # Core pipeline workflows are mandatory; additional research workflows are
+        # allowed but every workflow must parse and pass the secret scan below.
+        assert core_files <= actual_files, sorted(core_files - actual_files)
     
-        inv_kmx = tmp_path / "invsqrt.kmx"
-        dqi_kmb = tmp_path / "dqi.kmb"
-        inv_kmx.write_text("X q0\n", encoding="utf-8")
-        dqi_kmb.write_bytes(b"DQI")
-        dft_src = _make_dfth_dir(tmp_path / "src_dft", b"NPZ", [b"A0"])
+        parsed: dict[str, dict] = {}
+        raw_texts: dict[str, str] = {}
+        for fname in sorted(actual_files):
+            text = (wf_dir / fname).read_text(encoding="utf-8")
+            raw_texts[fname] = text
+            data = yaml.safe_load(text)
+            assert isinstance(data, dict), f"{fname} did not parse to a YAML mapping"
+            parsed[fname] = data
+            # Zero hardcoded secret leaks in workflow files (allow regex/docs patterns, forbid real KGAT_ tokens)
+            assert scan_text_for_secrets(text) == [], f"Secret pattern detected in {fname}"
     
->       with pytest.raises(BuildSubmissionError, match="Cannot convert"):
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       Failed: DID NOT RAISE BuildSubmissionError
+        def _on_block(wf: dict) -> dict:
+            # PyYAML parses unquoted `on:` as boolean True
+            return wf.get("on") if "on" in wf else wf[True]
+    
+        dl = parsed["download_top10.yml"]
+        bo = parsed["build_and_optimize.yml"]
+        ss = parsed["submit_and_sync.yml"]
+        ci = parsed["ci.yml"]
+        pk = parsed["probe_kaggle.yml"]
+        sv = parsed["submit_verified_archive.yml"]
+    
+        # Exact workflow_run name matching: M1 -> M2 -> M3
+        assert dl["name"] == "Download and Analyze Top 10 Kaggle Entries"
+        assert bo["name"] == "Build and Optimize Submission"
+        assert ss["name"] == "Submit Best Archive and Sync Repo"
+    
+        bo_on = _on_block(bo)
+        # The M1 -> M2 hand-off is by explicit dispatch, not `workflow_run`: the job
+        # condition only admits `workflow_dispatch`/`push`, so a `workflow_run`
+        # trigger produced nothing but "skipped" runs. The workflow still resolves the
+        # newest successful M1 run by name, which is the contract that matters.
+        assert "workflow_run" not in bo_on
+        assert "workflow_dispatch" in bo_on
+        assert f'--workflow "{dl["name"]}"' in raw_texts["build_and_optimize.yml"]
+    
+        ss_on = _on_block(ss)
+        assert ss_on["workflow_run"]["workflows"] == [bo["name"]]
+        assert "completed" in ss_on["workflow_run"]["types"]
+        assert f'--workflow "{bo["name"]}"' in raw_texts["submit_and_sync.yml"]
+    
+        # Artifact & release handoff name alignment
+        assert "name: top10-bundle" in raw_texts["download_top10.yml"]
+        assert "name: top10-bundle" in raw_texts["build_and_optimize.yml"]
+        assert "name: verification-summary" in raw_texts["build_and_optimize.yml"]
+        assert "name: verification-summary" in raw_texts["submit_and_sync.yml"]
+        assert "candidate-${SHA12}" in raw_texts["build_and_optimize.yml"]
+        assert "-m vqcc.build_handoff" in raw_texts["submit_and_sync.yml"]
+    
+        # Arena always-submit pipeline: explicit dispatch, uploads, no secret interpolation of the token
+        ar = parsed["arena_submit_pipeline.yml"]
+        assert ar["name"] == "Arena Submit Pipeline"
+        ar_on = _on_block(ar)
+        assert "workflow_dispatch" in ar_on and "workflow_run" not in ar_on
+        ar_raw = raw_texts["arena_submit_pipeline.yml"]
+        assert "python -m vqcc.arena_submit" in ar_raw
+        assert "name: arena-submission" in ar_raw
+>       assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in ar_raw
+E       assert 'KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}' in 'name: Arena Submit Pipeline\n\n# Single-point, branch-schedulable pipeline:\n#   1. optionally download the top-10 ke...  with Path(out).open("a", encoding="utf-8") as fh:\n              fh.write("\\n".join(lines) + "\\n")\n          PY\n'
 
-tests/test_build_submission.py:269: Failed
+tests/test_acceptance_e2e.py:813: AssertionError
+_ test_prescreen_dfthcsos_pool_prefers_cheaper_dataset_family_over_score_hint __
+
+tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_prescreen_dfthcsos_pool_p0')
+
+    def test_prescreen_dfthcsos_pool_prefers_cheaper_dataset_family_over_score_hint(tmp_path: Path) -> None:
+        from vqcc.portfolio_search import _prescreen_dfthcsos_pool
+    
+        # Expensive kernel-sourced family with high score_hint (brot=8, R=10, B=130)
+        k_dir = tmp_path / "k_fam"
+        k_dir.mkdir()
+        np.savez(
+            k_dir / "submission.npz",
+            U=np.zeros((10, 130, 8), dtype=np.int64),
+            W=np.zeros((10, 45)),
+            H2_I=np.zeros((10, 45)),
+        )
+        k_angles = [_kmb(k_dir / f"angle_k_{i}.kmb", b"k") for i in range(10)]
+        comp_kernel = Component(
+            task="dfthcsos",
+            key="k" * 16,
+            path=k_dir,
+            source="kernel:foo",
+            score_hint=33.6,
+            files=k_angles,
+        )
+    
+        # Cheaper dataset-sourced family with score_hint=0.0 (brot=6, R=9, B=127)
+        d_dir = tmp_path / "d_fam"
+        d_dir.mkdir()
+        np.savez(
+            d_dir / "dfthcsos__submission.npz",
+            U=np.zeros((9, 127, 6), dtype=np.int64),
+            W=np.zeros((9, 45)),
+            H2_I=np.zeros((9, 45)),
+        )
+        d_angles = [_kmb(d_dir / f"dfthcsos__angle_k_{i}.kmb", b"d") for i in range(9)]
+        comp_dataset = Component(
+            task="dfthcsos",
+            key="d" * 16,
+            path=d_dir,
+            source="dataset:bar",
+            score_hint=0.0,
+            files=d_angles,
+            npz_name="dfthcsos__submission.npz",
+        )
+    
+        ranked = _prescreen_dfthcsos_pool(
+            {"k" * 16: comp_kernel, "d" * 16: comp_dataset},
+            verifiers_dir=tmp_path / "no_verifiers",
+            kickmix_dir=None,
+            stage_root=tmp_path / "stage",
+        )
+>       assert ranked[0][0] == "d" * 16
+E       AssertionError: assert 'kkkkkkkkkkkkkkkk' == 'dddddddddddddddd'
+E         
+E         - dddddddddddddddd
+E         + kkkkkkkkkkkkkkkk
+
+tests/test_portfolio_search.py:342: AssertionError
 =========================== short test summary info ============================
-FAILED tests/test_build_submission.py::test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix - Failed: DID NOT RAISE BuildSubmissionError
-1 failed, 642 passed, 7 deselected in 72.74s (0:01:12)
+FAILED tests/test_acceptance_e2e.py::test_workflows_yaml_wiring_and_security_contracts - assert 'KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}' in 'name: Arena Submit Pipeline\n\n# Single-point, branch-schedulable pipeline:\n#   1. optionally download the top-10 ke...  with Path(out).open("a", encoding="utf-8") as fh:\n              fh.write("\\n".join(lines) + "\\n")\n          PY\n'
+FAILED tests/test_portfolio_search.py::test_prescreen_dfthcsos_pool_prefers_cheaper_dataset_family_over_score_hint - AssertionError: assert 'kkkkkkkkkkkkkkkk' == 'dddddddddddddddd'
+  
+  - dddddddddddddddd
+  + kkkkkkkkkkkkkkkk
+2 failed, 652 passed, 7 deselected in 70.12s (0:01:10)
