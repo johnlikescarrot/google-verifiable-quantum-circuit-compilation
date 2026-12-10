@@ -1,0 +1,240 @@
+{
+  "generated_at_utc": "2026-12-10T05:26:55.729492+00:00",
+  "stage": "B",
+  "submission_zip_path": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/artifacts/loader_sweep/submission.zip",
+  "submission_zip_sha256": "6cc97dfde60ed070e996ec7fcc4d1c90cfdf67a191013cd2707b8497540b21f4",
+  "submission_zip_bytes": 151428147,
+  "salts_tested": [
+    "",
+    "private-1",
+    "private-2",
+    "private-3"
+  ],
+  "all_salts_pass": true,
+  "default_salt": {
+    "gm_score": 33.62531871807364,
+    "invsqrt": {
+      "status": "PASS",
+      "cost": 60127.73771509798,
+      "ratio": 34.539370889947975,
+      "num_qubits": 36,
+      "toffoli_equivalent": 1670.2149365304995,
+      "toffoli_count": 1433.249215422001,
+      "rotation_count": 33.0,
+      "sha256": "74b018f7a5ad93e8f699f3503091ebf2f82e499dd6e0a29553538824466cdd7c",
+      "error": null
+    },
+    "dqi": {
+      "status": "PASS",
+      "cost": 305019062659.0207,
+      "ratio": 80.12438098334098,
+      "num_qubits": 900,
+      "toffoli_count": 316107.816171875,
+      "failed_shots": 0,
+      "sha256": "b5b8efca29db09e6a7122ef0100efa2c103ae632b3acf20d4940441ed3e10b3b",
+      "error": null
+    },
+    "dfthcsos": {
+      "status": "PASS",
+      "cost": 244258684.72921085,
+      "ratio": 13.737892644577238,
+      "num_qubits": 405,
+      "toffoli_count": 12870.0,
+      "error_1": 0.019999999995000465,
+      "error_2": 0.019999999997840825,
+      "e_gap": 3.914898000039102,
+      "lambda_raw": 282.4248830351292,
+      "lambda_eff": 46.8615278577246,
+      "submission_sha256": "ca27829fc2c9b2e8c3c47a891b70c9ddbd55cdf552bb5f6726ea0be90c218b0a",
+      "error": "error_1=0.019999999995000465 exceeds margin limit 0.0199999; error_2=0.019999999997840825 exceeds margin limit 0.0199999"
+    }
+  },
+  "per_salt": {
+    "": {
+      "gm_score": 33.62531871807364,
+      "all_pass": true,
+      "invsqrt_cost": 60127.73771509798,
+      "dqi_cost": 305019062659.0207,
+      "dfthcsos_cost": 244258684.72921085
+    },
+    "private-1": {
+      "gm_score": 33.6251325343872,
+      "all_pass": true,
+      "invsqrt_cost": 60127.76860482738,
+      "dqi_cost": 305023972693.3326,
+      "dfthcsos_cost": 244258684.72921085
+    },
+    "private-2": {
+      "gm_score": 33.6251581486738,
+      "all_pass": true,
+      "invsqrt_cost": 60127.74050735593,
+      "dqi_cost": 305023418165.3089,
+      "dfthcsos_cost": 244258684.72921085
+    },
+    "private-3": {
+      "gm_score": 33.625144906131766,
+      "all_pass": true,
+      "invsqrt_cost": 60127.82142575081,
+      "dqi_cost": 305023368053.4949,
+      "dfthcsos_cost": 244258684.72921085
+    }
+  },
+  "worst_salt_gm_score": 33.6251325343872,
+  "candidate_provenance": {
+    "invsqrt": "unchanged from baseline archive",
+    "dqi": "unchanged from baseline archive",
+    "dfthcsos": "fixed-word reference/ANF loader sweep"
+  },
+  "loader_sweep": {
+    "baseline_dfthcsos_cost": 244258684.72921085,
+    "optimizer_improved": false,
+    "optimizer_baseline_cost": 244258684.72921085,
+    "optimizer_optimized_cost": 244258684.72921085,
+    "optimizer_metrics": {
+      "loader": {
+        "gates_cancelled": 0,
+        "max_qubits": 0
+      },
+      "weights": {
+        "status": "no_improvement",
+        "gauge": {},
+        "refit": {}
+      },
+      "compact": {
+        "status": "skipped"
+      },
+      "anf": {
+        "tried_J": [
+          {
+            "J": 1,
+            "status": "ranked",
+            "pred_cost": 24900.0,
+            "tof": 24900.0,
+            "qubits": 126
+          },
+          {
+            "J": 2,
+            "status": "ranked",
+            "pred_cost": 17556.0,
+            "tof": 17556.0,
+            "qubits": 126
+          },
+          {
+            "J": 3,
+            "status": "ranked",
+            "pred_cost": 15400.0,
+            "tof": 15400.0,
+            "qubits": 126
+          },
+          {
+            "J": 4,
+            "status": "PASS",
+            "pred_cost": 15086.0,
+            "tof": 15086.0,
+            "qubits": 126,
+            "cost": 401143300.9832484
+          },
+          {
+            "J": 5,
+            "status": "PASS",
+            "pred_cost": 14940.0,
+            "tof": 14940.0,
+            "qubits": 126,
+            "cost": 405427663.0291687
+          },
+          {
+            "J": 6,
+            "status": "ranked",
+            "pred_cost": 16562.0,
+            "tof": 16562.0,
+            "qubits": 126
+          },
+          {
+            "J": 7,
+            "status": "ranked",
+            "pred_cost": 17578.0,
+            "tof": 17578.0,
+            "qubits": 126
+          },
+          {
+            "J": 8,
+            "status": "ranked",
+            "pred_cost": 20308.0,
+            "tof": 20308.0,
+            "qubits": 126
+          }
+        ]
+      },
+      "jsweep": {
+        "status": "skipped",
+        "reason": "no finite lambda_eff"
+      },
+      "brot": {
+        "status": "ok",
+        "candidates": [
+          {
+            "target_brot": 6,
+            "gauge_accepted": false,
+            "refit_feasible": false,
+            "error_1": 0.24342209054574743,
+            "error_2": 0.5097127800492599,
+            "E_gap": 6.235075785138179,
+            "Lambda": 331.7295322884607,
+            "lambda_eff": 64.01438414862376,
+            "feasible": false
+          },
+          {
+            "target_brot": 5,
+            "gauge_accepted": false,
+            "refit_feasible": false,
+            "error_1": 0.5675530581495181,
+            "error_2": 0.9964378700852097,
+            "E_gap": 8.515593621195876,
+            "Lambda": 410.76825902401714,
+            "lambda_eff": 83.2067052463199,
+            "feasible": false
+          },
+          {
+            "target_brot": 4,
+            "gauge_accepted": false,
+            "refit_feasible": false,
+            "error_1": 0.9806547726709812,
+            "error_2": 1.3896322253374187,
+            "E_gap": 9.80974364064241,
+            "Lambda": 504485.7871432412,
+            "lambda_eff": 3146.054076676923,
+            "feasible": false
+          },
+          {
+            "target_brot": 3,
+            "gauge_accepted": false,
+            "refit_feasible": false,
+            "error_1": 1.108668191321141,
+            "error_2": 1.5108897939753867,
+            "E_gap": 14.666149640252115,
+            "Lambda": 587.2743754803287,
+            "lambda_eff": 130.4262695782178,
+            "feasible": false
+          }
+        ]
+      },
+      "collapse": {
+        "status": "skipped"
+      }
+    },
+    "input_archive_sha256": "ee58ebd46329792eb012058149503ab35dba182024f31853f197bca895e0afc3",
+    "fixed_words": false,
+    "brot_candidates": [
+      6,
+      5,
+      4,
+      3
+    ]
+  },
+  "monotonic_gate": {
+    "incumbent_worst_salt_gm": 33.62501924877879,
+    "candidate_worst_salt_gm": 33.6251325343872,
+    "passed": true
+  },
+  "published": true
+}
