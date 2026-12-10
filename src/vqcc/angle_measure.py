@@ -27,6 +27,9 @@ so the sandbox (which cannot read Actions logs) can audit the result from git al
 
 from __future__ import annotations
 
+import contextlib
+import signal
+
 import argparse
 import hashlib
 import json
@@ -292,6 +295,37 @@ def price_candidate(
 # ---------------------------------------------------------------------------
 
 
+class _BudgetExceeded(Exception):
+    """Raised when a single un-interruptible synthesis step overruns the run budget."""
+
+
+@contextlib.contextmanager
+def hard_deadline(seconds: float):
+    """Abort the enclosed block once ``seconds`` elapse, even inside compiled code.
+
+    ``build_anf_candidates`` only checked its budget *between* candidate seeds, so a
+    single ``build_anf_angle_k_family`` call could run for hours: the dispatched Final
+    Push measurement sat in ``synthesize_anf_table`` for over 3.5 h, hit the job
+    timeout, and wrote no report at all -- the most expensive possible failure. The
+    synthesis is pure Python/NumPy, so a SIGALRM is delivered promptly and the caller
+    can record a bounded, truthful ``timeout`` attempt instead of losing the run.
+    """
+    if seconds <= 0 or not hasattr(signal, "SIGALRM"):
+        yield
+        return
+
+    def _raise(signum, frame):  # noqa: ARG001 - signal handler signature
+        raise _BudgetExceeded(f"exceeded {seconds:.0f}s hard deadline")
+
+    previous = signal.signal(signal.SIGALRM, _raise)
+    signal.setitimer(signal.ITIMER_REAL, float(seconds))
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0.0)
+        signal.signal(signal.SIGALRM, previous)
+
+
 def build_anf_candidates(
     angle_words: Any,
     *,
@@ -322,10 +356,18 @@ def build_anf_candidates(
             report["attempts"].append({"seed": seed, "status": "timeout"})
             break
         attempt: dict[str, Any] = {"seed": seed}
+        remaining = float(time_budget_s) - (time.monotonic() - t0)
         try:
-            circuits = build_anf_angle_k_family(
-                words, int(brot), int(batch_size), seed=seed, seed_restarts=1
-            )
+            with hard_deadline(remaining):
+                circuits = build_anf_angle_k_family(
+                    words, int(brot), int(batch_size), seed=seed, seed_restarts=1
+                )
+        except _BudgetExceeded as exc:
+            attempt["status"] = "timeout"
+            attempt["error"] = str(exc)
+            attempt["budget_seconds"] = float(time_budget_s)
+            report["attempts"].append(attempt)
+            break
         except Exception as exc:  # noqa: BLE001
             attempt["status"] = "build_failed"
             attempt["error"] = f"{type(exc).__name__}: {exc}"
