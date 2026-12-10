@@ -84,3 +84,31 @@ rotations.
 | this file | records the deliverables |
 
 All 645 unit tests pass locally (`pytest -m "not integration"`).
+
+
+## 6. Archives submitted today, ranked by their Kaggle score
+
+| Rank | Ref | Archive | Kaggle `publicScore` | Local GM | Submitted (UTC) |
+| ---: | ---: | :--- | ---: | ---: | :--- |
+| — | `59526548` | `dec6310efcbc` | **33.62520** | 33.62502 | 2026-12-08 (incumbent, untouched) |
+| 1 | `59633109` | `ee58ebd46329` | 33.57394 | 33.62513 | 2026-12-10T03:29Z |
+| 1= | `59634897` | fixed-word loader sweep | 33.57394 | — | 2026-12-10T04:26Z |
+| 1= | `59636356` | `bd8b87975eeb` | 33.57394 | 33.62513 | 2026-12-10T05:14Z |
+| 1= | `59636963` | fixed-word loader sweep | 33.57394 | — | 2026-12-10T05:32Z |
+
+Four of the day's five slots were spent and none improved on `33.62520`; all four
+scored `33.57394`. Under the corrected gate (§5, `LOCAL_VERIFIER_OPTIMISM`), a
+fifth upload of the same archive would be a known `0.051` regression, so the
+remaining slot is deliberately unspent. Say the word and the last slot can be
+used, but there is no archive in the repository that is expected to beat
+`33.62520` today.
+
+## 7. Recommendation
+
+1. Re-measure the incumbent `dec6310efcbc` and the challenger `ee58ebd46329` at
+   the **official** shot counts (`dqi_shots=102400`, no `--stage-a-*` reduction).
+   Whichever reproduces its Kaggle score is the verifier configuration to trust.
+2. Until that is done, treat every local GM as `+0.05` optimistic and require a
+   local margin above `0.06` before spending a slot.
+3. The record (`35.66331`) needs a `1.1931x` cost-product cut, i.e. a new circuit;
+   no scheduling change can produce it.
