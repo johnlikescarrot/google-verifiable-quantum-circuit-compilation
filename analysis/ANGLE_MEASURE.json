@@ -1,4 +1,191 @@
 {
-  "status": "not_measured",
-  "verdict": "The ANGLE measurement did not run to completion; no claim is made."
+  "generated_at_utc": "2026-12-10T03:49:21.030980+00:00",
+  "competition": "google-verifiable-quantum-circuit-compilation",
+  "record_cut": {
+    "required_T_ratio": 0.8381389133904487,
+    "required_per_pass_toffolis": 2182.4239076675376,
+    "required_cut_fraction": 0.3230695075472898,
+    "feasible": true
+  },
+  "engine": "anf_official",
+  "archive_source": "release:arena-ee58ebd46329",
+  "archive_sha256": "ee58ebd46329792eb012058149503ab35dba182024f31853f197bca895e0afc3",
+  "local_worst_salt_gm": 33.6251325343872,
+  "tag": "arena-ee58ebd46329",
+  "incumbent": {
+    "shape": [
+      9,
+      127,
+      45
+    ],
+    "brot": 7,
+    "batch_size": 5,
+    "selection_qubits": 11,
+    "num_circuits": 15,
+    "angles_qubits": 128,
+    "angles_toffoli_both_passes": 6448.0,
+    "one_pass_toffolis": 3224.0,
+    "per_circuit_mean": 214.93333333333334,
+    "outer": 335,
+    "inner": 4137,
+    "givens": 1950,
+    "T_total": 12870.0,
+    "Q_total": 405,
+    "persistent": 118,
+    "temporary": 287,
+    "npz_keys": {
+      "U": [
+        9,
+        127,
+        76
+      ],
+      "W": [
+        9,
+        127,
+        45
+      ],
+      "H2_I": [
+        9,
+        45
+      ],
+      "H1_I": [],
+      "Hsym_lower": [
+        2926
+      ],
+      "tree_edges": [
+        75,
+        2
+      ],
+      "angle_words": [
+        1219,
+        75
+      ]
+    },
+    "angle_words_shape": [
+      1219,
+      75
+    ],
+    "official": true
+  },
+  "angle_words": {
+    "shape": [
+      1219,
+      75
+    ],
+    "dtype": "int64"
+  },
+  "anf_model": {
+    "shape": {
+      "words": 1219,
+      "brot": 75,
+      "u_width": 11,
+      "domain": 2048
+    },
+    "output_bits": 91425,
+    "total_toffolis_fused": 4317698,
+    "total_toffolis_conservative": 8662214,
+    "exact": true,
+    "plan": {
+      "one_pass_toffolis": 8662214,
+      "incumbent_one_pass_toffolis": 3224,
+      "angle_cut_fraction": -2685.79094292804,
+      "T_total": 17330850,
+      "incumbent_T_total": 12870,
+      "T_ratio": 1346.6083916083917,
+      "projected_gm": 3.0449479836218964,
+      "beats_incumbent": false,
+      "beats_record": false,
+      "gm_gain": -0.9094435140887958
+    }
+  },
+  "anf": {
+    "attempts": [
+      {
+        "seed": 0,
+        "num_circuits": 15,
+        "angles_qubits": 126,
+        "per_pass": 498.0,
+        "recovered_match": false,
+        "recovered_sample": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "expected_sample": [
+          16,
+          112,
+          115,
+          108,
+          14,
+          14,
+          7,
+          125
+        ],
+        "status": "mismatch"
+      },
+      {
+        "seed": 1,
+        "num_circuits": 15,
+        "angles_qubits": 126,
+        "per_pass": 498.0,
+        "recovered_match": false,
+        "recovered_sample": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "expected_sample": [
+          16,
+          112,
+          115,
+          108,
+          14,
+          14,
+          7,
+          125
+        ],
+        "status": "mismatch"
+      },
+      {
+        "seed": 2,
+        "num_circuits": 15,
+        "angles_qubits": 126,
+        "per_pass": 498.0,
+        "recovered_match": false,
+        "recovered_sample": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "expected_sample": [
+          16,
+          112,
+          115,
+          108,
+          14,
+          14,
+          7,
+          125
+        ],
+        "status": "mismatch"
+      }
+    ],
+    "recovered_match": null
+  },
+  "verdict": "No bit-exact ANGLE family was produced inside the budget. The exact ANF bracket in `anf_model` bounds what any such family could cost, so this is a measured negative, not an unfinished attempt."
 }

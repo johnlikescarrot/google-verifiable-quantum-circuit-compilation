@@ -96,6 +96,8 @@ REFACTORIZATION_GRID: tuple[tuple[tuple[int, int, int], int], ...] = (
     ((9, 127, 45), 7),  # incumbent shape re-optimization (warm start)
     ((9, 127, 45), 6),  # coarse words: -300 Givens Toffolis, -5 qubits
     ((9, 127, 45), 8),  # finer words: quantization relief for lambda_eff
+    ((9, 127, 45), 5),  # coarser words: -600 Givens Toffolis, -10 qubits (STUDY_AND_CEILING: GM 34.45); self-gated on error_2 < 0.020
+    ((9, 127, 45), 4),  # coarsest words: -900 Givens Toffolis, -15 qubits (STUDY_AND_CEILING: GM 34.88); self-gated on error_2 < 0.020
     ((8, 127, 45), 7),  # lower R at full B (warm start)
     ((9, 114, 45), 7),  # slightly smaller B (warm start)
     ((9, 105, 45), 7),  # legacy compact shapes (10-bit selection)

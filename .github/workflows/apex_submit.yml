@@ -39,6 +39,11 @@ on:
         required: false
         type: string
         default: "180"
+      harvest_minutes:
+        description: "Hard wall-clock cap for the top-10 harvest step (a slow or 429-throttled harvest must never starve the build/submit stage)"
+        required: false
+        type: string
+        default: "45"
       salts:
         description: "Stage-B verification salts"
         required: false
@@ -168,11 +173,17 @@ jobs:
 
       - name: Harvest top-10 Kaggle code entries
         if: ${{ inputs.download_top10 && !inputs.probe_only }}
+        # Kaggle rate-limits per token and several sessions can harvest at once;
+        # the retry profile alone can spend hours in backoff. Bound the step and
+        # continue with the partial pool (the committed manifest from the last
+        # complete harvest stays authoritative) so the build + upload always run.
+        timeout-minutes: ${{ fromJSON(inputs.harvest_minutes) }}
+        continue-on-error: true
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
-          ARGS=(--work-dir . --output-dir downloads --manifest analysis/top10_manifest.json --limit 10)
+          ARGS=(--work-dir . --output-dir downloads --manifest analysis/top10_manifest.json --limit 10 --recently-updated 3)
           if [ "${{ inputs.download_aux_sources }}" != "true" ]; then
             ARGS+=(--skip-aux-sources)
           fi
@@ -275,6 +286,52 @@ jobs:
           if [ "${rc}" -ne 0 ]; then
             echo "::warning::build exited ${rc}; falling back to the best Release archive."
           fi
+
+      - name: Keep the measured-best archive unless the fresh build improves it
+        # A rebuild from a *different* public dfthcsos variant can verify at the
+        # same local worst-salt GM and still score worse publicly: on 2026-12-10
+        # five slots were spent on a portfolio that measured 33.62513 locally and
+        # 33.57394 on Kaggle, below the incumbent's 33.62520. Only a fresh build
+        # that beats the recorded best by MIN_SUBMISSION_DELTA may displace the
+        # archive that already holds the score.
+        if: ${{ !inputs.probe_only }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          mkdir -p artifacts
+          CHOICE="$(PYTHONPATH=src python -m vqcc.archive_choice             --fresh-summary artifacts/verification_summary.json             --state state/best_submission.json             --json-out artifacts/archive_choice.json)"
+          echo "::notice::archive choice = ${CHOICE}"
+          cat artifacts/archive_choice.json 2>/dev/null || true
+          if [ "${CHOICE}" != "incumbent" ]; then exit 0; fi
+          TAG="$(python -c "import json;print(json.load(open('artifacts/archive_choice.json')).get('best_release_tag') or '')")"
+          if [ -z "${TAG}" ]; then
+            echo "::warning::no recorded release tag to fall back to; keeping the fresh build"
+            exit 0
+          fi
+          mkdir -p artifacts/_incumbent
+          if ! gh release download "${TAG}" -p submission.zip -p verification_summary.json -D artifacts/_incumbent --clobber; then
+            echo "::warning::could not download release ${TAG}; keeping the fresh build"
+            exit 0
+          fi
+          if [ ! -s artifacts/_incumbent/submission.zip ] || [ ! -s artifacts/_incumbent/verification_summary.json ]; then
+            echo "::warning::release ${TAG} lacks submission.zip + verification_summary.json; keeping the fresh build"
+            exit 0
+          fi
+          if ! python - <<'PY'
+          import json
+          from pathlib import Path
+          d = json.loads(Path('artifacts/_incumbent/verification_summary.json').read_text())
+          raise SystemExit(0 if d.get('all_salts_pass') is True else 1)
+          PY
+          then
+            echo "::warning::release ${TAG} summary does not show all salts passing; keeping the fresh build"
+            exit 0
+          fi
+          mv artifacts/_incumbent/submission.zip artifacts/submission.zip
+          mv artifacts/_incumbent/verification_summary.json artifacts/verification_summary.json
+          echo "swapped in the measured-best archive from ${TAG}"
 
       - name: Select the highest verified archive
         if: ${{ !inputs.probe_only }}
