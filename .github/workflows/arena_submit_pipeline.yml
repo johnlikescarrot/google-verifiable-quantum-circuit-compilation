@@ -73,6 +73,12 @@ on:
         type: boolean
         default: false
 
+      kaggle_token:
+        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
+        required: false
+        default: ""
+        type: string
+
 permissions:
   contents: write
   actions: write
@@ -95,6 +101,12 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Mask optional Kaggle token input
+        if: ${{ inputs.kaggle_token != '' }}
+        env:
+          TOKEN_INPUT: ${{ inputs.kaggle_token }}
+        run: echo "::add-mask::${TOKEN_INPUT}"
+
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
@@ -109,7 +121,7 @@ jobs:
 
       - name: Verify KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -122,7 +134,7 @@ jobs:
       - name: Download top-10 code, logs, outputs, and referenced sources
         if: inputs.download_top10
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
           mkdir -p artifacts
@@ -192,7 +204,7 @@ jobs:
       - name: Fetch essential verifier inputs and optional full competition data
         if: inputs.build_mode == 'optimize'
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
           DOWNLOAD_FULL_COMPETITION: ${{ inputs.download_competition }}
         run: |
           set -euo pipefail
@@ -310,7 +322,7 @@ jobs:
       - name: Diagnose Kaggle credential transports (no secret is printed)
         if: inputs.submit
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
           KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
           KAGGLE_KEY: ${{ secrets.KAGGLE_KEY }}
         run: |
@@ -393,7 +405,7 @@ jobs:
       - name: Upload best submission.zip to Kaggle
         if: inputs.submit
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           # The uploader's failure mode matters more than its success path: a rejected
           # upload (quota, duplicate bytes, competition rules) must be visible in the
