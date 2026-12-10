@@ -168,3 +168,29 @@ def test_signoff_accepts_packed_angle_family_not_75_files(tmp_path, monkeypatch)
     }))
     exec(compile(script, 'signoff_layout', 'exec'), {})
     assert json.loads((out / 'layout.json').read_text())['layout_ok'] is True
+
+
+def test_scheduled_signoff_has_dispatch_inputs_and_automatic_submit():
+    import yaml
+
+    workflow = WORKFLOW.with_name("signoff_best_archive.yml")
+    parsed = yaml.safe_load(workflow.read_text())
+    triggers = parsed[True]
+    assert set(triggers["schedule"][0]) == {"cron"}
+    assert {"publish", "record_name", "salts", "submit"} <= triggers["workflow_dispatch"]["inputs"].keys()
+    steps = {step["name"]: step for step in parsed["jobs"]["signoff"]["steps"]}
+    assert steps["Attempt the Kaggle submission"]["if"] == "github.event_name == 'schedule' || inputs.submit"
+    assert "private-3" in steps["Re-verify across salts with the official verifiers (when available)"]["env"]["VERIFY_SALTS"]
+
+
+def test_credentials_are_never_plain_workflow_dispatch_inputs():
+    import yaml
+    for path in WORKFLOW.parent.glob('*.yml'):
+        text = path.read_text()
+        data = yaml.safe_load(text)
+        triggers = data.get('on', data.get(True, {}))
+        dispatch = triggers.get('workflow_dispatch') or {}
+        names = (dispatch.get('inputs') or {}).keys()
+        assert not any('token' in name.lower() or 'password' in name.lower() for name in names), path.name
+        assert 'inputs.kaggle_token' not in text, path.name
+        assert 'inputs.kaggle_api_token' not in text, path.name

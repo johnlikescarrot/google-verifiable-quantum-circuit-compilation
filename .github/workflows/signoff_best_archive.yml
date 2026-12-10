@@ -151,7 +151,7 @@ jobs:
               "sha256": sha,
               "bytes": zpath.stat().st_size,
               "members": len(names),
-              "angle_members": len(angles & set(names)),
+              "angle_members": len(indices),
               "missing": sorted(missing),
               "layout_ok": contiguous and set(names) == required and len(names) == len(required),
           }
