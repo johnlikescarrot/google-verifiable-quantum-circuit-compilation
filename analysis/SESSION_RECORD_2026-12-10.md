@@ -143,3 +143,22 @@ loader per pass (or `−16.2 %` `dqi` decoder `T`, or `−16.2 %` `invsqrt` cost
 which is new circuit synthesis, not packaging. This session dispatched the
 loader sweep (`dfth_loader_sweep.yml`, run `48466970129`) as the one lever whose
 ceiling *is* the record and which consumes no Kaggle quota when it fails.
+
+## 6. Fix landed because of §3.2
+
+`src/vqcc/archive_choice.py` (+ `tests/test_archive_choice.py`, 8 cases) decides
+whether a fresh build may displace the archive that already holds the score:
+
+```text
+fresh known and recorded best known:
+    fresh >= recorded_best + MIN_SUBMISSION_DELTA (0.005)  -> use the fresh build
+    otherwise                                              -> keep the incumbent
+no fresh archive / no recorded best                        -> degrade safely
+```
+
+`apex_submit.yml` now runs this *before* "Select the highest verified archive"
+and swaps in the recorded-best Release (verified to have `all_salts_pass: true`)
+when the fresh build is not a required-margin improvement. That is the rule the
+2026-12-10 five-slot regression asked for: the pipeline keeps its
+always-submit behaviour, but it always submits **the highest-scoring archive it
+knows of**, not merely the newest one.
