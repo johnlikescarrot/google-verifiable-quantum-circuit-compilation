@@ -1,6 +1,6 @@
 # All pull requests ranked by `submission.zip` score
 
-Generated `2026-12-10T07:54:12.626829+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
+Generated `2026-12-10T08:06:37.647864+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
 
 Ordering rule: tier `A` (Kaggle `COMPLETE` score for a release-pinned
 archive) before tier `B` (locally verified archive, all salts pass) before
@@ -208,9 +208,7 @@ ranking — it is reported only to expose an overstatement.
 
 ## Merge order
 
-1. PR #195 — 2026-12-10: record target moved to 35.66331, verifier-fidelity defect found and gated, harvest made current
-2. PR #193 — Session fa155431: full repo study, top-10 harvest, record attempt (>35.66331)
-3. PR #194 — fix(angles,loader): honour the measurement budget; enable the measured brot lever
+1. PR #194 — fix(angles,loader): honour the measurement budget; enable the measured brot lever
 
 Tier `C` rows are merged last because they carry no archive: merging them
 first would only add review surface for zero score.
