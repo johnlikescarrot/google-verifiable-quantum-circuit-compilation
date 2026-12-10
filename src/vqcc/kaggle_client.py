@@ -215,6 +215,18 @@ def _split_ref(ref: str) -> tuple[str, str]:
     return "unknown", clean or "kernel"
 
 
+def _item_field(item: Any, *names: str, default: Any = None) -> Any:
+    """Read a field from either a Kaggle SDK model or a REST JSON mapping."""
+    for name in names:
+        if isinstance(item, dict) and name in item:
+            value = item[name]
+        else:
+            value = getattr(item, name, None)
+        if value is not None:
+            return value
+    return default
+
+
 def _rel_path(path: Path, root: Path) -> str:
     try:
         return path.resolve().relative_to(root.resolve()).as_posix()
@@ -1009,8 +1021,8 @@ class KaggleClient:
             for item in raw_kernels:
                 if len(entries) >= limit:
                     break
-                ref = getattr(item, "ref", "") or ""
-                if not ref:
+                ref = _item_field(item, "ref", "kernel_ref", default="") or ""
+                if not isinstance(ref, str) or not ref:
                     continue
                 owner, slug = _split_ref(ref)
                 probe_dir = staging_dir / _safe_slug_dir(ref)
@@ -1131,8 +1143,8 @@ class KaggleClient:
                 if output_error is not None:
                     output_status = "listing_error"
                 nb_text = _read_notebook_text(notebook_path if notebook_path.exists() else None)
-                title = getattr(item, "title", None) or meta.get("title") or ref
-                last_run = getattr(item, "last_run_time", None)
+                title = _item_field(item, "title", default=None) or meta.get("title") or ref
+                last_run = _item_field(item, "last_run_time", "lastRunTime", default=None)
                 if isinstance(last_run, datetime):
                     last_run_str = last_run.astimezone(timezone.utc).isoformat()
                 elif last_run is not None:
@@ -1148,9 +1160,9 @@ class KaggleClient:
                         "rank": rank,
                         "ref": ref,
                         "title": title,
-                        "author": getattr(item, "author", None) or owner,
+                        "author": _item_field(item, "author", "author_user_name", default=owner) or owner,
                         "last_run_time": last_run_str,
-                        "total_votes": int(getattr(item, "total_votes", 0) or 0),
+                        "total_votes": int(_item_field(item, "total_votes", "totalVotes", default=0) or 0),
                         "claimed_score": claimed_score,
                         "output_status": output_status,
                         "output_error": output_error,

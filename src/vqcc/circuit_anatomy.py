@@ -330,7 +330,7 @@ def analyze_workspace(
         # Keep the previous leader's plan as a historical comparison for existing reports.
         "plan_35_49916": plan_for_target(35.49916).as_dict(),
         "single_task_multipliers_35_49916": {
-            task: single_task_multiplier(35.60678, task) for task in ("invsqrt", "dqi", "dfthcsos")
+            task: single_task_multiplier(35.49916, task) for task in ("invsqrt", "dqi", "dfthcsos")
         },
     }
 

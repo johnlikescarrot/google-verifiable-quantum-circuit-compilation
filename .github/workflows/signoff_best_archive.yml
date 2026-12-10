@@ -34,13 +34,6 @@ on:
         required: false
         default: ",private-1,private-2,private-3"
         type: string
-  # Keep the "always submit the highest verified archive" contract live without a
-  # human dispatch: once a day, re-select the best passing Release and attempt the
-  # upload.  While `KAGGLE_API_TOKEN` is rejected by Kaggle (see
-  # analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md) the run records the refusal and
-  # exits green; the first run after the token is rotated submits the archive.
-  schedule:
-    - cron: "41 3 * * *"
       publish:
         description: "Publish the archive as submission-<sha12> (disable for a submission-only attempt)"
         required: false
@@ -51,6 +44,13 @@ on:
         required: false
         default: "BEST_ARCHIVE_SUBMIT.json"
         type: string
+  # Keep the "always submit the highest verified archive" contract live without a
+  # human dispatch: once a day, re-select the best passing Release and attempt the
+  # upload.  While `KAGGLE_API_TOKEN` is rejected by Kaggle (see
+  # analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md) the run records the refusal and
+  # exits green; the first run after the token is rotated submits the archive.
+  schedule:
+    - cron: "41 3 * * *"
 
 permissions:
   contents: write
@@ -64,6 +64,15 @@ jobs:
   signoff:
     runs-on: ubuntu-latest
     timeout-minutes: 200
+    env:
+      # `schedule` events have no workflow inputs. Keep the scheduled contract
+      # explicit instead of relying on missing `inputs.*` expressions, which
+      # otherwise make publication/submission silently skip.
+      SIGNOFF_RELEASE_TAG: ${{ inputs.release_tag || '' }}
+      SIGNOFF_SUBMIT: ${{ github.event_name == 'schedule' || inputs.submit }}
+      SIGNOFF_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+      SIGNOFF_SALTS: ${{ inputs.salts || ',private-1,private-2,private-3' }}
+      SIGNOFF_RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -105,7 +114,7 @@ jobs:
       - name: Select and download the best archive
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EXPLICIT: ${{ inputs.release_tag }}
+          EXPLICIT: ${{ env.SIGNOFF_RELEASE_TAG }}
         run: |
           set -euo pipefail
           mkdir -p artifacts/best
@@ -211,13 +220,13 @@ jobs:
           python -m vqcc.verifier_runner \
             --work-dir . \
             --submission-zip artifacts/best/submission.zip \
-            --salts "${{ inputs.salts }}" \
+            --salts "${SIGNOFF_SALTS}" \
             --stage B \
             --summary-out artifacts/best/verification_summary.json
           python -c "import json;d=json.load(open('artifacts/best/verification_summary.json'));print({k:d.get(k) for k in ('worst_salt_gm_score','all_salts_pass','salts_tested')})"
 
       - name: Publish the signed-off archive as a Release
-        if: always() && inputs.publish
+        if: always() && env.SIGNOFF_PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -250,7 +259,7 @@ jobs:
           if-no-files-found: error
 
       - name: Attempt the Kaggle submission
-        if: inputs.submit
+        if: env.SIGNOFF_SUBMIT == 'true'
         continue-on-error: true
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
@@ -262,6 +271,8 @@ jobs:
             --state state/best_submission.json \
             --out artifacts/best/submission_result.json \
             --summary artifacts/best/verification_summary.json \
+            --allow-duplicate \
+            --ignore-quota \
             --poll-timeout 1500 > artifacts/best/submit.log 2>&1
           echo "arena_submit exit=$?"
           tail -n 40 artifacts/best/submit.log || true
@@ -270,7 +281,7 @@ jobs:
       - name: Record the Kaggle answer (always)
         if: always()
         env:
-          RECORD_NAME: ${{ inputs.record_name }}
+          RECORD_NAME: ${{ env.SIGNOFF_RECORD_NAME }}
         run: |
           python - <<'PY'
           import json, os
@@ -319,7 +330,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- "analysis/${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}" state/best_submission.json 2>/dev/null || true
+          git add -- "analysis/${SIGNOFF_RECORD_NAME}" state/best_submission.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "no record changes"
             exit 0
