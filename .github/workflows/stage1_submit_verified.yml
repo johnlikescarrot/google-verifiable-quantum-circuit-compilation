@@ -288,14 +288,20 @@ jobs:
               print("all_salts_pass:", d.get("all_salts_pass"), "worst GM:", d.get("worst_salt_gm_score"))
               print("per_salt:", json.dumps({k: v.get("gm_score") for k, v in (d.get("per_salt") or {}).items()}))
           PY
-          # RC is set in the *selection* step's shell, not this one; referencing it
-          # bare under `set -u` crashed the heartbeat and GitHub then skipped the
-          # upload step (observed in run 48490894522, 2026-12-10). Default to 0.
+          # RC is not defined in this step's shell (it belongs to the finalize
+          # and upload steps); with `set -u` the bare reference aborted the
+          # heartbeat in runs 48476735424 and 48501812200 BEFORE the upload
+          # step ran. Guard it.
           if [ "${RC:-0}" -ne 0 ]; then
             echo "::warning::re-verification exited ${RC} (a salt failed or a shot budget ran out); arena_submit will still refuse an archive without a passing 4-salt summary."
           fi
 
       - name: Upload the highest verified archive to Kaggle (always-submit)
+        # The upload must never be skipped because the asynchronous heartbeat
+        # or the background re-verification misbehaved: arena_submit itself
+        # refuses archives without a passing 4-salt summary and enforces the
+        # daily quota, so this step is the always-submit policy.
+        if: always() && !cancelled()
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           SUBMIT_REQUESTED: ${{ inputs.submit }}

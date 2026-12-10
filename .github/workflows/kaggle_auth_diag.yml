@@ -9,9 +9,10 @@ name: Kaggle Auth Diagnosis
 # `analysis/KAGGLE_AUTH_DIAG.{json,md}` is committed to the branch that
 # dispatched the run.  The token is never printed (vqcc.auth_diag redacts it).
 #
-# NOTE: this file was truncated to 14 lines by commits 0eb3b1c/08ebaaf while
-# removing the `kaggle_token` dispatch input (owner rule: credentials never in
-# dispatch inputs).  Restored here in full with that input removed for good.
+# Owner rule: credentials never appear as dispatch inputs — the job reads the
+# `KAGGLE_API_TOKEN` repository secret only.  (Commits 0eb3b1c/08ebaaf on
+# 2026-12-10 removed the input block but also truncated the `jobs:` section,
+# which made every push fail workflow validation; this restores the job.)
 
 on:
   workflow_dispatch:
@@ -67,7 +68,20 @@ jobs:
             echo "no diagnosis changes to commit"
           else
             git commit -m "diag(auth): Kaggle transport diagnosis [skip ci]"
-            git push origin "HEAD:${GITHUB_REF_NAME}"
+            # The branch moves while this run is in flight (sibling sessions
+            # push constantly); a bare push then fails non-fast-forward and the
+            # whole job turns red even though the diagnosis succeeded. Rebase
+            # and retry like download_top10 does.
+            for attempt in 1 2 3; do
+              if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+                exit 0
+              fi
+              echo "push attempt ${attempt} failed; rebasing on origin/${GITHUB_REF_NAME}..."
+              git fetch origin "${GITHUB_REF_NAME}"
+              git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
+            done
+            echo "::error::failed to push the diagnosis after 3 attempts"
+            exit 1
           fi
 
       - uses: actions/upload-artifact@v4

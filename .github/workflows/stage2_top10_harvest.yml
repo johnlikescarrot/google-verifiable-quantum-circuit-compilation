@@ -187,14 +187,26 @@ jobs:
               except Exception as exc:  # noqa: BLE001
                   print(f"warning: {sub_zip}: {exc}")
 
-          pool = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json")
+          # Pool discovery must never kill the run: a corrupt or exotic
+          # submission.zip deeper in the tree (datasets/aux kernels) used to
+          # abort both Stage-2 attempts (runs 48464785020, 48501820175) right
+          # after a successful 3.5 GB download. Fall back to an empty pool —
+          # later steps rebuild from Releases when the pool is empty.
+          try:
+              pool = discover_candidate_pool(".", manifest_path="analysis/top10_manifest.json")
+          except BaseException as exc:  # noqa: BLE001 - degrade, never abort
+              print(f"::warning::discover_candidate_pool failed: {type(exc).__name__}: {exc}")
+              pool = {}
           Path("artifacts").mkdir(exist_ok=True)
           lines = []
           for task, items in pool.items():
               print(f"{task}: {len(items)} candidate(s)")
               for item in items:
-                  print(f"  {item.path}  sha256={(item.sha256 or '')[:12]}")
-                  lines.append(f"{task}\t{item.path}\t{item.sha256 or ''}")
+                  # CandidateItem exposes `fingerprint` (the SHA-256 digest),
+                  # not `sha256`; the old attribute raised AttributeError and
+                  # killed both Stage-2 attempts after a successful download.
+                  print(f"  {item.path}  sha256={(item.fingerprint or '')[:12]}")
+                  lines.append(f"{task}\t{item.path}\t{item.fingerprint or ''}")
           Path("artifacts/candidate_pool.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
 
