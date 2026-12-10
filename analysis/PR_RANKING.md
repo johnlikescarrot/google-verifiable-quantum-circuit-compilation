@@ -1,6 +1,6 @@
-# Open pull requests ranked by the score of their `submission.zip`
+# Open pull requests ranked by `submission.zip` score
 
-Generated `2026-12-10T03:15:31.910399+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
+Generated `2026-12-10T04:26:18.830500+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
 
 Ordering rule: tier `A` (Kaggle `COMPLETE` score for a release-pinned
 archive) before tier `B` (locally verified archive, all salts pass) before
@@ -10,11 +10,13 @@ ranking — it is reported only to expose an overstatement.
 
 | # | PR | Tier | Score | Kind | Evidence |
 | ---: | :--- | :---: | ---: | :--- | :--- |
-| 5 | #171 `arena/5a68aed6-google-verifiable-quantum-circ` | B | 33.62514 | local | release `solve-f0585759e2f1`, sha12 `f0585759e2f1` |
+| 1 | #187 `arena/47336c84-google-verifiable-quantum-circ` | C | — | none | no archive |
+| 2 | #188 `arena/eca9575d-google-verifiable-quantum-circ` | C | — | none | no archive |
 
 ## Merge order
 
-1. PR #171 — docs(study): comprehensive repository audit, top-10 analysis, and submission synthesis (2026-12-10)
+1. PR #187 — feat(pipeline): top-10 complete harvest, in-depth analysis, record-seeking submission (target >35.66331)
+2. PR #188 — study+pipeline part 2 (2026-12-10): repo study committed, top-10 archive landed, apex build/submit queued (score pending)
 
 Tier `C` rows are merged last because they carry no archive: merging them
 first would only add review surface for zero score.
