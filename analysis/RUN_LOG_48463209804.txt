@@ -1,0 +1,843 @@
+# job log for run 48463209804
+48463209804 Archive Complete Top-10 Kaggle Submissions completed/failure arena/fa155431-google-verifiable-quantum-circ workflow_dispatch
+
+archive	UNKNOWN STEP	﻿2026-12-10T03:19:18.7604965Z Current runner version: '2.338.2'
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7626390Z ##[group]Runner Image Provisioner
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7627142Z Hosted Compute Agent
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7627621Z Version: 20261111.635
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7628222Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7629044Z Build Date: 2026-11-11T01:49:01Z
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7629681Z Worker ID: {e5d47680-65e2-4533-95a7-b6fcae257c16}
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7630359Z Region: southcentralus
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7630838Z Cloud: Azure
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7631350Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7632871Z ##[group]Operating System
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7633436Z Ubuntu
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7633955Z 26.04.1
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7634456Z LTS
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7634948Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7635449Z ##[group]Runner Image
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7636074Z Image: ubuntu-26.04
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7636608Z Version: 20261129.15.1
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7637722Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7639077Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7639922Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7640946Z ##[group]GITHUB_TOKEN Permissions
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7642580Z Actions: write
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7643083Z Contents: write
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7643573Z Metadata: read
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7644109Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7645725Z Secret source: Actions
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7646578Z Cache mode: write
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7647149Z Prepare workflow directory
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7916905Z Prepare all required actions
+archive	UNKNOWN STEP	2026-12-10T03:19:18.7971675Z Getting action download info
+archive	UNKNOWN STEP	2026-12-10T03:19:19.1492510Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+archive	UNKNOWN STEP	2026-12-10T03:19:19.2253738Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+archive	UNKNOWN STEP	2026-12-10T03:19:19.3138691Z Download action repository 'actions/cache@v4' (SHA:0057852bfaa89a56745cba8c7296529d2fc39830)
+archive	UNKNOWN STEP	2026-12-10T03:19:19.4214562Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+archive	UNKNOWN STEP	2026-12-10T03:19:19.6363292Z Complete job name: archive
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7135709Z ##[group]Run actions/checkout@v4
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7136440Z with:
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7136900Z   ref: arena/fa155431-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7137458Z   fetch-depth: 0
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7138061Z   repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7141977Z   token: ***
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7142376Z   ssh-strict: true
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7142785Z   ssh-user: git
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7143178Z   persist-credentials: true
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7143626Z   clean: true
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7144047Z   sparse-checkout-cone-mode: true
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7144503Z   fetch-tags: false
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7144887Z   show-progress: true
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7145292Z   lfs: false
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7145691Z   submodules: false
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7146075Z   set-safe-directory: true
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7146512Z   allow-unsafe-pr-checkout: false
+archive	UNKNOWN STEP	2026-12-10T03:19:19.7147135Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9527273Z Syncing repository: johnlikescarrot/google-verifiable-quantum-circuit-compilation
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9530763Z ##[group]Getting Git version info
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9626047Z Working directory is '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9628060Z [command]/usr/bin/git version
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9628538Z git version 2.56.1
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9633991Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9640868Z Temporarily overriding HOME='/home/runner/work/_temp/ba123449-897e-4e71-8818-85a5fd42985c' before making global git config changes
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9643072Z Adding repository directory to the temporary git global config as a safe directory
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9645535Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9649907Z Deleting the contents of '/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation'
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9651512Z ##[group]Initializing the repository
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9653075Z [command]/usr/bin/git init /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9736262Z hint: Using 'master' as the name for the initial branch. This default branch name
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9737680Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9738518Z hint: to use in all of your new repositories, which will suppress this warning,
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9739375Z hint: call:
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9739776Z hint:
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9740265Z hint: 	git config --global init.defaultBranch <name>
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9740875Z hint:
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9741441Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9742280Z hint: 'development'. The just-created branch can be renamed via this command:
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9742950Z hint:
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9743346Z hint: 	git branch -m <name>
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9743799Z hint:
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9744362Z hint: Disable this message with "git config set advice.defaultBranchName false"
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9748181Z Initialized empty Git repository in /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/.git/
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9760609Z [command]/usr/bin/git remote add origin https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9812719Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9813966Z ##[group]Disabling automatic garbage collection
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9816001Z [command]/usr/bin/git config --local gc.auto 0
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9850716Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9851673Z ##[group]Setting up auth
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9857212Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+archive	UNKNOWN STEP	2026-12-10T03:19:19.9912734Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+archive	UNKNOWN STEP	2026-12-10T03:19:20.0314243Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+archive	UNKNOWN STEP	2026-12-10T03:19:20.0350286Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+archive	UNKNOWN STEP	2026-12-10T03:19:20.0583855Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+archive	UNKNOWN STEP	2026-12-10T03:19:20.0613664Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+archive	UNKNOWN STEP	2026-12-10T03:19:20.0844891Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+archive	UNKNOWN STEP	2026-12-10T03:19:20.0878602Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:20.0879585Z ##[group]Fetching the repository
+archive	UNKNOWN STEP	2026-12-10T03:19:20.0886369Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0115963Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0119076Z  * [new branch]      arena/0252b5bf-google-verifiable-quantum-circ -> origin/arena/0252b5bf-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0121701Z  * [new branch]      arena/06ade219-google-verifiable-quantum-circ -> origin/arena/06ade219-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0124675Z  * [new branch]      arena/0c003e38-google-verifiable-quantum-circ -> origin/arena/0c003e38-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0128689Z  * [new branch]      arena/0feae576-google-verifiable-quantum-circ -> origin/arena/0feae576-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0132494Z  * [new branch]      arena/122eb94e-google-verifiable-quantum-circ -> origin/arena/122eb94e-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0136035Z  * [new branch]      arena/1397c159-google-verifiable-quantum-circ -> origin/arena/1397c159-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0139888Z  * [new branch]      arena/1534a7a7-google-verifiable-quantum-circ -> origin/arena/1534a7a7-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0143084Z  * [new branch]      arena/188c1e07-google-verifiable-quantum-circ -> origin/arena/188c1e07-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0146033Z  * [new branch]      arena/205cca08-google-verifiable-quantum-circ -> origin/arena/205cca08-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0149822Z  * [new branch]      arena/209e759e-google-verifiable-quantum-circ -> origin/arena/209e759e-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0152850Z  * [new branch]      arena/22dd3077-google-verifiable-quantum-circ -> origin/arena/22dd3077-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0155783Z  * [new branch]      arena/278b671d-google-verifiable-quantum-circ -> origin/arena/278b671d-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0158638Z  * [new branch]      arena/31419a2d-google-verifiable-quantum-circ -> origin/arena/31419a2d-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0161707Z  * [new branch]      arena/3c8b6617-google-verifiable-quantum-circ -> origin/arena/3c8b6617-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0164640Z  * [new branch]      arena/413f92a3-google-verifiable-quantum-circ -> origin/arena/413f92a3-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0168183Z  * [new branch]      arena/47336c84-google-verifiable-quantum-circ -> origin/arena/47336c84-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0172517Z  * [new branch]      arena/495b1170-google-verifiable-quantum-circ -> origin/arena/495b1170-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0176905Z  * [new branch]      arena/4a48d2e9-google-verifiable-quantum-circ -> origin/arena/4a48d2e9-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0181432Z  * [new branch]      arena/4d078715-google-verifiable-quantum-circ -> origin/arena/4d078715-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0185167Z  * [new branch]      arena/4dc15452-google-verifiable-quantum-circ -> origin/arena/4dc15452-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0188030Z  * [new branch]      arena/52b534e5-google-verifiable-quantum-circ -> origin/arena/52b534e5-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0191775Z  * [new branch]      arena/53661aeb-google-verifiable-quantum-circ -> origin/arena/53661aeb-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0194759Z  * [new branch]      arena/53a3918d-google-verifiable-quantum-circ -> origin/arena/53a3918d-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0197753Z  * [new branch]      arena/5543cbc0-google-verifiable-quantum-circ -> origin/arena/5543cbc0-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0200938Z  * [new branch]      arena/58371121-google-verifiable-quantum-circ -> origin/arena/58371121-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0203851Z  * [new branch]      arena/583d9b73-google-verifiable-quantum-circ -> origin/arena/583d9b73-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0207058Z  * [new branch]      arena/5a68aed6-google-verifiable-quantum-circ -> origin/arena/5a68aed6-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0209805Z  * [new branch]      arena/5ac217cf-dft-brot-jsweep -> origin/arena/5ac217cf-dft-brot-jsweep
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0212116Z  * [new branch]      arena/5ac217cf-dft-collapse -> origin/arena/5ac217cf-dft-collapse
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0214532Z  * [new branch]      arena/5ac217cf-fetch-run-log -> origin/arena/5ac217cf-fetch-run-log
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0218127Z  * [new branch]      arena/5e07f641-google-verifiable-quantum-circ -> origin/arena/5e07f641-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0223370Z  * [new branch]      arena/6063422c-google-verifiable-quantum-circ -> origin/arena/6063422c-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0227656Z  * [new branch]      arena/60aa2250-google-verifiable-quantum-circ -> origin/arena/60aa2250-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0231901Z  * [new branch]      arena/61ee418a-google-verifiable-quantum-circ -> origin/arena/61ee418a-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0236415Z  * [new branch]      arena/62a8b7bc-google-verifiable-quantum-circ -> origin/arena/62a8b7bc-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0240637Z  * [new branch]      arena/63fac6ce-google-verifiable-quantum-circ -> origin/arena/63fac6ce-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0243714Z  * [new branch]      arena/67f08a47-google-verifiable-quantum-circ -> origin/arena/67f08a47-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0247593Z  * [new branch]      arena/686667db-google-verifiable-quantum-circ -> origin/arena/686667db-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0250929Z  * [new branch]      arena/6b10af05-google-verifiable-quantum-circ -> origin/arena/6b10af05-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0254014Z  * [new branch]      arena/6b2337c3-google-verifiable-quantum-circ -> origin/arena/6b2337c3-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0257090Z  * [new branch]      arena/6bb4ed95-google-verifiable-quantum-circ -> origin/arena/6bb4ed95-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0260258Z  * [new branch]      arena/6e661fd9-google-verifiable-quantum-circ -> origin/arena/6e661fd9-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0263220Z  * [new branch]      arena/6ee37fea-google-verifiable-quantum-circ -> origin/arena/6ee37fea-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0266198Z  * [new branch]      arena/6f66fe5d-google-verifiable-quantum-circ -> origin/arena/6f66fe5d-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0269277Z  * [new branch]      arena/71188850-google-verifiable-quantum-circ -> origin/arena/71188850-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0272416Z  * [new branch]      arena/71dc79c9-google-verifiable-quantum-circ -> origin/arena/71dc79c9-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0275319Z  * [new branch]      arena/74f61677-google-verifiable-quantum-circ -> origin/arena/74f61677-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0278174Z  * [new branch]      arena/76b74e5a-google-verifiable-quantum-circ -> origin/arena/76b74e5a-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0281260Z  * [new branch]      arena/794e29b6-google-verifiable-quantum-circ -> origin/arena/794e29b6-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0284187Z  * [new branch]      arena/7f493bd9-google-verifiable-quantum-circ -> origin/arena/7f493bd9-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0287056Z  * [new branch]      arena/80777b57-google-verifiable-quantum-circ -> origin/arena/80777b57-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0290205Z  * [new branch]      arena/82fc82b9-google-verifiable-quantum-circ -> origin/arena/82fc82b9-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0293099Z  * [new branch]      arena/8368587e-google-verifiable-quantum-circ -> origin/arena/8368587e-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0295943Z  * [new branch]      arena/84fe31b6-google-verifiable-quantum-circ -> origin/arena/84fe31b6-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0299134Z  * [new branch]      arena/87b80c3f-google-verifiable-quantum-circ -> origin/arena/87b80c3f-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0302056Z  * [new branch]      arena/87f1c5d7-google-verifiable-quantum-circ -> origin/arena/87f1c5d7-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0304915Z  * [new branch]      arena/8d3f05fb-google-verifiable-quantum-circ -> origin/arena/8d3f05fb-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0307806Z  * [new branch]      arena/8d954ee2-google-verifiable-quantum-circ -> origin/arena/8d954ee2-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0311036Z  * [new branch]      arena/8e0b041e-google-verifiable-quantum-circ -> origin/arena/8e0b041e-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0313898Z  * [new branch]      arena/8ef60a14-google-verifiable-quantum-circ -> origin/arena/8ef60a14-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0316169Z  * [new branch]      arena/98-merge-6b10af05 -> origin/arena/98-merge-6b10af05
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0318457Z  * [new branch]      arena/9a20a08b-google-verifiable-quantum-circ -> origin/arena/9a20a08b-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0321508Z  * [new branch]      arena/9e5982cd-google-verifiable-quantum-circ -> origin/arena/9e5982cd-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0324375Z  * [new branch]      arena/a045f048-google-verifiable-quantum-circ -> origin/arena/a045f048-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0327707Z  * [new branch]      arena/a252a518-google-verifiable-quantum-circ -> origin/arena/a252a518-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0332334Z  * [new branch]      arena/a2f37224-google-verifiable-quantum-circ -> origin/arena/a2f37224-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0336056Z  * [new branch]      arena/a472c2d0-google-verifiable-quantum-circ -> origin/arena/a472c2d0-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0339059Z  * [new branch]      arena/a7828a66-google-verifiable-quantum-circ -> origin/arena/a7828a66-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0342050Z  * [new branch]      arena/a88b80d2-google-verifiable-quantum-circ -> origin/arena/a88b80d2-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0344864Z  * [new branch]      arena/b0603048-google-verifiable-quantum-circ -> origin/arena/b0603048-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0347863Z  * [new branch]      arena/b49434f3-google-verifiable-quantum-circ -> origin/arena/b49434f3-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0351371Z  * [new branch]      arena/b5e35638-google-verifiable-quantum-circ -> origin/arena/b5e35638-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0354189Z  * [new branch]      arena/b7637629-google-verifiable-quantum-circ -> origin/arena/b7637629-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0357176Z  * [new branch]      arena/b7ce44be-google-verifiable-quantum-circ -> origin/arena/b7ce44be-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0360168Z  * [new branch]      arena/bad14830-google-verifiable-quantum-circ -> origin/arena/bad14830-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0362961Z  * [new branch]      arena/c049f388-google-verifiable-quantum-circ -> origin/arena/c049f388-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0365753Z  * [new branch]      arena/c141ffa7-google-verifiable-quantum-circ -> origin/arena/c141ffa7-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0368545Z  * [new branch]      arena/c1f0699d-google-verifiable-quantum-circ -> origin/arena/c1f0699d-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0371512Z  * [new branch]      arena/c229de69-google-verifiable-quantum-circ -> origin/arena/c229de69-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0374334Z  * [new branch]      arena/c4a505fe-google-verifiable-quantum-circ -> origin/arena/c4a505fe-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0377123Z  * [new branch]      arena/c54d442c-google-verifiable-quantum-circ -> origin/arena/c54d442c-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0380040Z  * [new branch]      arena/c70f89ec-google-verifiable-quantum-circ -> origin/arena/c70f89ec-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0382859Z  * [new branch]      arena/cad541e5-google-verifiable-quantum-circ -> origin/arena/cad541e5-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0385644Z  * [new branch]      arena/cdc2fad6-google-verifiable-quantum-circ -> origin/arena/cdc2fad6-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0387980Z  * [new branch]      arena/ceiling-proof-6b10af05 -> origin/arena/ceiling-proof-6b10af05
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0390625Z  * [new branch]      arena/cff0dfb6-google-verifiable-quantum-circ -> origin/arena/cff0dfb6-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0392927Z  * [new branch]      arena/cff0dfb6-salvage-1454 -> origin/arena/cff0dfb6-salvage-1454
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0395231Z  * [new branch]      arena/d0deece0-google-verifiable-quantum-circ -> origin/arena/d0deece0-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0397951Z  * [new branch]      arena/da1771c8-google-verifiable-quantum-circ -> origin/arena/da1771c8-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0400837Z  * [new branch]      arena/e7d25ade-google-verifiable-quantum-circ -> origin/arena/e7d25ade-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0403543Z  * [new branch]      arena/eba84235-google-verifiable-quantum-circ -> origin/arena/eba84235-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0406239Z  * [new branch]      arena/eca9575d-google-verifiable-quantum-circ -> origin/arena/eca9575d-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0409094Z  * [new branch]      arena/ee51261f-google-verifiable-quantum-circ -> origin/arena/ee51261f-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0411791Z  * [new branch]      arena/f0cd317d-google-verifiable-quantum-circ -> origin/arena/f0cd317d-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0414549Z  * [new branch]      arena/f275cbb9-google-verifiable-quantum-circ -> origin/arena/f275cbb9-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0417308Z  * [new branch]      arena/f409c5d8-google-verifiable-quantum-circ -> origin/arena/f409c5d8-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0420257Z  * [new branch]      arena/f77e7a17-google-verifiable-quantum-circ -> origin/arena/f77e7a17-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0423023Z  * [new branch]      arena/f92825b0-google-verifiable-quantum-circ -> origin/arena/f92825b0-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0425744Z  * [new branch]      arena/fa155431-google-verifiable-quantum-circ -> origin/arena/fa155431-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0428493Z  * [new branch]      arena/faf49831-google-verifiable-quantum-circ -> origin/arena/faf49831-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0431537Z  * [new branch]      arena/ff182afe-google-verifiable-quantum-circ -> origin/arena/ff182afe-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0433786Z  * [new branch]      arena/kaggle-429-6b10af05 -> origin/arena/kaggle-429-6b10af05
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0435581Z  * [new branch]      arena/pr-a-evidence-bridge -> origin/arena/pr-a-evidence-bridge
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0437385Z  * [new branch]      arena/pr-b-local-verifier -> origin/arena/pr-b-local-verifier
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0439293Z  * [new branch]      arena/probe-fix-6b10af05 -> origin/arena/probe-fix-6b10af05
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0441177Z  * [new branch]      arena/status-closeout-6b10af05 -> origin/arena/status-closeout-6b10af05
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0442927Z  * [new branch]      diag/run-logs           -> origin/diag/run-logs
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0444306Z  * [new branch]      main                    -> origin/main
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0445735Z  * [new branch]      probe/verifier_src      -> origin/probe/verifier_src
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0447228Z  * [new tag]         apex-dec6310efcbc       -> apex-dec6310efcbc
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0448616Z  * [new tag]         apex-f0585759e2f1       -> apex-f0585759e2f1
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0450164Z  * [new tag]         arena-38c9c78a3a5d      -> arena-38c9c78a3a5d
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0451572Z  * [new tag]         arena-40861bdd6de0      -> arena-40861bdd6de0
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0452980Z  * [new tag]         arena-dec6310efcbc      -> arena-dec6310efcbc
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0454400Z  * [new tag]         candidate-26599e36a0d9  -> candidate-26599e36a0d9
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0455875Z  * [new tag]         candidate-38c9c78a3a5d  -> candidate-38c9c78a3a5d
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0457348Z  * [new tag]         candidate-40861bdd6de0  -> candidate-40861bdd6de0
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0458970Z  * [new tag]         candidate-46a03da56482  -> candidate-46a03da56482
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0460578Z  * [new tag]         candidate-638e1a28eec2  -> candidate-638e1a28eec2
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0462055Z  * [new tag]         candidate-73b2fb191fd2  -> candidate-73b2fb191fd2
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0463534Z  * [new tag]         candidate-8744fbde8247  -> candidate-8744fbde8247
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0465032Z  * [new tag]         candidate-dec6310efcbc  -> candidate-dec6310efcbc
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0466519Z  * [new tag]         candidate-ee58ebd46329  -> candidate-ee58ebd46329
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0467972Z  * [new tag]         record-dec6310efcbc     -> record-dec6310efcbc
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0469547Z  * [new tag]         solve-449b5f74cdd3      -> solve-449b5f74cdd3
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0470943Z  * [new tag]         solve-4ad742159eb2      -> solve-4ad742159eb2
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0472348Z  * [new tag]         solve-656b555c0cd8      -> solve-656b555c0cd8
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0473726Z  * [new tag]         solve-f0585759e2f1      -> solve-f0585759e2f1
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0475128Z  * [new tag]         solve-fb98d58f55cc      -> solve-fb98d58f55cc
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0476533Z  * [new tag]         stage1-dec6310efcbc     -> stage1-dec6310efcbc
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0477993Z  * [new tag]         submission-f0585759e2f1 -> submission-f0585759e2f1
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0479613Z  * [new tag]         verifier-bundle         -> verifier-bundle
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0482981Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0484384Z ##[group]Determining the checkout info
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0486001Z [command]/usr/bin/git branch --list --remote origin/arena/fa155431-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0487782Z   origin/arena/fa155431-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0490683Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0491607Z [command]/usr/bin/git sparse-checkout disable
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0494157Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0497159Z ##[group]Checking out the ref
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0499665Z [command]/usr/bin/git checkout --progress --force -B arena/fa155431-google-verifiable-quantum-circ refs/remotes/origin/arena/fa155431-google-verifiable-quantum-circ
+archive	UNKNOWN STEP	2026-12-10T03:19:21.0992556Z Switched to a new branch 'arena/fa155431-google-verifiable-quantum-circ'
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1002064Z branch 'arena/fa155431-google-verifiable-quantum-circ' set up to track 'origin/arena/fa155431-google-verifiable-quantum-circ'.
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1009902Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1054092Z [command]/usr/bin/git log -1 --format=%H
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1077310Z 3447150dad0c7d2ade35905360614e58d2fe2f7a
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1399291Z ##[group]Run actions/setup-python@v5
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1400335Z with:
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1401154Z   python-version: 3.13
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1402037Z   cache: pip
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1402963Z   check-latest: false
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1410688Z   token: ***
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1411550Z   update-environment: true
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1412540Z   allow-prereleases: false
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1413494Z   freethreaded: false
+archive	UNKNOWN STEP	2026-12-10T03:19:21.1414396Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:21.2500379Z ##[group]Installed versions
+archive	UNKNOWN STEP	2026-12-10T03:19:21.2659470Z (node:2192) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+archive	UNKNOWN STEP	2026-12-10T03:19:21.2662844Z (Use `node --trace-deprecation ...` to show where the warning was created)
+archive	UNKNOWN STEP	2026-12-10T03:19:21.2664998Z Successfully set up CPython (3.13.18)
+archive	UNKNOWN STEP	2026-12-10T03:19:21.2667269Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:21.3784706Z [command]/opt/hostedtoolcache/Python/3.13.18/x64/bin/pip cache dir
+archive	UNKNOWN STEP	2026-12-10T03:19:21.6107050Z /home/runner/.cache/pip
+archive	UNKNOWN STEP	2026-12-10T03:19:21.7937511Z Cache hit for: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-38a3fb7ed76e97303a0de8254f879986164e8a6a998733c6d4ecc8446f24d295
+archive	UNKNOWN STEP	2026-12-10T03:19:21.8019444Z (node:2192) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+archive	UNKNOWN STEP	2026-12-10T03:19:22.6454090Z Received 62152727 of 62152727 (100.0%), 83.0 MBs/sec
+archive	UNKNOWN STEP	2026-12-10T03:19:22.6454695Z Cache Size: ~59 MB (62152727 B)
+archive	UNKNOWN STEP	2026-12-10T03:19:22.6484418Z [command]/usr/bin/tar -xf /home/runner/work/_temp/bff9da26-7c54-4f00-ae70-5c346042beaf/cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --use-compress-program unzstd
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7388331Z Cache restored successfully
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7419507Z Cache restored from key: setup-python-Linux-x64-26.04-Ubuntu-python-3.13.18-pip-38a3fb7ed76e97303a0de8254f879986164e8a6a998733c6d4ecc8446f24d295
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7615431Z ##[group]Run python -m pip install --upgrade pip
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7615816Z ^[[36;1mpython -m pip install --upgrade pip^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7616114Z ^[[36;1mpip install -r requirements.txt^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7616363Z ^[[36;1mpip install -e . --no-deps^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7652585Z shell: /usr/bin/bash -e {0}
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7652831Z env:
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7653071Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7653455Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7653812Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7654125Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7654438Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7654747Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	UNKNOWN STEP	2026-12-10T03:19:22.7655020Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:23.2051999Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages (26.3)
+archive	UNKNOWN STEP	2026-12-10T03:19:23.6799809Z Collecting kaggle>=2.2.5 (from -r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:23.6811809Z   Using cached kaggle-2.2.5-py3-none-any.whl.metadata (17 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:23.7075999Z Collecting six>=1.16.0 (from -r requirements.txt (line 2))
+archive	UNKNOWN STEP	2026-12-10T03:19:23.7085878Z   Using cached six-1.17.0-py2.py3-none-any.whl.metadata (1.7 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:23.8512886Z Collecting numpy>=2.0.0 (from -r requirements.txt (line 3))
+archive	UNKNOWN STEP	2026-12-10T03:19:23.8524110Z   Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.0168261Z Collecting pyyaml>=6.0 (from -r requirements.txt (line 4))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.0178691Z   Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1008271Z Collecting scipy>=1.14.0 (from -r requirements.txt (line 5))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1019143Z   Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1304719Z Collecting requests>=2.32.0 (from -r requirements.txt (line 6))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1313893Z   Using cached requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1544577Z Collecting pytest>=8.0.0 (from -r requirements.txt (line 7))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1553168Z   Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1717602Z Collecting kickmix>=1.0.0 (from -r requirements.txt (line 11))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1726353Z   Using cached kickmix-1.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (5.1 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1887438Z Collecting bleach (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.1896094Z   Using cached bleach-6.4.0-py3-none-any.whl.metadata (32 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.2092588Z Collecting certifi>=2026.10.19 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.2101234Z   Using cached certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.2420078Z Collecting jupytext (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.2433483Z   Using cached jupytext-1.19.8-py3-none-any.whl.metadata (15 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.2689043Z Collecting kagglesdk<1.0,>=0.1.38 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.2698176Z   Using cached kagglesdk-0.1.39-py3-none-any.whl.metadata (13 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.2899670Z Collecting packaging (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.2909822Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.4181894Z Collecting protobuf (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.4194206Z   Using cached protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl.metadata (587 bytes)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.4345828Z Collecting python-dateutil (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.4356066Z   Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.4543477Z Collecting python-dotenv (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.4553212Z   Using cached python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.4857154Z Collecting python-slugify (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.4866540Z   Using cached python_slugify-9.2.1-py3-none-any.whl.metadata (13 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.5147375Z Collecting tqdm (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.5157369Z   Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.5393048Z Collecting urllib3>=1.15.1 (from kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.5402469Z   Using cached urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.6333943Z Collecting charset_normalizer<4,>=2 (from requests>=2.32.0->-r requirements.txt (line 6))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.6344931Z   Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.6519984Z Collecting idna<4,>=2.5 (from requests>=2.32.0->-r requirements.txt (line 6))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.6528529Z   Using cached idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.6720537Z Collecting iniconfig>=2 (from pytest>=8.0.0->-r requirements.txt (line 7))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.6729218Z   Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.6910472Z Collecting pluggy<2,>=1.6 (from pytest>=8.0.0->-r requirements.txt (line 7))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.6919497Z   Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.7278987Z Collecting pygments>=2.15 (from pytest>=8.0.0->-r requirements.txt (line 7))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.7287913Z   Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.7445573Z Collecting webencodings (from bleach->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.7454211Z   Using cached webencodings-0.6.1-py3-none-any.whl.metadata (3.4 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.7617971Z Collecting markdown-it-py>=1.0 (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.7626795Z   Using cached markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.7823613Z Collecting mdit-py-plugins (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.7832533Z   Using cached mdit_py_plugins-0.7.0-py3-none-any.whl.metadata (2.9 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.7997640Z Collecting nbformat (from jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8006956Z   Using cached nbformat-5.11.1-py3-none-any.whl.metadata (3.7 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8154686Z Collecting mdurl~=0.1 (from markdown-it-py>=1.0->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8163554Z   Using cached mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8333647Z Collecting fastjsonschema>=2.15 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8342671Z   Using cached fastjsonschema-2.22.3-py3-none-any.whl.metadata (2.1 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8559745Z Collecting jsonschema>=2.6 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8569241Z   Using cached jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8749927Z Collecting jupyter-core!=5.0.*,>=4.12 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8761484Z   Using cached jupyter_core-5.9.1-py3-none-any.whl.metadata (1.5 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8943668Z Collecting traitlets>=5.1 (from nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.8953264Z   Using cached traitlets-5.16.1-py3-none-any.whl.metadata (10 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.9139846Z Collecting attrs>=22.2.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.9148688Z   Using cached attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.9301270Z Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.9310682Z   Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:24.9502995Z Collecting referencing>=0.28.4 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:24.9512587Z   Using cached referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.1500820Z Collecting rpds-py>=0.25.0 (from jsonschema>=2.6->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:25.1511673Z   Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.1744328Z Collecting platformdirs>=2.5 (from jupyter-core!=5.0.*,>=4.12->nbformat->jupytext->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:25.1753706Z   Using cached platformdirs-4.14.10-py3-none-any.whl.metadata (5.7 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.1958110Z Collecting tzdata (from python-dateutil->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:25.1967080Z   Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2122172Z Collecting text-unidecode>=1.3 (from python-slugify->kaggle>=2.2.5->-r requirements.txt (line 1))
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2130860Z   Using cached text_unidecode-1.3-py2.py3-none-any.whl.metadata (2.4 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2163878Z Using cached kaggle-2.2.5-py3-none-any.whl (140 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2172928Z Using cached kagglesdk-0.1.39-py3-none-any.whl (300 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2182595Z Using cached six-1.17.0-py2.py3-none-any.whl (11 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2191132Z Using cached numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2244189Z Using cached pyyaml-6.0.4-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (838 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2255182Z Using cached scipy-1.18.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (35.3 MB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2371077Z Using cached requests-2.34.2-py3-none-any.whl (73 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2379507Z Using cached charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2388307Z Using cached idna-3.21-py3-none-any.whl (69 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2396836Z Using cached urllib3-2.8.0-py3-none-any.whl (135 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2405572Z Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2415161Z Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2423815Z Using cached kickmix-1.0.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.1 MB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2435110Z Using cached certifi-2026.11.20-py3-none-any.whl (127 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2443935Z Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2452213Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2461077Z Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2472633Z Using cached bleach-6.4.0-py3-none-any.whl (165 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2481411Z Using cached jupytext-1.19.8-py3-none-any.whl (234 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2490394Z Using cached markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2498679Z Using cached mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2507470Z Using cached mdit_py_plugins-0.7.0-py3-none-any.whl (72 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2516339Z Using cached nbformat-5.11.1-py3-none-any.whl (79 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2524563Z Using cached fastjsonschema-2.22.3-py3-none-any.whl (28 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2532622Z Using cached jsonschema-4.26.0-py3-none-any.whl (90 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2540822Z Using cached attrs-26.1.0-py3-none-any.whl (67 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2549158Z Using cached jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2556662Z Using cached jupyter_core-5.9.1-py3-none-any.whl (29 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2564860Z Using cached platformdirs-4.14.10-py3-none-any.whl (94 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2573291Z Using cached referencing-0.37.0-py3-none-any.whl (26 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2581951Z Using cached rpds_py-2026.9.1-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (370 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2591336Z Using cached traitlets-5.16.1-py3-none-any.whl (86 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2600030Z Using cached protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl (360 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2609269Z Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2617666Z Using cached python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2652510Z Using cached python_slugify-9.2.1-py3-none-any.whl (17 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2653312Z Using cached text_unidecode-1.3-py2.py3-none-any.whl (78 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2653938Z Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2658174Z Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.2667530Z Using cached webencodings-0.6.1-py3-none-any.whl (8.7 kB)
+archive	UNKNOWN STEP	2026-12-10T03:19:25.4790208Z Installing collected packages: text-unidecode, webencodings, urllib3, tzdata, traitlets, tqdm, six, rpds-py, pyyaml, python-slugify, python-dotenv, pygments, protobuf, pluggy, platformdirs, packaging, numpy, mdurl, iniconfig, idna, fastjsonschema, charset_normalizer, certifi, attrs, scipy, requests, referencing, python-dateutil, pytest, markdown-it-py, kickmix, jupyter-core, bleach, mdit-py-plugins, kagglesdk, jsonschema-specifications, jsonschema, nbformat, jupytext, kaggle
+archive	UNKNOWN STEP	2026-12-10T03:19:32.9705342Z 
+archive	UNKNOWN STEP	2026-12-10T03:19:32.9739800Z Successfully installed attrs-26.1.0 bleach-6.4.0 certifi-2026.11.20 charset_normalizer-3.5.3 fastjsonschema-2.22.3 idna-3.21 iniconfig-2.3.1 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 jupyter-core-5.9.1 jupytext-1.19.8 kaggle-2.2.5 kagglesdk-0.1.39 kickmix-1.0.0 markdown-it-py-4.3.0 mdit-py-plugins-0.7.0 mdurl-0.1.2 nbformat-5.11.1 numpy-2.5.5 packaging-26.4 platformdirs-4.14.10 pluggy-1.7.0 protobuf-7.37.0 pygments-2.21.0 pytest-9.2.0 python-dateutil-4.0.0 python-dotenv-1.2.4 python-slugify-9.2.1 pyyaml-6.0.4 referencing-0.37.0 requests-2.34.2 rpds-py-2026.9.1 scipy-1.18.1 six-1.17.0 text-unidecode-1.3 tqdm-4.70.1 traitlets-5.16.1 tzdata-2026.6 urllib3-2.8.0 webencodings-0.6.1
+archive	UNKNOWN STEP	2026-12-10T03:19:33.3296243Z Obtaining file:///home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+archive	UNKNOWN STEP	2026-12-10T03:19:33.3309863Z   Installing build dependencies: started
+archive	UNKNOWN STEP	2026-12-10T03:19:33.8816653Z   Installing build dependencies: finished with status 'done'
+archive	UNKNOWN STEP	2026-12-10T03:19:33.8821676Z   Checking if build backend supports build_editable: started
+archive	UNKNOWN STEP	2026-12-10T03:19:34.1468416Z   Checking if build backend supports build_editable: finished with status 'done'
+archive	UNKNOWN STEP	2026-12-10T03:19:34.1474438Z   Getting requirements to build editable: started
+archive	UNKNOWN STEP	2026-12-10T03:19:34.4301012Z   Getting requirements to build editable: finished with status 'done'
+archive	UNKNOWN STEP	2026-12-10T03:19:34.4308060Z   Preparing editable metadata (pyproject.toml): started
+archive	UNKNOWN STEP	2026-12-10T03:19:34.5879849Z   Preparing editable metadata (pyproject.toml): finished with status 'done'
+archive	UNKNOWN STEP	2026-12-10T03:19:34.5933941Z Building wheels for collected packages: vqcc
+archive	UNKNOWN STEP	2026-12-10T03:19:34.5941576Z   Building editable for vqcc (pyproject.toml): started
+archive	UNKNOWN STEP	2026-12-10T03:19:34.7663241Z   Building editable for vqcc (pyproject.toml): finished with status 'done'
+archive	UNKNOWN STEP	2026-12-10T03:19:34.7668425Z   Created wheel for vqcc: filename=vqcc-0.1.0-0.editable-py3-none-any.whl size=7671 sha256=456a2a6e0ec81fea67a5a952aec0c589e72ea8757149a5f6d989d41d4c48fb37
+archive	UNKNOWN STEP	2026-12-10T03:19:34.7669751Z   Stored in directory: /tmp/pip-ephem-wheel-cache-4m4506d6/wheels/b9/33/38/1260f6c0a5f6522f589f0559665a738eed8397c9c0213ad7e6
+archive	UNKNOWN STEP	2026-12-10T03:19:34.7690298Z Successfully built vqcc
+archive	UNKNOWN STEP	2026-12-10T03:19:34.7824864Z Installing collected packages: vqcc
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8030884Z Successfully installed vqcc-0.1.0
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8570824Z ##[group]Run if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8571182Z ^[[36;1mif [ -z "${KAGGLE_API_TOKEN:-}" ]; then^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8571534Z ^[[36;1m  echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8571855Z ^[[36;1m  exit 1^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8572067Z ^[[36;1mfi^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8601323Z shell: /usr/bin/bash -e {0}
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8601541Z env:
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8601782Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8602144Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8602495Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8602822Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8603136Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8603443Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8604072Z   KAGGLE_API_TOKEN: ***
+archive	UNKNOWN STEP	2026-12-10T03:19:34.8604281Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9186034Z ##[group]Run actions/cache/restore@v4
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9186292Z with:
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9186535Z   path: downloads/competition
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9186984Z   key: competition-bundle-complete-v2-87794d7b191db66d80e485c74c7d7192353661f64e5e37e82abd3d6881e231fb-archive
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9187502Z   restore-keys: competition-bundle-complete-v2-
+archive	UNKNOWN STEP	
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9187785Z   enableCrossOsArchive: false
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9188005Z   fail-on-cache-miss: false
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9188212Z   lookup-only: false
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9188398Z env:
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9188631Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9189224Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9189584Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9189906Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9190273Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9190592Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	UNKNOWN STEP	2026-12-10T03:19:34.9190865Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:35.0054849Z (node:2345) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+archive	UNKNOWN STEP	2026-12-10T03:19:35.0055498Z (Use `node --trace-deprecation ...` to show where the warning was created)
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1516816Z Cache not found for input keys: competition-bundle-complete-v2-87794d7b191db66d80e485c74c7d7192353661f64e5e37e82abd3d6881e231fb-archive, competition-bundle-complete-v2-
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1605718Z ##[group]Run set -euo pipefail
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1606001Z ^[[36;1mset -euo pipefail^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1606248Z ^[[36;1mif python -m vqcc.comp_bundle assert; then^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1606510Z ^[[36;1m  exit 0^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1606689Z ^[[36;1mfi^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1606867Z ^[[36;1mpython - <<'PY'^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1607079Z ^[[36;1mimport time^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1607311Z ^[[36;1mfrom vqcc.kaggle_client import KaggleClient^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1607565Z ^[[36;1m^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1607773Z ^[[36;1mclient = KaggleClient(work_dir=".")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1608020Z ^[[36;1mlast = None^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1608218Z ^[[36;1mfor attempt in (1, 2, 3, 4):^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1608584Z ^[[36;1m    try:^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1609119Z ^[[36;1m        files = client.download_competition_essentials(output_dir="downloads")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1609583Z ^[[36;1m        print(f"Downloaded/verified {len(files)} essential competition files.")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1609949Z ^[[36;1m        last = None^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1610157Z ^[[36;1m        break^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1610446Z ^[[36;1m    except Exception as exc:  # noqa: BLE001 - retried, then reported^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1610765Z ^[[36;1m        last = exc^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1611104Z ^[[36;1m        print(f"essential download attempt {attempt} failed: {type(exc).__name__}: {exc}")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1611468Z ^[[36;1m        time.sleep(30 * attempt)^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1611716Z ^[[36;1mif last is not None:^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1612026Z ^[[36;1m    raise SystemExit(f"essential competition inputs unavailable: {last}")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1612338Z ^[[36;1mPY^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1612548Z ^[[36;1mpython -m vqcc.comp_bundle assert^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1641934Z shell: /usr/bin/bash -e {0}
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1642188Z env:
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1642425Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1642801Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1643147Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1643463Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1643779Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1644102Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1644552Z   KAGGLE_API_TOKEN: ***
+archive	UNKNOWN STEP	2026-12-10T03:19:35.1644764Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:35.2812256Z ##[error]competition bundle incomplete: 18 of 18 essential files missing (kickmix/kickmix.so, verifiers/dfthcsos/FeMoCo76o113e.fcidump, verifiers/dfthcsos/FeMoCo76o113e.fixed_shifts.npz, verifiers/dfthcsos/SCORING_README.md, verifiers/dfthcsos/__init__.py, verifiers/dfthcsos/example_submission/angle_k_reference_circuit.py...)
+archive	UNKNOWN STEP	2026-12-10T03:19:44.3796017Z Downloaded/verified 18 essential competition files.
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5179781Z competition bundle complete (18 files)
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5388259Z ##[group]Run python -m vqcc.comp_bundle save-key
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5388587Z ^[[36;1mpython -m vqcc.comp_bundle save-key^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5417468Z shell: /usr/bin/bash -e {0}
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5417690Z env:
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5417920Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5418294Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5418641Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5419126Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5419476Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5419822Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	UNKNOWN STEP	2026-12-10T03:19:44.5420102Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7207105Z competition-bundle-complete-v2-03da59e5266b780e
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7445957Z ##[group]Run actions/cache/save@v4
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7446199Z with:
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7446393Z   path: downloads/competition
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7446673Z   key: competition-bundle-complete-v2-03da59e5266b780e
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7446965Z   enableCrossOsArchive: false
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7447177Z env:
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7447403Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7447769Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7448122Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7448445Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7448938Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7449263Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	UNKNOWN STEP	2026-12-10T03:19:44.7449708Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:44.8279360Z (node:2375) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+archive	UNKNOWN STEP	2026-12-10T03:19:44.8280050Z (Use `node --trace-deprecation ...` to show where the warning was created)
+archive	UNKNOWN STEP	2026-12-10T03:19:44.8417210Z [command]/usr/bin/tar --posix -cf cache.tzst --exclude cache.tzst -P -C /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation --files-from manifest.txt --use-compress-program zstdmt
+archive	UNKNOWN STEP	2026-12-10T03:19:45.4499011Z (node:2375) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+archive	UNKNOWN STEP	2026-12-10T03:19:46.4436970Z Sent 49260597 of 49260597 (100.0%), 47.0 MBs/sec
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8644257Z Cache saved with key: competition-bundle-complete-v2-03da59e5266b780e
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8774878Z ##[group]Run set -o pipefail
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8775188Z ^[[36;1mset -o pipefail^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8775423Z ^[[36;1mmkdir -p artifacts analysis^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8775686Z ^[[36;1mcat > /tmp/check_complete_top10.py <<'PY'^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8775948Z ^[[36;1mimport json^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8776157Z ^[[36;1mfrom pathlib import Path^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8776390Z ^[[36;1m^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8776625Z ^[[36;1mmanifest_path = Path("analysis/top10_manifest.json")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8776965Z ^[[36;1mmanifest = json.loads(manifest_path.read_text())^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8777271Z ^[[36;1mentries = manifest.get("entries") or []^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8777532Z ^[[36;1mif len(entries) != 10:^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8777840Z ^[[36;1m    raise SystemExit(f"expected 10 entries, got {len(entries)}")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8778143Z ^[[36;1mbad = []^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8778341Z ^[[36;1mmissing = []^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8778541Z ^[[36;1mfor entry in entries:^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8779035Z ^[[36;1m    if entry.get("output_status") != "ok":^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8779325Z ^[[36;1m        bad.append(entry.get("ref"))^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8779631Z ^[[36;1m    for key in ("notebook_path", "metadata_path", "log_path"):^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8779939Z ^[[36;1m        rel = entry.get(key)^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8780193Z ^[[36;1m        if rel and not Path(rel).is_file():^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8780458Z ^[[36;1m            missing.append(rel)^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8780731Z ^[[36;1m    for item in entry.get("output_files") or []:^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8781016Z ^[[36;1m        rel = item.get("local_path")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8781280Z ^[[36;1m        if rel and not Path(rel).is_file():^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8781541Z ^[[36;1m            missing.append(rel)^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8781767Z ^[[36;1mif bad:^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8782039Z ^[[36;1m    raise SystemExit(f"entries without complete outputs: {bad}")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8782345Z ^[[36;1mif missing:^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8782624Z ^[[36;1m    raise SystemExit(f"missing downloaded files: {missing[:8]}")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8782957Z ^[[36;1mif not manifest.get("competition_files"):^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8783212Z ^[[36;1m    files = []^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8783491Z ^[[36;1m    for path in sorted(Path("downloads/competition").rglob("*")):^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8783796Z ^[[36;1m        if path.is_file():^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8784148Z ^[[36;1m            files.append({"name": path.relative_to("downloads/competition").as_posix(),^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8784581Z ^[[36;1m                          "local_path": path.as_posix(), "size_bytes": path.stat().st_size})^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8784937Z ^[[36;1m    manifest["competition_files"] = files^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8785285Z ^[[36;1m    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8785789Z ^[[36;1mprint(f"confirmed {len(entries)} entries, {len(manifest.get('competition_files') or [])} competition files, "^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8786541Z ^[[36;1m      f"and {sum(len(v or []) for v in (manifest.get('auxiliary_sources') or {}).values())} auxiliary source records")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8786976Z ^[[36;1mPY^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8787174Z ^[[36;1mAUX_ARGS=(--skip-aux-sources)^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8787452Z ^[[36;1mif [ "${AUX_ENABLED:-true}" = "true" ]; then^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8787910Z ^[[36;1m  AUX_ARGS=(--max-aux-seconds "${AUX_SECONDS}" --max-aux-kernels "${AUX_KERNELS}" --max-aux-datasets "${AUX_DATASETS}")^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8788344Z ^[[36;1mfi^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8788527Z ^[[36;1mok=0^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8788727Z ^[[36;1mfor attempt in 1 2 3 4; do^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8789208Z ^[[36;1m  echo "=== complete top-10 download attempt ${attempt} ==="^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8789524Z ^[[36;1m  if python -m vqcc.kaggle_client \^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8789784Z ^[[36;1m      --work-dir . \^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8790014Z ^[[36;1m      --output-dir downloads \^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8790436Z ^[[36;1m      --manifest analysis/top10_manifest.json \^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8790711Z ^[[36;1m      --limit "${LIMIT}" \^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8790942Z ^[[36;1m      --skip-competition \^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8791226Z ^[[36;1m      "${AUX_ARGS[@]}" 2>&1 | tee artifacts/complete_download.log \^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8791564Z ^[[36;1m    && python /tmp/check_complete_top10.py; then^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8791832Z ^[[36;1m    ok=1^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8792029Z ^[[36;1m    break^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8792216Z ^[[36;1m  fi^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8792448Z ^[[36;1m  tail -n 12 artifacts/complete_download.log || true^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8792736Z ^[[36;1m  sleep $((60 * attempt))^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8792956Z ^[[36;1mdone^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8793150Z ^[[36;1mif [ "${ok}" != "1" ]; then^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8793457Z ^[[36;1m  echo "::error::Complete top-10 download failed after four attempts."^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8793774Z ^[[36;1m  exit 1^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8793955Z ^[[36;1mfi^[[0m
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8822884Z shell: /usr/bin/bash -e {0}
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8823122Z env:
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8823369Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8823738Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8824103Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8824420Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8824738Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8825055Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8825512Z   KAGGLE_API_TOKEN: ***
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8825723Z   AUX_ENABLED: true
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8825915Z   AUX_SECONDS: 900
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8826102Z   AUX_KERNELS: 50
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8826283Z   AUX_DATASETS: 50
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8826471Z   LIMIT: 10
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8826650Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T03:19:46.8924427Z === complete top-10 download attempt 1 ===
+archive	UNKNOWN STEP	2026-12-10T05:00:53.9614011Z ##[warning]skipping kernel mzishran/google-quantum-ai-verified-loader-refit: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:53.9617675Z ##[warning]skipping kernel mizeroluckygall/quantum-circuits-33-62699-cost-surface-release: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:53.9621014Z ##[warning]skipping kernel kalidenaiarys/vqcc-verified-circuit-refinement-33-62699-lb: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:53.9623840Z ##[warning]skipping kernel ranjeet258/google-quantum-ai: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:53.9626527Z ##[warning]skipping kernel mos3santos/quantum-ai-vqcc-33-625: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:53.9629969Z ##[warning]skipping kernel abhirupdas10/verified-quantum-compilation-lb-33-62697: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:53.9632258Z [kaggle_client] warning: output listing failed for manwithacat/the-real-150k-was-the-friends-we-made: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput
+archive	UNKNOWN STEP	2026-12-10T05:00:53.9633349Z Downloaded 10 top kernels into downloads
+archive	UNKNOWN STEP	2026-12-10T05:00:54.0228554Z entries without complete outputs: ['manwithacat/the-real-150k-was-the-friends-we-made']
+archive	UNKNOWN STEP	2026-12-10T05:00:54.0287169Z ##[warning]skipping kernel mzishran/google-quantum-ai-verified-loader-refit: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:54.0290693Z ##[warning]skipping kernel mizeroluckygall/quantum-circuits-33-62699-cost-surface-release: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:54.0292842Z ##[warning]skipping kernel kalidenaiarys/vqcc-verified-circuit-refinement-33-62699-lb: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:54.0294839Z ##[warning]skipping kernel ranjeet258/google-quantum-ai: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:54.0296631Z ##[warning]skipping kernel mos3santos/quantum-ai-vqcc-33-625: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:54.0298654Z ##[warning]skipping kernel abhirupdas10/verified-quantum-compilation-lb-33-62697: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T05:00:54.0300269Z [kaggle_client] warning: output listing failed for manwithacat/the-real-150k-was-the-friends-we-made: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput
+archive	UNKNOWN STEP	2026-12-10T05:00:54.0300991Z Downloaded 10 top kernels into downloads
+archive	UNKNOWN STEP	2026-12-10T05:01:54.0323097Z === complete top-10 download attempt 2 ===
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9280200Z ##[warning]skipping kernel kalidenaiarys/vqcc-apex-chemistry-offset-refit: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9282292Z [kaggle_client] warning: output listing failed for maoxin123/qcc-33-632-3-220-ccx-chemistry-loader: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9284188Z ##[warning]skipping kernel alexchilton/33-63-lb-which-circuits-survive-private-salt: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9286317Z ##[warning]skipping kernel mzishran/google-quantum-ai-verified-loader-refit: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9287237Z Downloaded 10 top kernels into downloads
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9897025Z entries without complete outputs: ['maoxin123/qcc-33-632-3-220-ccx-chemistry-loader']
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9952511Z ##[warning]skipping kernel kalidenaiarys/vqcc-apex-chemistry-offset-refit: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9954556Z [kaggle_client] warning: output listing failed for maoxin123/qcc-33-632-3-220-ccx-chemistry-loader: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9956468Z ##[warning]skipping kernel alexchilton/33-63-lb-which-circuits-survive-private-salt: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9958952Z ##[warning]skipping kernel mzishran/google-quantum-ai-verified-loader-refit: HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel
+archive	UNKNOWN STEP	2026-12-10T06:18:03.9959891Z Downloaded 10 top kernels into downloads
+archive	UNKNOWN STEP	2026-12-10T06:20:03.9982732Z === complete top-10 download attempt 3 ===
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5741112Z Traceback (most recent call last):
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5760770Z   File "<frozen runpy>", line 203, in _run_module_as_main
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5761331Z   File "<frozen runpy>", line 88, in _run_code
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5762321Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1794, in <module>
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5763242Z     raise SystemExit(main())
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5763891Z                      ~~~~^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5764774Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1779, in main
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5765654Z     manifest = client.run_download(
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5765964Z         output_dir=args.output_dir,
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5766264Z     ...<6 lines>...
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5766543Z         aux_max_datasets=args.max_aux_datasets,
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5766883Z     )
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5767743Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1454, in run_download
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5768995Z     entries = self.fetch_top_kernels(output_dir=output_dir, limit=limit)
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5770070Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 996, in fetch_top_kernels
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5771013Z     raw_kernels = _retry_kaggle_call(
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5771319Z                   ~~~~~~~~~~~~~~~~~~^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5771624Z         lambda: api.kernels_list(
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5771923Z         ^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5772204Z     ...<5 lines>...
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5772464Z         **KAGGLE_DATA_RETRY,
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5772747Z         ^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5773021Z     ) or []
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5773240Z     ^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5774138Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 154, in _retry_kaggle_call
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5775073Z     return fn()
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5775920Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 997, in <lambda>
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5776855Z     lambda: api.kernels_list(
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5777157Z             ~~~~~~~~~~~~~~~~^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5777444Z         competition=COMPETITION_SLUG,
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5777775Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5778085Z         sort_by="scoreDescending",
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5778394Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5778690Z         page_size=page_size,
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5779107Z         ^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5779368Z     ),
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5779584Z     ^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5780318Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py", line 6594, in kernels_list
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5781073Z     response = self.kernels_list_with_response(
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5781438Z         page=page,
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5781688Z     ...<10 lines>...
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5781950Z         sort_by=sort_by,
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5782210Z     )
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5782910Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py", line 6674, in kernels_list_with_response
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5783979Z     return kaggle.kernels.kernels_api_client.list_kernels(request)
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5784468Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5785308Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kernels/services/kernels_api_service.py", line 22, in list_kernels
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5786354Z     return self._client.call("kernels.KernelsApiService", "ListKernels", request, ApiListKernelsResponse)
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5787016Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5787782Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5788551Z     response = self._prepare_response(response_type, http_response)
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5789680Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5790451Z     http_response.raise_for_status()
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5790771Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5791494Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5792269Z     raise HTTPError(http_error_msg, response=self)
+archive	UNKNOWN STEP	2026-12-10T06:31:25.5793035Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernels
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6247275Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6248454Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kernels/services/kernels_api_service.py", line 22, in list_kernels
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6249770Z     return self._client.call("kernels.KernelsApiService", "ListKernels", request, ApiListKernelsResponse)
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6250429Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6251066Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6251769Z     response = self._prepare_response(response_type, http_response)
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6252387Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6252890Z     http_response.raise_for_status()
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6253126Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6253595Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6254090Z     raise HTTPError(http_error_msg, response=self)
+archive	UNKNOWN STEP	2026-12-10T06:31:25.6254632Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernels
+archive	UNKNOWN STEP	2026-12-10T06:34:25.6279008Z === complete top-10 download attempt 4 ===
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1023460Z Traceback (most recent call last):
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1036844Z   File "<frozen runpy>", line 203, in _run_module_as_main
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1037392Z   File "<frozen runpy>", line 88, in _run_code
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1038462Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1794, in <module>
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1039599Z     raise SystemExit(main())
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1039896Z                      ~~~~^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1040791Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1779, in main
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1041783Z     manifest = client.run_download(
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1042397Z         output_dir=args.output_dir,
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1042691Z     ...<6 lines>...
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1042979Z         aux_max_datasets=args.max_aux_datasets,
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1043314Z     )
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1044198Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 1454, in run_download
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1045298Z     entries = self.fetch_top_kernels(output_dir=output_dir, limit=limit)
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1046429Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 996, in fetch_top_kernels
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1047378Z     raw_kernels = _retry_kaggle_call(
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1047707Z                   ~~~~~~~~~~~~~~~~~~^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1048011Z         lambda: api.kernels_list(
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1048330Z         ^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1048951Z     ...<5 lines>...
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1049214Z         **KAGGLE_DATA_RETRY,
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1049495Z         ^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1049749Z     ) or []
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1049970Z     ^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1050839Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 154, in _retry_kaggle_call
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1051756Z     return fn()
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1052592Z   File "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/src/vqcc/kaggle_client.py", line 997, in <lambda>
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1053491Z     lambda: api.kernels_list(
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1053779Z             ~~~~~~~~~~~~~~~~^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1054081Z         competition=COMPETITION_SLUG,
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1054395Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1054712Z         sort_by="scoreDescending",
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1055028Z         ^^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1055396Z         page_size=page_size,
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1055956Z         ^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1071785Z     ),
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1072075Z     ^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1072832Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py", line 6594, in kernels_list
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1073618Z     response = self.kernels_list_with_response(
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1073997Z         page=page,
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1074253Z     ...<10 lines>...
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1074517Z         sort_by=sort_by,
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1074782Z     )
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1075501Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kaggle/api/kaggle_api_extended.py", line 6674, in kernels_list_with_response
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1076344Z     return kaggle.kernels.kernels_api_client.list_kernels(request)
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1076829Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1077667Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kernels/services/kernels_api_service.py", line 22, in list_kernels
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1078659Z     return self._client.call("kernels.KernelsApiService", "ListKernels", request, ApiListKernelsResponse)
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1079466Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1080239Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1080968Z     response = self._prepare_response(response_type, http_response)
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1081779Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1082497Z     http_response.raise_for_status()
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1082817Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1083697Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1084427Z     raise HTTPError(http_error_msg, response=self)
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1085189Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernels
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1515317Z            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1516639Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kernels/services/kernels_api_service.py", line 22, in list_kernels
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1517801Z     return self._client.call("kernels.KernelsApiService", "ListKernels", request, ApiListKernelsResponse)
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1518296Z            ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1519344Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 106, in call
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1519910Z     response = self._prepare_response(response_type, http_response)
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1520499Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/kagglesdk/kaggle_http_client.py", line 134, in _prepare_response
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1521011Z     http_response.raise_for_status()
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1521250Z     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1521716Z   File "/opt/hostedtoolcache/Python/3.13.18/x64/lib/python3.13/site-packages/requests/models.py", line 1167, in raise_for_status
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1522211Z     raise HTTPError(http_error_msg, response=self)
+archive	UNKNOWN STEP	2026-12-10T06:42:57.1522745Z requests.exceptions.HTTPError: 429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernels
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1560547Z ##[error]Complete top-10 download failed after four attempts.
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1566346Z ##[error]Process completed with exit code 1.
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1609817Z ##[group]Run python - <<'PY'
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1610117Z ^[[36;1mpython - <<'PY'^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1610333Z ^[[36;1mimport json^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1610539Z ^[[36;1mimport os^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1610749Z ^[[36;1mfrom pathlib import Path^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1610978Z ^[[36;1m^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1611196Z ^[[36;1mlines = ["## Complete top-10 archive", ""]^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1611526Z ^[[36;1msummary = Path("analysis/top10_evidence_summary.json")^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1611836Z ^[[36;1mif summary.is_file():^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1612079Z ^[[36;1m    data = json.loads(summary.read_text())^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1612436Z ^[[36;1m    for key in ("entry_count", "file_count", "logical_bytes", "unique_file_count",^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1612858Z ^[[36;1m                "unique_bytes", "text_files", "media_files", "supporting_file_count",^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1613202Z ^[[36;1m                "missing_file_count"):^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1613507Z ^[[36;1m        if key in data:^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1613769Z ^[[36;1m            lines.append(f"- **{key}:** `{data[key]}`")^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1614089Z ^[[36;1m    verification = data.get("verification") or {}^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1614448Z ^[[36;1m    lines.append(f"- **blob verification:** `{verification.get('ok')}` "^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1614946Z ^[[36;1m                 f"({verification.get('blobs_checked')} blobs, {verification.get('bytes_checked')} bytes)")^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1615322Z ^[[36;1mlines += [^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1615618Z ^[[36;1m    f"- **artifact id:** `{os.environ.get('ARTIFACT_ID') or 'not uploaded'}`",^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1616043Z ^[[36;1m    f"- **artifact digest:** `{os.environ.get('ARTIFACT_DIGEST') or 'not uploaded'}`",^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1616382Z ^[[36;1m]^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1616592Z ^[[36;1murl = os.environ.get("ARTIFACT_URL")^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1616839Z ^[[36;1mif url:^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1617065Z ^[[36;1m    lines.append(f"- **artifact:** {url}")^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1617523Z ^[[36;1mout = os.environ.get("GITHUB_STEP_SUMMARY")^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1617778Z ^[[36;1mif out:^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1618019Z ^[[36;1m    with Path(out).open("a", encoding="utf-8") as handle:^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1618342Z ^[[36;1m        handle.write("\n".join(lines) + "\n")^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1618601Z ^[[36;1mprint("\n".join(lines))^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1619094Z ^[[36;1mPY^[[0m
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1647431Z shell: /usr/bin/bash -e {0}
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1647665Z env:
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1647911Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1648284Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1648639Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1649160Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1649475Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1649804Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1650093Z   ARTIFACT_ID: 
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1650277Z   ARTIFACT_URL: 
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1650471Z   ARTIFACT_DIGEST: 
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1650662Z ##[endgroup]
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1890488Z ## Complete top-10 archive
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1890752Z 
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1890905Z - **artifact id:** `not uploaded`
+archive	UNKNOWN STEP	2026-12-10T06:46:57.1891310Z - **artifact digest:** `not uploaded`
+archive	UNKNOWN STEP	2026-12-10T06:46:57.2007225Z Post job cleanup.
+archive	UNKNOWN STEP	2026-12-10T06:46:57.2699999Z [command]/usr/bin/git version
+archive	UNKNOWN STEP	2026-12-10T06:46:57.2737737Z git version 2.56.1
+archive	UNKNOWN STEP	2026-12-10T06:46:57.2766674Z Temporarily overriding HOME='/home/runner/work/_temp/479c22e6-12e0-48af-aeec-79e16a705a31' before making global git config changes
+archive	UNKNOWN STEP	2026-12-10T06:46:57.2767884Z Adding repository directory to the temporary git global config as a safe directory
+archive	UNKNOWN STEP	2026-12-10T06:46:57.2770957Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation
+archive	UNKNOWN STEP	2026-12-10T06:46:57.2803682Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+archive	UNKNOWN STEP	2026-12-10T06:46:57.2833645Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+archive	UNKNOWN STEP	2026-12-10T06:46:57.3099770Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+archive	UNKNOWN STEP	2026-12-10T06:46:57.3123675Z http.https://github.com/.extraheader
+archive	UNKNOWN STEP	2026-12-10T06:46:57.3143501Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+archive	UNKNOWN STEP	2026-12-10T06:46:57.3180698Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+archive	UNKNOWN STEP	2026-12-10T06:46:57.3446331Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+archive	UNKNOWN STEP	2026-12-10T06:46:57.3482032Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+archive	UNKNOWN STEP	2026-12-10T06:46:57.3885669Z Cleaning up orphan processes
+archive	UNKNOWN STEP	2026-12-10T06:46:57.4161146Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache/restore@v4, actions/cache/save@v4, actions/checkout@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
