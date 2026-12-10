@@ -41,6 +41,11 @@ on:
         type: string
         default: "arena-38c9c78a3a5d"
 
+      kaggle_token:
+        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
+        required: false
+        default: ""
+        type: string
   push:
     branches:
       - "arena/8ef60a14-google-verifiable-quantum-circ"

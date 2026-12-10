@@ -33,6 +33,11 @@ on:
         default: "7"
         type: string
 
+      kaggle_token:
+        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
+        required: false
+        default: ""
+        type: string
 permissions:
   contents: write
   actions: write

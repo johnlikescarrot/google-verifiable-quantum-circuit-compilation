@@ -1,29 +1,35 @@
 {
-  "updated_at_utc": "2026-12-10T03:30:00Z",
-  "branch": "arena/d0508a11-google-verifiable-quantum-circ",
-  "task": "Download top-10 Kaggle code submissions, analyze, build/optimize, submit highest-scoring submission.zip; surpass 35.66331 target.",
+  "updated_at_utc": "2026-12-10T03:55:00Z",
+  "branch": "arena/4de3e953-google-verifiable-quantum-circ",
+  "task": "Download all top-10 Kaggle code submissions (notebooks/inputs/outputs/logs) via Actions, analyze, build/optimize submission.zip, ALWAYS submit the highest-scoring archive; record target > 35.66331. Ship work as PRs, rank by submission.zip score, merge all.",
   "status": "in_progress",
+  "runs": {
+    "kaggle_auth_diag": 48464565556,
+    "archive_top10_complete": 48464568959,
+    "apex_submit_optimize": 48464573761,
+    "stage1_submit_verified": "pending dispatch after kaggle_token input fix",
+    "stage2_top10_harvest": "pending dispatch after kaggle_token input fix"
+  },
   "done": [
-    "Examined full repository structure, source, workflows, analysis, and state.",
-    "Confirmed existing top10 manifest has 10 entries (analysis/top10_manifest.json) and analysis report exists.",
-    "Confirmed best verified Kaggle score is 33.6252 (refs 59526548 etc.) and best local 4-salt GM is 33.62501925 (dec6310efcbc).",
-    "Confirmed leaderboard #1 is Entangled Team 35.60678 (target > 35.66331 requested by user).",
-    "Patched workflows to accept optional masked kaggle_token input fallback (no secrets committed).",
-    "Need to trigger archive_top10_complete, auth diag, and apex_submit via GitHub Actions."
+    "Rebased arena branch onto origin/main (squashed snapshot tagged snapshot-3ea051a; real main history now).",
+    "Set up masked kaggle_token workflow-input override (merged pattern from PR #174) and fixed the declaration defect in 34 workflows that used inputs.kaggle_token without declaring it.",
+    "Dispatched kaggle_auth_diag, archive_top10_complete (limit=10, aux sources, 30d retention) and apex_submit (mode=optimize, download_top10=true, submit=true) with the user-provided KGAT token as masked input.",
+    "RECORD_GM_SCORE updated to the user-asserted 35.66331 threshold."
   ],
   "next": [
-    "Trigger kaggle_auth_diag.yml on this branch to confirm token validity.",
-    "Trigger archive_top10_complete.yml on this branch (download all 10 highest-scoring code entries + all outputs).",
-    "Trigger apex_submit.yml (mode=optimize, download_top10=true, submit=true) to build/verify/select/submit highest verified archive.",
-    "Poll workflow runs, collect submission.zip score, and record in state.",
-    "Open/merge PR from this branch; rank PRs by submission score."
+    "Dispatch stage1_submit_verified.yml (always-submit highest verified archive, 4-salt restore) and stage2_top10_harvest.yml with the token override.",
+    "Poll run 48464565556 (auth diag) for the token verdict; if 401, report that the provided token is rejected and ask for a rotated token.",
+    "Poll 48464568959 for the complete top-10 archive (blobs/, entries/, research/top10/<run>/).",
+    "Poll 48464573761 for build/verify/submit outcome; record Kaggle ref + grade in analysis/rounds/ and state/best_submission.json.",
+    "Open PRs from this branch, run pr_ranking, merge all PRs in score order."
   ],
   "blockers": [
-    "KAGGLE_API_TOKEN repo secret may be stale (401 previously). User provided a fresh token in chat; pass as kaggle_token workflow input when dispatching if secret fails."
+    "Repo Actions secret KAGGLE_API_TOKEN is stale (401); the integration token cannot write Actions secrets (403), so the masked workflow-input override is the only executable transport. Owner should still rotate the secret at https://www.kaggle.com/settings/api and gh secret set KAGGLE_API_TOKEN."
   ],
   "notes": [
-    "Do not commit Kaggle tokens. Use workflow input kaggle_token (masked in workflow) only for dispatch.",
-    "Kaggle quota is 5 submissions/day UTC; submit only highest verified archive.",
-    "Current best 4-salt verified archive: dec6310efcbc (33.62501925). Best 2-salt-only: f0585759e2f1 (33.62514367) - not submittable without 4-salt pass."
+    "Never commit the KGAT token. It is passed only as a masked workflow_dispatch input.",
+    "Kaggle quota: 5 submissions/day UTC shared with parallel sessions; guards dedupe by archive SHA-256 and require monotonic improvement unless force_upload.",
+    "Best verified 4-salt archive: dec6310efcbc (33.62501925 local / 33.62520 Kaggle, ref 59526548). Best local GM: f0585759e2f1 (33.62514367, 2-salt summary; stage1 restore_complete_salts re-verifies it at 4 salts).",
+    "Record gap: from 33.62514367 to >35.66331 needs >16.18% cost-product cut (analysis/ROUND_2026-12-10_3566331.md)."
   ]
 }

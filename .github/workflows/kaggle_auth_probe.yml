@@ -20,6 +20,12 @@ on:
       - ".github/workflows/kaggle_auth_probe.yml"
   workflow_dispatch:
 
+    inputs:
+      kaggle_token:
+        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
+        required: false
+        default: ""
+        type: string
 permissions:
   contents: write
 

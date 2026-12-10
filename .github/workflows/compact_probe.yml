@@ -46,6 +46,11 @@ on:
         required: false
         type: string
         default: "5400"
+      kaggle_token:
+        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
+        required: false
+        default: ""
+        type: string
   push:
     branches: [main]
     paths:
