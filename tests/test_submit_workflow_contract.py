@@ -194,3 +194,17 @@ def test_credentials_are_never_plain_workflow_dispatch_inputs():
         assert not any('token' in name.lower() or 'password' in name.lower() for name in names), path.name
         assert 'inputs.kaggle_token' not in text, path.name
         assert 'inputs.kaggle_api_token' not in text, path.name
+
+
+def test_submit_sync_preserves_per_run_observation_on_concurrent_state_conflict():
+    import yaml
+    workflow = yaml.safe_load(_text())
+    step = next(s for s in workflow['jobs']['submit']['steps']
+                if s['name'] == 'Commit state, ledger and the submission record')
+    script = step['run']
+    assert 'analysis/rounds/submit-${GITHUB_RUN_ID}' in script
+    assert 'git merge --no-edit "origin/${GITHUB_REF_NAME}"' in script
+    assert 'git pull --rebase' not in script
+    assert 'git merge --abort' in script
+    assert 'Unexpected conflict' in script
+    assert script.rstrip().endswith('exit 1')

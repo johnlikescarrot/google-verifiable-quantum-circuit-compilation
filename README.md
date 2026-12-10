@@ -2,6 +2,16 @@
 
 Automated research, optimization, multi-salt verification, Kaggle submission, and repository synchronization pipeline for the Kaggle Featured Competition [`google-verifiable-quantum-circuit-compilation`](https://www.kaggle.com/competitions/google-verifiable-quantum-circuit-compilation).
 
+## Current campaign checkpoint (2026-12-10)
+
+The requested threshold is **strictly above 35.66331**, not a verified score.
+The fresh top-10 public Code archive completed; its supporting-source gaps,
+Actions artifact link, full-repository inventory, submission/build run IDs and
+resumption commands are recorded in
+[`analysis/CAMPAIGN_2026-12-10_4dc15452.md`](analysis/CAMPAIGN_2026-12-10_4dc15452.md).
+Never pass Kaggle credentials as plaintext workflow inputs: use the
+`KAGGLE_API_TOKEN` repository/environment secret only.
+
 ## Architecture
 
 The pipeline is organized into three automated stages executed on GitHub Actions (`ubuntu-latest`, Python `3.13` for `kickmix/kickmix.so` ABI compatibility):

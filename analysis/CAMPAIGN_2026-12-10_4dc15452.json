@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "recorded_at_utc": "2026-12-10T03:27:56.747046+00:00",
+  "recorded_at_utc": "2026-12-10T03:34:17.908521+00:00",
   "branch": "arena/4dc15452-google-verifiable-quantum-circ",
-  "source_commit": "1ca0bf7a6c5b38521a79c2c2272d4a87e0a36f7a",
+  "source_commit": "06640a694f16426dc1b2f8ca65440e81739d2be2",
   "requested_threshold": 35.66331,
   "target_comparison": "strictly greater than",
   "historical_confirmed_best": {
@@ -14,31 +14,29 @@
   "record_achieved": false,
   "runs": [
     {
-      "conclusion": "",
+      "conclusion": "success",
       "databaseId": 48462597877,
       "headBranch": "arena/4dc15452-google-verifiable-quantum-circ",
       "headSha": "3799b7c3eebfbcd6e7e0e4e62e4a0d510d041acd",
-      "status": "in_progress",
+      "status": "completed",
       "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48462597877",
       "workflowName": "Archive Complete Top-10 Kaggle Submissions",
-      "current_steps": [
-        "Upload the complete raw evidence pack"
-      ],
+      "current_steps": [],
       "failed_steps": [],
       "resume_command": "gh run rerun 48462597877 --failed"
     },
     {
-      "conclusion": "",
+      "conclusion": "failure",
       "databaseId": 48462841499,
       "headBranch": "arena/4dc15452-google-verifiable-quantum-circ",
       "headSha": "a252d9c7e6e4cdac9a6c769e4832881557f5546c",
-      "status": "in_progress",
+      "status": "completed",
       "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48462841499",
       "workflowName": "Submit Best Archive (gated + recorded)",
-      "current_steps": [
-        "Submit (or dry-run) and poll for the score"
+      "current_steps": [],
+      "failed_steps": [
+        "Commit state, ledger and the submission record"
       ],
-      "failed_steps": [],
       "resume_command": "gh run rerun 48462841499 --failed"
     },
     {
@@ -68,8 +66,104 @@
       "resume_command": "gh run rerun 48461501390 --failed"
     }
   ],
-  "open_prs": [],
+  "open_prs": [
+    {
+      "headRefName": "arena/eca9575d-google-verifiable-quantum-circ",
+      "mergeable": "CONFLICTING",
+      "number": 185,
+      "title": "study+pipeline (2026-12-10): full repo exam, top-10 harvest, build/verify, always-submit, 35.66331 target"
+    },
+    {
+      "headRefName": "arena/4de3e953-google-verifiable-quantum-circ",
+      "mergeable": "CONFLICTING",
+      "number": 184,
+      "title": "fix(workflows): declare kaggle_token override in all 34 workflows that use it (score: n/a infrastructure)"
+    },
+    {
+      "headRefName": "arena/0b4f7da6-google-verifiable-quantum-circ",
+      "mergeable": "MERGEABLE",
+      "number": 183,
+      "title": "study+pipeline (2026-12-10): full repo examination, top-10 archive, build/verify, always-submit, 35.66331 target"
+    },
+    {
+      "headRefName": "arena/4a48d2e9-google-verifiable-quantum-circ",
+      "mergeable": "CONFLICTING",
+      "number": 182,
+      "title": "research: archive top-10 evidence and pursue 35.66331 target"
+    },
+    {
+      "headRefName": "arena/794e29b6-google-verifiable-quantum-circ",
+      "mergeable": "CONFLICTING",
+      "number": 181,
+      "title": "fix(target): live Kaggle credential, record bar 35.66331, top-10 archive + loader measurement dispatched"
+    },
+    {
+      "headRefName": "arena/0fddbdf2-google-verifiable-quantum-circ",
+      "mergeable": "CONFLICTING",
+      "number": 180,
+      "title": "fix: enforce 35.66331 target and scheduled signoff"
+    }
+  ],
   "pr_score_rule": "No new terminal Kaggle score has been established for the concurrent infrastructure PRs. Do not attribute inherited baseline scores to new PRs.",
   "checkpoint_limits": "Failed-job reruns restart jobs. Partial raw downloads are not preserved by this receipt. No platform call-limit guarantee.",
-  "credential_policy": "Repository/environment secrets only, never plaintext workflow_dispatch credential inputs."
+  "credential_policy": "Repository/environment secrets only, never plaintext workflow_dispatch credential inputs.",
+  "top10_artifact": {
+    "id": 16363101154,
+    "name": "top10-complete-48462597877",
+    "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48462597877/artifacts/16363101154",
+    "digest": "sha256:eea93dc1919a3808a818af9ae9897d67e219a0e4f19a170c1cff32314bf3abc5",
+    "entry_count": 10,
+    "notebooks": 10,
+    "logs": 10,
+    "listed_outputs": 91,
+    "blob_verification_ok": true,
+    "missing_downloaded_files": 0,
+    "supporting_source_gaps": {
+      "dataset_error": 7,
+      "dataset_skipped_budget": 1,
+      "referenced_kernel_error": 47
+    }
+  },
+  "submission_attempt": {
+    "run_id": 48462841499,
+    "selected_sha12": "ee58ebd46329",
+    "local_worst_salt_gm": 33.6251325343872,
+    "result": "skipped_duplicate",
+    "already_submitted_ref": 59633109,
+    "new_upload_in_this_run": false,
+    "public_score": null,
+    "terminal_grade_confirmed_by_this_run": false,
+    "release": "arena-ee58ebd46329",
+    "download_url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/releases/download/arena-ee58ebd46329/submission.zip",
+    "workflow_failure": "Commit state, ledger and the submission record",
+    "provenance": "GitHub run watch annotation and published Release metadata; result asset not retrievable inside sandbox egress"
+  },
+  "merged_prs_by_this_session": [
+    175
+  ],
+  "core_campaign_pr": {
+    "number": 178,
+    "state": "MERGED",
+    "merged_at_utc": "2026-12-10T03:31:10Z"
+  },
+  "github_api_blocker": {
+    "at_utc": "2026-12-10T03:35:52Z",
+    "status": 403,
+    "reason": "API rate limit exceeded",
+    "not_an_authentication_failure": true,
+    "remaining_pr_snapshot": [
+      180,
+      181,
+      182,
+      183,
+      184,
+      185
+    ]
+  },
+  "local_validation": {
+    "passed": 667,
+    "integration_deselected": 7,
+    "python": "3.11",
+    "competition_binaries_present": false
+  }
 }
