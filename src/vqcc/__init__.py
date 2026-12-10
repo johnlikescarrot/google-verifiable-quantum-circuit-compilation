@@ -21,6 +21,12 @@ RECORD_GM_SCORE = 35.66331
 MAX_DAILY_SUBMISSIONS = 5
 MAX_GIT_FILE_BYTES = 95 * 1024 * 1024
 MIN_SUBMISSION_DELTA = 0.005
+# Measured 2026-12-10: the local multi-salt GM over-predicted Kaggle by 0.0512 on
+# four archives (analysis/VERIFIER_FIDELITY_GAP_2026-12-10.md). A locally-better
+# archive is therefore not evidence of a leaderboard gain until the gap exceeds
+# this bound, so gates that compare a *local* prediction against a *Kaggle* score
+# must leave at least this much headroom.
+LOCAL_VERIFIER_OPTIMISM = 0.06
 
 __all__ = [
     "COMPETITION_SLUG",
@@ -33,4 +39,5 @@ __all__ = [
     "MAX_DAILY_SUBMISSIONS",
     "MAX_GIT_FILE_BYTES",
     "MIN_SUBMISSION_DELTA",
+    "LOCAL_VERIFIER_OPTIMISM",
 ]

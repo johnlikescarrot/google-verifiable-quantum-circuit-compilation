@@ -12,12 +12,20 @@ produce". It is updated as runs finish; anything not yet finished is marked
 | Archive | release `apex-ee58ebd46329` / `submission.zip` |
 | Archive SHA-12 | `ee58ebd46329` |
 | Local worst-salt GM (4 salts) | `33.6251325343872` |
-| Kaggle score | pending poll (`HTTP 429` during the run's poll step; a later probe reconciles it) |
+| Kaggle `publicScore` | **`33.57394`** (`COMPLETE`, reconciled by probe run 48494514633 at 2026-12-10T07:17Z) |
+| Local prediction | `33.6251325343872` → **over-predicts by `0.0512`**; see `analysis/VERIFIER_FIDELITY_GAP_2026-12-10.md` |
 | Incumbent it beats | `f0585759e2f1` at `33.62514367`? **No** — `ee58ebd46329` is `33.62513253`, i.e. `1.1e-7` *below* `f0585759e2f1` and `1.1e-4` above the Kaggle-confirmed `33.62520` |
 
 Honest note: this archive is a re-pack of the same frontier portfolio (the
 harvest deduplicates to one candidate per task, so a selection change is the
 only degree of freedom). It is not a record archive. See §4.
+
+**It also scored `0.051` _worse_ than the incumbent `59526548` (`33.62520`),
+despite verifying `0.0001` better locally.** That is the single most important
+measurement of the day: the local verifier is biased on the 2026-12-10 archives,
+so "locally better" is not a reason to spend a submission slot. Four archives
+(four of the day's five slots) were spent this way; all four scored `33.57394`.
+The account's best confirmed score is still `33.62520`.
 
 Where to download it:
 
