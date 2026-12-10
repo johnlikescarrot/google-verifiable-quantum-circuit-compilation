@@ -1,0 +1,48 @@
+{
+  "signed_off_archive": {
+    "source_release": "candidate-loader-bd8b87975eeb",
+    "sha256": "bd8b87975eeb7227210f3ff33af32960df347f8cb4754689888a8043603af8d6",
+    "bytes": 151428147,
+    "members": 18,
+    "angle_members": 15,
+    "missing": [],
+    "layout_ok": true,
+    "pinned_sha_match": true
+  },
+  "kaggle_result": {
+    "competition": "google-verifiable-quantum-circuit-compilation",
+    "archive": "artifacts/best/submission.zip",
+    "archive_bytes": 151428147,
+    "sha256": "bd8b87975eeb7227210f3ff33af32960df347f8cb4754689888a8043603af8d6",
+    "description": "vqcc worst_salt=33.6251325343872 default=33.62531871807364 sha256=bd8b87975eeb",
+    "local_worst_salt_gm_score": 33.6251325343872,
+    "submission_history_source": "live",
+    "submission_history_error": null,
+    "today_submissions_before": 4,
+    "max_daily_submissions": 5,
+    "live_best_kaggle_score_before": 33.6252,
+    "live_best_kaggle_ref_before": 59526548,
+    "resolved_pending_refs": [
+      {
+        "ref": 59526548,
+        "public_score": 33.6252
+      }
+    ],
+    "dry_run": false,
+    "submitted": false,
+    "submission_ref": null,
+    "status": "skipped_duplicate",
+    "public_score": null,
+    "private_score": null,
+    "error": "archive sha256 bd8b87975eeb was already submitted (refs [59636356]); refusing to spend a daily slot",
+    "checked_at_utc": "2026-12-10T07:36:43Z",
+    "already_submitted_refs": [
+      59636356
+    ]
+  },
+  "kaggle_log_tail": "::warning::Kaggle rate limit (attempt 1/6); sleeping 20s before retry\n::notice::upload skipped: archive sha256 bd8b87975eeb was already submitted (refs [59636356]); refusing to spend a daily slot\n{\n  \"competition\": \"google-verifiable-quantum-circuit-compilation\",\n  \"archive\": \"artifacts/best/submission.zip\",\n  \"archive_bytes\": 151428147,\n  \"sha256\": \"bd8b87975eeb7227210f3ff33af32960df347f8cb4754689888a8043603af8d6\",\n  \"description\": \"vqcc worst_salt=33.6251325343872 default=33.62531871807364 sha256=bd8b87975eeb\",\n  \"local_worst_salt_gm_score\": 33.6251325343872,\n  \"submission_history_source\": \"live\",\n  \"submission_history_error\": null,\n  \"today_submissions_before\": 4,\n  \"max_daily_submissions\": 5,\n  \"live_best_kaggle_score_before\": 33.6252,\n  \"live_best_kaggle_ref_before\": 59526548,\n  \"resolved_pending_refs\": [\n    {\n      \"ref\": 59526548,\n      \"public_score\": 33.6252\n    }\n  ],\n  \"dry_run\": false,\n  \"submitted\": false,\n  \"submission_ref\": null,\n  \"status\": \"skipped_duplicate\",\n  \"public_score\": null,\n  \"private_score\": null,\n  \"error\": \"archive sha256 bd8b87975eeb was already submitted (refs [59636356]); refusing to spend a daily slot\",\n  \"checked_at_utc\": \"2026-12-10T07:36:43Z\",\n  \"already_submitted_refs\": [\n    59636356\n  ]\n}\n",
+  "submitted": false,
+  "public_score": null,
+  "note": "A missing kaggle_result together with an 'Authentication required' log tail means the repository secret KAGGLE_API_TOKEN is not accepted by Kaggle; the archive itself is published and unchanged. See analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md.",
+  "actions_run_id": "48463933771"
+}
