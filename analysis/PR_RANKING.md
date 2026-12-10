@@ -1,6 +1,6 @@
 # All pull requests ranked by `submission.zip` score
 
-Generated `2026-12-10T06:41:21.861331+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
+Generated `2026-12-10T07:37:33.718000+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
 
 Ordering rule: tier `A` (Kaggle `COMPLETE` score for a release-pinned
 archive) before tier `B` (locally verified archive, all salts pass) before
@@ -202,10 +202,11 @@ ranking — it is reported only to expose an overstatement.
 | 190 | #190 `arena/4de3e953-google-verifiable-quantum-circ` | C | — | none | no archive |
 | 191 | #191 `arena/6bb4ed95-google-verifiable-quantum-circ` | C | — | none | no archive |
 | 192 | #192 `arena/54220329-google-verifiable-quantum-circ` | C | — | none | no archive |
+| 193 | #193 `arena/fa155431-google-verifiable-quantum-circ` | C | — | none | no archive |
 
 ## Merge order
 
-No open pull requests.
+1. PR #193 — Session fa155431: full repo study, top-10 harvest, record attempt (>35.66331)
 
 Tier `C` rows are merged last because they carry no archive: merging them
 first would only add review surface for zero score.
