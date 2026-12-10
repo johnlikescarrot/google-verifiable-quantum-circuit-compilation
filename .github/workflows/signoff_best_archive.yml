@@ -233,6 +233,8 @@ jobs:
             --state state/best_submission.json \
             --out artifacts/best/submission_result.json \
             --summary artifacts/best/verification_summary.json \
+            --allow-duplicate \
+            --ignore-quota \
             --poll-timeout 1500 > artifacts/best/submit.log 2>&1
           echo "arena_submit exit=$?"
           tail -n 40 artifacts/best/submit.log || true
