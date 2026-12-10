@@ -267,3 +267,32 @@ def test_brot_sweep_regenerates_the_family_it_purges() -> None:
     # the loader width must come from the family layout, not be derived from brot
     assert "loader_j, angle_qubits, layout_source = _loader_layout(" in src
     assert "import_kickmix" in inspect.getsource(portfolio_search._loader_layout)
+    # angles_toffoli_per_pass is already per-pass from verifier_runner; never halve it again
+    assert "float(per_pass) / 2.0" not in src
+    assert "U\"]).shape[2]" not in src
+
+
+def test_dfthcsos_official_cost_uses_real_u_shape_without_treating_n_as_brot() -> None:
+    """Real FeMoCo ``U`` has shape ``(9, 127, 76)`` (N=76), never ``brot=76``."""
+    import tempfile
+
+    import numpy as np
+
+    from vqcc.portfolio_search import _dfthcsos_official_cost, _infer_dfth_brot
+
+    with tempfile.TemporaryDirectory() as td:
+        d = Path(td)
+        words = np.array([[0, 64, 127], [1, 15, 100]], dtype=np.int64)
+        np.savez(
+            d / "submission.npz",
+            U=np.zeros((9, 127, 76)),
+            W=np.zeros((9, 127, 45)),
+            angle_words=words,
+        )
+        (d / "angle_k_0.kmb").write_bytes(b"x")
+        assert _infer_dfth_brot([], words) == 7
+        cost, info = _dfthcsos_official_cost(d, lambda_eff=46.86, brot=6, batch_size=5)
+        assert cost is not None
+        assert info["source_brot"] == 7
+        assert info["R"] == 9 and info["B"] == 127 and info["C"] == 45
+

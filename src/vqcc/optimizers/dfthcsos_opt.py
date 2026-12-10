@@ -95,6 +95,8 @@ _ANGLE_PATTERN = re.compile(r"^angle_k_(\d+)\.(kmb|kmx)$")
 REFACTORIZATION_GRID: tuple[tuple[tuple[int, int, int], int], ...] = (
     ((9, 127, 45), 7),  # incumbent shape re-optimization (warm start)
     ((9, 127, 45), 6),  # coarse words: -300 Givens Toffolis, -5 qubits
+    ((9, 127, 45), 5),  # coarser words: -600 Givens Toffolis, -10 qubits
+    ((9, 127, 45), 4),  # coarsest grid-compatible words: -900 Givens Toffolis, -15 qubits
     ((9, 127, 45), 8),  # finer words: quantization relief for lambda_eff
     ((8, 127, 45), 7),  # lower R at full B (warm start)
     ((9, 114, 45), 7),  # slightly smaller B (warm start)
@@ -1165,7 +1167,7 @@ def synthesize_anf_table(
     Guarantees:
     - Exact match to `delta[a, j]` for every `a in [0, A - 1]` (don't-care on `[A .. 2^n - 1]`).
     - Explicit reservation of `>= 4` clean scratch qubits (`q_u, q_v, q_prod`, spare).
-    - `W_init <= max(0, min(max_temp_qubits - 4, 78))` shared basis monomials.
+    - `W_init <= max(0, max_temp_qubits - 4)` shared basis monomials.
     - Total qubits `num_addr_bits + J * brot + W_init + 4 <= DFTHCSOS_QUBIT_CAP` (`128`).
     """
     arr = np.asarray(delta, dtype=np.int64)
@@ -1186,7 +1188,7 @@ def synthesize_anf_table(
             f"Insufficient workspace qubits for ANF scratch reservation: "
             f"num_addr_bits={num_addr_bits}, M={M}, max_temp_qubits={avail_temp} < 4"
         )
-    max_basis = max(0, min(avail_temp - 4, 78))
+    max_basis = max(0, avail_temp - 4)
 
     # Build binary output truth table Y of shape (A, M)
     Y = np.zeros((A, M), dtype=np.uint8)
@@ -2366,6 +2368,18 @@ def refactorize_dfthcsos_compact(
                         accepted_round = True
                 if not accepted_round:
                     break
+            # Re-fit W in pair space on the polished quantized 2-body vectors
+            u_2b_pol, _ = decode_angle_words(words_2b, edges, brot)
+            u_2b_pol_r = u_2b_pol.reshape(R, B, N)
+            P_cont = _pair_mat(U_best)
+            W_pol = W_best.copy()
+            for r in range(R):
+                T_r_pol = P_cont[r * B : (r + 1) * B].T @ W_best[r]
+                Pr_pol = (u_2b_pol_r[r][:, tr] * u_2b_pol_r[r][:, tc] * sqm[None, :]).T
+                W_pol[r], _, _, _ = np.linalg.lstsq(Pr_pol, T_r_pol, rcond=1e-7)
+            if _eval_e2(u_2b_pol_r, W_pol) < cur_e2_q:
+                W_best = W_pol
+                cur_e2_q = _eval_e2(u_2b_pol_r, W_best)
         words[N:] = words_2b
         u_quant, _ = decode_angle_words(words, edges, brot)
 
@@ -2879,7 +2893,8 @@ def optimize_dfthcsos(
                         jsweep_info = {"status": "error", "error": str(exc)}
 
                 # Helper to sweep J in ANF_J_SWEEP with the Bilinear-ANF compiler on a
-                # candidate npz+words (multi-seed plan search per batch)
+                # candidate npz+words (multi-seed plan search per batch), pre-ranking J by
+                # predicted official cost before invoking multi-salt verifier subprocesses.
                 def _sweep_anf_on_candidate(
                     cand_dir: Path,
                     cand_words: np.ndarray,
@@ -2887,9 +2902,30 @@ def optimize_dfthcsos(
                     cand_brot: int,
                     cand_inputs: Any,
                     cand_npz: dict[str, np.ndarray],
+                    *,
+                    cand_lambda: float | None = None,
+                    max_verify_j: int = 2,
                 ) -> dict[str, Any]:
                     nonlocal best_cost
                     sweep_res: dict[str, Any] = {"tried_J": []}
+                    heur_anf: dict[str, int] | None = None
+                    if cand_lambda is not None and math.isfinite(float(cand_lambda)) and float(cand_lambda) > 0.0:
+                        try:
+                            from dfthcsos.scoreinfra.costs_prepare import heuristic_costs  # type: ignore
+
+                            w_sh = tuple(int(x) for x in np.asarray(cand_npz["W"]).shape)
+                            if len(w_sh) == 3:
+                                heur_anf = heuristic_costs(
+                                    int(cand_inputs.num_orbitals),
+                                    w_sh[0],
+                                    w_sh[1],
+                                    w_sh[2],
+                                    int(cand_brot),
+                                )
+                        except Exception:
+                            heur_anf = None
+
+                    valid_ranked: list[tuple[float, float, int, tuple[Any, ...], dict[str, Any]]] = []
                     for J_try in ANF_J_SWEEP:
                         if deadline is not None and time.monotonic() >= deadline:
                             break
@@ -2912,25 +2948,58 @@ def optimize_dfthcsos(
                             if not np.array_equal(rec_w, cand_words):
                                 sweep_res["tried_J"].append({"J": J_try, "status": "word_mismatch"})
                                 continue
-                            purge_angle_files(cand_dir)
-                            for k_idx, circ in enumerate(circs):
-                                circ.to_file(str(cand_dir / f"angle_k_{k_idx}.kmb"), format="kmb")
-                            _write_npz_atomic(cand_dir / "submission.npz", cand_npz)
-                            if verifier_runner is not None:
-                                ok_j, c_j, _ = _verify_all_salts(verifier_runner, cand_dir, verify_salts)
-                                sweep_res["tried_J"].append(
-                                    {"J": J_try, "status": "PASS" if ok_j else "FAIL", "cost": c_j, "tof": rec_tof}
+                            angles_q = max(int(c.num_qubits) for c in circs)
+                            if angles_q > DFTHCSOS_QUBIT_CAP:
+                                sweep_res["tried_J"].append({"J": J_try, "status": "over_cap", "qubits": angles_q})
+                                continue
+                            if verifier_runner is None:
+                                sweep_res["tried_J"].append({"J": J_try, "status": "ok", "tof": rec_tof})
+                                continue
+                            pred_c = float(rec_tof)
+                            if heur_anf is not None and cand_lambda is not None:
+                                lay = register_layout(circs)
+                                pred_c = predict_dfthcsos_cost(
+                                    float(cand_lambda),
+                                    angles_toffoli=rec_tof,
+                                    angles_qubits=angles_q,
+                                    angles_selection=len(lay.selection),
+                                    angles_persistent=int(lay.batch_size) * int(lay.brot),
+                                    heuristic=heur_anf,
                                 )
+                            entry_j = {
+                                "J": J_try,
+                                "status": "ranked",
+                                "pred_cost": pred_c,
+                                "tof": rec_tof,
+                                "qubits": angles_q,
+                            }
+                            sweep_res["tried_J"].append(entry_j)
+                            valid_ranked.append((pred_c, float(rec_tof), int(J_try), circs, entry_j))
+                        except Exception as exc:
+                            sweep_res["tried_J"].append({"J": J_try, "status": "error", "error": str(exc)})
+
+                    if verifier_runner is not None and valid_ranked:
+                        valid_ranked.sort(key=lambda item: (item[0], item[1], item[2]))
+                        for _pred, _tof, J_try, circs, entry_j in valid_ranked[: max(1, int(max_verify_j))]:
+                            if deadline is not None and time.monotonic() >= deadline:
+                                break
+                            try:
+                                purge_angle_files(cand_dir)
+                                for k_idx, circ in enumerate(circs):
+                                    circ.to_file(str(cand_dir / f"angle_k_{k_idx}.kmb"), format="kmb")
+                                _write_npz_atomic(cand_dir / "submission.npz", cand_npz)
+                                ok_j, c_j, _ = _verify_all_salts(verifier_runner, cand_dir, verify_salts)
+                                entry_j["status"] = "PASS" if ok_j else "FAIL"
+                                entry_j["cost"] = c_j
                                 if ok_j and c_j is not None and (best_cost is None or c_j < best_cost - 1e-6):
                                     best_cost = c_j
                                     _copy_dfthcsos_dir(cand_dir, best_snapshot_dir)
-                            else:
-                                sweep_res["tried_J"].append({"J": J_try, "status": "ok", "tof": rec_tof})
-                        except Exception as exc:
-                            sweep_res["tried_J"].append({"J": J_try, "status": "error", "error": str(exc)})
+                            except Exception as exc:
+                                entry_j["status"] = "error"
+                                entry_j["error"] = str(exc)
                     return sweep_res
 
-                # Step 2C: ANF J in (3, 4, 5) sweep on current (2324e5f4 / baseline) words
+                # Step 2C: ANF J sweep on current words (pre-ranked by predicted cost)
                 if run_anf_compiler and (deadline is None or time.monotonic() < deadline):
                     anf_stage = out_d.parent / f"._{out_d.name}_anf_base"
                     if anf_stage.exists():
@@ -2943,20 +3012,39 @@ def optimize_dfthcsos(
                         base_npz["tree_edges"] = edges
                         base_npz["angle_words"] = words
                         _write_npz_atomic(anf_stage / "submission.npz", base_npz)
+                        lam_anf = float(best_eff) if math.isfinite(float(best_eff)) else None
                         anf_info = _sweep_anf_on_candidate(
-                            anf_stage, words, edges, brot, inputs, base_npz
+                            anf_stage,
+                            words,
+                            edges,
+                            brot,
+                            inputs,
+                            base_npz,
+                            cand_lambda=lam_anf,
                         )
                     finally:
                         shutil.rmtree(anf_stage, ignore_errors=True)
 
                 # Step 2E: brot re-quantization sweep. Coarser word registers cut
                 # the Givens cost 2*(N-1)*(2*brot-1) (and J*brot persistence);
-                # weights are gauge+refit'ed against REFIT_MARGIN_* at the new
-                # precision, then the reference J-sweep and ANF sweep re-rank
-                # families for the re-quantized table.
+                # weights are polished + gauge+refit'ed + 1-body re-aligned against
+                # REFIT_MARGIN_* at the new precision (with compact-U fallback if
+                # needed), then the reference J-sweep and ANF sweep re-rank families.
                 if run_brot_sweep and (deadline is None or time.monotonic() < deadline):
                     brot_results: list[dict[str, Any]] = []
                     u_now = reconstruct_u_vectors(words / float(1 << (brot - 1)), edges)
+                    n_orb = int(inputs.num_orbitals)
+                    r_b, b_b, c_b = (int(v) for v in w_best.shape)
+                    tr_b, tc_b = np.tril_indices(n_orb)
+                    sqm_b = np.sqrt(np.where(tr_b == tc_b, 1.0, 2.0))
+                    u_ref_2b = u_now[n_orb:].reshape(r_b, b_b, n_orb)
+                    P_ref_2b = np.stack(
+                        [
+                            (u_ref_2b[r][:, tr_b] * u_ref_2b[r][:, tc_b] * sqm_b[None, :]).T
+                            for r in range(r_b)
+                        ],
+                        axis=0,
+                    )
                     for target_brot in brot_candidates:
                         if deadline is not None and time.monotonic() >= deadline:
                             break
@@ -2972,17 +3060,120 @@ def optimize_dfthcsos(
                             )
                             m_new = DFTHCModel.from_verifier_inputs(inputs, u_new)
                             w_t, h2_t = w_best.copy(), h2_best.copy()
+                            ev_pre = m_new.evaluate(w_t, h2_t, eps_smooth=0.0)
+                            if float(ev_pre["error_2"]) > REFIT_MARGIN_ERROR_2_MAX:
+                                # Fast pair-space W least-squares adaptation to quantized U
+                                u_q_2b = u_new[n_orb:].reshape(r_b, b_b, n_orb)
+                                w_lstsq = w_t.copy()
+                                for r in range(r_b):
+                                    T_r_b = P_ref_2b[r] @ w_t[r]
+                                    Pr_q = (u_q_2b[r][:, tr_b] * u_q_2b[r][:, tc_b] * sqm_b[None, :]).T
+                                    w_lstsq[r], _, _, _ = np.linalg.lstsq(Pr_q, T_r_b, rcond=1e-7)
+                                ev_ls = m_new.evaluate(w_lstsq, h2_t, eps_smooth=0.0)
+                                if float(ev_ls["error_2"]) < float(ev_pre["error_2"]):
+                                    w_t = w_lstsq
+                                    h2_t, _ = _solve_w_rc_for_x(
+                                        m_new.u,
+                                        w_t,
+                                        m_new.h1_base,
+                                        m_new.e_const,
+                                        m_new.energy_upper,
+                                        w_rc_init=h2_t - np.sum(w_t, axis=1),
+                                        deadline=deadline,
+                                    )
                             w_g, h2_g, gm_b = optimize_orthogonal_gauge(m_new, w_t, h2_t)
                             if gm_b.get("gauge_accepted"):
                                 w_t, h2_t = w_g, h2_g
                             w_r, h2_r, rm_b = refit_weights_slsqp(
-                                m_new, w_t, h2_t, deadline=deadline
+                                m_new,
+                                w_t,
+                                h2_t,
+                                schedule=((1e-4, 25), (1e-6, 35)),
+                                owlqn_schedule=((1e-5, 25), (1e-6, 30), (1e-7, 30)),
+                                deadline=deadline,
                             )
                             if rm_b.get("feasible") and math.isfinite(
                                 float(rm_b.get("lambda_eff_after", float("inf")))
                             ):
                                 w_t, h2_t = w_r, h2_r
                             ev_b = m_new.evaluate(w_t, h2_t, eps_smooth=0.0)
+                            # Re-quantize 1-body rows 0..N-1 to final h1_prime eigenvectors
+                            cand_words_b[:n_orb] = encode_u_to_angle_words(
+                                ev_b["_evecs"].T, edges, t_brot
+                            )
+                            u_new = reconstruct_u_vectors(
+                                cand_words_b / float(1 << (t_brot - 1)), edges
+                            )
+                            m_new = DFTHCModel.from_verifier_inputs(inputs, u_new)
+                            ev_b = m_new.evaluate(w_t, h2_t, eps_smooth=0.0)
+                            feasible_b = (
+                                bool(ev_b["gap_in_domain"])
+                                and math.isfinite(float(ev_b["lambda_eff"]))
+                                and float(ev_b["error_1"]) <= REFIT_MARGIN_ERROR_1_MAX
+                                and float(ev_b["error_2"]) <= REFIT_MARGIN_ERROR_2_MAX
+                                and float(ev_b["E_gap"]) >= REFIT_MARGIN_E_GAP_MIN
+                                and float(ev_b["Lambda"]) >= REFIT_MARGIN_LAMBDA_MIN
+                            )
+                            if not feasible_b and (deadline is None or time.monotonic() < deadline):
+                                w_r2, h2_r2, rm_b2 = refit_weights_slsqp(
+                                    m_new,
+                                    w_t,
+                                    h2_t,
+                                    schedule=((1e-5, 25), (1e-6, 35)),
+                                    owlqn_schedule=((1e-5, 25), (1e-6, 35), (1e-7, 35)),
+                                    deadline=deadline,
+                                )
+                                if rm_b2.get("feasible"):
+                                    w_t, h2_t = w_r2, h2_r2
+                                    ev_b = m_new.evaluate(w_t, h2_t, eps_smooth=0.0)
+                                    feasible_b = (
+                                        bool(ev_b["gap_in_domain"])
+                                        and math.isfinite(float(ev_b["lambda_eff"]))
+                                        and float(ev_b["error_1"]) <= REFIT_MARGIN_ERROR_1_MAX
+                                        and float(ev_b["error_2"]) <= REFIT_MARGIN_ERROR_2_MAX
+                                        and float(ev_b["E_gap"]) >= REFIT_MARGIN_E_GAP_MIN
+                                        and float(ev_b["Lambda"]) >= REFIT_MARGIN_LAMBDA_MIN
+                                    )
+                            # Warm-started joint (U, W, H2_I) fallback when fixed-U refit fails
+                            rem_b = (
+                                float("inf")
+                                if deadline is None
+                                else max(0.0, deadline - time.monotonic())
+                            )
+                            if not feasible_b and rem_b >= 60.0:
+                                ref_data_b = inputs.ref
+                                refac_b = refactorize_dfthcsos_compact(
+                                    oei=ref_data_b["oei"],
+                                    tei=ref_data_b["tei"],
+                                    S=inputs.S,
+                                    beta_1=inputs.beta_1,
+                                    electrons=int(ref_data_b["electrons"]),
+                                    ecore=float(ref_data_b["ecore"]),
+                                    energy_upper=float(inputs.energy_upper),
+                                    target_shape=(r_b, b_b, c_b),
+                                    brot=t_brot,
+                                    u_init=u_ref_2b,
+                                    w_init=w_best,
+                                    h2_init=h2_best,
+                                    tree_edges=edges,
+                                    max_joint_iters=250,
+                                    max_seconds=min(300.0, rem_b * 0.35),
+                                )
+                                refac_m = refac_b.get("metrics") or {}
+                                if refac_b.get("feasible") or (
+                                    refac_m.get("gap_in_domain")
+                                    and float(refac_m.get("error_2", 1.0)) < float(ev_b["error_2"])
+                                ):
+                                    cand_words_b = np.asarray(refac_b["angle_words"], dtype=np.int64)
+                                    w_t = np.asarray(refac_b["W"], dtype=np.float64)
+                                    h2_t = np.asarray(refac_b["H2_I"], dtype=np.float64)
+                                    u_new = reconstruct_u_vectors(
+                                        cand_words_b / float(1 << (t_brot - 1)), edges
+                                    )
+                                    m_new = DFTHCModel.from_verifier_inputs(inputs, u_new)
+                                    ev_b = m_new.evaluate(w_t, h2_t, eps_smooth=0.0)
+                                    feasible_b = bool(refac_b.get("feasible"))
+
                             entry_b: dict[str, Any] = {
                                 "target_brot": t_brot,
                                 "gauge_accepted": bool(gm_b.get("gauge_accepted")),
@@ -2992,16 +3183,8 @@ def optimize_dfthcsos(
                                 "E_gap": float(ev_b["E_gap"]),
                                 "Lambda": float(ev_b["Lambda"]),
                                 "lambda_eff": float(ev_b["lambda_eff"]),
+                                "feasible": feasible_b,
                             }
-                            feasible_b = (
-                                bool(ev_b["gap_in_domain"])
-                                and math.isfinite(float(ev_b["lambda_eff"]))
-                                and float(ev_b["error_1"]) <= REFIT_MARGIN_ERROR_1_MAX
-                                and float(ev_b["error_2"]) <= REFIT_MARGIN_ERROR_2_MAX
-                                and float(ev_b["E_gap"]) >= REFIT_MARGIN_E_GAP_MIN
-                                and float(ev_b["Lambda"]) >= REFIT_MARGIN_LAMBDA_MIN
-                            )
-                            entry_b["feasible"] = feasible_b
                             if not feasible_b or (
                                 deadline is not None and time.monotonic() >= deadline
                             ):
@@ -3029,7 +3212,13 @@ def optimize_dfthcsos(
                             try:
                                 _write_npz_atomic(b_stage / "submission.npz", cand_npz_b)
                                 entry_b["anf"] = _sweep_anf_on_candidate(
-                                    b_stage, cand_words_b, edges, t_brot, inputs, cand_npz_b
+                                    b_stage,
+                                    cand_words_b,
+                                    edges,
+                                    t_brot,
+                                    inputs,
+                                    cand_npz_b,
+                                    cand_lambda=lam_b,
                                 )
                             finally:
                                 shutil.rmtree(b_stage, ignore_errors=True)
@@ -3206,6 +3395,7 @@ def optimize_dfthcsos(
                                     c_npz["angle_words"] = refac["angle_words"]
                                     _write_npz_atomic(c_stage / "submission.npz", c_npz)
                                     c_inputs = load_inputs(c_stage / "submission.npz")
+                                    c_lam = refac["metrics"].get("lambda_eff")
                                     c_entry["anf_sweep"] = _sweep_anf_on_candidate(
                                         c_stage,
                                         refac["angle_words"],
@@ -3213,6 +3403,7 @@ def optimize_dfthcsos(
                                         int(refac["brot"]),
                                         c_inputs,
                                         c_npz,
+                                        cand_lambda=None if c_lam is None else float(c_lam),
                                     )
                                 finally:
                                     shutil.rmtree(c_stage, ignore_errors=True)

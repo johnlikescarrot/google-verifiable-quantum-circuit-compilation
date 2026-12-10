@@ -435,6 +435,49 @@ def _dqi_compact_sweep(
         )
 
 
+def _infer_dfth_brot(
+    comp_files: Sequence[Path],
+    words: Any = None,
+    *,
+    kickmix_dir: Path | str | None = None,
+    default: int = 7,
+) -> int:
+    """Infer ``brot`` (rotation word bit-width) from ANGLE circuits or angle words.
+
+    Never infer ``brot`` from ``submission.npz['U'].shape[2]`` — ``U`` has shape
+    ``(R, B, N)`` where axis 2 is ``N = 76`` orbitals, not ``brot``.
+    """
+    if comp_files:
+        try:
+            from vqcc.optimizers import import_kickmix
+
+            km = import_kickmix(kickmix_dir)
+            fam = [km.Circuit.from_file(str(f), format="auto") for f in comp_files]
+            if fam:
+                # Word registers are named word_0..word_{J-1}, each of width brot;
+                # num_bits across the family is J * brot and selection is 11 qubits.
+                counts = [int(c.num_bits) for c in fam]
+                max_bits = max(counts) if counts else 0
+                if max_bits > 0 and max_bits % DEFAULT_LOADER_WIDTH == 0:
+                    cand = max_bits // DEFAULT_LOADER_WIDTH
+                    if 1 <= cand <= 16:
+                        return int(cand)
+        except Exception:
+            pass
+    if words is not None:
+        try:
+            import numpy as np
+
+            arr = np.asarray(words, dtype=np.int64)
+            if arr.size > 0:
+                max_val = int(arr.max())
+                if max_val > 0:
+                    return max(1, min(16, int(max_val.bit_length())))
+        except Exception:
+            pass
+    return int(default)
+
+
 def _dfthcsos_official_cost(
     directory: Path,
     *,
@@ -462,16 +505,19 @@ def _dfthcsos_official_cost(
 
     from vqcc.dfth_cost import total_costs
 
-    if not any(directory.glob("angle_k_*")):
+    angle_files = sorted(directory.glob("angle_k_*"))
+    if not angle_files:
         return None, {"error": "no angle files"}
     try:
         with np.load(directory / "submission.npz", allow_pickle=False) as data:
             u = np.asarray(data["U"])
             w = np.asarray(data["W"])
-        r_dim, b_dim, u_brot = (int(v) for v in u.shape)
+            words = data["angle_words"] if "angle_words" in data.files else None
+        r_dim, b_dim = int(u.shape[0]), int(u.shape[1])
         c_dim = int(w.shape[2])
     except Exception as exc:  # pragma: no cover
         return None, {"error": f"{type(exc).__name__}: {exc}"}
+    src_brot = _infer_dfth_brot(angle_files, words)
     if angle_toffoli_per_pass is None:
         angle_toffoli_per_pass = 3224.0
     info = total_costs(
@@ -484,7 +530,7 @@ def _dfthcsos_official_cost(
         selection_qubits=10,
         batch_size=batch_size,
     )
-    info["source_brot"] = u_brot
+    info["source_brot"] = src_brot
     return float(lambda_eff) * float(info["T_total"]) * float(info["Q_total"]), info
 
 
@@ -665,7 +711,7 @@ def _brot_sweep(
         words = payload.get("angle_words")
         if tree_edges is None or words is None:
             continue
-        src_brot = int(np.asarray(payload["U"]).shape[2])
+        src_brot = _infer_dfth_brot(comp.files, words, kickmix_dir=kickmix_dir)
         try:
             _verified = runner.verify_dfthcsos(
                 comp.path, salt=salt, shots_per_address=shots_per_address, strict_margins=True
@@ -678,7 +724,9 @@ def _brot_sweep(
         per_pass = _verified.get("angles_toffoli_per_pass")
         # `J` is a free design knob, so it must come from the submitted family's
         # real layout rather than from `ceil(75 / brot)`.
-        loader_j, angle_qubits, layout_source = _loader_layout(comp.files, brot=src_brot)
+        loader_j, angle_qubits, layout_source = _loader_layout(
+            comp.files, brot=src_brot, kickmix_dir=kickmix_dir
+        )
         ranked: list[tuple[float, int]] = []
         for target in sorted({int(t) for t in targets}):
             if target >= src_brot or target < 1:
@@ -687,7 +735,7 @@ def _brot_sweep(
                 comp.path,
                 lambda_eff=lam,
                 brot=target,
-                angle_toffoli_per_pass=None if per_pass is None else float(per_pass) / 2.0,
+                angle_toffoli_per_pass=None if per_pass is None else float(per_pass),
                 batch_size=loader_j,
             )
             if f is not None:
@@ -714,6 +762,68 @@ def _brot_sweep(
                 with np.load(dest / "submission.npz", allow_pickle=False) as data:
                     out = {name: np.array(data[name]) for name in data.files}
                 out["angle_words"] = requant
+                cand_lam = lam
+                # Refit (W, H2_I) and re-align 1-body rows when the official FCIDUMP is present
+                # so coarser words do not break the tight 0.020 / 3.914898 gates unnecessarily.
+                vdir = runner.paths.verifiers_dir
+                if (vdir / "dfthcsos" / "FeMoCo76o113e.fcidump").is_file() and "W" in out and "H2_I" in out:
+                    try:
+                        import sys as _sys
+                        if str(vdir) not in _sys.path:
+                            _sys.path.insert(0, str(vdir))
+                        from dfthcsos.scoreinfra.dfthc_math import reconstruct_u_vectors  # type: ignore
+                        from dfthcsos.verify import load_inputs  # type: ignore
+                        from vqcc.optimizers.dfthcsos_opt import (
+                            DFTHCModel,
+                            REFIT_MARGIN_ERROR_1_MAX,
+                            REFIT_MARGIN_ERROR_2_MAX,
+                            REFIT_MARGIN_E_GAP_MIN,
+                            REFIT_MARGIN_LAMBDA_MIN,
+                            optimize_orthogonal_gauge,
+                            refit_weights_slsqp,
+                        )
+
+                        np.savez(dest / "submission.npz", **out)
+                        c_inputs = load_inputs(dest / "submission.npz")
+                        u_q = reconstruct_u_vectors(requant / float(1 << (int(target) - 1)), tree_edges)
+                        m_q = DFTHCModel.from_verifier_inputs(c_inputs, u_q)
+                        w_t = np.array(out["W"], dtype=np.float64)
+                        h2_t = np.array(out["H2_I"], dtype=np.float64)
+                        w_g, h2_g, gm_b = optimize_orthogonal_gauge(m_q, w_t, h2_t)
+                        if gm_b.get("gauge_accepted"):
+                            w_t, h2_t = w_g, h2_g
+                        w_r, h2_r, rm_b = refit_weights_slsqp(
+                            m_q, w_t, h2_t, schedule=((1e-4, 25), (1e-6, 35))
+                        )
+                        if rm_b.get("feasible"):
+                            w_t, h2_t = w_r, h2_r
+                        ev_b = m_q.evaluate(w_t, h2_t, eps_smooth=0.0)
+                        n_orb = int(c_inputs.num_orbitals)
+                        requant[:n_orb] = encode_u_to_angle_words(
+                            ev_b["_evecs"].T, tree_edges, int(target)
+                        )
+                        u_q2 = reconstruct_u_vectors(requant / float(1 << (int(target) - 1)), tree_edges)
+                        m_q2 = DFTHCModel.from_verifier_inputs(c_inputs, u_q2)
+                        ev_b2 = m_q2.evaluate(w_t, h2_t, eps_smooth=0.0)
+                        if (
+                            float(ev_b2["error_1"]) > REFIT_MARGIN_ERROR_1_MAX
+                            or float(ev_b2["error_2"]) > REFIT_MARGIN_ERROR_2_MAX
+                            or float(ev_b2["E_gap"]) < REFIT_MARGIN_E_GAP_MIN
+                            or float(ev_b2["Lambda"]) < REFIT_MARGIN_LAMBDA_MIN
+                        ):
+                            w_r2, h2_r2, rm_b2 = refit_weights_slsqp(
+                                m_q2, w_t, h2_t, schedule=((1e-5, 25), (1e-6, 30))
+                            )
+                            if rm_b2.get("feasible"):
+                                w_t, h2_t = w_r2, h2_r2
+                                ev_b2 = m_q2.evaluate(w_t, h2_t, eps_smooth=0.0)
+                        out["W"] = w_t
+                        out["H2_I"] = h2_t
+                        out["angle_words"] = requant
+                        if ev_b2.get("gap_in_domain"):
+                            cand_lam = float(ev_b2["lambda_eff"])
+                    except Exception as refit_exc:
+                        print(f"::warning::brot{target} weight refit fallback: {type(refit_exc).__name__}: {refit_exc}")
                 np.savez(dest / "submission.npz", **out)
                 # The shipped circuits prepare the *old* word table, so they are
                 # stale for this target: regenerate the whole family.
@@ -733,7 +843,7 @@ def _brot_sweep(
                     continue
                 _pred_angle, info_t = _dfthcsos_official_cost(
                     dest,
-                    lambda_eff=lam,
+                    lambda_eff=cand_lam,
                     brot=int(target),
                     angle_toffoli_per_pass=float(family_tof_per_pass),
                     batch_size=int(loader_j),
@@ -757,13 +867,15 @@ def _brot_sweep(
             if res.get("status") != "PASS" or res.get("cost") is None:
                 continue
             new_key = f"{key[:12]}-brot{target}"
+            base_cost = float(_verified.get("cost") or 2.5e8)
+            boost = max(0.0, (base_cost / max(float(res["cost"]), 1.0)) - 1.0) * 10.0
             pools["dfthcsos"][new_key] = Component(
                 task="dfthcsos",
                 key=new_key,
                 path=dest,
                 source=f"requant:{comp.source}",
                 kernels=set(comp.kernels),
-                score_hint=comp.score_hint,
+                score_hint=max(comp.score_hint, 33.63) + boost + 0.01 * max(1, 10 - int(target)),
                 files=angles,
             )
 
