@@ -314,3 +314,22 @@ is already an optimal-QROM tree over a **saturated** word table (ones density
 `analysis/circuit_anatomy.json`). That is why the measured `ANF`/linear-predictor
 family in `optimizers/dfthcsos_opt.py` is the only credible route, and why this
 session dispatches it as a real test rather than another re-packaging run.
+
+## 9. Pipeline defect found while running the pipeline
+
+The `apex_submit` harvest step inherits Kaggle's per-token rate limits and its
+own retry profile (`_KERNEL_PULL_ATTEMPTS = 7`, `base 10 s`, `max 180 s` means a
+single throttled `kernels_pull` can consume ~11 minutes). With several sessions
+harvesting at once, this session's `apex_submit` run spent **> 2 h** inside the
+harvest step before the build had started — the archive step of the same session
+was cancelled for the same reason. The job's 350-minute ceiling then converts a
+rate-limit storm into *no upload at all*, which is the worst possible outcome
+for an always-submit pipeline.
+
+Fix applied in this PR: the harvest step now carries
+`timeout-minutes: ${{ fromJSON(inputs.harvest_minutes) }}` (default **45**) and
+`continue-on-error: true`, so a throttled harvest is bounded and the build,
+four-salt verification and upload still run against the committed manifest and
+whatever the partial download left on disk. This is exactly the
+"never lose a submission slot" property the repository already applies to
+quota accounting, extended to harvest time.
