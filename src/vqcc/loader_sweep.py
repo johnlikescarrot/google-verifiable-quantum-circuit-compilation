@@ -134,8 +134,18 @@ def run_loader_sweep(
     max_seconds: float = 3600.0,
     verify_budget_s: float = 7200.0,
     incumbent_gm: float = DEFAULT_INCUMBENT_GM,
+    brot_candidates: Sequence[int] = (),
 ) -> dict[str, Any]:
-    """Run the fixed-word loader sweep and verify the resulting full archive."""
+    """Run the fixed-word loader sweep and verify the resulting full archive.
+
+    ``brot_candidates`` opts into the word-width re-quantization sweep, which is
+    the only remaining lever whose *arithmetic* closes the gap to the leaderboard
+    top (`analysis/LOADER_FRONTIER.md`: ``brot`` 7→5 is `34.4503` alone and
+    `36.0719` combined with a `dqi` width cut). It is off by default because it
+    changes the stored angle table rather than just the loader family — the
+    weights are gauge/refit'ed at the coarser precision and the candidate is only
+    usable if the official verifier still reports `error_2 < 0.020`.
+    """
     root = Path(work_dir).resolve()
     archive = Path(archive_path)
     if not archive.is_absolute():
@@ -170,8 +180,9 @@ def run_loader_sweep(
         run_compact_refactor=False,
         run_anf_compiler=True,
         run_loader_jsweep=True,
-        run_brot_sweep=False,
+        run_brot_sweep=bool(brot_candidates),
         run_collapse_sweep=False,
+        brot_candidates=tuple(int(b) for b in brot_candidates) or (6, 5),
         jsweep_js=(1, 2, 3, 4, 5, 6, 7, 8),
         max_seconds=max_seconds,
         baseline_cost=baseline_cost,
@@ -209,7 +220,8 @@ def run_loader_sweep(
         "optimizer_optimized_cost": optimizer_result.optimized_cost,
         "optimizer_metrics": optimizer_result.metrics,
         "input_archive_sha256": sha256_file(archive),
-        "fixed_words": True,
+        "fixed_words": not bool(brot_candidates),
+        "brot_candidates": [int(b) for b in brot_candidates],
     }
     summary["monotonic_gate"] = {
         "incumbent_worst_salt_gm": float(incumbent_gm),
@@ -229,6 +241,8 @@ def run_loader_sweep(
         "optimizer_baseline_cost": optimizer_result.baseline_cost,
         "optimizer_optimized_cost": optimizer_result.optimized_cost,
         "optimizer_metrics": optimizer_result.metrics,
+        "fixed_words": not bool(brot_candidates),
+        "brot_candidates": [int(b) for b in brot_candidates],
         "submission_zip": str(submission_zip),
         "submission_zip_sha256": summary.get("submission_zip_sha256"),
         "submission_zip_bytes": summary.get("submission_zip_bytes"),
@@ -253,6 +267,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--max-seconds", type=float, default=3600.0)
     parser.add_argument("--verify-budget-seconds", type=float, default=7200.0)
     parser.add_argument("--incumbent-gm", type=float, default=DEFAULT_INCUMBENT_GM)
+    parser.add_argument(
+        "--brot-candidates",
+        default="",
+        help=(
+            "Comma-separated coarser rotation word widths to attempt (e.g. '6,5'). "
+            "Empty keeps the words fixed, which is the default fixed-word contract."
+        ),
+    )
     return parser
 
 
@@ -272,6 +294,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         max_seconds=args.max_seconds,
         verify_budget_s=args.verify_budget_seconds,
         incumbent_gm=args.incumbent_gm,
+        brot_candidates=tuple(int(b) for b in _split_salts(args.brot_candidates) if b),
     )
     print(json.dumps(report, indent=2, default=_json_default))
     return 0 if report["published"] else 1
