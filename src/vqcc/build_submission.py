@@ -121,7 +121,7 @@ def discover_candidate_pool(
                 continue
             try:
                 _safe_unpack_zip(archive, unpacked)
-            except (OSError, ValueError, RuntimeError, zipfile.BadZipFile):
+            except Exception:  # noqa: BLE001 - any bad member must not abort discovery
                 # Corrupt outputs remain visible in the manifest/audit; they are
                 # not allowed to abort discovery of the other candidates.
                 continue
