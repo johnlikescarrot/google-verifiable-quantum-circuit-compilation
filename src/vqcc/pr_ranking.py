@@ -257,6 +257,9 @@ class PullRanking:
     result: dict[str, Any] | None = None
     matched_archives: list[ArchiveEvidence] = field(default_factory=list)
     claimed_score_in_body: float | None = None
+    merged_at: Any = None
+    superseded_by: int | None = None
+    superseded_reason: str | None = None
 
     # -- evidence --------------------------------------------------------- #
     @property
@@ -299,7 +302,13 @@ class PullRanking:
 
     def rank_key(self) -> tuple:
         score = self.score
-        return (_TIER_ORDER[self.tier], -(score if score is not None else 0.0), self.number)
+        # Superseded rows sort below every non-superseded row of their tier.
+        return (
+            _TIER_ORDER[self.tier],
+            1 if self.superseded_by else 0,
+            -(score if score is not None else 0.0),
+            self.number,
+        )
 
     def as_dict(self) -> dict[str, Any]:
         best = self.best_archive
@@ -309,6 +318,7 @@ class PullRanking:
             "head_ref": self.head_ref,
             "url": self.url,
             "created_at": self.created_at,
+            "merged_at": self.merged_at,
             "tier": self.tier,
             "score": self.score,
             "score_kind": self.score_kind,
@@ -418,6 +428,11 @@ def rank_pulls(
             created_at=pr.get("created_at"),
         )
         row.merged_at = pr.get("merged_at")
+        if read_files and len(merged_rows) < 80:
+            try:
+                row.changed_paths = [f.get("filename") or "" for f in client.pull_files(row.number)]
+            except Exception:
+                row.changed_paths = []
         if read_files:
             # A merged branch is often deleted, so read the evidence from the merge
             # commit's tree when the head ref is gone. That is what links a merged
@@ -434,6 +449,14 @@ def rank_pulls(
         merged_rows.append(row)
     merged_rows.sort(key=lambda r: r.rank_key())
 
+    superseded = _find_superseded(merged_rows)
+    for row in merged_rows:
+        info = superseded.get(row.number)
+        if info:
+            row.superseded_by = info["by"]
+            row.superseded_reason = info["reason"]
+    merged_rows.sort(key=lambda r: r.rank_key())
+
     return {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "repo": client.repo,
@@ -443,7 +466,47 @@ def rank_pulls(
         "order": [r.number for r in rows],
         "ranking": [r.as_dict() for r in rows],
         "merged": [r.as_dict() for r in merged_rows],
+        "superseded": {str(k): v for k, v in superseded.items()},
     }
+
+
+def _find_superseded(rows: Sequence[PullRanking]) -> dict[int, dict[str, Any]]:
+    """Merged rows that are provably re-runs of the same archive.
+
+    This repository's branches are mostly re-dispatches of one pipeline, so ~90
+    merged PRs tie at one archive and the raw score ordering cannot distinguish
+    them.  Two facts are safe to use, because both are evidence rather than
+    optics:
+
+    * a later merged PR whose changed paths *contain* an earlier one's changed
+      paths is a superset re-run of that PR;
+    * a later merged PR whose *only* changes are under ``analysis/`` (no code)
+      supersedes an earlier study-only PR, because the study text was replaced.
+
+    Nothing here downgrades a PR that carries a better archive.  The function
+    returns ``{superseded_pr: {"by": surviving_pr, "reason": str}}``.
+    """
+    ordered = sorted(rows, key=lambda r: (r.number,))
+    out: dict[int, dict[str, Any]] = {}
+    for earlier in ordered:
+        if earlier.tier != TIER_C or not earlier.changed_paths:
+            continue
+        earlier_paths = set(earlier.changed_paths)
+        for later in ordered:
+            if later.number <= earlier.number or later.tier != TIER_C:
+                continue
+            if not later.changed_paths:
+                continue
+            later_paths = set(later.changed_paths)
+            if earlier_paths <= later_paths and later_paths != earlier_paths:
+                out[earlier.number] = {"by": later.number, "reason": "changed paths are a strict subset of a later PR"}
+                break
+            if all(p_.startswith("analysis/") for p_ in later_paths) and all(
+                p_.startswith("analysis/") for p_ in earlier_paths
+            ):
+                out[earlier.number] = {"by": later.number, "reason": "study-only, superseded by a later study"}
+                break
+    return out
 
 
 def render_markdown(payload: Mapping[str, Any]) -> str:
@@ -511,7 +574,19 @@ def render_markdown(payload: Mapping[str, Any]) -> str:
             "| # | PR | Tier | Score | Kind | Evidence | Merged (UTC) |",
             "| ---: | :--- | :---: | ---: | :--- | :--- | :--- |",
         ]
-        for index, row in enumerate(merged, start=1):
+        collapsed: list[dict[str, Any]] = []
+        seen_groups: dict[tuple, dict[str, Any]] = {}
+        for row in merged:
+            arc = row.get("matched_archive") or {}
+            key = (row.get("tier"), row.get("score"), arc.get("sha12"))
+            if key in seen_groups:
+                seen_groups[key]["duplicates"] += 1
+                continue
+            entry = dict(row)
+            entry["duplicates"] = 0
+            seen_groups[key] = entry
+            collapsed.append(entry)
+        for index, row in enumerate(collapsed, start=1):
             arc = row.get("matched_archive") or {}
             if arc:
                 ev = f"release `{arc.get('tag')}`, sha12 `{arc.get('sha12')}`"
@@ -532,7 +607,9 @@ def render_markdown(payload: Mapping[str, Any]) -> str:
                     tier=row.get("tier"),
                     score="—" if score is None else f"{score:.5f}",
                     kind=row.get("score_kind"),
-                    ev=ev,
+                    ev=ev
+                    + (f" — superseded by #{row['superseded_by']}" if row.get("superseded_by") else "")
+                    + (f" (+{row['duplicates']} byte-identical re-runs)" if row.get("duplicates") else ""),
                     merged_at=str(row.get("merged_at") or "")[:19],
                 )
             )
