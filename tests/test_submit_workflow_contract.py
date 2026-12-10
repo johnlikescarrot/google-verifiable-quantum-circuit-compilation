@@ -97,3 +97,16 @@ def test_final_push_never_claims_a_record_above_the_target():
     assert "result.public_score > TARGET_GM_SCORE" in src
     # no hard-coded success path that sets record without a Kaggle score
     assert "record = True" not in src
+
+
+def test_scheduled_signoff_has_dispatch_inputs_and_automatic_submit():
+    import yaml
+
+    workflow = WORKFLOW.with_name("signoff_best_archive.yml")
+    parsed = yaml.safe_load(workflow.read_text())
+    triggers = parsed[True]
+    assert set(triggers["schedule"][0]) == {"cron"}
+    assert {"publish", "record_name", "salts", "submit"} <= triggers["workflow_dispatch"]["inputs"].keys()
+    steps = {step["name"]: step for step in parsed["jobs"]["signoff"]["steps"]}
+    assert steps["Attempt the Kaggle submission"]["if"] == "github.event_name == 'schedule' || inputs.submit"
+    assert "private-3" in steps["Re-verify across salts with the official verifiers (when available)"]["env"]["VERIFY_SALTS"]

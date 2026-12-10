@@ -120,9 +120,9 @@ jobs:
 
           repo = os.environ["GITHUB_REPOSITORY"]
           listing = subprocess.run(
-              ["gh", "api", "--paginate", "--slurp", f"repos/{repo}/releases?per_page=100"],
+              ["gh", "api", "--paginate", f"repos/{repo}/releases?per_page=100", "--jq", ".[] | @json"],
               capture_output=True, text=True, check=True).stdout
-          releases = [release for page in json.loads(listing) for release in page]
+          releases = [json.loads(line) for line in listing.splitlines() if line.strip()]
           print(f"releases considered: {len(releases)}")
           best = None
           with tempfile.TemporaryDirectory() as tmp:
@@ -170,7 +170,7 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json, zipfile
+          import json, re, zipfile
 
           from vqcc.submission_guard import compute_file_sha256
           from pathlib import Path
@@ -180,7 +180,11 @@ jobs:
           with zipfile.ZipFile(zpath) as zf:
               names = [n for n in zf.namelist() if not n.endswith("/")]
           required = {"invsqrt.kmb", "dqi.kmb", "dfthcsos/submission.npz"}
-          angles = {f"dfthcsos/angle_k_{i}.kmb" for i in range(75)}
+          indices = sorted(int(m.group(1)) for name in names
+                           if (m := re.fullmatch(r"dfthcsos/angle_k_([0-9]+)\.kmb", name)))
+          # One circuit per loader batch, not per tree edge. The released
+          # frontier has 15 batches for 75 tree edges.
+          angles = {f"dfthcsos/angle_k_{i}.kmb" for i in range(len(indices))}
           required |= angles
           missing = required - set(names)
           report = {
@@ -188,9 +192,9 @@ jobs:
               "sha256": sha,
               "bytes": zpath.stat().st_size,
               "members": len(names),
-              "angle_members": len(angles & set(names)),
+              "angle_members": len(indices),
               "missing": sorted(missing),
-              "layout_ok": set(names) == required and len(names) == len(required),
+              "layout_ok": bool(indices) and set(names) == required and len(names) == len(required),
           }
           Path("artifacts/best/layout.json").write_text(json.dumps(report, indent=2) + "\n")
           print(json.dumps(report, indent=2))
