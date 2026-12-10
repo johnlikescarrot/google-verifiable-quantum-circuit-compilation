@@ -958,8 +958,9 @@ class KaggleClient:
             for item in getattr(resp, "files", None) or []:
                 fname = getattr(item, "file_name", "") or ""
                 url = getattr(item, "url", "") or ""
-                if fname and url:
-                    all_files.append({"file_name": fname, "url": url})
+                if not fname or not url:
+                    raise RuntimeError("Kaggle listed an output without a filename or a download URL")
+                all_files.append({"file_name": fname, "url": url})
 
             if not combined_log:
                 combined_log = getattr(resp, "log", "") or ""
@@ -1043,6 +1044,7 @@ class KaggleClient:
                     continue
                 meta_file = probe_dir / "kernel-metadata.json"
                 if not meta_file.exists():
+                    skipped.append({"ref": ref, "reason": "missing_kernel_metadata"})
                     continue
                 meta = json.loads(meta_file.read_text(encoding="utf-8"))
                 comp_sources = list(meta.get("competition_sources") or [])
