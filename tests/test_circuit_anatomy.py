@@ -129,7 +129,7 @@ def test_workspace_scan_and_markdown_roundtrip(tmp_path: Path):
 
     md = render_markdown(report)
     assert "# Circuit Anatomy Report" in md
-    assert "Latest observed record target:** `35.66331`" in md
+    assert "Requested score threshold (must be exceeded):** `35.66331`" in md
     assert "invsqrt" in md and "dqi" in md and "dfthcsos" in md
     # JSON serialization must not explode
     json.dumps(report, default=str)

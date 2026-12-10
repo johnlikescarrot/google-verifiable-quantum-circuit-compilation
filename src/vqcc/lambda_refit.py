@@ -3,7 +3,9 @@
 Motivation (see ``analysis/LAMBDA_FRONTIER_2026-12-08.md``): the public frontier
 scores ``Lambda = 282.42`` against an acceptance floor of ``49.0``, and with
 ``E_gap`` pinned at its own floor a feasible ``Lambda = 200.87`` alone takes the
-leaderboard from ``33.62502`` past ``35.66331``.  ``T_total`` and ``Q_total``
+leaderboard from ``33.62502`` past the historical ``35.60678`` observation.
+The active target is the stricter user threshold in ``vqcc.TARGET_GM_SCORE``.
+``T_total`` and ``Q_total``
 are untouched by that move, so it is *only* a rewrite of ``submission.npz``.
 
 This module implements the two halves of the campaign:

@@ -53,6 +53,8 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
+from vqcc import TARGET_GM_SCORE
+
 #: Verifier acceptance walls (equality fails).
 ERROR_1_MAX = 0.020
 ERROR_2_MAX = 0.020
@@ -63,7 +65,7 @@ E_GAP_FLOOR = 3.914898
 SAFE_MARGIN_ERROR = 1e-6
 SAFE_MARGIN_E_GAP = 2e-6
 
-RECORD_GM = 35.66331
+RECORD_GM = TARGET_GM_SCORE
 
 
 # --------------------------------------------------------------------------- #

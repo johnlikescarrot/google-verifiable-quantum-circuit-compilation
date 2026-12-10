@@ -90,7 +90,7 @@ def test_final_push_commits_its_evidence():
 
 
 def test_final_push_never_claims_a_record_above_the_target():
-    """The round must report the Kaggle score verbatim and gate the claim on > 35.60678."""
+    """The round must report Kaggle verbatim and gate claims against the strict target."""
     src = (Path(__file__).resolve().parents[1] / "src" / "vqcc" / "record_round.py").read_text(
         encoding="utf-8"
     )
@@ -178,9 +178,16 @@ def test_scheduled_signoff_has_dispatch_inputs_and_automatic_submit():
     triggers = parsed[True]
     assert set(triggers["schedule"][0]) == {"cron"}
     assert {"publish", "record_name", "salts", "submit"} <= triggers["workflow_dispatch"]["inputs"].keys()
-    steps = {step["name"]: step for step in parsed["jobs"]["signoff"]["steps"]}
-    assert steps["Attempt the Kaggle submission"]["if"] == "github.event_name == 'schedule' || inputs.submit"
-    assert "private-3" in steps["Re-verify across salts with the official verifiers (when available)"]["env"]["VERIFY_SALTS"]
+    job = parsed["jobs"]["signoff"]
+    steps = {step["name"]: step for step in job["steps"]}
+    assert job["env"]["SIGNOFF_SUBMIT"] == "${{ github.event_name == 'schedule' || inputs.submit }}"
+    assert job["env"]["SIGNOFF_PUBLISH"] == "${{ github.event_name == 'schedule' || inputs.publish }}"
+    assert "private-3" in job["env"]["SIGNOFF_SALTS"]
+    assert steps["Attempt the Kaggle submission"]["if"] == "env.SIGNOFF_SUBMIT == 'true'"
+    assert steps["Re-verify across salts with the official verifiers (when available)"]["env"]["VERIFY_SALTS"] == "${{ env.SIGNOFF_SALTS }}"
+    submit_step = steps["Attempt the Kaggle submission"]["run"]
+    assert "--allow-duplicate" not in submit_step
+    assert "--ignore-quota" not in submit_step
 
 
 def test_credentials_are_never_plain_workflow_dispatch_inputs():

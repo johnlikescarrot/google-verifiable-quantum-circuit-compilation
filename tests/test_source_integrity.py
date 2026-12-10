@@ -49,9 +49,32 @@ def test_apex_submit_uses_current_record_target_and_submits_by_default():
     assert 'default: true' in workflow
     assert 'download_aux_sources' in workflow
     assert 'inputs.download_aux_sources' in workflow
-    assert '--target 35.60678' in workflow
-    assert 'record_target=35.60678' in workflow
-    assert 'float(sys.argv[1])>35.60678' in workflow
+    assert '--target 35.66331' in workflow
+    assert 'record_target=35.66331' in workflow
+    assert 'float(sys.argv[1])>35.66331' in workflow
+
+
+def test_signoff_schedule_has_dispatch_defaults_and_always_submit_fallbacks():
+    root = Path(__file__).resolve().parents[1]
+    workflow = (root / ".github" / "workflows" / "signoff_best_archive.yml").read_text(
+        encoding="utf-8"
+    )
+    # Scheduled events carry only cron metadata; all operator knobs belong to
+    # workflow_dispatch and the job-level fallbacks must keep the scheduled run live.
+    dispatch = workflow.index("workflow_dispatch:")
+    schedule = workflow.index("  schedule:")
+    assert workflow.index("      publish:", dispatch, schedule) < schedule
+    schedule_block = workflow[schedule : workflow.index("\n\npermissions:", schedule)]
+    assert "description:" not in schedule_block
+    assert "- cron:" in schedule_block
+    assert "SIGNOFF_SUBMIT: ${{ github.event_name == 'schedule' || inputs.submit }}" in workflow
+    assert "SIGNOFF_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}" in workflow
+    assert "SIGNOFF_SALTS: ${{ inputs.salts || ',private-1,private-2,private-3' }}" in workflow
+    assert "SIGNOFF_RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}" in workflow
+    # Keep the duplicate and daily-quota guards active for scheduled attempts.
+    assert "--allow-duplicate" not in workflow
+    assert "--ignore-quota" not in workflow
+    assert '"$VERIFY_SALTS"' in workflow
 
 
 def test_no_merge_conflict_markers_in_committed_artifacts():

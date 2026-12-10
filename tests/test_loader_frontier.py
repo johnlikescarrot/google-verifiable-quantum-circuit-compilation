@@ -24,19 +24,19 @@ def test_frontier_prices_brot_monotonically() -> None:
     # the shipped layout must reproduce the measured frontier cost + GM
     assert shipped["cost"] == pytest.approx(lf.FRONTIER_COSTS["dfthcsos"], rel=1e-5)
     assert shipped["gm_if_only"] == pytest.approx(lf.gm(lf.FRONTIER_COSTS), abs=1e-4)
-    # coarser words are worth real GM, but never enough on their own
-    assert 34.0 < rows[0]["gm_if_only"] < 35.60678
+    # Coarser words are worth real GM, but never enough on their own for the active target.
+    assert 34.0 < rows[0]["gm_if_only"] < 35.66331
 
 
 def test_reachability_is_honest_about_what_clears_the_target() -> None:
     report = lf.reachability()
-    assert report["cost_reduction_needed_pct"] == pytest.approx(15.785, abs=0.01)
-    # no single lever reaches 35.60678 (that is the whole finding)
+    assert report["cost_reduction_needed_pct"] == pytest.approx(16.185, abs=0.01)
+    # No single lever reaches the active 35.66331 target (that is the whole finding).
     assert not any(row["clears_target"] for row in report["single_levers"])
     clearing = [row for row in report["combinations"] if row["clears_target"]]
     assert clearing, "at least one pair of levers must close the gap on paper"
     for row in clearing:
-        assert row["gm"] > 35.60678
+        assert row["gm"] > 35.66331
 
 
 def test_render_markdown_contains_the_price_table() -> None:

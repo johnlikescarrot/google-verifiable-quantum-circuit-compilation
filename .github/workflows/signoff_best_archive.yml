@@ -60,6 +60,14 @@ jobs:
   signoff:
     runs-on: ubuntu-latest
     timeout-minutes: 200
+    env:
+      # Scheduled events have no workflow inputs; normalize those values once
+      # so the same path selects, verifies, records, and attempts the archive.
+      SIGNOFF_RELEASE_TAG: ${{ inputs.release_tag || '' }}
+      SIGNOFF_SUBMIT: ${{ github.event_name == 'schedule' || inputs.submit }}
+      SIGNOFF_PUBLISH: ${{ github.event_name == 'schedule' || inputs.publish }}
+      SIGNOFF_SALTS: ${{ inputs.salts || ',private-1,private-2,private-3' }}
+      SIGNOFF_RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -101,7 +109,7 @@ jobs:
       - name: Select and download the best archive
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EXPLICIT: ${{ inputs.release_tag }}
+          EXPLICIT: ${{ env.SIGNOFF_RELEASE_TAG }}
         run: |
           set -euo pipefail
           mkdir -p artifacts/best
@@ -174,7 +182,7 @@ jobs:
       - name: Re-verify across salts with the official verifiers (when available)
         if: env.HAVE_VERIFIERS == '1'
         env:
-          VERIFY_SALTS: ${{ inputs.salts || ',private-1,private-2,private-3' }}
+          VERIFY_SALTS: ${{ env.SIGNOFF_SALTS }}
         run: |
           set -euo pipefail
           python -m vqcc.verifier_runner \
@@ -186,7 +194,7 @@ jobs:
           python -c "import json;d=json.load(open('artifacts/best/verification_summary.json'));print({k:d.get(k) for k in ('worst_salt_gm_score','all_salts_pass','salts_tested')})"
 
       - name: Publish the signed-off archive as a Release
-        if: github.event_name == 'schedule' || inputs.publish
+        if: env.SIGNOFF_PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -221,7 +229,7 @@ jobs:
           if-no-files-found: error
 
       - name: Attempt the Kaggle submission
-        if: github.event_name == 'schedule' || inputs.submit
+        if: env.SIGNOFF_SUBMIT == 'true'
         continue-on-error: true
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
@@ -241,7 +249,7 @@ jobs:
       - name: Record the Kaggle answer (always)
         if: always()
         env:
-          RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}
+          RECORD_NAME: ${{ env.SIGNOFF_RECORD_NAME }}
         run: |
           python - <<'PY'
           import json, os
@@ -294,7 +302,7 @@ jobs:
       - name: Commit the sign-off record
         if: always()
         env:
-          RECORD_NAME: ${{ inputs.record_name || 'BEST_ARCHIVE_SUBMIT.json' }}
+          RECORD_NAME: ${{ env.SIGNOFF_RECORD_NAME }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"

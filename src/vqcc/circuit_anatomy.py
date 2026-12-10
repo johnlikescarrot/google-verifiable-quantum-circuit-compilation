@@ -330,7 +330,7 @@ def analyze_workspace(
         # Keep the previous leader's plan as a historical comparison for existing reports.
         "plan_35_49916": plan_for_target(35.49916).as_dict(),
         "single_task_multipliers_35_49916": {
-            task: single_task_multiplier(35.66331, task) for task in ("invsqrt", "dqi", "dfthcsos")
+            task: single_task_multiplier(35.49916, task) for task in ("invsqrt", "dqi", "dfthcsos")
         },
     }
 
@@ -448,7 +448,7 @@ def render_markdown(report: Mapping[str, Any]) -> str:
                  + ", ".join(f"`{k} {v:.2f}`" for k, v in report.get("baseline_ratios", {}).items()) + ")")
     target = float(report.get("target_gm", TARGET_GM_SCORE))
     plan = report.get("plan_current_target", report.get("plan_35_49916", {}))
-    lines.append(f"- **Latest observed record target:** `{target:.5f}`")
+    lines.append(f"- **Requested score threshold (must be exceeded):** `{target:.5f}`")
     lines.append(f"- **Required product gain to match that target:** "
                  f"`{plan.get('required_product_gain', 0):.4f}x` "
                  f"(per-task cost x`{plan.get('per_task_cost_multiplier', 0):.4f}`)")

@@ -36,7 +36,7 @@ import json
 from pathlib import Path
 from typing import Any, Sequence
 
-from vqcc import REF_COST
+from vqcc import REF_COST, TARGET_GM_SCORE
 from vqcc.dfth_cost import (
     FRONTIER_MEASURED,
     REF_COST_DFTHCSOS,
@@ -116,7 +116,7 @@ def frontier(
     return out
 
 
-def reachability(target: float = 35.66331) -> dict[str, Any]:
+def reachability(target: float = TARGET_GM_SCORE) -> dict[str, Any]:
     """Which single-task moves close the gap, and which need a partner.
 
     Uses ``dqi = R Q^2 T`` (``R`` pinned at the zero-failure Clopper-Pearson floor)
@@ -213,7 +213,7 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", type=float, default=35.66331)
+    parser.add_argument("--target", type=float, default=TARGET_GM_SCORE)
     parser.add_argument("--out-json", type=Path, default=Path("analysis/LOADER_FRONTIER.json"))
     parser.add_argument("--out-md", type=Path, default=Path("analysis/LOADER_FRONTIER.md"))
     args = parser.parse_args(argv)

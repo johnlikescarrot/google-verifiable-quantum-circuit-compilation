@@ -284,4 +284,4 @@ def test_pinned_passing_fallback_reaches_submission(tmp_path: Path, monkeypatch)
     assert result.submitted is True
     assert result.submission_ref == 12345
     assert result.public_score == pytest.approx(33.7)
-    assert result.record is False  # 33.7 is not above 35.60678
+    assert result.record is False  # 33.7 is not above the active 35.66331 target
