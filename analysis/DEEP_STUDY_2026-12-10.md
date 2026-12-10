@@ -159,21 +159,65 @@ improvement over the account's 33.62520 if the newest factorisation survives the
 private salts. §6 records what the build actually selected and what Kaggle
 returned.
 
-## 5. Complete top-10 evidence for 2026-12-10
+## 5. Complete top-10 evidence for 2026-12-10 (verified pack)
 
-The `archive_top10_complete` run (link in §6) downloads the ten highest-scoring
-entries *including every listed session output, log and metadata file*, hashes
-each file, stores each distinct byte-string once in a content-addressed blob
-store, and commits the readable evidence plus the full SHA-256 inventory to this
-branch. Its artefact `top10-complete-<run>` is the authoritative copy; nothing
-multi-gigabyte is committed.
+The `archive_top10_complete` workflow run
+[48462597877](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48462597877)
+finished at `2026-12-10T03:44:30Z` and produced a **complete, re-hashable**
+pack. Its own verification report (`research/top10/48462597877/top10_evidence_summary.json`)
+states:
 
-| Rank | Kernel | Claimed | Output files |
-| ---: | :--- | ---: | ---: |
-| 1 | `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader` | 33.632 | see inventory |
-| 2 | `ozertuu/google-quantum-ai-vqcc-33-63185-sota-apex` | 33.63185 | see inventory |
-| 3 | `alexchilton/33-63-lb-which-circuits-survive-private-salt` | 33.63 | see inventory |
-| 4-10 | the 33.62699 / 33.62697 cluster | ≤ 33.62699 | see inventory |
+| Quantity | Value |
+| :--- | ---: |
+| Entries | **10** |
+| Files (logical, per entry) | **397** |
+| Logical bytes | **14 153 935 259** (14.15 GB) |
+| Unique files (content-addressed) | **199** |
+| Unique bytes | **2 753 470 486** (2.75 GB) |
+| Supporting competition/aux files | **114** |
+| Missing files | **0** |
+| Re-hash verification | `ok` — 199 blobs + 162 unpacked members (`9 195 149 753` B) |
+
+Readable evidence (`text/`, `media/`, `FILES.json`, `RESTORE.md`) is committed
+under `research/top10/48462597877/`; the multi-gigabyte blobs live in the
+`top10-complete-48462597877` Actions artefact, exactly as the size policy in
+`README.md` requires. Nothing large is committed to git.
+
+### 5.1 What the ten "top-scoring" entries actually contain
+
+Ranking is Kaggle's `scoreDescending` with
+`excludeNonAccessedDatasources=true` (`analysis/top10_manifest.json`,
+`fetched_at_utc = 2026-12-10T03:44:30Z`):
+
+| Rank | Kernel | Claimed | Candidate assets (inv / dqi / dfth) |
+| ---: | :--- | ---: | :--- |
+| 1 | `ozertuu/google-quantum-ai-vqcc-33-63185-sota-apex` | 33.63185 | 1 / 1 / 2 |
+| 2 | `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader` | **33.632** | 1 / 1 / 1 |
+| 3 | `leoprovorov/the-unbearable-lightness-of-quantum-circuits` | 33.532094 | 1 / 1 / 1 |
+| 4 | `thomasgamet/quantum-attempt-reset` | 33.627 | 1 / 1 / 2 |
+| 5 | `areebbb/qai-trim-the-loader-tune-the-circuit-33-62699` | 33.62699 | 1 / 1 / 1 |
+| 6 | `alexchilton/33-63-lb-which-circuits-survive-private-salt` | 24.59425 | 1 / 1 / 1 |
+| 7 | `mzishran/google-quantum-ai-verified-loader-refit` | 33.62525 | 1 / 1 / 1 |
+| 8 | `mizeroluckygall/quantum-circuits-33-62699-cost-surface-release` | 33.62699 | 1 / 1 / 1 |
+| 9 | `atakanaldemir/qcc-cost-surface-and-phase-checks` | (none) | 0 / 0 / 0 |
+| 10 | `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-62699` | 33.532094 | 1 / 1 / 1 |
+
+Two facts follow from the byte-level inventory, and they decide the session:
+
+1. **`invsqrt.kmb` is byte-identical in every entry that publishes one**
+   (`sha256 19ac00a3612d…`), and so is `dqi.kmb` (`d856de9bbe02…`). Those are
+   exactly the two files the account already submits. The *only* free axis in
+   the entire public frontier is the `dfthcsos` factorization.
+2. **The `dfthcsos` axis is worth ≈ +0.008 GM.** The claimed range runs
+   `33.62525 … 33.632`; a `0.06 %` cheaper `dfthcsos` cost (from `2.4426e8` to
+   `2.4411e8`) is the whole of it. Nothing in the pack is within 2 GM of the
+   record.
+3. **A public claim is not a private-salt guarantee.** Rank 6's own title claims
+   `33.63 LB` while its recorded score is `24.59425` — a factor-`1.37` collapse
+   under the private salt. That is precisely why every candidate in this
+   repository is re-verified on `("", private-1, private-2, private-3)` before
+   it is uploaded, and why this session re-verifies rather than trusting the
+   titles.
 
 ## 6. Execution record for this session
 
