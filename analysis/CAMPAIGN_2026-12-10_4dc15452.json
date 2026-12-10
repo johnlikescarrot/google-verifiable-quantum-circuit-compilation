@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-12-10T03:27:56.747046+00:00",
+  "branch": "arena/4dc15452-google-verifiable-quantum-circ",
+  "source_commit": "1ca0bf7a6c5b38521a79c2c2272d4a87e0a36f7a",
+  "requested_threshold": 35.66331,
+  "target_comparison": "strictly greater than",
+  "historical_confirmed_best": {
+    "public_score": 33.6252,
+    "example_ref": 59525614,
+    "live_refreshed": false
+  },
+  "new_complete_kaggle_score": null,
+  "record_achieved": false,
+  "runs": [
+    {
+      "conclusion": "",
+      "databaseId": 48462597877,
+      "headBranch": "arena/4dc15452-google-verifiable-quantum-circ",
+      "headSha": "3799b7c3eebfbcd6e7e0e4e62e4a0d510d041acd",
+      "status": "in_progress",
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48462597877",
+      "workflowName": "Archive Complete Top-10 Kaggle Submissions",
+      "current_steps": [
+        "Upload the complete raw evidence pack"
+      ],
+      "failed_steps": [],
+      "resume_command": "gh run rerun 48462597877 --failed"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 48462841499,
+      "headBranch": "arena/4dc15452-google-verifiable-quantum-circ",
+      "headSha": "a252d9c7e6e4cdac9a6c769e4832881557f5546c",
+      "status": "in_progress",
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48462841499",
+      "workflowName": "Submit Best Archive (gated + recorded)",
+      "current_steps": [
+        "Submit (or dry-run) and poll for the score"
+      ],
+      "failed_steps": [],
+      "resume_command": "gh run rerun 48462841499 --failed"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 48463694115,
+      "headBranch": "arena/4dc15452-google-verifiable-quantum-circ",
+      "headSha": "7dbdb10d2c01090d141adcea7d16f089c722a6d6",
+      "status": "queued",
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48463694115",
+      "workflowName": "Build, Verify and Submit Best Archive",
+      "current_steps": [],
+      "failed_steps": [],
+      "resume_command": "gh run rerun 48463694115 --failed"
+    },
+    {
+      "conclusion": "",
+      "databaseId": 48461501390,
+      "headBranch": "main",
+      "headSha": "3799b7c3eebfbcd6e7e0e4e62e4a0d510d041acd",
+      "status": "in_progress",
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48461501390",
+      "workflowName": "Build, Verify and Submit Best Archive",
+      "current_steps": [
+        "Verify harvested consensus archive (multi-salt, official verifiers)"
+      ],
+      "failed_steps": [],
+      "resume_command": "gh run rerun 48461501390 --failed"
+    }
+  ],
+  "open_prs": [],
+  "pr_score_rule": "No new terminal Kaggle score has been established for the concurrent infrastructure PRs. Do not attribute inherited baseline scores to new PRs.",
+  "checkpoint_limits": "Failed-job reruns restart jobs. Partial raw downloads are not preserved by this receipt. No platform call-limit guarantee.",
+  "credential_policy": "Repository/environment secrets only, never plaintext workflow_dispatch credential inputs."
+}
