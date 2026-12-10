@@ -1,0 +1,223 @@
+# job log for run 48505659928
+48505659928 Archive Complete Top-10 Kaggle Submissions completed/failure arena/82fc82b9-google-verifiable-quantum-circ workflow_dispatch
+
+archive	Commit readable evidence and hash manifests to this branch	﻿2026-12-10T08:45:19.6363133Z ##[group]Run set -euo pipefail
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6363479Z ^[[36;1mset -euo pipefail^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6363744Z ^[[36;1mDEST="research/top10/${GITHUB_RUN_ID}"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6364028Z ^[[36;1mmkdir -p "${DEST}"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6364368Z ^[[36;1mcp artifacts/top10_complete/manifest.json "${DEST}/complete_manifest.json"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6364809Z ^[[36;1mcp artifacts/top10_complete/RESTORE.md "${DEST}/RESTORE.md"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6365225Z ^[[36;1mcp analysis/top10_inventory.json "${DEST}/top10_inventory.json"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6365658Z ^[[36;1mcp analysis/top10_evidence_summary.json "${DEST}/top10_evidence_summary.json"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6366641Z ^[[36;1mpython - <<'PY'^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6367052Z ^[[36;1mimport shutil^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6367280Z ^[[36;1mfrom pathlib import Path^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6367571Z ^[[36;1msrc = Path("artifacts/top10_complete/entries")^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6367939Z ^[[36;1mdst = Path("research/top10") / __import__("os").environ["GITHUB_RUN_ID"]^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6368340Z ^[[36;1mfor entry in sorted(src.iterdir()):^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6368618Z ^[[36;1m    if not entry.is_dir():^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6368867Z ^[[36;1m        continue^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6369110Z ^[[36;1m    for sub in ("text", "media"):^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6369371Z ^[[36;1m        if (entry / sub).is_dir():^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6369752Z ^[[36;1m            shutil.copytree(entry / sub, dst / entry.name / sub, dirs_exist_ok=True)^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6370192Z ^[[36;1m    shutil.copy2(entry / "FILES.json", dst / entry.name / "FILES.json")^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6370593Z ^[[36;1msupporting = Path("artifacts/top10_complete/supporting")^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6370903Z ^[[36;1mif supporting.is_dir():^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6371240Z ^[[36;1m    shutil.copytree(supporting, dst / "supporting", dirs_exist_ok=True)^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6371574Z ^[[36;1mPY^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6372049Z ^[[36;1mSECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6372571Z ^[[36;1mwhile IFS= read -r -d '' f; do^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6372872Z ^[[36;1m  size=$(wc -c < "${f}")^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6373137Z ^[[36;1m  if [ "${size}" -gt $((20 * 1024 * 1024)) ]; then^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6373470Z ^[[36;1m    echo "::error::${f} exceeds the 20 MB text-evidence limit."^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6373945Z ^[[36;1m    exit 1^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6374155Z ^[[36;1m  fi^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6374385Z ^[[36;1m  if grep -qE "${SECRET_REGEX}" "${f}"; then^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6374744Z ^[[36;1m    echo "::error::Potential secret detected in ${f}; refusing to commit."^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6375077Z ^[[36;1m    exit 1^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6375277Z ^[[36;1m  fi^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6375500Z ^[[36;1mdone < <(find "${DEST}" -type f -print0)^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6375797Z ^[[36;1mgit config user.name "github-actions[bot]"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6376176Z ^[[36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6376647Z ^[[36;1mgit add -- "${DEST}" analysis/top10_manifest.json analysis/ANALYSIS_REPORT.md \^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6377211Z ^[[36;1m  analysis/top10_inventory.json analysis/top10_evidence_summary.json^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6377570Z ^[[36;1mif git diff --cached --quiet; then^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6377865Z ^[[36;1m  echo "No evidence changes to commit."^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6378127Z ^[[36;1m  exit 0^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6378324Z ^[[36;1mfi^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6378573Z ^[[36;1mif git diff --cached | grep -qE "${SECRET_REGEX}"; then^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6378935Z ^[[36;1m  echo "::error::Potential secret detected in staged diff."^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6379233Z ^[[36;1m  exit 1^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6379425Z ^[[36;1mfi^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6379867Z ^[[36;1mPYTHONPATH=src python -c "from pathlib import Path; from vqcc.repo_sync import verify_staged_safe; verify_staged_safe(Path('.'))"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6380642Z ^[[36;1mgit commit -m "research: complete top-10 evidence pack for run ${GITHUB_RUN_ID} [skip ci]"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6381033Z ^[[36;1mfor attempt in 1 2 3; do^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6381319Z ^[[36;1m  if git push origin "HEAD:${GITHUB_REF_NAME}"; then^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6381601Z ^[[36;1m    exit 0^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6381810Z ^[[36;1m  fi^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6382104Z ^[[36;1m  echo "push attempt ${attempt} failed; rebasing on ${GITHUB_REF_NAME}"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6382471Z ^[[36;1m  git pull --rebase origin "${GITHUB_REF_NAME}"^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6382746Z ^[[36;1mdone^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6383005Z ^[[36;1mecho "::error::Could not push complete top-10 evidence."^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6383299Z ^[[36;1mexit 1^[[0m
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6412922Z shell: /usr/bin/bash -e {0}
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6413168Z env:
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6413433Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6413830Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6414214Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6414555Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6414890Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6415223Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:19.6415518Z ##[endgroup]
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3598504Z [arena/82fc82b9-google-verifiable-quantum-circ 2edfb84] research: complete top-10 evidence pack for run 48505659928 [skip ci]
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3599189Z  72 files changed, 21427 insertions(+), 3677 deletions(-)
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3599715Z  create mode 100644 research/top10/48505659928/01_alexchilton__33-63-lb-which-circuits-survive-private-salt/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3600544Z  create mode 100644 research/top10/48505659928/01_alexchilton__33-63-lb-which-circuits-survive-private-salt/text/log__33-63-lb-which-circuits-survive-private-salt.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3601376Z  create mode 100644 research/top10/48505659928/01_alexchilton__33-63-lb-which-circuits-survive-private-salt/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3602267Z  create mode 100644 research/top10/48505659928/01_alexchilton__33-63-lb-which-circuits-survive-private-salt/text/notebook__33-63-lb-which-circuits-survive-private-salt.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3603143Z  create mode 100644 research/top10/48505659928/02_ozertuu__google-quantum-ai-vqcc-33-63200-sota-apex/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3604476Z  create mode 100644 research/top10/48505659928/02_ozertuu__google-quantum-ai-vqcc-33-63200-sota-apex/media/sota_apex_dashboard.png
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3605957Z  create mode 100644 research/top10/48505659928/02_ozertuu__google-quantum-ai-vqcc-33-63200-sota-apex/text/log__google-quantum-ai-vqcc-33-63200-sota-apex.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3607246Z  create mode 100644 research/top10/48505659928/02_ozertuu__google-quantum-ai-vqcc-33-63200-sota-apex/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3608075Z  create mode 100644 research/top10/48505659928/02_ozertuu__google-quantum-ai-vqcc-33-63200-sota-apex/text/notebook__google-quantum-ai-vqcc-33-63200-sota-apex.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3608834Z  create mode 100644 research/top10/48505659928/03_mizeroluckygall__quantum-circuits-33-63201-one-norm-kink-3-220/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3609659Z  create mode 100644 research/top10/48505659928/03_mizeroluckygall__quantum-circuits-33-63201-one-norm-kink-3-220/text/log__quantum-circuits-33-63201-one-norm-kink-3-220.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3610518Z  create mode 100644 research/top10/48505659928/03_mizeroluckygall__quantum-circuits-33-63201-one-norm-kink-3-220/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3611390Z  create mode 100644 research/top10/48505659928/03_mizeroluckygall__quantum-circuits-33-63201-one-norm-kink-3-220/text/notebook__quantum-circuits-33-63201-one-norm-kink-3-220.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3612242Z  create mode 100644 research/top10/48505659928/03_mizeroluckygall__quantum-circuits-33-63201-one-norm-kink-3-220/text/output__SOURCE_CREDITS.md
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3613146Z  create mode 100644 research/top10/48505659928/03_mizeroluckygall__quantum-circuits-33-63201-one-norm-kink-3-220/text/output__receipt.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3613813Z  create mode 100644 research/top10/48505659928/04_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-63200/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3614530Z  create mode 100644 research/top10/48505659928/04_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-63200/text/log__qcc-past-the-one-norm-kink-lb-33-63200.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3615288Z  create mode 100644 research/top10/48505659928/04_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-63200/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3616066Z  create mode 100644 research/top10/48505659928/04_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-63200/text/notebook__qcc-past-the-one-norm-kink-lb-33-63200.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3617023Z  create mode 100644 research/top10/48505659928/04_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-63200/text/output__receipt.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3617734Z  create mode 100644 research/top10/48505659928/05_dennis6886__qcc-verified-circuit-refit-lab/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3618382Z  create mode 100644 research/top10/48505659928/05_dennis6886__qcc-verified-circuit-refit-lab/text/log__qcc-verified-circuit-refit-lab.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3619076Z  create mode 100644 research/top10/48505659928/05_dennis6886__qcc-verified-circuit-refit-lab/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3619831Z  create mode 100644 research/top10/48505659928/05_dennis6886__qcc-verified-circuit-refit-lab/text/notebook__qcc-verified-circuit-refit-lab.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3620561Z  create mode 100644 research/top10/48505659928/05_dennis6886__qcc-verified-circuit-refit-lab/text/output__000-campaign-proof.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3621219Z  create mode 100644 research/top10/48505659928/06_abhirupdas10__re-optimization-of-a-quantum-chemp-33-63201/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3621981Z  create mode 100644 research/top10/48505659928/06_abhirupdas10__re-optimization-of-a-quantum-chemp-33-63201/text/log__re-optimization-of-a-quantum-chemp-33-63201.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3622816Z  create mode 100644 research/top10/48505659928/06_abhirupdas10__re-optimization-of-a-quantum-chemp-33-63201/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3623654Z  create mode 100644 research/top10/48505659928/06_abhirupdas10__re-optimization-of-a-quantum-chemp-33-63201/text/notebook__re-optimization-of-a-quantum-chemp-33-63201.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3624662Z  create mode 100644 research/top10/48505659928/06_abhirupdas10__re-optimization-of-a-quantum-chemp-33-63201/text/output__receipt.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3625262Z  create mode 100644 research/top10/48505659928/07_yiyanghhh__vqcc-kink-33-63200/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3625792Z  create mode 100644 research/top10/48505659928/07_yiyanghhh__vqcc-kink-33-63200/text/log__vqcc-kink-33-63200.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3626398Z  create mode 100644 research/top10/48505659928/07_yiyanghhh__vqcc-kink-33-63200/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3627159Z  create mode 100644 research/top10/48505659928/07_yiyanghhh__vqcc-kink-33-63200/text/notebook__vqcc-kink-33-63200.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3627742Z  create mode 100644 research/top10/48505659928/07_yiyanghhh__vqcc-kink-33-63200/text/output__receipt.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3628354Z  create mode 100644 research/top10/48505659928/08_abhirupdas10__vqcp-artifact-validation-and-submiss-lb-33-63189/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3629071Z  create mode 100644 research/top10/48505659928/08_abhirupdas10__vqcp-artifact-validation-and-submiss-lb-33-63189/media/sota_apex_dashboard.png
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3629945Z  create mode 100644 research/top10/48505659928/08_abhirupdas10__vqcp-artifact-validation-and-submiss-lb-33-63189/text/log__vqcp-artifact-validation-and-submiss-lb-33-63189.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3630814Z  create mode 100644 research/top10/48505659928/08_abhirupdas10__vqcp-artifact-validation-and-submiss-lb-33-63189/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3631813Z  create mode 100644 research/top10/48505659928/08_abhirupdas10__vqcp-artifact-validation-and-submiss-lb-33-63189/text/notebook__vqcp-artifact-validation-and-submiss-lb-33-63189.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3632606Z  create mode 100644 research/top10/48505659928/09_kalidenaiarys__vqcc-apex-chemistry-offset-refit/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3633293Z  create mode 100644 research/top10/48505659928/09_kalidenaiarys__vqcc-apex-chemistry-offset-refit/text/log__vqcc-apex-chemistry-offset-refit.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3634024Z  create mode 100644 research/top10/48505659928/09_kalidenaiarys__vqcc-apex-chemistry-offset-refit/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3634781Z  create mode 100644 research/top10/48505659928/09_kalidenaiarys__vqcc-apex-chemistry-offset-refit/text/notebook__vqcc-apex-chemistry-offset-refit.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3635470Z  create mode 100644 research/top10/48505659928/10_maoxin123__qcc-33-632-3-220-ccx-chemistry-loader/FILES.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3636150Z  create mode 100644 research/top10/48505659928/10_maoxin123__qcc-33-632-3-220-ccx-chemistry-loader/text/log__qcc-33-632-3-220-ccx-chemistry-loader.log
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3637052Z  create mode 100644 research/top10/48505659928/10_maoxin123__qcc-33-632-3-220-ccx-chemistry-loader/text/metadata__kernel-metadata.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3637805Z  create mode 100644 research/top10/48505659928/10_maoxin123__qcc-33-632-3-220-ccx-chemistry-loader/text/notebook__qcc-33-632-3-220-ccx-chemistry-loader.ipynb
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3638380Z  create mode 100644 research/top10/48505659928/RESTORE.md
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3638734Z  create mode 100644 research/top10/48505659928/complete_manifest.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3639211Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__01c870aa9763____init__.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3639774Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__0775be7a5289__verify.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3640381Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__2b8e1b80a806__dqi_reference_circuit.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3641016Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__7f1e190c42fc__costs_prepare.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3641583Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__81915e324cc0____init__.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3642339Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__8daccdca69f2__angle_k_reference_circuit.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3642963Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__a2d5a63191d6__reference.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3643537Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__ae82898d47a7__dfthc_math.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3644133Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__bb90330dcf77__nr_reference_circuit.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3644727Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__be90e0d503d5____init__.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3645302Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__c2228569f96e__SCORING_README.md
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3645877Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__cfc7749b96f6__LICENSE.txt
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3646487Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__ddef520dec6b__verify_submission_invsqrt.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3647244Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__e9a6ecf253c3____init__.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3647839Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__f14274bc0943__verify_submission_dqi.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3648434Z  create mode 100644 research/top10/48505659928/supporting/text/competition_input__fc027b52fdce__circuits.py
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3648915Z  create mode 100644 research/top10/48505659928/top10_evidence_summary.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.3649429Z  create mode 100644 research/top10/48505659928/top10_inventory.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.6775208Z To https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.6776285Z  ! [rejected]        HEAD -> arena/82fc82b9-google-verifiable-quantum-circ (fetch first)
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.6777508Z error: failed to push some refs to 'https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation'
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.6794398Z hint: Updates were rejected because the remote contains work that you do not
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.6795043Z hint: have locally. This is usually caused by another repository pushing to
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.6795604Z hint: the same ref. If you want to integrate the remote changes, use
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.6795944Z hint: 'git pull' before pushing again.
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.6796288Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:20.6797062Z push attempt 1 failed; rebasing on arena/82fc82b9-google-verifiable-quantum-circ
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0067468Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0068364Z  * branch            arena/82fc82b9-google-verifiable-quantum-circ -> FETCH_HEAD
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0069308Z    fbd12ac..65295bd  arena/82fc82b9-google-verifiable-quantum-circ -> origin/arena/82fc82b9-google-verifiable-quantum-circ
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0574627Z Auto-merging analysis/ANALYSIS_REPORT.md
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0575298Z CONFLICT (content): Merge conflict in analysis/ANALYSIS_REPORT.md
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0575837Z Auto-merging analysis/top10_manifest.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0576365Z CONFLICT (content): Merge conflict in analysis/top10_manifest.json
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0604423Z Rebasing (1/1)
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0605044Z error: could not apply 2edfb84... research: complete top-10 evidence pack for run 48505659928 [skip ci]
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0605784Z hint: Resolve all conflicts manually, mark them as resolved with
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0606433Z hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0607188Z hint: You can instead skip this commit: run "git rebase --skip".
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0607795Z hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0608731Z hint: Disable this message with "git config set advice.mergeConflict false"
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0609483Z Could not apply 2edfb84... # research: complete top-10 evidence pack for run 48505659928 [skip ci]
+archive	Commit readable evidence and hash manifests to this branch	2026-12-10T08:45:21.0626496Z ##[error]Process completed with exit code 1.
+archive	Persist stage checkpoint on the dispatched branch	﻿2026-12-10T08:45:21.0656393Z ##[group]Run set -euo pipefail
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0656865Z ^[[36;1mset -euo pipefail^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0657097Z ^[[36;1mpython - <<'PY'^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0657328Z ^[[36;1mimport json, os^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0657588Z ^[[36;1mfrom datetime import datetime, timezone^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0657881Z ^[[36;1mfrom pathlib import Path^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0658223Z ^[[36;1mstages = {key.lower(): os.environ.get(key.upper() + "_OUTCOME", "skipped")^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0658641Z ^[[36;1m          for key in ("essentials", "download", "inventory", "upload")}^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0658979Z ^[[36;1mrun = os.environ["GITHUB_RUN_ID"]^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0659235Z ^[[36;1mpayload = {^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0659466Z ^[[36;1m    "schema": 1,^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0659765Z ^[[36;1m    "recorded_at_utc": datetime.now(timezone.utc).isoformat(),^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0660079Z ^[[36;1m    "run_id": run,^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0660330Z ^[[36;1m    "branch": os.environ["GITHUB_REF_NAME"],^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0660667Z ^[[36;1m    "commit": os.environ["GITHUB_SHA"],^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0660928Z ^[[36;1m    "stages": stages,^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0661241Z ^[[36;1m    "complete_raw_archive_uploaded": stages["upload"] == "success",^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0661646Z ^[[36;1m    "artifact_url": os.environ.get("ARTIFACT_URL") or None,^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0661997Z ^[[36;1m    "resume_command": f"gh run rerun {run} --failed",^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0662413Z ^[[36;1m    "resume_scope": "Failed jobs restart; a complete evidence artifact is reusable. "^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0662899Z ^[[36;1m                    "This receipt does not preserve partial multi-gigabyte downloads.",^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0663241Z ^[[36;1m}^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0663496Z ^[[36;1mout = Path("analysis/rounds") / f"top10-{run}.json"^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0663824Z ^[[36;1mout.parent.mkdir(parents=True, exist_ok=True)^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0664164Z ^[[36;1mout.write_text(json.dumps(payload, indent=2) + "\n")^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0664451Z ^[[36;1mPY^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0664689Z ^[[36;1mgit config user.name "github-actions[bot]"^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0665061Z ^[[36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0665485Z ^[[36;1mgit add -- "analysis/rounds/top10-${GITHUB_RUN_ID}.json"^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0665803Z ^[[36;1mgit diff --cached --quiet && exit 0^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0666207Z ^[[36;1mgit commit -m "chore(research): persist top-10 stage checkpoint ${GITHUB_RUN_ID} [skip ci]"^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0666587Z ^[[36;1mfor attempt in 1 2 3; do^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0667010Z ^[[36;1m  if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0667370Z ^[[36;1m  git pull --rebase origin "${GITHUB_REF_NAME}"^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0667651Z ^[[36;1mdone^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0667840Z ^[[36;1mexit 1^[[0m
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0696566Z shell: /usr/bin/bash -e {0}
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0696891Z env:
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0697157Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0697556Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0697937Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0698270Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0698608Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0698946Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0699245Z   ESSENTIALS_OUTCOME: success
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0699480Z   DOWNLOAD_OUTCOME: success
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0699704Z   INVENTORY_OUTCOME: success
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0699932Z   UPLOAD_OUTCOME: success
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0700588Z   ARTIFACT_URL: https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48505659928/artifacts/16384626782
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.0701117Z ##[endgroup]
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.1433685Z error: Committing is not possible because you have unmerged files.
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.1434639Z hint: Fix them up in the work tree, and then use 'git add/rm <file>'
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.1435213Z hint: as appropriate to mark resolution and make a commit.
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.1435717Z fatal: Exiting because of an unresolved conflict.
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.1436189Z U	analysis/ANALYSIS_REPORT.md
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.1436439Z U	analysis/top10_manifest.json
+archive	Persist stage checkpoint on the dispatched branch	2026-12-10T08:45:21.1440539Z ##[error]Process completed with exit code 128.
