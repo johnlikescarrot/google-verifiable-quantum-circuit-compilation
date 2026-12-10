@@ -229,6 +229,60 @@ def test_rest_download_competition_file_extracts_zip_payload(
     assert (comp_dir / "verifiers" / "dfthcsos" / "verify.py").read_bytes() == b"VERIFY"
 
 
+def test_recently_updated_slots_prepend_newest_kernels_and_never_duplicate(tmp_path: Path) -> None:
+    """A re-run can publish a better artefact than the score ranking shows.
+
+    The score ranking is stable for days while notebooks are re-executed, so the
+    harvest must be able to reserve slots for ``sortBy=dateRun``.  The fresh list
+    is prepended (so it is downloaded first) and kernels already present in the
+    score list are skipped instead of being pulled twice.
+    """
+
+    class _FreshnessAwareApi(FakeKaggleApi):
+        def kernels_list(self, **kwargs):
+            if "excludeNonAccessedDatasources" in kwargs:
+                raise AssertionError("excludeNonAccessedDatasources causes HTTP 400")
+            self.kernels_list_kwargs.append(kwargs)
+            if kwargs.get("sort_by") == "dateRun":
+                return self._fresh  # noqa: SLF001 - test double
+            return self._kernels
+
+    def _meta(title: str) -> dict:
+        return {
+            "title": title,
+            "code_file": "k.ipynb",
+            "competition_sources": [COMPETITION_SLUG],
+            "dataset_sources": [],
+            "kernel_sources": [],
+            "model_sources": [],
+        }
+
+    scored = SimpleNamespace(ref="u1/old-sota", title="Old", author="u1", last_run_time=None, total_votes=99)
+    rerun = SimpleNamespace(ref="u9/new-rerun", title="New", author="u9", last_run_time=None, total_votes=1)
+    duplicate = SimpleNamespace(ref="u1/old-sota", title="Old again", author="u1", last_run_time=None, total_votes=99)
+
+    api = _FreshnessAwareApi(
+        kernels=[scored],
+        metadata_by_ref={"u1/old-sota": _meta("Old"), "u9/new-rerun": _meta("New")},
+        output_pages_by_ref={},
+    )
+    api._fresh = [duplicate, rerun]  # noqa: SLF001 - test double
+
+    client = KaggleClient(work_dir=tmp_path, api=api, http_session=FakeHTTPSession({}), min_free_disk_bytes=0)
+    entries = client.fetch_top_kernels(output_dir="downloads", limit=2, recently_updated=1, inter_kernel_delay_s=0.0)
+
+    assert [e["ref"] for e in entries] == ["u9/new-rerun", "u1/old-sota"]
+    assert [c["sort_by"] for c in api.kernels_list_kwargs] == ["scoreDescending", "dateRun"]
+
+
+def test_recently_updated_zero_keeps_the_pure_score_ranking(tmp_path: Path) -> None:
+    kernels = [SimpleNamespace(ref="u1/a", title="A", author="u1", last_run_time=None, total_votes=1)]
+    api = FakeKaggleApi(kernels, {}, {})
+    client = KaggleClient(work_dir=tmp_path, api=api, http_session=FakeHTTPSession({}), min_free_disk_bytes=0)
+    client.fetch_top_kernels(output_dir="downloads", limit=1, recently_updated=0, inter_kernel_delay_s=0.0)
+    assert [c["sort_by"] for c in api.kernels_list_kwargs] == ["scoreDescending"]
+
+
 def test_fetch_top_kernels_filters_paginates_dedups_and_unpacks(tmp_path: Path) -> None:
     sub_zip = _make_zip_bytes(
         {

@@ -172,7 +172,7 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
-          ARGS=(--work-dir . --output-dir downloads --manifest analysis/top10_manifest.json --limit 10)
+          ARGS=(--work-dir . --output-dir downloads --manifest analysis/top10_manifest.json --limit 10 --recently-updated 3)
           if [ "${{ inputs.download_aux_sources }}" != "true" ]; then
             ARGS+=(--skip-aux-sources)
           fi

@@ -976,12 +976,21 @@ class KaggleClient:
         limit: int = 10,
         page_size: int = 40,
         inter_kernel_delay_s: float = 5.0,
+        recently_updated: int = 0,
     ) -> list[dict[str, Any]]:
         """Fetch top-N competition kernels matching excludeNonAccessedDatasources=true.
 
         ``inter_kernel_delay_s`` spaces consecutive kernels so a single harvest
         stays under Kaggle's ListKernelSessionOutput quota; concurrent runs from
         other branches otherwise collide on HTTP 429.
+
+        ``recently_updated`` reserves that many of the ``limit`` slots for the
+        *newest* competition kernels (a second ``kernels_list`` call sorted by
+        ``dateRun``) instead of filling every slot from the score ranking.  Score
+        ranking alone ages out: on 2026-12-10 the ten score-tied kernels all
+        shipped the same three artefacts, while a re-run published the previous
+        evening claimed ``33.63185`` and was never downloaded.  Kernels already
+        selected by score are skipped, so the two lists never duplicate.
         """
         api = self.authenticate()
         out_root = Path(output_dir)
@@ -1002,6 +1011,32 @@ class KaggleClient:
             sleep_fn=self._sleep_fn,
             **KAGGLE_DATA_RETRY,
         ) or []
+
+        n_fresh = max(0, min(int(recently_updated), int(limit) - 1))
+        if n_fresh:
+            # Newest re-runs first. `dateRun` is the ordering Kaggle exposes for
+            # "recently executed", which is what a stale score ranking misses.
+            try:
+                recent = _retry_kaggle_call(
+                    lambda: api.kernels_list(
+                        competition=COMPETITION_SLUG,
+                        sort_by="dateRun",
+                        page_size=page_size,
+                    ),
+                    sleep_fn=self._sleep_fn,
+                    **KAGGLE_DATA_RETRY,
+                ) or []
+            except Exception as exc:  # freshness is an optimisation, never a blocker
+                print(f"::warning::recent-kernel listing failed ({type(exc).__name__}: {exc}); "
+                      f"falling back to the score ranking only")
+                recent = []
+            score_refs = {getattr(k, "ref", "") for k in raw_kernels}
+            fresh = [k for k in recent if getattr(k, "ref", "") not in score_refs][:n_fresh]
+            if fresh:
+                # Keep `limit` total: score ranking fills the remainder.
+                raw_kernels = fresh + list(raw_kernels)
+                print(f"[kaggle_client] reserving {len(fresh)} slot(s) for recently run kernels: "
+                      f"{[getattr(k, 'ref', '') for k in fresh]}")
 
         entries: list[dict[str, Any]] = []
         skipped: list[dict[str, Any]] = []
@@ -1445,13 +1480,16 @@ class KaggleClient:
         aux_max_seconds: float | None = None,
         aux_max_kernels: int | None = None,
         aux_max_datasets: int | None = None,
+        recently_updated: int = 0,
     ) -> dict[str, Any]:
         """Execute full R1 download pipeline and emit analysis/top10_manifest.json."""
         comp_files: list[dict[str, Any]] = []
         if download_competition:
             comp_files = self.download_competition_files(output_dir=output_dir)
 
-        entries = self.fetch_top_kernels(output_dir=output_dir, limit=limit)
+        entries = self.fetch_top_kernels(
+            output_dir=output_dir, limit=limit, recently_updated=recently_updated
+        )
         aux_sources: dict[str, Any] = {"datasets": [], "kernels": []}
         if download_aux_sources:
             aux_kwargs: dict[str, Any] = {}
@@ -1470,6 +1508,7 @@ class KaggleClient:
                 "sortBy": "scoreDescending",
                 "excludeNonAccessedDatasources": True,
                 "limit": limit,
+                "recentlyUpdatedSlots": int(recently_updated),
             },
             "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
             "downloaded_bytes": self.budget.downloaded_bytes,
@@ -1749,6 +1788,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", default="analysis/top10_manifest.json", help="Output manifest JSON path")
     parser.add_argument("--limit", type=int, default=10, help="Number of top kernels to download")
     parser.add_argument("--page-size", type=int, default=40, help="Kaggle kernels_list page size")
+    parser.add_argument(
+        "--recently-updated",
+        type=int,
+        default=0,
+        help=(
+            "Reserve this many of the --limit slots for the newest competition kernels "
+            "(sortBy=dateRun) so freshly re-run notebooks are not aged out by the "
+            "score ranking. 0 preserves the pure score ranking."
+        ),
+    )
     parser.add_argument("--skip-competition", action="store_true", help="Skip competition file downloads")
     parser.add_argument("--skip-aux-sources", action="store_true", help="Skip dataset/kernel auxiliary sources")
     parser.add_argument("--prepare-bundle-dir", default=None, help="If set, build <450 MB top10-bundle directory")
@@ -1785,6 +1834,7 @@ def main(argv: list[str] | None = None) -> int:
         aux_max_seconds=args.max_aux_seconds,
         aux_max_kernels=args.max_aux_kernels,
         aux_max_datasets=args.max_aux_datasets,
+        recently_updated=args.recently_updated,
     )
     print(f"Downloaded {len(manifest['entries'])} top kernels into {args.output_dir}")
     return 0
