@@ -172,3 +172,66 @@ multi-gigabyte is committed.
 | 2 | `ozertuu/google-quantum-ai-vqcc-33-63185-sota-apex` | 33.63185 | see inventory |
 | 3 | `alexchilton/33-63-lb-which-circuits-survive-private-salt` | 33.63 | see inventory |
 | 4-10 | the 33.62699 / 33.62697 cluster | ≤ 33.62699 | see inventory |
+
+## 6. Execution record for this session
+
+Three Actions runs carry this session's work. All three are branch-scoped to
+`arena/6bb4ed95-google-verifiable-quantum-circ` so that a crowded runner queue
+shared with parallel sessions cannot cancel half of the chain.
+
+| Run | Workflow | Purpose | Outcome |
+| ---: | :--- | :--- | :--- |
+| `48463069367` | `archive_top10_complete.yml` | download **every** file of the ten highest-scoring entries, hash them, publish a content-addressed pack | see below |
+| `48463075766` | `apex_submit.yml` | probe → harvest top-10 → build/optimise → 4-salt verify → **upload the highest verified archive** → poll to terminal status → Release | see below |
+| `48466970129` | `dfth_loader_sweep.yml` | rebuild the `ANGLE_k` loader at fixed angle words, price with the official `costs_prepare`, verify 4 salts, submit only if strictly better | see below |
+
+### 6.1 What "all ten submissions" means here
+
+The request is to download *all* of the ten highest-scoring submissions with
+their notebooks, input/output data, and logs. The `archive_top10_complete`
+workflow is the only path in the repository that does this without a size cap:
+it downloads each entry's notebook, metadata, every listed session output
+(including `submission.zip` and its unpacked member circuits), the logs, and the
+referenced dataset/kernel sources; hashes every file (including zip members);
+stores each distinct byte-string once; and commits only the readable text plus
+`manifest.json` / `FILES.json` / the SHA-256 inventory, leaving the multi-GB
+blobs in the `top10-complete-<run>` artefact. The ordinary `top10-bundle` is
+capped at 440 MiB and is *not* a complete record — that distinction is
+documented in `README.md` and is the reason this workflow exists.
+
+### 6.2 Submission policy actually applied
+
+`vqcc.arena_submit` uploads unconditionally (quota-aware), records the Kaggle
+`ref`, the terminal status and the public score, and appends to
+`state/best_submission.json`. The monotonic guard (`vqcc.submission_guard`) is
+deliberately *not* in this path: the session instruction is to always submit the
+highest verified archive rather than to wait for a strict improvement.
+
+## 7. What would have to be true to reach 35.66331
+
+The following table is arithmetic on the official cost model, using the measured
+incumbent costs (`invsqrt 60 127.786`, `dqi 3.0503e11`, `dfthcsos 2.4426e8`) and
+the floors recorded in `analysis/STRATEGIC_ANALYSIS.md`,
+`analysis/LOADER_FRONTIER.md` and `analysis/COMPACT_INVSQRT_VERDICT_2026-12-08.md`.
+
+| # | Lever | Effect if fully realised | Measured status | Would it suffice alone? |
+| ---: | :--- | :--- | :--- | :--- |
+| 1 | `ANGLE_k` loader re-synthesis (ANF / linear predictor / dead-word alignment at fixed words, `brot = 7`, `J = 11`) | `T_total −15.8 %` ⇒ `+5.9 % GM` | mechanism implemented (`synthesize_anf_table`, `best_anf_plan`); sweep dispatched this session | **yes, if it delivers `−15.8 %`** |
+| 2 | `dfthcsos` `brot 7 → 4` re-quantisation | `T 12 870 → 11 970`, `Q 405 → 390` ⇒ GM `34.88` | `brot < 7` breaks the 20 mHa wall (measured) | no (`34.88 < 35.66`) |
+| 3 | `dqi` decoder `T −16 %` (`316 116 → 266 000`) | `+5.9 % GM` | no builder exists; needs a new Chien/Forney family | **yes** |
+| 4 | `dqi` `Q 900 → 864` | GM `34.55` | no renumbering headroom (60 live ancillas) | no |
+| 5 | `dfthcsos` `λ_eff` refit (`Λ 282 → 240`) | up to `+5 %` | `E_gap` anti-correlated; `error_2` headroom `5e-9` | no |
+| 6 | `invsqrt` `Q 36 → 34` | `+3 %` | 22-qubit `x` register + clean scratch | no |
+| 7 | `invsqrt` compact re-synthesis | needs `−15.8 %` | measured `22.7×` worse (`Q = 40`, 34 170 Toffoli) | closed |
+| 8 | Recombination of public artefacts | `+0.0001 GM` | 1 × 1 × 3 unique artefacts | closed |
+| 9 | **`dqi` `Q → 864` *and* `dfth` `brot → 4` together** | GM `35.85` | lever 2 breaks the error wall on its own | **yes, in principle — both halves are currently blocked** |
+
+Two conclusions that the numbers force:
+
+* No *available* lever alone clears `35.66331`; the only two-lever combination
+  that does (`dqi Q−36` **and** `dfth brot→4`) contains a step already measured
+  to violate `error_1/error_2 < 0.020`.
+* Therefore the record needs **new circuit synthesis on at least two
+  benchmarks**, which is an engineering effort (days of `kickmix` work per
+  benchmark), not a packaging change. This session's honest attempt is lever 1,
+  whose ceiling *is* the record and whose test costs no Kaggle slot.
