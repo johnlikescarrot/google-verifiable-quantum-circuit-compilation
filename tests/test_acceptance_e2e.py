@@ -802,7 +802,8 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert "candidate-${SHA12}" in raw_texts["build_and_optimize.yml"]
     assert "-m vqcc.build_handoff" in raw_texts["submit_and_sync.yml"]
 
-    # Arena always-submit pipeline: explicit dispatch, uploads, no secret interpolation of the token
+    # Arena always-submit pipeline: explicit dispatch, uploads, token only via the
+    # masked kaggle_token dispatch input or the repository secret (never literal).
     ar = parsed["arena_submit_pipeline.yml"]
     assert ar["name"] == "Arena Submit Pipeline"
     ar_on = _on_block(ar)
@@ -810,7 +811,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     ar_raw = raw_texts["arena_submit_pipeline.yml"]
     assert "python -m vqcc.arena_submit" in ar_raw
     assert "name: arena-submission" in ar_raw
-    assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in ar_raw
+    assert "KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}" in ar_raw
     assert 'python-version: "3.13"' in ar_raw
 
     # Python 3.13 setup on all kickmix/verifier/pipeline workflows
