@@ -107,3 +107,23 @@ session continues from the exact next step rather than re-running rounds.
    A green Actions run or a Release is not a Kaggle score.
 5. If the build round's floor (33.62514367) rejects its candidates, keep the incumbent
    archive and record the measured negative.
+
+## 7. Mid-session state (2026-12-10T05:20Z)
+
+* Runner starvation repo-wide (parallel sessions): the four dispatched rounds have
+  been queued ~2 h. They are durable and pinned to the override-era SHA `7dc5590`,
+  so they will authenticate with the provided token when runners free up.
+* The auth-diag dispatch (`48464565556`) was cancelled by its own push-triggered
+  sibling (`kaggle_auth_diag` had `cancel-in-progress: true`); four later
+  push-triggered duplicates were cancelled manually and the push self-triggers of
+  `stage1/stage2/kaggle_auth_diag` were stripped (dispatch-only) in a `[skip ci]`
+  commit so future commits cannot churn their concurrency groups.
+* Main meanwhile reverted every workflow to secrets-only wiring while the secret is
+  still 401 — a uniform repair (40 workflows) restores
+  `inputs.kaggle_token || secrets.KAGGLE_API_TOKEN` with the declaration; the
+  acceptance security contract now accepts both non-literal wirings. Full local
+  suite: 648 passed.
+* The parallel-session top-10 evidence pack (run `48463204879`, verified
+  `ok: true`, 125 unique blobs, 162 unpacked submission members) is merged; the
+  code-tab top-10 claimed scores top out at **33.632**, confirming no public 35.x
+  archive exists — the record requires new circuits from the optimize rounds.

@@ -44,11 +44,6 @@ on:
         required: false
         default: "BEST_ARCHIVE_SUBMIT.json"
         type: string
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
   # Re-select the highest verified Release on each scheduled attempt.
   schedule:
     - cron: "41 3 * * *"
@@ -229,7 +224,7 @@ jobs:
         if: github.event_name == 'schedule' || inputs.submit
         continue-on-error: true
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
           mkdir -p artifacts/best

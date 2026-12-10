@@ -95,6 +95,11 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
 
     steps:
+      - name: Mask optional Kaggle token input
+        if: ${{ inputs.kaggle_token != '' }}
+        env:
+          TOKEN_INPUT: ${{ inputs.kaggle_token }}
+        run: echo "::add-mask::${TOKEN_INPUT}"
       - name: Checkout repository
         uses: actions/checkout@v4
         with:

@@ -81,6 +81,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 320
     steps:
+      - name: Mask optional Kaggle token input
+        if: ${{ inputs.kaggle_token != '' }}
+        env:
+          TOKEN_INPUT: ${{ inputs.kaggle_token }}
+        run: echo "::add-mask::${TOKEN_INPUT}"
       - name: Checkout
         uses: actions/checkout@v4
         with:

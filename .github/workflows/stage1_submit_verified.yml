@@ -69,11 +69,6 @@ on:
         required: false
         default: ""
         type: string
-  push:
-    branches:
-      - "arena/**"
-    paths:
-      - ".github/workflows/stage1_submit_verified.yml"
 
 permissions:
   contents: write
@@ -91,6 +86,11 @@ jobs:
     timeout-minutes: 355
 
     steps:
+      - name: Mask optional Kaggle token input
+        if: ${{ inputs.kaggle_token != '' }}
+        env:
+          TOKEN_INPUT: ${{ inputs.kaggle_token }}
+        run: echo "::add-mask::${TOKEN_INPUT}"
       - name: Checkout branch
         uses: actions/checkout@v4
         with:
