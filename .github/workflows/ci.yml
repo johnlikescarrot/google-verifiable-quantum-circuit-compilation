@@ -12,11 +12,6 @@ on:
   workflow_dispatch:
 
     inputs:
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
 permissions:
   contents: read
 
@@ -56,11 +51,6 @@ jobs:
     timeout-minutes: 20
 
     steps:
-      - name: Mask optional Kaggle token input
-        if: ${{ inputs.kaggle_token != '' }}
-        env:
-          TOKEN_INPUT: ${{ inputs.kaggle_token }}
-        run: echo "::add-mask::${TOKEN_INPUT}"
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -78,5 +68,5 @@ jobs:
 
       - name: Run Python 3.13 integration tests
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: PYTHONPATH=src pytest -v -m integration tests/

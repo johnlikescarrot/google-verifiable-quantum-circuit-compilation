@@ -22,11 +22,6 @@ on:
         type: boolean
         default: false
 
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
 permissions:
   contents: write
   actions: read
@@ -42,11 +37,6 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
 
     steps:
-      - name: Mask optional Kaggle token input
-        if: ${{ inputs.kaggle_token != '' }}
-        env:
-          TOKEN_INPUT: ${{ inputs.kaggle_token }}
-        run: echo "::add-mask::${TOKEN_INPUT}"
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
@@ -113,7 +103,7 @@ jobs:
 
       - name: Verify KAGGLE_API_TOKEN secret is set
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::GitHub secret KAGGLE_API_TOKEN is missing. Configure it in Repository Settings -> Secrets and variables -> Actions."
@@ -122,7 +112,7 @@ jobs:
 
       - name: Run monotonic guard and submit to Kaggle
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           ARGS=(

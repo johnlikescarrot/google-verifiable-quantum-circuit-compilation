@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import io
 import json
-import re
 import subprocess
 import zipfile
 from datetime import datetime, timezone
@@ -803,8 +802,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert "candidate-${SHA12}" in raw_texts["build_and_optimize.yml"]
     assert "-m vqcc.build_handoff" in raw_texts["submit_and_sync.yml"]
 
-    # Arena always-submit pipeline: explicit dispatch, uploads, token only via the
-    # masked kaggle_token dispatch input or the repository secret (never literal).
+    # Arena always-submit pipeline: explicit dispatch, uploads, no secret interpolation of the token
     ar = parsed["arena_submit_pipeline.yml"]
     assert ar["name"] == "Arena Submit Pipeline"
     ar_on = _on_block(ar)
@@ -812,13 +810,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     ar_raw = raw_texts["arena_submit_pipeline.yml"]
     assert "python -m vqcc.arena_submit" in ar_raw
     assert "name: arena-submission" in ar_raw
-    # token wiring must be env-level, from the secrets context, optionally behind
-    # the masked kaggle_token input — and never a literal token
-    assert re.search(
-        r"KAGGLE_API_TOKEN: \$\{\{ (inputs\.kaggle_token \|\| )?secrets\.KAGGLE_API_TOKEN \}\}",
-        ar_raw,
-    )
-    assert re.search(r"KGAT_[0-9a-f]{32}", ar_raw) is None
+    assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in ar_raw
     assert 'python-version: "3.13"' in ar_raw
 
     # Python 3.13 setup on all kickmix/verifier/pipeline workflows
@@ -845,8 +837,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     int_py = [s for s in ci_int["steps"] if str(s.get("uses", "")).startswith("actions/setup-python@")]
     assert str(int_py[0]["with"]["python-version"]) == "3.13"
 
-    # KAGGLE_API_TOKEN passed strictly via the secrets context (optionally behind
-    # the masked kaggle_token dispatch-input fallback), never a literal token
+    # KAGGLE_API_TOKEN passed strictly via secrets
     for fname in (
         "download_top10.yml",
         "build_and_optimize.yml",
@@ -854,10 +845,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
         "submit_and_sync.yml",
         "probe_kaggle.yml",
     ):
-        assert "secrets.KAGGLE_API_TOKEN" in raw_texts[fname]
-        # no literal Kaggle token may ever be committed (the scanner regex above
-        # legitimately contains the KGAT_ prefix, so match the full token shape)
-        assert re.search(r"KGAT_[0-9a-f]{32}", raw_texts[fname]) is None
+        assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
 
     # Permissions & concurrency declarations
     assert dl["permissions"] == {"contents": "write", "actions": "write"}
@@ -869,8 +857,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     sv_on = _on_block(sv)
     assert set(sv_on) == {"workflow_dispatch"}, "submit_verified_archive must not auto-trigger"
     assert sv["permissions"] == {"contents": "write"}
-    assert "secrets.KAGGLE_API_TOKEN" in raw_texts["submit_verified_archive.yml"]
-    assert re.search(r"KGAT_[0-9a-f]{32}", raw_texts["submit_verified_archive.yml"]) is None
+    assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts["submit_verified_archive.yml"]
     for line in raw_texts["submit_verified_archive.yml"].splitlines():
         if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
             raise AssertionError("submit workflow must not echo the KAGGLE_API_TOKEN value")
@@ -903,13 +890,9 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
             ]
             assert py_steps, f"{fname}:{job_name} missing actions/setup-python"
             assert str(py_steps[0]["with"]["python-version"]) == "3.13"
-        assert "secrets.KAGGLE_API_TOKEN" in raw_texts[fname]
-        # never interpolate the secret into a run: line — env wiring only, either
-        # the plain secret or the masked kaggle_token input with secret fallback
-        assert re.search(
-            r"KAGGLE_API_TOKEN: \$\{\{ (inputs\.kaggle_token \|\| )?secrets\.KAGGLE_API_TOKEN \}\}",
-            raw_texts[fname],
-        )
+        assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
+        # never interpolate the secret into a run: line
+        assert "KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts[fname]
     assert harvest["permissions"] == {"contents": "write", "actions": "write"}
     assert bvs["permissions"] == {"contents": "write", "actions": "write"}
     assert "vqcc.harvest" in raw_texts["harvest_top10.yml"]

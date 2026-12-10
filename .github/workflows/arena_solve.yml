@@ -61,11 +61,6 @@ on:
         default: "6,5,4,3"
         type: string
 
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
 permissions:
   contents: write
   actions: write
@@ -80,11 +75,6 @@ jobs:
     timeout-minutes: 355
 
     steps:
-      - name: Mask optional Kaggle token input
-        if: ${{ inputs.kaggle_token != '' }}
-        env:
-          TOKEN_INPUT: ${{ inputs.kaggle_token }}
-        run: echo "::add-mask::${TOKEN_INPUT}"
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -104,7 +94,7 @@ jobs:
 
       - name: Guard KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -113,7 +103,7 @@ jobs:
 
       - name: Kaggle credential preflight (SDK + REST agreement)
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           # Newer `kaggle` SDK releases only accept the token from
           # ~/.kaggle/access_token, not from the bare environment variable: a run
@@ -143,7 +133,7 @@ jobs:
 
       - name: Read-only Kaggle probe
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p probe artifacts
@@ -163,7 +153,7 @@ jobs:
 
       - name: Download competition essentials (kickmix + verifier sources)
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
           # Completeness is judged against the full essential list, never two
@@ -205,7 +195,7 @@ jobs:
 
       - name: Harvest top public kernel outputs
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           python -m vqcc.harvest \
@@ -233,7 +223,7 @@ jobs:
 
       - name: Verify all portfolios and select the best
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           python -m vqcc.portfolio_search \
@@ -277,7 +267,7 @@ jobs:
 
       - name: Submit best archive (always-submit policy)
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           # The user requested unconditional submission of the highest-scoring

@@ -33,11 +33,6 @@ on:
         required: false
         default: "false"
         type: boolean
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
   schedule:
     - cron: "17 */6 * * *"
   push:
@@ -68,11 +63,6 @@ jobs:
     timeout-minutes: 350
 
     steps:
-      - name: Mask optional Kaggle token input
-        if: ${{ inputs.kaggle_token != '' }}
-        env:
-          TOKEN_INPUT: ${{ inputs.kaggle_token }}
-        run: echo "::add-mask::${TOKEN_INPUT}"
       - name: Checkout branch
         uses: actions/checkout@v4
         with:
@@ -97,7 +87,7 @@ jobs:
 
       - name: Guard KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -112,7 +102,7 @@ jobs:
 
       - name: Download competition inputs (kickmix, verifiers, sample submission)
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           PYTHONPATH=src python - <<'PY'
@@ -140,7 +130,7 @@ jobs:
 
       - name: Harvest top-scoring Kaggle code outputs
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           PYTHONPATH=src python -m vqcc.harvest \
@@ -178,7 +168,7 @@ jobs:
 
       - name: Verify harvested consensus archive (multi-salt, official verifiers)
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           if [ ! -f artifacts/harvest/submission.zip ]; then
@@ -196,7 +186,7 @@ jobs:
       - name: Build candidate pool from top-10 outputs (optional optimizers)
         if: github.event_name == 'schedule' || inputs.include_pipeline_build == true
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           OPT_FLAG=""
@@ -280,7 +270,7 @@ jobs:
       - name: Submit highest fully verified archive to Kaggle
         if: github.event_name == 'schedule' || inputs.submit == true
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           if [ ! -f artifacts/submission.zip ] || [ ! -f artifacts/verification_summary.json ]; then

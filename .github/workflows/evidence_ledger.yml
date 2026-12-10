@@ -38,11 +38,6 @@ on:
         required: false
         type: string
         default: "35.49916"
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
   push:
     branches:
       - "arena/80777b57-google-verifiable-quantum-circ"
@@ -62,11 +57,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
-      - name: Mask optional Kaggle token input
-        if: ${{ inputs.kaggle_token != '' }}
-        env:
-          TOKEN_INPUT: ${{ inputs.kaggle_token }}
-        run: echo "::add-mask::${TOKEN_INPUT}"
       - name: Checkout
         uses: actions/checkout@v4
         with:
@@ -90,7 +80,7 @@ jobs:
       - name: Harvest top-10 Kaggle code entries
         if: inputs.harvest_top10
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then

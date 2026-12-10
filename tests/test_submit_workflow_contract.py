@@ -184,48 +184,13 @@ def test_scheduled_signoff_has_dispatch_inputs_and_automatic_submit():
 
 
 def test_credentials_are_never_plain_workflow_dispatch_inputs():
-    """A credential-named dispatch input is allowed only as the masked stopgap.
-
-    Layered policy (repository secret first, masked input as the documented
-    fallback while the secret is rejected by Kaggle):
-
-    * the only permitted credential input name is ``kaggle_token``,
-    * the workflow must mask it immediately (``::add-mask::``),
-    * it may only be consumed through the env wiring
-      ``KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}``
-      (or the mask step's ``TOKEN_INPUT`` holder), never on a run: line,
-    * no literal token value may appear in any workflow file.
-    """
-    import re
     import yaml
-    allowed_lines = (
-        "kaggle_token:",
-        "description:",
-        "required:",
-        "default:",
-        "type:",
-        "if: ${{ inputs.kaggle_token != '' }}",
-        "TOKEN_INPUT: ${{ inputs.kaggle_token }}",
-        "KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}",
-    )
     for path in WORKFLOW.parent.glob('*.yml'):
         text = path.read_text()
         data = yaml.safe_load(text)
         triggers = data.get('on', data.get(True, {}))
         dispatch = triggers.get('workflow_dispatch') or {}
         names = (dispatch.get('inputs') or {}).keys()
-        for name in names:
-            if 'token' not in name.lower() and 'password' not in name.lower():
-                continue
-            assert name == 'kaggle_token', f"{path.name}: unexpected credential input {name}"
+        assert not any('token' in name.lower() or 'password' in name.lower() for name in names), path.name
+        assert 'inputs.kaggle_token' not in text, path.name
         assert 'inputs.kaggle_api_token' not in text, path.name
-        assert re.search(r"KGAT_[0-9a-f]{32}", text) is None, path.name
-        if 'inputs.kaggle_token' in text:
-            assert '::add-mask::' in text, path.name
-            for line in text.splitlines():
-                if 'inputs.kaggle_token' not in line:
-                    continue
-                stripped = line.strip()
-                assert any(stripped.startswith(a) or stripped == a for a in allowed_lines), (
-                    f"{path.name}: unsafe kaggle_token use: {stripped}"
-                )

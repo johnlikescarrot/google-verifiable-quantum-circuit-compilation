@@ -47,11 +47,6 @@ on:
         required: false
         default: ",private-1,private-2,private-3"
         type: string
-      kaggle_token:
-        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
-        required: false
-        default: ""
-        type: string
 
 permissions:
   contents: write
@@ -67,11 +62,6 @@ jobs:
     timeout-minutes: 355
 
     steps:
-      - name: Mask optional Kaggle token input
-        if: ${{ inputs.kaggle_token != '' }}
-        env:
-          TOKEN_INPUT: ${{ inputs.kaggle_token }}
-        run: echo "::add-mask::${TOKEN_INPUT}"
       - name: Checkout branch
         uses: actions/checkout@v4
         with:
@@ -96,7 +86,7 @@ jobs:
 
       - name: Guard KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -114,7 +104,7 @@ jobs:
 
       - name: Deep-download the top-N code entries + competition inputs
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           TOP_N: ${{ inputs.top_n }}
           AUX: ${{ inputs.download_aux_sources }}
         run: |
@@ -145,7 +135,7 @@ jobs:
 
       - name: Download the full competition bundle (kickmix + verifiers + chemistry)
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
           python - <<'PY'
@@ -268,7 +258,7 @@ jobs:
 
       - name: Upload the selected archive to Kaggle (always-submit, quota-aware)
         env:
-          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
           SUBMIT_REQUESTED: ${{ inputs.submit }}
         run: |
           set +e
