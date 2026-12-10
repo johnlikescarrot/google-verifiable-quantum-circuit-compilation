@@ -61,11 +61,14 @@ The repository's prior credential diagnostics reported HTTP 401 from Kaggle on 2
 
 The submission path must not bypass Stage-B/SHA checks. An invalid submission credential, spent daily quota, or duplicate refusal must be reported as a blocker rather than described as a successful Kaggle submission.
 
-## Next execution steps
+## Optimization / submission run and PR synchronization
 
-1. Run the existing `Arena Submit Pipeline` in `optimize` mode on this branch, with all four Stage-B salts, the full optimization budget, the user target `35.66331`, top-10 download enabled, and live submission enabled. Its selector must choose the highest fully verified archive from the new build and eligible Releases.
-2. Download the resulting `submission.zip` from its Release/artifact (not Git), inspect its archive members, and verify its SHA against the passing summary. Report the local worst-salt GM separately from the Kaggle result.
-3. Poll Kaggle to a terminal status if credentials and quota permit. Record the real ref and `publicScore`; if upload/authentication is rejected, persist the exact redacted failure and do not claim a score.
-4. Refresh PR ranking after the branch contains final evidence, open a PR only from this working branch, wait for checks, and merge that PR if repository rules allow. Do not attempt to merge already-closed historical PRs or push to another branch.
+`Arena Submit Pipeline` run **48465070934** was dispatched on this branch with `build_mode=optimize`, `budget_minutes=270`, `download_top10=true`, `download_aux_sources=true`, `submit=true`, the four Stage-B salts, and `target_gm=35.66331`. It will refresh the entry downloads, optimize, choose the highest fully verified build/Release archive, and attempt a quota-aware Kaggle submission. The run was queued at the time this checkpoint was written.
 
-**At this checkpoint no `submission.zip` has yet been produced by the current Actions run and no new Kaggle score is claimed.**
+The PR body links this evidence and the running Action so later state/results can be added to the same current-branch PR. After the run finishes:
+
+1. Download the resulting `submission.zip` from its Release/artifact (not Git), inspect its archive members, and verify its SHA against the passing summary. Report the local worst-salt GM separately from the Kaggle result.
+2. Poll Kaggle to a terminal status if credentials and quota permit. Record the real ref and `publicScore`; if upload/authentication is rejected, persist the exact redacted failure and do not claim a score.
+3. Refresh PR ranking after the branch contains final evidence, wait for PR checks, and merge this current-branch PR if repository rules allow. Do not attempt to merge already-closed historical PRs or push to another branch.
+
+**At this checkpoint the optimization/submission run has not yet produced its `submission.zip`; no new Kaggle score is claimed.**
