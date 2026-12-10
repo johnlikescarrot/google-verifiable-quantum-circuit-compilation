@@ -5,7 +5,7 @@ Context (see ``analysis/FRONTIER_PROBE.md``): the frontier archive's
 ~5.8x of legal headroom above its ``> 49.0`` acceptance floor, while
 ``error_1``/``error_2``/``E_gap`` all sit within ~1e-7 of their walls.  With
 ``E_gap`` floored, the cost factor ``lambda_eff = sqrt(E_gap(2 Lambda - E_gap))``
-scales like ``sqrt(Lambda)``, so carrying the whole 35.66331 gain on this
+scales like ``sqrt(Lambda)``, so carrying the whole historical 35.60678 gain on this
 benchmark needs ``Lambda: 282.42 -> 200.87`` (**-28.9 %**).
 
 This module answers the next question exactly: *is that -28.9 % reachable by
@@ -60,7 +60,7 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from vqcc import REF_COST
+from vqcc import REF_COST, TARGET_GM_SCORE
 from vqcc.frontier_probe import (
     E_GAP_FLOOR,
     INCUMBENT_RATIOS,
@@ -76,7 +76,7 @@ FRONTIER_LAMBDA_EFF = 46.861527858019585
 FRONTIER_LAMBDA = required_lambda_for(FRONTIER_LAMBDA_EFF, E_GAP_FLOOR) or 282.42488304144194
 
 
-def record_needs(target_gm: float = 35.66331) -> dict[str, Any]:
+def record_needs(target_gm: float = TARGET_GM_SCORE) -> dict[str, Any]:
     """`Lambda`-only recipe for the record, plus how much of it is a free lever."""
     targets = targets_for_gm(target_gm)
     needed_ratio = targets["single_benchmark_ratio_needed"]["dfthcsos"]
@@ -103,7 +103,7 @@ def record_needs(target_gm: float = 35.66331) -> dict[str, Any]:
     }
 
 
-def ceiling_from_lambda_only(target_gm: float = 35.66331) -> dict[str, Any]:
+def ceiling_from_lambda_only(target_gm: float = TARGET_GM_SCORE) -> dict[str, Any]:
     """Best GM reachable on this benchmark alone if ``Lambda -> floor``.
 
     ``lambda_eff`` is linear in the cost factor, so the ratio improvement is
@@ -172,7 +172,7 @@ def error2_sensitivity(
     }
 
 
-def verdict(target_gm: float = 35.66331) -> dict[str, Any]:
+def verdict(target_gm: float = TARGET_GM_SCORE) -> dict[str, Any]:
     needs = record_needs(target_gm)
     ceiling = ceiling_from_lambda_only(target_gm)
     sens = error2_sensitivity()
@@ -186,8 +186,8 @@ def verdict(target_gm: float = 35.66331) -> dict[str, Any]:
             needs["needed_lambda_reduction_pct"] > 100.0 * (1.0 - LAMBDA_FLOOR / FRONTIER_LAMBDA)
         ),
         "conclusion": (
-            "Lambda carries 5.76x headroom and a -28.9% cut is exactly sufficient "
-            "for 35.66331, so the lever is numerically sufficient but NOT reachable "
+            f"Lambda carries 5.76x headroom and a cut is required for {target_gm:.5f}, "
+            "so the lever is numerically sufficient but NOT reachable "
             "by perturbing the incumbent: the frontier's error_2 is pinned within "
             "5e-7 relative of its gate while sign/scale recombinations of w move the "
             "residual by tens of percent. The campaign must therefore re-solve the "
@@ -264,7 +264,7 @@ def render_markdown(report: dict[str, Any]) -> str:
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target-gm", type=float, default=35.66331)
+    parser.add_argument("--target-gm", type=float, default=TARGET_GM_SCORE)
     parser.add_argument("--report", default="analysis/LAMBDA_LEVER.md")
     parser.add_argument("--json-out", default="analysis/lambda_lever.json")
     parser.add_argument("--trials", type=int, default=200)

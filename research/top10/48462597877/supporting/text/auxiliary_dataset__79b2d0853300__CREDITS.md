@@ -17,17 +17,17 @@
 
   > DF-THC 11.2x: (8, 143, 44) table and loaders
   > Copyright 2026 marculera (Kaggle)
-  > 
+  >
   > Licensed under the Apache License, Version 2.0 (see LICENSE). The weights and words in submission.npz were trained and
   > rounded by us from the competition's FeMoCo Hamiltonian, with no public weights or tables. The arrays H1_I and
   > Hsym_lower are the hosts' fixed shifts, as published in the starter kit
   > (sohier/verifiable-circuit-compilation-starter-kit). No file here is copied from another dataset.
-  > 
+  >
   > The build rests on public work, credited below as ideas; no code or data of the people named ships here. Each source
   > keeps its own terms (some Apache-2.0, some "other"). The public code our pipeline adapts is Apache-2.0:
   > ahmedberatozer's group-compression notebook code, and the kernel-relation search in qwertykeypadapple's src/
   > (Apache-2.0 per its NOTICE.md).
-  > 
+  >
   > The table
   > - Seed: the clustered (8, 143, 45) seed of marculera/dfthc-compact-pipeline, built from the Hamiltonian; its NOTICE
   >   lists the public work it adapts. Everything after the seed is new here.
@@ -42,12 +42,12 @@
   >   gates: heliosli, busyaprime; a constrained refit at fixed words developed independently the same week and the
   >   alternating gauge rotations of his refit tool: James Barlow (manwithacat, Hedge Wizardry HW-03); zero-weight active
   >   sets: maoxin123.
-  > 
+  >
   > The words
   > - Coded low bits, one affine pattern per block of 16 addresses, on bit 0 of every word and in some circuits on bit 1
   >   too: somejoint (qcc-our-chemistry-b143-c60-xor2, Apache-2.0).
   > - Codes on XOR directions of the five words of a batch, at bits 1 and 2: ours.
-  > 
+  >
   > The loaders
   > - Signed Givens gauge (a word's top bit equals the bit below): kozykappa, Kozykorpesh and Sumit Chongder.
   > - Exact lookup emitter design: mrmeows (qcc-1375-open-circuits). ANF loading of the batch deltas: the banked QROM of
@@ -62,7 +62,7 @@
   >   pattern that lets a loader with five dirty words fit in 128 qubits, and the class count that showed our plans had
   >   room. Our layout program, cache scheduling and planner are our own code.
   > - Kernel-relation search in an earlier loader family: qwertykeypadapple.
-  > 
+  >
   > The hosts: the official verifier, kickmix and the starter kit.
 
 - **Organizers** — task definitions, verifiers and kickmix (Google Quantum AI / Qualtran, competition data).

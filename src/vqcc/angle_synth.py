@@ -55,6 +55,8 @@ from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
 
+from vqcc import TARGET_GM_SCORE
+
 # Verifier constants (``verifiers/dfthcsos/verify.py``).
 N_ORBITALS = 76
 KEEP_BITS = 10  # chi
@@ -72,7 +74,7 @@ INCUMBENT_GIVENS = 1950
 INCUMBENT_T_TOTAL = 12870
 INCUMBENT_Q_TOTAL = 405
 INCUMBENT_GM = 33.624847
-TARGET_GM = 35.66331
+TARGET_GM = TARGET_GM_SCORE
 
 
 # ---------------------------------------------------------------------------

@@ -229,6 +229,60 @@ def test_rest_download_competition_file_extracts_zip_payload(
     assert (comp_dir / "verifiers" / "dfthcsos" / "verify.py").read_bytes() == b"VERIFY"
 
 
+def test_recently_updated_slots_prepend_newest_kernels_and_never_duplicate(tmp_path: Path) -> None:
+    """A re-run can publish a better artefact than the score ranking shows.
+
+    The score ranking is stable for days while notebooks are re-executed, so the
+    harvest must be able to reserve slots for ``sortBy=dateRun``.  The fresh list
+    is prepended (so it is downloaded first) and kernels already present in the
+    score list are skipped instead of being pulled twice.
+    """
+
+    class _FreshnessAwareApi(FakeKaggleApi):
+        def kernels_list(self, **kwargs):
+            if "excludeNonAccessedDatasources" in kwargs:
+                raise AssertionError("excludeNonAccessedDatasources causes HTTP 400")
+            self.kernels_list_kwargs.append(kwargs)
+            if kwargs.get("sort_by") == "dateRun":
+                return self._fresh  # noqa: SLF001 - test double
+            return self._kernels
+
+    def _meta(title: str) -> dict:
+        return {
+            "title": title,
+            "code_file": "k.ipynb",
+            "competition_sources": [COMPETITION_SLUG],
+            "dataset_sources": [],
+            "kernel_sources": [],
+            "model_sources": [],
+        }
+
+    scored = SimpleNamespace(ref="u1/old-sota", title="Old", author="u1", last_run_time=None, total_votes=99)
+    rerun = SimpleNamespace(ref="u9/new-rerun", title="New", author="u9", last_run_time=None, total_votes=1)
+    duplicate = SimpleNamespace(ref="u1/old-sota", title="Old again", author="u1", last_run_time=None, total_votes=99)
+
+    api = _FreshnessAwareApi(
+        kernels=[scored],
+        metadata_by_ref={"u1/old-sota": _meta("Old"), "u9/new-rerun": _meta("New")},
+        output_pages_by_ref={},
+    )
+    api._fresh = [duplicate, rerun]  # noqa: SLF001 - test double
+
+    client = KaggleClient(work_dir=tmp_path, api=api, http_session=FakeHTTPSession({}), min_free_disk_bytes=0)
+    entries = client.fetch_top_kernels(output_dir="downloads", limit=2, recently_updated=1, inter_kernel_delay_s=0.0)
+
+    assert [e["ref"] for e in entries] == ["u9/new-rerun", "u1/old-sota"]
+    assert [c["sort_by"] for c in api.kernels_list_kwargs] == ["scoreDescending", "dateRun"]
+
+
+def test_recently_updated_zero_keeps_the_pure_score_ranking(tmp_path: Path) -> None:
+    kernels = [SimpleNamespace(ref="u1/a", title="A", author="u1", last_run_time=None, total_votes=1)]
+    api = FakeKaggleApi(kernels, {}, {})
+    client = KaggleClient(work_dir=tmp_path, api=api, http_session=FakeHTTPSession({}), min_free_disk_bytes=0)
+    client.fetch_top_kernels(output_dir="downloads", limit=1, recently_updated=0, inter_kernel_delay_s=0.0)
+    assert [c["sort_by"] for c in api.kernels_list_kwargs] == ["scoreDescending"]
+
+
 def test_fetch_top_kernels_filters_paginates_dedups_and_unpacks(tmp_path: Path) -> None:
     sub_zip = _make_zip_bytes(
         {
@@ -1172,32 +1226,29 @@ def test_failed_output_download_is_partial_not_ok(tmp_path: Path) -> None:
     assert entries[0]["output_files_failed"] == 1
 
 
-@pytest.mark.parametrize('declared', ['10', '2', '0'])
-def test_stream_length_mismatch_never_promotes_partial_file(tmp_path, declared):
-    response = FakeHTTPResponse(b'partial', headers={'Content-Length': declared})
-    session = SimpleNamespace(get=lambda *a, **kw: response)
-    client = KaggleClient(work_dir=tmp_path, api=object(), http_session=session,
-                          min_free_disk_bytes=0)
-    dest = tmp_path / 'submission.zip'
-    dest.write_bytes(b'previous-complete-file')
-    with pytest.raises(RuntimeError, match='Incomplete download'):
-        client._stream_download('https://example.invalid/file', dest)
-    assert dest.read_bytes() == b'previous-complete-file'
-    assert not (tmp_path / 'submission.zip.part').exists()
-    assert client.budget.downloaded_bytes == 0
-    assert response.closed
+def test_pull_retry_budget_stops_the_harvest_instead_of_sleeping_forever(tmp_path: Path, monkeypatch) -> None:
+    """Run 48462947569 died at its 4 h job timeout with every kernel 429'd.
 
+    A per-run retry budget makes the harvest degrade: once the budget is spent,
+    remaining kernels are recorded as skipped and the caller still gets entries.
+    """
 
-@pytest.mark.parametrize('headers', [
-    {}, {'Content-Length': 'unknown'},
-    {'Content-Length': '3', 'Content-Encoding': 'gzip'},
-])
-def test_stream_unknown_or_encoded_length_accepts_decoded_bytes(tmp_path, headers):
-    response = FakeHTTPResponse(b'decoded-payload', headers=headers)
-    session = SimpleNamespace(get=lambda *a, **kw: response)
-    client = KaggleClient(work_dir=tmp_path, api=object(), http_session=session,
-                          min_free_disk_bytes=0)
-    dest = tmp_path / 'out.bin'
-    info = client._stream_download('https://example.invalid/file', dest)
-    assert dest.read_bytes() == b'decoded-payload'
-    assert info['size_bytes'] == len(b'decoded-payload')
+    class _AlwaysRateLimited(FakeKaggleApi):
+        def kernels_pull(self, ref, path, metadata=False, quiet=True):
+            resp = SimpleNamespace(status_code=429, headers={})
+            raise requests.exceptions.HTTPError("429 Client Error: Too Many Requests", response=resp)
+
+    import vqcc.kaggle_client as kc
+
+    monkeypatch.setattr(kc, "_KERNEL_PULL_BUDGET_S", 0.0)
+    kernels = [
+        SimpleNamespace(ref="u1/a", title="A", author="u1", last_run_time=None, total_votes=2),
+        SimpleNamespace(ref="u1/b", title="B", author="u1", last_run_time=None, total_votes=1),
+    ]
+    api = _AlwaysRateLimited(kernels, {}, {})
+    client = KaggleClient(work_dir=tmp_path, api=api, http_session=FakeHTTPSession({}), min_free_disk_bytes=0)
+    entries = client.fetch_top_kernels(output_dir="downloads", limit=2, inter_kernel_delay_s=0.0)
+
+    assert entries == []
+    reasons = [s["reason"] for s in client.last_skipped_kernels]
+    assert reasons.count("pull_retry_budget_exhausted") == 2

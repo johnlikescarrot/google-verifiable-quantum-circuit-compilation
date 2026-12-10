@@ -34,8 +34,8 @@ def test_frontier_gm_matches_measured_archive() -> None:
 
 def test_required_multiplier_matches_record_arithmetic() -> None:
     mult = required_cost_product_multiplier(RECORD_GM)
-    assert mult == pytest.approx(1.1874, abs=5e-5)
-    assert 100.0 * (1.0 - 1.0 / mult) == pytest.approx(15.78, abs=0.02)
+    assert mult == pytest.approx(1.19310, abs=5e-5)
+    assert 100.0 * (1.0 - 1.0 / mult) == pytest.approx(16.18, abs=0.02)
 
 
 def test_lambda_eff_round_trip() -> None:
@@ -57,7 +57,7 @@ def test_frontier_lambda_eff_reproduced() -> None:
 
 def test_record_breaking_lambda_is_about_200() -> None:
     lam, margin = record_breaking_lambda()
-    assert lam == pytest.approx(200.87, abs=0.05)
+    assert lam == pytest.approx(198.99, abs=0.05)
     # The bisection returns the feasiest side of the switch-over (~1e-11 wide).
     assert margin == pytest.approx(0.0, abs=1e-8)
     assert not evaluate_lambda(lam).beats_record
