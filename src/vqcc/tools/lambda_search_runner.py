@@ -17,6 +17,8 @@ from pathlib import Path
 
 import numpy as np
 
+from vqcc import TARGET_GM_SCORE
+
 
 def fetch_bundle(output_dir: str = "downloads") -> dict:
     """Download the verifier/auth essentials through the proven client path."""
@@ -214,11 +216,11 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(info, indent=2))
         elif stage == "proxy":
             info = json.loads(Path("artifacts/lambda_inputs.json").read_text())
-            print(json.dumps(run_proxy(info["dfthcsos_dir"], 7, 35.60678), indent=2, default=str))
+            print(json.dumps(run_proxy(info["dfthcsos_dir"], 7, TARGET_GM_SCORE), indent=2, default=str))
         elif stage == "search":
             dfth = Path("artifacts/lambda_inputs.json")
             info = json.loads(dfth.read_text())
-            print(json.dumps(run_search(info["dfthcsos_dir"], 7, 35.60678, 10), indent=2))
+            print(json.dumps(run_search(info["dfthcsos_dir"], 7, TARGET_GM_SCORE, 10), indent=2))
         elif stage == "refit":
             info = json.loads(Path("artifacts/lambda_inputs.json").read_text())
             print(json.dumps(run_refit(info["dfthcsos_dir"], 7, "match"), indent=2))

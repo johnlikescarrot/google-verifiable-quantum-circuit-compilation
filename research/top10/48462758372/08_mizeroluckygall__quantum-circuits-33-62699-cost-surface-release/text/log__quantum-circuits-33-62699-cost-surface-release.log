@@ -1,0 +1,55 @@
+[{"stream_name":"stderr","time":8.242185501,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.242243282,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.242249853,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.242253551,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":9.056634418,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":9.05669364,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":9.056704231,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":9.056717074,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":10.565577438,"data":"submission.zip files among the inputs:\n"}
+,{"stream_name":"stdout","time":12.065693108,"data":"  7aab216b   167,560,654 bytes /kaggle/input/notebooks/atakanaldemir/qcc-cost-surface-and-phase-checks/submission.zip\n"}
+,{"stream_name":"stdout","time":12.065728731,"data":"\n"}
+,{"stream_name":"stdout","time":12.065733338,"data":"using /kaggle/input/notebooks/atakanaldemir/qcc-cost-surface-and-phase-checks/submission.zip\n"}
+,{"stream_name":"stdout","time":12.065737307,"data":"  dfthcsos/angle_k_0.kmb     49c4e5da ok\n"}
+,{"stream_name":"stdout","time":12.06574082,"data":"  dfthcsos/angle_k_1.kmb     a5b72e80 ok\n"}
+,{"stream_name":"stdout","time":12.065744701,"data":"  dfthcsos/angle_k_10.kmb    4ad6d886 ok\n"}
+,{"stream_name":"stdout","time":12.06574826,"data":"  dfthcsos/angle_k_11.kmb    ef41ba87 ok\n"}
+,{"stream_name":"stdout","time":12.065752032,"data":"  dfthcsos/angle_k_12.kmb    21c479b4 ok\n"}
+,{"stream_name":"stdout","time":12.065755736,"data":"  dfthcsos/angle_k_13.kmb    88502ccd ok\n"}
+,{"stream_name":"stdout","time":12.065759751,"data":"  dfthcsos/angle_k_14.kmb    0c795ad2 ok\n"}
+,{"stream_name":"stdout","time":12.065763366,"data":"  dfthcsos/angle_k_2.kmb     2273bfeb ok\n"}
+,{"stream_name":"stdout","time":12.065767319,"data":"  dfthcsos/angle_k_3.kmb     6621eac2 ok\n"}
+,{"stream_name":"stdout","time":12.06577085,"data":"  dfthcsos/angle_k_4.kmb     15a2330b ok\n"}
+,{"stream_name":"stdout","time":12.065774543,"data":"  dfthcsos/angle_k_5.kmb     a5ad530b ok\n"}
+,{"stream_name":"stdout","time":12.06577823,"data":"  dfthcsos/angle_k_6.kmb     29bf1b51 ok\n"}
+,{"stream_name":"stdout","time":12.065781803,"data":"  dfthcsos/angle_k_7.kmb     cdcf4aef ok\n"}
+,{"stream_name":"stdout","time":12.065785487,"data":"  dfthcsos/angle_k_8.kmb     7d534d59 ok\n"}
+,{"stream_name":"stdout","time":12.065789358,"data":"  dfthcsos/angle_k_9.kmb     9d40a82c ok\n"}
+,{"stream_name":"stdout","time":12.06579305,"data":"  dfthcsos/submission.npz    d93e4a85 ok\n"}
+,{"stream_name":"stdout","time":17.836963069,"data":"  dqi.kmb                    d856de9b ok\n"}
+,{"stream_name":"stdout","time":17.837003975000002,"data":"  invsqrt.kmb                19ac00a3 ok\n"}
+,{"stream_name":"stdout","time":18.184290979,"data":"all 18 files match his release hashes\n"}
+,{"stream_name":"stdout","time":18.184329854,"data":"submission.zip SHA-256: 7aab216b5870b025357b805140892531383f6f80f20f86a3a117fdc8b70e0221 (his published zip, byte for byte)\n"}
+,{"stream_name":"stdout","time":18.184335754,"data":"his record: status FRESH_TWO_SALTS_CHEMISTRY_AND_DQI_EXACT_V12_INVERSE | default-salt GM 33.53209277026758 | public projection [33.62698526606905, 33.62698964258582]\n"}
+,{"stream_name":"stdout","time":18.184361754,"data":"READY /kaggle/working/submission.zip 159.8 MiB\n"}
+,{"stream_name":"stdout","time":21.578418113,"data":"running the official dfthcsos verifier ...\n"}
+,{"stream_name":"stdout","time":49.236873431,"data":"dfthcsos {'status': 'PASS', 'score': 244220560.2421286, 'num_qubits': 405, 'toffoli_count': 12868.0, 'lambda_eff': 46.86149588070486, 'verified_shots': 78016}\n"}
+,{"stream_name":"stdout","time":49.236910593,"data":"  matches the known cost (244,220,560.24).\n"}
+,{"stream_name":"stdout","time":49.236917168,"data":"running the official invsqrt verifier ...\n"}
+,{"stream_name":"stdout","time":711.871369095,"data":"invsqrt {'status': 'PASS', 'score': 60127.786384860774, 'num_qubits': 36, 'toffoli_count': 1433.2505200833618, 'verified_shots': 200540928}\n"}
+,{"stream_name":"stdout","time":711.871499037,"data":"  matches the known cost (60,127.79).\n"}
+,{"stream_name":"stdout","time":711.871504041,"data":"running the official dqi verifier ...\n"}
+,{"stream_name":"stdout","time":990.799883642,"data":"dqi {'status': 'PASS', 'score': 307617949593.1564, 'num_qubits': 900, 'toffoli_count': 316113.7179296875, 'verified_shots': 102400, 'value_errors': 2, 'phase_errors': 0}\n"}
+,{"stream_name":"stdout","time":990.799934452,"data":"  matches Atakan Aldemir's run (307,617,949,593.16); the original 0af13d33 costs 305,026,837,208.25 at this salt (+0.8495%).\n"}
+,{"stream_name":"stdout","time":990.799941527,"data":"geometric mean of reference / cost at the default salt: 33.532093\n"}
+,{"stream_name":"stdout","time":990.799945962,"data":"the same with the original DQI 0af13d33 in its place: 33.626774\n"}
+,{"stream_name":"stdout","time":990.823866575,"data":"wrote /kaggle/working/NOTICE , /kaggle/working/SYED_ASAD_ALI_NOTICE and /kaggle/working/SOURCE_CREDITS.md\n"}
+,{"stream_name":"stderr","time":994.552457633,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":994.552496824,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":994.747671769,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":994.747706193,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":995.759941112,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":995.856078768,"data":"[NbConvertApp] Writing 32285 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":999.363308012,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":1000.066241384,"data":"[NbConvertApp] Writing 336049 bytes to __results__.html\n"}
+]

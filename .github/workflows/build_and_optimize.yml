@@ -33,7 +33,7 @@ on:
         type: string
         default: "0.0"
       target_gm:
-        description: "Record GM the gap report aims at (session threshold 35.66331)"
+        description: "Record GM the gap report aims at (active user target 35.66331)"
         required: false
         type: string
         default: "35.66331"
@@ -483,20 +483,6 @@ jobs:
             --out artifacts/gap_report.json || true
           cat analysis/GAP_REPORT.md >> "$GITHUB_STEP_SUMMARY" || true
 
-      - name: Prune prior verification-summary and submission-bundle artifacts
-        if: always() && github.ref == 'refs/heads/main' && hashFiles('artifacts/verification_summary.json') != ''
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          for ART_NAME in verification-summary submission-bundle; do
-            gh api --paginate "repos/${{ github.repository }}/actions/artifacts?name=${ART_NAME}" \
-              --jq '.artifacts[].id' | while read -r artifact_id; do
-                if [ -n "${artifact_id}" ]; then
-                  gh api -X DELETE "repos/${{ github.repository }}/actions/artifacts/${artifact_id}" || true
-                fi
-              done
-          done
-
       - name: Upload verification-summary artifact
         if: always() && hashFiles('artifacts/verification_summary.json') != ''
         uses: actions/upload-artifact@v4
@@ -506,7 +492,7 @@ jobs:
             artifacts/verification_summary.json
             artifacts/gap_report.json
             analysis/GAP_REPORT.md
-          retention-days: 1
+          retention-days: 7
           if-no-files-found: error
 
       - name: Upload chemistry-challenger evidence
@@ -538,7 +524,7 @@ jobs:
           GM_SCORE="$(python -c "import json; print(f\"{json.load(open('artifacts/verification_summary.json'))['worst_salt_gm_score']:.5f}\")")"
           ALL_PASS="$(python -c "import json; print(json.load(open('artifacts/verification_summary.json'))['all_salts_pass'])")"
           TAG="candidate-${SHA12}"
-          NOTES="Automated build candidate ${SHA12} | worst_salt_gm_score=${GM_SCORE} | all_salts_pass=${ALL_PASS}"
+          NOTES="Automated build candidate ${SHA12} | source_run=${GITHUB_RUN_ID} | worst_salt_gm_score=${GM_SCORE} | all_salts_pass=${ALL_PASS}"
           if [ -f analysis/GAP_REPORT.md ]; then
             NOTES="$(printf '%s\n\n---\n%s' "${NOTES}" "$(head -n 40 analysis/GAP_REPORT.md)")"
           fi

@@ -32,6 +32,11 @@ on:
         required: false
         default: "7"
         type: string
+      brot_candidates:
+        description: "Coarser rotation word widths to re-quantize and refit (e.g. '6,5'; empty = keep words fixed)"
+        required: false
+        default: "6,5"
+        type: string
 
 permissions:
   contents: write
@@ -194,7 +199,7 @@ jobs:
           print("baseline dfthcsos costs:", costs)
           PY
 
-      - name: Run fixed-word loader sweep and four-salt verification
+      - name: Run fixed-word + word-width loader sweep and four-salt verification
         env:
           MAX_MINUTES: ${{ inputs.max_minutes || '60' }}
         run: |
@@ -208,6 +213,7 @@ jobs:
             --max-seconds "${MAX_SECONDS}" \
             --verify-budget-seconds 7200 \
             --incumbent-gm 33.62501924877879 \
+            --brot-candidates "${{ inputs.brot_candidates }}" \
             2>&1 | tee artifacts/loader_sweep.log
           RC=${PIPESTATUS[0]}
           if [ ! -f artifacts/loader_sweep/loader_sweep_report.json ]; then
