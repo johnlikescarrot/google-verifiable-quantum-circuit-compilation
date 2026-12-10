@@ -107,3 +107,59 @@ gh workflow run "DF-THC Fixed-Word Loader Sweep" \
 
 Roughly 70 minutes of runner time, of which the `brot` sweep is a small part; the rest
 is the competition bundle and the four-salt verification of the fallback archive.
+
+---
+
+## Addendum: the `J` lever is measured too, and it is already optimal
+
+The same run priced the batch-size sweep (`run_loader_jsweep`) over `J = 1..8`. Every
+candidate recovered the word table bit-exactly (`status: PASS`), so this is a pure
+cost comparison with no accuracy question:
+
+| `J` | Toffoli (mean/pass) | modelled `dfthcsos` cost |
+| ---: | ---: | ---: |
+| 1 | 24 300 | 542 759 535 |
+| 2 | 18 696 | 451 994 247 |
+| 3 | 16 500 | **419 996 714** |
+| 4 | 15 732 | 413 191 948 |
+| **5** | **14 940** | **405 427 833** ← minimum |
+| 6 | 16 562 | 443 751 113 |
+| 7 | 17 578 | 471 239 722 |
+| 8 | 20 308 | 533 611 505 |
+
+`J = 5` — the shipped `batch_size` — is the minimum, and the curve is shallow but
+unambiguous on both sides.
+
+This refutes the second "free" lever. `analysis/STUDY_AND_CEILING_2026-12-09.md` §9
+argued that `J: 5 → 3` was `−3.46 %` on `dfthcsos` cost **with zero accuracy risk**,
+on the grounds that reducing the loader width leaves `angle_words`, `U`, `W`, `H2_I`,
+`Λ` and `E_gap` untouched. The accuracy claim is true — every `J` recovers the same
+words — but the cost claim has the sign backwards: `J = 3` is `+3.6 %` **worse**
+(`419 996 714` vs `405 427 833`), because halving the batch size raises the Toffoli
+count from `14 940` to `16 500`, which more than offsets the smaller `J·brot`
+persistent register. Shrinking `Q_total` by `2·brot = 14` qubits cannot pay for
+`+1 560` Toffolis when the cost is `λ_eff · T_total · Q_total`.
+
+## Consequence: every cheap lever is now closed by measurement
+
+| lever | kind | verdict | evidence |
+| :-- | :-- | :-- | :-- |
+| `dfthcsos` `brot` 7→6 | accuracy trade | **closed** — `error_2` 44× over wall | this run |
+| `dfthcsos` `brot` 7→5 | accuracy trade | **closed** — `error_2` 81× over wall | this run |
+| `dfthcsos` `J` 5→3 | claimed free | **closed** — 3.6 % worse, not better | this run |
+| `dfthcsos` `λ_eff` refit | numerical | closed earlier — every route measured worse | `analysis/W_JOINT_LEVER_2026-12-08.md` |
+| `invsqrt` Q 36→30 | resynthesis | closed earlier — shipped compact synthesiser is 22.7× worse | `analysis/COMPACT_PROBE.md` |
+| **`dqi` Q 900→840** | re-scheduling | **open — and alone** | models `35.2077`, below target |
+
+One unresolved gap: the reference-family `J` sweep was skipped with
+`reason: "no finite lambda_eff"` because the sweep runs with `run_refit=False`, so the
+ANF-family numbers above are the only `J` pricing available. Enabling the SLSQP refit
+would let the *shipped* reference family be priced at each `J`; given that `J = 5`
+already minimises the ANF family and the two constructions share the same word table,
+a different conclusion there is unlikely, but it is unmeasured rather than settled.
+
+The arithmetic consequence is the important one: `dqi` Q→840 alone gives `35.2077`,
+which is **below** `35.66331`. With the `brot` and `J` rows dead, the repository has
+no combination of known levers that reaches the leaderboard top. A record now requires
+a new `dqi` decoder schedule *and* an independent gain from somewhere else — a real
+circuit, not a re-parameterization.
