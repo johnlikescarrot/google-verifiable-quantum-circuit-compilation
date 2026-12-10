@@ -2,20 +2,20 @@
   "schema": 1,
   "competition": "google-verifiable-quantum-circuit-compilation",
   "competition_id": 161954,
-  "manifest_fetched_at_utc": "2026-12-10T03:27:44.979551+00:00",
+  "manifest_fetched_at_utc": "2026-12-10T03:44:30.110772+00:00",
   "query": {
     "sortBy": "scoreDescending",
     "excludeNonAccessedDatasources": true,
     "limit": 10
   },
   "entry_count": 10,
-  "file_count": 319,
-  "logical_bytes": 13944585562,
-  "unique_file_count": 128,
-  "unique_bytes": 2549497252,
+  "file_count": 302,
+  "logical_bytes": 12933443312,
+  "unique_file_count": 129,
+  "unique_bytes": 2560768840,
   "missing_file_count": 0,
   "role_counts": {
-    "auxiliary_dataset": 18,
+    "auxiliary_dataset": 1,
     "competition_input": 18,
     "log": 10,
     "metadata": 10,
@@ -24,7 +24,7 @@
     "unpacked_submission": 162
   },
   "role_bytes": {
-    "auxiliary_dataset": 1022413838,
+    "auxiliary_dataset": 11271588,
     "competition_input": 131626054,
     "log": 89108,
     "metadata": 11785,
@@ -32,150 +32,14 @@
     "output": 3591106531,
     "unpacked_submission": 9195149753
   },
-  "supporting_file_count": 36,
+  "supporting_file_count": 19,
   "supporting_files": [
     {
       "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_0.kmb",
-      "name": "angle_k_0.kmb",
-      "size_bytes": 461984,
-      "sha256": "5bca5b7a58ae80089e03bf8783ed163392e353bef1d5cf0b2fe5e08b708a37dc",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_1.kmb",
-      "name": "angle_k_1.kmb",
-      "size_bytes": 461260,
-      "sha256": "afe31dc6d40fa28b8f9c8f65d7b6fc887301cd45ac1316aafecd086a5a765cfd",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_10.kmb",
-      "name": "angle_k_10.kmb",
-      "size_bytes": 327237,
-      "sha256": "4ad6d88632e14af9146c3e895b52f54646a4b89c02567b4a5e1e26dd4ca0e4a2",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_11.kmb",
-      "name": "angle_k_11.kmb",
-      "size_bytes": 460957,
-      "sha256": "afe2d900f55bf0e259653df9a1656d41f1ff866ec8ba5941c946de044da224af",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_12.kmb",
-      "name": "angle_k_12.kmb",
-      "size_bytes": 341666,
-      "sha256": "21c479b4f8dbd4cd1fac4c8bc67b1b600207e06eefe6947eef06b76bd1b7445e",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_13.kmb",
-      "name": "angle_k_13.kmb",
-      "size_bytes": 326757,
-      "sha256": "88502ccdbb2195003a6440a5f906e8293270a0875954212d7469362086060e15",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_14.kmb",
-      "name": "angle_k_14.kmb",
-      "size_bytes": 326605,
-      "sha256": "0c795ad2435783b5279f2bbc912b6a6b58358a8067d9738f11fed8b6ad8866c4",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_2.kmb",
-      "name": "angle_k_2.kmb",
-      "size_bytes": 338560,
-      "sha256": "2273bfebe81d52c20016b2a86d12456c8bdd941c540e0b24b769fdbc090eaef6",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_3.kmb",
-      "name": "angle_k_3.kmb",
-      "size_bytes": 330913,
-      "sha256": "6621eac21cddfff6b4e86e788a9e8feef1c59b2760df5e3a7b14a4f5aa3f10c1",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_4.kmb",
-      "name": "angle_k_4.kmb",
-      "size_bytes": 334041,
-      "sha256": "15a2330bf1c0cc04a708c3f01c909ff63eb5841fed7e73b83d59163052b155a2",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_5.kmb",
-      "name": "angle_k_5.kmb",
-      "size_bytes": 460897,
-      "sha256": "f896c00de0edacae474de61a318a09ef4a9b4e009f1012088609ecb1d391c329",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_6.kmb",
-      "name": "angle_k_6.kmb",
-      "size_bytes": 341278,
-      "sha256": "29bf1b51036385e7d99ed81113912c29630f2aff7c8afeefec4fdf1a93f5ed9a",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_7.kmb",
-      "name": "angle_k_7.kmb",
-      "size_bytes": 463886,
-      "sha256": "2537d3fa0f328ba7a974719b6dddfa39368dfb485d799767e9805973118a3fbd",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_8.kmb",
-      "name": "angle_k_8.kmb",
-      "size_bytes": 338912,
-      "sha256": "7d534d5933291ba6d32cc2972b9f50f45d8b6b590f6ee0498781b9879812a03b",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_9.kmb",
-      "name": "angle_k_9.kmb",
-      "size_bytes": 330782,
-      "sha256": "9d40a82c915fffaefa8ea27ec80958451f560897d5f9a389d5da268add4ce176",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/submission.npz",
-      "name": "submission.npz",
-      "size_bytes": 1855560,
-      "sha256": "b324f7ea853eea2a1cbb56e799875edd67be472b9c05e495bc257370499433cb",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dqi.kmb",
-      "name": "dqi.kmb",
-      "size_bytes": 1014611760,
-      "sha256": "d856de9bbe021afad4a9f86698dc5966fcc1d2de575bd5933ee51a8bf1222f01",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/invsqrt.kmb",
-      "name": "invsqrt.kmb",
-      "size_bytes": 300783,
-      "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
+      "path": "downloads/datasets/maoxin123__qcc-dqi-392k-toffoli-decoder/dqi.kmb.xz",
+      "name": "dqi.kmb.xz",
+      "size_bytes": 11271588,
+      "sha256": "8449cfc87366ab3ff4eaf632d653fd88507ee1155c46ac92b818c24ccd9c9a55",
       "status": "ok"
     },
     {
@@ -327,10 +191,10 @@
     {
       "kind": "datasets",
       "ref": "ozertuu/quantum-sim-linalg-cache",
-      "status": "ok",
+      "status": "error",
       "reason": null,
-      "total_bytes": 1022413838,
-      "file_count": 18
+      "total_bytes": null,
+      "file_count": 0
     },
     {
       "kind": "datasets",
@@ -367,10 +231,10 @@
     {
       "kind": "datasets",
       "ref": "maoxin123/qcc-dqi-392k-toffoli-decoder",
-      "status": "error",
+      "status": "ok",
       "reason": null,
-      "total_bytes": null,
-      "file_count": 0
+      "total_bytes": 11271588,
+      "file_count": 1
     },
     {
       "kind": "datasets",
@@ -679,7 +543,7 @@
     {
       "kind": "kernels",
       "ref": "maoxin123/lb-25-14-public-frontier-refit-chem-weights",
-      "status": "error",
+      "status": "ok",
       "reason": null,
       "total_bytes": null,
       "file_count": 0
@@ -695,7 +559,7 @@
     {
       "kind": "kernels",
       "ref": "yoyobar/lb-22-99-invsqrt-101-62-qubits",
-      "status": "error",
+      "status": "ok",
       "reason": null,
       "total_bytes": null,
       "file_count": 0
@@ -751,7 +615,7 @@
     {
       "kind": "kernels",
       "ref": "maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders",
-      "status": "error",
+      "status": "ok",
       "reason": null,
       "total_bytes": null,
       "file_count": 0
