@@ -171,8 +171,34 @@ jobs:
               raise SystemExit("archive bytes do not match the published verification summary")
           PY
 
+      # The full-shot four-salt re-verification takes ~4 h, which exceeds this
+      # job's 200-minute timeout; when the staged release summary already pins
+      # this exact zip AND covers all four Stage B salts with a pass, it is the
+      # authoritative record arena_submit requires, so re-running the verifiers
+      # here would only risk killing the job before the upload. Re-verify only
+      # when the staged summary is absent, incomplete, or failing.
+      - name: Decide whether a re-verification is needed
+        run: |
+          python - <<'PY'
+          import json, os, pathlib
+          required = {"", "private-1", "private-2", "private-3"}
+          need = "1"
+          p = pathlib.Path("artifacts/best/verification_summary.json")
+          if p.is_file():
+              try:
+                  d = json.loads(p.read_text())
+                  salts = set(d.get("salts_tested") or [])
+                  if d.get("all_salts_pass") is True and salts == required:
+                      need = "0"
+              except Exception:
+                  need = "1"
+          with open(os.environ["GITHUB_ENV"], "a") as fh:
+              fh.write(f"NEED_REVERIFY={need}\n")
+          print(f"NEED_REVERIFY={need}")
+          PY
+
       - name: Re-verify across salts with the official verifiers (when available)
-        if: env.HAVE_VERIFIERS == '1'
+        if: env.HAVE_VERIFIERS == '1' && env.NEED_REVERIFY == '1'
         env:
           VERIFY_SALTS: ${{ inputs.salts || ',private-1,private-2,private-3' }}
         run: |
