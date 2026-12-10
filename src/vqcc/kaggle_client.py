@@ -74,9 +74,17 @@ KAGGLE_DATA_RETRY: dict[str, float] = {
 # `kernels_pull` is the most aggressively rate-limited Kaggle endpoint. A single
 # 429 during a top-N harvest must retry with a long backoff rather than abort
 # the run, otherwise parallel workflows starve each other of the top-10 data.
-_KERNEL_PULL_ATTEMPTS = 7
+_KERNEL_PULL_ATTEMPTS = int(os.environ.get("VQCC_KERNEL_PULL_ATTEMPTS", "7"))
 _KERNEL_PULL_BASE_DELAY_S = 10.0
 _KERNEL_PULL_MAX_DELAY_S = 180.0
+
+# A pool of ~10 kernels x 7 attempts with a 180 s ceiling is ~35 minutes of pure
+# sleeping, which is how an archive run died at its 4-hour job timeout with every
+# kernel skipped by HTTP 429 (run 48462947569, 2026-12-10).  The retry budget is
+# therefore per *run*, not per kernel: once it is spent, the remaining kernels are
+# recorded as skipped instead of slept on, so the harvest always reaches its
+# analysis stage with whatever it managed to pull.
+_KERNEL_PULL_BUDGET_S = float(os.environ.get("VQCC_KERNEL_PULL_BUDGET_S", "900"))
 
 #: Base URL of the REST API the Bearer header authenticates against.
 KAGGLE_REST_ROOT = "https://www.kaggle.com/api/v1"
@@ -1040,6 +1048,7 @@ class KaggleClient:
 
         entries: list[dict[str, Any]] = []
         skipped: list[dict[str, Any]] = []
+        pull_budget_left_s = _KERNEL_PULL_BUDGET_S
         try:
             for item in raw_kernels:
                 if len(entries) >= limit:
@@ -1057,6 +1066,19 @@ class KaggleClient:
                 # workflows harvest at once. Retry patiently with a growing
                 # backoff, and record/degrade instead of aborting the whole
                 # harvest when one kernel stays unavailable.
+                if pull_budget_left_s <= 0:
+                    skipped.append(
+                        {
+                            "ref": ref,
+                            "reason": "pull_retry_budget_exhausted",
+                            "error": (
+                                f"per-run retry budget of {_KERNEL_PULL_BUDGET_S:.0f}s spent on HTTP 429; "
+                                "not attempted"
+                            ),
+                        }
+                    )
+                    continue
+                pull_t0 = time.monotonic()
                 try:
                     _retry_kaggle_call(
                         lambda r=ref, p=str(probe_dir): api.kernels_pull(r, path=p, metadata=True, quiet=True),
@@ -1076,6 +1098,8 @@ class KaggleClient:
                     print(f"::warning::skipping kernel {ref}: {type(exc).__name__}: {exc}")
                     shutil.rmtree(probe_dir, ignore_errors=True)
                     continue
+                finally:
+                    pull_budget_left_s -= (time.monotonic() - pull_t0)
                 meta_file = probe_dir / "kernel-metadata.json"
                 if not meta_file.exists():
                     continue

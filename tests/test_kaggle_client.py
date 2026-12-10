@@ -1224,3 +1224,31 @@ def test_failed_output_download_is_partial_not_ok(tmp_path: Path) -> None:
     assert entries[0]["output_status"] == "partial_output"
     assert entries[0]["output_files_listed"] == 1
     assert entries[0]["output_files_failed"] == 1
+
+
+def test_pull_retry_budget_stops_the_harvest_instead_of_sleeping_forever(tmp_path: Path, monkeypatch) -> None:
+    """Run 48462947569 died at its 4 h job timeout with every kernel 429'd.
+
+    A per-run retry budget makes the harvest degrade: once the budget is spent,
+    remaining kernels are recorded as skipped and the caller still gets entries.
+    """
+
+    class _AlwaysRateLimited(FakeKaggleApi):
+        def kernels_pull(self, ref, path, metadata=False, quiet=True):
+            resp = SimpleNamespace(status_code=429, headers={})
+            raise requests.exceptions.HTTPError("429 Client Error: Too Many Requests", response=resp)
+
+    import vqcc.kaggle_client as kc
+
+    monkeypatch.setattr(kc, "_KERNEL_PULL_BUDGET_S", 0.0)
+    kernels = [
+        SimpleNamespace(ref="u1/a", title="A", author="u1", last_run_time=None, total_votes=2),
+        SimpleNamespace(ref="u1/b", title="B", author="u1", last_run_time=None, total_votes=1),
+    ]
+    api = _AlwaysRateLimited(kernels, {}, {})
+    client = KaggleClient(work_dir=tmp_path, api=api, http_session=FakeHTTPSession({}), min_free_disk_bytes=0)
+    entries = client.fetch_top_kernels(output_dir="downloads", limit=2, inter_kernel_delay_s=0.0)
+
+    assert entries == []
+    reasons = [s["reason"] for s in client.last_skipped_kernels]
+    assert reasons.count("pull_retry_budget_exhausted") == 2
