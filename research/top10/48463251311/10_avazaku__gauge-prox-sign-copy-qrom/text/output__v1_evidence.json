@@ -1,0 +1,184 @@
+{
+  "provenance": "Recorded full-strength verification from scored V1 363276934, not new receipts from this guide.",
+  "scored_version": 363276934,
+  "competition_public_score": 22.70105,
+  "scored_url": "https://www.kaggle.com/code/avazaku/gauge-prox-sign-copy-qrom?scriptVersionId=363276934",
+  "archive_sha256": "b93803b45ed3a6fb58acd57fec9625b3b69f8dc12824f7edf6ff9c7298cf9a86",
+  "candidate_factor_sha256": "f984ba30bfd9922bf941a5cece9360ad1302b9b01aa34877376abdd1fa39aabe",
+  "arm_numerical": {
+    "Leader V12": {
+      "error_1": 0.015829993101724494,
+      "error_2": 0.01999880580061988,
+      "Lambda": 305.662648282956,
+      "E_SOS": -22144.188252197284,
+      "E_gap": 3.914902197284391,
+      "lambda_eff": 48.76425214813735,
+      "gap_in_domain": true
+    },
+    "Transferred V1": {
+      "error_1": 0.019999500000032495,
+      "error_2": 0.019998805800619718,
+      "Lambda": 305.6030297887952,
+      "E_SOS": -22144.18825219743,
+      "E_gap": 3.9149021974299103,
+      "lambda_eff": 48.75946560932907,
+      "gap_in_domain": true
+    },
+    "One-pass continuation": {
+      "error_1": 0.019999500000032762,
+      "error_2": 0.019998805800619593,
+      "Lambda": 305.6029808488932,
+      "E_SOS": -22144.18825219743,
+      "E_gap": 3.9149021974299103,
+      "lambda_eff": 48.759461679939456,
+      "gap_in_domain": true
+    },
+    "Alternating continuation": {
+      "error_1": 0.01999950000005807,
+      "error_2": 0.01999880580061959,
+      "Lambda": 305.6029615153548,
+      "E_SOS": -22144.188252197448,
+      "E_gap": 3.9149021974481,
+      "lambda_eff": 48.759460127760185,
+      "gap_in_domain": true
+    }
+  },
+  "receipts": [
+    {
+      "salt": "avazaku-gauge-prox-resume-a-20261028",
+      "task": "chemistry",
+      "arm": "source",
+      "shots": 78080,
+      "cost": 341914455.0768369,
+      "status": "PASS"
+    },
+    {
+      "salt": "avazaku-gauge-prox-resume-a-20261028",
+      "task": "chemistry",
+      "arm": "transfer",
+      "shots": 78080,
+      "cost": 341880893.8770595,
+      "status": "PASS"
+    },
+    {
+      "salt": "avazaku-gauge-prox-resume-a-20261028",
+      "task": "chemistry",
+      "arm": "candidate",
+      "shots": 78080,
+      "cost": 341880855.4426008,
+      "status": "PASS"
+    },
+    {
+      "salt": "avazaku-gauge-prox-resume-b-20261028",
+      "task": "chemistry",
+      "arm": "source",
+      "shots": 78080,
+      "cost": 341914455.0768369,
+      "status": "PASS"
+    },
+    {
+      "salt": "avazaku-gauge-prox-resume-b-20261028",
+      "task": "chemistry",
+      "arm": "transfer",
+      "shots": 78080,
+      "cost": 341880893.8770595,
+      "status": "PASS"
+    },
+    {
+      "salt": "avazaku-gauge-prox-resume-b-20261028",
+      "task": "chemistry",
+      "arm": "candidate",
+      "shots": 78080,
+      "cost": 341880855.4426008,
+      "status": "PASS"
+    },
+    {
+      "salt": "avazaku-gauge-prox-resume-a-20261028",
+      "task": "invsqrt",
+      "shots": 200540928,
+      "cost": 102664.27207072523,
+      "status": "PASS",
+      "value_errors": null,
+      "phase_errors": null
+    },
+    {
+      "salt": "avazaku-gauge-prox-resume-a-20261028",
+      "task": "dqi",
+      "shots": 102400,
+      "cost": 414781422722.8263,
+      "status": "PASS",
+      "value_errors": 0,
+      "phase_errors": 0
+    },
+    {
+      "salt": "avazaku-gauge-prox-resume-b-20261028",
+      "task": "invsqrt",
+      "shots": 200540928,
+      "cost": 102664.28122380942,
+      "status": "PASS",
+      "value_errors": null,
+      "phase_errors": null
+    },
+    {
+      "salt": "avazaku-gauge-prox-resume-b-20261028",
+      "task": "dqi",
+      "shots": 102400,
+      "cost": 414781258570.9601,
+      "status": "PASS",
+      "value_errors": 0,
+      "phase_errors": 0
+    }
+  ],
+  "history": {
+    "One-pass continuation": {
+      "seconds": 64.43953342100002,
+      "pair_cap": 60,
+      "proximal_cap": 60,
+      "points": [
+        {
+          "seconds": 64.43597221800002,
+          "lambda_eff": 48.759461679943676
+        }
+      ]
+    },
+    "Alternating continuation": {
+      "seconds": 83.51438171399997,
+      "pair_cap": 60,
+      "proximal_cap": 60,
+      "points": [
+        {
+          "seconds": 21.704827822000027,
+          "lambda_eff": 48.75946409902369
+        },
+        {
+          "seconds": 42.71550875899999,
+          "lambda_eff": 48.75946284174859
+        },
+        {
+          "seconds": 64.09272094299996,
+          "lambda_eff": 48.759461268294274
+        },
+        {
+          "seconds": 83.51071261999999,
+          "lambda_eff": 48.759460127764406
+        }
+      ]
+    }
+  },
+  "negative_counterexample": {
+    "k": 0,
+    "initial_target": [
+      128,
+      0,
+      0,
+      0,
+      0
+    ],
+    "addresses": 1220,
+    "value_errors": 1220,
+    "phase_errors": 618,
+    "expected_to_fail": true
+  },
+  "fresh_at_v1_receipts": 10,
+  "body_gram_defect": 1.0547118733938987e-15
+}
