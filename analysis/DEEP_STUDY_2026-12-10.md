@@ -235,3 +235,36 @@ Two conclusions that the numbers force:
   benchmarks**, which is an engineering effort (days of `kickmix` work per
   benchmark), not a packaging change. This session's honest attempt is lever 1,
   whose ceiling *is* the record and whose test costs no Kaggle slot.
+
+## 8. Exact engineering targets for `35.66331` (new derivation)
+
+The repository's `score_model.plan_for_target` reports a single *multiplier*
+(`0.8381` per task when one benchmark carries the whole gap). That is enough to
+rank levers but not enough to brief a circuit rewrite. Converting the multiplier
+into the physical quantities the verifier measures, at the incumbent
+`λ_eff = 46.8615` and `Q_total = 405`:
+
+| Route | Physical target | Now | Needed | Change |
+| :--- | :--- | ---: | ---: | ---: |
+| `dfthcsos` alone | `T_total` | 12 870 | **10 787** | −2 083 gates (−16.2 %) |
+| `dfthcsos` alone | `ANGLE_k` Toffoli **per pass** | 3 224 (6 448 over `U_T·U_T†`) | **2 183** | **−32.3 %** |
+| `dqi` alone | decoder `T` | 316 116 | **264 952** | −16.2 % |
+| `invsqrt` alone | cost | 60 127.8 | **50 395.4** | −16.2 % |
+| `invsqrt` alone | `Q` at fixed per-qubit workload | 36 | **30.2** | 6 qubits |
+| `invsqrt` alone | per-qubit workload `(CCX + T/4)` | 1 670.2 | **1 399.9** | −16.2 % |
+
+Shared-cost versions of the same gap (`m = 1.19312` in the cost product):
+
+| Number of benchmarks that share the cut | Cost cut per benchmark | Comment |
+| ---: | ---: | :--- |
+| 1 | 16.19 % | the table above |
+| 2 | **8.46 %** each | the realistic shape of a record attempt |
+| 3 | 5.72 % each | requires three independent structural wins |
+
+The `dfthcsos` row is the important one: because the loader is half of
+`T_total`, a `−16.2 %` total needs a `−32.3 %` loader, and the incumbent loader
+is already an optimal-QROM tree over a **saturated** word table (ones density
+`0.9991`, so dead-entry alignment has nothing to drop —
+`analysis/circuit_anatomy.json`). That is why the measured `ANF`/linear-predictor
+family in `optimizers/dfthcsos_opt.py` is the only credible route, and why this
+session dispatches it as a real test rather than another re-packaging run.
