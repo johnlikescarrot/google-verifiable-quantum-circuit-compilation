@@ -57,7 +57,17 @@ on:
       salts:
         description: "Comma-separated verification salts (first one ranks)"
         required: false
-        default: ",private-1,private-2"
+        default: ",private-1,private-2,private-3"
+        type: string
+      max_verifies:
+        description: "Max dfthcsos families to verify in Stage 1 (pre-screened)"
+        required: false
+        default: "8"
+        type: string
+      brot_sweep:
+        description: "Optional comma-separated dfthcsos brot targets (e.g. '6,5')"
+        required: false
+        default: ""
         type: string
       dqi_shots:
         description: "DQI shots for verification (official basis is 102400)"
@@ -85,7 +95,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: wide-harvest
+  group: wide-harvest-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -237,6 +247,7 @@ jobs:
           python -m vqcc.dataset_fetch \
             --work-dir . \
             --datasets "${{ inputs.datasets }}" \
+            --from-harvest-report harvest/harvest_report.json \
             --max-source-gb "${{ inputs.max_source_gb }}" \
             --max-total-gb "${{ inputs.max_total_gb }}" \
             --max-seconds "${{ inputs.dataset_seconds }}" \
@@ -279,11 +290,14 @@ jobs:
             --out-zip artifacts/submission.zip \
             --summary-out artifacts/verification_summary.json \
             --max-portfolios "${{ inputs.max_portfolios }}" \
+            --max-verifies-per-task "${{ inputs.max_verifies }}" \
+            --brot-sweep "${{ inputs.brot_sweep }}" \
             --salts "${{ inputs.salts }}" \
             --stage-a-shots-x 64 \
             --stage-a-dqi-shots "${{ inputs.dqi_shots }}" \
             --stage-a-dfth-shots 4 \
             --budget-minutes "${{ inputs.budget_minutes }}" \
+            --realtime-log artifacts/portfolio_realtime.log \
             --extra-root downloads/datasets \
             --extra-root downloads/kernels
 
@@ -368,6 +382,7 @@ jobs:
             artifacts/submission.zip
             artifacts/verification_summary.json
             artifacts/portfolio_search.json
+            artifacts/portfolio_realtime.log
             artifacts/submission_result.json
             analysis/DATASET_FETCH.json
             analysis/DATASET_INVENTORY.json

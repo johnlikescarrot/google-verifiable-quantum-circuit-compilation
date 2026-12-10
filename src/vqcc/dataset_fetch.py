@@ -95,18 +95,55 @@ def fetch(
     return receipt
 
 
+def refs_from_harvest_report(report_path: Path | str) -> list[str]:
+    """Extract deduplicated dataset refs discovered across harvested kernel metadata."""
+    p = Path(report_path)
+    if not p.is_file():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    seen: set[str] = set()
+    ordered: list[str] = []
+    for entry in data.get("entries") or data.get("kernels") or []:
+        if not isinstance(entry, dict):
+            continue
+        ds_list = (entry.get("data_sources") or {}).get("datasets") or []
+        for ref in ds_list:
+            s = str(ref or "").strip()
+            if s and "/" in s and s not in seen:
+                seen.add(s)
+                ordered.append(s)
+    return ordered
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Download named public circuit datasets")
     ap.add_argument("--work-dir", default=".")
     ap.add_argument("--output-dir", default="downloads")
-    ap.add_argument("--datasets", required=True, help="Comma-separated dataset refs (owner/slug)")
+    ap.add_argument("--datasets", default="", help="Comma-separated dataset refs (owner/slug)")
+    ap.add_argument(
+        "--from-harvest-report",
+        default="",
+        help="Optional harvest_report.json path to also fetch datasets referenced by harvested kernels",
+    )
     ap.add_argument("--max-source-gb", type=float, default=8.0, help="Per-dataset size cap in GiB")
     ap.add_argument("--max-total-gb", type=float, default=12.0, help="Total download cap in GiB")
     ap.add_argument("--max-seconds", type=float, default=3600.0)
     ap.add_argument("--out", default="analysis/DATASET_FETCH.json")
     args = ap.parse_args(list(argv) if argv is not None else None)
 
-    refs = [r for r in (args.datasets or "").split(",") if r.strip()]
+    refs = [r.strip() for r in (args.datasets or "").split(",") if r.strip()]
+    if args.from_harvest_report:
+        hr_path = Path(args.from_harvest_report)
+        if not hr_path.is_absolute():
+            hr_path = Path(args.work_dir) / hr_path
+        for ref in refs_from_harvest_report(hr_path):
+            if ref not in refs:
+                refs.append(ref)
+    if not refs:
+        ap.error("Provide --datasets or --from-harvest-report with at least one dataset ref")
     max_source = int(args.max_source_gb * 1024**3)
     max_total = max(int(args.max_total_gb * 1024**3), DEFAULT_MAX_TOTAL_BYTES if max_source > DEFAULT_MAX_TOTAL_BYTES else 0)
     receipt = fetch(

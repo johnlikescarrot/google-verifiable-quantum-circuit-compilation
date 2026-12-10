@@ -13,6 +13,7 @@ Targets the quadratic Q^2 * T cost scaling of the Reed-Solomon MBUC decoder:
 from __future__ import annotations
 
 import gc
+import heapq
 import os
 import random
 import shutil
@@ -122,13 +123,219 @@ def commute_disjoint_gates(
     return out, swaps_done
 
 
-def optimize_dqi_kmx_lines(lines: Sequence[str]) -> tuple[list[str], dict[str, Any]]:
-    """Apply gate cancellation and ancilla compaction to DQI .kmx lines."""
+def _window_ancilla_cost(
+    anc_per_gate: Sequence[tuple[int, ...]],
+) -> tuple[int, int]:
+    """Return ``(peak_live_ancillas, sum_of_spans)`` within a gate sequence."""
+    first: dict[int, int] = {}
+    last: dict[int, int] = {}
+    for idx, anc in enumerate(anc_per_gate):
+        for a in anc:
+            if a not in first:
+                first[a] = idx
+            last[a] = idx
+    if not first:
+        return 0, 0
+    events: dict[int, int] = {}
+    span_sum = 0
+    for a, s in first.items():
+        e = last[a]
+        span_sum += e - s
+        events[s] = events.get(s, 0) + 1
+        events[e + 1] = events.get(e + 1, 0) - 1
+    cur = 0
+    peak = 0
+    for pos in sorted(events):
+        cur += events[pos]
+        if cur > peak:
+            peak = cur
+    return peak, span_sum
+
+
+def reschedule_window_min_ancilla(
+    window_items: Sequence[tuple[str, str, tuple[str, ...], str, tuple[int, ...], tuple[str, ...]]],
+    protected_qubits: set[int] | frozenset[int],
+) -> list[tuple[str, str, tuple[str, ...], str, tuple[int, ...], tuple[str, ...]]]:
+    """Topologically reschedule disjoint quantum gates to minimize peak live ancillas.
+
+    Every edge ``u -> v`` between gates sharing any qubit is strictly preserved, and
+    the caller guarantees the window contains only unconditioned pure-quantum gates
+    (no barriers, measurements, classical-bit writes, or inline ``if`` conditions).
+    Therefore every topological ordering implements the exact same unitary operator.
+    The rescheduled order is returned only if ``(peak_live, span_sum)`` strictly
+    improves over the original window order.
+    """
+    n = len(window_items)
+    if n < 3 or not protected_qubits:
+        return list(window_items)
+
+    anc_per_gate: list[tuple[int, ...]] = []
+    anc_counts: dict[int, int] = {}
+    for item in window_items:
+        qids_t = item[4]
+        seen: list[int] = []
+        for q in qids_t:
+            if q not in protected_qubits and q not in seen:
+                seen.append(q)
+                anc_counts[q] = anc_counts.get(q, 0) + 1
+        anc_per_gate.append(tuple(seen))
+
+    if len(anc_counts) <= 1:
+        return list(window_items)
+
+    orig_cost = _window_ancilla_cost(anc_per_gate)
+    if orig_cost[0] <= 1:
+        return list(window_items)
+
+    # Build exact qubit-dependency DAG
+    last_on_q: dict[int, int] = {}
+    preds = [0] * n
+    succs: list[list[int]] = [[] for _ in range(n)]
+    for i, item in enumerate(window_items):
+        qids_t = item[4]
+        if len(qids_t) == 1:
+            q = qids_t[0]
+            p = last_on_q.get(q)
+            if p is not None:
+                succs[p].append(i)
+                preds[i] += 1
+            last_on_q[q] = i
+        else:
+            seen_p: set[int] = set()
+            for q in qids_t:
+                p = last_on_q.get(q)
+                if p is not None and p not in seen_p:
+                    seen_p.add(p)
+                    succs[p].append(i)
+                    preds[i] += 1
+                last_on_q[q] = i
+
+    rem_uses = dict(anc_counts)
+    active: set[int] = set()
+    scheduled_flags = [False] * n
+    waiting_on_anc: dict[int, list[int]] = {}
+    heap: list[tuple[int, int, int, int, int]] = []
+    version = [0] * n
+
+    def _priority(node: int) -> tuple[int, int, int, int]:
+        anc = anc_per_gate[node]
+        if not anc:
+            return (0, 0, 0, node)
+        opens = 0
+        retires = 0
+        min_rem = 1_000_000_000
+        for a in anc:
+            rem = rem_uses[a]
+            if a in active:
+                if rem == 1:
+                    retires += 1
+            else:
+                opens += 1
+            if rem < min_rem:
+                min_rem = rem
+        return (opens, -retires, min_rem, node)
+
+    def _push_ready(node: int) -> None:
+        version[node] += 1
+        p0, p1, p2, p3 = _priority(node)
+        heapq.heappush(heap, (p0, p1, p2, p3, version[node]))
+        for a in anc_per_gate[node]:
+            waiting_on_anc.setdefault(a, []).append(node)
+
+    for i in range(n):
+        if preds[i] == 0:
+            _push_ready(i)
+
+    order: list[int] = []
+    while heap:
+        _, _, _, node, ver = heapq.heappop(heap)
+        if scheduled_flags[node] or ver != version[node]:
+            continue
+        scheduled_flags[node] = True
+        order.append(node)
+
+        recheck_anc: set[int] = set()
+        for a in anc_per_gate[node]:
+            was_active = a in active
+            rem = rem_uses[a] - 1
+            rem_uses[a] = rem
+            if rem == 0:
+                if was_active:
+                    active.discard(a)
+                recheck_anc.add(a)
+            else:
+                if not was_active:
+                    active.add(a)
+                    recheck_anc.add(a)
+                if rem == 1:
+                    recheck_anc.add(a)
+
+        for succ in succs[node]:
+            preds[succ] -= 1
+            if preds[succ] == 0:
+                _push_ready(succ)
+
+        for a in recheck_anc:
+            waiters = waiting_on_anc.get(a)
+            if not waiters:
+                continue
+            still_waiting: list[int] = []
+            for w in waiters:
+                if not scheduled_flags[w]:
+                    version[w] += 1
+                    p0, p1, p2, p3 = _priority(w)
+                    heapq.heappush(heap, (p0, p1, p2, p3, version[w]))
+                    still_waiting.append(w)
+            waiting_on_anc[a] = still_waiting
+
+    if len(order) != n:
+        return list(window_items)
+
+    new_cost = _window_ancilla_cost([anc_per_gate[idx] for idx in order])
+    if new_cost < orig_cost:
+        return [window_items[idx] for idx in order]
+    return list(window_items)
+
+
+def optimize_dqi_kmx_lines(
+    lines: Sequence[str],
+    *,
+    reschedule_window: int = 512,
+) -> tuple[list[str], dict[str, Any]]:
+    """Apply gate rescheduling, self-inverse cancellation, and ancilla compaction to DQI .kmx lines."""
     clean = [l.strip() for l in lines if l.strip()]
     if has_z_pow(clean):
         raise ValueError("Z_POW gates are forbidden in Benchmark II (DQI).")
 
-    cancelled, gates_removed = cancel_adjacent_self_inverse_lines(clean)
+    protected = detect_syndrome_qubits(clean)
+    working = clean
+    if reschedule_window > 0 and protected:
+        rescheduled: list[str] = []
+        sched_buf: list[tuple[str, str, tuple[str, ...], str, tuple[int, ...], tuple[str, ...]]] = []
+        flush_ops = _STREAM_FLUSH_OPS
+
+        def _flush_sched() -> None:
+            if sched_buf:
+                ordered = reschedule_window_min_ancilla(sched_buf, protected)
+                rescheduled.extend(item[0] for item in ordered)
+                sched_buf.clear()
+
+        for raw in working:
+            op, args, cond = parse_kmx_line(raw)
+            if not op:
+                continue
+            if cond or op in flush_ops:
+                _flush_sched()
+                rescheduled.append(raw)
+                continue
+            qids_t = tuple(extract_qubit_indices(args))
+            sched_buf.append((raw, op, tuple(args), cond, qids_t, ()))
+            if len(sched_buf) >= reschedule_window:
+                _flush_sched()
+        _flush_sched()
+        working = rescheduled
+
+    cancelled, gates_removed = cancel_adjacent_self_inverse_lines(working)
     protected = detect_syndrome_qubits(cancelled)
     compacted, q_before, q_after = compact_ancilla_qubits(
         cancelled, protected_qubits=protected if protected else None
@@ -206,17 +413,20 @@ def stream_optimize_dqi_kmx_file(
     kmx_out: Path | str,
     *,
     window_size: int = 64,
+    reschedule_window: int = 512,
     unlink_input: bool = False,
     reset_aware: bool = True,
 ) -> dict[str, Any]:
-    """Two-pass disk-backed streaming gate cancellation and ancilla compaction for DQI .kmx files.
+    """Two-pass disk-backed streaming gate rescheduling, cancellation, and ancilla compaction.
 
     Pass 1 streams `kmx_in` line-by-line using lightweight string splitting, runs
-    bounded-window self-inverse gate cancellation, collects `REGISTER` /
-    `APPEND_TO_REGISTER` declarations (resolving protected `S*` syndrome qubits after
-    Pass 1 completes), and records qubit live intervals + `PUSH_CONDITION` /
-    `POP_CONDITION` scopes only on evicted/emitted lines. Writes surviving lines to a
-    temporary Pass-1 file and unlinks `kmx_in` (when `unlink_input=True`) before Pass 2.
+    bounded-window topological min-live-ancilla rescheduling (disjoint pure-quantum
+    gates) followed by bounded-window self-inverse gate cancellation, collects
+    `REGISTER` / `APPEND_TO_REGISTER` declarations (resolving protected `S*`
+    syndrome qubits), and records qubit live intervals + `PUSH_CONDITION` /
+    `POP_CONDITION` scopes (including clean-entry block resets) on emitted lines.
+    Writes surviving lines to a temporary Pass-1 file and unlinks `kmx_in`
+    (when `unlink_input=True`) before Pass 2.
 
     Pass 2 computes exact greedy interval coloring on non-`S*` ancillas and streams
     the Pass-1 file line-by-line to `kmx_out` with remapped `q<id>` tokens.
@@ -232,11 +442,16 @@ def stream_optimize_dqi_kmx_file(
 
     reg_names: dict[str, str] = {}
     reg_qubits: dict[str, list[int]] = {}
+    protected_so_far: set[int] = set()
     current_reg: str | None = None
 
     all_qubits: set[int] = set()
     cond_stack: list[int] = []
     block_touches: dict[int, set[int]] = {}
+    block_clean_entry: dict[int, bool] = {}
+    block_last_reset: dict[int, bool] = {}
+    block_nested = False
+    pop_resets: dict[int, list[int]] = {}
     first_use: dict[int, int] = {}
     last_use: dict[int, int] = {}
     gen: dict[int, int] = {}
@@ -245,10 +460,12 @@ def stream_optimize_dqi_kmx_file(
     emitted_idx = 0
     lines_in = 0
     gates_removed = 0
+    windows_rescheduled = 0
     q_to_id: dict[str, int] = {}
 
     # Window entries: (stripped_line, canon_op, canon_args, cond_suffix, qids_tuple, cbits_tuple)
     window: list[tuple[str, str, tuple[str, ...], str, tuple[int, ...], tuple[str, ...]]] = []
+    sched_buf: list[tuple[str, str, tuple[str, ...], str, tuple[int, ...], tuple[str, ...]]] = []
 
     flush_ops = _STREAM_FLUSH_OPS
     self_inv_ops = SELF_INVERSE_OPS
@@ -265,12 +482,18 @@ def stream_optimize_dqi_kmx_file(
                 qids_t: tuple[int, ...],
                 has_cond: bool = False,
             ) -> None:
-                nonlocal emitted_idx
+                nonlocal emitted_idx, block_nested
                 p1_write(f"{line_str}\n")
                 idx = emitted_idx
                 emitted_idx += 1
 
                 if op_name == "PUSH_CONDITION":
+                    if not cond_stack:
+                        block_clean_entry.clear()
+                        block_last_reset.clear()
+                        block_nested = False
+                    else:
+                        block_nested = True
                     cond_stack.append(idx)
                     block_touches[idx] = set()
                     return
@@ -285,6 +508,15 @@ def stream_optimize_dqi_kmx_file(
                                 last_use[q] = idx
                             if cond_stack:
                                 block_touches[cond_stack[-1]].add(q)
+                        if reset_aware and not cond_stack:
+                            for q_phys, was_clean in block_clean_entry.items():
+                                if was_clean and block_last_reset.get(q_phys, False):
+                                    gen[q_phys] = gen.get(q_phys, 0) + 1
+                                    used_in_cur_gen.discard(q_phys)
+                                    pop_resets.setdefault(idx, []).append(q_phys)
+                            block_clean_entry.clear()
+                            block_last_reset.clear()
+                            block_nested = False
                     return
                 if op_name == "REGISTER" or op_name == "APPEND_TO_REGISTER":
                     if qids_t:
@@ -297,7 +529,18 @@ def stream_optimize_dqi_kmx_file(
                 if reset_aware:
                     if cond_stack:
                         cur_block = block_touches[cond_stack[-1]]
+                        is_depth1 = len(cond_stack) == 1 and not block_nested
                         for q in qids_t:
+                            if is_depth1:
+                                if q not in block_clean_entry:
+                                    block_clean_entry[q] = q not in used_in_cur_gen
+                                block_last_reset[q] = (
+                                    not has_cond
+                                    and (op_name == "HMR" or op_name == "R")
+                                    and q == qids_t[0]
+                                )
+                            else:
+                                block_last_reset[q] = False
                             used_in_cur_gen.add(q)
                             vq = (gen.get(q, 0) << 24) | q
                             if vq not in first_use or idx < first_use[vq]:
@@ -332,7 +575,83 @@ def stream_optimize_dqi_kmx_file(
                                 first_use[q] = idx
                             last_use[q] = idx
 
+            def _push_to_cancel_window(
+                item: tuple[str, str, tuple[str, ...], str, tuple[int, ...], tuple[str, ...]],
+            ) -> None:
+                nonlocal gates_removed
+                stripped_i, op_i, args_i, cond_i, qids_i, cbits_i = item
+                if op_i not in self_inv_ops:
+                    window.append((stripped_i, op_i, args_i, cond_i, qids_i, cbits_i))
+                    if len(window) > window_size:
+                        ev_raw, ev_op, _, ev_cond, ev_qids, _ = window.pop(0)
+                        _emit_line(ev_raw, ev_op, ev_qids, bool(ev_cond))
+                    return
+
+                n_args_i = len(args_i)
+                c_op = "CX" if op_i == "CNOT" else op_i
+                if n_args_i == 2 and (c_op == "CZ" or c_op == "SWAP"):
+                    a0, a1 = args_i[0], args_i[1]
+                    c_args: tuple[str, ...] = (a0, a1) if a0 <= a1 else (a1, a0)
+                elif n_args_i == 3:
+                    a0, a1, a2 = args_i[0], args_i[1], args_i[2]
+                    if c_op == "CCX":
+                        c_args = (a0, a1, a2) if a0 <= a1 else (a1, a0, a2)
+                    elif c_op == "CSWAP":
+                        c_args = (a0, a1, a2) if a1 <= a2 else (a0, a2, a1)
+                    elif c_op == "CCZ":
+                        c_args = tuple(sorted(args_i))
+                    else:
+                        c_args = args_i
+                else:
+                    c_args = args_i
+
+                matched_idx = -1
+                for idx in range(len(window) - 1, -1, -1):
+                    _, p_op, p_args, p_cond, p_qids, p_cbits = window[idx]
+                    if p_op == c_op and p_args == c_args and p_cond == cond_i:
+                        matched_idx = idx
+                        break
+                    overlap = False
+                    for q in qids_i:
+                        if q in p_qids:
+                            overlap = True
+                            break
+                    if overlap:
+                        break
+                    if cbits_i and p_cbits and p_op not in self_inv_ops:
+                        c_overlap = False
+                        for b in cbits_i:
+                            if b in p_cbits:
+                                c_overlap = True
+                                break
+                        if c_overlap:
+                            break
+
+                if matched_idx >= 0:
+                    window.pop(matched_idx)
+                    gates_removed += 2
+                else:
+                    window.append((stripped_i, c_op, c_args, cond_i, qids_i, cbits_i))
+                    if len(window) > window_size:
+                        ev_raw, ev_op, _, ev_cond, ev_qids, _ = window.pop(0)
+                        _emit_line(ev_raw, ev_op, ev_qids, bool(ev_cond))
+
+            def _flush_sched() -> None:
+                nonlocal windows_rescheduled
+                if not sched_buf:
+                    return
+                if reschedule_window > 0 and protected_so_far:
+                    ordered = reschedule_window_min_ancilla(sched_buf, protected_so_far)
+                    if ordered != sched_buf:
+                        windows_rescheduled += 1
+                else:
+                    ordered = sched_buf
+                for item in ordered:
+                    _push_to_cancel_window(item)
+                sched_buf.clear()
+
             def _flush_window() -> None:
+                _flush_sched()
                 for ev_raw, ev_op, _, ev_cond, ev_qids, _ in window:
                     _emit_line(ev_raw, ev_op, ev_qids, bool(ev_cond))
                 window.clear()
@@ -358,6 +677,8 @@ def stream_optimize_dqi_kmx_file(
                         current_reg = reg_id
                         reg_names[reg_id] = reg_name
                         reg_qubits.setdefault(reg_id, [])
+                        if reg_name.startswith("S"):
+                            protected_so_far.update(reg_qubits[reg_id])
                     _emit_line(stripped, op, ())
                     continue
 
@@ -373,6 +694,8 @@ def stream_optimize_dqi_kmx_file(
                             qids_reg = (qid,)
                             if target_reg is not None:
                                 reg_qubits.setdefault(target_reg, []).append(qid)
+                                if reg_names.get(target_reg, "").startswith("S"):
+                                    protected_so_far.add(qid)
                     _emit_line(stripped, op, qids_reg)
                     continue
 
@@ -419,62 +742,13 @@ def stream_optimize_dqi_kmx_file(
                     _emit_line(stripped, op, qids_t, bool(cond))
                     continue
 
-                if op not in self_inv_ops:
-                    c_op, c_args = op, tuple(args)
-                    window.append((stripped, c_op, c_args, cond, qids_t, cbits_t))
-                    if len(window) > window_size:
-                        ev_raw, ev_op, _, ev_cond, ev_qids, _ = window.pop(0)
-                        _emit_line(ev_raw, ev_op, ev_qids, bool(ev_cond))
-                    continue
-
-                # Inline canonical key for common self-inverse gates
-                n_args = len(args)
-                c_op = "CX" if op == "CNOT" else op
-                if n_args == 2 and (c_op == "CZ" or c_op == "SWAP"):
-                    a0, a1 = args[0], args[1]
-                    c_args = (a0, a1) if a0 <= a1 else (a1, a0)
-                elif n_args == 3:
-                    a0, a1, a2 = args[0], args[1], args[2]
-                    if c_op == "CCX":
-                        c_args = (a0, a1, a2) if a0 <= a1 else (a1, a0, a2)
-                    elif c_op == "CSWAP":
-                        c_args = (a0, a1, a2) if a1 <= a2 else (a0, a2, a1)
-                    elif c_op == "CCZ":
-                        c_args = tuple(sorted(args))
-                    else:
-                        c_args = tuple(args)
+                if cond or reschedule_window <= 0:
+                    _flush_sched()
+                    _push_to_cancel_window((stripped, op, tuple(args), cond, qids_t, cbits_t))
                 else:
-                    c_args = tuple(args)
-                matched_idx = -1
-                for idx in range(len(window) - 1, -1, -1):
-                    _, p_op, p_args, p_cond, p_qids, p_cbits = window[idx]
-                    if p_op == c_op and p_args == c_args and p_cond == cond:
-                        matched_idx = idx
-                        break
-                    overlap = False
-                    for q in qids_t:
-                        if q in p_qids:
-                            overlap = True
-                            break
-                    if overlap:
-                        break
-                    if cbits_t and p_cbits and p_op not in self_inv_ops:
-                        c_overlap = False
-                        for b in cbits_t:
-                            if b in p_cbits:
-                                c_overlap = True
-                                break
-                        if c_overlap:
-                            break
-
-                if matched_idx >= 0:
-                    window.pop(matched_idx)
-                    gates_removed += 2
-                else:
-                    window.append((stripped, c_op, c_args, cond, qids_t, cbits_t))
-                    if len(window) > window_size:
-                        ev_raw, ev_op, _, ev_cond, ev_qids, _ = window.pop(0)
-                        _emit_line(ev_raw, ev_op, ev_qids, bool(ev_cond))
+                    sched_buf.append((stripped, op, tuple(args), cond, qids_t, cbits_t))
+                    if len(sched_buf) >= reschedule_window:
+                        _flush_sched()
 
             _flush_window()
 
@@ -505,6 +779,8 @@ def stream_optimize_dqi_kmx_file(
             os.replace(pass1_path, out_p)
             return {
                 "gates_cancelled": gates_removed,
+                "windows_rescheduled": windows_rescheduled,
+                "pop_resets": len(pop_resets),
                 "qubits_before": 0,
                 "qubits_after": 0,
                 "protected_syndrome_qubits": len(protected),
@@ -521,6 +797,8 @@ def stream_optimize_dqi_kmx_file(
             os.replace(pass1_path, out_p)
             return {
                 "gates_cancelled": gates_removed,
+                "windows_rescheduled": windows_rescheduled,
+                "pop_resets": len(pop_resets),
                 "qubits_before": orig_num_qubits,
                 "qubits_after": orig_num_qubits,
                 "protected_syndrome_qubits": len(protected),
@@ -580,6 +858,8 @@ def stream_optimize_dqi_kmx_file(
             os.replace(pass1_path, out_p)
             return {
                 "gates_cancelled": gates_removed,
+                "windows_rescheduled": windows_rescheduled,
+                "pop_resets": len(pop_resets),
                 "qubits_before": orig_num_qubits,
                 "qubits_after": orig_num_qubits,
                 "protected_syndrome_qubits": len(protected),
@@ -589,10 +869,26 @@ def stream_optimize_dqi_kmx_file(
             }
 
         any_remapped = any((vq & 0xFFFFFF) != new_q for vq, new_q in remap.items())
+        if not any_remapped and windows_rescheduled == 0:
+            os.replace(pass1_path, out_p)
+            return {
+                "gates_cancelled": gates_removed,
+                "windows_rescheduled": windows_rescheduled,
+                "pop_resets": len(pop_resets),
+                "qubits_before": orig_num_qubits,
+                "qubits_after": new_num_qubits,
+                "protected_syndrome_qubits": len(protected),
+                "lines_in": lines_in,
+                "lines_out": emitted_idx,
+                **peak_info,
+            }
+
         if not any_remapped:
             os.replace(pass1_path, out_p)
             return {
                 "gates_cancelled": gates_removed,
+                "windows_rescheduled": windows_rescheduled,
+                "pop_resets": len(pop_resets),
                 "qubits_before": orig_num_qubits,
                 "qubits_after": new_num_qubits,
                 "protected_syndrome_qubits": len(protected),
@@ -633,10 +929,13 @@ def stream_optimize_dqi_kmx_file(
                 cond_depth = 0
                 p2_gen: dict[int, int] = {}
                 p2_used: set[int] = set()
+                p2_idx = 0
                 for raw in p1_fh:
                     line = raw.rstrip("\r\n")
                     if not line:
                         continue
+                    cur_idx = p2_idx
+                    p2_idx += 1
                     tokens = line.split()
                     op = tokens[0]
                     if op == "PUSH_CONDITION":
@@ -646,6 +945,10 @@ def stream_optimize_dqi_kmx_file(
                     if op == "POP_CONDITION":
                         if cond_depth > 0:
                             cond_depth -= 1
+                        if not cond_depth and cur_idx in pop_resets:
+                            for rq in pop_resets[cur_idx]:
+                                p2_gen[rq] = p2_gen.get(rq, 0) + 1
+                                p2_used.discard(rq)
                         p2_write(f"{line}\n")
                         continue
                     if op in unmapped_ops:
@@ -696,6 +999,8 @@ def stream_optimize_dqi_kmx_file(
         os.replace(pass2_tmp, out_p)
         return {
             "gates_cancelled": gates_removed,
+            "windows_rescheduled": windows_rescheduled,
+            "pop_resets": len(pop_resets),
             "qubits_before": orig_num_qubits,
             "qubits_after": new_num_qubits,
             "protected_syndrome_qubits": len(protected),

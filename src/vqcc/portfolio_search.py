@@ -350,6 +350,153 @@ def stage_components(
     return stage_dir
 
 
+def _stage_dfthcsos_component(comp: Component, stage_root: Path) -> Path:
+    """Return a canonical `dfthcsos/` directory (`submission.npz` + `angle_k_<k>.kmb`).
+
+    Dataset families live in flat directories with prefixed filenames like
+    ``dfthcsos__submission.npz`` and ``dfthcsos__angle_k_0.kmb``.  The official
+    ``dfthcsos/verify.py`` requires canonical names, so we stage a clean view
+    before verifying or brot-sweeping.
+    """
+    is_canonical = (
+        (comp.npz_name or "submission.npz") == "submission.npz"
+        and (comp.path / "submission.npz").is_file()
+        and all(
+            f.parent == comp.path and f.name == (canonical_member_name(f.name) or f.name)
+            for f in comp.files
+        )
+    )
+    if is_canonical:
+        return comp.path
+
+    dest = stage_root / comp.key[:16].replace(":", "_")
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(comp.path / (comp.npz_name or "submission.npz"), dest / "submission.npz")
+    for index, angle in enumerate(comp.files):
+        target_name = canonical_member_name(angle.name) or f"angle_k_{index}.kmb"
+        if not target_name.startswith("angle_k_"):
+            target_name = f"angle_k_{index}.kmb"
+        shutil.copy2(angle, dest / target_name)
+    return dest
+
+
+def _prescreen_dfthcsos_pool(
+    pool: Mapping[str, Component],
+    *,
+    verifiers_dir: Path,
+    kickmix_dir: Path | str | None,
+    stage_root: Path,
+) -> list[tuple[str, Component, dict[str, Any]]]:
+    """Cheaply score and rank all `dfthcsos` families before official verification.
+
+    Sorting purely by `-score_hint` silently drops dataset families (`score_hint=0.0`)
+    when `--max-verifies-per-task` is smaller than the pool.  This pre-screener
+    computes exact static resource costs (`T_total * Q_total`) and, when
+    `FeMoCo76o113e.fcidump` is available, exact `DFTHCModel` feasibility &
+    `lambda_eff` in ~0.3s per family with zero shot simulation.
+    """
+    fcidump = verifiers_dir / "dfthcsos" / "FeMoCo76o113e.fcidump"
+    has_fcidump = fcidump.is_file()
+    entries: list[tuple[tuple[int, float, float, str], str, Component, dict[str, Any]]] = []
+
+    for key, comp in pool.items():
+        meta: dict[str, Any] = {"feasible": True, "predicted_cost": float("inf")}
+        try:
+            staged = _stage_dfthcsos_component(comp, stage_root)
+            meta["staged_path"] = str(staged)
+            import numpy as np
+
+            npz_path = staged / "submission.npz"
+            with np.load(npz_path, allow_pickle=False) as z:
+                u = np.asarray(z["U"])
+                w = np.asarray(z["W"], dtype=np.float64)
+                h2 = np.asarray(z["H2_I"], dtype=np.float64)
+                edges = np.asarray(z["tree_edges"], dtype=np.int64) if "tree_edges" in z.files else None
+                words = np.asarray(z["angle_words"], dtype=np.int64) if "angle_words" in z.files else None
+            src_brot = int(u.shape[2])
+
+            angle_files = sorted(
+                [p for p in staged.iterdir() if p.is_file() and _is_angle(p.name)],
+                key=lambda p: int("".join(ch for ch in p.stem if ch.isdigit()) or -1),
+            )
+            loader_j, _max_q, layout_src = _loader_layout(
+                angle_files, brot=src_brot, kickmix_dir=kickmix_dir
+            )
+            meta["brot"] = src_brot
+            meta["batch_size"] = loader_j
+            meta["layout_source"] = layout_src
+
+            tof_per_pass: float | None = None
+            try:
+                from vqcc.optimizers import import_kickmix
+
+                km = import_kickmix(kickmix_dir)
+                fam = [km.Circuit.from_file(str(p), format="auto") for p in angle_files]
+                tof_per_pass = float(sum(int(c.operation_statistics().num_toffoli_like) for c in fam))
+                meta["angles_toffoli_per_pass"] = tof_per_pass
+            except Exception:
+                pass
+
+            lam_eff = 46.86153
+            feasible = True
+            if has_fcidump and edges is not None and words is not None:
+                try:
+                    vdir_str = str(verifiers_dir)
+                    if vdir_str not in sys.path:
+                        sys.path.insert(0, vdir_str)
+                    from dfthcsos.scoreinfra.dfthc_math import reconstruct_u_vectors  # type: ignore
+                    from dfthcsos.verify import load_inputs  # type: ignore
+                    from vqcc.optimizers.dfthcsos_opt import DFTHCModel
+
+                    inputs = load_inputs(npz_path)
+                    u_all = reconstruct_u_vectors(words / float(1 << (src_brot - 1)), edges)
+                    model = DFTHCModel.from_verifier_inputs(inputs, u_all)
+                    ev = model.evaluate(w, h2, eps_smooth=0.0)
+                    feasible = bool(
+                        ev["gap_in_domain"]
+                        and math.isfinite(float(ev["lambda_eff"]))
+                        and float(ev["error_1"]) <= 0.020
+                        and float(ev["error_2"]) <= 0.020
+                        and float(ev["E_gap"]) >= 3.914898
+                        and float(ev["Lambda"]) >= 49.0
+                    )
+                    lam_eff = float(ev["lambda_eff"]) if math.isfinite(float(ev["lambda_eff"])) else 1e9
+                    meta["error_1"] = float(ev["error_1"])
+                    meta["error_2"] = float(ev["error_2"])
+                    meta["E_gap"] = float(ev["E_gap"])
+                    meta["Lambda"] = float(ev["Lambda"])
+                    meta["lambda_eff"] = lam_eff
+                except Exception as exc:
+                    meta["model_error"] = f"{type(exc).__name__}: {exc}"
+
+            meta["feasible"] = feasible
+            cost, _ = _dfthcsos_official_cost(
+                staged,
+                lambda_eff=lam_eff,
+                brot=src_brot,
+                angle_toffoli_per_pass=tof_per_pass,
+                batch_size=loader_j,
+            )
+            if cost is not None and math.isfinite(cost):
+                meta["predicted_cost"] = float(cost)
+        except Exception as exc:
+            meta["feasible"] = False
+            meta["error"] = f"{type(exc).__name__}: {exc}"
+
+        rank_key = (
+            0 if meta["feasible"] else 1,
+            float(meta["predicted_cost"]),
+            -float(comp.score_hint),
+            key,
+        )
+        entries.append((rank_key, key, comp, meta))
+
+    entries.sort(key=lambda item: item[0])
+    return [(key, comp, meta) for _, key, comp, meta in entries]
+
+
 def _dqi_compact_sweep(
     *,
     root: Path,
@@ -626,6 +773,7 @@ def _brot_sweep(
     budget_s: float,
     work_dir: Path,
     kickmix_dir: Path | str | None = None,
+    max_sources: int = 3,
 ) -> None:
     """Add re-quantised dfthcsos families (coarser ``brot``) to the component pool.
 
@@ -650,11 +798,17 @@ def _brot_sweep(
         return
 
     t0 = time.monotonic()
-    for key, comp in list(pools["dfthcsos"].items()):
+    stage_root = work_dir / "_staged_src"
+    for key, comp in list(pools["dfthcsos"].items())[: max(1, int(max_sources))]:
         if time.monotonic() - t0 > budget_s:
             print("::warning::brot sweep stopped at its time budget")
             return
-        npz_path = comp.path / "submission.npz"
+        try:
+            staged_src = _stage_dfthcsos_component(comp, stage_root)
+        except Exception as exc:
+            print(f"::warning::brot sweep: cannot stage {comp.path}: {type(exc).__name__}: {exc}")
+            continue
+        npz_path = staged_src / "submission.npz"
         try:
             with np.load(npz_path, allow_pickle=False) as data:
                 payload = {name: np.array(data[name]) for name in data.files}
@@ -668,7 +822,7 @@ def _brot_sweep(
         src_brot = int(np.asarray(payload["U"]).shape[2])
         try:
             _verified = runner.verify_dfthcsos(
-                comp.path, salt=salt, shots_per_address=shots_per_address, strict_margins=True
+                staged_src, salt=salt, shots_per_address=shots_per_address, strict_margins=True
             )
         except Exception:  # pragma: no cover
             _verified = {}
@@ -678,13 +832,14 @@ def _brot_sweep(
         per_pass = _verified.get("angles_toffoli_per_pass")
         # `J` is a free design knob, so it must come from the submitted family's
         # real layout rather than from `ceil(75 / brot)`.
-        loader_j, angle_qubits, layout_source = _loader_layout(comp.files, brot=src_brot)
+        staged_files = list_angle_files(staged_src) or list(comp.files)
+        loader_j, angle_qubits, layout_source = _loader_layout(staged_files, brot=src_brot)
         ranked: list[tuple[float, int]] = []
         for target in sorted({int(t) for t in targets}):
             if target >= src_brot or target < 1:
                 continue
             f, info_t = _dfthcsos_official_cost(
-                comp.path,
+                staged_src,
                 lambda_eff=lam,
                 brot=target,
                 angle_toffoli_per_pass=None if per_pass is None else float(per_pass) / 2.0,
@@ -778,6 +933,11 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
     ap.add_argument("--summary-out", default="artifacts/verification_summary.json")
     ap.add_argument("--max-portfolios", type=int, default=40)
     ap.add_argument("--salts", default=",private-1")
+    ap.add_argument(
+        "--stage",
+        default="auto",
+        help="Verification summary stage tag ('auto' -> 'B' when all 4 official salts are tested)",
+    )
     ap.add_argument("--stage-a-shots-x", type=int, default=64)
     ap.add_argument("--stage-a-dqi-shots", type=int, default=8192)
     ap.add_argument("--stage-a-dfth-shots", type=int, default=4)
@@ -892,6 +1052,23 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
         )
         unique = {t: len(pools[t]) for t in TASKS}
 
+    dfth_prescreen_stage = root / "artifacts" / "_dfth_stage"
+    dfth_ranked = _prescreen_dfthcsos_pool(
+        pools["dfthcsos"],
+        verifiers_dir=runner.paths.verifiers_dir,
+        kickmix_dir=runner.paths.kickmix_dir,
+        stage_root=dfth_prescreen_stage,
+    )
+    if dfth_ranked:
+        pools["dfthcsos"] = {k: comp for k, comp, _ in dfth_ranked}
+        for k, comp, meta in dfth_ranked[:10]:
+            print(
+                f"SOLVE prescreen dfthcsos {k[:12]} feasible={meta.get('feasible')} "
+                f"pred_cost={meta.get('predicted_cost')} brot={meta.get('brot')} "
+                f"J={meta.get('batch_size')} src={comp.source}",
+                flush=True,
+            )
+
     # ---- Stage 0b: dfthcsos `brot` re-quantisation sweep ----
     # `T_total` prices the loader family and `2*(N-1)*(2*brot-1)` Givens rotations, and
     # `Q_total` prices `J*brot` persistent word registers, so a coarser rotation word cuts
@@ -917,10 +1094,15 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
     # ---- Stage 1: verify each unique component once on the ranking salt ----
     cap = max(1, int(args.max_verifies_per_task))
     for task in TASKS:
-        ordered = sorted(pools[task].items(), key=lambda kv: -kv[1].score_hint)
-        # Component keys are dedupe hashes, not quality proxies, so bound the work
-        # explicitly: a 9-family dfthcsos pool costs ~40 min of official verification.
-        for key, comp in ordered[:cap] if task == "dfthcsos" else ordered:
+        if task == "dfthcsos":
+            # `pools["dfthcsos"]` is already ordered by pre-screened `(feasible, predicted_cost)`
+            # plus any newly synthesized `-brot*` entries appended by `_brot_sweep`.
+            requant_items = [(k, c) for k, c in pools[task].items() if k.endswith(("-brot6", "-brot5", "-brot4", "-brot3", "-brot2", "-brot1")) or "-brot" in k]
+            base_items = [(k, c) for k, c in pools[task].items() if (k, c) not in requant_items]
+            ordered = [*requant_items, *base_items[:cap]]
+        else:
+            ordered = sorted(pools[task].items(), key=lambda kv: -kv[1].score_hint)
+        for key, comp in ordered:
             if time.monotonic() - t0 > budget_s * 0.6:
                 print(f"::warning::time budget reached before finishing {task}; stopping stage 1")
                 break
@@ -937,8 +1119,9 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
                         require_zero_failures=True,
                     )
                 else:
+                    staged_dfth = _stage_dfthcsos_component(comp, dfth_prescreen_stage)
                     res = runner.verify_dfthcsos(
-                        comp.path, salt=primary_salt, shots_per_address=args.stage_a_dfth_shots
+                        staged_dfth, salt=primary_salt, shots_per_address=args.stage_a_dfth_shots
                     )
             except Exception as exc:  # pragma: no cover - verifier crash
                 res = {"task": task, "status": "FAIL", "cost": None, "error": f"{type(exc).__name__}: {exc}"}
@@ -1092,6 +1275,10 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
     )
     print(f"zip contents: {zip_contents[:6]}{' ...' if len(zip_contents) > 6 else ''}")
 
+    stage_label = str(args.stage).strip()
+    if not stage_label or stage_label.lower() == "auto":
+        stage_label = "B" if set(DEFAULT_SALTS).issubset(set(salts)) else "portfolio_search"
+
     summary = {
         "generated_at_utc": _now(),
         "competition": "google-verifiable-quantum-circuit-compilation",
@@ -1106,7 +1293,7 @@ def main(argv: Sequence[str] | None = None) -> int:  # noqa: C901 - orchestratio
             "dfthcsos": best["per_salt"].get(salts[0], {}).get("dfthcsos", {}),
         },
         "salts_tested": salts,
-        "stage": "portfolio_search",
+        "stage": stage_label,
         "submission_zip_path": str(out_zip),
         "zip_contents": zip_contents,
         "per_salt": {

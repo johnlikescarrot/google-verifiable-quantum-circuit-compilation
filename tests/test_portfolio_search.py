@@ -267,3 +267,96 @@ def test_brot_sweep_regenerates_the_family_it_purges() -> None:
     # the loader width must come from the family layout, not be derived from brot
     assert "loader_j, angle_qubits, layout_source = _loader_layout(" in src
     assert "import_kickmix" in inspect.getsource(portfolio_search._loader_layout)
+
+
+def test_stage_dfthcsos_component_canonicalizes_prefixed_dataset_family(tmp_path: Path) -> None:
+    from vqcc.portfolio_search import _stage_dfthcsos_component
+
+    src_dir = tmp_path / "ds"
+    src_dir.mkdir()
+    np.savez(src_dir / "dfthcsos__submission.npz", U=np.zeros((2, 3, 7)), W=np.zeros((1, 2)), H2_I=np.zeros((2, 2)))
+    a0 = _kmb(src_dir / "dfthcsos__angle_k_0.kmb", b"angle0")
+    a1 = _kmb(src_dir / "dfthcsos__angle_k_1.kmb", b"angle1")
+    comp = Component(
+        task="dfthcsos",
+        key="abc1234567890000",
+        path=src_dir,
+        source="dataset:foo/bar",
+        files=[a0, a1],
+        npz_name="dfthcsos__submission.npz",
+    )
+    staged = _stage_dfthcsos_component(comp, tmp_path / "stage")
+    assert (staged / "submission.npz").is_file()
+    assert (staged / "angle_k_0.kmb").read_bytes() == a0.read_bytes()
+    assert (staged / "angle_k_1.kmb").read_bytes() == a1.read_bytes()
+
+
+def test_prescreen_dfthcsos_pool_prefers_cheaper_dataset_family_over_score_hint(tmp_path: Path) -> None:
+    from vqcc.portfolio_search import _prescreen_dfthcsos_pool
+
+    # Expensive kernel-sourced family with high score_hint (brot=8, R=10, B=130)
+    k_dir = tmp_path / "k_fam"
+    k_dir.mkdir()
+    np.savez(
+        k_dir / "submission.npz",
+        U=np.zeros((10, 130, 8), dtype=np.int64),
+        W=np.zeros((10, 45)),
+        H2_I=np.zeros((10, 45)),
+    )
+    k_angles = [_kmb(k_dir / f"angle_k_{i}.kmb", b"k") for i in range(10)]
+    comp_kernel = Component(
+        task="dfthcsos",
+        key="k" * 16,
+        path=k_dir,
+        source="kernel:foo",
+        score_hint=33.6,
+        files=k_angles,
+    )
+
+    # Cheaper dataset-sourced family with score_hint=0.0 (brot=6, R=9, B=127)
+    d_dir = tmp_path / "d_fam"
+    d_dir.mkdir()
+    np.savez(
+        d_dir / "dfthcsos__submission.npz",
+        U=np.zeros((9, 127, 6), dtype=np.int64),
+        W=np.zeros((9, 45)),
+        H2_I=np.zeros((9, 45)),
+    )
+    d_angles = [_kmb(d_dir / f"dfthcsos__angle_k_{i}.kmb", b"d") for i in range(9)]
+    comp_dataset = Component(
+        task="dfthcsos",
+        key="d" * 16,
+        path=d_dir,
+        source="dataset:bar",
+        score_hint=0.0,
+        files=d_angles,
+        npz_name="dfthcsos__submission.npz",
+    )
+
+    ranked = _prescreen_dfthcsos_pool(
+        {"k" * 16: comp_kernel, "d" * 16: comp_dataset},
+        verifiers_dir=tmp_path / "no_verifiers",
+        kickmix_dir=None,
+        stage_root=tmp_path / "stage",
+    )
+    assert ranked[0][0] == "d" * 16
+    assert ranked[0][2]["predicted_cost"] < ranked[1][2]["predicted_cost"]
+
+
+def test_dataset_fetch_refs_from_harvest_report(tmp_path: Path) -> None:
+    from vqcc.dataset_fetch import refs_from_harvest_report
+
+    rep = tmp_path / "harvest_report.json"
+    rep.write_text(
+        json.dumps(
+            {
+                "entries": [
+                    {"data_sources": {"datasets": ["owner1/ds1", "owner2/ds2"]}},
+                    {"data_sources": {"datasets": ["owner2/ds2", "owner3/ds3"]}},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    assert refs_from_harvest_report(rep) == ["owner1/ds1", "owner2/ds2", "owner3/ds3"]
+

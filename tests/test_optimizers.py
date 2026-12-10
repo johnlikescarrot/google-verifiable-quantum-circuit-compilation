@@ -1614,3 +1614,57 @@ def test_refactorization_grid_contract() -> None:
         shape[0] <= 9 and shape[1] <= 127 and shape[2] <= 45
         for shape, _b in REFACTORIZATION_GRID[:first_cold]
     )
+
+
+def test_dqi_window_reschedule_reduces_peak_live_ancillas(tmp_path: Path) -> None:
+    """Disjoint quantum gates using two ancillas in parallel serialize to 1 ancilla."""
+    lines = [
+        'REGISTER r0 "S0"',
+        "APPEND_TO_REGISTER q0 r0",
+        "APPEND_TO_REGISTER q1 r0",
+        # Interleaved ancilla usage: q2 and q3 overlap [0..3], [1..4] -> peak=2
+        "CX q0 q2",
+        "CX q1 q3",
+        "H q2",
+        "H q3",
+        "CX q2 q0",
+        "CX q3 q1",
+    ]
+    in_kmx = tmp_path / "resched_in.kmx"
+    out_kmx = tmp_path / "resched_out.kmx"
+    in_kmx.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    info = stream_optimize_dqi_kmx_file(in_kmx, out_kmx)
+    assert info["windows_rescheduled"] >= 1
+    assert info["peak_live_ancillas"] == 1
+    assert info["qubits_after"] == 3  # q0, q1 syndrome + 1 reused ancilla q2
+
+    opt_mem, mem_info = optimize_dqi_kmx_lines(lines)
+    assert mem_info["qubits_after"] == 3
+    assert out_kmx.read_text(encoding="utf-8").splitlines() == opt_mem
+
+
+def test_dqi_stream_clean_entry_push_condition_reset_reuses_ancilla(tmp_path: Path) -> None:
+    """Clean-entry depth-1 PUSH_CONDITION..POP_CONDITION ending in HMR/R splits generation."""
+    lines = [
+        'REGISTER r0 "S0"',
+        "APPEND_TO_REGISTER q0 r0",
+        "PUSH_CONDITION b0",
+        "CX q0 q1",
+        "HMR q1 b1",
+        "POP_CONDITION",
+        "PUSH_CONDITION b2",
+        "CX q0 q2",
+        "HMR q2 b3",
+        "POP_CONDITION",
+    ]
+    in_kmx = tmp_path / "cond_in.kmx"
+    out_kmx = tmp_path / "cond_out.kmx"
+    in_kmx.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    info = stream_optimize_dqi_kmx_file(in_kmx, out_kmx)
+    assert info["pop_resets"] >= 1
+    assert info["qubits_after"] == 2
+    out_lines = out_kmx.read_text(encoding="utf-8").splitlines()
+    assert all("q2" not in ln for ln in out_lines)
+
