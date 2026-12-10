@@ -7,8 +7,10 @@ Task for this session, verbatim in substance:
    logs, input/output data) **via GitHub Actions**;
 3. conduct an in-depth analysis and generate `submission.zip` **via GitHub Actions**,
    aiming at a record-breaking score **above `35.66331`**;
-4. **always** submit the highest-scoring `submission.zip` to the competition
-   (`KGAT_6f6d1e86d587dbef153343a0a1a1c4b5`);
+4. **always** submit the highest-scoring `submission.zip` to the Kaggle
+   competition `google-verifiable-quantum-circuit-compilation` (credential
+   handled exclusively by the `KAGGLE_API_TOKEN` Actions secret — the token
+   itself is never written to this repository);
 5. keep every pull request synchronized, merge them all, and rank them by the
    scores of their respective `submission.zip` files.
 
