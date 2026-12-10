@@ -1,12 +1,14 @@
 {
-  "generated_at_utc": "2026-12-10T07:37:33.718000+00:00",
+  "generated_at_utc": "2026-12-10T07:54:12.626829+00:00",
   "repo": "johnlikescarrot/google-verifiable-quantum-circuit-compilation",
-  "releases_scanned": 31,
-  "archives_found": 30,
+  "releases_scanned": 33,
+  "archives_found": 32,
   "scope": "all",
-  "open_pulls": 1,
+  "open_pulls": 3,
   "order": [
-    193
+    195,
+    193,
+    194
   ],
   "ranking": [
     {
@@ -143,6 +145,53 @@
         "analysis/RECORD_TARGET_35_60678.md",
         "probe/kaggle_state.json",
         "state/best_submission.json"
+      ]
+    },
+    {
+      "number": 195,
+      "title": "2026-12-10: record target moved to 35.66331, verifier-fidelity defect found and gated, harvest made current",
+      "head_ref": "arena/b5e35638-google-verifiable-quantum-circ",
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/pull/195",
+      "created_at": "2026-12-10T07:47:27Z",
+      "state": "open",
+      "tier": "B",
+      "score": 33.62501924877879,
+      "score_kind": "local",
+      "matched_archive": {
+        "tag": "arena-38c9c78a3a5d",
+        "sha256": "38c9c78a3a5d",
+        "sha12": "38c9c78a3a5d",
+        "local_worst_salt_gm_score": 33.62501924877879,
+        "public_score": null,
+        "all_salts_pass": null,
+        "kaggle_ref": 59500120,
+        "published_at": "2026-12-07T16:26:29Z",
+        "tier": "B"
+      },
+      "state_best_kaggle_score": 33.6252,
+      "summary_gm": null,
+      "claimed_score_in_body": 35.66331,
+      "changed_paths": [
+        ".github/workflows/apex_submit.yml",
+        ".github/workflows/download_top10.yml",
+        "analysis/DELIVERABLES_2026-12-10.md",
+        "analysis/GAP_REPORT.md",
+        "analysis/PR_RANKING.json",
+        "analysis/PR_RANKING.md",
+        "analysis/SESSION_2026-12-10_PROBE_AND_APEX.md",
+        "analysis/VERIFIER_FIDELITY_GAP_2026-12-10.md",
+        "probe/kaggle_state.json",
+        "src/vqcc/__init__.py",
+        "src/vqcc/finalize_submission.py",
+        "src/vqcc/kaggle_client.py",
+        "src/vqcc/pr_ranking.py",
+        "state/best_submission.json",
+        "tests/test_circuit_anatomy.py",
+        "tests/test_finalize_submission.py",
+        "tests/test_gap_report.py",
+        "tests/test_kaggle_client.py",
+        "tests/test_pr_ranking.py",
+        "tests/test_score_model.py"
       ]
     },
     {
@@ -4868,8 +4917,33 @@
       "summary_gm": null,
       "claimed_score_in_body": 35.66331,
       "changed_paths": [
+        "analysis/PR_RANKING.json",
+        "analysis/PR_RANKING.md",
         "analysis/SESSION_STUDY_2026-12-10_fa155431.md",
         "probe/kaggle_state.json"
+      ]
+    },
+    {
+      "number": 194,
+      "title": "fix(angles,loader): honour the measurement budget; enable the measured brot lever",
+      "head_ref": "arena/794e29b6-google-verifiable-quantum-circ",
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/pull/194",
+      "created_at": "2026-12-10T07:44:15Z",
+      "state": "open",
+      "tier": "C",
+      "score": null,
+      "score_kind": "none",
+      "matched_archive": null,
+      "state_best_kaggle_score": null,
+      "summary_gm": null,
+      "claimed_score_in_body": 36.0719,
+      "changed_paths": [
+        ".github/workflows/dfth_loader_sweep.yml",
+        "analysis/TEST_DIAG.txt",
+        "analysis/loader_runs/48465791884/best_submission.json",
+        "analysis/rounds/finalize_report-48465026716.json",
+        "src/vqcc/angle_measure.py",
+        "tests/test_angle_measure_budget.py"
       ]
     }
   ]
