@@ -1,0 +1,54 @@
+name: Always Submit Proven Highest-Scoring Archive (daily)
+
+# The companion request's standing instruction: ALWAYS submit the highest-scoring
+# `submission.zip` to the Kaggle competition.
+#
+# The archive `arena-38c9c78a3a5d` (SHA-256 38c9c78a3a5d...,151 417 397 B) is the
+# only archive this account has ever scored above 33.6: Kaggle returned
+# **33.62520** for it eight times (refs 59500120, 59501251, 59502377, 59525514,
+# 59525614, 59526230, 59526421, 59526548 — all COMPLETE). Every other archive
+# tried on 2026-12-10 (the ee58/bd8b loader-sweep family) returned 33.57394.
+#
+# This dispatcher runs Stage 1 against that exact Release right after the daily
+# UTC quota resets (00:00Z), with duplicate+force enabled so the proven archive is
+# uploaded even though Kaggle already carries its score. Stage 1 re-verifies the
+# bytes with the official verifiers on all four Stage-B salts at grader shot
+# counts first, and `arena_submit` still enforces the 5/day quota — if a slot is
+# unavailable the run skips harmlessly.
+#
+# To promote a NEW highest-scoring archive later, update PROVEN_TAG below (and the
+# comment) once Kaggle returns a higher COMPLETE score for it.
+
+on:
+  schedule:
+    - cron: "23 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: always-submit-proven
+  cancel-in-progress: false
+
+jobs:
+  dispatch-stage1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Dispatch Stage 1 against the Kaggle-proven highest-scoring archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          PROVEN_TAG="arena-38c9c78a3a5d"
+          gh workflow run stage1_submit_verified.yml \
+            --ref "${GITHUB_REF_NAME}" \
+            -f release_tag="${PROVEN_TAG}" \
+            -f submit=true \
+            -f allow_duplicate=true \
+            -f force_upload=true \
+            -f restore_complete_salts=true \
+            -f full_shots=true
+          echo "dispatched Stage 1 for ${PROVEN_TAG} on ${GITHUB_REF_NAME}"

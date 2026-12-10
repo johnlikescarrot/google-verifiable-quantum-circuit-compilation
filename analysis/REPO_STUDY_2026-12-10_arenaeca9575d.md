@@ -138,6 +138,57 @@ quantities would have to land (both `brot ≤ 4`-class accuracy **and** a `dqi` 
 re-schedule, or an equivalent pair) for it to become reachable. Results of today's
 pipeline are appended in §8 as soon as the runs terminate.
 
-## 8. Pipeline results (appended as runs complete)
+## 8. Pipeline results (2026-12-10, appended as runs completed)
 
-_(pending — apex run 48465333767)_
+### 8.1 Top-10 download (all ten highest-scoring entries) — DONE
+
+| run | workflow | conclusion | evidence |
+| ---: | :--- | :--- | :--- |
+| 48463204879 | Archive Complete Top-10 | **success** (28m29s) | `research/top10/48463204879/`: 10 entries, 302 files, 12.93 GB logical / 2.56 GB unique, **0 missing**; 78 readable text files + 19 supporting files committed; `analysis/top10_{inventory,evidence_summary,manifest}.json` |
+| 48465330291 | Download and Analyze Top 10 | failed at the final strict coverage gate only | everything useful landed first: `analysis/ANALYSIS_REPORT.md` (2026-12-10T07:26Z), refreshed `top10_manifest.json`, `top10-bundle` artifact uploaded, analysis committed |
+| 48465330291 (1st) | Download and Analyze Top 10 | cancelled mid-step (external) | superseded by the re-dispatch |
+
+Fresh corpus facts (`analysis/ANALYSIS_REPORT.md`, 2026-12-10): claimed scores now run
+to **33.63201** (dennis6886, `listing_error` — no outputs) / 33.63200 (ozertuu,
+maoxin123); **`invsqrt` dedupes to a single artifact** across all ten entries, so the
+only free public axis remains `dfthcsos` (≈ +0.008 GM, per PR #191 §5.1). The
+`> 35.66331` bar needs a **1.1924×** cost-product reduction — 20.7 % beyond the public
+corpus ceiling.
+
+### 8.2 Probe / quota / credential — DONE
+
+- Credential: `both_transports_ok` (`analysis/KAGGLE_AUTH_DIAG.json`, 03:14Z; re-pushed
+  the file truncated by `0eb3b1c`/`08ebaaf` and restored the workflow itself).
+- Live leaderboard (probe 09:01Z): **#1 = 35.66331 (Entangled Team)** — the companion
+  request's threshold is the current record; #2 35.57662.
+- Quota UTC 2026-12-10: **5/5 used**, every slot scored `33.57394`
+  (refs 59633109, 59634897, 59636356, 59636963, 59642949 — the `ee58`/`bd8b` family
+  plus the loader-sweep variants).
+
+### 8.3 Build + always-submit attempts — DONE (today)
+
+| run | workflow | outcome |
+| ---: | :--- | :--- |
+| 48465333767 | Apex Submit (`mode=optimize`, `submit=true`) | **success** — probe ✓, harvest ✓, build ✓, 4-salt selection ✓, uploaded ref **59636356 → COMPLETE 33.57394** (archive `bd8b87975eeb`, local worst-salt GM 33.62513253), Release `apex-bd8b87975eeb`, state committed |
+| 48490894522 | Stage 1 (`release_tag=arena-38c9c78a3a5d`, duplicate+force) | re-verified 4/4 salts PASS (GM 33.62501925) but the always-upload was **skipped by a workflow bug** (`${RC}` unbound under `set -u` in the heartbeat step); fixed in `fae8a95` |
+| 48504923683 | Stage 1 re-run with the fix | upload path executed correctly → **`skipped_quota`** ("5/5 submissions already used today", 08:31Z) — quota gate, not a defect |
+
+**Honest score statement:** the highest-scoring `submission.zip`
+(`38c9c78a3a5d…`, Kaggle-proven **33.62520**) was taken to the upload step today but
+the daily quota was already exhausted by parallel sessions; the archive itself was
+re-verified 4/4 salts PASS in this session (receipt
+`analysis/rounds/verification_summary-48504923683.json`). The account's best Kaggle
+score is unchanged at **33.62520**; the `> 35.66331` bar is **not achieved and not
+claimed** — §4's open levers (dqi Q re-schedule + `brot`/`J` loader sweep) are the only
+measured paths, and none has yet produced a verifier-PASSing archive above 33.62521.
+The scheduled `build_verify_submit` cron (`17 */6 * * *`) resumes submission when the
+UTC quota resets.
+
+### 8.4 PR synchronisation — DONE
+
+All PRs merged in this session's window: #185, #188 (this branch), plus #180–#183,
+#186, #187, #189, #190, #191 via the sync process; #184 closed. Ranking authority:
+`analysis/PR_RANKING.md` (tier A Kaggle COMPLETE > B local-verified > C study). Repo-wide
+workflow repairs landed here: restored `kaggle_auth_diag.yml` (14-line truncation) and
+the Stage-1 heartbeat `${RC:-0}` fix — both would have silently blocked evidence and
+submission steps.
