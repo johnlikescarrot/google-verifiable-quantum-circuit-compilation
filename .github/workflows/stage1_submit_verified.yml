@@ -2,9 +2,10 @@ name: Stage 1 - Verify and Always Submit Highest Archive
 
 # Stage 1 of the 2026-12-09 campaign.
 #
-# Goal: put the highest *verified* archive this repository owns on Kaggle, every
-# time this workflow runs, without burning a slot on an archive Kaggle has
-# already scored (`arena_submit` refuses a duplicate SHA-12 unless asked).
+# Goal: put the highest *verified* archive this repository owns on Kaggle when
+# explicitly dispatched with `submit=true`, without burning a slot on an archive
+# Kaggle has already scored (`arena_submit` refuses a duplicate SHA-12 unless asked).
+# Push-triggered workflow-file checks never default to a Kaggle upload.
 #
 # Pipeline
 #   1. unit tests (fast correctness gate)
@@ -300,13 +301,13 @@ jobs:
       - name: Upload the highest verified archive to Kaggle (always-submit)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          SUBMIT_REQUESTED: ${{ inputs.submit }}
+          SUBMIT_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.submit }}
           ALLOW_DUPLICATE: ${{ inputs.allow_duplicate }}
           POLL_MINUTES: ${{ inputs.poll_timeout_minutes }}
         run: |
           set +e
-          if [ "${SUBMIT_REQUESTED:-true}" != "true" ]; then
-            echo "submit=false (inputs only exist for workflow_dispatch); skipping the upload"
+          if [ "${SUBMIT_REQUESTED:-false}" != "true" ]; then
+            echo "submit=false (uploads require an explicit workflow_dispatch request); skipping the upload"
             exit 0
           fi
           ARGS=(--zip artifacts/submission.zip

@@ -4,8 +4,9 @@ name: Stage 2 - Deep Top-10 Harvest, Verify, Always Submit
 # code submissions (notebooks, metadata, logs, every output blob including the
 # published `submission.zip`, plus referenced datasets and depth-1 kernel
 # sources), analyse them, rebuild the consensus portfolio from them, verify it
-# with the official verifiers across four salts, and ALWAYS submit the best
-# archive that the run selected.
+# with the official verifiers across four salts, and submit the best archive when
+# explicitly dispatched with `submit=true`. Push-triggered workflow-file checks
+# never default to a Kaggle upload.
 #
 # The ranking used to pick those ten is `sortBy=scoreDescending`, exactly as the
 # competition's code page. NOTE (measured, `analysis/EVIDENCE_LEDGER.md`): the
@@ -264,11 +265,11 @@ jobs:
       - name: Upload the selected archive to Kaggle (always-submit, quota-aware)
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          SUBMIT_REQUESTED: ${{ inputs.submit }}
+          SUBMIT_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.submit }}
         run: |
           set +e
-          if [ "${SUBMIT_REQUESTED:-true}" != "true" ]; then
-            echo "submit=false for this dispatch; skipping upload"
+          if [ "${SUBMIT_REQUESTED:-false}" != "true" ]; then
+            echo "submit=false (uploads require an explicit workflow_dispatch request); skipping upload"
             exit 0
           fi
           ARGS=(--zip artifacts/submission.zip

@@ -190,6 +190,18 @@ def test_scheduled_signoff_has_dispatch_inputs_and_automatic_submit():
     assert "--ignore-quota" not in submit_step
 
 
+def test_push_triggered_stage_workflows_do_not_default_to_kaggle_upload():
+    """A push has no `inputs.submit`; only an explicit dispatch may upload."""
+    for filename in ("stage1_submit_verified.yml", "stage2_top10_harvest.yml"):
+        workflow = (WORKFLOW.parent / filename).read_text()
+        assert (
+            "SUBMIT_REQUESTED: ${{ github.event_name == 'workflow_dispatch' && inputs.submit }}"
+            in workflow
+        )
+        assert 'if [ "${SUBMIT_REQUESTED:-false}" != "true" ]; then' in workflow
+        assert "SUBMIT_REQUESTED:-true" not in workflow
+
+
 def test_credentials_are_never_plain_workflow_dispatch_inputs():
     import yaml
     for path in WORKFLOW.parent.glob('*.yml'):
