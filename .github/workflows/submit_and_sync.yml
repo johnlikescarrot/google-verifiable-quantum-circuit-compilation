@@ -11,6 +11,11 @@ on:
         required: false
         default: ""
         type: string
+      kaggle_token:
+        description: "Alias for kaggle_api_token (masked; prefer repo secret)"
+        required: false
+        default: ""
+        type: string
       source_run_id:
         description: "Optional Build and Optimize Submission run ID (defaults to latest successful run)"
         required: false
@@ -65,16 +70,17 @@ jobs:
         id: resolve_run
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REQUESTED_RUN_ID: ${{ inputs.source_run_id }}
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "workflow_run" ]; then
             RUN_ID="${{ github.event.workflow_run.id }}"
-          elif [ -n "${{ inputs.source_run_id }}" ]; then
-            RUN_ID="${{ inputs.source_run_id }}"
+          elif [ -n "$REQUESTED_RUN_ID" ]; then
+            RUN_ID="$REQUESTED_RUN_ID"
           else
             RUN_ID="$(gh run list --workflow "Build and Optimize Submission" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
           fi
-          if [ -z "$RUN_ID" ]; then
+          if [[ ! "$RUN_ID" =~ ^[0-9]+$ ]]; then
             echo "::error::Could not resolve a successful 'Build and Optimize Submission' workflow run ID."
             exit 1
           fi
@@ -98,37 +104,17 @@ jobs:
           run-id: ${{ steps.resolve_run.outputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Ensure submission.zip is available (Release fallback if omitted from artifact)
+      - name: Resolve and validate the build archive
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOURCE_RUN_ID: ${{ steps.resolve_run.outputs.run_id }}
         run: |
-          set -euo pipefail
-          if [ ! -f artifacts/verification_summary.json ]; then
-            echo "::error::Missing artifacts/verification_summary.json after artifact download."
-            exit 1
-          fi
-
-          if [ ! -f artifacts/submission.zip ]; then
-            SHA12="$(python -c "import json; print(json.load(open('artifacts/verification_summary.json'))['submission_zip_sha256'][:12])")"
-            for TAG in "candidate-${SHA12}" "submission-${SHA12}" "build-${SOURCE_RUN_ID}"; do
-              if gh release view "$TAG" >/dev/null 2>&1; then
-                echo "Downloading submission.zip from release tag $TAG"
-                gh release download "$TAG" -p "submission.zip" -D artifacts --clobber
-                break
-              fi
-            done
-          fi
-
-          if [ ! -f artifacts/submission.zip ]; then
-            echo "::error::artifacts/submission.zip was not found in submission-bundle artifact or candidate releases."
-            exit 1
-          fi
+          PYTHONPATH=src python -m vqcc.build_handoff --run-id "$SOURCE_RUN_ID"
 
       - name: Resolve Kaggle token
         env:
           SECRET_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || '' }}
+          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || github.event.inputs.kaggle_token || inputs.kaggle_token || '' }}
         run: |
           # Prefer explicit input (allows overriding a stale/dead secret), then fall back to secret.
           TOKEN="${INPUT_TOKEN:-}"

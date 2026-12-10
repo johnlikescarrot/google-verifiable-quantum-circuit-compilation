@@ -27,6 +27,11 @@ on:
         required: false
         default: ""
         type: string
+      kaggle_token:
+        description: "Alias for kaggle_api_token (masked; prefer repo secret)"
+        required: false
+        default: ""
+        type: string
       submit:
         description: "Submit the highest-scoring archive to Kaggle"
         required: false
@@ -112,7 +117,7 @@ jobs:
       - name: Resolve Kaggle token
         env:
           SECRET_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || '' }}
+          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || github.event.inputs.kaggle_token || inputs.kaggle_token || '' }}
         run: |
           # Prefer explicit input (allows overriding a stale/dead secret), then fall back to secret.
           TOKEN="${INPUT_TOKEN:-}"

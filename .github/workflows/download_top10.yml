@@ -18,6 +18,12 @@ on:
         required: false
         default: "true"
         type: boolean
+
+      kaggle_token:
+        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
+        required: false
+        default: ""
+        type: string
   schedule:
     - cron: "0 6 * * *"
   push:
@@ -47,6 +53,7 @@ jobs:
         with:
           fetch-depth: 0
 
+
       - name: Set up Python 3.13
         uses: actions/setup-python@v5
         with:
@@ -63,7 +70,7 @@ jobs:
       - name: Resolve Kaggle token
         env:
           SECRET_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || '' }}
+          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || github.event.inputs.kaggle_token || inputs.kaggle_token || '' }}
         run: |
           # Prefer explicit input (allows overriding a stale/dead secret), then fall back to secret.
           TOKEN="${INPUT_TOKEN:-}"

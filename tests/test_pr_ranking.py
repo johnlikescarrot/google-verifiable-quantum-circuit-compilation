@@ -103,3 +103,27 @@ def test_client_never_requires_a_token() -> None:
     assert "Authorization" not in headers
     client_tokened = GitHubClient("owner/name", token="secret-token")
     assert client_tokened._headers()["Authorization"].startswith("Bearer ")
+
+
+def test_history_includes_merged_prs_but_not_in_merge_order():
+    from vqcc.pr_ranking import rank_pulls
+
+    class Client:
+        repo = "o/r"
+
+        def pull_files(self, number):
+            return [{"filename": "docs.md" if number == 1 else "state/best_submission.json"}]
+
+        def raw_file(self, ref, path):
+            assert (ref, path) == ("immutable-head", "state/best_submission.json")
+            return {"best_kaggle_score": 33.5}
+
+    result = rank_pulls(Client(), releases=[], include_closed=True, pulls=[
+        {"number": 1, "head": {"ref": "docs"}, "state": "open"},
+        {"number": 2, "head": {"ref": "reused", "sha": "immutable-head"},
+         "state": "closed", "merged_at": "yesterday"},
+    ])
+    assert result["order"] == [1]
+    by_number = {row["number"]: row for row in result["ranking"]}
+    assert by_number[1]["score"] is None
+    assert by_number[2]["state"] == "merged"

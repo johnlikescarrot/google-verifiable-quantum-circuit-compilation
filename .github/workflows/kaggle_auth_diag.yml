@@ -11,6 +11,17 @@ name: Kaggle Auth Diagnosis
 
 on:
   workflow_dispatch:
+    inputs:
+      kaggle_api_token:
+        description: "Optional KAGGLE_API_TOKEN override (masked; prefer repo secret)"
+        required: false
+        default: ""
+        type: string
+      kaggle_token:
+        description: "Alias for kaggle_api_token (masked; prefer repo secret)"
+        required: false
+        default: ""
+        type: string
   push:
     paths:
       - ".github/workflows/kaggle_auth_diag.yml"
@@ -32,9 +43,27 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Resolve Kaggle token
+        env:
+          SECRET_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          INPUT_TOKEN: ${{ github.event.inputs.kaggle_api_token || inputs.kaggle_api_token || github.event.inputs.kaggle_token || inputs.kaggle_token || '' }}
+        run: |
+          # Prefer explicit input (allows overriding a stale/dead secret), then fall back to secret.
+          TOKEN="${INPUT_TOKEN:-}"
+          if [ -z "$TOKEN" ]; then
+            TOKEN="${SECRET_TOKEN:-}"
+          fi
+          if [ -n "$TOKEN" ]; then
+            echo "::add-mask::${TOKEN}"
+            echo "KAGGLE_API_TOKEN=${TOKEN}" >> "$GITHUB_ENV"
+            mkdir -p ~/.kaggle
+            printf '%s' "$TOKEN" > ~/.kaggle/access_token
+            chmod 600 ~/.kaggle/access_token
+          fi
+
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: \"3.13\"
           cache: pip
 
       - name: Install dependencies
@@ -45,7 +74,7 @@ jobs:
 
       - name: Diagnose authentication
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ env.KAGGLE_API_TOKEN || secrets.KAGGLE_API_TOKEN }}
         run: |
           set -o pipefail
           python -m vqcc.auth_diag \
