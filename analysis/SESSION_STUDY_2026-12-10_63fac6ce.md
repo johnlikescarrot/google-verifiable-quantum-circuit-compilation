@@ -119,20 +119,35 @@ Acceptance gates (a violation rejects, not degrades): `invsqrt` scratch-clean
 - therefore **recombination ceiling ≈ 33.62521** — repackaging cannot reach
   35.66331 (measured three times: 12-07, 12-08, 12-09).
 
-### 4.2 What changed since (fresh probe, 2026-12-10)
+### 4.2 What changed since (fresh harvest, 2026-12-10T03:44Z)
 
-The live `code_frontier` now shows new public kernels that postdate the last
-harvest:
+The corpus **did change** since the 12-09 harvest. The fresh
+`analysis/ANALYSIS_REPORT.md` (run `48463204879`, committed `0d63835`) shows:
 
 | kernel | claim | note |
 | :--- | ---: | :--- |
-| `ozertuu/google-quantum-ai-vqcc-33-63185-sota-apex` | `33.63185` | last run `2026-12-10T02:24Z`, 114 votes |
-| `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader` | `33.632` | "3,220-CCX chemistry loader" |
+| `ozertuu/google-quantum-ai-vqcc-33-63185-sota-apex` | `33.63185` | 114 votes, 20 output files |
+| `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader` | `33.63200` | extracted metrics: `invsqrt 60127.7864`, `dqi 3.07618e11`, `dfthcsos 244114635.98` |
+| `thomasgamet/quantum-attempt-reset` | `33.62700` | 48 output files |
+| `areebbb/qai-trim-the-loader-tune-the-circuit-33-62699` | `33.62699` | |
 
-If either output carries a materially better artifact, the fresh harvest run
-this session will pick it up (both the `archive_top10_complete` pack and the
-Stage-2 deep harvest re-list the code page live). Even a `33.632` result
-would be a new account best (`+0.007`), though still `−2.03` from the record.
+Dedup now yields **1 × `invsqrt` (`19ac00a3612d…`), 1 × `dqi`
+(`d856de9bbe02…`), 6 × `dfthcsos` npz** (was 3). The top two entries share a
+new frontier weight set `b324f7ea853e` with measured `dfthcsos` cost
+`244 114 635.98` vs the incumbent `244 258 788`.
+
+**Recombination projection (arithmetic on the official model):** swapping only
+the `dfthcsos` component while keeping our incumbent `invsqrt`/`dqi` gives
+
+```
+GM_new/GM_old = (244258788 / 244114636)^(1/3) = 1.0001968
+GM_new ≈ 33.62502 × 1.0001968 ≈ 33.6316
+```
+
+i.e. a new account best of ≈ **`33.6316–33.6320`** (`+0.0066`), still `−2.03`
+from the record. The Stage-2 harvest rebuild prices exactly this swap from
+the fresh pool; the claim is an arithmetic projection until the official
+four-salt verifier says PASS.
 
 ### 4.3 This session's acquisition runs
 
@@ -175,11 +190,12 @@ whose machinery exists today**, which is why `final_push` is in this batch.
 | ---: | :--- | --- | :--- |
 | 1 | Diagnose credential | `48462967912` (auth probe) + `main` diag | ✅ `both_transports_ok` — token healthy, 401 blocker from 12-09 is gone |
 | 2 | Fresh state probe (leaderboard/quota) | `48463145307` | ✅ record `35.66331` confirmed; `0/5` quota today |
-| 3 | **Download ALL 10 highest-scoring submissions** | `48463024048` archive-complete | ⏳ running |
-| 4 | **Build `submission.zip` + verify + ALWAYS submit** | `48464785020` stage-2 deep harvest | ⏳ queued |
+| 3 | **Download ALL 10 highest-scoring submissions** | `48463024048` archive-complete | ✅ download/analyze/inventory/upload succeeded — artifact `top10-complete-48463024048` = **1 320 614 537 B** (30-day retention). The final *commit* step failed (branch moved mid-run + transient network EOF in the push retry loop); the readable evidence instead landed from run `48463204879` (`0d63835 research: complete top-10 evidence pack`, present on `main` and in this branch under `research/top10/`) |
+| 4 | **Build `submission.zip` + verify + ALWAYS submit** | `48464785020` stage-2 deep harvest | ⏳ queued (repo-wide runner queue saturated: ~50 runs queued at `04:59Z`) |
 | 5 | **Record lever: ANGLE measure → verify → submit** | `48464859676` final-push | ⏳ queued |
-| 6 | In-depth analysis | this document + `analysis/` | ✅ |
-| 7 | Open/merge PR, rank PRs by `submission.zip` score | `pr_ranking` + `gh pr merge` | ⏳ (§7) |
+| 6 | **Verify + always-submit highest archive** | `48468700772` stage-1 (push-triggered by the branch sync; duplicate push-triggered stage-2 `48468700874` cancelled to save queue slots) | ⏳ queued |
+| 7 | In-depth analysis | this document + `analysis/` | ✅ |
+| 8 | Rank + merge PRs by `submission.zip` score | local `vqcc.pr_ranking` + `gh pr merge --merge` | ✅ ranked `[#187, #188]` (both tier C, no archive), merged in that order, `0` open PRs remain; `origin/main` merged into this branch twice (`ee27631`, `4290a5a`) |
 
 Submission policy obeyed: only archives that pass **all four salts** on the
 official verifiers are eligible; `arena_submit` refuses a SHA-256 already in
@@ -192,16 +208,23 @@ eligible archive is the one uploaded, and the run records Kaggle's
 
 ## 7. PR synchronisation & ranking
 
-- All pre-existing PRs were merged before this session started (open PR
-  list empty at `03:14Z`); merge debt = 0.
-- `analysis/PR_RANKING.md` (tier A: Kaggle-scored release-pinned archive >
-  tier B: locally verified archive > tier C: study/tooling; inside a tier,
-  score descending) is regenerated by the `PR Ranking` workflow on every
-  PR event and on a 6-hour schedule, and is re-run after this session's PR
-  merges so the ordering always reflects the newest `submission.zip` scores.
-- This session's PR carries this study, the fresh probe snapshot, and the
-  top-10 readable evidence; it is merged with
-  `gh pr merge --merge` once CI is green, then `PR Ranking` is re-dispatched.
+- Merge debt when this session started: `0` (open list empty at `03:14Z`).
+- During the session PRs `#180–#189` appeared from parallel sessions; the
+  ones open at ranking time were ranked by the repository's own
+  `vqcc.pr_ranking` (tier A: Kaggle-scored release-pinned archive > tier B:
+  locally verified archive > tier C: study/tooling; inside a tier, score
+  descending, then lower PR number):
+  **merge order `[#187, #188]`** — both tier C (no release-pinned archive),
+  `#187` first by lower PR number. Both were merged with
+  `gh pr merge --merge` (exit 0); the open-PR count is `0`.
+- `analysis/PR_RANKING.md` is committed with that ordering and is
+  regenerated by the `PR Ranking` workflow on every PR event and every
+  6 hours, so the ranking always reflects the newest `submission.zip`
+  scores; this branch re-syncs `origin/main` (`ee27631`, `4290a5a`) so the
+  ranked state and the fresh top-10 evidence are all in one lineage.
+- This session's own PR (this study + probe snapshot + ranking refresh) is
+  opened from `arena/63fac6ce-google-verifiable-quantum-circ` and merged
+  with `gh pr merge --merge` once its checks are green.
 
 ---
 
