@@ -1588,15 +1588,26 @@ def test_invsqrt_drop_search_matches_verifier_cost_model() -> None:
 
 
 def test_refactorization_grid_contract() -> None:
-    """(shape, brot) grid: legacy compacts kept, frontier probes first, all
-    shapes capacity-sane and brot inside the loader's practical range."""
+    """(shape, brot) grid: cheap-shape wins first, legacy compacts kept, all
+    shapes capacity-sane and brot inside the loader's practical range.
+
+    Ordering contract (2026-12-10): the grid is sorted by *expected product*
+    ``T_total * Q_total`` under the official cost model, so the entries that can
+    strictly beat the incumbent shape come first. Warm-startability is no longer
+    the primary key: every measured-cheap shape below has a smaller
+    ``A = N + R*B`` than the incumbent, which gives the joint refit a *better*
+    conditioned start than a slice of the incumbent.
+    """
+    from vqcc.dfth_cost import total_costs
     from vqcc.optimizers.dfthcsos_opt import REFACTORIZATION_GRID
 
-    assert REFACTORIZATION_GRID[0] == ((9, 127, 45), 7)  # incumbent warm start first
+    # the incumbent and its re-optimisation probes are still present
+    assert ((9, 127, 45), 7) in REFACTORIZATION_GRID
     assert ((9, 127, 45), 6) in REFACTORIZATION_GRID  # coarse-words probe
     assert ((9, 127, 45), 8) in REFACTORIZATION_GRID  # fine-words probe
     for legacy in ((9, 105, 45), (8, 118, 45)):
         assert (legacy, 7) in REFACTORIZATION_GRID
+
     seen: set[tuple[tuple[int, int, int], int]] = set()
     for shape, brot in REFACTORIZATION_GRID:
         r, b, c = shape
@@ -1604,13 +1615,30 @@ def test_refactorization_grid_contract() -> None:
         assert 4 <= brot <= 16
         assert (shape, brot) not in seen
         seen.add((shape, brot))
-    # warm-startable (sliceable from the incumbent (9, 127, 45)) entries come first
-    first_cold = next(
-        i
-        for i, (shape, _b) in enumerate(REFACTORIZATION_GRID)
-        if not (shape[0] <= 9 and shape[1] <= 127 and shape[2] <= 45)
+
+    # every measured-win shape must fit the 10-bit selection register budget
+    # (A = N + R*B <= 1024) that the joint refit targets; the incumbent (1219)
+    # and its re-optimisation probes intentionally exceed it.
+    leading = 0
+    incumbent = total_costs(
+        R=9, B=127, C=45, brot=7, angle_toffoli_per_pass=3222.0,
+        angle_qubits=126, batch_size=5,
     )
-    assert all(
-        shape[0] <= 9 and shape[1] <= 127 and shape[2] <= 45
-        for shape, _b in REFACTORIZATION_GRID[:first_cold]
+    for shape, brot in REFACTORIZATION_GRID:
+        priced = total_costs(
+            R=shape[0], B=shape[1], C=shape[2], brot=brot,
+            angle_toffoli_per_pass=3222.0, angle_qubits=126, batch_size=5,
+        )
+        if priced["T_times_Q"] >= incumbent["T_times_Q"]:
+            break
+        assert 76 + shape[0] * shape[1] <= 1024, shape
+        leading += 1
+    assert leading >= 8
+
+    # the first entry must be a strict product improvement over the incumbent
+    first_shape, first_brot = REFACTORIZATION_GRID[0]
+    first = total_costs(
+        R=first_shape[0], B=first_shape[1], C=first_shape[2], brot=first_brot,
+        angle_toffoli_per_pass=3222.0, angle_qubits=126, batch_size=5,
     )
+    assert first["T_times_Q"] < incumbent["T_times_Q"]

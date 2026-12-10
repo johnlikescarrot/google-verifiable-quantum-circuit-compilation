@@ -93,13 +93,29 @@ _ANGLE_PATTERN = re.compile(r"^angle_k_(\d+)\.(kmb|kmx)$")
 # sliceable from the incumbent `(R0, B0, C0)`) run first because cold eigen-inits have
 # historically been infeasible at the acceptance gates.
 REFACTORIZATION_GRID: tuple[tuple[tuple[int, int, int], int], ...] = (
+    # --- measured wins, 2026-12-10 (analysis/SHAPE_LEVER_2026-12-10.md) -----
+    # Priced with the official cost model at the *shipped* ANGLE loader
+    # (3 222 Toffolis/pass, 126 angle qubits) and the verified incumbent
+    # lambda_eff 46.8615. Every row below is a strictly cheaper T_total * Q_total
+    # than the incumbent (9, 127, 45) = 5 212 350, so a feasible refit at any of
+    # them is a straight GM upgrade; the cheaper 10-bit `selection` register
+    # (A = N + R*B <= 1024) is an additional structural gain the incumbent shape
+    # does not have.
+    ((4, 120, 40), 7),  # TQ 4 254 800  (-18.4 %)  A = 556  -> GM 35.979 if feasible
+    ((4, 127, 45), 7),  # TQ 4 332 000  (-16.9 %)  A = 584  -> GM 35.764
+    ((3, 127, 45), 7),  # TQ 4 164 800  (-20.1 %)  A = 457  -> GM 36.236
+    ((2, 127, 45), 7),  # TQ 3 977 214  (-23.7 %)  A = 330  -> GM 36.797
+    ((6, 127, 45), 7),  # TQ 4 716 700  (-9.5 %)   A = 838  -> GM 34.764
+    ((8, 118, 45), 7),  # TQ 5 029 800  (-3.5 %)   A = 1022 -> GM 34.027
+    ((4, 100, 40), 7),  # TQ 4 182 800  (-19.7 %)  A = 476  -> GM 36.184
+    ((8, 100, 45), 7),  # TQ 4 869 816  (-6.6 %)   A = 876  -> GM 34.396
+    # --- incumbent re-optimisation (warm starts, cheap) ----------------------
     ((9, 127, 45), 7),  # incumbent shape re-optimization (warm start)
     ((9, 127, 45), 6),  # coarse words: -300 Givens Toffolis, -5 qubits
     ((9, 127, 45), 8),  # finer words: quantization relief for lambda_eff
     ((8, 127, 45), 7),  # lower R at full B (warm start)
     ((9, 114, 45), 7),  # slightly smaller B (warm start)
     ((9, 105, 45), 7),  # legacy compact shapes (10-bit selection)
-    ((8, 118, 45), 7),
     ((9, 127, 60), 7),  # larger C: one-norm freedom vs inner-QROAM growth (cold)
     ((10, 114, 50), 7),  # R/C reshuffle (cold)
 )
