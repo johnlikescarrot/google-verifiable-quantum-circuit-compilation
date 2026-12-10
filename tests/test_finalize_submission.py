@@ -106,11 +106,26 @@ def test_rank_prefers_verified_then_gm():
 
 
 def test_decide_skips_when_nothing_beats_the_recorded_score():
-    # 1.8e-4 apart: inside the public-score rounding band of 33.62520.
+    # 1.8e-4 apart: far inside the measured local-verifier optimism (0.0512).
     cand = fin.Candidate(source="release:t", tag="t", worst_salt_gm=33.62502, all_salts_pass=True)
     out = fin.decide([cand], state={"best_kaggle_score": 33.62520})
     assert not out["upload"]
-    assert "reproduces the recorded Kaggle score" in out["reason"]
+    assert "does not clear the recorded" in out["reason"]
+
+
+def test_decide_refuses_the_archive_that_actually_lost_0_051_on_kaggle():
+    """The 2026-12-10 regression: local 33.62513 -> Kaggle 33.57394.
+
+    That archive verified 1.1e-4 *better* than the incumbent yet scored 0.051
+    worse, so a local GM that only equals the incumbent's Kaggle score must not
+    be uploaded.
+    """
+
+    cand = fin.Candidate(source="release:apex-ee58ebd46329", tag="apex-ee58ebd46329",
+                         worst_salt_gm=33.6251325343872, all_salts_pass=True)
+    out = fin.decide([cand], state={"best_kaggle_score": 33.62520})
+    assert not out["upload"]
+    assert "does not clear the recorded" in out["reason"]
 
 
 def test_decide_refuses_a_sub_rounding_band_shortfall():

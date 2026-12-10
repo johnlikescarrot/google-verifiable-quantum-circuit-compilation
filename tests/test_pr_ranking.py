@@ -11,6 +11,7 @@ from vqcc.pr_ranking import (
     PullRanking,
     _match_archives,
     _summary_from_release_notes,
+    rank_pulls,
     render_markdown,
 )
 
@@ -105,6 +106,73 @@ def test_client_never_requires_a_token() -> None:
     assert client_tokened._headers()["Authorization"].startswith("Bearer ")
 
 
+class _FakeClient(GitHubClient):
+    """Merged PRs must be ranked with the same evidence rules as open ones."""
+
+    def __init__(self, releases, open_prs, closed_prs, state_by_ref=None):  # noqa: D107 - test double
+        super().__init__(repo="o/n", token="t")
+        self._releases = releases
+        self._open = open_prs
+        self._closed = closed_prs
+        self._state = state_by_ref or {}
+
+    def releases(self, limit: int = 200):
+        return self._releases
+
+    def open_pulls(self):
+        return self._open
+
+    def closed_pulls(self, limit: int = 100):
+        return self._closed
+
+    def pull_files(self, number: int):
+        return []
+
+    def raw_file(self, ref: str, path: str):
+        if path == "state/best_submission.json":
+            return self._state.get(ref)
+        return None
+
+
+def test_merged_pulls_are_ranked_by_the_same_evidence_rule() -> None:
+    releases = [
+        {
+            "tag_name": "apex-bbb",
+            "body": "sha256=" + "b" * 64 + "\nlocal_worst_salt_gm=33.9\nkaggle_public_score=35.7\n",
+            "assets": [
+                {"name": "submission.zip", "size": 10, "digest": "sha256:" + "b" * 64},
+                {"name": "verification_summary.json", "size": 10},
+            ],
+        },
+        {
+            "tag_name": "apex-aaa",
+            "body": "sha256=" + "a" * 64 + "\nlocal_worst_salt_gm=33.6\n",
+            "assets": [
+                {"name": "submission.zip", "size": 10, "digest": "sha256:" + "a" * 64},
+                {"name": "verification_summary.json", "size": 10},
+            ],
+        },
+    ]
+    closed = [
+        {"number": 10, "title": "lower archive", "merged_at": "2026-12-10T01:00:00Z", "head": {"ref": "arena/a"}},
+        # branch deleted after merge: evidence must still be found at the merge commit
+        {"number": 11, "title": "higher archive", "merged_at": "2026-12-10T02:00:00Z",
+         "head": {"ref": "arena/gone"}, "merge_commit_sha": "m11"},
+        {"number": 12, "title": "never merged", "merged_at": None, "head": {"ref": "arena/c"}},
+    ]
+    state = {
+        "arena/a": {"best_submission_sha256": "a" * 64},
+        "m11": {"best_submission_sha256": "b" * 64},
+    }
+    client = _FakeClient(releases=releases, open_prs=[], closed_prs=closed, state_by_ref=state)
+    payload = rank_pulls(client)
+
+    merged = payload["merged"]
+    assert [row["number"] for row in merged] == [11, 10]  # 12 excluded: not merged
+    assert merged[0]["tier"] == TIER_A  # release-pinned Kaggle score sorts first
+    md = render_markdown(payload)
+    assert "## Merged, ranked by the score of the archive they shipped" in md
+    assert md.index("#11") < md.index("#10")
 def test_history_includes_merged_prs_but_not_in_merge_order():
     from vqcc.pr_ranking import rank_pulls
 
