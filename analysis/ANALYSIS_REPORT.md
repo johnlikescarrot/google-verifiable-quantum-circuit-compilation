@@ -1,10 +1,14 @@
 # Top-10 Kaggle Entries Analysis Report
 
 - **Competition:** `google-verifiable-quantum-circuit-compilation` (`competitionId=161954`)
-- **Analyzed (UTC):** `2026-12-10T03:26:23.534583+00:00`
+- **Analyzed (UTC):** `2026-12-10T03:27:45.677600+00:00`
 - **Entries Analyzed:** `10`
 - **Harvest coverage:** KNOWN GAPS — do not describe this as an all-files download.
-  - datasets/prvsiyan/vqcc-verified-best-of-circuits-1106a: skipped_budget.
+  - datasets/konradbhopenottaken/qcc-light-mu-selector-dqi: error.
+  - datasets/aaronflouro/vqcc-33-62172-bundle: error.
+  - datasets/prvsiyan/vqcc-verified-best-of-circuits-1106a: error.
+  - datasets/heliosli/qcc-circuits-live: error.
+  - datasets/maoxin123/qcc-dqi-392k-toffoli-decoder: error.
   - datasets/syed3000/vqcc-own-circuit-portfolio: error.
   - datasets/manwithacat/vqcc-apache-public-circuits: error.
   - datasets/mrmeows/qcc-1375-open-circuits: error.

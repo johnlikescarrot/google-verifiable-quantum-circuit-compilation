@@ -2,20 +2,20 @@
   "schema": 1,
   "competition": "google-verifiable-quantum-circuit-compilation",
   "competition_id": 161954,
-  "manifest_fetched_at_utc": "2026-12-10T03:26:22.849440+00:00",
+  "manifest_fetched_at_utc": "2026-12-10T03:27:44.979551+00:00",
   "query": {
     "sortBy": "scoreDescending",
     "excludeNonAccessedDatasources": true,
     "limit": 10
   },
   "entry_count": 10,
-  "file_count": 397,
-  "logical_bytes": 14153935259,
-  "unique_file_count": 203,
-  "unique_bytes": 2758833228,
+  "file_count": 319,
+  "logical_bytes": 13944585562,
+  "unique_file_count": 128,
+  "unique_bytes": 2549497252,
   "missing_file_count": 0,
   "role_counts": {
-    "auxiliary_dataset": 96,
+    "auxiliary_dataset": 18,
     "competition_input": 18,
     "log": 10,
     "metadata": 10,
@@ -24,7 +24,7 @@
     "unpacked_submission": 162
   },
   "role_bytes": {
-    "auxiliary_dataset": 1231763535,
+    "auxiliary_dataset": 1022413838,
     "competition_input": 131626054,
     "log": 89108,
     "metadata": 11785,
@@ -32,272 +32,8 @@
     "output": 3591106531,
     "unpacked_submission": 9195149753
   },
-  "supporting_file_count": 114,
+  "supporting_file_count": 36,
   "supporting_files": [
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/aaronflouro__vqcc-33-62172-bundle/NOTICE.txt",
-      "name": "NOTICE.txt",
-      "size_bytes": 1717,
-      "sha256": "5180d86561d996cbd5fcaca7e6a9968f03a1aea1a3a245cee823d0e54715c29f",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/aaronflouro__vqcc-33-62172-bundle/submission_zip.bin",
-      "name": "submission_zip.bin",
-      "size_bytes": 78043054,
-      "sha256": "8ad8ecbd7ce0f61abeaaae849d93c7ce86a9a7ac509bf2d6f2321f3eca1a5d01",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/CREDITS.md",
-      "name": "CREDITS.md",
-      "size_bytes": 5543,
-      "sha256": "79b2d0853300be24d1a6ce6beb23326b7781f4c66d0b78465ae011737d5f83f7",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/LICENSE.md",
-      "name": "LICENSE.md",
-      "size_bytes": 535,
-      "sha256": "ddd71764aaf7930662ae40ecd18070bf099d5537397cd6edf51db706261340fe",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/QCC_RELEASE_MANIFEST.json",
-      "name": "QCC_RELEASE_MANIFEST.json",
-      "size_bytes": 3603,
-      "sha256": "eaa79944c60e7c3951e47a2f808c0b7e4d2952d1f7891e62625f351e0356f08a",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_0.kmb",
-      "name": "dfthcsos__angle_k_0.kmb",
-      "size_bytes": 410442,
-      "sha256": "71735b23037e8a64d16e39b3347d440b36bdf8813613ec70c36a85bfd362d7c2",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_1.kmb",
-      "name": "dfthcsos__angle_k_1.kmb",
-      "size_bytes": 413301,
-      "sha256": "7032e8c6430ba22acc3a127397b637746df3129e19ebd49693f07059f0557bcc",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_10.kmb",
-      "name": "dfthcsos__angle_k_10.kmb",
-      "size_bytes": 339213,
-      "sha256": "8c68db4e05a99107d4ebe432a2faed82ea63c40ed85c65e410298a6e926d908b",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_11.kmb",
-      "name": "dfthcsos__angle_k_11.kmb",
-      "size_bytes": 354075,
-      "sha256": "34109c735ed8591fb0c5c2e737bb0287770183b04b3729c63377098dba0c5284",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_12.kmb",
-      "name": "dfthcsos__angle_k_12.kmb",
-      "size_bytes": 341601,
-      "sha256": "473493c3c9f20c718a77252ef4d2d424715ed64cf97da5eed0340c180263c9b2",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_13.kmb",
-      "name": "dfthcsos__angle_k_13.kmb",
-      "size_bytes": 338131,
-      "sha256": "ca8550e4646a8bb83f6068437a5de072b0ae707c7f5ea561e088a82b5351000c",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_14.kmb",
-      "name": "dfthcsos__angle_k_14.kmb",
-      "size_bytes": 345289,
-      "sha256": "ff16054ac59be803b0c02738cfab47513136196bee9adcb2fea04ff20ef466cb",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_2.kmb",
-      "name": "dfthcsos__angle_k_2.kmb",
-      "size_bytes": 417879,
-      "sha256": "ab9c6386e1987dcb5b04e6814edaab30c0434c608b30bb83bc88caa4bc0ef64c",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_3.kmb",
-      "name": "dfthcsos__angle_k_3.kmb",
-      "size_bytes": 414029,
-      "sha256": "bf8fb9f7dbcbc682ad9e86e9eb91ca2d44f552da59fae18228af7c0be33d19e0",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_4.kmb",
-      "name": "dfthcsos__angle_k_4.kmb",
-      "size_bytes": 350845,
-      "sha256": "2ba4e3506d6c4e94db557d0a2b2e195c3da013fc4d1fbd61fcf7ca17fa911d82",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_5.kmb",
-      "name": "dfthcsos__angle_k_5.kmb",
-      "size_bytes": 354181,
-      "sha256": "67863645d9fb73ccd1a33483eb3492338881a7e9d9f86715bf02c51237bf97be",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_6.kmb",
-      "name": "dfthcsos__angle_k_6.kmb",
-      "size_bytes": 347998,
-      "sha256": "2d8bfdbbf9093109542626812754e76c6b275e4bd521542876089acf2f8171e2",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_7.kmb",
-      "name": "dfthcsos__angle_k_7.kmb",
-      "size_bytes": 350619,
-      "sha256": "231b5b87c73900bd3f04c133d5e5747ad47a2355178ac59056eb0fec6c5b1ba7",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_8.kmb",
-      "name": "dfthcsos__angle_k_8.kmb",
-      "size_bytes": 338480,
-      "sha256": "6a5bb3ec2b567f918362cad7b0978fba6668e0da4a107910ad89538ab3683040",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_9.kmb",
-      "name": "dfthcsos__angle_k_9.kmb",
-      "size_bytes": 351945,
-      "sha256": "73c23cdca9cab4447d8a8bbfc1e31254c06f6f7510a3b0fcf0d69c624b48b75a",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__submission.npz",
-      "name": "dfthcsos__submission.npz",
-      "size_bytes": 1847940,
-      "sha256": "b3c7c5166857fb886fe4b725b5aaf572cc7842792cb2af7c38ba76fb2064b78f",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/dqi.kmb.xz",
-      "name": "dqi.kmb.xz",
-      "size_bytes": 19385224,
-      "sha256": "4deb63a561a2520caa0e8ccf8e1dcb2d5013337c864a8928fb3e5e53a4e1d252",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/heliosli__qcc-circuits-live/invsqrt.kmb",
-      "name": "invsqrt.kmb",
-      "size_bytes": 198617,
-      "sha256": "a4d46b173ade79975f04bb33dbb93816df7559be0f9b5cfe9ea4a9b44aa09469",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/konradbhopenottaken__qcc-light-mu-selector-dqi/NOTICE",
-      "name": "NOTICE",
-      "size_bytes": 1066,
-      "sha256": "01073e74dd6c670ef85eda5530d69ff1653c0191b6c840ba22eaf2a18385969b",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/konradbhopenottaken__qcc-light-mu-selector-dqi/chem_0f045997/dfthcsos/angle_k_3.kmb",
-      "name": "angle_k_3.kmb",
-      "size_bytes": 284274,
-      "sha256": "2bb6f847a117ee67f8c5b279a8d2200283848d1aaf3a90710c4f53546303caca",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/konradbhopenottaken__qcc-light-mu-selector-dqi/chem_0f045997/dfthcsos/angle_k_4.kmb",
-      "name": "angle_k_4.kmb",
-      "size_bytes": 283476,
-      "sha256": "f1f4d4fed75c6f693b4b35fd7b61215342adfacccc701a9aa50bf3ce610c5034",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/konradbhopenottaken__qcc-light-mu-selector-dqi/chem_0f045997/dfthcsos/angle_k_5.kmb",
-      "name": "angle_k_5.kmb",
-      "size_bytes": 504806,
-      "sha256": "2792c29547b3e7930a43b11bb0e51fc13b7ed1e4dcfddbf8e387a8de788f6873",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/konradbhopenottaken__qcc-light-mu-selector-dqi/chem_0f045997/dfthcsos/submission.npz",
-      "name": "submission.npz",
-      "size_bytes": 1864916,
-      "sha256": "0f0459976ff70d1080c3c2a7b22e565f599b8f9ebf698b2398776f44a71991ef",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/konradbhopenottaken__qcc-light-mu-selector-dqi/chem_a066c07f/dfthcsos/submission.npz",
-      "name": "submission.npz",
-      "size_bytes": 1864916,
-      "sha256": "a066c07f026a19159f86f196c8949ac5eee04847cff3a8ebd1fa7196a88b84e8",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/konradbhopenottaken__qcc-light-mu-selector-dqi/chem_c03cf5ca/dfthcsos/submission.npz",
-      "name": "submission.npz",
-      "size_bytes": 1864916,
-      "sha256": "c03cf5cae8cade68c953e073448fc07ac51466c188751c08fe371282595eb425",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/konradbhopenottaken__qcc-light-mu-selector-dqi/dqi_3fb3bafb.kmb.xz",
-      "name": "dqi_3fb3bafb.kmb.xz",
-      "size_bytes": 45001736,
-      "sha256": "8ecb4e799b134a2d6ecbda7303c7cb2c0535fc1b9d07ceb392721232c54bdf51",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/konradbhopenottaken__qcc-light-mu-selector-dqi/dqi_6f292c66.kmb.xz",
-      "name": "dqi_6f292c66.kmb.xz",
-      "size_bytes": 37394072,
-      "sha256": "4b9ab9d56397aa71073bec700637ca5464b52ba4692352944c81d132fefef058",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/maoxin123__qcc-dqi-392k-toffoli-decoder/dqi.kmb.xz",
-      "name": "dqi.kmb.xz",
-      "size_bytes": 11271588,
-      "sha256": "8449cfc87366ab3ff4eaf632d653fd88507ee1155c46ac92b818c24ccd9c9a55",
-      "status": "ok"
-    },
     {
       "role": "auxiliary_dataset",
       "path": "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_0.kmb",
@@ -440,366 +176,6 @@
       "name": "invsqrt.kmb",
       "size_bytes": 300783,
       "sha256": "19ac00a3612d1d20489b842bd9b4796d2a7f8e174d67fe924612db7b58aca7e1",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/LICENSE",
-      "name": "LICENSE",
-      "size_bytes": 11589,
-      "sha256": "4f4f015b67cac4d6786244a5416361cf8cf4e4b24b73fa74acd759b393dd9edd",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/NOTICE",
-      "name": "NOTICE",
-      "size_bytes": 1066,
-      "sha256": "01073e74dd6c670ef85eda5530d69ff1653c0191b6c840ba22eaf2a18385969b",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/README.md",
-      "name": "README.md",
-      "size_bytes": 2860,
-      "sha256": "4702d98c01ae593c5138f14d6db7c3c7f3fbc2fbb6d18f50fe88190ac076a4b5",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/SHA256SUMS",
-      "name": "SHA256SUMS",
-      "size_bytes": 1598,
-      "sha256": "39d4fcf720bcc04139501365447d4e5a9264a7502aeaf27fce9fc8b9f9b451ac",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/SOURCES.sha256",
-      "name": "SOURCES.sha256",
-      "size_bytes": 261,
-      "sha256": "7b3e877e78f7dbf11ef3fd0aac4bf309668b18fefafab04369b96621f9304556",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_0.kmb",
-      "name": "dfthcsos__angle_k_0.kmb",
-      "size_bytes": 290328,
-      "sha256": "ed0e37917eb890d5f85feb0befb13a0ab28ed63e502e55a9255a734a756ae95a",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_1.kmb",
-      "name": "dfthcsos__angle_k_1.kmb",
-      "size_bytes": 189770,
-      "sha256": "3369961bc4bbbc2adb50589aeeff77f18e5fa6730d54f76cc7374aef1eaab4e0",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_10.kmb",
-      "name": "dfthcsos__angle_k_10.kmb",
-      "size_bytes": 165209,
-      "sha256": "cad76ad08b8ed31902b39b0e7a3dca0eb97913199f1b5e99cbc1b3789c20f6b1",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_11.kmb",
-      "name": "dfthcsos__angle_k_11.kmb",
-      "size_bytes": 165346,
-      "sha256": "f86245868393ff372d2d6234c99f93d0bf8731d847dfcab37c705d8ab430834f",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_12.kmb",
-      "name": "dfthcsos__angle_k_12.kmb",
-      "size_bytes": 160030,
-      "sha256": "9d7e45e900d769bd9e12b9e21bcdd7fac1792df6e9084d7290b7bb35dda4abe0",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_13.kmb",
-      "name": "dfthcsos__angle_k_13.kmb",
-      "size_bytes": 165280,
-      "sha256": "5e078606d3c35f39560bfe7b5bee0622b268b40402ce37c7d9787d1d2428ec7a",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_14.kmb",
-      "name": "dfthcsos__angle_k_14.kmb",
-      "size_bytes": 160827,
-      "sha256": "5b9ad036220c6248288929ac63d7cb762a584419729a1e67fa2e9a80e4ca18f0",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_2.kmb",
-      "name": "dfthcsos__angle_k_2.kmb",
-      "size_bytes": 190006,
-      "sha256": "77e7617795492c3e1134fc6950dc74efc5d6bee4ee7e35d46d65562beef736e9",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_3.kmb",
-      "name": "dfthcsos__angle_k_3.kmb",
-      "size_bytes": 189697,
-      "sha256": "873dffe724f6cf4ffaa76570702b9f5050685e869d35b3ea994378608b9803c9",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_4.kmb",
-      "name": "dfthcsos__angle_k_4.kmb",
-      "size_bytes": 165361,
-      "sha256": "bda33d0f62f301e0c07bf54b59525ae35728320de255555fd6ea3f8a97e7d968",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_5.kmb",
-      "name": "dfthcsos__angle_k_5.kmb",
-      "size_bytes": 165022,
-      "sha256": "550fc63afc2f283d5c692ecb673ade6c395e244266a68ef9002eb883589d2a2d",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_6.kmb",
-      "name": "dfthcsos__angle_k_6.kmb",
-      "size_bytes": 165936,
-      "sha256": "cf18f63d18f523be9b328375623c378713f1ab82fb07b0ecb08d00d36e63178d",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_7.kmb",
-      "name": "dfthcsos__angle_k_7.kmb",
-      "size_bytes": 165024,
-      "sha256": "e10ae07b2bb844b4f013e1b756045233be9b7c6db765d1d7aa453bc61ba3a558",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_8.kmb",
-      "name": "dfthcsos__angle_k_8.kmb",
-      "size_bytes": 163229,
-      "sha256": "2d461781aa715d34e9c74fb45be5a5efd84e40e073e884cc12b3f33fa273ba8e",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_9.kmb",
-      "name": "dfthcsos__angle_k_9.kmb",
-      "size_bytes": 165693,
-      "sha256": "7605223c9c66f36d0458b2a8f8a543956ac9298e4840f381c8dace50ebace93c",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__submission.npz",
-      "name": "dfthcsos__submission.npz",
-      "size_bytes": 1190058,
-      "sha256": "07f81f5f31341785821c773483e7bbeb7b7b087512dd65dc8c38589285373dbf",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/COMPARISON.md",
-      "name": "COMPARISON.md",
-      "size_bytes": 1327,
-      "sha256": "f2741a8c05b5f08e75e96f912903efefa31913870a049f208f8b9e7490490b85",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/FILE_HASHES.json",
-      "name": "FILE_HASHES.json",
-      "size_bytes": 10430,
-      "sha256": "4ea1f2c26f8467f362c2dc3fa91ff8494268874db58cdcd29ba9189ddcd22cd7",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/LICENSE",
-      "name": "LICENSE",
-      "size_bytes": 11589,
-      "sha256": "4f4f015b67cac4d6786244a5416361cf8cf4e4b24b73fa74acd759b393dd9edd",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/NOTICE",
-      "name": "NOTICE",
-      "size_bytes": 377,
-      "sha256": "91c914e4fb60b96a5bd21abcd6a0c0b6067a25e69e07272ede217427d8f0ce3d",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/PROVENANCE.md",
-      "name": "PROVENANCE.md",
-      "size_bytes": 68322,
-      "sha256": "7368c9480e0ad88e09d2f2edeadbe85c2bbb2ec863419f9bc71b057289deeb1c",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/all_branch_proof.json",
-      "name": "all_branch_proof.json",
-      "size_bytes": 9587,
-      "sha256": "1c0ad32e900c15b90aab3c341da05b866cc9aad32c5999f636c07da933878f66",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/build.log",
-      "name": "build.log",
-      "size_bytes": 2889,
-      "sha256": "2b25eb3d2c8a26ea3b91100a2895636da7399be98df4a20e10ec5aecb8c63e3b",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/emit_k0.py",
-      "name": "emit_k0.py",
-      "size_bytes": 6204,
-      "sha256": "cd1e5078b970c5b30faeeff3619d5b0b5968d8aa85d4a484e4f4143ec7855147",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/emit_k0c.py",
-      "name": "emit_k0c.py",
-      "size_bytes": 9632,
-      "sha256": "c4a0764133146ca4dd0dffc1119bb13c1d9d76da8f93a7eb4cba9330e00d8404",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/emit_plan.py",
-      "name": "emit_plan.py",
-      "size_bytes": 7616,
-      "sha256": "d8d4c9c9ac1cdfe3a43e266bd7f79b7f3c3f319e95a358ed5a3395a08cebddf4",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/extract_matching.py",
-      "name": "extract_matching.py",
-      "size_bytes": 4245,
-      "sha256": "567c0fd32b077517c3d8d1c6cb1cae2d7b7ff22d1d3da75d5aa3149cdcd17015",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/gauge_plan_fit.py",
-      "name": "gauge_plan_fit.py",
-      "size_bytes": 1801,
-      "sha256": "5a298e05f372835bf6c934d406218f9d4444597c2f193fac090c16ef698a0769",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/helper_coordinates.py",
-      "name": "helper_coordinates.py",
-      "size_bytes": 993,
-      "sha256": "d6e55b4c5665511e53d0fe5734f0597c3bab1a0222d1111cacb0bf72db279fa9",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/high_subspace_emitter.py",
-      "name": "high_subspace_emitter.py",
-      "size_bytes": 9413,
-      "sha256": "e796fb89a727303e258a60d21dff5c33642835d4c3e54867a454252c98945ced",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/k0_windows.json",
-      "name": "k0_windows.json",
-      "size_bytes": 4925,
-      "sha256": "d9100a1573850635b82281d6f4c6917596fc338620e06fca1baad4729cf59b8c",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/low_helper_cache.py",
-      "name": "low_helper_cache.py",
-      "size_bytes": 2595,
-      "sha256": "2499301ab777c7e938183cfb634c1de6ec89a1965113aa99012a88bf10e2b683",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/own_guard.py",
-      "name": "own_guard.py",
-      "size_bytes": 689,
-      "sha256": "db68e6d8fdee24d7cdf6a0d77be336567414628cfbe2886586d469d522e21d9e",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/padding_completion.py",
-      "name": "padding_completion.py",
-      "size_bytes": 2288,
-      "sha256": "dffb9aa7869812e9e9ed78c3a9af0252ea75aaadcca4d88eeba58d4d3ad974bb",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/parity_recover.py",
-      "name": "parity_recover.py",
-      "size_bytes": 6456,
-      "sha256": "f0daca3e3b00f3b49aab38146f3f30702df36e417129c7fcd664f812cab37a01",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/stream_compact.py",
-      "name": "stream_compact.py",
-      "size_bytes": 14394,
-      "sha256": "074807f37a58fb69e0c4ce7a36a01fa690daf9ac32a69a030b64dc28f2a2d614",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/transport_cuts.py",
-      "name": "transport_cuts.py",
-      "size_bytes": 2953,
-      "sha256": "146b2bcf71a22235f392a7c4a57ef60e1ed23a4eb52ccd126fae70e841d5f51b",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/construction.json",
-      "name": "construction.json",
-      "size_bytes": 2779,
-      "sha256": "a17d49128f795cdc76ab6f3a8623bde1f68307509817b66733fadfd8a7bdbde9",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/kme_verify.json",
-      "name": "kme_verify.json",
-      "size_bytes": 1752,
-      "sha256": "8d702af3cf92233202417e07f6a16827acba0f56d37a58119b8752c1b0fbd490",
-      "status": "ok"
-    },
-    {
-      "role": "auxiliary_dataset",
-      "path": "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/kme_verify.log",
-      "name": "kme_verify.log",
-      "size_bytes": 2224,
-      "sha256": "44a985514cecd37663748435ae73ca81f23b68475bd7f63252b09049fb3427fd",
       "status": "ok"
     },
     {
@@ -959,42 +335,42 @@
     {
       "kind": "datasets",
       "ref": "konradbhopenottaken/qcc-light-mu-selector-dqi",
-      "status": "ok",
+      "status": "error",
       "reason": null,
-      "total_bytes": 89064178,
-      "file_count": 9
+      "total_bytes": null,
+      "file_count": 0
     },
     {
       "kind": "datasets",
       "ref": "aaronflouro/vqcc-33-62172-bundle",
-      "status": "ok",
+      "status": "error",
       "reason": null,
-      "total_bytes": 78044771,
-      "file_count": 2
+      "total_bytes": null,
+      "file_count": 0
     },
     {
       "kind": "datasets",
       "ref": "prvsiyan/vqcc-verified-best-of-circuits-1106a",
-      "status": "skipped_budget",
-      "reason": "expected size 6452262558 exceeds per-source cap 1610612736",
-      "total_bytes": 6452262558,
+      "status": "error",
+      "reason": null,
+      "total_bytes": null,
       "file_count": 0
     },
     {
       "kind": "datasets",
       "ref": "heliosli/qcc-circuits-live",
-      "status": "ok",
+      "status": "error",
       "reason": null,
-      "total_bytes": 26909490,
-      "file_count": 21
+      "total_bytes": null,
+      "file_count": 0
     },
     {
       "kind": "datasets",
       "ref": "maoxin123/qcc-dqi-392k-toffoli-decoder",
-      "status": "ok",
+      "status": "error",
       "reason": null,
-      "total_bytes": 11271588,
-      "file_count": 1
+      "total_bytes": null,
+      "file_count": 0
     },
     {
       "kind": "datasets",
