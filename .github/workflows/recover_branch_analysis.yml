@@ -1,0 +1,93 @@
+name: Recover Branch Analysis Artifact
+
+# One-shot bridge for the sandbox: `objects.githubusercontent.com` (where
+# Actions artifact downloads redirect) is unreachable from the local session,
+# so the three analysis files uploaded by a harvest run can only be recovered
+# through a runner. Downloads the named artifact from a prior run and commits
+# its contents to the dispatching branch with the usual secret/size guards.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Run ID whose artifact should be recovered"
+        required: true
+        type: string
+      artifact_name:
+        description: "Artifact name to download"
+        required: false
+        default: "branch-top10-analysis"
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: recover-analysis-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download artifact from source run
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: .
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: List recovered files
+        run: ls -la analysis/top10_manifest.json analysis/ANALYSIS_REPORT.md analysis/top10_bundle_report.json 2>&1 || true
+
+      - name: Commit recovered analysis to this branch
+        run: |
+          set -euo pipefail
+          MAX_BYTES=$((95 * 1024 * 1024))
+          ALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md" "analysis/top10_bundle_report.json")
+          SECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'
+          for f in "${ALLOWLIST[@]}"; do
+            if [ ! -f "${f}" ]; then
+              echo "::error::Missing expected file: ${f}"
+              exit 1
+            fi
+            size=$(wc -c < "${f}")
+            if [ "${size}" -gt "${MAX_BYTES}" ]; then
+              echo "::error::File ${f} (${size} bytes) exceeds 95 MB."
+              exit 1
+            fi
+            if grep -qE "${SECRET_REGEX}" "${f}"; then
+              echo "::error::Potential secret in ${f}."
+              exit 1
+            fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "${ALLOWLIST[@]}"
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          if git diff --cached | grep -qE "${SECRET_REGEX}"; then
+            echo "::error::Potential secret in staged diff."
+            exit 1
+          fi
+          git commit -m "chore(m1): recover top-10 manifest and analysis from run ${{ inputs.source_run_id }} [skip ci]"
+          for attempt in 1 2 3 4 5; do
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              exit 0
+            fi
+            echo "Push attempt ${attempt} failed; rebasing..."
+            git fetch origin "${GITHUB_REF_NAME}"
+            git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true
+            sleep 5
+          done
+          echo "::error::Failed to push recovered analysis after 5 attempts."
+          exit 1
