@@ -1,8 +1,8 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-10T08:25:37Z`
-- Probe taken (UTC): `2026-12-10T08:24:25.506596+00:00`
-- Target GM: `35.66331`
+- Generated (UTC): `2026-12-10T23:07:57Z`
+- Probe taken (UTC): `2026-12-10T23:07:17.337555+00:00`
+- Target GM: `35.66821`
 - Target achieved (verified only): `NO`
 
 ## Best claim
@@ -17,30 +17,30 @@
 
 ## Best local (not a leaderboard score)
 
-Local worst-salt GM `33.62514367311312` for archive `f0585759e2f1`. This is the multi-salt verifier's estimate; it is **not** a Kaggle result and must not be quoted as one.
+Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the multi-salt verifier's estimate; it is **not** a Kaggle result and must not be quoted as one.
 
 ## Gap to target
 
 | Quantity | Value |
 | :--- | ---: |
-| GM multiplier required | `1.060613x` |
-| Cost-product multiplier required | `1.193082x` |
-| Cost reduction required | `16.183%` |
+| GM multiplier required | `1.060758x` |
+| Cost-product multiplier required | `1.193574x` |
+| Cost reduction required | `16.218%` |
 
 ## Leaderboard (top rows)
 
 | Rank | Team | Score | Submitted |
 | ---: | :--- | ---: | :--- |
-| 1 | Entangled Team | `35.66331` | `2026-12-09T23:50:50.5Z` |
-| 2 | Z³C¹oherence | `35.57662` | `2026-12-09T23:32:36.33Z` |
+| 1 | Z³C¹oherence | `35.66821` | `2026-12-10T21:26:09.2033333Z` |
+| 2 | Entangled Team | `35.66331` | `2026-12-09T23:50:50.5Z` |
 | 3 | Cat with 2 Qubits | `35.03188` | `2026-12-09T19:36:54.7966667Z` |
 | 4 | Strusia | `34.50487` | `2026-12-08T08:09:43.8566667Z` |
-| 5 | Remielle Dan | `34.25719` | `2026-12-09T09:52:36.1233333Z` |
-| 6 | ThemBones | `34.17964` | `2026-12-10T05:31:16.9966667Z` |
-| 7 | codebeforework | `34.17929` | `2026-12-08T23:31:50.3966667Z` |
-| 8 | Quinn Gao | `34.16873` | `2026-12-06T16:49:20.07Z` |
-| 9 | Md Boktiar Mahbub Murad | `34.16254` | `2026-12-03T10:21:41.5533333Z` |
-| 10 | Yicheng Guang & Taiseiu | `34.14143` | `2026-12-09T19:36:26.0966667Z` |
+| 5 | codebeforework | `34.31837` | `2026-12-10T11:00:51.8Z` |
+| 6 | Remielle Dan | `34.25719` | `2026-12-09T09:52:36.1233333Z` |
+| 7 | Yicheng Guang & Taiseiu | `34.18741` | `2026-12-10T19:34:43.11Z` |
+| 8 | ThemBones | `34.18196` | `2026-12-10T11:50:09.15Z` |
+| 9 | Quinn Gao | `34.16873` | `2026-12-06T16:49:20.07Z` |
+| 10 | Md Boktiar Mahbub Murad | `34.16254` | `2026-12-03T10:21:41.5533333Z` |
 
 ## Own submissions (evidence class)
 
@@ -55,9 +55,9 @@ Local worst-salt GM `33.62514367311312` for archive `f0585759e2f1`. This is the 
 | 59501251 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
 | 59500120 | `33.6252` | `complete` | `38c9c78a3a5d` | `yes` |
 | 59482755 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
+| 59642949 | `33.57394` | `complete` | `None` | `no` |
 | 59636963 | `33.57394` | `complete` | `None` | `no` |
 | 59636356 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
-| 59634897 | `33.57394` | `complete` | `None` | `no` |
 
 ## How to read this
 
