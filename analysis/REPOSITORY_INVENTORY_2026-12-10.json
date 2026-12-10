@@ -1,0 +1,5942 @@
+{
+  "schema": 1,
+  "scope": "All tracked files except these self-referential generated audit/checkpoint JSON files. Static structure, format and integrity inventory, not a line-by-line semantic review of conversation archives.",
+  "source_commit": "1ca0bf7a6c5b38521a79c2c2272d4a87e0a36f7a",
+  "generated_at_utc": "2026-12-10T03:27:52.938574+00:00",
+  "files": 457,
+  "bytes": 16221314,
+  "counts_by_top_level": {
+    ".github": 45,
+    ".gitignore": 1,
+    "README.md": 1,
+    "analysis": 233,
+    "artifacts": 1,
+    "conversations": 45,
+    "harvest": 3,
+    "probe": 2,
+    "pyproject.toml": 1,
+    "requirements.txt": 1,
+    "src": 62,
+    "state": 2,
+    "tests": 60
+  },
+  "python_files": 122,
+  "workflows": 45,
+  "parse_or_schema_errors": [],
+  "requested_target_plan": {
+    "target_gm": 35.66331,
+    "baseline_gm": 33.62502398733282,
+    "required_product_gain": 1.1931008015817197,
+    "per_task_cost_multiplier": 0.9428464151906487,
+    "per_task_cost_reduction_pct": 5.715358480935128,
+    "task_cost_budgets": {
+      "invsqrt": 56691.267715506154,
+      "dqi": 287593459998.741,
+      "dfthcsos": 230298425.277569
+    }
+  },
+  "inventory": [
+    {
+      "path": ".github/workflows/apex_submit.yml",
+      "bytes": 17424,
+      "sha256": "d4f0b6f196bca634bec68f5dea74c7ddded2987de4cb1c09c2696b3d31e6e9c4",
+      "lines": 428,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "apex"
+      ]
+    },
+    {
+      "path": ".github/workflows/archive_top10_complete.yml",
+      "bytes": 18130,
+      "sha256": "04223b8460ee2d88ea4f0ce4ae09d810496efe5d47f1f64d57e0152a2f18a08a",
+      "lines": 413,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "archive"
+      ]
+    },
+    {
+      "path": ".github/workflows/arena_probe_env.yml",
+      "bytes": 2890,
+      "sha256": "200bae50979a7c3cffbaa0d49321cbd043d42c99c1f1a17f773adb3d9e3c5dab",
+      "lines": 75,
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "probe"
+      ]
+    },
+    {
+      "path": ".github/workflows/arena_solve.yml",
+      "bytes": 15839,
+      "sha256": "660f57bb9a26a0a5891aa9d4634cb70f2052b46dd9a3f97f8dffc0115cc486c7",
+      "lines": 377,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "solve"
+      ]
+    },
+    {
+      "path": ".github/workflows/arena_submit_pipeline.yml",
+      "bytes": 26086,
+      "sha256": "b001dd52a7baedb22a6392242188979e39d4274f154208f4e34150d880555c48",
+      "lines": 564,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "pipeline"
+      ]
+    },
+    {
+      "path": ".github/workflows/auth_diag.yml",
+      "bytes": 6628,
+      "sha256": "3f8b240a76470e800638b15e3fefb18f86a13798a14279e839a15281300bd49e",
+      "lines": 161,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "diag"
+      ]
+    },
+    {
+      "path": ".github/workflows/build_and_optimize.yml",
+      "bytes": 33233,
+      "sha256": "417bcaa2d7d05d310f6eedd52a8e3ae7ae6cbbff474059720ae263fca1e0f787",
+      "lines": 678,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "build-and-optimize"
+      ]
+    },
+    {
+      "path": ".github/workflows/build_verify_submit.yml",
+      "bytes": 14223,
+      "sha256": "85326870b691dd6655ed55cc959d425dea34fbcd26856d781be6da98af4ed789",
+      "lines": 345,
+      "triggers": [
+        "workflow_dispatch",
+        "schedule",
+        "push"
+      ],
+      "jobs": [
+        "build-verify-submit"
+      ]
+    },
+    {
+      "path": ".github/workflows/chemistry_challenger.yml",
+      "bytes": 9102,
+      "sha256": "6aa5105687b0dd4e55df923cd31c9d7d05583f71256644a492a64f19d860fdcd",
+      "lines": 210,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "challenge"
+      ]
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "bytes": 1701,
+      "sha256": "211f280989ab3739c614d11e7c040ed2b3e11bef8a16ea27f89d5d70ff75e42d",
+      "lines": 71,
+      "triggers": [
+        "push",
+        "pull_request",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "unit-tests",
+        "integration-tests"
+      ]
+    },
+    {
+      "path": ".github/workflows/compact_probe.yml",
+      "bytes": 6690,
+      "sha256": "2b4cf440f4c19b0cebd65196b4dacc027e02cdeafe43556a83612b078298a2fe",
+      "lines": 186,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "probe"
+      ]
+    },
+    {
+      "path": ".github/workflows/deep_frontier.yml",
+      "bytes": 8409,
+      "sha256": "872b29620e1e1f3b60cdaf99243e8e2b5b84035a9ee9ca3df14f21471bfa16bb",
+      "lines": 231,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "deep-frontier"
+      ]
+    },
+    {
+      "path": ".github/workflows/dfth_feasibility.yml",
+      "bytes": 15679,
+      "sha256": "136c476e732ee7b6ae5e1da7509c9405fc5be53beb620a0acb29c9b55f6b51c1",
+      "lines": 373,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "feasibility"
+      ]
+    },
+    {
+      "path": ".github/workflows/dfth_loader_sweep.yml",
+      "bytes": 15917,
+      "sha256": "953e04ce36596d3e96e5d408693eb65656d795e65ee940ee9c1c2bc2a27d4089",
+      "lines": 365,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "loader-sweep"
+      ]
+    },
+    {
+      "path": ".github/workflows/diag_tests.yml",
+      "bytes": 2374,
+      "sha256": "c1143423c3584510c4a5f16ac7e63be72a67273ef849a2fca42ab7a5dbdd5543",
+      "lines": 69,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "diag-tests"
+      ]
+    },
+    {
+      "path": ".github/workflows/download_top10.yml",
+      "bytes": 10752,
+      "sha256": "c50f32199ca6cac2758cd8af36c83af2a0f835be2067ec1d287ad3aacac03095",
+      "lines": 276,
+      "triggers": [
+        "workflow_dispatch",
+        "schedule",
+        "push"
+      ],
+      "jobs": [
+        "download-and-analyze"
+      ]
+    },
+    {
+      "path": ".github/workflows/evidence_ledger.yml",
+      "bytes": 5665,
+      "sha256": "3b6ad1fe794f1db9d20715a8b246ccc1ba8af2369e8a46ba49093b2cf3bacb42",
+      "lines": 158,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "ledger"
+      ]
+    },
+    {
+      "path": ".github/workflows/fetch_run_log.yml",
+      "bytes": 3737,
+      "sha256": "f0c290034288b2ec3cf795b627fa0186833ce5f3478f8fbd836751fa1a636d1b",
+      "lines": 98,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "fetch"
+      ]
+    },
+    {
+      "path": ".github/workflows/final_push.yml",
+      "bytes": 14067,
+      "sha256": "cafda24c95cfc48b8c4580fd389ec91319f14a38424b7dbde9d570f6ad640d91",
+      "lines": 355,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "round"
+      ]
+    },
+    {
+      "path": ".github/workflows/frontier_scout.yml",
+      "bytes": 1894,
+      "sha256": "624f4afbd5925732a6c332842fecdf8cb96f3d236fa2c1146bc30bd3fd671731",
+      "lines": 51,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "scout"
+      ]
+    },
+    {
+      "path": ".github/workflows/frontier_study.yml",
+      "bytes": 10342,
+      "sha256": "7b0e7e583688c8164733bd3827b9a6079e8d4b0895cbff0bbe3084f1f784d84c",
+      "lines": 268,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "study"
+      ]
+    },
+    {
+      "path": ".github/workflows/harvest_record_evidence.yml",
+      "bytes": 6701,
+      "sha256": "7c10ae23be0d431e5ba5e30332eaa4066a3d0a04899e2f1e9254612861ffb614",
+      "lines": 157,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "harvest"
+      ]
+    },
+    {
+      "path": ".github/workflows/harvest_top10.yml",
+      "bytes": 5442,
+      "sha256": "4f3a66a433feafde63fb14e64f4e868f4786d226ddb57cb27c89a8a8f5cea379",
+      "lines": 153,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "harvest"
+      ]
+    },
+    {
+      "path": ".github/workflows/inspect_legacy_artifacts.yml",
+      "bytes": 7689,
+      "sha256": "ae4f1560ae13965b98c903b9ffa31d69ca8f65d25949c9e2df753b0e830a291c",
+      "lines": 187,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "inspect"
+      ]
+    },
+    {
+      "path": ".github/workflows/kaggle_auth_diag.yml",
+      "bytes": 2261,
+      "sha256": "563742251434db5a59aa7f2bc1e8ba8c39e9381a15c36336f555daf7a6f3fa85",
+      "lines": 74,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "diag"
+      ]
+    },
+    {
+      "path": ".github/workflows/kaggle_auth_probe.yml",
+      "bytes": 5242,
+      "sha256": "3d1c5d6ce461b1f4b41e627ce7069c72d068153dccd863fd01a61575a0c6f6ea",
+      "lines": 137,
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "probe"
+      ]
+    },
+    {
+      "path": ".github/workflows/kickmix_lab.yml",
+      "bytes": 3599,
+      "sha256": "c87f9ee5d4649efde3c796c72184a678ee199499ee3532a62d3ea2fcfa598cca",
+      "lines": 110,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "lab"
+      ]
+    },
+    {
+      "path": ".github/workflows/lambda_frontier_search.yml",
+      "bytes": 16472,
+      "sha256": "d0f40d30b35e03cb85af44800f76424bc4d2d75b953b9aadc963c0f5cc377068",
+      "lines": 386,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "search"
+      ]
+    },
+    {
+      "path": ".github/workflows/lambda_gauge.yml",
+      "bytes": 14409,
+      "sha256": "b4b02cfc2a4ac159f3e1a61011611264ad5b2ccc45a61d9ff9082a1832320599",
+      "lines": 340,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "gauge"
+      ]
+    },
+    {
+      "path": ".github/workflows/ledger_evidence.yml",
+      "bytes": 4894,
+      "sha256": "6ca9da53f00700034b875c29b6dcc62a3b20d7d32b10688a9be2c140894f84ee",
+      "lines": 133,
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "evidence"
+      ]
+    },
+    {
+      "path": ".github/workflows/local_frontier_probe.yml",
+      "bytes": 4003,
+      "sha256": "7e999ac705a399eda26d2b660fa51e65bb3f61b4dba073cf503ff511a48af594",
+      "lines": 101,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "probe"
+      ]
+    },
+    {
+      "path": ".github/workflows/metric_sensitivity.yml",
+      "bytes": 10743,
+      "sha256": "c6e310df1f2dac68cbd31d93bee8feddbfd8668e89de7f00d10ebe4c9347ef15",
+      "lines": 289,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "sensitivity",
+        "finalize"
+      ]
+    },
+    {
+      "path": ".github/workflows/pr_ranking.yml",
+      "bytes": 3320,
+      "sha256": "75899907b4f7c8ee4cf838f1ba29b5663d774bd37c09c1f6324b5c34cea05297",
+      "lines": 98,
+      "triggers": [
+        "workflow_dispatch",
+        "schedule",
+        "pull_request"
+      ],
+      "jobs": [
+        "rank"
+      ]
+    },
+    {
+      "path": ".github/workflows/probe_kaggle.yml",
+      "bytes": 3134,
+      "sha256": "3490d20421695936c43bde5679c02fd5da247c51a9c0116e1fc27636fc38dd80",
+      "lines": 95,
+      "triggers": [
+        "push",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "probe"
+      ]
+    },
+    {
+      "path": ".github/workflows/record_attempt.yml",
+      "bytes": 14922,
+      "sha256": "6462579846a0f180191b7e971908dff13d8a0c47b6c070e6e8bd65fe2fdd5a60",
+      "lines": 374,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "record"
+      ]
+    },
+    {
+      "path": ".github/workflows/run_probe_verifiers.yml",
+      "bytes": 3489,
+      "sha256": "eac3da302185cc1a5dab1995299198f930d04386a0669f9d7599ae9a8d5856e3",
+      "lines": 103,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "probe"
+      ]
+    },
+    {
+      "path": ".github/workflows/signoff_best_archive.yml",
+      "bytes": 13919,
+      "sha256": "e221acc20a7f49b2b0de6f80bd34a5e256b8f22c24805637549b25703522b415",
+      "lines": 328,
+      "triggers": [
+        "workflow_dispatch",
+        "schedule"
+      ],
+      "jobs": [
+        "signoff"
+      ]
+    },
+    {
+      "path": ".github/workflows/stage1_submit_verified.yml",
+      "bytes": 18409,
+      "sha256": "ad186d563aff051a9a9b6408d7e72161efb22e48a696af9e4fefd7c7c1006d3b",
+      "lines": 419,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "verify-and-submit"
+      ]
+    },
+    {
+      "path": ".github/workflows/stage2_top10_harvest.yml",
+      "bytes": 14616,
+      "sha256": "b3f0dc61c31c4c994e241bf782f0c039866c7590c8e6540118d5b74e7dfa862d",
+      "lines": 332,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "deep-harvest"
+      ]
+    },
+    {
+      "path": ".github/workflows/submit_and_sync.yml",
+      "bytes": 7953,
+      "sha256": "74d5cd295509f7e1d30f7e18ff04c917de8c03fb64a813cb92c4988791be7e66",
+      "lines": 206,
+      "triggers": [
+        "workflow_run",
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "submit-and-sync"
+      ]
+    },
+    {
+      "path": ".github/workflows/submit_best_archive.yml",
+      "bytes": 16412,
+      "sha256": "4cbfb7506caf41f862185ddea34ebcffbc95d4045327b297f0160b483f54c4d6",
+      "lines": 368,
+      "triggers": [
+        "workflow_dispatch",
+        "push"
+      ],
+      "jobs": [
+        "submit"
+      ]
+    },
+    {
+      "path": ".github/workflows/submit_verified_archive.yml",
+      "bytes": 3814,
+      "sha256": "a29638ce88b813eb178d2695f599bd75bc2699f35efe4b5f136886217da43208",
+      "lines": 109,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "submit"
+      ]
+    },
+    {
+      "path": ".github/workflows/top10_ingest.yml",
+      "bytes": 7504,
+      "sha256": "c4591c7f3be2def09f7dff0bf4a331f26c75fc11c3e6db6b1d008178dcc71377",
+      "lines": 198,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "ingest"
+      ]
+    },
+    {
+      "path": ".github/workflows/truth_refresh.yml",
+      "bytes": 6997,
+      "sha256": "3fe21ca8b547540507b24ad9905392e879c3a76f44af12aae312748f8dbb415e",
+      "lines": 192,
+      "triggers": [
+        "workflow_dispatch",
+        "schedule",
+        "push"
+      ],
+      "jobs": [
+        "refresh"
+      ]
+    },
+    {
+      "path": ".github/workflows/wide_harvest.yml",
+      "bytes": 17738,
+      "sha256": "a6bb3a80047a69e23ea72e9922e223927617216246062d106d10321415b8a985",
+      "lines": 417,
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "jobs": [
+        "wide-harvest"
+      ]
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 374,
+      "sha256": "bd6040df5d48a2140b4b2a7e35ec91888621907392da260eecce014d2ae82edf",
+      "lines": 30
+    },
+    {
+      "path": "README.md",
+      "bytes": 15707,
+      "sha256": "f9f4f88bd81529213b7b15e5447e592fea25faa6cfc6a2c471deb0293c55064f",
+      "lines": 227
+    },
+    {
+      "path": "analysis/ACTION_AUDIT_2026-12-07.md",
+      "bytes": 3979,
+      "sha256": "4255af18de8b7ba84f4345e521692d9720d903e06bb9c0dd067f3fe567c2adc4",
+      "lines": 34
+    },
+    {
+      "path": "analysis/ANALYSIS_REPORT.md",
+      "bytes": 12404,
+      "sha256": "4407f3b537370e73755120afe5ac13dec49f99442b40ad21ec9dd225cce68d48",
+      "lines": 159
+    },
+    {
+      "path": "analysis/ANGLE_MEASURE.json",
+      "bytes": 114,
+      "sha256": "8527985afaa399413ce4d2a5726e6ddca4bb476a5f26636cb8742ad4736eea2a",
+      "lines": 4,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/ANGLE_MEASURE.md",
+      "bytes": 165,
+      "sha256": "0f2006a430d64d374ad84a0bdfac79c2ed71c3ab6a596c86852bac8f8583645f",
+      "lines": 3
+    },
+    {
+      "path": "analysis/BEST_ARCHIVE_SUBMIT.json",
+      "bytes": 783,
+      "sha256": "eacb3aed3bbe185c472cff43d32895f47f4df780e48aa36f01c17b99684b67a8",
+      "lines": 17,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/CACHE_POISONING_2026-12-09.md",
+      "bytes": 6044,
+      "sha256": "a8ebfd45d54b30e9cce2812f9e45865379f1976798ef1c8a9b88085cf0a7ae25",
+      "lines": 141
+    },
+    {
+      "path": "analysis/CAN_RECOMBINATION_BREAK_THE_RECORD.md",
+      "bytes": 5027,
+      "sha256": "a08ab8f0d399ee159d53524af4da80ae50ae86987ba9e77f070c49005b631f5e",
+      "lines": 96
+    },
+    {
+      "path": "analysis/CIRCUIT_ANATOMY.md",
+      "bytes": 2357,
+      "sha256": "32267ddaf09655454de5dd6efcb96640ecefb7558f9380580d814a56485f429f",
+      "lines": 37
+    },
+    {
+      "path": "analysis/CODE_AUDIT_2026-12-09.json",
+      "bytes": 9275,
+      "sha256": "4d84cc56388e14da42666f7094f0b04329a20b9fd510a9e2ff01e38af9033de8",
+      "lines": 472,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/COMPACT_INVSQRT_VERDICT_2026-12-08.md",
+      "bytes": 6293,
+      "sha256": "7859b568c0e90d26330d826500b46272a6172092a7cc9a224e410f75290b97ac",
+      "lines": 95
+    },
+    {
+      "path": "analysis/COMPACT_PROBE.json",
+      "bytes": 4795,
+      "sha256": "b553c59114039faff932a5b9bc019e4d2cca145482e711c862947ba097ff2222",
+      "lines": 171,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/COMPACT_PROBE.md",
+      "bytes": 1219,
+      "sha256": "68f9e36b5b7c4b404bc1ab3038ebbbfde633f307400852c6a414e42bde6c5e1d",
+      "lines": 28
+    },
+    {
+      "path": "analysis/COMPETITION_BUNDLE.json",
+      "bytes": 2724,
+      "sha256": "9f7e37b1d5360205de6c8d770a3b609003a8281474355ce4f1426388046c98ba",
+      "lines": 74,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/COMPETITION_STUDY_2026-12-07.md",
+      "bytes": 9530,
+      "sha256": "d28b9e902ecae01b652dd7941b22f1a4a1d311f7ee29472e2186cd066e4aebfa",
+      "lines": 154
+    },
+    {
+      "path": "analysis/CONVERSATION_AUDIT_2026-12-09.json",
+      "bytes": 13706,
+      "sha256": "efc8425255070306cdf2327ca0bdb858f98d2d1117360da95014f18d91c8940b",
+      "lines": 445,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/CORPUS_REAUDIT_2026-12-09.md",
+      "bytes": 8905,
+      "sha256": "80188a165153df9ffab33a67ff12eff84fd28e252f8c94486dafe1c40fbece1f",
+      "lines": 71
+    },
+    {
+      "path": "analysis/CREDENTIAL_DIAG.log",
+      "bytes": 583,
+      "sha256": "8deb3ff4f7a675575e99efa20376f0969e42ce975ac9f76ee6fba9c17cec8fbf",
+      "lines": 23
+    },
+    {
+      "path": "analysis/DEEP_STUDY_2026-12-09.md",
+      "bytes": 15636,
+      "sha256": "f9161b95e4fe0502bdf76ba58976361adcb15fd2ce092c1107be57e92e27afcf",
+      "lines": 242
+    },
+    {
+      "path": "analysis/DERIVATIVE_GAP_2026-12-08.md",
+      "bytes": 8214,
+      "sha256": "4b5c4841a80f0da0fe486518371fdc224a4f3c9a9c0591caa915fb646db5f2ed",
+      "lines": 158
+    },
+    {
+      "path": "analysis/DOWNLOAD_DIAG.txt",
+      "bytes": 4449,
+      "sha256": "782833b5d5d35e83e53158ec40c39e5546d550de13800f146e2527078858af92",
+      "lines": 95
+    },
+    {
+      "path": "analysis/ENV_PROBE.json",
+      "bytes": 1779,
+      "sha256": "1f84648145c8a02b8887d340aa5e7744687a7a641f35718d222425183ed08736",
+      "lines": 92,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/ESSENTIALS_DIAG.json",
+      "bytes": 2214,
+      "sha256": "6144269e80e53c5b8453e554f35e409ce263b27cc337d0f0f2c53a8650f295c8",
+      "lines": 48,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/ESSENTIALS_DIAG.txt",
+      "bytes": 2214,
+      "sha256": "6144269e80e53c5b8453e554f35e409ce263b27cc337d0f0f2c53a8650f295c8",
+      "lines": 48
+    },
+    {
+      "path": "analysis/EVIDENCE_LEDGER.json",
+      "bytes": 5907,
+      "sha256": "fd17726c56af32d9f540deb7a66fef7787eb2027e4d625b0ba4046ad0ec09069",
+      "lines": 186,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/EVIDENCE_LEDGER.md",
+      "bytes": 3787,
+      "sha256": "21fd2a7a954e314cd11c1fc42b14407d089e3f113446a9e01693dea8d719624f",
+      "lines": 65
+    },
+    {
+      "path": "analysis/EXECUTION_AUDIT_2026-12-08.md",
+      "bytes": 8814,
+      "sha256": "f04fa6e604aa672f8d8b766bcbbaaefc04791df95e9c3fd477b55acbe7dcb219",
+      "lines": 49
+    },
+    {
+      "path": "analysis/FRONTIER_2026-12-07.md",
+      "bytes": 2286,
+      "sha256": "b68ed15d5b4ba60cc22b09fe298514608381a173aa2dadb95f530cbb222ddf83",
+      "lines": 9
+    },
+    {
+      "path": "analysis/FRONTIER_ANALYSIS_2026-12-08.md",
+      "bytes": 6341,
+      "sha256": "bf1e6c89b6f30369137330999e49ae86e751170acb8b4e2b085ea1e37b7a54df",
+      "lines": 125
+    },
+    {
+      "path": "analysis/FRONTIER_STATUS_2026-12-07.md",
+      "bytes": 2765,
+      "sha256": "21a4b9650ac8834866845493d47d34c871463120486f31257706d7a7708b3337",
+      "lines": 19
+    },
+    {
+      "path": "analysis/FRONTIER_STATUS_2026-12-08.md",
+      "bytes": 5449,
+      "sha256": "c8038e0d686d7a4590334ed8ed35bc482e837eb9a390715cbc687ef6d5ebd710",
+      "lines": 90
+    },
+    {
+      "path": "analysis/FRONTIER_STUDY.md",
+      "bytes": 1750,
+      "sha256": "db1c1cf529ce957dcad0ccfb2cf45324f6d72e3095e065276336bf7adcb1965e",
+      "lines": 27
+    },
+    {
+      "path": "analysis/FULL_REPOSITORY_STUDY_2026-12-09.md",
+      "bytes": 8362,
+      "sha256": "d82b72d6c653b345b9c61a4ec4d873691c04652922fbfdbd723009efa8195076",
+      "lines": 150
+    },
+    {
+      "path": "analysis/FULL_STUDY_2026-12-08.md",
+      "bytes": 9451,
+      "sha256": "385dfc221d8b65c1dfece590f8b6ce63e4114abd68cbf597c527b54d91119025",
+      "lines": 152
+    },
+    {
+      "path": "analysis/FULL_STUDY_2026-12-09.md",
+      "bytes": 17631,
+      "sha256": "03d2669aae183b9a9559eedcae3a65cb33164eafb5a0085167a66199e5a30264",
+      "lines": 213
+    },
+    {
+      "path": "analysis/FULL_STUDY_2026-12-10.md",
+      "bytes": 5485,
+      "sha256": "7e06eefb490e5eb05931ed58f5bd06978a7ef8f1a6495f6352026465f8c767dd",
+      "lines": 72
+    },
+    {
+      "path": "analysis/GAP_ARITHMETIC_2026-12-07.md",
+      "bytes": 4980,
+      "sha256": "9e174d55354ca9bc3880f6ecff7a98cb4fa2b8aed415162f42d2989b11c3d937",
+      "lines": 104
+    },
+    {
+      "path": "analysis/GAP_REPORT.md",
+      "bytes": 1219,
+      "sha256": "ca0565cf06d5aa5ef677aa1d59ba2837344414cad3f3ac30b8489eed3177d467",
+      "lines": 26
+    },
+    {
+      "path": "analysis/GAP_TO_RECORD_2026-12-07.md",
+      "bytes": 13783,
+      "sha256": "54c2c90c52e3f97b9bb1ff0d028aa0987240e8f546527ff29cbfabd7bbd7fbfb",
+      "lines": 210
+    },
+    {
+      "path": "analysis/HARVEST_2026-12-08.md",
+      "bytes": 7358,
+      "sha256": "eefdc22edf29c0cb827e3bc39720bb33eac8ca5b9e6c2fd415de83e4ae6cd55c",
+      "lines": 136
+    },
+    {
+      "path": "analysis/KAGGLE_AUTH_BLOCKER_2026-12-09.md",
+      "bytes": 4927,
+      "sha256": "bbd4b97d1ca1c258ee804403ed652ae136d480d3584194c69bdc1996a8b91fff",
+      "lines": 105
+    },
+    {
+      "path": "analysis/KAGGLE_AUTH_DIAG.json",
+      "bytes": 2206,
+      "sha256": "5c976e8973ecd9af1e8ada085150b98011c4dc9dafcc64e734c86b1fbae976f3",
+      "lines": 41,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/KAGGLE_AUTH_DIAG.md",
+      "bytes": 562,
+      "sha256": "b59074863e8810ce7de2b6738ca1d57673652d566afb20c51e29449654d2e4cf",
+      "lines": 24
+    },
+    {
+      "path": "analysis/KAGGLE_AUTH_PROBE_20261209T143819Z.md",
+      "bytes": 1128,
+      "sha256": "6884cafadfb5fb9d3f7267dc61be11fe34cf78a72f6226ba172227e9e134288c",
+      "lines": 25
+    },
+    {
+      "path": "analysis/KICKMIX_LAB.md",
+      "bytes": 22186,
+      "sha256": "74ae01e6264b43fa41b00c0d3af7fc4762cb418bec044e261f43a891b2c82185",
+      "lines": 232
+    },
+    {
+      "path": "analysis/LAMBDA_FRONTIER_2026-12-08.md",
+      "bytes": 10494,
+      "sha256": "7ee9926f1729f8ae248a29bfd25b97fe07471df693f44cb8391935a2a05c9f1d",
+      "lines": 203
+    },
+    {
+      "path": "analysis/LAMBDA_FRONTIER_LATEST.md",
+      "bytes": 3975,
+      "sha256": "e9d82e30edebb7c717782c5964123ce97f2636132779c99774dec79722d725c9",
+      "lines": 76
+    },
+    {
+      "path": "analysis/LAMBDA_GAUGE.md",
+      "bytes": 3222,
+      "sha256": "18a35f763d8db12cd4acf5c07e6b85d1fe9d6c76eee8185e327185fa045387c0",
+      "lines": 68
+    },
+    {
+      "path": "analysis/LAMBDA_LEVER.md",
+      "bytes": 2952,
+      "sha256": "67fc6b066b48b1a672f2a95602288ee7086e2fe70e75b2e27c92bfc8d64101d5",
+      "lines": 48
+    },
+    {
+      "path": "analysis/LAMBDA_MEASURED_2026-12-08.md",
+      "bytes": 8495,
+      "sha256": "b418ca5e93f41c984c8991b955a48f12d24fdd7e9dba5c6c6845374e6d9383cb",
+      "lines": 162
+    },
+    {
+      "path": "analysis/LAMBDA_REFIT_2026-12-08.md",
+      "bytes": 16863,
+      "sha256": "06bb696322052b5dd4c8eb716646e91cb6dd2e849d9d7aec6a7042aa5b1ee577",
+      "lines": 344
+    },
+    {
+      "path": "analysis/LAMBDA_SENSITIVITY.json",
+      "bytes": 134096,
+      "sha256": "e99d19e3f553bee634c4c009114555ea95d7ae990e1debb2e0aa31a7b0f68695",
+      "lines": 4727,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/LAMBDA_SENSITIVITY.md",
+      "bytes": 826,
+      "sha256": "a6d75f6b2b200aa283208ee266c37e965b75debbc4d90d8feda3563c0d891d54",
+      "lines": 26
+    },
+    {
+      "path": "analysis/LOADER_FRONTIER.json",
+      "bytes": 4363,
+      "sha256": "9042b59064418add43b6c188b054120a442fca8cd6c403f2871dacec5b626f05",
+      "lines": 184,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/LOADER_FRONTIER.md",
+      "bytes": 1760,
+      "sha256": "d37ac4b0cc5699f8247c3d0d2f00fc0df50adf9267789f0a43702f14887b3151",
+      "lines": 45
+    },
+    {
+      "path": "analysis/MECHANISM_AUDIT_2026-12-08.md",
+      "bytes": 6995,
+      "sha256": "4ca59704659134e77be2f9653ba05f8cb186cc6ac7360da1252baff2ab46823b",
+      "lines": 115
+    },
+    {
+      "path": "analysis/METRIC_INTERNALS_2026-12-07.md",
+      "bytes": 6968,
+      "sha256": "ab759748a30f6d45bf66f273edd6caa1deced24e5c4f0ed54d3600c3dca51c64",
+      "lines": 100
+    },
+    {
+      "path": "analysis/OFFICIAL_RULES_DIGEST.md",
+      "bytes": 9443,
+      "sha256": "55a5600f21bff7d006aa079bb68079eb698dd5a53848dc1691cc0489e95fdad4",
+      "lines": 206
+    },
+    {
+      "path": "analysis/OPTIMIZATION_PLAN.md",
+      "bytes": 6063,
+      "sha256": "a07fbcc9b4213e6e66aadec840032643ffa9c9643e6812f2710e86d6bd7d89c4",
+      "lines": 85
+    },
+    {
+      "path": "analysis/PER_TASK_BREAKDOWN.md",
+      "bytes": 1071,
+      "sha256": "a86abe8cc6f8564296a80a6baed151e7a92f961f628a3d17f766edc2d5179de2",
+      "lines": 12
+    },
+    {
+      "path": "analysis/PR_LEDGER_2026-12-09.md",
+      "bytes": 3703,
+      "sha256": "134a2cc221ed57e350b67712dd738db236d49d033d4e96a2090f8efd5c918636",
+      "lines": 51
+    },
+    {
+      "path": "analysis/PR_RANKING.json",
+      "bytes": 1237,
+      "sha256": "222fcc076ad174df4229104f215c49ffce806d389569a279d9ea9733bb35492b",
+      "lines": 39,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/PR_RANKING.md",
+      "bytes": 1018,
+      "sha256": "066264a6900ffa9aaa634756a6488d7c0dab29f0175e06fe01dc4fed4341c3be",
+      "lines": 20
+    },
+    {
+      "path": "analysis/PUBLIC_FRONTIER_MAP_2026-12-07.md",
+      "bytes": 6229,
+      "sha256": "9e7d0a2d0e19b6e7430a5343b4f6c1af8b414a74d68fdcc5ea09cdea13cf55bc",
+      "lines": 84
+    },
+    {
+      "path": "analysis/RECORD_3560678_BOUND_2026-12-08.md",
+      "bytes": 5860,
+      "sha256": "c93a881a490f642509338bb73455c022b2ed23ca0315e502cce7bee052045115",
+      "lines": 75
+    },
+    {
+      "path": "analysis/RECORD_35_60678_2026-12-08.md",
+      "bytes": 4899,
+      "sha256": "3774b6c4b9695af31c89d0ae99cd0c35ad1af034e1582858c1bcb7d2f148a5de",
+      "lines": 92
+    },
+    {
+      "path": "analysis/RECORD_ATTEMPT_2026-12-08.md",
+      "bytes": 5366,
+      "sha256": "2f30197ee5741abd80f4790dc2ed8be54c14cd94c584dbc4a519c70ba1618a04",
+      "lines": 78
+    },
+    {
+      "path": "analysis/RECORD_CEILING_PROOF_2026-12-08.md",
+      "bytes": 11919,
+      "sha256": "23764b997387d0727e6c28f5f69b58e09b5cbb9107fd5eee1a01421f81e9cb1f",
+      "lines": 259
+    },
+    {
+      "path": "analysis/RECORD_TARGET_35_60678.md",
+      "bytes": 4104,
+      "sha256": "7d304219216ee0eaf22211d863f438d921c037437cd30cf650c8c70517026fe6",
+      "lines": 77
+    },
+    {
+      "path": "analysis/REGRESSION_73b2fb19_2026-12-07.md",
+      "bytes": 1830,
+      "sha256": "1261ee2c56443dcaca1b250972ba7aac92c2206794ee419c3573ee7d5f31e543",
+      "lines": 39
+    },
+    {
+      "path": "analysis/REPOSITORY_AUDIT_2026-12-09_52b534e5.md",
+      "bytes": 8486,
+      "sha256": "4c485a9b9dec50617b001c52dd046d453bc8683a245a137a716322cab67b2db0",
+      "lines": 164
+    },
+    {
+      "path": "analysis/REPOSITORY_STUDY_2026-12-09.md",
+      "bytes": 16865,
+      "sha256": "fd1e713958c05947d4dc854e8517b0ea3fb119d24bfcee5b7507902457f2d13e",
+      "lines": 133
+    },
+    {
+      "path": "analysis/REPOSITORY_STUDY_2026-12-09_ARENA62A8.md",
+      "bytes": 18387,
+      "sha256": "568d82ef2ee98a3d66d997c7c73210cff3cfdb297ff393e2d13b938bf50d5417",
+      "lines": 326
+    },
+    {
+      "path": "analysis/REPO_STUDY_2026-12-08.md",
+      "bytes": 14014,
+      "sha256": "b8dc6eb033aac9452bf8243675021e23937526d47be2507ade8a0197ce8f1dbe",
+      "lines": 198
+    },
+    {
+      "path": "analysis/REPO_STUDY_2026-12-09.md",
+      "bytes": 29938,
+      "sha256": "df49150629839482de8ec942fe1c66b51da7c895a0dd6dfabd09f1d08f3443d0",
+      "lines": 449
+    },
+    {
+      "path": "analysis/REPO_STUDY_2026-12-09_6063.md",
+      "bytes": 17996,
+      "sha256": "dabbd7210c6506221870abb7bccb6130e906cda65935d126f37a3143da700fac",
+      "lines": 305
+    },
+    {
+      "path": "analysis/REPO_STUDY_2026-12-09_7f493bd9.md",
+      "bytes": 10958,
+      "sha256": "4ddfb3e984d72fff0e6f2f612082eb574cfaf105a9e2949d00bb9b2c1c60d149",
+      "lines": 181
+    },
+    {
+      "path": "analysis/REPO_STUDY_2026-12-09_84fe31b6.md",
+      "bytes": 15328,
+      "sha256": "41244ed50b4c3b8d5f5435bc52841d805baae2f28b2d89345990985e5e79283f",
+      "lines": 248
+    },
+    {
+      "path": "analysis/REPO_STUDY_2026-12-09_arena9a20a08b.md",
+      "bytes": 26727,
+      "sha256": "e49346d9b320ae9ec1a4e62d8172e8ffc766b5702820b19c12ed8243093e8338",
+      "lines": 469
+    },
+    {
+      "path": "analysis/REQUEST_TARGET_2026-12-08.md",
+      "bytes": 1951,
+      "sha256": "2b69730097b22b756648db56d8eeaf7789d9206c42add24b0379d0143144d608",
+      "lines": 37
+    },
+    {
+      "path": "analysis/RESEARCH_STATUS_2026-12-07.md",
+      "bytes": 2045,
+      "sha256": "50074aea515dc385ac47afbeb028a61c5d8370c9c493bf81b8b8dc72909788cf",
+      "lines": 7
+    },
+    {
+      "path": "analysis/RESEARCH_STATUS_2026-12-09.md",
+      "bytes": 4463,
+      "sha256": "f476f90888e45f0fa6413329b88db0df25ee47fa8947f7f6e6512a58af816f86",
+      "lines": 71
+    },
+    {
+      "path": "analysis/ROUND_2026-12-08_TARGET_3560678.md",
+      "bytes": 6968,
+      "sha256": "409e57045e7243412f5ca91c9fefdf1a869b20c025920941b1cbcfb7b996db91",
+      "lines": 119
+    },
+    {
+      "path": "analysis/ROUND_2026-12-10_3566331.md",
+      "bytes": 6302,
+      "sha256": "aad36ef042da5cdb6973a185ad657b0b4589684f465041604a8245b7d2e882e6",
+      "lines": 70
+    },
+    {
+      "path": "analysis/ROUND_RESULT.json",
+      "bytes": 672,
+      "sha256": "497475d51d08594aecbd2fe22e09976817e5a5d91a31aa5a788ed12cf5494e83",
+      "lines": 16,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/SCORE_LEDGER.json",
+      "bytes": 6623,
+      "sha256": "dd2ae14e8517637811f5fe819d312d3eee42b1864eeb97d6150d17c871f5da2d",
+      "lines": 244,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/SCORE_LEDGER.md",
+      "bytes": 3326,
+      "sha256": "d577ee75f2ef41aa544b5e9f918b88e0aff7c987de42e5a07faaf83ef5027739",
+      "lines": 70
+    },
+    {
+      "path": "analysis/SESSION_2026-12-09.md",
+      "bytes": 10010,
+      "sha256": "ec21cacfe8f9a51e28eb3237dcb5049fd32b5d9fa4c96e120d040db14251d24a",
+      "lines": 191
+    },
+    {
+      "path": "analysis/SESSION_2026-12-09_TOTAL_ASSET_STUDY.md",
+      "bytes": 9382,
+      "sha256": "0914060d37cdd78a48f10738862ce88d91afdb9c82de2a819bc67e33057a3fd7",
+      "lines": 164
+    },
+    {
+      "path": "analysis/SESSION_2026-12-10_arena67f08a47.json",
+      "bytes": 6403,
+      "sha256": "0c7a6127ce6bbb2f7014b46ba347100695ca6a3b55958605f9cf7616bdcdc693",
+      "lines": 170,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/SESSION_2026-12-10_arena67f08a47.md",
+      "bytes": 12372,
+      "sha256": "f7ff3af8d2057ac3c882bf961bb5e73f2dfeb1d3905d64c3596548126979a3f3",
+      "lines": 118
+    },
+    {
+      "path": "analysis/SESSION_2026-12-10_cbe3b70d.md",
+      "bytes": 5480,
+      "sha256": "2891ee36c350def2e081701b232cb6046bc86e1a1e25d139950eb04303fc7427",
+      "lines": 46
+    },
+    {
+      "path": "analysis/SESSION_ANALYSIS_2026-12-08.md",
+      "bytes": 9264,
+      "sha256": "436574edfe4ac0265df87abfc66cc87174be0914f10d4b8fd8eefbec1d2ea2ef",
+      "lines": 133
+    },
+    {
+      "path": "analysis/SESSION_ASSESSMENT_2026-12-10.md",
+      "bytes": 9098,
+      "sha256": "7bef546b70581c1744ab6771265ce20879d140facb96787401d4cc1797b8d6a6",
+      "lines": 69
+    },
+    {
+      "path": "analysis/SESSION_CHECKPOINT_2026-12-08.md",
+      "bytes": 7562,
+      "sha256": "8d07c39a10f757122de0d879e5e4cb83d15850a1b1fc175114b84aad935a8a34",
+      "lines": 165
+    },
+    {
+      "path": "analysis/SESSION_EXECUTION_2026-12-09_ARENA62A8.md",
+      "bytes": 5420,
+      "sha256": "aeb511153fc7bd1bcc8ef173005919d30a012ee52384be3d97b21aa3cb8bc79f",
+      "lines": 88
+    },
+    {
+      "path": "analysis/SESSION_OUTCOME_2026-12-07.md",
+      "bytes": 3643,
+      "sha256": "7257b8c789ed5fa6d43353b7ff86472e8ba903cb60e00363ef85d8847a34f12e",
+      "lines": 63
+    },
+    {
+      "path": "analysis/SESSION_OUTCOME_2026-12-08.md",
+      "bytes": 3257,
+      "sha256": "6361a3bd5a67ac8d9116eb58c97e456564180293995751cf2e21bde219d60edc",
+      "lines": 50
+    },
+    {
+      "path": "analysis/SESSION_OUTCOME_2026-12-09.md",
+      "bytes": 6240,
+      "sha256": "01054a1d91bbd363f5f9d906db8b20c58c8c5c5850031cf79dd5ffd8e805a83d",
+      "lines": 92
+    },
+    {
+      "path": "analysis/SESSION_RECORD_2026-12-09_71dc79c9.md",
+      "bytes": 4099,
+      "sha256": "5f1f9a1f362d1080846466abf38021b9075d1c8c976dacd1a726e59f074e90ce",
+      "lines": 64
+    },
+    {
+      "path": "analysis/SESSION_RECORD_2026-12-09_d0deece0.md",
+      "bytes": 6361,
+      "sha256": "f79a209f7dc82f1287b455289a98d6a34d9d94aed9870b0b859b8101b89a98ce",
+      "lines": 106
+    },
+    {
+      "path": "analysis/SESSION_RESULT_2026-12-09_F409.md",
+      "bytes": 4131,
+      "sha256": "070f33953dbce066667f54716e4928137f95f5d2e4870e09f1aa8063c35c527c",
+      "lines": 37
+    },
+    {
+      "path": "analysis/SESSION_STUDY_2026-12-08.md",
+      "bytes": 10880,
+      "sha256": "784e5379b554de9f0ae73652dc6a234ee7538febe4fa306d62f129776f5487f3",
+      "lines": 163
+    },
+    {
+      "path": "analysis/SESSION_STUDY_2026-12-09.md",
+      "bytes": 14162,
+      "sha256": "e3887a50dedcc301dd09d046ab3727c32e02f89ac739ae6e5f48ba52e552983c",
+      "lines": 264
+    },
+    {
+      "path": "analysis/SESSION_VERDICT_2026-12-09.md",
+      "bytes": 20007,
+      "sha256": "31b09e3866c0cb9058429b16cf0a4ab99733b0630612805ed7fc8b8d1b0396fc",
+      "lines": 357
+    },
+    {
+      "path": "analysis/STRATEGIC_ANALYSIS.md",
+      "bytes": 6813,
+      "sha256": "6703c1ae2273e50d8aacb95db4130507ad20dbf2a51130e440568b17d120b92f",
+      "lines": 117
+    },
+    {
+      "path": "analysis/STRUCTURAL_LEVERS_2026-12-09.md",
+      "bytes": 6515,
+      "sha256": "604ae39d230d6218b757e354d6fe1158687f14a3ac03bbb44198b5e91a2f19c6",
+      "lines": 104
+    },
+    {
+      "path": "analysis/STUDY_2026-12-08.md",
+      "bytes": 12216,
+      "sha256": "462deccbad3c58e48f81e5b0ef86771ed5a4da8625f85783a7dee958da37640e",
+      "lines": 193
+    },
+    {
+      "path": "analysis/STUDY_2026-12-09_5e07f641.md",
+      "bytes": 13856,
+      "sha256": "89add94a9e13c903aa2d8c31d328e2e6c68e03d6fda22a5064885826cfc78e07",
+      "lines": 219
+    },
+    {
+      "path": "analysis/STUDY_2026-12-09_REPO.md",
+      "bytes": 17888,
+      "sha256": "609d0e9e772756faa3380c671d500a676351ba897d8244d8e2e9c9638beeccf6",
+      "lines": 238
+    },
+    {
+      "path": "analysis/STUDY_2026-12-09_a88b80d2.md",
+      "bytes": 14909,
+      "sha256": "3935a6f12664514fdaf37238afb27dbc3fd859d4d71fa52d46282c56ff6d25dc",
+      "lines": 236
+    },
+    {
+      "path": "analysis/STUDY_2026-12-09_arena22dd3077.md",
+      "bytes": 11641,
+      "sha256": "54f4ededdf6450ddca9db3c4ffc2814843d6c99d59f29a54aae87b9a80bcfacb",
+      "lines": 185
+    },
+    {
+      "path": "analysis/STUDY_AND_CEILING_2026-12-09.md",
+      "bytes": 15783,
+      "sha256": "1bb787a4d0335dbe95e0af2eba61e7f45f28ad0cc189fecd46dbb6c099ba48b9",
+      "lines": 288
+    },
+    {
+      "path": "analysis/STUDY_ROUND2_2026-12-09.md",
+      "bytes": 21524,
+      "sha256": "dcb4f2204261a09120a5f90b5d063c6587928af3e2e5c7cbcdd794fedab31a00",
+      "lines": 355
+    },
+    {
+      "path": "analysis/STUDY_SUMMARY_2026-12-09.md",
+      "bytes": 3408,
+      "sha256": "16b71a0443c20f2a17199f559ce642f0128f96fbce0d2e8959a8abb9105d47a9",
+      "lines": 73
+    },
+    {
+      "path": "analysis/SUBMISSION_INVENTORY_2026-12-09.md",
+      "bytes": 4329,
+      "sha256": "0b5309c4ea6306f26edb8b354d41ebf44830959db6159856e9fb3e979cf9f628",
+      "lines": 86
+    },
+    {
+      "path": "analysis/SUBMISSION_REGISTRY.md",
+      "bytes": 6020,
+      "sha256": "22f3e584e8c978a62d838034d79fe0d7e78b951d3eae92599bb71aedb1471758",
+      "lines": 90
+    },
+    {
+      "path": "analysis/SUBMISSION_RESULT_2026-12-09_7f493bd9.md",
+      "bytes": 4790,
+      "sha256": "8d2ba3745fd6e7ee62edfbaef487f7eae0bb002782df996faffc3b5125fd5279",
+      "lines": 75
+    },
+    {
+      "path": "analysis/SUBMIT_ATTEMPT_4SALT.json",
+      "bytes": 2029,
+      "sha256": "cacde5bf810ca370d39b4206bb5cf096a6e7b2cee00368f1e5839e27ec0b5f3b",
+      "lines": 17,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/SUBMIT_BLOCKER_2026-12-09.md",
+      "bytes": 3990,
+      "sha256": "7870208fc10e02e2a2977e4c3dddf7e131e47bcbac174004026003ab75d65837",
+      "lines": 68
+    },
+    {
+      "path": "analysis/SUBMIT_FAILURE.md",
+      "bytes": 2217,
+      "sha256": "8bd8e5f2de6d79f95dda3e323ddb3b770a1a90009eda01c98c3101f42f3c8418",
+      "lines": 64
+    },
+    {
+      "path": "analysis/SUBMIT_PATH_DEFECT_2026-12-09.md",
+      "bytes": 4024,
+      "sha256": "a83542941c0571b762ddecd9e5027b589dd0ff04082e9db6614757ee20fbfe4f",
+      "lines": 87
+    },
+    {
+      "path": "analysis/SUBMIT_QUOTA_STATE_2026-12-08.md",
+      "bytes": 3100,
+      "sha256": "964361dd76898167ced1c64aa359b25519925d897be89c7d482acdbf921b14b0",
+      "lines": 59
+    },
+    {
+      "path": "analysis/TEST_DIAG.txt",
+      "bytes": 1999,
+      "sha256": "273223dd7ac93c363003f1b52ac1ba36bae162e2f758bdb830713ac8b0055a36",
+      "lines": 33
+    },
+    {
+      "path": "analysis/TOP10_HARVEST_2026-12-09_7f493bd9.md",
+      "bytes": 4927,
+      "sha256": "f94f8f4c8b6b12e6578f19c63186db44ce48bd64ea2c09b3862a66da277191f0",
+      "lines": 71
+    },
+    {
+      "path": "analysis/WORKFLOW_AUDIT_2026-12-09.json",
+      "bytes": 15011,
+      "sha256": "067306146726b21698be71879f92aa9d19188515acabdcf5d891d552f2d530a9",
+      "lines": 652,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/W_JOINT_LEVER_2026-12-08.md",
+      "bytes": 6282,
+      "sha256": "a1c8348015f0844689f47f2044ac42fed1e9d72b651e1f004ce99ca93f516c98",
+      "lines": 129
+    },
+    {
+      "path": "analysis/circuit_anatomy.json",
+      "bytes": 6337,
+      "sha256": "0cd2f5130396c85ed1b985470a4bf947f12cb01bccb7c36ab03f6f629d73ea1f",
+      "lines": 223,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/dfth/volume_sweep_47990667711.txt",
+      "bytes": 2019,
+      "sha256": "29c618837a46d34ef63954e3d9dc9180db5557823033c985950389b8a3e3b834",
+      "lines": 34
+    },
+    {
+      "path": "analysis/dfth/volume_sweep_47993023575.txt",
+      "bytes": 2019,
+      "sha256": "29c618837a46d34ef63954e3d9dc9180db5557823033c985950389b8a3e3b834",
+      "lines": 34
+    },
+    {
+      "path": "analysis/dfth/volume_sweep_47995850261.txt",
+      "bytes": 2019,
+      "sha256": "29c618837a46d34ef63954e3d9dc9180db5557823033c985950389b8a3e3b834",
+      "lines": 34
+    },
+    {
+      "path": "analysis/dfth/volume_sweep_48324579515.txt",
+      "bytes": 2019,
+      "sha256": "29c618837a46d34ef63954e3d9dc9180db5557823033c985950389b8a3e3b834",
+      "lines": 34
+    },
+    {
+      "path": "analysis/evidence/LEDGER_EVIDENCE_20261209T144854Z.md",
+      "bytes": 1497,
+      "sha256": "ccf425d959b698dc99442a017e0c762a14b630e86c69d5b69bec9cb3fd389b77",
+      "lines": 55
+    },
+    {
+      "path": "analysis/evidence/kaggle/probe_fresh_2026-12-08T0542Z.json",
+      "bytes": 168711,
+      "sha256": "fc7dae593717bd59f730ae75fa8621433e3440e9bb31484be3e43f3e5aaa8328",
+      "lines": 5165,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/evidence/probe_20261209T144854Z.json",
+      "bytes": 168493,
+      "sha256": "bb0b41522473f0f9775c5a00d3bf94f1530e43fafab9aa38fcacfb9febb74003",
+      "lines": 5164,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/frontier_study.json",
+      "bytes": 3131,
+      "sha256": "767a8a2d51def60a15bfa5d7e4c1733df86f9c9f14c145d62cd4da6e6b526b19",
+      "lines": 82,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/kickmix_lab.json",
+      "bytes": 117363,
+      "sha256": "3feb518987aeab2a3bfe044585b104b783f068567e7c1f6d4a7e2553b91ea08b",
+      "lines": 747,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_gauge.json",
+      "bytes": 3217,
+      "sha256": "4e3d9519f51bc2a92071765c0501fef25ab46f47dd37dfa0b526b0f4b285060b",
+      "lines": 109,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_lever.json",
+      "bytes": 1868,
+      "sha256": "948c4eeeb13d96c248f9407e09f206132fdc92fad79215519c69be678ba8289a",
+      "lines": 33,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T041034Z_lambda_inputs.json",
+      "bytes": 75,
+      "sha256": "c86c574ca6351cbb9b24dc6517093eb2dabe0c705e56fe2d9dc8703231cfa2a1",
+      "lines": 4,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T041034Z_lambda_search.log",
+      "bytes": 965,
+      "sha256": "2ee80860a64ba8b1cc92b7fce46da8bff38160c35c459e6a7b63277cefbcaed6",
+      "lines": 12
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T041709Z_lambda_inputs.json",
+      "bytes": 75,
+      "sha256": "c86c574ca6351cbb9b24dc6517093eb2dabe0c705e56fe2d9dc8703231cfa2a1",
+      "lines": 4,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T041709Z_lambda_search.log",
+      "bytes": 952,
+      "sha256": "25cb776b0ec826731415e3a8b1ae78d3f9847ab6378a1c7f5a97cf1ff60eff23",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T042227Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T042227Z_lambda_search.log",
+      "bytes": 1687,
+      "sha256": "1bff6c2c27edc8501a9219f0bac61d127fe6a10cdb26f5242411d504154edaf8",
+      "lines": 20
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T042359Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T042359Z_lambda_search.log",
+      "bytes": 1687,
+      "sha256": "1bff6c2c27edc8501a9219f0bac61d127fe6a10cdb26f5242411d504154edaf8",
+      "lines": 20
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T043110Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T043110Z_lambda_search.log",
+      "bytes": 1687,
+      "sha256": "1bff6c2c27edc8501a9219f0bac61d127fe6a10cdb26f5242411d504154edaf8",
+      "lines": 20
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T044048Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T044048Z_lambda_search.log",
+      "bytes": 1126,
+      "sha256": "27aded2b155549daf1800e89c81031e6b47534d359719dcb1c5d2816a6a85a75",
+      "lines": 13
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T044449Z_lambda_inputs.json",
+      "bytes": 75,
+      "sha256": "c86c574ca6351cbb9b24dc6517093eb2dabe0c705e56fe2d9dc8703231cfa2a1",
+      "lines": 4,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T044449Z_lambda_refit.log",
+      "bytes": 946,
+      "sha256": "2cb5f1907e00ddf697bf380f7e93049381bf4cdb7d1d7c4dc34fbb4fe3fc17ba",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T044449Z_lambda_search.log",
+      "bytes": 952,
+      "sha256": "25cb776b0ec826731415e3a8b1ae78d3f9847ab6378a1c7f5a97cf1ff60eff23",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T045915Z_lambda_inputs.json",
+      "bytes": 75,
+      "sha256": "c86c574ca6351cbb9b24dc6517093eb2dabe0c705e56fe2d9dc8703231cfa2a1",
+      "lines": 4,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T045915Z_lambda_refit.log",
+      "bytes": 946,
+      "sha256": "582905a26d8c76166c1a24e2acf6476db1851d90f68af6def4c4fad4e48bdb98",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T045915Z_lambda_search.log",
+      "bytes": 952,
+      "sha256": "960fb281612e1702d4c6e757b97eeb33f6dd96276ff13b371e00b8915853e4c1",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T050059Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T050059Z_lambda_search.log",
+      "bytes": 1349,
+      "sha256": "304d37b391ea4a12748c641e7b12e359f4349551c71c80c9776de3ad34550550",
+      "lines": 13
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T051756Z_bundle.log",
+      "bytes": 629,
+      "sha256": "bad8fd80fd9561708151c2f97b7b544821b6c09a503c13456c06ab7255354dce",
+      "lines": 7
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T051756Z_bundle_state.txt",
+      "bytes": 622,
+      "sha256": "a9a63cc1642cf9405e8281816820cdbffd3d46593ed63ad692ee015a8c2a9548",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T051756Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T051756Z_lambda_search.log",
+      "bytes": 1349,
+      "sha256": "304d37b391ea4a12748c641e7b12e359f4349551c71c80c9776de3ad34550550",
+      "lines": 13
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T053700Z_bundle.log",
+      "bytes": 629,
+      "sha256": "bad8fd80fd9561708151c2f97b7b544821b6c09a503c13456c06ab7255354dce",
+      "lines": 7
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T053700Z_bundle_state.txt",
+      "bytes": 622,
+      "sha256": "a9a63cc1642cf9405e8281816820cdbffd3d46593ed63ad692ee015a8c2a9548",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T053700Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T053700Z_lambda_proxy.json",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T053700Z_lambda_proxy.log",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T053700Z_lambda_search.log",
+      "bytes": 1349,
+      "sha256": "25df5683521d25cadd9a6cbab727f9ec8ab29793b71c2ad5fdd4e29a89a7b7d2",
+      "lines": 13
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T055537Z_bundle.log",
+      "bytes": 629,
+      "sha256": "bad8fd80fd9561708151c2f97b7b544821b6c09a503c13456c06ab7255354dce",
+      "lines": 7
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T055537Z_bundle_state.txt",
+      "bytes": 622,
+      "sha256": "a9a63cc1642cf9405e8281816820cdbffd3d46593ed63ad692ee015a8c2a9548",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T055537Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T055537Z_lambda_proxy.json",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T055537Z_lambda_proxy.log",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113
+    },
+    {
+      "path": "analysis/lambda_runs/20261208T055537Z_lambda_search.log",
+      "bytes": 1349,
+      "sha256": "25df5683521d25cadd9a6cbab727f9ec8ab29793b71c2ad5fdd4e29a89a7b7d2",
+      "lines": 13
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143001Z_bundle.log",
+      "bytes": 1334,
+      "sha256": "5da6a076cbfab193b5e33615b7527ad01a1021aa59d65dab072c856449a3d906",
+      "lines": 36
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143001Z_bundle_state.txt",
+      "bytes": 622,
+      "sha256": "a9a63cc1642cf9405e8281816820cdbffd3d46593ed63ad692ee015a8c2a9548",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143001Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143001Z_lambda_proxy.json",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143001Z_lambda_proxy.log",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143001Z_lambda_search.log",
+      "bytes": 1349,
+      "sha256": "25df5683521d25cadd9a6cbab727f9ec8ab29793b71c2ad5fdd4e29a89a7b7d2",
+      "lines": 13
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143235Z_bundle.log",
+      "bytes": 1334,
+      "sha256": "5da6a076cbfab193b5e33615b7527ad01a1021aa59d65dab072c856449a3d906",
+      "lines": 36
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143235Z_bundle_state.txt",
+      "bytes": 622,
+      "sha256": "a9a63cc1642cf9405e8281816820cdbffd3d46593ed63ad692ee015a8c2a9548",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143235Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143235Z_lambda_proxy.json",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143235Z_lambda_proxy.log",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T143235Z_lambda_search.log",
+      "bytes": 1348,
+      "sha256": "5864c806c6287d05d8e43938b582772b68457dc1385c4e63bc666fc31925ee70",
+      "lines": 12
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T145419Z_bundle.log",
+      "bytes": 1334,
+      "sha256": "5da6a076cbfab193b5e33615b7527ad01a1021aa59d65dab072c856449a3d906",
+      "lines": 36
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T145419Z_bundle_state.txt",
+      "bytes": 622,
+      "sha256": "a9a63cc1642cf9405e8281816820cdbffd3d46593ed63ad692ee015a8c2a9548",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T145419Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T145419Z_lambda_proxy.json",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T145419Z_lambda_proxy.log",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T145419Z_lambda_search.log",
+      "bytes": 1349,
+      "sha256": "25df5683521d25cadd9a6cbab727f9ec8ab29793b71c2ad5fdd4e29a89a7b7d2",
+      "lines": 13
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T151702Z_bundle.log",
+      "bytes": 2983,
+      "sha256": "2c487a6c5b1527101f6aa13d2e556047d1fccf9af96b61da2272a2fcdf980fc7",
+      "lines": 47
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T151702Z_bundle_state.txt",
+      "bytes": 622,
+      "sha256": "a9a63cc1642cf9405e8281816820cdbffd3d46593ed63ad692ee015a8c2a9548",
+      "lines": 11
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T151702Z_lambda_inputs.json",
+      "bytes": 93,
+      "sha256": "cfb40ec1bb92887f179e600c8ee30995a6a6128e24203d7bd18117b6cc411df8",
+      "lines": 5,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T151702Z_lambda_proxy.json",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T151702Z_lambda_proxy.log",
+      "bytes": 3155,
+      "sha256": "392764975a2235a15ea37ab56c45f7881ca74967ee6ad4a3a6bd4de793610e88",
+      "lines": 113
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T151702Z_lambda_refit.log",
+      "bytes": 1304,
+      "sha256": "22c8a955d1c3e322142720c0101ec611bfb8109b8aad322c480b68aee86177d7",
+      "lines": 13
+    },
+    {
+      "path": "analysis/lambda_runs/20261209T151702Z_lambda_search.log",
+      "bytes": 1349,
+      "sha256": "25df5683521d25cadd9a6cbab727f9ec8ab29793b71c2ad5fdd4e29a89a7b7d2",
+      "lines": 13
+    },
+    {
+      "path": "analysis/lambda_runs/README.md",
+      "bytes": 1215,
+      "sha256": "4fb06184ee2dd2b61a66545327c2ca7e7b314de4da1025c6e98caaa956825ff5",
+      "lines": 21
+    },
+    {
+      "path": "analysis/loader_runs/48330029327/best_submission.json",
+      "bytes": 2642,
+      "sha256": "0873c2ec8b5215f0e8654b5d294ceacc3e4a8f01b91902b357c5d29ed9b9d301",
+      "lines": 54,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48344375302/best_submission.json",
+      "bytes": 4095,
+      "sha256": "1851911a5e25160d22749adcbbce77ca60930095f78d7ac858efb719ade62834",
+      "lines": 87,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48351139888/best_submission.json",
+      "bytes": 4095,
+      "sha256": "1851911a5e25160d22749adcbbce77ca60930095f78d7ac858efb719ade62834",
+      "lines": 87,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48357730171/best_submission.json",
+      "bytes": 4095,
+      "sha256": "1851911a5e25160d22749adcbbce77ca60930095f78d7ac858efb719ade62834",
+      "lines": 87,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48364181197/best_submission.json",
+      "bytes": 4095,
+      "sha256": "1851911a5e25160d22749adcbbce77ca60930095f78d7ac858efb719ade62834",
+      "lines": 87,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48371796428/best_submission.json",
+      "bytes": 4095,
+      "sha256": "1851911a5e25160d22749adcbbce77ca60930095f78d7ac858efb719ade62834",
+      "lines": 87,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48379639414/best_submission.json",
+      "bytes": 4095,
+      "sha256": "1851911a5e25160d22749adcbbce77ca60930095f78d7ac858efb719ade62834",
+      "lines": 87,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48382636451/best_submission.json",
+      "bytes": 4095,
+      "sha256": "1851911a5e25160d22749adcbbce77ca60930095f78d7ac858efb719ade62834",
+      "lines": 87,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48386883176/best_submission.json",
+      "bytes": 4095,
+      "sha256": "1851911a5e25160d22749adcbbce77ca60930095f78d7ac858efb719ade62834",
+      "lines": 87,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48386883176/loader_sweep.log",
+      "bytes": 1529,
+      "sha256": "ca4993f78b969d88f2656e96c1dc49760527a674fbadaa0397a9b0f682e43bc8",
+      "lines": 42
+    },
+    {
+      "path": "analysis/loader_runs/48386883176/loader_sweep_report.json",
+      "bytes": 1529,
+      "sha256": "ca4993f78b969d88f2656e96c1dc49760527a674fbadaa0397a9b0f682e43bc8",
+      "lines": 42,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/loader_runs/48386883176/verification_summary.json",
+      "bytes": 3759,
+      "sha256": "94a3fa7cda9bf3ba4b3862ffed194de0c10521bdb76a5cb20e1f336552e965c0",
+      "lines": 127,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/SUBMIT_FAILURE_48336895599.md",
+      "bytes": 299,
+      "sha256": "adc930a223cc76b33e1f0251a0e7f6f38fd71cfbb8b89494d8fbe4e3cc2a585c",
+      "lines": 9
+    },
+    {
+      "path": "analysis/rounds/SUBMIT_FAILURE_48337989172.md",
+      "bytes": 1747,
+      "sha256": "9910aaba160510cdfdf44bce9e4622bc2198c0e120a6a37c2fd69a7bb83e96e8",
+      "lines": 46
+    },
+    {
+      "path": "analysis/rounds/build-47986214968.json",
+      "bytes": 7996,
+      "sha256": "761ac70fc0aeb6a367dd676da07d876531d70e0f863e1ef9ec61c56c49c510a2",
+      "lines": 271,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48326756883.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48326853204.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48327138036.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48327365570.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48327666025.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48328395575.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48329813049.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48339180578.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48341376580.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/finalize_report-48351061084.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/round_20261209T144752Z.json",
+      "bytes": 647,
+      "sha256": "6d794657ecf4d8b3ec8fddc828461e7eaee9ddcd4096788433befa2254351566",
+      "lines": 17,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/round_20261209T151535Z.json",
+      "bytes": 672,
+      "sha256": "497475d51d08594aecbd2fe22e09976817e5a5d91a31aa5a788ed12cf5494e83",
+      "lines": 16,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/submission-47873344725.json",
+      "bytes": 1190,
+      "sha256": "b7ca63bd32834e365ffd162d8a7eadd54b76a54c165f4200eda79562b060197a",
+      "lines": 25,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/submission-48335974594.json",
+      "bytes": 1560,
+      "sha256": "162118235212b13a544e86df7ea955470a441ce4fbd89d2f20577b373eb06341",
+      "lines": 7,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/submission-48337778008.json",
+      "bytes": 308,
+      "sha256": "d4e1a867bf9b583cee1b831cbf54e4777a588ea62d35ea10718ff684ee6ed018",
+      "lines": 8,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/submission-48338985789.json",
+      "bytes": 1362,
+      "sha256": "23f82253ef7384327260dc8dde8ceec1b147b683ec28789eca4445f2e885985f",
+      "lines": 24,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/rounds/submit-47986214968.json",
+      "bytes": 765,
+      "sha256": "e72af4fa8428a67f5876237243690912dfc1e587a6d3e7b9a9812cf7d4e3c344",
+      "lines": 20,
+      "json_type": "dict"
+    },
+    {
+      "path": "analysis/top10_manifest.json",
+      "bytes": 90358,
+      "sha256": "ba0c7fa754b6f005d8b1a81861c072e7564836a97ebc48e25b30f6d59a3a4fdb",
+      "lines": 1614,
+      "json_type": "dict"
+    },
+    {
+      "path": "artifacts/finalize_report.json",
+      "bytes": 4078,
+      "sha256": "1983dff89203a5921aefecc486dcd999fe3fa0ef360df1ddf837c461cb895637",
+      "lines": 148,
+      "json_type": "dict"
+    },
+    {
+      "path": "conversations/0767c5af-8f1b-46ce-b9e9-88c63d89bef6/transcript.jsonl",
+      "bytes": 166562,
+      "sha256": "43c8f5920a390720460fd66f9bc4a3ef9ce61459e4d75f793b11fdb774b06c2f",
+      "lines": 74,
+      "records": 74
+    },
+    {
+      "path": "conversations/10ab0b4a-2e60-4850-bf78-8aaa8a1e0386/transcript.jsonl",
+      "bytes": 168835,
+      "sha256": "4ec50448ce9a8aed8c7c2e728685bfc543cdfaf5dcc212ff69d9a7058de5ee49",
+      "lines": 75,
+      "records": 75
+    },
+    {
+      "path": "conversations/260e8909-2401-4dcb-be40-d22c671a1091/transcript.jsonl",
+      "bytes": 65656,
+      "sha256": "f3d7009e575e39765fb442c3377c68794f032b9616214e5f37d07dfb0fcfefbf",
+      "lines": 29,
+      "records": 29
+    },
+    {
+      "path": "conversations/36f7c675-5791-48f4-9b7a-7ce7f92f17c2/transcript.jsonl",
+      "bytes": 286648,
+      "sha256": "ff542368e72977a0188081cf960d14fbe58967a88afa91994a3251bc160e00e0",
+      "lines": 163,
+      "records": 163
+    },
+    {
+      "path": "conversations/395d0d49-95a1-4a21-bc5a-2d3a8c3094d5/transcript.jsonl",
+      "bytes": 236597,
+      "sha256": "5918e6a7ccd5f0774b9b32ba485d8c3cc18c78071b046d4dd45e3830c99e488a",
+      "lines": 77,
+      "records": 77
+    },
+    {
+      "path": "conversations/3e5037a4-016f-4a71-8e5f-7028535300b0/transcript.jsonl",
+      "bytes": 215050,
+      "sha256": "e8a29d3836ffe6d4c6607b2aa7783e281da4ad609b756a13acae2931b8f6e260",
+      "lines": 105,
+      "records": 105
+    },
+    {
+      "path": "conversations/4184730c-4eda-4b73-ac1a-1593129b1989/transcript.jsonl",
+      "bytes": 634800,
+      "sha256": "b3926d8344ea838cab6d0d6a00ca4afbac748013bf594ffbad8ca79fc4b32384",
+      "lines": 264,
+      "records": 264
+    },
+    {
+      "path": "conversations/48567ee6-be34-4b3a-91ba-2dfec5028ef7/transcript.jsonl",
+      "bytes": 349133,
+      "sha256": "0a8313e24c1ecf3b578796d63696b665646064978549662094d3b469b846db89",
+      "lines": 125,
+      "records": 125
+    },
+    {
+      "path": "conversations/5541fab8-3557-4ddc-9494-79c0de398d6f/transcript.jsonl",
+      "bytes": 191796,
+      "sha256": "5a18aeb53713c23236f16d267dbe570798aade0e3c22a92c98a9f271cf68f666",
+      "lines": 91,
+      "records": 91
+    },
+    {
+      "path": "conversations/55f46e54-3590-4cc6-8a0a-db9c6b27a076/transcript.jsonl",
+      "bytes": 185817,
+      "sha256": "9a9f66f1cb0a20d0855dc8332379a3fdd734585120137fdd004bf881437f067b",
+      "lines": 70,
+      "records": 70
+    },
+    {
+      "path": "conversations/5842bfe1-8936-4be6-82e3-bbcfd27fd40c/transcript.jsonl",
+      "bytes": 23147,
+      "sha256": "d90ea29cc7ccef2a3662c886964804a7fe333e49a2353ab506eb17fd2d74b9da",
+      "lines": 13,
+      "records": 13
+    },
+    {
+      "path": "conversations/5aa3ee20-faef-452b-9e4e-6d82a4cbecd1/transcript.jsonl",
+      "bytes": 271284,
+      "sha256": "e10839da9b39cd97ea6a284bca6541c0783f5dd43808754a9fb08cd3c1cda157",
+      "lines": 149,
+      "records": 149
+    },
+    {
+      "path": "conversations/624e9df2-70d1-4e40-8d73-0ae703f408a7/transcript.jsonl",
+      "bytes": 564567,
+      "sha256": "e6337a624929a44108ee76ea489a5ffc9f3fd0aaceda052c220884de58dc4348",
+      "lines": 264,
+      "records": 264
+    },
+    {
+      "path": "conversations/65d52291-d896-4543-a2b4-3b65d7afbaf1/transcript.jsonl",
+      "bytes": 276683,
+      "sha256": "bc8d4ede13e404806475a5823d1c397d08000350c4dce83b751ac0873ef590d4",
+      "lines": 150,
+      "records": 150
+    },
+    {
+      "path": "conversations/6b8ec7e6-52b4-4f71-a283-7f82c9deef4e/transcript.jsonl",
+      "bytes": 259168,
+      "sha256": "f2a8d90704afdd4d9ca096ff6359f55877071552176c42632149a8a7105b8ce9",
+      "lines": 91,
+      "records": 91
+    },
+    {
+      "path": "conversations/702d6d58-00de-4da7-834c-56fcb0a0e0ff/transcript.jsonl",
+      "bytes": 652803,
+      "sha256": "823aee33a3169fa74ab59d7ba5d2a9b51cb4044f27bbd1281e56892619892839",
+      "lines": 362,
+      "records": 362
+    },
+    {
+      "path": "conversations/71110867-12fa-4593-b616-6fa5e38d49dd/transcript.jsonl",
+      "bytes": 244202,
+      "sha256": "ac0ccbdd7602c09dc47a020a7559b3662d6f7f8bb0b9c13acef9277622c03f26",
+      "lines": 96,
+      "records": 96
+    },
+    {
+      "path": "conversations/74114932-9644-4e92-8030-734199084864/transcript.jsonl",
+      "bytes": 135125,
+      "sha256": "d6cc0e90670d4d14465fa40eda78a172dfe2f15fde2203e05496f7bd04aeaff8",
+      "lines": 75,
+      "records": 75
+    },
+    {
+      "path": "conversations/749e0649-efc9-4e87-9600-4ded3aa9f920/transcript.jsonl",
+      "bytes": 122244,
+      "sha256": "8d65a47e69146d1a56e0fee9681c5f8caa55681a46f06c081737103834b590f3",
+      "lines": 58,
+      "records": 58
+    },
+    {
+      "path": "conversations/7c8e38e1-97c5-4fa3-a488-34b3ab5cbf49/transcript.jsonl",
+      "bytes": 353795,
+      "sha256": "ec468152b5c2054202fba2c4bc2231535021180de82898e96e2dd34feb7adf3b",
+      "lines": 158,
+      "records": 158
+    },
+    {
+      "path": "conversations/7ff35ae6-5f61-41a3-9fa6-3ec0241e3311/transcript.jsonl",
+      "bytes": 351726,
+      "sha256": "558ce124d3fe3815b568d1e7449b604ed1cad035d5298f1ff24c6edfc4ea2c41",
+      "lines": 151,
+      "records": 151
+    },
+    {
+      "path": "conversations/84731f95-ebbf-467c-9c90-bb7f3a5a6aeb/transcript.jsonl",
+      "bytes": 240932,
+      "sha256": "89dc0bfe4625957387fc802f808c36264c2b59b98b1844484a012c2c95f5bd8d",
+      "lines": 109,
+      "records": 109
+    },
+    {
+      "path": "conversations/85b32c10-ff78-468c-8d29-441cac435b56/transcript.jsonl",
+      "bytes": 893191,
+      "sha256": "70f3115f592da659d90bb5efae456d7a0b9bc150ac1841995f62ce28ccbbb608",
+      "lines": 949,
+      "records": 949
+    },
+    {
+      "path": "conversations/86b0f599-8434-4d91-af06-eb25319a70b8/transcript.jsonl",
+      "bytes": 117308,
+      "sha256": "80e7e2ff6389d7d91a4c1e7f2653ded7ad9b311cb3a953b56a2c726310555883",
+      "lines": 65,
+      "records": 65
+    },
+    {
+      "path": "conversations/87b79425-a462-404d-9d7e-9c737c078d78/transcript.jsonl",
+      "bytes": 13084,
+      "sha256": "3210c798f8995a42bdab2d1aab064db15ddd6601ad691ad0a1bd1410921f49f5",
+      "lines": 13,
+      "records": 13
+    },
+    {
+      "path": "conversations/911cef7f-4bdb-4688-82e2-080b31afcef1/transcript.jsonl",
+      "bytes": 776733,
+      "sha256": "772d8ca0e587fd44b53a3b19cef6c506a8718071907cf6aedc6aeb0906e5f21e",
+      "lines": 321,
+      "records": 321
+    },
+    {
+      "path": "conversations/9cf977ab-ae8e-4b2d-a63c-1fc8377b4c60/transcript.jsonl",
+      "bytes": 230005,
+      "sha256": "3b045621ef195381d3a9582bef7fa329fbad7394fdee6d22029c28d0a888b967",
+      "lines": 243,
+      "records": 243
+    },
+    {
+      "path": "conversations/a0243b33-1dde-4e0f-8093-7e70c7717bc5/transcript.jsonl",
+      "bytes": 44548,
+      "sha256": "ce022f0ce354de33b3ee08e6ff802953ae0e2b48895fa8f31ff254229a0a9979",
+      "lines": 22,
+      "records": 22
+    },
+    {
+      "path": "conversations/a106beb3-8e29-41a5-a306-83995388ee74/transcript.jsonl",
+      "bytes": 243906,
+      "sha256": "2dd795163e560e0df35cb995826a1784c2c7a9f7a96b356b6bcb406fa8dc843d",
+      "lines": 160,
+      "records": 160
+    },
+    {
+      "path": "conversations/a20bc38b-aa6b-4080-a06f-c86c913d46c6/transcript.jsonl",
+      "bytes": 77689,
+      "sha256": "843cb349ce78c43aca2a5a9d41a106b9d39b83a8f5b5b2c650574b8227ccfaee",
+      "lines": 37,
+      "records": 37
+    },
+    {
+      "path": "conversations/a3674e93-878b-4983-b36a-8df1d0862756/transcript.jsonl",
+      "bytes": 80411,
+      "sha256": "727bff8d353084ce193bc290ce6d2cdfd7f99aa3b25abdcdc6a0fffb2d62b695",
+      "lines": 53,
+      "records": 53
+    },
+    {
+      "path": "conversations/a8776ccd-c14f-4f77-adcb-03bbb5a0ec53/transcript.jsonl",
+      "bytes": 172576,
+      "sha256": "672c08bab89518851163f1a04e7a945d0000adbf9b42d74245e2c1d36969e777",
+      "lines": 66,
+      "records": 66
+    },
+    {
+      "path": "conversations/a92e4fc5-b605-4341-a238-ffa925e3f603/transcript.jsonl",
+      "bytes": 219069,
+      "sha256": "9e8791775ed687ad2743dc355f1d74a079f69317c8723959ca3780647376f1d0",
+      "lines": 81,
+      "records": 81
+    },
+    {
+      "path": "conversations/bd12b361-f357-4da0-91bd-7d09b0bd4c27/transcript.jsonl",
+      "bytes": 421102,
+      "sha256": "0fffc52c0015c98a011f563482e077c974e95b4337e2af8b2a69e50187c50060",
+      "lines": 187,
+      "records": 187
+    },
+    {
+      "path": "conversations/c214ca1c-e015-46c6-a672-8c8a6af0986c/transcript.jsonl",
+      "bytes": 92716,
+      "sha256": "6859e682d6036d439e31c008448c34df423e009e1ffc60696a90c0f40281d58e",
+      "lines": 25,
+      "records": 25
+    },
+    {
+      "path": "conversations/c3dbf853-ba21-4309-962a-14b9b3182403/transcript.jsonl",
+      "bytes": 164672,
+      "sha256": "affa2f7ae973febc6710328a9f30866a7893fb342ec4cbbffec636851bdf21b4",
+      "lines": 54,
+      "records": 54
+    },
+    {
+      "path": "conversations/c761ef78-c739-424d-a61b-db7a42937ab5/transcript.jsonl",
+      "bytes": 265731,
+      "sha256": "97525efa41b4dca7a4631248aa3ae2220a72c9d4dc3b45e887677bcdfd84aafa",
+      "lines": 111,
+      "records": 111
+    },
+    {
+      "path": "conversations/daa87156-06a2-427c-a27f-173229089121/transcript.jsonl",
+      "bytes": 74129,
+      "sha256": "c8d06b7955a5a73f5cc7c657f7579a306e4b569f6c6fb446124b36fb85a97f5b",
+      "lines": 50,
+      "records": 50
+    },
+    {
+      "path": "conversations/e3eb943e-f021-4a1e-bc7a-f48976b7f442/transcript.jsonl",
+      "bytes": 41560,
+      "sha256": "af98c62655b9c91b83e3b14a51ddf761c1ad7be2d88dc77b3810fdff8ef1eb1c",
+      "lines": 12,
+      "records": 12
+    },
+    {
+      "path": "conversations/ea3c7b2d-2a42-4ea8-989f-e9113269eb73/transcript.jsonl",
+      "bytes": 319360,
+      "sha256": "95efdfc30e0384b13f3fb7a4f254969d0b2fca546fc3835b54fa0340ee831b6b",
+      "lines": 117,
+      "records": 117
+    },
+    {
+      "path": "conversations/ec5c768f-4d3c-4b3b-b4ac-e3b96f089564/transcript.jsonl",
+      "bytes": 419577,
+      "sha256": "df75909d2a2bdc9746d94dbf4f8e201d0a745b851bf00823354c9856ef794abe",
+      "lines": 229,
+      "records": 229
+    },
+    {
+      "path": "conversations/effc0e08-2fed-4240-a8c7-c72937a15892/transcript.jsonl",
+      "bytes": 85770,
+      "sha256": "04b3799e5190b1054746b4daa1c4fabe6828cc0c21cc320fdd54a579717a592e",
+      "lines": 33,
+      "records": 33
+    },
+    {
+      "path": "conversations/f0a0d26e-3443-4642-b397-19f8b3d64c8f/transcript.jsonl",
+      "bytes": 198290,
+      "sha256": "d7c09673a66e0bc01c7bc39e4eddada197804b818e7db05e2a2e851fa2d4d883",
+      "lines": 124,
+      "records": 124
+    },
+    {
+      "path": "conversations/f65b41a9-0da5-4f79-ae67-c84c0825a4a5/transcript.jsonl",
+      "bytes": 760328,
+      "sha256": "e8c578f7ed63e6686660a3f417be822a1f6cc46f360ba7ec830e66752f692574",
+      "lines": 359,
+      "records": 359
+    },
+    {
+      "path": "conversations/f7f3e3b0-1c03-4463-8b04-95da66768748/transcript.jsonl",
+      "bytes": 30584,
+      "sha256": "90c4633878094429c751d2574ee6e54bf4c9ec88e978c5f2c7cb36284596b73e",
+      "lines": 17,
+      "records": 17
+    },
+    {
+      "path": "harvest/README.md",
+      "bytes": 644,
+      "sha256": "8cc12b57ed951690472ed4e0afdea38860367ff4414905fed904ac84d3b0bd40",
+      "lines": 12
+    },
+    {
+      "path": "harvest/harvest_report.json",
+      "bytes": 789,
+      "sha256": "2f5c34931bc8598984aa81fdf98e058553cbba46656509f469927654ead925bd",
+      "lines": 30,
+      "json_type": "dict"
+    },
+    {
+      "path": "harvest/selection.json",
+      "bytes": 515,
+      "sha256": "b0350c4e3b49375ed53c3458c304afa5d5cea9446dc66b5c14d5d7afee16952d",
+      "lines": 21,
+      "json_type": "dict"
+    },
+    {
+      "path": "probe/kaggle_auth_diag.json",
+      "bytes": 901,
+      "sha256": "52e27154d3ac700d7ceb08f2e57df1112f4e6c6a15af3c600a018ddb0bb95815",
+      "lines": 32,
+      "json_type": "dict"
+    },
+    {
+      "path": "probe/kaggle_state.json",
+      "bytes": 169060,
+      "sha256": "3f507174531c8248cb2380e76592d95b25e8ec8569da536e8cd248acae05a53c",
+      "lines": 5175,
+      "json_type": "dict"
+    },
+    {
+      "path": "pyproject.toml",
+      "bytes": 712,
+      "sha256": "ef42edf2edb856363c0c16640dcc7ab3bfe0117a57fe94cea75963314080fc39",
+      "lines": 33
+    },
+    {
+      "path": "requirements.txt",
+      "bytes": 335,
+      "sha256": "19c65b071110929afad9e46fa98ae5465acbce77ac36f07f7508ed4f394f1c6a",
+      "lines": 11
+    },
+    {
+      "path": "src/vqcc/__init__.py",
+      "bytes": 1106,
+      "sha256": "a294445689371b3862fc46861845f00ae6ece13fc5f1114e207fae0a09892f04",
+      "lines": 35,
+      "doc": "Shared constants and configuration for google-verifiable-quantum-circuit-compilation.",
+      "definitions": [],
+      "imports": []
+    },
+    {
+      "path": "src/vqcc/analyze_entries.py",
+      "bytes": 23073,
+      "sha256": "83130ee59a81c704c2a18975db68ab01989b5568adddc0ca97cf79cbd84bce49",
+      "lines": 518,
+      "doc": "Analyzer for Top-10 VQCC Kaggle entries, logs, notebooks, and circuit artifacts.",
+      "definitions": [
+        "_parse_float",
+        "_parse_notebook",
+        "_inspect_npz_artifacts",
+        "_inspect_json_receipts",
+        "_extract_metrics",
+        "_detect_techniques",
+        "harvest_warnings",
+        "analyze_manifest",
+        "render_analysis_report",
+        "generate_analysis_report",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "collections",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "src/vqcc/angle_measure.py",
+      "bytes": 26340,
+      "sha256": "a3b6cdc6292d917d30bf7711c8251b6f9ecff681a13c27d0dab63f593171e4d9",
+      "lines": 662,
+      "doc": "Actions-side measurement of the `dfthcsos` ANGLE loader on a real frontier archive.",
+      "definitions": [
+        "_utc_now",
+        "_sha256",
+        "Archive",
+        "unpack_submission",
+        "acquire_best_release",
+        "archive_from_dir",
+        "load_official",
+        "load_kickmix",
+        "price_incumbent",
+        "price_candidate",
+        "build_anf_candidates",
+        "_recover_words",
+        "write_reports",
+        "render_markdown",
+        "measure",
+        "emit_candidate_zip",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "dfthcsos",
+        "dfthcsos.scoreinfra.circuits",
+        "dfthcsos.scoreinfra.costs_prepare",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.angle_synth",
+        "vqcc.optimizers.dfthcsos_opt",
+        "vqcc.release_picker"
+      ]
+    },
+    {
+      "path": "src/vqcc/angle_study.py",
+      "bytes": 8069,
+      "sha256": "b468a5c21c32c17cceb1d393eeffcff5cb1dfc4682e34489bdfb5b8fca0561c8",
+      "lines": 209,
+      "doc": "Structure study of a `dfthcsos` ANGLE word table \u2014 runs anywhere, no kickmix.",
+      "definitions": [
+        "_xor_basis",
+        "table_structure",
+        "null_hypothesis",
+        "render",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing",
+        "vqcc.angle_synth"
+      ]
+    },
+    {
+      "path": "src/vqcc/angle_synth.py",
+      "bytes": 15171,
+      "sha256": "c7d7efcd4f98b0ca75876dfc995df5b04dfc44766844e8c57165a1e23193fd86",
+      "lines": 407,
+      "doc": "Exact algebraic-normal-form (ANF) cost model for the `dfthcsos` ANGLE loader.",
+      "definitions": [
+        "bits_to_mask",
+        "mask_to_bits",
+        "popcount",
+        "gf2_rank",
+        "anf_coefficients",
+        "anf_evaluate",
+        "anf_cost",
+        "_histogram",
+        "TableShape",
+        "infer_u_width",
+        "flatten_angle_words",
+        "synthesize_angle_table",
+        "plan_cost",
+        "cut_needed_for_record"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/arena_submit.py",
+      "bytes": 23092,
+      "sha256": "03a1efd17e25b7ca0c15f46658a75711b4cf718838ace9fe84344fb72ae2a731",
+      "lines": 561,
+      "doc": "Direct, always-submit Kaggle uploader for an already-verified `submission.zip`.",
+      "definitions": [
+        "ArenaSubmitError",
+        "_now_utc",
+        "_iso",
+        "_read_json",
+        "reconcile_pending_refs",
+        "submit_archive",
+        "with_rate_limit_backoff",
+        "_is_rate_limit_error",
+        "_retry_after_seconds",
+        "_write_failure",
+        "build_parser",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.submission_guard",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/artifact_audit.py",
+      "bytes": 8167,
+      "sha256": "61c7cfc209e95d7a71d0b0a2e739b11eb8b21d305f21606ab23bfd95885c8704",
+      "lines": 206,
+      "doc": "Audit legacy Actions artifacts against the checked-in top-10 manifest.",
+      "definitions": [
+        "ArtifactAuditError",
+        "sha256_file",
+        "_iter_files",
+        "_source_match",
+        "audit_artifact",
+        "copy_readable",
+        "_write_json",
+        "build_parser",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/auth_diag.py",
+      "bytes": 8997,
+      "sha256": "cd4788fbed3af061cac47c00bc361140ffd50bee68cf12b064fb7156ee6eed10",
+      "lines": 253,
+      "doc": "Diagnose Kaggle authentication: SDK introspection vs direct Bearer REST.",
+      "definitions": [
+        "_token",
+        "_redact",
+        "sdk_diagnosis",
+        "rest_diagnosis",
+        "build_report",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "kaggle.api.kaggle_api_extended",
+        "pathlib",
+        "typing",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "src/vqcc/build_handoff.py",
+      "bytes": 2789,
+      "sha256": "af146d6f9ecf6bb4067af650bfd0458ad602e51615b0bc89dd9ffd8b6d4c3575",
+      "lines": 70,
+      "doc": "Normalize the CI artifact layout and recover only the SHA-pinned build ZIP.",
+      "definitions": [
+        "_matches",
+        "resolve_build_archive",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "src/vqcc/build_submission.py",
+      "bytes": 36562,
+      "sha256": "7885dd280b081e85b2caa3a4ac94b6d9d3d44fa00626372c00e3c68a24637b6a",
+      "lines": 871,
+      "doc": "Portfolio builder, optimizer orchestrator, multi-salt gate, and submission.zip packager.",
+      "definitions": [
+        "BuildSubmissionError",
+        "CandidateItem",
+        "_dfthcsos_fingerprint",
+        "discover_candidate_pool",
+        "_stage_circuit_as_kmb",
+        "stage_submission_dir",
+        "pack_submission_zip",
+        "_invoke_optimizer",
+        "_select_best_joint_portfolio",
+        "build_and_verify_submission",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing",
+        "vqcc.kaggle_client",
+        "vqcc.optimizers",
+        "vqcc.optimizers.dfthcsos_opt",
+        "vqcc.optimizers.dqi_opt",
+        "vqcc.optimizers.invsqrt_opt",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/chemistry_challenger.py",
+      "bytes": 37173,
+      "sha256": "d519814c5cc2dac63ae0d089aa5d1f13e0422728df3530d66c0804061fdd698c",
+      "lines": 980,
+      "doc": "Selectively retrieve and verify public DF-THC chemistry parts.",
+      "definitions": [
+        "ChemistryChallengerError",
+        "PartRef",
+        "AssemblySpec",
+        "_utc_now",
+        "_safe_part_path",
+        "_classify_part",
+        "_iter_strings",
+        "_iter_dicts",
+        "_expected_sha_for_path",
+        "_spec_from_node",
+        "extract_assembly_specs",
+        "_read_csv",
+        "_row_get",
+        "_row_path",
+        "_row_sha",
+        "_row_float",
+        "_metadata_tokens",
+        "_row_matches_tokens",
+        "extract_specs_from_catalogues",
+        "_truthy",
+        "extract_specs_from_compatibility",
+        "_download_dataset_file",
+        "fetch_metadata",
+        "_download_baseline_archive",
+        "_stage_assembly",
+        "_result_record",
+        "run_challenger",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc.build_submission",
+        "vqcc.kaggle_client",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/circuit_anatomy.py",
+      "bytes": 24228,
+      "sha256": "0751f1d58edbd898d50b751f6aed0dba7b2c73cffa80ba57a76d25d4e4073b52",
+      "lines": 586,
+      "doc": "Deep structural anatomy of VQCC candidate circuits (research analysis).",
+      "definitions": [
+        "kmx_gate_histogram",
+        "live_interval_peak",
+        "rotation_summary",
+        "kmb_v2_header_summary",
+        "analyze_dfthcsos_dir",
+        "_find_circuit_files",
+        "_find_dfthcsos_dirs",
+        "analyze_workspace",
+        "_kmb_via_kickmix",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "collections",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.optimizers",
+        "vqcc.optimizers.dqi_opt",
+        "vqcc.optimizers.invsqrt_opt",
+        "vqcc.score_model"
+      ]
+    },
+    {
+      "path": "src/vqcc/comp_bundle.py",
+      "bytes": 7795,
+      "sha256": "6a6e6aed217232e7e52fcce751e3a8a2f93b72a49e781ecf4ec00996a41dfd06",
+      "lines": 213,
+      "doc": "Shared guard for the competition bundle cached on GitHub Actions runners.",
+      "definitions": [
+        "essential_paths",
+        "missing_essentials",
+        "status",
+        "manifest_digest",
+        "complete_key",
+        "save_key",
+        "summary",
+        "require_complete",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "src/vqcc/compact_probe.py",
+      "bytes": 22198,
+      "sha256": "f694052acca3a1fc1863d686361fb1c4a9b6e721b887e18a6ef9b8203edb67ae",
+      "lines": 544,
+      "doc": "Fresh-synthesis probe for the `invsqrt` benchmark (the one lever never executed).",
+      "definitions": [
+        "CompactCandidate",
+        "_stats_of",
+        "static_invsqrt_cost",
+        "gm_if_fraction_of_cost",
+        "build_one",
+        "verify_candidate",
+        "environment_report",
+        "probe",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc.optimizers",
+        "vqcc.optimizers.invsqrt_opt",
+        "vqcc.score_model",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/competition_files.py",
+      "bytes": 8338,
+      "sha256": "ac14db83610c2464cb8c36a529a7985101f469e85e00e494d26e709668300acf",
+      "lines": 191,
+      "doc": "Reliable, token-only downloads of Kaggle competition files.",
+      "definitions": [
+        "FetchReport",
+        "_materialize_response",
+        "_download_response",
+        "fetch_essentials",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "kagglesdk.competitions.types.competition_api_service",
+        "pathlib",
+        "typing",
+        "urllib.parse",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "src/vqcc/dataset_components.py",
+      "bytes": 10148,
+      "sha256": "35316b3e508c7ddb372d840e68b252d8ad3ca63dae51daa445da8ec60994a0a8",
+      "lines": 266,
+      "doc": "Discover competition components inside *referenced public datasets*.",
+      "definitions": [
+        "sha256_file",
+        "canonical_member_name",
+        "component_task",
+        "Materializer",
+        "_iter_files",
+        "discover_components",
+        "stage_members"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/dataset_fetch.py",
+      "bytes": 5176,
+      "sha256": "17bfd87b777c9734396362fea38dc0f1d5eb2f66825d637b900c9c1ae67e188f",
+      "lines": 132,
+      "doc": "Fetch *named* public datasets (circuit atlases) with explicit budget control.",
+      "definitions": [
+        "_is_complete",
+        "fetch",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "src/vqcc/dfth_cost.py",
+      "bytes": 16921,
+      "sha256": "f75f3a65909907b4859d85443acaadd2b27cace81c780b489f2e616a38a0bfb6",
+      "lines": 448,
+      "doc": "Verifier-exact `dfthcsos` resource model and configuration search.",
+      "definitions": [
+        "qr",
+        "qi",
+        "SpinFreeCosts",
+        "word_registers",
+        "total_costs",
+        "score",
+        "costs_from_official",
+        "search_configs",
+        "frontier_layout_from_measurement",
+        "loader_sweep"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/dfth_lambda.py",
+      "bytes": 16843,
+      "sha256": "bbeaef2358688044f53018115a38bad948e6daf38fa84f487d2608b9477fb63d",
+      "lines": 462,
+      "doc": "Exact `dfthcsos` metric algebra in *archive* variables, and the `H2_I` refit.",
+      "definitions": [
+        "column_sums",
+        "derived_W",
+        "lambda_h2",
+        "lambda_h2_at_offset",
+        "lambda_h2_floor",
+        "lambda_h1",
+        "e_sos",
+        "lambda_eff",
+        "gap_and_lambda_eff",
+        "h2_for_alpha",
+        "h2_floor_value",
+        "h2_family_effect",
+        "H2TuneResult",
+        "_passes",
+        "tune_h2_i",
+        "apply_h2_tune_to_npz"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/evidence.py",
+      "bytes": 28448,
+      "sha256": "3e766d38eed6d658217ae3d270d61d9c0c1305d1ad1b88b6df12118d0a4b42d2",
+      "lines": 719,
+      "doc": "Measured-evidence ledger for the VQCC gap to the record.",
+      "definitions": [
+        "latest_snapshot_age_seconds",
+        "snapshot_is_stale",
+        "_now_utc",
+        "_as_float",
+        "_number_or_none",
+        "TaskEvidence",
+        "_task_block",
+        "extract_observations",
+        "best_per_task",
+        "gm_from_costs",
+        "lever_budget",
+        "manifest_provenance",
+        "build_ledger",
+        "render_markdown",
+        "download_release_summary",
+        "release_tags_with_summary",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "src/vqcc/finalize_submission.py",
+      "bytes": 25776,
+      "sha256": "10d21581e246149a9178495d3ea55629d65fffaab6484099ebf1fcbb9c63acf3",
+      "lines": 625,
+      "doc": "Idempotent finalizer: make the best-scoring verified archive the *submitted* one.",
+      "definitions": [
+        "FinalizeError",
+        "sha256_file",
+        "Candidate",
+        "read_summary",
+        "apply_summary",
+        "_gh",
+        "discover_local",
+        "_gh_token",
+        "_AssetRedirect",
+        "_http_get",
+        "download_asset",
+        "_repo_slug",
+        "parse_release_body",
+        "list_releases",
+        "discover_releases",
+        "materialise",
+        "apply_state_history",
+        "decide",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/frontier_probe.py",
+      "bytes": 21059,
+      "sha256": "ca50670db945d99446b7114ac1caad565a15d192f028554cf0fd45e9e71a5b34",
+      "lines": 503,
+      "doc": "Exact `dfthcsos` headroom probe for the current frontier archive.",
+      "definitions": [
+        "lambda_eff_gradients",
+        "targets_for_gm",
+        "required_lambda_for",
+        "required_gap_for",
+        "_score_candidate_dir",
+        "find_candidate_dirs",
+        "build_model",
+        "decompose_lambda",
+        "scan_h2_families",
+        "probe",
+        "_verdict",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "dfthcsos.scoreinfra.circuits",
+        "dfthcsos.scoreinfra.dfthc_math",
+        "dfthcsos.verify",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.optimizers.dfthcsos_opt"
+      ]
+    },
+    {
+      "path": "src/vqcc/frontier_search.py",
+      "bytes": 20171,
+      "sha256": "5e13a120dddcacdb1a628df993b5684cb244f58323ec56d4d934b95586b55d80",
+      "lines": 521,
+      "doc": "Offline search for the **achievable** `dfthcsos` `Lambda` frontier.",
+      "definitions": [
+        "load_submission_dir",
+        "u_from_payload",
+        "H2Candidate",
+        "h2_candidates",
+        "screen_h2",
+        "exact_check",
+        "search",
+        "_relative_only_report",
+        "_gm_if",
+        "_passes",
+        "main",
+        "_json_default",
+        "load_bundle_reference",
+        "apply_proxy_shift"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "dfthcsos",
+        "pathlib",
+        "typing",
+        "vqcc.lambda_frontier"
+      ]
+    },
+    {
+      "path": "src/vqcc/frontier_study.py",
+      "bytes": 28885,
+      "sha256": "d0656da5b0c9e4947b292307ea065c53405190a46519252f476bbb5bdd6ac282",
+      "lines": 671,
+      "doc": "Frontier study: read the top-10 Kaggle entries and audit the consensus circuits.",
+      "definitions": [
+        "_now",
+        "_rel",
+        "_notebook_source",
+        "_iter_candidate_files",
+        "_iter_log_files",
+        "collect_sources",
+        "_names",
+        "kickmix_api",
+        "circuit_statistics",
+        "_touched_qubits",
+        "_qubit_usage",
+        "_find_dfth_submission",
+        "dfthcsos_study",
+        "dfthcsos_shape_sweep",
+        "_fmt",
+        "render_markdown",
+        "build_report",
+        "_guard",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "dfthcsos",
+        "dfthcsos.scoreinfra",
+        "dfthcsos.scoreinfra.circuits",
+        "dfthcsos.scoreinfra.costs_prepare",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/gap_report.py",
+      "bytes": 11992,
+      "sha256": "d49896f1a215b933f24c983c1fce3ba68dedd83f7f1870b3b4a14384fcd29f1a",
+      "lines": 289,
+      "doc": "Gap analysis: what a verified archive is still missing for the record score.",
+      "definitions": [
+        "TaskGap",
+        "_costs_from_summary",
+        "_task_measured",
+        "analyse",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.score_model"
+      ]
+    },
+    {
+      "path": "src/vqcc/harvest.py",
+      "bytes": 23659,
+      "sha256": "780f302242e79388d57e4a0a5d4b3e32b750de114d02df40441202150d90964e",
+      "lines": 634,
+      "doc": "Harvest top-scoring Kaggle code outputs and SOTA circuit assets for VQCC.",
+      "definitions": [
+        "_now",
+        "classify_asset",
+        "is_interesting",
+        "sha256_file",
+        "sniff_kmb",
+        "sniff_npz",
+        "fingerprint",
+        "normalise_assets",
+        "_best_by_consensus",
+        "select_portfolio",
+        "selection_to_staging",
+        "HarvestBudget",
+        "_kernel_rows",
+        "harvest_outputs",
+        "_rel",
+        "harvest_and_select",
+        "_write_json",
+        "build_zip_from_selection",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.build_submission",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "src/vqcc/kaggle_auth.py",
+      "bytes": 5096,
+      "sha256": "9fdc164999dc63d3e68aa575fabc6091b330d21293510acadcebbd1f64970d27",
+      "lines": 136,
+      "doc": "Make ``KAGGLE_API_TOKEN`` work for *both* Kaggle transports.",
+      "definitions": [
+        "access_token_path",
+        "kaggle_json_path",
+        "ensure_kaggle_credentials",
+        "auth_diagnose",
+        "authenticate"
+      ],
+      "imports": [
+        "__future__",
+        "kaggle.api.kaggle_api_extended",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/kaggle_client.py",
+      "bytes": 76995,
+      "sha256": "8cb36c7e70138be5ea228104fb03f3aeb9a41177139d6702840977bfa9d1190f",
+      "lines": 1808,
+      "doc": "Kaggle API client and Top-10 downloader for VQCC.",
+      "definitions": [
+        "_extract_http_status",
+        "_extract_retry_after_seconds",
+        "_is_retryable_kaggle_error",
+        "_retry_kaggle_call",
+        "BudgetTracker",
+        "_safe_slug_dir",
+        "_split_ref",
+        "_rel_path",
+        "_sha256_file",
+        "_extract_claimed_score",
+        "_read_notebook_text",
+        "_safe_unpack_zip",
+        "_discover_candidates",
+        "_whoami_username",
+        "build_authenticated_kaggle_api",
+        "KaggleClient",
+        "prepare_bundle_dir",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "kaggle.api.kaggle_api_extended",
+        "kagglesdk.kernels.types.kernels_api_service",
+        "pathlib",
+        "typing",
+        "urllib.parse",
+        "vqcc",
+        "vqcc.kaggle_auth"
+      ]
+    },
+    {
+      "path": "src/vqcc/kickmix_lab.py",
+      "bytes": 12290,
+      "sha256": "1de1ce12a2c6ddf67fece4aa6ff4ca226de51608beb3a3b91bbc0c3a2a0f9c47",
+      "lines": 306,
+      "doc": "Introspection lab for the `kickmix` circuit library.",
+      "definitions": [
+        "_sig",
+        "describe_object",
+        "find_stubs",
+        "_stats",
+        "probe_circuits",
+        "main",
+        "hmr_semantics"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/lambda_candidate.py",
+      "bytes": 7783,
+      "sha256": "41ff0761dcb0962979f6404dab094a66398a36b76547f5cde73ff4f6181e851c",
+      "lines": 200,
+      "doc": "End-to-end \u039b-candidate assembly: refit PASS -> multi-salt PASS -> submission.zip.",
+      "definitions": [
+        "LambdaCandidateError",
+        "unpack_archive",
+        "assemble_lambda_candidate",
+        "_write",
+        "build_parser",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing",
+        "vqcc.build_submission",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/lambda_frontier.py",
+      "bytes": 33755,
+      "sha256": "6b5daedb7e99d98d997649b0ac56b12a901e4a812cceafe27d6a2ef964db4fcf",
+      "lines": 782,
+      "doc": "`dfthcsos` one-norm (`Lambda`) frontier analysis \u2014 the unexplored record lever.",
+      "definitions": [
+        "gm_score",
+        "required_cost_product_multiplier",
+        "lambda_eff_at",
+        "lambda_total_for",
+        "dfthcsos_gain",
+        "LambdaTarget",
+        "evaluate_lambda",
+        "record_breaking_lambda",
+        "lambda_lever_table",
+        "tree_to_index",
+        "decode_angle_words",
+        "reconstruct_u",
+        "LambdaModel",
+        "gate_margins",
+        "h2_collapse_family",
+        "column_one_norm_budget",
+        "_ensure_bundle_paths",
+        "load_reference_integrals",
+        "_call_with_fcidump",
+        "load_inputs_object",
+        "build_report",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "dfthcsos",
+        "dfthcsos.verify",
+        "pathlib",
+        "scipy.optimize",
+        "typing",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "src/vqcc/lambda_gauge.py",
+      "bytes": 20035,
+      "sha256": "99bc735091a8a0a8dc92c7cfe39d3ad3e77845cb9d8921ff329e54cb4e973a01",
+      "lines": 492,
+      "doc": "Where `Lambda` lives, and the one `dfthcsos` degree of freedom nobody has swept.",
+      "definitions": [
+        "gm_score",
+        "lambda_eff_at",
+        "gm_for_lambda_split",
+        "required_lambda_h1",
+        "lambda_lever_table",
+        "rotate_orbitals",
+        "_rotation",
+        "error2_under_orbital_rotation",
+        "max_safe_rotation",
+        "build_report",
+        "render_markdown",
+        "main",
+        "_measure_rotation_budget"
+      ],
+      "imports": [
+        "__future__",
+        "dfthcsos.verify",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.optimizers.dfthcsos_opt"
+      ]
+    },
+    {
+      "path": "src/vqcc/lambda_lever.py",
+      "bytes": 13644,
+      "sha256": "c1df618fd810a977dd982136a25d7065c8e5807954cad0436df58ef0264c9275",
+      "lines": 295,
+      "doc": "Lambda-reduction feasibility: is the dfthcsos one-norm lever real?",
+      "definitions": [
+        "record_needs",
+        "ceiling_from_lambda_only",
+        "error2_sensitivity",
+        "verdict",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.frontier_probe"
+      ]
+    },
+    {
+      "path": "src/vqcc/lambda_refit.py",
+      "bytes": 19115,
+      "sha256": "49f2ab68b7048607b8019b0fb736ff0ad2d2bb30ca3b5ca0e8b844c9f9509798",
+      "lines": 495,
+      "doc": "\u039b-reduction refit for `dfthcsos`: the lever that needs no circuit change.",
+      "definitions": [
+        "lambda_floor_of_table",
+        "collapse_gm",
+        "required_lambda_h1_cut",
+        "Candidate",
+        "CollapseOnlyResult",
+        "passes_gates",
+        "_h2_family",
+        "collapse_only",
+        "shrink_path_report",
+        "first_passing_t",
+        "write_candidate",
+        "_write_npz_atomic",
+        "main",
+        "_json_default"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing",
+        "vqcc.frontier_search",
+        "vqcc.lambda_frontier"
+      ]
+    },
+    {
+      "path": "src/vqcc/ledger.py",
+      "bytes": 21102,
+      "sha256": "53e1e46a4360a6772c9c550c96769f91e6d1445d3c349e104282b761a3723481",
+      "lines": 537,
+      "doc": "Truthful score ledger: reconcile live Kaggle data with the committed state.",
+      "definitions": [
+        "parse_score",
+        "is_sha256",
+        "_sha12",
+        "_submissions",
+        "best_probe_submission",
+        "_sha_from_description",
+        "leaderboard_rows",
+        "Verdict",
+        "reconcile",
+        "local_only_verdict",
+        "archive_ledger",
+        "build_snapshot",
+        "gap_to_target",
+        "render_markdown",
+        "_load_json",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/loader_frontier.py",
+      "bytes": 9163,
+      "sha256": "bddd6c590247945d9ed2d882784831c5b32300bfdd59b513d87fca7c1ece6533",
+      "lines": 240,
+      "doc": "`dfthcsos` loader-layout frontier: what `(brot, J)` is worth, exactly.",
+      "definitions": [
+        "gm",
+        "calibration",
+        "frontier",
+        "reachability",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.dfth_cost"
+      ]
+    },
+    {
+      "path": "src/vqcc/loader_sweep.py",
+      "bytes": 11070,
+      "sha256": "050a1533750c403dc99504d953ee8b7bea81cbef254231c26fdc6434b4eb373a",
+      "lines": 281,
+      "doc": "Focused fixed-word DF-THC ANGLE-loader sweep.",
+      "definitions": [
+        "LoaderSweepError",
+        "sha256_file",
+        "extract_submission_zip",
+        "baseline_dfthcsos_cost",
+        "_json_default",
+        "_write_json",
+        "run_loader_sweep",
+        "build_parser",
+        "_split_salts",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing",
+        "vqcc.build_submission",
+        "vqcc.optimizers.dfthcsos_opt",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/metric_sensitivity.py",
+      "bytes": 20320,
+      "sha256": "dda037f622e76d4adb536f6dcc1b59a4e5349ac1f0766582b4d75e3a34a3b359",
+      "lines": 517,
+      "doc": "Exact ``dfthcsos`` metric sensitivity: which archive variables move ``lambda_eff``.",
+      "definitions": [
+        "lambda_h2_norm",
+        "l1_mass",
+        "w4_norm",
+        "lambda_eff_from",
+        "Sensitivity",
+        "sensitivity",
+        "gap_from_components",
+        "h2_zero_scan",
+        "beta1_scan",
+        "render_markdown",
+        "analyse"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/metric_sensitivity_cli.py",
+      "bytes": 10798,
+      "sha256": "d349bbf9874f1910dbc9a811bd9699530353a73ddc6d316473cf83b2bada0a43",
+      "lines": 266,
+      "doc": "CLI: exact ``dfthcsos`` ``lambda_eff`` sensitivity for a real submission directory.",
+      "definitions": [
+        "_import_verifier",
+        "load_inputs",
+        "_read_h2",
+        "build_model",
+        "analyse_dir",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.optimizers.dfthcsos_opt"
+      ]
+    },
+    {
+      "path": "src/vqcc/optimizers/__init__.py",
+      "bytes": 21246,
+      "sha256": "e50752f88b80d6ed70c1fcd292cb58c99d962c406f19f0781dd2594d181ada92",
+      "lines": 572,
+      "doc": "Optimizer registry and shared circuit/math utilities for VQCC benchmarks.",
+      "definitions": [
+        "KickmixUnavailableError",
+        "OptimizerResult",
+        "sha256_file",
+        "import_kickmix",
+        "circuit_to_kmx_lines",
+        "parse_kmx_line",
+        "extract_qubit_indices",
+        "_canonical_self_inverse_key",
+        "cancel_adjacent_self_inverse_lines",
+        "compact_ancilla_qubits",
+        "binary_kmb_commute_cx"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing",
+        "vqcc.optimizers.dfthcsos_opt",
+        "vqcc.optimizers.dqi_opt",
+        "vqcc.optimizers.invsqrt_opt"
+      ]
+    },
+    {
+      "path": "src/vqcc/optimizers/dfthcsos_opt.py",
+      "bytes": 147083,
+      "sha256": "e6dc1f7ef36896273ce0d79e86dfe4a573b4c903d85c80fab107fc2e2e4c3ebd",
+      "lines": 3296,
+      "doc": "Benchmark III (`dfthcsos`) factorization & ANGLE_k loader optimizer.",
+      "definitions": [
+        "_DeadlineReached",
+        "purge_angle_files",
+        "list_angle_files",
+        "decode_angle_words",
+        "build_balanced_tree_edges",
+        "encode_u_to_angle_words",
+        "_symmetric_from_lower",
+        "DFTHCModel",
+        "optimize_orthogonal_gauge",
+        "refit_weights_slsqp",
+        "align_dead_angle_words",
+        "requantize_angle_words",
+        "predict_dfthcsos_cost",
+        "collapse_candidates",
+        "_gf2_column_rref_basis",
+        "_gf2_solve_packed",
+        "_gf2_rank_insert",
+        "_pack_vector",
+        "synthesize_anf_table",
+        "_emit_linear_to_target",
+        "_uncompute_linear_from_target",
+        "best_anf_plan",
+        "build_anf_angle_k_circuit",
+        "build_anf_angle_k_family",
+        "_solve_w_rc_for_x",
+        "refactorize_dfthcsos_compact",
+        "_write_npz_atomic",
+        "_copy_dfthcsos_dir",
+        "_verify_all_salts",
+        "optimize_dfthcsos"
+      ],
+      "imports": [
+        "__future__",
+        "dfthcsos.example_submission.angle_k_reference_circuit",
+        "dfthcsos.scoreinfra.circuits",
+        "dfthcsos.scoreinfra.costs_prepare",
+        "dfthcsos.scoreinfra.dfthc_math",
+        "dfthcsos.verify",
+        "pathlib",
+        "scipy.optimize",
+        "typing",
+        "vqcc.optimizers"
+      ]
+    },
+    {
+      "path": "src/vqcc/optimizers/dqi_opt.py",
+      "bytes": 44224,
+      "sha256": "f231e070d1fc5a6ea14d950de8f3f9da2940fd22b4e2aab18ee6461e033e98fd",
+      "lines": 1054,
+      "doc": "Benchmark II (`dqi`) circuit optimizer.",
+      "definitions": [
+        "has_z_pow",
+        "detect_syndrome_qubits",
+        "commute_disjoint_gates",
+        "optimize_dqi_kmx_lines",
+        "_canon_gate_key",
+        "_ancilla_peak_metrics",
+        "stream_optimize_dqi_kmx_file",
+        "optimize_dqi"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing",
+        "vqcc.optimizers"
+      ]
+    },
+    {
+      "path": "src/vqcc/optimizers/invsqrt_opt.py",
+      "bytes": 83425,
+      "sha256": "f217f62ac37d5b56efd2e14182f71e7d434415aa36334b8df45c6f53936d31ca",
+      "lines": 2164,
+      "doc": "Benchmark I (`invsqrt`) circuit optimizer.",
+      "definitions": [
+        "z_class",
+        "rotation_t_cost",
+        "frac_to_decimal",
+        "find_rotation_sites",
+        "_normalize_half_turns",
+        "_parse_bit_id",
+        "_parse_cond_bit",
+        "_find_matching_pop",
+        "_bit_written_in_range",
+        "_format_kmx_op",
+        "prune_dead_classical_branches",
+        "_qubit_roles",
+        "fold_consecutive_z_pow",
+        "_canonical_self_inverse_key",
+        "_gates_commute",
+        "_cancel_self_inverse_windowed",
+        "compact_ancilla_qubits_reset_aware",
+        "strip_zero_rotations",
+        "solve_minimax_lp",
+        "rewrite_rotation_lines",
+        "probe_invsqrt_circuit",
+        "optimize_kmx_lines",
+        "optimize_rotations_from_probe",
+        "search_drop_sets",
+        "_chebyshev_invsqrt_coeffs",
+        "chebyshev_fixed_point_model",
+        "build_compact_invsqrt_circuit",
+        "optimize_invsqrt_existing",
+        "optimize_invsqrt"
+      ],
+      "imports": [
+        "__future__",
+        "decimal",
+        "fractions",
+        "invsqrt.verify_submission_invsqrt",
+        "pathlib",
+        "scipy.optimize",
+        "typing",
+        "vqcc.optimizers"
+      ]
+    },
+    {
+      "path": "src/vqcc/portfolio_rank.py",
+      "bytes": 9181,
+      "sha256": "32f3ce10465028f3aca803745d8efe4757d543a15ae0630539f427a6227f10f3",
+      "lines": 258,
+      "doc": "Certificate-driven portfolio ranking and Kaggle submission for VQCC.",
+      "definitions": [
+        "_now",
+        "_f",
+        "summary_metrics",
+        "Certificate",
+        "load_certificate",
+        "discover_certificates",
+        "rank_certificates",
+        "default_rank",
+        "write_rank_report",
+        "best_certificate",
+        "build_scoreboard_row",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/portfolio_search.py",
+      "bytes": 50303,
+      "sha256": "17ec8a8f59be84a24862afbb1c7d4615de1470d0e26853ff7e0920a4489be7b0",
+      "lines": 1199,
+      "doc": "Exhaustive cross-product portfolio search + official verification + packing.",
+      "definitions": [
+        "official_basis_cost",
+        "_now",
+        "_rel",
+        "_is_angle",
+        "Component",
+        "_group_dfthcsos",
+        "collect_components",
+        "_extract_zip_subset",
+        "_add_tree",
+        "stage_components",
+        "_dqi_compact_sweep",
+        "_dfthcsos_official_cost",
+        "_loader_layout",
+        "_synthesize_angle_family",
+        "_brot_sweep",
+        "main",
+        "_write_json"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "dfthcsos.example_submission.angle_k_reference_circuit",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.build_submission",
+        "vqcc.dataset_components",
+        "vqcc.dfth_cost",
+        "vqcc.harvest",
+        "vqcc.optimizers",
+        "vqcc.optimizers.dfthcsos_opt",
+        "vqcc.optimizers.dqi_opt",
+        "vqcc.score_model",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/pr_ranking.py",
+      "bytes": 21227,
+      "sha256": "d0f7e956736d31e0f9f5b99f48c8533593bbfd7273468e0c09e0251f6fa39337",
+      "lines": 519,
+      "doc": "Rank open pull requests by the score of the ``submission.zip`` each one carries.",
+      "definitions": [
+        "GitHubClient",
+        "ArchiveEvidence",
+        "_summary_from_release_notes",
+        "_to_float",
+        "collect_archives",
+        "PullRanking",
+        "_match_archives",
+        "rank_pulls",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/probe_kaggle.py",
+      "bytes": 18346,
+      "sha256": "bc5f7bf59dbb1f1bb8df3e80461505ebe03783fcfd27d56fac3bda0ca72fc41f",
+      "lines": 476,
+      "doc": "Read-only Kaggle state probe (competition leaderboard, own submissions, public code frontier).",
+      "definitions": [
+        "_session",
+        "_retry_after_seconds",
+        "_get",
+        "has_error",
+        "probe_is_degraded",
+        "refresh_daily_quota",
+        "merge_reports",
+        "probe_leaderboard",
+        "probe_my_submissions",
+        "probe_competition_meta",
+        "probe_competition_kernels",
+        "probe_code_frontier",
+        "probe_disk",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.kaggle_auth"
+      ]
+    },
+    {
+      "path": "src/vqcc/razor_refit.py",
+      "bytes": 19369,
+      "sha256": "840d68339a050e035fa9cdfa1cd2b49b415b29a544c6684903f3cd41149f8c04",
+      "lines": 486,
+      "doc": "Constrained `dfthcsos` weight refit: the razor-edge `W` direction search.",
+      "definitions": [
+        "_orthonormal_basis",
+        "w_directions",
+        "_metrics",
+        "passes",
+        "follow_h2",
+        "refit_along",
+        "razor_edge_refit",
+        "_blocking_gates",
+        "_gm_for",
+        "load_archive",
+        "write_candidate",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "dfthcsos.scoreinfra.circuits",
+        "dfthcsos.scoreinfra.dfthc_math",
+        "dfthcsos.verify",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.optimizers.dfthcsos_opt"
+      ]
+    },
+    {
+      "path": "src/vqcc/reconcile_state.py",
+      "bytes": 9289,
+      "sha256": "da53a9eb073134753d3f9095d24114976bac08e6a8202b321a8f9776a16d242b",
+      "lines": 238,
+      "doc": "Reconcile `state/best_submission.json` with Kaggle's live submission history.",
+      "definitions": [
+        "_iso",
+        "_as_float",
+        "_as_int",
+        "reconcile",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc.submission_guard"
+      ]
+    },
+    {
+      "path": "src/vqcc/record_round.py",
+      "bytes": 15685,
+      "sha256": "da0d3cba956e611d19f77c05664619b06e7505ab6d08764eb7506c132cdcb3ef",
+      "lines": 405,
+      "doc": "One auditable record round: measure -> select -> verify -> submit -> record.",
+      "definitions": [
+        "_utc_now",
+        "_sha256",
+        "submissions_today",
+        "already_scored",
+        "gm_from_costs",
+        "summary_gm",
+        "summary_all_pass",
+        "RoundResult",
+        "write_round",
+        "submit_archive",
+        "run_round",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc",
+        "vqcc.arena_submit"
+      ]
+    },
+    {
+      "path": "src/vqcc/release_picker.py",
+      "bytes": 10713,
+      "sha256": "87f74d95ebbd7b3546a7c9c7ff6dc595a70178fba698aa32b9f4769c1bdc5130",
+      "lines": 283,
+      "doc": "Pick the highest locally-verified archive out of GitHub Releases.",
+      "definitions": [
+        "summary_salts",
+        "covers_required_salts",
+        "ReleaseAsset",
+        "ReleaseCandidate",
+        "_request",
+        "list_release_candidates",
+        "pick_best",
+        "download_asset",
+        "read_summary_asset",
+        "resolve_best_release",
+        "_main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/repo_sync.py",
+      "bytes": 21634,
+      "sha256": "a608596bbc98342b95023488c3a439e25e24d8f3e0df747bbd747a149be16b5b",
+      "lines": 676,
+      "doc": "Size-safe, secret-safe GitHub repository synchronization and Release manager.",
+      "definitions": [
+        "RepoSyncError",
+        "FileSizeLimitError",
+        "SecretLeakError",
+        "CommandExecutionError",
+        "CommandResult",
+        "default_runner",
+        "_run_checked",
+        "scan_text_for_secrets",
+        "_compute_sha256",
+        "get_staged_paths",
+        "verify_staged_safe",
+        "render_sync_status_block",
+        "update_readme_status",
+        "release_tag_for_sha256",
+        "upload_submission_release",
+        "SyncResult",
+        "_ensure_skip_ci",
+        "sync_repo_to_remote",
+        "PullLocalResult",
+        "pull_local_sync",
+        "build_arg_parser",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/score_model.py",
+      "bytes": 27378,
+      "sha256": "5e698d1b51a3a38d43893cf7c570a01f54619e7e1e69dcf7637f79b3fb625f80",
+      "lines": 679,
+      "doc": "Closed-form model of the official VQCC scoring functions.",
+      "definitions": [
+        "rotation_t_count",
+        "invsqrt_cost",
+        "repetition_overhead",
+        "_binomial_cdf",
+        "clopper_pearson_upper",
+        "dqi_cost",
+        "dfthcsos_cost",
+        "gm_score",
+        "task_ratios",
+        "BaselineComponent",
+        "reproduce_baseline",
+        "baseline_costs",
+        "LeverPlan",
+        "plan_for_target",
+        "single_task_multiplier",
+        "marginal_gm",
+        "scenario_table",
+        "_rotation_teq",
+        "_rotation_share",
+        "_eps_for_multiplier",
+        "dqi_failure_curve",
+        "dqi_zero_failure_margin",
+        "build_report",
+        "render_markdown",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "src/vqcc/select_submission.py",
+      "bytes": 6791,
+      "sha256": "982aa3c519d278ff7637c3edf67198b96856aeab7a142e2f09df95ab56102154",
+      "lines": 159,
+      "doc": "Select the highest fully verified archive before an unconditional upload.",
+      "definitions": [
+        "verified_summary",
+        "GitHubReleases",
+        "select_best",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing",
+        "vqcc.submission_guard",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/submission_guard.py",
+      "bytes": 60994,
+      "sha256": "0f65e47446753178d1550a97ec1a7eeaf8fa4f6f3a7dd64cdf9184a79ea86fdf",
+      "lines": 1570,
+      "doc": "Best-submission guard, Kaggle submission client, and quota protector.",
+      "definitions": [
+        "SubmissionGuardError",
+        "MissingTokenError",
+        "SubmissionFailedError",
+        "SubmissionMissingFromHistoryError",
+        "SubmissionTimeoutError",
+        "_RetryableTransportError",
+        "_extract_retry_after_from_headers",
+        "_extract_exc_status_and_retry_after",
+        "_is_retryable_submission_error",
+        "_redact_secret",
+        "_utc_now",
+        "_format_utc_iso",
+        "parse_utc_datetime",
+        "parse_optional_float",
+        "normalize_status",
+        "compute_file_sha256",
+        "KaggleSubmissionRecord",
+        "SubmitReceipt",
+        "SubmissionClient",
+        "KaggleSubmissionClient",
+        "_extract_ref_from_response",
+        "_extract_message_from_response",
+        "_message_indicates_failure",
+        "VerificationSummary",
+        "GuardDecision",
+        "default_state",
+        "load_state",
+        "save_state_atomic",
+        "summarize_live_submissions",
+        "sync_state_from_live",
+        "evaluate_submission_guard",
+        "_find_matching_live_record",
+        "_match_new_submission",
+        "poll_submission_until_terminal",
+        "run_submission_guard",
+        "_write_decision_file",
+        "build_arg_parser",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "kagglesdk.competitions.types.competition_api_service",
+        "pathlib",
+        "typing",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "src/vqcc/submit_archive.py",
+      "bytes": 7819,
+      "sha256": "d79476e20304eed07fc81d0ab95d65e4f085feb7cef1e1a03d8778f92ace0f88",
+      "lines": 219,
+      "doc": "Submit a previously verified ``submission.zip`` to Kaggle and record the outcome.",
+      "definitions": [
+        "sha256_file",
+        "_status_value",
+        "_field",
+        "_message_for",
+        "_find_submission",
+        "poll",
+        "submit",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "vqcc",
+        "vqcc.kaggle_client",
+        "vqcc.submission_guard"
+      ]
+    },
+    {
+      "path": "src/vqcc/tools/__init__.py",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "lines": 0,
+      "doc": "",
+      "definitions": [],
+      "imports": []
+    },
+    {
+      "path": "src/vqcc/tools/lambda_search_runner.py",
+      "bytes": 9408,
+      "sha256": "7b3894406cd5527a6ba1399e5b8c4f8650845f780198a86fb1cbef5c131555ac",
+      "lines": 237,
+      "doc": "Runner for the Lambda-frontier workflow: fetch bundle, pick archive, run both paths.",
+      "definitions": [
+        "fetch_bundle",
+        "unpack_archive",
+        "bundle_dirs",
+        "describe_bundle",
+        "run_search",
+        "run_refit",
+        "run_proxy",
+        "verify_candidate",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.frontier_search",
+        "vqcc.kaggle_client",
+        "vqcc.lambda_frontier",
+        "vqcc.lambda_refit",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "src/vqcc/top10_evidence.py",
+      "bytes": 30460,
+      "sha256": "fee5bfba3b1b6dd3472810ddff1264246243dab0f66bb69444aa8489465832b7",
+      "lines": 716,
+      "doc": "Build a complete, content-addressed evidence pack for Kaggle top-code entries.",
+      "definitions": [
+        "sha256_file",
+        "_load_manifest",
+        "_safe_name",
+        "_entry_name",
+        "_resolve_under",
+        "_entry_root",
+        "_source_files",
+        "_relative",
+        "_file_record",
+        "build_inventory",
+        "_blob_name",
+        "_copy_or_link",
+        "stage_evidence",
+        "verify_stage",
+        "_write_json",
+        "build_parser",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "collections",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/top10_ingest.py",
+      "bytes": 18155,
+      "sha256": "4ded29e5232a78b6aa32dad3e438f3063a31ebc98eacdca2ff4bd31c5c5bd6ae",
+      "lines": 467,
+      "doc": "Ingest the *contents* of the top-10 scoring Kaggle code entries into git.",
+      "definitions": [
+        "_now",
+        "sha256_file",
+        "flatten_notebook",
+        "_tail_text",
+        "_entry_dirs",
+        "_pick_notebook",
+        "_pick_log",
+        "_copy_bounded",
+        "ingest_entry",
+        "write_index",
+        "_component_summary",
+        "render_readme",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "src/vqcc/verified_archives.py",
+      "bytes": 10459,
+      "sha256": "4f42b83160c555853d46330cec9f4fcc271d1c9c9fcc6aef92506f0eb7bfe9e0",
+      "lines": 280,
+      "doc": "Audit GitHub Releases to decide which archives are *verified*.",
+      "definitions": [
+        "Runner",
+        "default_runner",
+        "sha256_file",
+        "is_candidate_tag",
+        "VerifiedArchive",
+        "list_releases",
+        "summary_from_asset",
+        "audit",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "pathlib",
+        "typing"
+      ]
+    },
+    {
+      "path": "src/vqcc/verifier_runner.py",
+      "bytes": 28632,
+      "sha256": "c76c447f7ab4312e8dbb29e2450cfd1d14077d22035eb6f2a1724ec4c54b9c8d",
+      "lines": 714,
+      "doc": "Official 3-task multi-salt verifier adapter and GM score calculator for VQCC.",
+      "definitions": [
+        "VerifierError",
+        "VerifierPaths",
+        "CommandOutput",
+        "default_executor",
+        "extract_verifier_json",
+        "compute_sha256",
+        "compute_gm_score",
+        "_task_ratio",
+        "check_dfthcsos_margins",
+        "VerifierRunner",
+        "_compact_task_summary",
+        "write_verification_summary",
+        "main"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "typing",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "state/arena_checkpoint.json",
+      "bytes": 1976,
+      "sha256": "bc3297e399aa9d54466ac70e866f700fc0d7169a8500498ce2b8b24de6a684e1",
+      "lines": 29,
+      "json_type": "dict"
+    },
+    {
+      "path": "state/best_submission.json",
+      "bytes": 4095,
+      "sha256": "1851911a5e25160d22749adcbbce77ca60930095f78d7ac858efb719ade62834",
+      "lines": 87,
+      "json_type": "dict"
+    },
+    {
+      "path": "tests/conftest.py",
+      "bytes": 1799,
+      "sha256": "f6ea68b03986cffcb747de4e9f7faa6741484c35acff43349ad663b2e22a9c03",
+      "lines": 44,
+      "doc": "Shared pytest configuration.",
+      "definitions": [
+        "pytest_sessionfinish"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "tests/test_acceptance_e2e.py",
+      "bytes": 44802,
+      "sha256": "ca0f366c7dd909655afa517d3d3f3e879a242a17d6b926eba06be805206f190f",
+      "lines": 1082,
+      "doc": "Black-box end-to-end acceptance tests across M1 -> M2 -> M3 and GitHub Actions wiring.",
+      "definitions": [
+        "_make_zip_bytes",
+        "_make_npz_bytes",
+        "_FakeHTTPResponse",
+        "_FakeHTTPSession",
+        "_FakeKaggleApi",
+        "_FakeSubmissionClient",
+        "_make_verifier_executor",
+        "_bootstrap_m1_workspace",
+        "_copy_tree",
+        "test_e2e_m1_to_m2_manifest_bundle_build_and_summary",
+        "test_e2e_m2_to_m3_guard_enforces_monotonic_salts_sha_and_quota",
+        "test_e2e_m3_repo_sync_size_secret_and_readme_with_real_git",
+        "test_workflows_yaml_wiring_and_security_contracts",
+        "test_build_and_optimize_workflow_round3_contracts",
+        "test_workspace_state_schema_and_readme_sync_status",
+        "test_round5_submit_and_sync_workflow_timeout_and_reconciliation_e2e"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "types",
+        "vqcc",
+        "vqcc.analyze_entries",
+        "vqcc.build_submission",
+        "vqcc.kaggle_client",
+        "vqcc.repo_sync",
+        "vqcc.submission_guard",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "tests/test_analyze_entries.py",
+      "bytes": 6782,
+      "sha256": "25024e732593145a7012c3d9decbba1a1e0e0eb972e060aa4cadadf07d25e059",
+      "lines": 159,
+      "doc": "Unit tests for vqcc.analyze_entries.",
+      "definitions": [
+        "test_analyze_manifest_and_generate_report",
+        "test_harvest_warnings_detects_legacy_false_ok_and_aux_gaps",
+        "test_harvest_warnings_no_recorded_gaps"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.analyze_entries"
+      ]
+    },
+    {
+      "path": "tests/test_angle_synth.py",
+      "bytes": 6974,
+      "sha256": "9bd4cc358da5c6337a4a62d4b6088292816f324790013dceeca94d8fdb37ceb0",
+      "lines": 191,
+      "doc": "Tests for the exact ANF cost model and the loader projection.",
+      "definitions": [
+        "brute_force_anf",
+        "test_anf_matches_brute_force",
+        "test_anf_reproduces_the_table",
+        "test_anf_cost_of_an_affine_function_is_zero",
+        "test_anf_cost_of_a_single_and_term_is_one",
+        "test_fusion_never_exceeds_conservative",
+        "test_gf2_rank_of_dependent_rows",
+        "test_infer_u_width_covers_the_table",
+        "test_synthesize_is_exact_on_realistic_shapes",
+        "test_synthesize_reports_the_bracket",
+        "test_flatten_handles_transposed_and_batched_layouts",
+        "test_record_cut_arithmetic_is_self_consistent",
+        "test_plan_cost_reproduces_the_incumbent",
+        "test_plan_cost_matches_the_measured_t_total_anchor",
+        "test_truth_tables_use_every_row_of_the_table",
+        "test_random_tables_are_expensive_and_that_is_the_point"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc.angle_synth"
+      ]
+    },
+    {
+      "path": "tests/test_arena_solve_workflow.py",
+      "bytes": 2184,
+      "sha256": "dabc8b53c69e27ea5210749ef9d335860bec31726d8be4d5a9149d8ab179734d",
+      "lines": 59,
+      "doc": "Contract tests for the requested top-10, four-salt, always-submit solve.",
+      "definitions": [
+        "_text",
+        "_submit_step",
+        "test_default_corpus_and_verification_cover_the_full_request",
+        "test_submission_is_not_skipped_for_lack_of_improvement",
+        "test_submission_failure_is_reported_and_fails_the_job",
+        "test_lambda_gauge_defaults_to_the_fully_verified_four_salt_archive",
+        "test_lambda_gauge_fails_closed_when_exact_measurement_is_missing"
+      ],
+      "imports": [
+        "pathlib"
+      ]
+    },
+    {
+      "path": "tests/test_arena_submit.py",
+      "bytes": 18285,
+      "sha256": "b92c72fbf36c487bf901281598a7c0ca6433d8c5f0db4d38797d91bc911326e6",
+      "lines": 476,
+      "doc": "Tests for `vqcc.arena_submit` (always-submit Kaggle path).",
+      "definitions": [
+        "FakeClient",
+        "_record",
+        "_setup",
+        "test_dry_run_does_not_submit",
+        "test_upload_rejects_incomplete_salt_suite",
+        "test_upload_rejects_summary_for_different_archive",
+        "test_upload_requires_verification_summary",
+        "test_quota_guard_blocks_when_full",
+        "test_successful_submit_records_state",
+        "test_submit_failure_is_reported",
+        "test_poll_failure_is_reported",
+        "test_missing_archive_raises",
+        "test_lower_candidate_does_not_replace_best_sha",
+        "_Http429",
+        "_Resp",
+        "test_rate_limit_backoff_retries_429_then_succeeds",
+        "test_rate_limit_backoff_honours_retry_after",
+        "test_rate_limit_backoff_does_not_retry_non_rate_limit_errors",
+        "test_rate_limit_backoff_caps_delay_and_gives_up",
+        "test_is_rate_limit_error_recognises_status_and_message",
+        "test_main_treats_a_spent_quota_as_configurable_exit",
+        "test_reconcile_pending_refs_fills_a_rate_limited_score",
+        "test_reconcile_pending_refs_ignores_pending_and_already_scored_entries",
+        "test_reconcile_pending_refs_tolerates_a_missing_history",
+        "test_cli_reports_a_missing_token_as_an_error_annotation",
+        "test_main_treats_a_spent_quota_as_configurable_exit",
+        "test_duplicate_archive_is_refused_without_spending_a_slot"
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime",
+        "pathlib",
+        "vqcc",
+        "vqcc.submission_guard"
+      ]
+    },
+    {
+      "path": "tests/test_artifact_audit.py",
+      "bytes": 2442,
+      "sha256": "35c3f5548b6d10ca7e7a83771f8a7701c5af29a9cd90801249229987647b5a66",
+      "lines": 66,
+      "doc": "",
+      "definitions": [
+        "_manifest",
+        "test_audit_artifact_matches_outputs_and_copies_readable",
+        "test_audit_artifact_reports_missing_output"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.artifact_audit"
+      ]
+    },
+    {
+      "path": "tests/test_build_handoff.py",
+      "bytes": 2000,
+      "sha256": "fa3668b48bce155442450627514eee78c4cd2b7596e47d64144dcd3cedbba10d",
+      "lines": 52,
+      "doc": "",
+      "definitions": [
+        "_summary",
+        "test_existing_exact_archive_is_reused",
+        "test_fallback_tries_next_release_when_first_has_wrong_bytes",
+        "test_no_matching_release_never_leaves_a_candidate"
+      ],
+      "imports": [
+        "pathlib",
+        "types",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "tests/test_build_submission.py",
+      "bytes": 31352,
+      "sha256": "cb2beca8a551a1bbd3693918d585bdcfde467d96909827365265716c95c43575",
+      "lines": 786,
+      "doc": "Tests for vqcc.build_submission.",
+      "definitions": [
+        "_make_dfth_dir",
+        "test_discover_candidate_pool_deduplicates_properly",
+        "test_joint_portfolio_selection_optimizes_worst_salt_gm",
+        "test_stage_purges_stale_angles_and_packs_valid_zip",
+        "test_build_and_verify_submission_selects_private_salt_robust_candidate",
+        "test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix",
+        "test_build_submission_validates_stage_a_shot_multiples_and_workflow_flag",
+        "_setup_pipeline_workspace",
+        "test_build_submission_fast_stage_a_skips_sample_submission_when_top10_passes",
+        "test_build_submission_logs_optimizer_errors_and_shares_budget_and_cache",
+        "test_build_submission_skips_optimizers_under_tight_budget_and_caps_reserve",
+        "test_build_submission_subsampled_stage_a_passes_none_baseline_cost",
+        "_fake_summary",
+        "test_monotonic_gate_rejects_regressed_archive",
+        "test_monotonic_gate_publishes_improvement"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.build_submission",
+        "vqcc.optimizers",
+        "vqcc.submission_guard",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "tests/test_challenger_regressions.py",
+      "bytes": 24310,
+      "sha256": "77852986826b5c8c1c587d4211dcf5840f158e3b333661073488ffee7fa8e9a7",
+      "lines": 661,
+      "doc": "Empirical regression tests authored by Gate 2 Challenger.",
+      "definitions": [
+        "test_dfthcsos_refit_weights_runs_within_memory_on_real_femoco_dims",
+        "test_prepare_bundle_dir_preserves_distinct_dfthcsos_candidates_with_shared_npz",
+        "test_cancel_adjacent_self_inverse_respects_bit_store0_and_bit_store1",
+        "test_cancel_adjacent_self_inverse_handles_cnot_alias_and_symmetric_swap",
+        "test_compact_ancilla_qubits_does_not_increase_qubits_with_offset_protected_register",
+        "test_invsqrt_rewrite_rotation_lines_handles_non_dyadic_z_pow_angles",
+        "test_submission_guard_rejects_nonfinite_and_mismatched_bytes_summary",
+        "test_repo_sync_blocks_secrets_in_commit_message_and_binary_files",
+        "test_challenger_refit_margins_strictly_tighter_than_sota_acceptance_margins",
+        "test_challenger_dqi_stream_emitted_intervals_and_kickmix_register_order",
+        "test_challenger_dfthcsos_anf_scratch_reservation_and_stale_purge",
+        "test_challenger_binary_kmb_commute_cx_rejects_wrong_version_and_preserves_zero_swap",
+        "test_challenger_cancel_adjacent_self_inverse_respects_bit_invert",
+        "test_challenger_binary_kmb_commute_cx_handles_readonly_input",
+        "test_round5_dqi_stream_reset_aware_pass2_tracks_cond_depth_lockstep",
+        "test_round5_dqi_verify_tests_default_salt_first_and_respects_redraw_time_margin",
+        "test_round5_invsqrt_strategy1b_threshold_boundary_65000",
+        "test_round5_dfthcsos_anf_linearly_dependent_gf2_columns_exact_and_zero_qprod",
+        "test_round5_dqi_stream_unreferenced_non_syndrome_register_ancilla_no_keyerror"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "types",
+        "vqcc.build_submission",
+        "vqcc.kaggle_client",
+        "vqcc.optimizers",
+        "vqcc.optimizers.dfthcsos_opt",
+        "vqcc.optimizers.dqi_opt",
+        "vqcc.optimizers.invsqrt_opt",
+        "vqcc.repo_sync",
+        "vqcc.submission_guard",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "tests/test_chemistry_challenger.py",
+      "bytes": 6625,
+      "sha256": "c928504a497b113a0761ed78071b2fe9751367f1088615d8065ba122ec3b315e",
+      "lines": 205,
+      "doc": "",
+      "definitions": [
+        "_sha",
+        "test_safe_part_path_normalizes_kaggle_prefix_and_rejects_traversal",
+        "test_extract_assembly_specs_from_destination_mapping",
+        "test_extract_assembly_specs_from_nested_loader_list",
+        "test_extract_specs_from_catalogues_matches_sha_tokens",
+        "test_extract_specs_from_compatibility_builds_mixed_assembly",
+        "test_download_dataset_file_uses_single_member_api",
+        "test_assembly_spec_requires_contiguous_angle_indices"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.chemistry_challenger",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "tests/test_circuit_anatomy.py",
+      "bytes": 7135,
+      "sha256": "32a9e6402dc4b810e5cc0bc82a7e85299df7241c3295a2677ad4108d7e0dc897",
+      "lines": 204,
+      "doc": "Unit tests for vqcc.circuit_anatomy (pure-Python, no kickmix required).",
+      "definitions": [
+        "test_kmx_gate_histogram_counts_ops_and_qubits",
+        "test_live_interval_peak_with_protected_syndrome",
+        "detect_protected",
+        "test_rotation_summary_classifies_sites",
+        "_write_kmb_v2",
+        "test_kmb_v2_header_summary_streams_opcode_histogram",
+        "test_analyze_dfthcsos_dir_reads_npz_and_angles",
+        "test_workspace_scan_and_markdown_roundtrip",
+        "test_render_markdown_handles_kickmix_fallback_kmb",
+        "test_render_markdown_tolerates_header_only_kmb"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.circuit_anatomy",
+        "vqcc.optimizers.dqi_opt"
+      ]
+    },
+    {
+      "path": "tests/test_comp_bundle.py",
+      "bytes": 5303,
+      "sha256": "1967b57de235f2898a85034f156f42e7975b5503e0e5f2bb49784c4c2af4d990",
+      "lines": 132,
+      "doc": "Tests for the shared competition-bundle completeness guard.",
+      "definitions": [
+        "_materialise",
+        "test_absent_tree_is_reported_absent",
+        "test_complete_tree_reports_complete_and_no_missing",
+        "test_single_missing_file_is_partial_and_fails_the_gate",
+        "test_zero_length_file_counts_as_missing",
+        "test_complete_key_is_content_addressed",
+        "test_partial_tree_saves_under_a_diagnostic_key",
+        "test_complete_tree_save_key_equals_complete_key",
+        "test_summary_is_json_serialisable_and_never_contains_tokens",
+        "test_main_save_key_writes_github_output",
+        "test_main_assert_returns_nonzero_when_incomplete",
+        "test_main_status_command",
+        "test_restore_prefix_matches_complete_key",
+        "test_run_attempt_isolates_partial_keys",
+        "test_env_module_import_is_side_effect_free"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "tests/test_compact_probe.py",
+      "bytes": 8898,
+      "sha256": "cf014aa86566a11d437b40008dab3c98f25ee5c97b78db0922b015cdbd0c4561",
+      "lines": 223,
+      "doc": "Tests for the `invsqrt` fresh-synthesis probe (no kickmix binary required).",
+      "definitions": [
+        "_Stats",
+        "_FakeCirc",
+        "test_static_cost_matches_official_formula",
+        "test_gm_scaling_is_inverse_cube_root",
+        "test_build_one_records_static_cost_and_writes_artifact",
+        "test_build_one_reports_infeasible_precision",
+        "_Runner",
+        "test_verify_candidate_requires_every_salt_to_pass",
+        "test_probe_ranks_by_static_cost_and_flags_frontier_beat",
+        "test_probe_respects_time_budget",
+        "test_main_writes_a_diagnostic_report_on_failure",
+        "test_environment_report_never_raises_when_binaries_are_absent",
+        "test_main_cli_contract_matches_verifier_paths_api"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.optimizers",
+        "vqcc.score_model",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "tests/test_competition_files.py",
+      "bytes": 2712,
+      "sha256": "f2c7a6bae70067c645f953c6b5ca6401fee439c6ddb16d70c262f00a24a15e2f",
+      "lines": 71,
+      "doc": "",
+      "definitions": [
+        "FakeResponse",
+        "_zip_bytes",
+        "test_materialize_unwraps_kaggle_single_file_wrapper_at_requested_path",
+        "test_materialize_preserves_a_requested_zip_file",
+        "test_materialize_writes_uncompressed_file",
+        "test_essentials_match_the_canonical_download_manifest",
+        "test_report_marks_only_missing_measurement_critical_files"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "tests/test_dataset_components.py",
+      "bytes": 6453,
+      "sha256": "8b60fabd9fe0815d64f71be46d3489fd5671109311ba18f10d02885b01599928",
+      "lines": 184,
+      "doc": "Tests for dataset-published circuit components (no Kaggle, no kickmix).",
+      "definitions": [
+        "test_canonical_member_name",
+        "test_component_task",
+        "_write_family",
+        "test_discover_flat_dataset_family",
+        "test_two_families_in_one_flat_dir_stay_separate",
+        "test_materializer_refuses_oversized_member",
+        "test_collect_components_reads_extra_roots",
+        "test_stage_components_normalises_dataset_names",
+        "_FlakyClient",
+        "test_dataset_fetch_retries_until_every_source_lands"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "types",
+        "vqcc.dataset_components",
+        "vqcc.dataset_fetch",
+        "vqcc.portfolio_search"
+      ]
+    },
+    {
+      "path": "tests/test_dfth_cost.py",
+      "bytes": 7348,
+      "sha256": "4fe72118d42a3dcd54e2dd977eee56fa4f66f65ddae4bb822bf05043726a94cb",
+      "lines": 181,
+      "doc": "Tests for the verifier-exact `dfthcsos` cost model.",
+      "definitions": [
+        "test_qr_qi_match_reference_values",
+        "test_baseline_shape_matches_published_geometry",
+        "test_frontier_shape_reproduces_measured_heuristic_costs",
+        "test_word_registers_padding",
+        "test_total_costs_frontier_reproduces_T_total_and_Q_total",
+        "test_total_costs_uses_measured_angle_qubits_when_given",
+        "test_score_ratio",
+        "test_search_returns_sorted_feasible_candidates",
+        "test_smaller_brot_trades_word_registers_for_givens",
+        "test_math_consistency_of_hand_computed_sum",
+        "test_frontier_calibration_reproduces_the_official_measurement",
+        "test_word_registers_uses_batch_size_when_supplied",
+        "test_loader_sweep_prices_brot_and_J_independently",
+        "test_search_configs_threads_batch_size"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "tests/test_dfth_lambda.py",
+      "bytes": 14040,
+      "sha256": "e8d91bb438629dd81d118962bc9fa7b45e50e65d79820d8a76d9800a1761e34f",
+      "lines": 384,
+      "doc": "Tests for the exact dfthcsos ``H2_I`` algebra (cross-checked against DFTHCModel).",
+      "definitions": [
+        "_model_weights",
+        "_model",
+        "_weights",
+        "test_lambda_h2_matches_model",
+        "test_e_sos_and_gap_match_model",
+        "test_lambda_eff_matches_model",
+        "test_derived_W_matches_model",
+        "test_lambda_h2_ignores_the_derived_W",
+        "test_e_sos_sees_only_the_derived_W",
+        "test_family_endpoints",
+        "test_lambda_h2_floor_and_e_sos_maximum",
+        "test_family_bound_is_an_upper_bound",
+        "test_family_bound_rows_are_consistent",
+        "test_tune_returns_incumbent_when_margin_fails",
+        "test_tune_respects_gates_and_reports_history",
+        "test_tune_improves_when_a_family_point_is_feasible",
+        "test_apply_h2_tune_to_npz_round_trip",
+        "test_apply_h2_tune_rejects_shape_mismatch",
+        "test_shape_validation",
+        "test_h2_family_has_real_leverage_when_the_gap_is_small",
+        "test_lambda_eff_domain"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc",
+        "vqcc.optimizers.dfthcsos_opt"
+      ]
+    },
+    {
+      "path": "tests/test_evidence.py",
+      "bytes": 8142,
+      "sha256": "0affb9388ffab75d156116c7767ba7b989e7f8d91dfc2d22f4ba5787974d1013",
+      "lines": 220,
+      "doc": "Tests for :mod:`vqcc.evidence` (measured-evidence ledger).",
+      "definitions": [
+        "_task_block",
+        "_summary",
+        "test_extract_observations_reads_every_salt_and_task",
+        "test_failed_task_is_never_selected_as_best",
+        "test_measured_gm_matches_score_model",
+        "test_lever_budget_is_derived_from_measured_baseline",
+        "test_render_markdown_reports_nulls_instead_of_estimates",
+        "test_cost_spread_counts_distinct_draws",
+        "test_regression_detection_flags_a_10x_worse_published_archive",
+        "test_manifest_provenance_does_not_repeat_the_declared_filter"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc",
+        "vqcc.evidence",
+        "vqcc.score_model"
+      ]
+    },
+    {
+      "path": "tests/test_finalize_submission.py",
+      "bytes": 12866,
+      "sha256": "21e6d4d1fb9c5c36e4add405e3b47e08b54e7576911bb4a1b4cb7f1837b512ff",
+      "lines": 350,
+      "doc": "Tests for the idempotent submission finalizer.",
+      "definitions": [
+        "_summary",
+        "_zip",
+        "test_sha256_file",
+        "test_apply_summary_accepts_matching_archive",
+        "test_apply_summary_rejects_mismatched_archive",
+        "test_apply_summary_without_all_salts_pass_is_not_verified",
+        "test_parse_release_body_reads_the_published_record",
+        "test_parse_release_body_ignores_free_text",
+        "test_rank_prefers_verified_then_gm",
+        "test_decide_skips_when_nothing_beats_the_recorded_score",
+        "test_decide_refuses_a_sub_rounding_band_shortfall",
+        "test_decide_uploads_a_real_improvement",
+        "test_decide_refuses_an_unverified_archive",
+        "test_decide_refuses_a_regression",
+        "test_decide_allow_equal_overrides_the_no_gain_guard",
+        "test_decide_uploads_when_nothing_is_recorded_yet",
+        "test_apply_state_history_promotes_a_kaggle_confirmed_archive",
+        "test_apply_state_history_ignores_non_complete_rows",
+        "test_materialise_stages_local_archive_and_summary",
+        "test_materialise_rejects_a_digest_mismatch",
+        "test_main_returns_3_when_there_is_nothing_to_do",
+        "test_main_stages_the_winner",
+        "test_decide_force_upload_overrides_the_no_gain_guard",
+        "test_decide_force_upload_overrides_a_regression_guard",
+        "test_decide_force_upload_still_refuses_an_unverified_archive",
+        "test_decide_force_upload_still_refuses_when_there_is_no_candidate",
+        "test_main_stages_the_deliverable_even_when_the_guard_declines",
+        "test_main_stages_even_when_guard_says_nothing_to_gain",
+        "test_main_force_upload_returns_zero_and_stages"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "tests/test_frontier_probe.py",
+      "bytes": 4202,
+      "sha256": "c47aea2bf402cb8222405463381f07559df01571555a9ebfb4ae5ca948cf0b60",
+      "lines": 110,
+      "doc": "Unit tests for `vqcc.frontier_probe` (pure algebra; no competition binaries).",
+      "definitions": [
+        "test_lambda_eff_gradients_match_finite_differences",
+        "test_lambda_eff_is_maximised_in_gap_at_gap_equals_lambda",
+        "test_frontier_lambda_is_far_above_its_floor",
+        "test_required_lambda_for_round_trips",
+        "test_required_gap_roots_round_trip",
+        "test_targets_for_gm_reproduce_the_incumbent_score",
+        "test_record_needs_lambda_under_201"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc",
+        "vqcc.frontier_probe"
+      ]
+    },
+    {
+      "path": "tests/test_frontier_u_reconstruction.py",
+      "bytes": 2786,
+      "sha256": "fd030e70449a580487c9523ce6e2dc802ffdc635a2c82684240b5c0d31fc5f6d",
+      "lines": 82,
+      "doc": "`u` must be the full `(N + R*B, N)` row matrix, reconstructed from `angle_words`.",
+      "definitions": [
+        "_payload",
+        "test_u_from_payload_uses_the_word_table_row_count",
+        "test_model_accepts_the_reconstructed_rows",
+        "test_model_rejects_a_panel_sized_u_with_a_readable_error",
+        "test_u_from_payload_falls_back_to_a_stored_full_table"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc.frontier_search",
+        "vqcc.lambda_frontier",
+        "vqcc.optimizers.dfthcsos_opt"
+      ]
+    },
+    {
+      "path": "tests/test_gap_report.py",
+      "bytes": 6630,
+      "sha256": "fc78a022094f78c73bc442c3d0779de424053b16e591a4bf61dee9159ba79ea6",
+      "lines": 175,
+      "doc": "Tests for ``vqcc.gap_report``.",
+      "definitions": [
+        "test_analyse_reproduces_current_gm_and_gap",
+        "test_dqi_primary_lever_is_qubits_and_marks_R_exhausted",
+        "test_invsqrt_reports_teq_and_qubit_alternatives",
+        "test_summary_without_default_salt_falls_back_to_per_salt",
+        "test_markdown_and_cli",
+        "test_cli_default_tracks_latest_record_target",
+        "test_missing_costs_raise",
+        "test_dqi_workspace_peak_surfaces_from_optimizer_diagnostics"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.gap_report",
+        "vqcc.score_model"
+      ]
+    },
+    {
+      "path": "tests/test_harvest.py",
+      "bytes": 8612,
+      "sha256": "d790596b8833a628b8803b984221cda2c3ff44b0c1ac0f29b3d393243cc309d6",
+      "lines": 242,
+      "doc": "Unit tests for vqcc.harvest (artifact classification, selection, staging).",
+      "definitions": [
+        "_kmb",
+        "_npz",
+        "test_classify_asset_kinds",
+        "test_is_interesting_filters_binary_noise",
+        "test_sniff_kmb_detects_magic",
+        "test_sniff_npz_lists_arrays",
+        "_entry",
+        "test_select_portfolio_prefers_consensus_and_support",
+        "test_select_portfolio_flags_missing_invsqrt",
+        "test_select_portfolio_rejects_non_contiguous_angles",
+        "test_build_zip_from_selection_roundtrips",
+        "test_selection_json_is_serialisable",
+        "test_harvest_budget_guards",
+        "test_select_portfolio_accepts_records_with_npz_sniff"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.harvest"
+      ]
+    },
+    {
+      "path": "tests/test_kaggle_auth.py",
+      "bytes": 4440,
+      "sha256": "7c2e486636ea4e6e38d2f548b268c0d202460e8ef1804461a9038580d88e36ef",
+      "lines": 111,
+      "doc": "Tests for the Kaggle credential plumbing (pure: no network, no real token).",
+      "definitions": [
+        "test_writes_access_token_when_only_the_env_var_is_set",
+        "test_is_idempotent_and_leaves_a_matching_file_alone",
+        "test_rewrites_a_stale_file",
+        "test_does_nothing_without_a_token",
+        "test_dry_run_never_writes",
+        "test_diagnose_never_returns_the_token",
+        "test_kaggle_json_is_reported_not_modified",
+        "test_kaggle_client_authenticate_calls_the_helper"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "tests/test_kaggle_client.py",
+      "bytes": 52393,
+      "sha256": "429caa59a08b986c2d38ba69f372a1438517485ed9fb0b3a107a357eadb4d7f5",
+      "lines": 1203,
+      "doc": "Unit tests for vqcc.kaggle_client (all Kaggle SDK and HTTP calls mocked).",
+      "definitions": [
+        "_make_zip_bytes",
+        "FakeHTTPResponse",
+        "FakeHTTPSession",
+        "FakeKaggleApi",
+        "test_authenticate_requires_kaggle_api_token",
+        "_SdkAuthExit",
+        "test_authenticate_falls_back_to_direct_token_when_sdk_exits",
+        "test_rest_download_competition_file_writes_nested_target",
+        "test_rest_download_competition_file_extracts_zip_payload",
+        "test_fetch_top_kernels_filters_paginates_dedups_and_unpacks",
+        "test_budget_tracker_enforces_total_and_disk_guards",
+        "test_duplicate_submission_zip_skips_unpack_and_tracks_budget",
+        "test_bundle_never_hides_unpacked_files_when_archive_does_not_fit",
+        "test_http_429_retry_backoff_and_retry_after",
+        "test_download_competition_files_skips_existing_and_bundles_comp_dirs",
+        "test_prepare_bundle_includes_referenced_dataset_and_kernel_sources",
+        "test_retry_kaggle_call_defaults_and_explicit_kwargs",
+        "test_download_auxiliary_sources_caps_and_inner_loop_time_budget",
+        "test_download_auxiliary_sources_bounded_retries_and_cli_flags",
+        "test_download_competition_essentials_covers_build_dependencies",
+        "test_download_competition_essentials_skips_existing_files",
+        "test_fetch_top_kernels_survives_persistent_429_on_one_kernel",
+        "_RateLimitedApi",
+        "test_fetch_top_kernels_degrades_on_persistent_429_instead_of_aborting",
+        "test_output_listing_retry_budget_is_patient",
+        "_status_session",
+        "_install_broken_sdk",
+        "test_authenticate_falls_back_when_only_sdk_introspection_breaks",
+        "test_authenticate_raises_actionable_error_on_revoked_token",
+        "test_authenticate_distinguishes_outage_from_revocation",
+        "test_rest_token_status_is_none_without_a_token",
+        "test_failed_output_download_is_partial_not_ok",
+        "test_stream_length_mismatch_never_promotes_partial_file",
+        "test_stream_unknown_or_encoded_length_accepts_decoded_bytes"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "kaggle.api",
+        "pathlib",
+        "types",
+        "vqcc",
+        "vqcc.kaggle_client"
+      ]
+    },
+    {
+      "path": "tests/test_lambda_candidate.py",
+      "bytes": 6678,
+      "sha256": "252ba6dbb6f76bba803d8ef5d81067e8a8ce57c5891b937f5448a5a8849cf22a",
+      "lines": 176,
+      "doc": "The \u039b-candidate assembler must reuse the tested verifier path, not re-implement it.",
+      "definitions": [
+        "_fake_archive",
+        "_fake_refit_dir",
+        "_runner",
+        "test_unpack_archive_locates_all_members",
+        "test_unpack_archive_rejects_incomplete_archive",
+        "test_unpack_archive_rejects_zip_slip",
+        "test_assembler_packs_and_verifies_all_salts",
+        "test_assembler_rejects_when_the_refit_fails_the_official_gate",
+        "test_assembler_rejects_when_one_salt_fails",
+        "test_assembler_requires_a_refit_submission"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.lambda_candidate",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "tests/test_lambda_frontier.py",
+      "bytes": 6051,
+      "sha256": "c2b7c69abe856faa74af1d3cf9b979264f6de1bdfeb7ca1787928d825f9b2d87",
+      "lines": 180,
+      "doc": "Tests for the `Lambda`-frontier analysis and the offline `H2_I` search.",
+      "definitions": [
+        "test_frontier_gm_matches_measured_archive",
+        "test_required_multiplier_matches_record_arithmetic",
+        "test_lambda_eff_round_trip",
+        "test_lambda_at_floor_matches_decomposition",
+        "test_frontier_lambda_eff_reproduced",
+        "test_record_breaking_lambda_is_about_200",
+        "test_record_breaking_lambda_infeasible_signal",
+        "test_lambda_lever_table_monotone",
+        "test_gate_margins_signs",
+        "_toy_model",
+        "test_h2_family_leaves_error_2_invariant",
+        "test_sum_w2_identity_holds",
+        "test_screen_h2_matches_exact_lambda_and_e_gap",
+        "test_lambda_h2_is_monotone_in_h2_scale",
+        "test_gate_margins_uses_official_walls"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc.frontier_search",
+        "vqcc.lambda_frontier"
+      ]
+    },
+    {
+      "path": "tests/test_lambda_gauge.py",
+      "bytes": 5563,
+      "sha256": "38091513cb0b454e514f4eb6786e0c64319ca83809008b50ea95aa459a707a3a",
+      "lines": 146,
+      "doc": "Unit tests for vqcc.lambda_gauge (pure algebra; no kickmix, no FCIDUMP).",
+      "definitions": [
+        "test_frontier_gm_reproduces_the_measured_archive",
+        "test_required_product_multiplier_matches_the_gap_arithmetic",
+        "test_lambda_split_sums_to_the_measured_one_norm",
+        "test_lambda_eff_matches_the_official_formula",
+        "test_collapse_upper_bound_is_short_of_the_record",
+        "test_required_lambda_h1_is_a_monotone_inverse",
+        "test_lever_table_marks_the_target_only_below_the_requirement",
+        "_toy_problem",
+        "test_rotate_orbitals_transforms_2_and_4_index_tensors",
+        "test_rotation_is_orthogonal_so_the_spectrum_is_invariant",
+        "test_error2_moves_under_the_orbital_gauge",
+        "test_spectrum_metrics_are_exactly_invariant_under_the_gauge",
+        "test_max_safe_rotation_reports_a_budget",
+        "test_report_renders_and_states_the_claim_boundary"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc",
+        "vqcc.optimizers.dfthcsos_opt"
+      ]
+    },
+    {
+      "path": "tests/test_lambda_inputs_loader.py",
+      "bytes": 6596,
+      "sha256": "c9eadb77474bae9bf95cdb36e3e8acb12752286644fc36ed3c46c10ee4e0d658",
+      "lines": 219,
+      "doc": "The reference loader must use the bundle's own entry points, not invented ones.",
+      "definitions": [
+        "_fake_bundle",
+        "_clean_sys_path",
+        "test_load_reference_uses_bundle_entry_point",
+        "test_load_reference_reports_missing_bundle",
+        "test_load_reference_reports_missing_fcidump",
+        "test_load_inputs_object_uses_bundle_entry_point",
+        "test_load_inputs_object_requires_npz",
+        "test_relative_only_search_never_claims_absolute_gates",
+        "test_ensure_bundle_paths_adds_kickmix_sibling",
+        "test_ensure_bundle_paths_is_idempotent",
+        "test_call_with_fcidump_adapts_to_signature",
+        "test_fake_bundle_load_reference_takes_fcidump"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.frontier_search",
+        "vqcc.lambda_frontier"
+      ]
+    },
+    {
+      "path": "tests/test_lambda_lever.py",
+      "bytes": 2560,
+      "sha256": "ad995d0dd70132396c93e9bcbb7882dea5208279054692cce4e2f63d844b5436",
+      "lines": 62,
+      "doc": "Tests for `vqcc.lambda_lever` (pure algebra/numerics; no competition binaries).",
+      "definitions": [
+        "test_frontier_lambda_is_consistent_with_measured_score_factor",
+        "test_record_needs_a_28_9_percent_lambda_cut",
+        "test_lambda_only_ceiling_would_comfortably_beat_the_record",
+        "test_error2_sensitivity_is_far_above_the_available_headroom",
+        "test_verdict_is_internally_consistent"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc.frontier_probe",
+        "vqcc.lambda_lever"
+      ]
+    },
+    {
+      "path": "tests/test_lambda_refit.py",
+      "bytes": 17220,
+      "sha256": "9e61c959fd49ab3bfa9bfae25e4a01fa74e48dbdc6347a74eb57f7a708a4bbca",
+      "lines": 411,
+      "doc": "Tests for the \u039b-reduction refit (`vqcc.lambda_refit`).",
+      "definitions": [
+        "_toy_model",
+        "test_error_2_invariant_under_h2",
+        "test_lambda_decomposes",
+        "test_lambda_h2_zero_at_h2_zero_and_colsum",
+        "test_collapse_floor_is_lambda_h1_of_the_zero_table",
+        "test_gate_predicate_is_strict_official",
+        "test_collapse_only_screens_and_never_claims_free_lunch",
+        "test_shrink_path_monotone_in_lambda",
+        "test_first_passing_t_picks_largest_t",
+        "test_frontier_split_matches_published_lambda",
+        "test_collapse_ceiling_arithmetic",
+        "test_write_candidate_round_trip",
+        "test_write_candidate_rejects_shape_mismatch",
+        "test_cli_shrink_mode_without_reference",
+        "test_json_default_handles_numpy",
+        "test_proxy_shift_reproduces_frontier_at_incumbent",
+        "test_proxy_shift_deltas_are_exact_and_signed",
+        "test_proxy_shift_carries_e_gap_shortfall_at_zero_h2",
+        "test_proxy_runner_ranks_feasible_first",
+        "test_frontier_metrics_are_internally_consistent",
+        "test_lambda_eff_is_monotone_along_the_measured_h2i_direction",
+        "test_collapse_point_ratio_is_measured_not_assumed",
+        "test_proxy_reports_a_regression_honestly",
+        "test_lam_h1_is_the_only_shared_lever"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.frontier_search",
+        "vqcc.lambda_frontier",
+        "vqcc.lambda_refit",
+        "vqcc.tools.lambda_search_runner"
+      ]
+    },
+    {
+      "path": "tests/test_lambda_search_runner.py",
+      "bytes": 3962,
+      "sha256": "97b25d37be43e796d052f58e482c1b0c85295d189686db32556c9e8f03ba9509",
+      "lines": 120,
+      "doc": "The workflow runner must fail loudly but never abort the job.",
+      "definitions": [
+        "test_unpack_finds_dfthcsos_dir",
+        "test_unpack_without_npz_raises",
+        "test_verify_candidate_skips_without_staging",
+        "test_bundle_reports_present_when_files_exist",
+        "test_main_unknown_stage_returns_2",
+        "test_main_records_traceback_and_returns_1",
+        "test_fetch_bundle_retries_then_reports",
+        "test_bundle_dirs_uses_verifier_paths",
+        "test_describe_bundle_records_presence"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.tools"
+      ]
+    },
+    {
+      "path": "tests/test_ledger.py",
+      "bytes": 11899,
+      "sha256": "2a433af86c749e797c5081428df1ad44f79bc6e3cb3af69005a5f3f304cd6282",
+      "lines": 276,
+      "doc": "Tests for the truthful score ledger (pure: no network, no Kaggle token).",
+      "definitions": [
+        "_probe",
+        "test_parse_score_handles_kaggle_strings_and_blanks",
+        "test_is_sha256_rejects_prefixes_and_uppercase",
+        "test_best_probe_submission_ignores_pending_and_errored_rows",
+        "test_best_probe_submission_breaks_ties_on_newer_ref",
+        "test_sha_marker_is_extracted_from_description",
+        "test_reconcile_prefers_live_probe_on_tie",
+        "test_reconcile_marks_unverified_when_no_release_pins_the_bytes",
+        "test_reconcile_keeps_higher_state_score_over_lower_probe",
+        "test_reconcile_returns_none_without_any_score",
+        "test_local_only_verdict_is_never_verified",
+        "test_target_achieved_requires_verified_claim_above_target",
+        "test_target_defaults_to_leaderboard_top",
+        "test_gap_arithmetic_matches_geometric_mean_identity",
+        "test_gap_is_none_for_local_only_claims",
+        "test_archive_ledger_orders_by_score_and_marks_verified",
+        "test_stale_submission_section_suppresses_quota_fields",
+        "test_render_markdown_states_target_not_achieved_and_flags_local_numbers",
+        "test_cli_writes_json_and_markdown",
+        "test_cli_fails_closed_without_a_probe_report",
+        "test_degraded_probe_marks_carried_forward_data_as_stale",
+        "test_fresh_probe_does_not_claim_carried_forward_data"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "tests/test_loader_frontier.py",
+      "bytes": 2065,
+      "sha256": "4cbf2d82e7b60496b09e8d51725fc6c179e5e4072ad34860c08551472024d205",
+      "lines": 49,
+      "doc": "Tests for the corrected `dfthcsos` loader-layout frontier.",
+      "definitions": [
+        "test_calibration_reproduces_the_official_measurement",
+        "test_frontier_prices_brot_monotonically",
+        "test_reachability_is_honest_about_what_clears_the_target",
+        "test_render_markdown_contains_the_price_table"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "tests/test_loader_sweep.py",
+      "bytes": 4814,
+      "sha256": "d91d3f6bb1057d629ef985dc5e53ebaa3d123e644efeb0c58ffe3ebf49229f99",
+      "lines": 130,
+      "doc": "",
+      "definitions": [
+        "_write_archive",
+        "_baseline_summary",
+        "test_extract_submission_zip_rejects_zip_slip",
+        "test_extract_submission_zip_returns_task_paths",
+        "test_baseline_dfthcsos_cost_uses_worst_salt",
+        "test_run_loader_sweep_keeps_words_fixed_and_publishes_only_improvement"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "types",
+        "vqcc",
+        "vqcc.loader_sweep",
+        "vqcc.optimizers"
+      ]
+    },
+    {
+      "path": "tests/test_metric_sensitivity.py",
+      "bytes": 5530,
+      "sha256": "a5e3e31ba0632d9ec3d6f01ab61430bdede29071ac30066efedf8b22716a51b2",
+      "lines": 163,
+      "doc": "Tests for the exact dfthcsos metric-sensitivity model.",
+      "definitions": [
+        "test_lambda_eff_matches_reference_formula",
+        "test_lambda_eff_domain",
+        "test_derivatives_match_finite_differences",
+        "test_past_vertex_sign",
+        "test_lambda_h2_matches_dfth_lambda",
+        "test_gap_from_components_matches_dfth_lambda",
+        "test_h2_zero_scan_reports_the_floor_point",
+        "test_beta1_scan_gap_is_monotone_above_the_spectrum",
+        "test_beta1_scan_lambda_h1_is_piecewise_linear_with_a_kink",
+        "test_analyse_round_trip_on_synthetic_archive"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "tests/test_optimizers.py",
+      "bytes": 62948,
+      "sha256": "446c840b3d393c7be0458d740b80f3b46f095e2f839986f8fa20b33200513992",
+      "lines": 1616,
+      "doc": "Tests for vqcc.optimizers (invsqrt, dqi, dfthcsos).",
+      "definitions": [
+        "test_invsqrt_minimax_lp_widens_margin_and_drops_redundant_rotation",
+        "test_invsqrt_optimize_rotations_from_probe_and_kmx_cleanup",
+        "test_dqi_gate_cancellation_and_ancilla_compaction",
+        "test_dfthcsos_model_matches_official_dfthc_math_and_gauge_refit",
+        "test_optimize_dfthcsos_stages_cleanly_and_handles_verifier_gate",
+        "test_collapse_candidates_families",
+        "test_collapse_error2_is_w_b_invariant",
+        "test_requantize_angle_words_roundtrip_and_range",
+        "test_predict_dfthcsos_cost_matches_resource_formula",
+        "_build_synthetic_kmb_v2",
+        "test_binary_kmb_commute_cx_parses_v2_header_sec11_and_zero_regs",
+        "test_chebyshev_fixed_point_model_streaming_and_horner",
+        "test_invsqrt_dead_branch_zpow_pruning_and_folding",
+        "test_anf_synthesizer_exactness_scratch_and_femoco_scale",
+        "test_stream_optimize_dqi_kmx_file_formats_emitted_intervals_and_guards",
+        "test_kickmix_unavailable_raises_or_runs",
+        "test_kickmix_integration_build_compact_invsqrt_circuit",
+        "test_kickmix_integration_anf_angle_k_circuit_roundtrip",
+        "test_kickmix_integration_stream_dqi_and_binary_kmb_commute_cx",
+        "test_round5_dfthcsos_w_rc_and_candidate_init2_and_zero_qprod_anf",
+        "test_round5_dqi_reset_aware_streaming_and_redraw_gate",
+        "test_stream_optimize_dqi_reports_peak_live_ancillas",
+        "test_round5_invsqrt_strategy1b_skips_when_baseline_below_65000",
+        "test_kickmix_integration_anf_multitarget_zero_qprod_fanout",
+        "test_best_anf_plan_never_worse_than_seed0",
+        "test_best_anf_plan_seed_restarts_minimum_is_one",
+        "test_anf_j_sweep_covers_narrow_batches",
+        "test_invsqrt_max_drop_default_extended",
+        "test_invsqrt_drop_search_superset_beats_prefix_order",
+        "test_invsqrt_drop_search_matches_verifier_cost_model",
+        "test_refactorization_grid_contract"
+      ],
+      "imports": [
+        "__future__",
+        "dfthcsos.scoreinfra.circuits",
+        "dfthcsos.scoreinfra.dfthc_math",
+        "fractions",
+        "invsqrt.verify_submission_invsqrt",
+        "pathlib",
+        "types",
+        "vqcc.optimizers",
+        "vqcc.optimizers.dfthcsos_opt",
+        "vqcc.optimizers.dqi_opt",
+        "vqcc.optimizers.invsqrt_opt"
+      ]
+    },
+    {
+      "path": "tests/test_portfolio_rank.py",
+      "bytes": 5574,
+      "sha256": "2b7f3c6f58b9b46bd1cd0dc70aa47648ffef19704f43d94dffa7038c58dcf4a4",
+      "lines": 135,
+      "doc": "Unit tests for vqcc.portfolio_rank (certificate ranking / best-archive choice).",
+      "definitions": [
+        "_summary",
+        "test_summary_metrics_matches_geometric_mean",
+        "test_failed_summary_ranks_zero",
+        "test_rank_prefers_passing_and_higher_gm",
+        "test_default_rank_requires_zip_on_disk",
+        "test_discover_and_write_rank_report",
+        "test_scoreboard_row_shape",
+        "test_certificate_resolves_verifier_workspace_relative_zip",
+        "test_certificate_still_accepts_summary_relative_zip"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.portfolio_rank"
+      ]
+    },
+    {
+      "path": "tests/test_portfolio_search.py",
+      "bytes": 11400,
+      "sha256": "176cd14471b5319d7a30597f92d1c6e88f9d55a8481e4645acec20997ddaed31",
+      "lines": 269,
+      "doc": "Unit tests for vqcc.portfolio_search (component dedupe, staging, ranking).",
+      "definitions": [
+        "_kmb",
+        "_dfth",
+        "test_group_dfthcsos_requires_npz_and_angles",
+        "test_group_dfthcsos_no_angle_files",
+        "test_collect_components_dedupes_identical_artifacts",
+        "test_collect_components_scans_unpacked_zip_tree",
+        "test_stage_components_layout",
+        "test_stage_components_is_idempotent",
+        "test_gm_ranking_matches_reference_costs",
+        "test_collect_components_includes_sample_submission",
+        "test_extract_zip_subset_keeps_only_portfolio_members",
+        "test_official_basis_cost_rescales_reduced_shot_dqi",
+        "test_official_basis_cost_reproduces_the_known_frontier_gm",
+        "test_dfthcsos_model_prices_brot",
+        "test_dfthcsos_cost_calibrates_on_the_measured_frontier",
+        "test_brot_sweep_regenerates_the_family_it_purges"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.harvest",
+        "vqcc.portfolio_search",
+        "vqcc.verifier_runner"
+      ]
+    },
+    {
+      "path": "tests/test_pr_ranking.py",
+      "bytes": 4943,
+      "sha256": "2872bccf21bb5618a8663cb0a6aa51cbcf7ec9a966a7447dff37dbe0420de61a",
+      "lines": 129,
+      "doc": "Tests for the submission.zip-score PR ordering (pure: no network).",
+      "definitions": [
+        "test_release_notes_aliases_are_parsed",
+        "test_release_notes_worst_salt_alias",
+        "test_tiers_follow_evidence_not_text",
+        "test_rank_key_prefers_tier_then_score",
+        "test_matching_by_sha_and_by_kaggle_ref",
+        "test_pr_without_archive_is_tier_c_even_with_a_claim_in_the_body",
+        "test_summary_evidence_is_local_not_kaggle",
+        "test_render_markdown_lists_merge_order",
+        "test_client_never_requires_a_token",
+        "test_history_includes_merged_prs_but_not_in_merge_order"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc.pr_ranking"
+      ]
+    },
+    {
+      "path": "tests/test_probe_freshness.py",
+      "bytes": 2695,
+      "sha256": "bf52b9ba8aa7f883db36d40cf37351493d8c1667c4dce5202165bc5951700235",
+      "lines": 62,
+      "doc": "Guard the probe's own freshness: a carried-forward quota snapshot must be stale.",
+      "definitions": [
+        "_report",
+        "test_my_submissions_records_a_snapshot_timestamp",
+        "test_quota_snapshot_and_section_share_one_clock",
+        "test_stale_carried_snapshot_is_detectable",
+        "test_freshness_helper_reads_the_latest_stamp"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "vqcc",
+        "vqcc.evidence"
+      ]
+    },
+    {
+      "path": "tests/test_probe_kaggle.py",
+      "bytes": 16554,
+      "sha256": "db8a63f1a4b956c7a935f0fdffcaa28150d046e99808130b0f8ff7434351ca08",
+      "lines": 426,
+      "doc": "Unit tests for the read-only Kaggle probe (no network, no token required).",
+      "definitions": [
+        "_Resp",
+        "_Session",
+        "test_session_requires_token",
+        "test_session_sets_bearer_header",
+        "test_probe_leaderboard_truncates_and_shapes",
+        "test_probe_my_submissions_counts_today",
+        "test_probe_code_frontier_sends_sort_params",
+        "test_http_error_is_reported_not_raised",
+        "test_main_writes_report",
+        "test_probe_competition_kernels_paginates_and_stops_on_short_page",
+        "test_probe_competition_kernels_stops_at_max_pages",
+        "test_probe_competition_kernels_records_errors_without_raising",
+        "test_probe_competition_meta_falls_back_to_the_second_endpoint",
+        "test_probe_competition_meta_reports_when_nothing_answers",
+        "test_probe_disk_reports_sizes_and_free_space",
+        "test_get_retries_429_then_succeeds",
+        "test_get_honours_retry_after_and_gives_up_bounded",
+        "test_get_does_not_retry_client_errors",
+        "test_degraded_probe_carries_previous_sections_forward",
+        "test_fresh_sections_win_over_carried_forward_ones",
+        "test_main_keeps_the_committed_report_when_kaggle_is_rate_limited",
+        "test_carried_forward_submissions_recompute_todays_quota",
+        "test_carried_forward_submissions_count_items_from_the_current_day",
+        "test_fresh_submissions_section_is_not_marked_recomputed",
+        "test_probe_my_submissions_reports_snapshot_without_recompute_marker"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "tests/test_probe_today_count.py",
+      "bytes": 11450,
+      "sha256": "a8911a882b02914a8647a2cda5aa087f792166ab3a953672ed0e46e6ab140be4",
+      "lines": 300,
+      "doc": "The daily-quota counter must always describe *today*, never a cached yesterday.",
+      "definitions": [
+        "_utc",
+        "test_refresh_daily_quota_ignores_a_stale_committed_counter",
+        "test_refresh_daily_quota_counts_real_uploads_on_the_current_day",
+        "test_refresh_daily_quota_records_how_old_the_history_is",
+        "test_merge_reports_recomputes_a_carried_forward_section",
+        "test_merge_reports_is_json_serialisable",
+        "_RateLimitedHistory",
+        "_verified_archive",
+        "test_rate_limited_history_refuses_when_guards_are_required",
+        "test_rate_limited_history_still_uploads_when_guards_are_overridden",
+        "test_duplicate_refusal_is_success_not_failure",
+        "test_failed_upload_still_writes_a_result_file",
+        "test_system_exit_from_kaggle_authenticate_falls_back_to_rest",
+        "test_system_exit_is_reported_when_every_transport_fails"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "vqcc",
+        "vqcc.submission_guard"
+      ]
+    },
+    {
+      "path": "tests/test_razor_refit.py",
+      "bytes": 4026,
+      "sha256": "90b5cef2239559c7f1785ff0743b9f551ce4c8f42ff04a36b74766c7a89145ac",
+      "lines": 112,
+      "doc": "Unit tests for vqcc.razor_refit (directions + gate screening; no FCIDUMP).",
+      "definitions": [
+        "_toy_model",
+        "test_directions_are_unit_norm_and_diverse",
+        "test_follow_h2_modes_have_the_documented_shapes",
+        "test_passes_gates_applies_the_official_walls",
+        "test_refit_along_records_every_step_and_mode",
+        "test_razor_edge_refit_reports_blocking_gates_when_nothing_is_feasible",
+        "test_gm_helper_is_monotone_in_lambda_eff"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc",
+        "vqcc.optimizers.dfthcsos_opt"
+      ]
+    },
+    {
+      "path": "tests/test_reconcile_state.py",
+      "bytes": 4538,
+      "sha256": "21e5d1c0a0e4a7b7e7ec4732105fd1cfad6981d16c9ae0080f7ed6e12e29e6f1",
+      "lines": 141,
+      "doc": "Unit tests for the live-history reconciler (no network, no token).",
+      "definitions": [
+        "_rec",
+        "_write",
+        "test_poll_failed_row_is_repaired_from_live_history",
+        "test_best_score_only_moves_forward_from_live_completed_scores",
+        "test_pending_submission_is_not_recorded_and_never_scored",
+        "test_reconcile_is_idempotent",
+        "test_error_submission_keeps_its_reason_without_a_score"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "vqcc.reconcile_state",
+        "vqcc.submission_guard"
+      ]
+    },
+    {
+      "path": "tests/test_record_attempt_workflow.py",
+      "bytes": 922,
+      "sha256": "326954c0d16b644468902fa844198a7d82af0a8bb60f756992a9b2c44e2b3511",
+      "lines": 20,
+      "doc": "The record attempt must not bypass verified, score-ranked selection.",
+      "definitions": [
+        "test_record_attempt_fails_closed_on_selection_error",
+        "test_record_attempt_requests_auxiliary_sources"
+      ],
+      "imports": [
+        "pathlib"
+      ]
+    },
+    {
+      "path": "tests/test_record_round.py",
+      "bytes": 9114,
+      "sha256": "f2ca39136b7b4dc406bcfd19711aef18ae95eb1999f82ceaa5977b7595affc72",
+      "lines": 287,
+      "doc": "Tests for the auditable round runner.",
+      "definitions": [
+        "_summary",
+        "test_gm_from_costs_reproduces_the_known_archive_gm",
+        "test_gm_from_costs_rejects_a_zero_cost",
+        "test_summary_gm_prefers_worst_salt",
+        "test_summary_all_pass_reads_the_flag_and_the_salts",
+        "test_submissions_today_filters_by_date",
+        "test_already_scored_matches_the_description_hash",
+        "test_run_round_without_any_archive_reports_no_archive",
+        "test_run_round_skips_an_archive_already_scored",
+        "test_run_round_skips_on_quota_exhaustion",
+        "test_dry_run_never_submits",
+        "test_record_flag_requires_a_score_above_the_target",
+        "test_write_round_appends_history_and_tracks_the_best",
+        "test_unverified_fallback_is_never_submitted",
+        "test_pinned_passing_fallback_reaches_submission"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.record_round"
+      ]
+    },
+    {
+      "path": "tests/test_release_picker.py",
+      "bytes": 10108,
+      "sha256": "34059bfec664245906b308a2e6b5b8957673f0738868a988022c0a50a4a165db",
+      "lines": 242,
+      "doc": "Unit tests for the Release archive picker (no network).",
+      "definitions": [
+        "_release",
+        "test_only_releases_with_archive_and_summary_are_candidates",
+        "test_candidates_are_newest_first",
+        "test_pick_best_ranks_by_summary_score_not_tag_or_age",
+        "test_unparseable_summary_is_skipped_not_assumed_good",
+        "test_resolve_best_release_fails_closed_when_every_summary_errors",
+        "test_resolve_best_release_reads_summaries_via_asset_urls",
+        "test_cli_writes_the_selected_tag_and_summary",
+        "test_summary_salts_reads_both_key_spellings_and_comma_strings",
+        "test_covers_required_salts_requires_every_salt",
+        "test_pick_best_skips_a_higher_scoring_summary_with_partial_salts",
+        "test_resolve_best_release_rejects_partial_salts_by_default",
+        "test_resolve_best_release_returns_none_when_only_partial_salts_exist",
+        "test_cli_can_opt_into_partial_salts"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.release_picker"
+      ]
+    },
+    {
+      "path": "tests/test_repo_sync.py",
+      "bytes": 12565,
+      "sha256": "f5adb7df6db9f4ff32a6c1cc7980f00c76bd862de14b71caef224e67a3fe8b1f",
+      "lines": 345,
+      "doc": "Unit tests for vqcc.repo_sync.",
+      "definitions": [
+        "_git",
+        "_init_repo_with_remote",
+        "test_secret_scanner_detects_tokens_without_false_positives",
+        "test_verify_staged_safe_rejects_secrets_and_oversized_files",
+        "test_update_readme_status_is_idempotent",
+        "test_upload_submission_release_creates_and_clobbers",
+        "test_sync_repo_to_remote_commits_skip_ci_and_retries_rebase",
+        "test_pull_local_sync_pulls_ff_only_and_syncs_release",
+        "test_verify_staged_safe_catches_secret_in_nul_binary_file",
+        "test_sync_repo_to_remote_rejects_secret_in_commit_message"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "typing",
+        "vqcc.repo_sync"
+      ]
+    },
+    {
+      "path": "tests/test_score_model.py",
+      "bytes": 8288,
+      "sha256": "d4c0744706f76f32ec09baa62079881254ffe1adee5411dec2085f9e4000cb69",
+      "lines": 200,
+      "doc": "Tests for the closed-form score model (``vqcc.score_model``).",
+      "definitions": [
+        "test_configured_objective_is_included_in_default_plan",
+        "test_rotation_t_count_matches_official_linear_model",
+        "test_invsqrt_cost_reproduces_official_verifier_to_1e_8",
+        "test_invsqrt_requires_eps_source_when_rotations_present",
+        "test_clopper_pearson_zero_error_closed_form_and_bracket",
+        "test_repetition_overhead_matches_measured_dqi_factor",
+        "test_dqi_cost_reproduces_official_verifier_exactly",
+        "test_dfthcsos_cost_and_gm_reproduce_verified_build",
+        "test_marginal_gain_is_one_third_for_every_benchmark",
+        "test_plan_for_target_matches_analysis_report_multiplier",
+        "test_scenarios_are_actionable_and_reach_the_target",
+        "test_report_and_markdown_are_consistent",
+        "test_current_record_mark_is_the_default_report_target",
+        "test_single_levers_cannot_reach_the_record_alone",
+        "test_dqi_failure_curve_is_strictly_worse_per_shot"
+      ],
+      "imports": [
+        "__future__",
+        "vqcc",
+        "vqcc.score_model"
+      ]
+    },
+    {
+      "path": "tests/test_select_submission.py",
+      "bytes": 5891,
+      "sha256": "60feccb25739103bd9521e7fd73eacae23180902c5031aa28686cd8c87a4580f",
+      "lines": 148,
+      "doc": "Highest verified release selection and integrity checks.",
+      "definitions": [
+        "candidate",
+        "Releases",
+        "test_release_with_highest_score_not_newest_is_selected",
+        "test_tie_keeps_existing_verified_build",
+        "test_release_without_summary_is_skipped",
+        "test_release_with_incomplete_stage_b_salts_is_skipped",
+        "test_corrupt_high_score_release_falls_back_without_replacing_build",
+        "test_invalid_build_can_fall_back_to_verified_release",
+        "test_release_listing_paginates_without_slurp",
+        "test_failed_summary_download_does_not_block_valid_release",
+        "test_failed_zip_download_falls_through_to_next_rank",
+        "test_infinite_score_is_ineligible"
+      ],
+      "imports": [
+        "pathlib",
+        "vqcc.select_submission"
+      ]
+    },
+    {
+      "path": "tests/test_source_integrity.py",
+      "bytes": 3914,
+      "sha256": "ad3125a91d4751a7b7d9db59dc1657e8875c072740a2484c8c5aef223cd9c749",
+      "lines": 87,
+      "doc": "Detect accidentally committed merge-conflict markers in Python sources.",
+      "definitions": [
+        "test_no_merge_conflict_markers_in_python_sources",
+        "test_direct_submit_pipeline_defaults_to_full_salt_suite",
+        "test_best_archive_workflow_submits_by_default_and_uses_requested_target",
+        "test_apex_submit_uses_current_record_target_and_submits_by_default",
+        "test_no_merge_conflict_markers_in_committed_artifacts",
+        "test_machine_readable_ledger_and_diagnosis_parse"
+      ],
+      "imports": [
+        "pathlib"
+      ]
+    },
+    {
+      "path": "tests/test_submission_guard.py",
+      "bytes": 39466,
+      "sha256": "1559b4b329d09d2768a093b39e314ad53b9d71c2e0304d6a4bbe91a10794d24d",
+      "lines": 1130,
+      "doc": "Unit tests for vqcc.submission_guard.",
+      "definitions": [
+        "_write_dummy_zip",
+        "_write_summary",
+        "FakeSubmissionClient",
+        "test_client_requires_kaggle_api_token",
+        "test_client_rest_bearer_fallback_without_username",
+        "test_verification_summary_validates_sha_and_per_salt",
+        "test_guard_rejects_failed_duplicate_and_non_monotonic",
+        "test_guard_quota_reservation_rules",
+        "test_run_submission_guard_submits_polls_and_updates_state",
+        "test_run_submission_guard_fails_loudly_on_kaggle_error",
+        "test_run_submission_guard_fails_on_missing_history_and_timeout",
+        "test_parse_optional_float_rejects_non_finite_and_summary_checks_bytes",
+        "test_client_submit_file_falls_back_on_empty_ref_or_failure_message",
+        "test_client_retries_on_http_429_and_succeeds",
+        "test_round5_default_poll_timeout_is_2400",
+        "test_round5_find_matching_live_record_filters_and_prioritizes",
+        "test_round5_reconciles_matching_complete_live_record_without_submitting",
+        "test_round5_reconciles_pending_live_record_and_guards_lower_completed_score",
+        "test_round5_cancelled_or_failed_live_record_triggers_fresh_submit",
+        "test_should_fallback_matches_the_kaggle_cli_login_banner",
+        "test_submit_file_reaches_the_rest_transport_after_the_login_banner",
+        "test_legacy_basic_headers_are_optional"
+      ],
+      "imports": [
+        "__future__",
+        "datetime",
+        "pathlib",
+        "types",
+        "unittest.mock",
+        "vqcc.submission_guard"
+      ]
+    },
+    {
+      "path": "tests/test_submit_archive.py",
+      "bytes": 5843,
+      "sha256": "f75d6ec9a15c7f649040d57443f005eb484d3183d57969c216476f337cee5c2b",
+      "lines": 175,
+      "doc": "Offline tests for the explicit verified-archive submitter.",
+      "definitions": [
+        "_FakeApi",
+        "zip_file",
+        "test_submit_records_score_and_sha",
+        "test_submit_reports_error_status",
+        "test_submit_requires_existing_zip",
+        "test_cli_writes_record",
+        "_FlakyApi",
+        "test_submit_tolerates_transient_poll_errors",
+        "test_submit_gives_up_after_repeated_poll_errors",
+        "test_poll_stops_at_deadline",
+        "_EnumStatus",
+        "_EnumStatusApi",
+        "test_submit_record_is_json_safe_when_status_is_an_enum"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.submit_archive"
+      ]
+    },
+    {
+      "path": "tests/test_submit_workflow_contract.py",
+      "bytes": 8519,
+      "sha256": "c783dc9fb1ac0c0b0f43520afc583f38f2c03caff130ad087737f60005de17f7",
+      "lines": 196,
+      "doc": "Contract tests for the dispatchable submit workflow's safety properties.",
+      "definitions": [
+        "_text",
+        "_submit_step",
+        "test_workflow_exists_and_has_a_push_trigger",
+        "test_push_without_inputs_defaults_to_a_dry_run",
+        "test_only_the_exact_string_true_uploads",
+        "test_submit_failure_is_annotated_and_propagated",
+        "test_safety_gate_precedes_the_upload",
+        "test_final_push_workflow_exists_with_a_push_trigger",
+        "test_final_push_commits_its_evidence",
+        "test_final_push_never_claims_a_record_above_the_target",
+        "test_fresh_build_is_compared_with_release_incumbent",
+        "test_signoff_dispatch_inputs_are_not_nested_under_schedule",
+        "test_complete_archive_writes_failure_checkpoint_without_claiming_raw_resume",
+        "test_build_verify_submit_compares_releases_and_does_not_swallow_upload_failure",
+        "test_signoff_accepts_packed_angle_family_not_75_files",
+        "test_scheduled_signoff_has_dispatch_inputs_and_automatic_submit",
+        "test_credentials_are_never_plain_workflow_dispatch_inputs"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib"
+      ]
+    },
+    {
+      "path": "tests/test_top10_evidence.py",
+      "bytes": 9153,
+      "sha256": "4b8e72521bcb928c81e08b6e0b3dd0c48b58d520829862a9b04a09d8ce8ccd66",
+      "lines": 207,
+      "doc": "",
+      "definitions": [
+        "_write",
+        "_manifest",
+        "test_inventory_marks_unpacked_members_with_container",
+        "test_stage_deduplicates_identical_submissions_and_keeps_text",
+        "test_stage_reports_missing_files_instead_of_claiming_completeness",
+        "test_inventory_and_stage_preserve_supporting_inputs",
+        "test_verify_detects_corrupt_blob",
+        "test_verify_hashes_unpacked_members_and_supports_metadata_only"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc.top10_evidence"
+      ]
+    },
+    {
+      "path": "tests/test_top10_ingest.py",
+      "bytes": 6876,
+      "sha256": "326ad51e71c588fe2a313cfd4376441ef8dbff0ec5f72c9c9274a0928b78a5ad",
+      "lines": 166,
+      "doc": "Tests for the top-10 entry ingest (pure: no network, no Kaggle token).",
+      "definitions": [
+        "_notebook",
+        "_make_entry",
+        "test_flatten_notebook_marks_cells",
+        "test_ingest_copies_text_and_refuses_binaries",
+        "test_large_text_is_listed_but_not_copied",
+        "test_log_is_tail_bounded",
+        "test_index_groups_components_by_sha",
+        "test_main_is_a_no_op_without_a_download_tree",
+        "test_discovery_falls_back_to_kernel_metadata"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc"
+      ]
+    },
+    {
+      "path": "tests/test_verified_archives.py",
+      "bytes": 8133,
+      "sha256": "98777ca35817b6b7e849f6503ab20b59f5524a95c7cdb067781865bad3648ec9",
+      "lines": 217,
+      "doc": "Tests for the Release audit that defines a *verified* archive.",
+      "definitions": [
+        "_sha",
+        "_fake_gh",
+        "_release",
+        "_summary",
+        "test_sha256_file_matches_hashlib",
+        "test_is_candidate_tag_only_accepts_known_prefixes",
+        "test_audit_accepts_a_byte_matching_archive",
+        "test_audit_rejects_a_summary_whose_hash_does_not_match_the_zip",
+        "test_audit_rejects_summaries_that_did_not_pass_every_salt",
+        "test_audit_reports_archives_without_summaries",
+        "test_audit_ignores_drafts_and_non_candidate_tags",
+        "test_audit_survives_a_broken_release_download",
+        "test_audit_metadata_only_does_not_download",
+        "test_audit_ranks_verified_archives_by_score",
+        "test_summary_from_asset_rejects_blank_scores_and_non_dicts",
+        "test_every_pipeline_release_prefix_is_eligible"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.verified_archives"
+      ]
+    },
+    {
+      "path": "tests/test_verifier_runner.py",
+      "bytes": 17283,
+      "sha256": "3878480fac2c02b78dc6d7612cf7f31514413ccf621021a2d875eaad05d50cc2",
+      "lines": 457,
+      "doc": "Tests for vqcc.verifier_runner.",
+      "definitions": [
+        "_write_fake_submission_zip",
+        "test_extract_verifier_json_handles_noisy_logs",
+        "test_compute_gm_score_matches_official_formula",
+        "test_check_dfthcsos_margins_enforces_strict_floors",
+        "test_verifier_runner_cli_flags_pythonpath_cwd_and_summary",
+        "test_verifier_runner_rejects_dqi_nonzero_failed_shots",
+        "test_verifier_runner_handles_zero_budget_exhaustion_without_keyerror",
+        "test_kickmix_integration_sample_dfthcsos_math",
+        "test_verify_portfolio_and_zip_use_task_weighted_timeouts",
+        "test_verify_dfthcsos_records_margin_buffer_without_failing"
+      ],
+      "imports": [
+        "__future__",
+        "pathlib",
+        "vqcc",
+        "vqcc.submission_guard",
+        "vqcc.verifier_runner"
+      ]
+    }
+  ]
+}

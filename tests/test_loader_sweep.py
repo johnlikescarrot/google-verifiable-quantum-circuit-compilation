@@ -127,4 +127,74 @@ def test_run_loader_sweep_keeps_words_fixed_and_publishes_only_improvement(
     assert Path(report["submission_zip"]).is_file()
     summary = json.loads((tmp_path / "run/verification_summary.json").read_text())
     assert summary["loader_sweep"]["fixed_words"] is True
+    assert summary["loader_sweep"]["brot_candidates"] == []
     assert summary["monotonic_gate"]["passed"] is published
+
+
+def test_brot_candidates_opt_into_the_word_width_sweep(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`brot_candidates` is the only switch that trades word precision for cost.
+
+    `analysis/LOADER_FRONTIER.md` prices `brot` 7->5 as the single measured lever
+    that, combined with a `dqi` width cut, clears 35.66331. The sweep must reach
+    `optimize_dfthcsos` when asked for it, and must report that the words moved
+    so a coarser candidate can never be described as a fixed-word result.
+    """
+    archive = tmp_path / "submission.zip"
+    baseline = tmp_path / "baseline.json"
+    _write_archive(archive)
+    _baseline_summary(baseline)
+    calls: dict[str, object] = {}
+
+    class FakeRunner:
+        paths = SimpleNamespace(
+            kickmix_dir=tmp_path / "kickmix", verifiers_dir=tmp_path / "verifiers"
+        )
+
+        def verify_submission_zip(self, zip_path, **kwargs):
+            return {
+                "all_salts_pass": True,
+                "worst_salt_gm_score": 34.45,
+                "submission_zip_sha256": hashlib.sha256(
+                    Path(zip_path).read_bytes()
+                ).hexdigest(),
+                "submission_zip_bytes": Path(zip_path).stat().st_size,
+                "per_salt": {},
+            }
+
+    def fake_optimize(input_dir, output_dir, **kwargs):
+        calls["optimizer"] = kwargs
+        output_dir.mkdir(parents=True)
+        (output_dir / "submission.npz").write_bytes(
+            (input_dir / "submission.npz").read_bytes()
+        )
+        (output_dir / "angle_k_0.kmb").write_bytes(
+            (input_dir / "angle_k_0.kmb").read_bytes()
+        )
+        return OptimizerResult(
+            task="dfthcsos",
+            improved=True,
+            input_path=str(input_dir),
+            output_path=str(output_dir),
+            baseline_cost=2.44259e8,
+            optimized_cost=2.27121e8,
+            metrics={"brot": {"status": "ok"}},
+        )
+
+    monkeypatch.setattr(loader_sweep, "optimize_dfthcsos", fake_optimize)
+    report = loader_sweep.run_loader_sweep(
+        tmp_path,
+        archive,
+        baseline,
+        tmp_path / "run-brot",
+        verifier_runner=FakeRunner(),
+        incumbent_gm=33.625,
+        brot_candidates=(6, 5),
+    )
+
+    optimizer = calls["optimizer"]
+    assert optimizer["run_brot_sweep"] is True
+    assert tuple(optimizer["brot_candidates"]) == (6, 5)
+    assert report["fixed_words"] is False
+    assert report["brot_candidates"] == [6, 5]

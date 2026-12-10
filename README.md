@@ -102,7 +102,7 @@ Kaggle evaluates submissions using a private `--salt` seed and enforces a strict
 
 1. **Multi-Salt Gate:** Requires `all_salts_pass == true` in `artifacts/verification_summary.json` across `["", "private-1", "private-2", "private-3"]` and verifies `submission.zip` SHA-256 integrity.
 2. **Monotonic Gate:** Requires `worst_salt_gm_score > best_local_worst_salt_gm_score` and `submission_zip_sha256 != best_submission_sha256`.
-3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.60678` (`TARGET_GM_SCORE`, the latest public record observed on 2026-12-08) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
+3. **Daily Quota Protection:** Syncs live history from `competition_submissions` to count today's UTC submissions. Reserves `2` of the `5` daily slots unless `worst_salt_gm_score > 35.66331` (`TARGET_GM_SCORE`, the active user-specified threshold) or `delta >= 0.005` (`MIN_SUBMISSION_DELTA`), or `--force-reserve` is explicitly supplied.
 4. **Confirmed Polling:** Polls Kaggle submission history with bounded backoff until `COMPLETE` or `ERROR` before updating `state/best_submission.json`.
 
 ## Two-Way Repository Synchronization (`R4`)
@@ -170,7 +170,7 @@ Last synchronized **2026-12-09T15:40Z**. The ledger
 | Metric | Value |
 | :--- | :--- |
 | Competition | `google-verifiable-quantum-circuit-compilation` |
-| Target GM Score | `> 35.60678` |
+| Target GM Score | `> 35.66331` |
 | Best Verified Kaggle Score | `33.6252` (ref `59526548`, COMPLETE) |
 | Best Local Worst-Salt GM (4/4 salts) | `33.62501925` (archive `dec6310efcbc`) |
 | Highest local GM (2 salts, not submittable) | `33.62514367` (`f0585759e2f1`) |
@@ -193,10 +193,12 @@ gate and failed at upload, with the reason now persisted on the branch:
 `analysis/rounds/SUBMIT_FAILURE_48336895599.md` (the highest-GM archive has only a
 two-salt summary) and `analysis/rounds/SUBMIT_FAILURE_48337989172.md` (`401`).
 
-The target is a dated observation: the last authenticated leaderboard read
-(2026-12-08) showed `35.60678` (Entangled Team), `35.51231` and `35.03188`.
-`analysis/STUDY_AND_CEILING_2026-12-09.md` and `analysis/LOADER_FRONTIER.md` show
-what would have to be *built* to exceed it, and why re-packaging cannot.
+The active acceptance threshold is the user-specified `35.66331`, strictly greater.
+The last authenticated leaderboard read (2026-12-08) only observed `35.60678`
+(Entangled Team), `35.51231` and `35.03188`; those are historical evidence, not the
+active target. `analysis/STUDY_AND_CEILING_2026-12-09.md` and
+`analysis/LOADER_FRONTIER.md` show what would have to be *built* to exceed the
+observed frontier, and why re-packaging cannot.
 <!-- SYNC_STATUS_END -->
 
 ## Current state (2026-12-09)
@@ -221,7 +223,8 @@ was also repaired in this session (it aborted on the Kaggle CLI login banner bef
 trying the bearer transports), and the highest verified archive remains `dec6310efcbc`
 at GM `33.625019` / Kaggle `33.62520`.
 
-The target is based on the read-only Kaggle probe from 2026-12-08T03:49:47Z, which
-observed a public leaderboard high of `35.60678` (GitHub Actions run
+The prior read-only Kaggle probe from 2026-12-08T03:49:47Z observed a public
+leaderboard high of `35.60678` (GitHub Actions run
 [47981756498](https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/47981756498)).
-This is a dated observation, not a guarantee that the leaderboard has not changed since.
+That value is retained as dated evidence only; the active threshold is strictly
+`> 35.66331`, not `> 35.60678`.

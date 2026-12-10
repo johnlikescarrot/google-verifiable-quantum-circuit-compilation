@@ -3,7 +3,8 @@
 Why this exists
 ---------------
 :mod:`vqcc.lambda_frontier` shows the score arithmetic: a feasible
-``Lambda <= 200.87`` alone takes the leaderboard past ``35.60678`` while leaving
+The earlier ``Lambda <= 200.87`` calculation cleared the historical
+``35.60678`` observation while leaving
 every ANGLE circuit byte-identical.  That is worth chasing only if the *gates*
 allow it, and the gates can be tested offline — which is what this module does:
 
