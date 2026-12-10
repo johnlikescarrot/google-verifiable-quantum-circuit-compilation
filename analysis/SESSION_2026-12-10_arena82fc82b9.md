@@ -7,8 +7,10 @@ Task for this session, verbatim in substance:
    logs, input/output data) **via GitHub Actions**;
 3. conduct an in-depth analysis and generate `submission.zip` **via GitHub Actions**,
    aiming at a record-breaking score **above `35.66331`**;
-4. **always** submit the highest-scoring `submission.zip` to the competition
-   (`KGAT_6f6d1e86d587dbef153343a0a1a1c4b5`);
+4. **always** submit the highest-scoring `submission.zip` to the Kaggle
+   competition `google-verifiable-quantum-circuit-compilation` (credential
+   handled exclusively by the `KAGGLE_API_TOKEN` Actions secret — the token
+   itself is never written to this repository);
 5. keep every pull request synchronized, merge them all, and rank them by the
    scores of their respective `submission.zip` files.
 
@@ -141,7 +143,8 @@ authenticate ok). The 2026-12-09 `401 Unauthenticated` blocker documented in
 | :--- | :--- |
 | `48463210723` (this branch, `limit=10`, aux on) | **Downloaded all ten entries + every listed output + analyzed** (steps 10–11 ✓), staged the complete content-addressed pack, **uploaded artifact `top10-complete-48463210723`** (30-day retention). The final *commit* step failed (`exit 1`) on a rebase race: `main` moved `analysis/ANALYSIS_REPORT.md` / `analysis/top10_manifest.json` mid-run (parallel session `9b1ae48`), so the readable `research/top10/<run>/` copy never landed **on this branch**. Kaggle `429` storms skipped several *auxiliary* kernels (annotations), not the ten entries themselves. |
 | `48463204879` (parallel dispatch, landed on `main` as `0d63835`) | A complete top-10 evidence pack **is committed in the repository** from this window — `research/top10/48463204879/` (manifests, `RESTORE.md`, readable notebooks/logs). |
-| `48505659928` (this branch, aux off — dispatched after the race) | Fast re-run so *this branch* also carries a committed evidence pack; status in §6.5. |
+| `48505659928` (this branch, aux off) | 12-minute re-run: download/analyze/stage/upload all ✓ (artifact `top10-complete-48505659928`), but the readable-evidence commit lost the same rebase race (this time against this session's own doc push seconds earlier); full log recovered via `Fetch Run Log` → `diag/run-logs`, `analysis/RUN_LOG_48505659928.txt`. |
+| `48512257831` (this branch, aux off, quiet branch) | **SUCCESS in 6 m 26 s** — artifact `top10-complete-48512257831` **and** the readable pack **committed to this branch**: `cd8b2c8` (`research/top10/48512257831/` + manifests + `ANALYSIS_REPORT.md`) + checkpoint `765b230`. Requirement satisfied end-to-end. |
 
 ### 6.2 Build (requirement 3)
 
