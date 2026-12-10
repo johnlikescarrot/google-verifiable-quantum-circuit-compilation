@@ -51,6 +51,11 @@ on:
         default: "30"
         type: string
 
+      kaggle_token:
+        description: "Optional Kaggle API token override (masked). Leave empty to use KAGGLE_API_TOKEN secret."
+        required: false
+        default: ""
+        type: string
 permissions:
   contents: write
   actions: write
@@ -85,7 +90,7 @@ jobs:
 
       - name: Verify KAGGLE_API_TOKEN secret
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -103,7 +108,7 @@ jobs:
       - name: Ensure every essential competition input is present
         id: essentials
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           if python -m vqcc.comp_bundle assert; then
@@ -144,7 +149,7 @@ jobs:
       - name: Download all ten code entries and every listed output
         id: download
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
           AUX_ENABLED: ${{ inputs.download_aux_sources }}
           AUX_SECONDS: ${{ inputs.max_aux_seconds || '900' }}
           AUX_KERNELS: ${{ inputs.max_aux_kernels || '50' }}

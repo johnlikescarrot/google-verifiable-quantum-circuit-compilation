@@ -115,7 +115,7 @@ jobs:
 
       - name: Guard KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -135,7 +135,7 @@ jobs:
 
       - name: Fetch essential verifier inputs
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
           mkdir -p artifacts
@@ -172,7 +172,7 @@ jobs:
 
       - name: Confirm the verifier bundle is complete before verifying
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           set -uo pipefail
           python -m vqcc.comp_bundle json || true
@@ -304,7 +304,7 @@ jobs:
 
       - name: Upload the highest verified archive to Kaggle (always-submit)
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
           SUBMIT_REQUESTED: ${{ inputs.submit }}
           ALLOW_DUPLICATE: ${{ inputs.allow_duplicate }}
           POLL_MINUTES: ${{ inputs.poll_timeout_minutes }}

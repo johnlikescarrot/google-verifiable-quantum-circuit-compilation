@@ -110,7 +110,7 @@ jobs:
 
       - name: Guard KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -130,7 +130,7 @@ jobs:
 
       - name: Read-only Kaggle probe
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p probe artifacts
@@ -140,7 +140,7 @@ jobs:
       - name: Download competition essentials (kickmix + verifiers + FCIDUMP)
         continue-on-error: true
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           set +e
           mkdir -p analysis
@@ -210,7 +210,7 @@ jobs:
       - name: Re-verify the assembled candidate on every salt
         if: ${{ !inputs.measure_only && inputs.dry_run != true && hashFiles('artifacts/candidate/submission.zip') != '' }}
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           mkdir -p artifacts/candidate
@@ -250,7 +250,7 @@ jobs:
 
       - name: Submit the highest-scoring archive and record the outcome
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VQCC_POLL_TIMEOUT_S: "2400"
         run: |

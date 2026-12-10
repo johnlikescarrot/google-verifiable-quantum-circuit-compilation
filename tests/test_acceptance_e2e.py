@@ -812,7 +812,13 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     ar_raw = raw_texts["arena_submit_pipeline.yml"]
     assert "python -m vqcc.arena_submit" in ar_raw
     assert "name: arena-submission" in ar_raw
-    assert "KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}" in ar_raw
+    # token wiring must be env-level, from the secrets context, optionally behind
+    # the masked kaggle_token input — and never a literal token
+    assert re.search(
+        r"KAGGLE_API_TOKEN: \$\{\{ (inputs\.kaggle_token \|\| )?secrets\.KAGGLE_API_TOKEN \}\}",
+        ar_raw,
+    )
+    assert re.search(r"KGAT_[0-9a-f]{32}", ar_raw) is None
     assert 'python-version: "3.13"' in ar_raw
 
     # Python 3.13 setup on all kickmix/verifier/pipeline workflows
