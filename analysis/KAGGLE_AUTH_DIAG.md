@@ -1,6 +1,6 @@
 # Kaggle authentication diagnosis
 
-- Generated (UTC): `2026-12-10T09:53:20Z`
+- Generated (UTC): `2026-12-10T10:54:08Z`
 - Token present: `True` (length `37`, prefix class `KGAT`)
 - **Verdict: `both_transports_ok`**
 
@@ -8,9 +8,9 @@
 
 | call | status | seconds |
 | :--- | ---: | ---: |
-| `competition_data_list` | `200` | `0.266` |
-| `kernels_list` | `200` | `0.451` |
-| `competition_metadata` | `200` | `0.074` |
+| `competition_data_list` | `200` | `0.183` |
+| `kernels_list` | `200` | `1.365` |
+| `competition_metadata` | `200` | `0.127` |
 
 ## Official `kaggle` SDK
 
