@@ -1,17 +1,55 @@
 # Top-10 Kaggle Entries Analysis Report
 
 - **Competition:** `google-verifiable-quantum-circuit-compilation` (`competitionId=161954`)
-- **Analyzed (UTC):** `2026-12-10T07:55:48.967340+00:00`
-- **Entries Analyzed:** `10`
+- **Analyzed (UTC):** `2026-12-10T08:39:16.236068+00:00`
+- **Entries Analyzed:** `2`
 - **Harvest coverage:** KNOWN GAPS — do not describe this as an all-files download.
-  - ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex: output status partial_output.
-  - ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex: 1 output file(s) failed to download.
-  - datasets/ozertuu/quantum-sim-linalg-cache: error.
-  - datasets/konradbhopenottaken/qcc-light-mu-selector-dqi: error.
-  - datasets/aaronflouro/vqcc-33-62172-bundle: error.
-- **Best Public Claimed Score:** `33.63201`
+  - Requested 10 entries; recorded 2.
+  - zhurunda/vqcc-verified-sota-portfolio: kernel skipped.
+  - alexchilton/33-63-lb-which-circuits-survive-private-salt: kernel skipped.
+  - ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex: kernel skipped.
+  - mizeroluckygall/quantum-circuits-33-63201-one-norm-kink-3-220: kernel skipped.
+  - goodpjw2008/qcc-past-the-one-norm-kink-lb-33-63200: kernel skipped.
+  - dennis6886/qcc-verified-circuit-refit-lab: kernel skipped.
+  - abhirupdas10/re-optimization-of-a-quantum-chemp-33-63201: kernel skipped.
+  - yiyanghhh/vqcc-kink-33-63200: kernel skipped.
+  - abhirupdas10/vqcp-artifact-validation-and-submiss-lb-33-63189: kernel skipped.
+  - kalidenaiarys/vqcc-apex-chemistry-offset-refit: kernel skipped.
+  - maoxin123/qcc-33-632-3-220-ccx-chemistry-loader: kernel skipped.
+  - ramprasadatluri/vqcc-verifier-audited-sota-portfolio: kernel skipped.
+  - abhirupdas10/vqcp-artifact-validation-and-submission: kernel skipped.
+  - manwithacat/the-real-150k-was-the-friends-we-made: kernel skipped.
+  - leoprovorov/the-unbearable-lightness-of-quantum-circuits: kernel skipped.
+  - thomasgamet/quantum-attempt-reset: kernel skipped.
+  - areebbb/qai-trim-the-loader-tune-the-circuit-33-63201: kernel skipped.
+  - mzishran/google-quantum-ai-constrained-chemistry-refit: kernel skipped.
+  - ghazarosbarseghyan91/vqcc-eda-errors-ablation-explainability-etc: kernel skipped.
+  - atakanaldemir/qcc-cost-surface-and-phase-checks: kernel skipped.
+  - lestep/vqcc-hybrid-v36: kernel skipped.
+  - kalidenaiarys/vqcc-verified-circuit-refinement-33-62699-lb: kernel skipped.
+  - ranjeet258/google-quantum-ai: kernel skipped.
+  - mos3santos/quantum-ai-vqcc-33-625: kernel skipped.
+  - avazaku/gauge-prox-sign-copy-qrom: kernel skipped.
+  - prvsiyan/verifier-guided-quantum-circuit-optimization: kernel skipped.
+  - evgendvorkin/google-quantum-ai-deep-eda-with-analogies: kernel skipped.
+  - prvsiyan/quantum-circuit-compilation-visual-guide: kernel skipped.
+  - dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction: kernel skipped.
+  - ranjeet258/qcc-final-verified-v31: kernel skipped.
+  - jinusun/vqcc-lb-33-62524-slack-step-kink-audit: kernel skipped.
+  - yiyanghhh/vqcc-verifier-guided: kernel skipped.
+  - proamari/qcc-field-guide-inside-the-15-angle-loaders: kernel skipped.
+  - mos3santos/google-quantum-ai-test2: kernel skipped.
+  - kozykappa/vqcc-33-62521-sota-apex-tightness-audit: kernel skipped.
+  - varianceofx/vqcc-36-qubit-chemistry-v74: kernel skipped.
+  - mandavisingh/vqcc-33-62521-credited-apex-archive: kernel skipped.
+  - qiuqiuh/qcc-verified-frontier-portfolio: kernel skipped.
+  - abhirupdas10/public-lb-score-33-62521: kernel skipped.
+  - nursrijan/qcc-33-62521-optimal-verified-sota-v9: kernel skipped.
+  - mos3santos/quantum-ai-vqcc-33-62524: kernel skipped.
+  - datasets/rdaccel/qcc-33-62699-bundle-areebbb: error.
+- **Best Public Claimed Score:** `33.62699`
 - **Target Private SOTA Score:** `> 35.66331`
-- **Required Product Cost-Ratio Multiplier:** `1.1924x` (**`+19.24%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
+- **Required Product Cost-Ratio Multiplier:** `1.1929x` (**`+19.29%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
 
 ---
 
@@ -33,134 +71,46 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 | Rank | Kernel (`owner/slug`) | Claimed Score | Output Status | Votes | Output Files | Candidates (`inv`/`dqi`/`dft`) | Key Techniques |
 |---:|---|---:|---|---:|---:|---|---|
-| 1 | `ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex` | 33.63200 | `partial_output` | 118 | 20 | 1 / 1 / 2 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 2 | `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-63200` | 33.53710 | `ok` | 69 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 3 | `dennis6886/qcc-verified-circuit-refit-lab` | 33.63201 | `ok` | 0 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 4 | `abhirupdas10/re-optimization-of-a-quantum-chemp-33-63201` | 33.53710 | `ok` | 0 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 5 | `yiyanghhh/vqcc-kink-33-63200` | 33.53710 | `ok` | 0 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 6 | `abhirupdas10/vqcp-artifact-validation-and-submiss-lb-33-63189` | 33.63189 | `ok` | 1 | 20 | 1 / 1 / 2 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 7 | `kalidenaiarys/vqcc-apex-chemistry-offset-refit` | 33.63185 | `ok` | 1 | 1 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 8 | `mizeroluckygall/quantum-circuits-33-63201-one-norm-kink-3-220` | 33.53710 | `ok` | 59 | 4 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 9 | `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader` | 33.63200 | `ok` | 25 | 1 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 10 | `ramprasadatluri/vqcc-verifier-audited-sota-portfolio` | 33.63185 | `ok` | 1 | 20 | 1 / 1 / 2 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 1 | `rdaccel/qcc-33-62699-reproduction-areebbb` | 33.62699 | `ok` | 0 | 1 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 2 | `hmnshudhmn24/google-quantum-ai-verifiable-quantum-circuit` | N/A | `ok` | 1 | 15 | 1 / 1 / 2 | qubit compaction / wire reuse, loader / QROM / tree compression, fused / Schur / MBUC DQI |
 
 ---
 
 ## 3. Unique Candidate Artifacts & Deduplication Summary
 
-### `invsqrt` (1 unique SHA-256 artifact(s))
-- `19ac00a3612d...` referenced by: `ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex`, `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-63200`, `dennis6886/qcc-verified-circuit-refit-lab`, `abhirupdas10/re-optimization-of-a-quantum-chemp-33-63201`, `yiyanghhh/vqcc-kink-33-63200`, `abhirupdas10/vqcp-artifact-validation-and-submiss-lb-33-63189`, `kalidenaiarys/vqcc-apex-chemistry-offset-refit`, `mizeroluckygall/quantum-circuits-33-63201-one-norm-kink-3-220`, `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader`, `ramprasadatluri/vqcc-verifier-audited-sota-portfolio`
+### `invsqrt` (2 unique SHA-256 artifact(s))
+- `19ac00a3612d...` referenced by: `rdaccel/qcc-33-62699-reproduction-areebbb`
+- `e2bf8eb64350...` referenced by: `hmnshudhmn24/google-quantum-ai-verifiable-quantum-circuit`
 
-### `dqi` (1 unique SHA-256 artifact(s))
-- `d856de9bbe02...` referenced by: `ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex`, `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-63200`, `dennis6886/qcc-verified-circuit-refit-lab`, `abhirupdas10/re-optimization-of-a-quantum-chemp-33-63201`, `yiyanghhh/vqcc-kink-33-63200`, `abhirupdas10/vqcp-artifact-validation-and-submiss-lb-33-63189`, `kalidenaiarys/vqcc-apex-chemistry-offset-refit`, `mizeroluckygall/quantum-circuits-33-63201-one-norm-kink-3-220`, `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader`, `ramprasadatluri/vqcc-verifier-audited-sota-portfolio`
+### `dqi` (2 unique SHA-256 artifact(s))
+- `d856de9bbe02...` referenced by: `rdaccel/qcc-33-62699-reproduction-areebbb`
+- `959471d05a26...` referenced by: `hmnshudhmn24/google-quantum-ai-verifiable-quantum-circuit`
 
-### `dfthcsos` (4 unique SHA-256 artifact(s))
-- `1926d8705228...` referenced by: `ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex`, `ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex`, `dennis6886/qcc-verified-circuit-refit-lab`
-- `29874860b2c1...` referenced by: `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-63200`, `abhirupdas10/re-optimization-of-a-quantum-chemp-33-63201`, `yiyanghhh/vqcc-kink-33-63200`, `mizeroluckygall/quantum-circuits-33-63201-one-norm-kink-3-220`
-- `39e4f5824653...` referenced by: `abhirupdas10/vqcp-artifact-validation-and-submiss-lb-33-63189`, `abhirupdas10/vqcp-artifact-validation-and-submiss-lb-33-63189`, `kalidenaiarys/vqcc-apex-chemistry-offset-refit`
-- `b324f7ea853e...` referenced by: `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader`, `ramprasadatluri/vqcc-verifier-audited-sota-portfolio`, `ramprasadatluri/vqcc-verifier-audited-sota-portfolio`
+### `dfthcsos` (2 unique SHA-256 artifact(s))
+- `284ab4747408...` referenced by: `rdaccel/qcc-33-62699-reproduction-areebbb`
+- `14d5cc25eb3b...` referenced by: `hmnshudhmn24/google-quantum-ai-verifiable-quantum-circuit`, `hmnshudhmn24/google-quantum-ai-verifiable-quantum-circuit`
 
 ---
 
 ## 4. Per-Entry Technical Breakdown
 
-### #1 — `ozertuu/google-quantum-ai-vqcc-33-63200-sota-apex`
-- **Title:** Google Quantum AI VQCC 33.63200 SOTA Apex
-- **Author:** `Ertuğrul Özer` | **Votes:** `118` | **Output Status:** `partial_output`
-- **Claimed Score:** `33.632` | **Extracted Metrics:** `{"gm_score": 33.632}`
-- **Notebook:** `code_cells=5`, `markdown_cells=2`, `log_lines=75`, `output_files=20`
+### #1 — `rdaccel/qcc-33-62699-reproduction-areebbb`
+- **Title:** QCC 33.62699 reproduction (areebbb)
+- **Author:** `RD_Accel` | **Votes:** `0` | **Output Status:** `ok`
+- **Claimed Score:** `33.62699` | **Extracted Metrics:** `{"gm_score": 33.62699}`
+- **Notebook:** `code_cells=3`, `markdown_cells=3`, `log_lines=27`, `output_files=1`
 - **Data Sources:** `datasets=1`, `kernels=0`
-- **Notebook Headings:** # Google Quantum AI VQCC 33.63200 SOTA Apex | ### Portfolio Summary (Public LB: **33.63200**) | ### Progression Milestones | ### Credits & Acknowledgments
-- **DF-THC Factorization (`downloads/top10/01_ozertuu__google-quantum-ai-vqcc-33-63200-sota-apex/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=1926d8705228`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-- **DF-THC Factorization (`downloads/top10/01_ozertuu__google-quantum-ai-vqcc-33-63200-sota-apex/output/submission/dfthcsos`):** `angles=15`, `npz_sha256=1926d8705228`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+- **Notebook Headings:** # QCC 33.62699 portfolio - reproduction of LB 33.62699 (areebbb) | #43), 16 of the 18 members changed - all 15 dfthcsos angle | ## What this notebook does | ## Score achieved with these bytes | ## Carrier-dataset note | ## Local verification record (official verifiers, unmodified)
+- **DF-THC Factorization (`downloads/top10/01_rdaccel__qcc-33-62699-reproduction-areebbb/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=284ab4747408`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
 
-### #2 — `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-63200`
-- **Title:** QCC | Past the One-Norm Kink | LB 33.63200
-- **Author:** `goodpjw2008` | **Votes:** `69` | **Output Status:** `ok`
-- **Claimed Score:** `33.537096` | **Extracted Metrics:** `{"gm_score": 33.537096}`
-- **Notebook:** `code_cells=6`, `markdown_cells=7`, `log_lines=78`, `output_files=2`
-- **Data Sources:** `datasets=2`, `kernels=0`
-- **Notebook Headings:** # QCC | Past the One-Norm Kink | LB 33.63200 | ## 1. The leading public notebooks, member by member | ## 2. What one unit of each lever is worth | ## 3. Our improvement: a refit that smooths the one-norm | ## 4. Reproduction: the 18 files, the official verifiers, `submission.zip` | ## 5. The refit, runnable
-- **JSON Receipts/Audits:** `receipt.json`
-- **DF-THC Factorization (`downloads/top10/02_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-63200/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=29874860b2c1`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #3 — `dennis6886/qcc-verified-circuit-refit-lab`
-- **Title:** QCC | Verified Circuit Refit Lab
-- **Author:** `奶龙` | **Votes:** `0` | **Output Status:** `ok`
-- **Claimed Score:** `33.63201` | **Extracted Metrics:** `{"gm_score": 33.63201}`
-- **Notebook:** `code_cells=2`, `markdown_cells=2`, `log_lines=23`, `output_files=2`
-- **Data Sources:** `datasets=0`, `kernels=1`
-- **Notebook Headings:** ## Full-spectrum refit with a tighter reconstruction margin
-- **JSON Receipts/Audits:** `000-campaign-proof.json`
-- **DF-THC Factorization (`downloads/top10/03_dennis6886__qcc-verified-circuit-refit-lab/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=1926d8705228`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #4 — `abhirupdas10/re-optimization-of-a-quantum-chemp-33-63201`
-- **Title:** Re-Optimization of a Quantum ChemP 33.63201
-- **Author:** `ABHIRUP DAS` | **Votes:** `0` | **Output Status:** `ok`
-- **Claimed Score:** `33.537096` | **Extracted Metrics:** `{"gm_score": 33.537096}`
-- **Notebook:** `code_cells=6`, `markdown_cells=9`, `log_lines=76`, `output_files=2`
-- **Data Sources:** `datasets=2`, `kernels=0`
-- **Notebook Headings:** # Crossing the One-Norm Kink: Feasible Re-Optimization of a Quantum Chemistry Portfolio | ## 1. Public leaderboard landscape and artifact lineage | ### Reading the comparison | ## 2. Score sensitivity: where optimization effort matters | ## 3. Method: move through the one-norm kink without losing feasibility | ### 3.1 Fixed circuit, constrained weight refit
-- **JSON Receipts/Audits:** `receipt.json`
-- **DF-THC Factorization (`downloads/top10/04_abhirupdas10__re-optimization-of-a-quantum-chemp-33-63201/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=29874860b2c1`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #5 — `yiyanghhh/vqcc-kink-33-63200`
-- **Title:** VQCC Kink 33.63200
-- **Author:** `yiyanghhh` | **Votes:** `0` | **Output Status:** `ok`
-- **Claimed Score:** `33.537096` | **Extracted Metrics:** `{"gm_score": 33.537096}`
-- **Notebook:** `code_cells=6`, `markdown_cells=7`, `log_lines=78`, `output_files=2`
-- **Data Sources:** `datasets=2`, `kernels=0`
-- **Notebook Headings:** # QCC | Past the One-Norm Kink | LB 33.63200 | ## 1. The leading public notebooks, member by member | ## 2. What one unit of each lever is worth | ## 3. Our improvement: a refit that smooths the one-norm | ## 4. Reproduction: the 18 files, the official verifiers, `submission.zip` | ## 5. The refit, runnable
-- **JSON Receipts/Audits:** `receipt.json`
-- **DF-THC Factorization (`downloads/top10/05_yiyanghhh__vqcc-kink-33-63200/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=29874860b2c1`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #6 — `abhirupdas10/vqcp-artifact-validation-and-submiss-lb-33-63189`
-- **Title:** VQCP: Artifact Validation and Submiss: LB 33.63189
-- **Author:** `ABHIRUP DAS` | **Votes:** `1` | **Output Status:** `ok`
-- **Claimed Score:** `33.63189` | **Extracted Metrics:** `{"gm_score": 33.63189}`
-- **Notebook:** `code_cells=5`, `markdown_cells=8`, `log_lines=75`, `output_files=20`
-- **Data Sources:** `datasets=1`, `kernels=0`
-- **Notebook Headings:** # Verified Quantum Circuit Portfolio: Artifact Validation and Submission | ## Portfolio snapshot | ## 1. Runtime and artifact discovery | ## 2. Build a clean submission tree | ## 3. Verify artifact identity | ## 4. Run the chemistry acceptance check
-- **DF-THC Factorization (`downloads/top10/06_abhirupdas10__vqcp-artifact-validation-and-submiss-lb-33-63189/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=39e4f5824653`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-- **DF-THC Factorization (`downloads/top10/06_abhirupdas10__vqcp-artifact-validation-and-submiss-lb-33-63189/output/submission/dfthcsos`):** `angles=15`, `npz_sha256=39e4f5824653`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #7 — `kalidenaiarys/vqcc-apex-chemistry-offset-refit`
-- **Title:** VQCC | Apex Chemistry Offset Refit
-- **Author:** `Kaliden Aiarys` | **Votes:** `1` | **Output Status:** `ok`
-- **Claimed Score:** `33.63185` | **Extracted Metrics:** `{"gm_score": 33.63185}`
-- **Notebook:** `code_cells=4`, `markdown_cells=4`, `log_lines=26`, `output_files=1`
-- **Data Sources:** `datasets=1`, `kernels=0`
-- **Notebook Headings:** # VQCC | Apex Chemistry Refit | ## Rotate the factor columns | ## Fit the identity offsets | ## Credits
-- **DF-THC Factorization (`downloads/top10/07_kalidenaiarys__vqcc-apex-chemistry-offset-refit/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=39e4f5824653`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #8 — `mizeroluckygall/quantum-circuits-33-63201-one-norm-kink-3-220`
-- **Title:** Quantum Circuits | 33.63201 One-Norm Kink 3,220
-- **Author:** `Mizero Lucky Gall` | **Votes:** `59` | **Output Status:** `ok`
-- **Claimed Score:** `33.537096` | **Extracted Metrics:** `{"gm_score": 33.537096}`
-- **Notebook:** `code_cells=7`, `markdown_cells=9`, `log_lines=77`, `output_files=4`
-- **Data Sources:** `datasets=2`, `kernels=0`
-- **Notebook Headings:** # Quantum Circuits | 33.63200 One-Norm Kink 3,220 | ## The headline figure | ## Licence and credit | ## How the notebook got here | ## Section 1. The leading notebooks, file by file (3 December) | ## Section 2. What each lever is worth
-- **JSON Receipts/Audits:** `receipt.json`
-- **DF-THC Factorization (`downloads/top10/08_mizeroluckygall__quantum-circuits-33-63201-one-norm-kink-3-220/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=29874860b2c1`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #9 — `maoxin123/qcc-33-632-3-220-ccx-chemistry-loader`
-- **Title:** QCC 33.632 | 3,220-CCX Chemistry Loader
-- **Author:** `maoxin123` | **Votes:** `25` | **Output Status:** `ok`
-- **Claimed Score:** `33.632` | **Extracted Metrics:** `{"invsqrt_cost": 60127.7864, "dqi_cost": 307617949593.16, "dfthcsos_cost": 244114635.98, "gm_score": 33.632}`
-- **Notebook:** `code_cells=3`, `markdown_cells=4`, `log_lines=57`, `output_files=1`
-- **Data Sources:** `datasets=2`, `kernels=0`
-- **Notebook Headings:** # QCC 33.632 | 3,220-CCX Chemistry Loader (`244,114,636`) & `1e-6` BLAS Safety Margin | ### What Changed in Version 5 (`3,223 -> 3,220 CCX/pass`, `-106,366` Chemistry Cost vs Version 4 `33.62697`) | ## Live Official Verification (All Three Tasks, Unmodified Verifiers) | ## Package `submission.zip` & Attribution | ## License & Credits (Apache-2.0)
-- **DF-THC Factorization (`downloads/top10/09_maoxin123__qcc-33-632-3-220-ccx-chemistry-loader/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=b324f7ea853e`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #10 — `ramprasadatluri/vqcc-verifier-audited-sota-portfolio`
-- **Title:** VQCC: Verifier-Audited SOTA Portfolio
-- **Author:** `Ramprasad Atluri` | **Votes:** `1` | **Output Status:** `ok`
-- **Claimed Score:** `33.63185` | **Extracted Metrics:** `{"gm_score": 33.63185}`
-- **Notebook:** `code_cells=5`, `markdown_cells=2`, `log_lines=75`, `output_files=20`
-- **Data Sources:** `datasets=1`, `kernels=0`
-- **Notebook Headings:** # Google Verifiable Quantum Circuit Compilation: Verifier-Audited 33.63185 Portfolio | ### Credits & Acknowledgments
-- **DF-THC Factorization (`downloads/top10/10_ramprasadatluri__vqcc-verifier-audited-sota-portfolio/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=b324f7ea853e`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-- **DF-THC Factorization (`downloads/top10/10_ramprasadatluri__vqcc-verifier-audited-sota-portfolio/output/submission/dfthcsos`):** `angles=15`, `npz_sha256=b324f7ea853e`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+### #2 — `hmnshudhmn24/google-quantum-ai-verifiable-quantum-circuit`
+- **Title:** Google Quantum AI - Verifiable Quantum Circuit
+- **Author:** `Himanshu Dhiman` | **Votes:** `1` | **Output Status:** `ok`
+- **Claimed Score:** `None` | **Extracted Metrics:** `{}`
+- **Notebook:** `code_cells=2`, `markdown_cells=0`, `log_lines=64`, `output_files=15`
+- **Data Sources:** `datasets=0`, `kernels=0`
+- **DF-THC Factorization (`downloads/top10/02_hmnshudhmn24__google-quantum-ai-verifiable-quantum-circuit/output/_unpacked/submission/dfthcsos`):** `angles=10`, `npz_sha256=14d5cc25eb3b`, `arrays={"tree_edges": [75, 2], "angle_words": [3976, 75], "U": [65, 60, 76], "W": [65, 60, 60], "H2_I": [65, 60], "H1_I": [], "Hsym_lower": [2926]}`
+- **DF-THC Factorization (`downloads/top10/02_hmnshudhmn24__google-quantum-ai-verifiable-quantum-circuit/output/sub/dfthcsos`):** `angles=10`, `npz_sha256=14d5cc25eb3b`, `arrays={"tree_edges": [75, 2], "angle_words": [3976, 75], "U": [65, 60, 76], "W": [65, 60, 60], "H2_I": [65, 60], "H1_I": [], "Hsym_lower": [2926]}`
 
 ---
 
