@@ -39,6 +39,11 @@ on:
         required: false
         type: string
         default: "180"
+      harvest_minutes:
+        description: "Hard wall-clock cap for the top-10 harvest step (a slow or 429-throttled harvest must never starve the build/submit stage)"
+        required: false
+        type: string
+        default: "45"
       salts:
         description: "Stage-B verification salts"
         required: false
@@ -168,6 +173,12 @@ jobs:
 
       - name: Harvest top-10 Kaggle code entries
         if: ${{ inputs.download_top10 && !inputs.probe_only }}
+        # Kaggle rate-limits per token and several sessions can harvest at once;
+        # the retry profile alone can spend hours in backoff. Bound the step and
+        # continue with the partial pool (the committed manifest from the last
+        # complete harvest stays authoritative) so the build + upload always run.
+        timeout-minutes: ${{ fromJSON(inputs.harvest_minutes) }}
+        continue-on-error: true
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
