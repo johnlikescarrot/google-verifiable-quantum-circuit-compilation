@@ -1,14 +1,14 @@
 # Top-10 Kaggle Entries Analysis Report
 
 - **Competition:** `google-verifiable-quantum-circuit-compilation` (`competitionId=161954`)
-- **Analyzed (UTC):** `2026-12-10T03:27:45.677600+00:00`
+- **Analyzed (UTC):** `2026-12-10T03:44:30.711721+00:00`
 - **Entries Analyzed:** `10`
 - **Harvest coverage:** KNOWN GAPS — do not describe this as an all-files download.
+  - datasets/ozertuu/quantum-sim-linalg-cache: error.
   - datasets/konradbhopenottaken/qcc-light-mu-selector-dqi: error.
   - datasets/aaronflouro/vqcc-33-62172-bundle: error.
   - datasets/prvsiyan/vqcc-verified-best-of-circuits-1106a: error.
   - datasets/heliosli/qcc-circuits-live: error.
-  - datasets/maoxin123/qcc-dqi-392k-toffoli-decoder: error.
   - datasets/syed3000/vqcc-own-circuit-portfolio: error.
   - datasets/manwithacat/vqcc-apache-public-circuits: error.
   - datasets/mrmeows/qcc-1375-open-circuits: error.
@@ -47,16 +47,13 @@
   - kernels/dmitriigluzdov/quantum-circuit-compilation-from-source: error.
   - kernels/maoxin123/lb-25-09-syed-circuits-refit-chem-weights: error.
   - kernels/kirilltym/quantum-circuits-pi-gauge-weight-refinement: error.
-  - kernels/maoxin123/lb-25-14-public-frontier-refit-chem-weights: error.
   - kernels/isabe11am00re/qcc-v66s33w-submission: error.
-  - kernels/yoyobar/lb-22-99-invsqrt-101-62-qubits: error.
   - kernels/kirilltym/quantum-circuits-conditional-uncompute-audit: error.
   - kernels/gengsr/lb-25-2268-shifter-46-own-chemistry-loaders: error.
   - kernels/ibillxia/qcc-25-23789-v104-invsqrt-dqi-marculera-chem: error.
   - kernels/maoxin123/lb-25-303-combined-invsqrt-refit-chem: error.
   - kernels/wcao24/vqcc-deterministic-open-portfolio: error.
   - kernels/atakanaldemir/quantum-circuits-iso-gap-dqi-h5: error.
-  - kernels/maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders: error.
   - kernels/sheroleg/quantum-circuits-from-zero-1-sqrt-x-explained: error.
   - kernels/syed3000/vqcc-own-circuit-portfolio-notebook: error.
   - kernels/atakanaldemir/qcc-shared-products-and-controlled-refits: error.

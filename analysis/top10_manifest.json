@@ -6,8 +6,8 @@
     "excludeNonAccessedDatasources": true,
     "limit": 10
   },
-  "fetched_at_utc": "2026-12-10T03:27:44.979551+00:00",
-  "downloaded_bytes": 3435995650,
+  "fetched_at_utc": "2026-12-10T03:44:30.110772+00:00",
+  "downloaded_bytes": 2531489353,
   "competition_files": [
     {
       "name": "kickmix/kickmix.so",
@@ -104,28 +104,8 @@
     "datasets": [
       {
         "ref": "ozertuu/quantum-sim-linalg-cache",
-        "status": "ok",
-        "total_bytes": 1022413838,
-        "files": [
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_0.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_1.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_10.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_11.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_12.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_13.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_14.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_2.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_3.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_4.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_5.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_6.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_7.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_8.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/angle_k_9.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dfthcsos/submission.npz",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/dqi.kmb",
-          "downloads/datasets/ozertuu__quantum-sim-linalg-cache/invsqrt.kmb"
-        ]
+        "status": "error",
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
       },
       {
         "ref": "konradbhopenottaken/qcc-light-mu-selector-dqi",
@@ -149,8 +129,11 @@
       },
       {
         "ref": "maoxin123/qcc-dqi-392k-toffoli-decoder",
-        "status": "error",
-        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/datasets.DatasetApiService/ListDatasetFiles"
+        "status": "ok",
+        "total_bytes": 11271588,
+        "files": [
+          "downloads/datasets/maoxin123__qcc-dqi-392k-toffoli-decoder/dqi.kmb.xz"
+        ]
       },
       {
         "ref": "syed3000/vqcc-own-circuit-portfolio",
@@ -207,7 +190,7 @@
       {
         "ref": "atakanaldemir/qcc-terminal-readout-and-phase-folds",
         "status": "error",
-        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput"
       },
       {
         "ref": "maoxin123/qcc-v27-a-44-qubit-invsqrt-on-the-28-09-frontier",
@@ -312,7 +295,7 @@
       {
         "ref": "maoxin123/lb-24-798-pi-gauge-loaders-refit-chem-weights",
         "status": "error",
-        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput"
       },
       {
         "ref": "daifanhao/lb-24-94096-c44-and-exact-dqi-product-reuse",
@@ -346,8 +329,9 @@
       },
       {
         "ref": "maoxin123/lb-25-14-public-frontier-refit-chem-weights",
-        "status": "error",
-        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+        "status": "ok",
+        "file_count": 1,
+        "dir": "downloads/aux_kernels/maoxin123__lb-25-14-public-frontier-refit-chem-weights"
       },
       {
         "ref": "isabe11am00re/qcc-v66s33w-submission",
@@ -356,8 +340,9 @@
       },
       {
         "ref": "yoyobar/lb-22-99-invsqrt-101-62-qubits",
-        "status": "error",
-        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+        "status": "ok",
+        "file_count": 2,
+        "dir": "downloads/aux_kernels/yoyobar__lb-22-99-invsqrt-101-62-qubits"
       },
       {
         "ref": "kirilltym/quantum-circuits-conditional-uncompute-audit",
@@ -387,17 +372,18 @@
       {
         "ref": "atakanaldemir/quantum-circuits-iso-gap-dqi-h5",
         "status": "error",
-        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput"
       },
       {
         "ref": "maoxin123/qcc-28-24-4-022-toffoli-chemistry-loaders",
-        "status": "error",
-        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+        "status": "ok",
+        "file_count": 1,
+        "dir": "downloads/aux_kernels/maoxin123__qcc-28-24-4-022-toffoli-chemistry-loaders"
       },
       {
         "ref": "sheroleg/quantum-circuits-from-zero-1-sqrt-x-explained",
         "status": "error",
-        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/GetKernel"
+        "error": "429 Client Error: Too Many Requests for url: https://api.kaggle.com/v1/kernels.KernelsApiService/ListKernelSessionOutput"
       },
       {
         "ref": "syed3000/vqcc-own-circuit-portfolio-notebook",
