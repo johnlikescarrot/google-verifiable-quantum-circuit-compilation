@@ -1,0 +1,26 @@
+Leo Tang (Kaggle: leotang09) — notice and attribution for the q27 AND-merge patch
+================================================================================
+
+Source: https://www.kaggle.com/code/leotang09/vqcc-t7421-submission (Apache-2.0; Kaggle notebook
+output of 2026-11-16 00:05 UTC, kernel files examined 2026-11-16).
+
+The notebook's own credit text for the invsqrt component (quoted verbatim from its header):
+
+  invsqrt: Syed Asad Ali's own 44-qubit inverse square root circuit (VQCC Own-Circuit Portfolio
+  v13). Copyright 2026 Syed Asad Ali, Apache-2.0; original builder Syed Asad Ali (Kaggle syed3000,
+  dataset syed3000/vqcc-own-circuit-portfolio), working with a team of AI agents ... Modified by
+  jeff emerson's (jeffemerson) AND-merge cut on wire q28 (two Toffolis fewer; Apache-2.0 notebook),
+  applied by our script ... rewrite (T7421 sprint invw26-s2, 2026-11-15) of candidate 2220: jeff
+  emerson's published two AND merges on wire q28 (38-line kmx patch in his public notebook
+  kaggle:jeffemerson/28-071-44-qubit-stack-our-and-merge-cut ...; -2 Toffolis ...), applied by our
+  own patch script (inv/r27/jeff_andmerge.patch on the kickmix kmx of 2220), rebuilt in kmb:
+  sha256 9339eecc ... all 3,133,452 inputs simulated by us ... Parent 2220 = kaggle:syed3000/
+  vqcc-own-circuit-portfolio dataset version 13 ...
+
+One further AND merge of the same kind on wire q27 was found by Leo Tang's scanner and is included
+in the invsqrt.kmb shipped here (sha256 a0015c5b3a0cbc8203373f855903de2aefc093d2043b6251bdc779e51814271d),
+which we re-verified with the competition's unchanged official verifier (PASS, score
+75038.75284622009, 44 qubits, worst error/tolerance 0.9912).
+
+Licensed under the Apache License, Version 2.0. The NOTICE obligations of Syed Asad Ali's dataset
+(original builder named first) are preserved in SYED_NOTICE.txt and in the dataset CREDITS.md.

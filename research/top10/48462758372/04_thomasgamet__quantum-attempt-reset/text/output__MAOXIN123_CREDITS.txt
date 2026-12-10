@@ -1,0 +1,24 @@
+Credits for the invsqrt member and the first two chemistry angle loaders taken from
+maoxin123's public work (invsqrt.kmb 563d0583..., dfthcsos/angle_k_0.kmb ed648708...,
+dfthcsos/angle_k_1.kmb 8e3a04e0...):
+
+Source notebook: "QCC 28.17 | 4,022-Toffoli chemistry loaders"
+https://www.kaggle.com/code/maoxin123/qcc-28-17-4-022-toffoli-chemistry-loaders
+(maoxin123 states these files are Apache-2.0 / CC0.)
+
+His stated credits for these members, carried as published there:
+- Chemistry: his coded-word table line and loaders (CC0), with the weight-refit work of
+  prvsiyan, Asterios Panoras, boristown and ozertuu; ideas from Syed Asad Ali's chemistry
+  source (Apache-2.0); loader design after Syed Asad Ali, Lera/marculera, Ahmed Berat Ozer
+  and Atakan Aldemir; busyaprime, Heliosli, James Barlow / manwithacat.
+  The word table is the public 906fa220 coded-word table (on his earlier coded-word loaders);
+  15 sequential ANGLE loaders on the XOR differences of consecutive word batches at 4,022
+  Toffolis per pass (the 4,022-loader system). Loaders k_2..k_14 shipped here are the copies
+  published in hayatohikawa/qcc-c8-milestone-portfolio - see HAYATOHIKAWA_C8_CREDITS.txt.
+- invsqrt: Syed Asad Ali's generator (Apache-2.0); 64-row table by Ali Haydar Ozdag (ahoirg);
+  angle refit by Ertugrul Ozer (ozertuu); measured-CZ / dead-write ideas by Asterios Panoras
+  and James Barlow (manwithacat). 44-qubit reschedule of the 46-qubit generator line: 33 fine
+  rotations, 1,454.0 mean Toffolis.
+
+The Syed Asad Ali NOTICE (Apache-2.0 Section 4(d)) is carried verbatim in SYED_NOTICE.txt /
+DQI_SYED_ASAD_ALI_NOTICE.txt and names Syed Asad Ali as the original builder, first.

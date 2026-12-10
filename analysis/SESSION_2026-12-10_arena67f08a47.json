@@ -1,0 +1,170 @@
+{
+  "schema": "vqcc.session_checkpoint.v1",
+  "created_at_utc": "2026-12-10T03:20:00Z",
+  "branch": "arena/67f08a47-google-verifiable-quantum-circ",
+  "base_main_commit": "a3c0c75",
+  "requested_target_gm": 35.66331,
+  "repo_record_target_gm": 35.60678,
+  "kaggle_competition": "google-verifiable-quantum-circuit-compilation",
+  "kaggle_competition_id": 161954,
+  "token_status": {
+    "user_provided_token_in_chat": true,
+    "token_installed_in_repo_secret": "unknown_cannot_write_secret",
+    "secret_permission_error": "HTTP 403: Resource not accessible by integration (actions secrets public-key endpoint)",
+    "latest_auth_diag_verdict": "both_transports_failed_token_or_network_problem",
+    "latest_auth_diag_utc": "2026-12-09T16:36:18Z",
+    "latest_auth_diag_endpoints_401": [
+      "competition_data_list",
+      "kernels_list",
+      "competition_metadata"
+    ],
+    "blocker": "KAGGLE_API_TOKEN secret is present but rejected by Kaggle (401). Rotate secret to the user-provided token."
+  },
+  "dispatched_workflows": [
+    {
+      "name": "Archive Complete Top-10 Kaggle Submissions",
+      "workflow": "archive_top10_complete.yml",
+      "run_id": 48463372343,
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48463372343",
+      "ref": "arena/67f08a47-google-verifiable-quantum-circ",
+      "inputs": {
+        "limit": "10",
+        "download_aux_sources": true,
+        "max_aux_seconds": "900",
+        "max_aux_kernels": "50",
+        "max_aux_datasets": "50",
+        "retention_days": "30"
+      },
+      "purpose": "Download ALL 10 highest-scoring Kaggle code entries + outputs/logs/metadata; content-addressed evidence pack",
+      "expected_outcome_if_token_invalid": "fails at Kaggle download (401)"
+    },
+    {
+      "name": "Kaggle Auth Diagnosis",
+      "workflow": "kaggle_auth_diag.yml",
+      "run_id": 48463375767,
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48463375767",
+      "ref": "arena/67f08a47-google-verifiable-quantum-circ",
+      "inputs": {},
+      "purpose": "Fresh auth diagnostic evidence on this branch",
+      "expected_outcome_if_token_invalid": "completes with 401 evidence committed"
+    },
+    {
+      "name": "Submit Best Archive (gated + recorded)",
+      "workflow": "submit_best_archive.yml",
+      "run_id": 48463378947,
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48463378947",
+      "ref": "arena/67f08a47-google-verifiable-quantum-circ",
+      "inputs": {
+        "source": "release",
+        "submit": "true",
+        "target_gm": "35.66331",
+        "poll_timeout_minutes": "45"
+      },
+      "purpose": "Select highest verified release archive and submit to Kaggle",
+      "expected_outcome_if_token_invalid": "fails at Kaggle submission (401) after selecting archive"
+    },
+    {
+      "name": "Apex Submit (branch-scoped, single job)",
+      "workflow": "apex_submit.yml",
+      "run_id": 48463382224,
+      "url": "https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation/actions/runs/48463382224",
+      "ref": "arena/67f08a47-google-verifiable-quantum-circ",
+      "inputs": {
+        "mode": "reuse",
+        "download_top10": "true",
+        "download_aux_sources": "true",
+        "budget_minutes": "180",
+        "salts": ",private-1,private-2,private-3",
+        "submit": "true",
+        "probe_only": "false"
+      },
+      "purpose": "Probe + harvest top-10 + select best verified archive + submit to Kaggle",
+      "expected_outcome_if_token_invalid": "probe/harvest/submit degrade or fail on 401; may still select local/release archive"
+    }
+  ],
+  "best_known_archives_ranked": [
+    {
+      "rank": 1,
+      "sha12": "f0585759e2f1",
+      "local_worst_salt_gm": 33.62514367311312,
+      "four_salt_gate": false,
+      "kaggle_confirmed_score": null,
+      "submittable": false,
+      "reason": "2-salt only"
+    },
+    {
+      "rank": 2,
+      "sha12": "ee58ebd46329",
+      "local_worst_salt_gm": 33.62513,
+      "four_salt_gate": "claimed_true_needs_confirmation",
+      "kaggle_confirmed_score": null,
+      "submittable": "conditional"
+    },
+    {
+      "rank": 3,
+      "sha12": "4ad742159eb2",
+      "local_worst_salt_gm": 33.62503052752747,
+      "four_salt_gate": "unknown_from_metadata",
+      "kaggle_confirmed_score": null,
+      "submittable": "conditional"
+    },
+    {
+      "rank": 4,
+      "sha12": "dec6310efcbc",
+      "local_worst_salt_gm": 33.62501924877879,
+      "four_salt_gate": true,
+      "kaggle_confirmed_score": 33.6252,
+      "submittable": true,
+      "kaggle_refs": [
+        59526548,
+        59526230,
+        59525514,
+        59502377
+      ]
+    },
+    {
+      "rank": 5,
+      "sha12": "38c9c78a3a5d",
+      "local_worst_salt_gm": 33.62501924877879,
+      "four_salt_gate": true,
+      "kaggle_confirmed_score": 33.6252,
+      "submittable": true,
+      "kaggle_refs": [
+        59525614,
+        59500120
+      ]
+    },
+    {
+      "rank": 6,
+      "sha12": "40861bdd6de0",
+      "local_worst_salt_gm": 33.62501924877879,
+      "four_salt_gate": true,
+      "kaggle_confirmed_score": 33.6252,
+      "submittable": true,
+      "kaggle_refs": [
+        59501251,
+        59482755
+      ]
+    }
+  ],
+  "highest_submittable_recommendation": {
+    "sha12": "dec6310efcbc",
+    "reason": "4-salt verified and Kaggle-confirmed 33.6252; ee58ebd46329 may be higher but needs 4-salt confirmation from its summary"
+  },
+  "open_prs_at_session_start": [],
+  "resume_steps": [
+    "Rotate KAGGLE_API_TOKEN repo secret to the user-provided token (requires repo admin).",
+    "Re-run kaggle_auth_diag.yml on this branch; confirm 200s.",
+    "Re-run archive_top10_complete.yml on this branch (limit=10, download_aux_sources=true).",
+    "Re-run submit_best_archive.yml (source=release, submit=true, target_gm=35.66331) OR apex_submit.yml (mode=optimize, download_top10=true, submit=true).",
+    "Pull branch, verify analysis/rounds + state/best_submission.json + SCORE_LEDGER updated.",
+    "Open/merge PR; rank PRs by verified submission.zip score."
+  ],
+  "honesty": {
+    "new_kaggle_score_obtained": false,
+    "new_submission_zip_generated_locally": false,
+    "top10_download_completed_this_session": false,
+    "workflows_dispatched": true,
+    "token_exposed": false
+  }
+}

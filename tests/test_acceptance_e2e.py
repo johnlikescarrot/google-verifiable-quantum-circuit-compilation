@@ -800,7 +800,7 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert "name: verification-summary" in raw_texts["build_and_optimize.yml"]
     assert "name: verification-summary" in raw_texts["submit_and_sync.yml"]
     assert "candidate-${SHA12}" in raw_texts["build_and_optimize.yml"]
-    assert "candidate-${SHA12}" in raw_texts["submit_and_sync.yml"]
+    assert "-m vqcc.build_handoff" in raw_texts["submit_and_sync.yml"]
 
     # Arena always-submit pipeline: explicit dispatch, uploads, no secret interpolation of the token
     ar = parsed["arena_submit_pipeline.yml"]
@@ -897,7 +897,8 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     assert bvs["permissions"] == {"contents": "write", "actions": "write"}
     assert "vqcc.harvest" in raw_texts["harvest_top10.yml"]
     assert "vqcc.portfolio_rank" in raw_texts["build_verify_submit.yml"]
-    assert "vqcc.submission_guard" in raw_texts["build_verify_submit.yml"]
+    assert "vqcc.arena_submit" in raw_texts["build_verify_submit.yml"]
+    assert "vqcc.select_submission" in raw_texts["build_verify_submit.yml"]
 
 
 def test_build_and_optimize_workflow_round3_contracts() -> None:

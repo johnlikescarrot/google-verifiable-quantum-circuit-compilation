@@ -32,6 +32,11 @@ on:
         required: false
         default: "7"
         type: string
+      brot_candidates:
+        description: "Coarser rotation word widths to re-quantize and refit (e.g. '6,5'; empty = keep words fixed)"
+        required: false
+        default: "6,5"
+        type: string
 
 permissions:
   contents: write
@@ -183,7 +188,18 @@ jobs:
           set -euo pipefail
           mkdir -p artifacts/loader_input
           gh release download "${TAG}" -p submission.zip -D artifacts/loader_input --clobber
-          gh release download "${TAG}" -p verification_summary.json -D artifacts/loader_input --clobber
+          # Releases are published by several different workflows and the summary
+          # asset is named either `verification_summary.json` or
+          # `verification_summary.release.json`. Resolve whichever exists instead of
+          # failing the whole run on an asset-name detail.
+          if ! gh release download "${TAG}" -p verification_summary.json -D artifacts/loader_input --clobber 2>/dev/null; then
+            gh release download "${TAG}" -p 'verification_summary*.json' -D artifacts/loader_input --clobber
+          fi
+          if [ ! -f artifacts/loader_input/verification_summary.json ]; then
+            ALT="$(ls artifacts/loader_input/verification_summary*.json 2>/dev/null | head -1)"
+            [ -n "${ALT}" ] && cp "${ALT}" artifacts/loader_input/verification_summary.json
+          fi
+          test -s artifacts/loader_input/verification_summary.json
           sha256sum artifacts/loader_input/submission.zip
           python - <<'PY'
           import json
@@ -194,7 +210,7 @@ jobs:
           print("baseline dfthcsos costs:", costs)
           PY
 
-      - name: Run fixed-word loader sweep and four-salt verification
+      - name: Run fixed-word + word-width loader sweep and four-salt verification
         env:
           MAX_MINUTES: ${{ inputs.max_minutes || '60' }}
         run: |
@@ -208,6 +224,7 @@ jobs:
             --max-seconds "${MAX_SECONDS}" \
             --verify-budget-seconds 7200 \
             --incumbent-gm 33.62501924877879 \
+            --brot-candidates "${{ inputs.brot_candidates }}" \
             2>&1 | tee artifacts/loader_sweep.log
           RC=${PIPESTATUS[0]}
           if [ ! -f artifacts/loader_sweep/loader_sweep_report.json ]; then

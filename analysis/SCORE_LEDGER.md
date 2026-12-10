@@ -1,12 +1,9 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-10T08:03:54Z`
-- Probe taken (UTC): `2026-12-10T07:59:43.509873+00:00`
-- **Warning: probe data is degraded; carried-forward sources are not current.**
-  - `my_submissions` last observed (UTC): `2026-12-10T03:16:49.504792+00:00`
+- Generated (UTC): `2026-12-10T08:25:37Z`
+- Probe taken (UTC): `2026-12-10T08:24:25.506596+00:00`
 - Target GM: `35.66331`
 - Target achieved (verified only): `NO`
-- **Stale evidence warning:** Kaggle probe degraded; carried sections: `my_submissions`. Historical scores remain evidence, but stale quota fields are suppressed.
 
 ## Best claim
 
@@ -58,9 +55,9 @@ Local worst-salt GM `33.62514367311312` for archive `f0585759e2f1`. This is the 
 | 59501251 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
 | 59500120 | `33.6252` | `complete` | `38c9c78a3a5d` | `yes` |
 | 59482755 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
-| 58437783 | `28.09535` | `complete` | `None` | `no` |
-| 58393447 | `27.31542` | `complete` | `None` | `no` |
-| 58390631 | `27.31542` | `complete` | `None` | `no` |
+| 59636963 | `33.57394` | `complete` | `None` | `no` |
+| 59636356 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
+| 59634897 | `33.57394` | `complete` | `None` | `no` |
 
 ## How to read this
 

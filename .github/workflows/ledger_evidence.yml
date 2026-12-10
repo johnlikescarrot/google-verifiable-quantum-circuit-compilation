@@ -16,6 +16,7 @@ on:
       - ".github/workflows/ledger_evidence.yml"
   workflow_dispatch:
 
+    inputs:
 permissions:
   contents: write
 
@@ -91,7 +92,7 @@ jobs:
             --probe probe/kaggle_state.json \
             --state state/best_submission.json \
             --verified-json artifacts/verified_archives.json \
-            --target-gm 35.60678 \
+            --target-gm 35.66331 \
             --out-json analysis/SCORE_LEDGER.json \
             --out-md analysis/SCORE_LEDGER.md
           echo "ledger exit=$?"

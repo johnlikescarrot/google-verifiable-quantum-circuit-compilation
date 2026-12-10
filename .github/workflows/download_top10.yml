@@ -13,6 +13,14 @@ on:
         required: false
         default: "true"
         type: boolean
+      recently_updated:
+        description: >-
+          Reserve this many of the top-N slots for the newest competition kernels
+          (sortBy=dateRun). The score ranking is stable for days while a re-run can
+          publish a better artefact family, so >0 is what makes the harvest current.
+        required: false
+        default: "3"
+        type: string
   schedule:
     - cron: "0 6 * * *"
   push:
@@ -110,6 +118,7 @@ jobs:
                 --output-dir downloads \
                 --manifest analysis/top10_manifest.json \
                 --limit "${{ github.event.inputs.max_kernels || '10' }}" \
+                --recently-updated "${{ github.event.inputs.recently_updated || '3' }}" \
                 ${AUX_FLAG} 2>&1 | tee artifacts/download_diag.txt; then
               ok=1
               break

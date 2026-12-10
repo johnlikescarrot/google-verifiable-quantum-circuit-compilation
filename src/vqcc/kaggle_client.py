@@ -74,9 +74,17 @@ KAGGLE_DATA_RETRY: dict[str, float] = {
 # `kernels_pull` is the most aggressively rate-limited Kaggle endpoint. A single
 # 429 during a top-N harvest must retry with a long backoff rather than abort
 # the run, otherwise parallel workflows starve each other of the top-10 data.
-_KERNEL_PULL_ATTEMPTS = 7
+_KERNEL_PULL_ATTEMPTS = int(os.environ.get("VQCC_KERNEL_PULL_ATTEMPTS", "7"))
 _KERNEL_PULL_BASE_DELAY_S = 10.0
 _KERNEL_PULL_MAX_DELAY_S = 180.0
+
+# A pool of ~10 kernels x 7 attempts with a 180 s ceiling is ~35 minutes of pure
+# sleeping, which is how an archive run died at its 4-hour job timeout with every
+# kernel skipped by HTTP 429 (run 48462947569, 2026-12-10).  The retry budget is
+# therefore per *run*, not per kernel: once it is spent, the remaining kernels are
+# recorded as skipped instead of slept on, so the harvest always reaches its
+# analysis stage with whatever it managed to pull.
+_KERNEL_PULL_BUDGET_S = float(os.environ.get("VQCC_KERNEL_PULL_BUDGET_S", "900"))
 
 #: Base URL of the REST API the Bearer header authenticates against.
 KAGGLE_REST_ROOT = "https://www.kaggle.com/api/v1"
@@ -213,6 +221,18 @@ def _split_ref(ref: str) -> tuple[str, str]:
     if len(parts) >= 2:
         return parts[0], parts[1]
     return "unknown", clean or "kernel"
+
+
+def _item_field(item: Any, *names: str, default: Any = None) -> Any:
+    """Read a field from either a Kaggle SDK model or a REST JSON mapping."""
+    for name in names:
+        if isinstance(item, dict) and name in item:
+            value = item[name]
+        else:
+            value = getattr(item, name, None)
+        if value is not None:
+            return value
+    return default
 
 
 def _rel_path(path: Path, root: Path) -> str:
@@ -704,6 +724,7 @@ class KaggleClient:
                 expected_bytes = int(content_length_raw)
             except ValueError:
                 expected_bytes = 0
+                content_length_raw = None
 
         if self.max_output_file_bytes is not None and expected_bytes > self.max_output_file_bytes:
             resp.close()
@@ -732,6 +753,17 @@ class KaggleClient:
                         )
                     h.update(chunk)
                     f.write(chunk)
+            # requests decodes Content-Encoding while streaming, so compare the
+            # wire Content-Length only for an identity response. Never promote a
+            # truncated .part file to a complete, hash-inventoried artifact.
+            encoding = (resp.headers.get("Content-Encoding") or
+                        resp.headers.get("content-encoding") or "identity").lower()
+            if content_length_raw is not None and encoding == "identity" and expected_bytes >= 0:
+                if total_written != expected_bytes:
+                    raise RuntimeError(
+                        f"Incomplete download for {dest_path.name}: "
+                        f"expected {expected_bytes} bytes, received {total_written}"
+                    )
         except Exception:
             tmp_path.unlink(missing_ok=True)
             raise
@@ -958,8 +990,9 @@ class KaggleClient:
             for item in getattr(resp, "files", None) or []:
                 fname = getattr(item, "file_name", "") or ""
                 url = getattr(item, "url", "") or ""
-                if fname and url:
-                    all_files.append({"file_name": fname, "url": url})
+                if not fname or not url:
+                    raise RuntimeError("Kaggle listed an output without a filename or a download URL")
+                all_files.append({"file_name": fname, "url": url})
 
             if not combined_log:
                 combined_log = getattr(resp, "log", "") or ""
@@ -976,12 +1009,21 @@ class KaggleClient:
         limit: int = 10,
         page_size: int = 40,
         inter_kernel_delay_s: float = 5.0,
+        recently_updated: int = 0,
     ) -> list[dict[str, Any]]:
         """Fetch top-N competition kernels matching excludeNonAccessedDatasources=true.
 
         ``inter_kernel_delay_s`` spaces consecutive kernels so a single harvest
         stays under Kaggle's ListKernelSessionOutput quota; concurrent runs from
         other branches otherwise collide on HTTP 429.
+
+        ``recently_updated`` reserves that many of the ``limit`` slots for the
+        *newest* competition kernels (a second ``kernels_list`` call sorted by
+        ``dateRun``) instead of filling every slot from the score ranking.  Score
+        ranking alone ages out: on 2026-12-10 the ten score-tied kernels all
+        shipped the same three artefacts, while a re-run published the previous
+        evening claimed ``33.63185`` and was never downloaded.  Kernels already
+        selected by score are skipped, so the two lists never duplicate.
         """
         api = self.authenticate()
         out_root = Path(output_dir)
@@ -1003,14 +1045,41 @@ class KaggleClient:
             **KAGGLE_DATA_RETRY,
         ) or []
 
+        n_fresh = max(0, min(int(recently_updated), int(limit) - 1))
+        if n_fresh:
+            # Newest re-runs first. `dateRun` is the ordering Kaggle exposes for
+            # "recently executed", which is what a stale score ranking misses.
+            try:
+                recent = _retry_kaggle_call(
+                    lambda: api.kernels_list(
+                        competition=COMPETITION_SLUG,
+                        sort_by="dateRun",
+                        page_size=page_size,
+                    ),
+                    sleep_fn=self._sleep_fn,
+                    **KAGGLE_DATA_RETRY,
+                ) or []
+            except Exception as exc:  # freshness is an optimisation, never a blocker
+                print(f"::warning::recent-kernel listing failed ({type(exc).__name__}: {exc}); "
+                      f"falling back to the score ranking only")
+                recent = []
+            score_refs = {getattr(k, "ref", "") for k in raw_kernels}
+            fresh = [k for k in recent if getattr(k, "ref", "") not in score_refs][:n_fresh]
+            if fresh:
+                # Keep `limit` total: score ranking fills the remainder.
+                raw_kernels = fresh + list(raw_kernels)
+                print(f"[kaggle_client] reserving {len(fresh)} slot(s) for recently run kernels: "
+                      f"{[getattr(k, 'ref', '') for k in fresh]}")
+
         entries: list[dict[str, Any]] = []
         skipped: list[dict[str, Any]] = []
+        pull_budget_left_s = _KERNEL_PULL_BUDGET_S
         try:
             for item in raw_kernels:
                 if len(entries) >= limit:
                     break
-                ref = getattr(item, "ref", "") or ""
-                if not ref:
+                ref = _item_field(item, "ref", "kernel_ref", default="") or ""
+                if not isinstance(ref, str) or not ref:
                     continue
                 owner, slug = _split_ref(ref)
                 probe_dir = staging_dir / _safe_slug_dir(ref)
@@ -1022,6 +1091,19 @@ class KaggleClient:
                 # workflows harvest at once. Retry patiently with a growing
                 # backoff, and record/degrade instead of aborting the whole
                 # harvest when one kernel stays unavailable.
+                if pull_budget_left_s <= 0:
+                    skipped.append(
+                        {
+                            "ref": ref,
+                            "reason": "pull_retry_budget_exhausted",
+                            "error": (
+                                f"per-run retry budget of {_KERNEL_PULL_BUDGET_S:.0f}s spent on HTTP 429; "
+                                "not attempted"
+                            ),
+                        }
+                    )
+                    continue
+                pull_t0 = time.monotonic()
                 try:
                     _retry_kaggle_call(
                         lambda r=ref, p=str(probe_dir): api.kernels_pull(r, path=p, metadata=True, quiet=True),
@@ -1041,8 +1123,11 @@ class KaggleClient:
                     print(f"::warning::skipping kernel {ref}: {type(exc).__name__}: {exc}")
                     shutil.rmtree(probe_dir, ignore_errors=True)
                     continue
+                finally:
+                    pull_budget_left_s -= (time.monotonic() - pull_t0)
                 meta_file = probe_dir / "kernel-metadata.json"
                 if not meta_file.exists():
+                    skipped.append({"ref": ref, "reason": "missing_kernel_metadata"})
                     continue
                 meta = json.loads(meta_file.read_text(encoding="utf-8"))
                 comp_sources = list(meta.get("competition_sources") or [])
@@ -1131,8 +1216,8 @@ class KaggleClient:
                 if output_error is not None:
                     output_status = "listing_error"
                 nb_text = _read_notebook_text(notebook_path if notebook_path.exists() else None)
-                title = getattr(item, "title", None) or meta.get("title") or ref
-                last_run = getattr(item, "last_run_time", None)
+                title = _item_field(item, "title", default=None) or meta.get("title") or ref
+                last_run = _item_field(item, "last_run_time", "lastRunTime", default=None)
                 if isinstance(last_run, datetime):
                     last_run_str = last_run.astimezone(timezone.utc).isoformat()
                 elif last_run is not None:
@@ -1148,9 +1233,9 @@ class KaggleClient:
                         "rank": rank,
                         "ref": ref,
                         "title": title,
-                        "author": getattr(item, "author", None) or owner,
+                        "author": _item_field(item, "author", "author_user_name", default=owner) or owner,
                         "last_run_time": last_run_str,
-                        "total_votes": int(getattr(item, "total_votes", 0) or 0),
+                        "total_votes": int(_item_field(item, "total_votes", "totalVotes", default=0) or 0),
                         "claimed_score": claimed_score,
                         "output_status": output_status,
                         "output_error": output_error,
@@ -1445,13 +1530,16 @@ class KaggleClient:
         aux_max_seconds: float | None = None,
         aux_max_kernels: int | None = None,
         aux_max_datasets: int | None = None,
+        recently_updated: int = 0,
     ) -> dict[str, Any]:
         """Execute full R1 download pipeline and emit analysis/top10_manifest.json."""
         comp_files: list[dict[str, Any]] = []
         if download_competition:
             comp_files = self.download_competition_files(output_dir=output_dir)
 
-        entries = self.fetch_top_kernels(output_dir=output_dir, limit=limit)
+        entries = self.fetch_top_kernels(
+            output_dir=output_dir, limit=limit, recently_updated=recently_updated
+        )
         aux_sources: dict[str, Any] = {"datasets": [], "kernels": []}
         if download_aux_sources:
             aux_kwargs: dict[str, Any] = {}
@@ -1470,6 +1558,7 @@ class KaggleClient:
                 "sortBy": "scoreDescending",
                 "excludeNonAccessedDatasources": True,
                 "limit": limit,
+                "recentlyUpdatedSlots": int(recently_updated),
             },
             "fetched_at_utc": datetime.now(timezone.utc).isoformat(),
             "downloaded_bytes": self.budget.downloaded_bytes,
@@ -1749,6 +1838,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--manifest", default="analysis/top10_manifest.json", help="Output manifest JSON path")
     parser.add_argument("--limit", type=int, default=10, help="Number of top kernels to download")
     parser.add_argument("--page-size", type=int, default=40, help="Kaggle kernels_list page size")
+    parser.add_argument(
+        "--recently-updated",
+        type=int,
+        default=0,
+        help=(
+            "Reserve this many of the --limit slots for the newest competition kernels "
+            "(sortBy=dateRun) so freshly re-run notebooks are not aged out by the "
+            "score ranking. 0 preserves the pure score ranking."
+        ),
+    )
     parser.add_argument("--skip-competition", action="store_true", help="Skip competition file downloads")
     parser.add_argument("--skip-aux-sources", action="store_true", help="Skip dataset/kernel auxiliary sources")
     parser.add_argument("--prepare-bundle-dir", default=None, help="If set, build <450 MB top10-bundle directory")
@@ -1785,6 +1884,7 @@ def main(argv: list[str] | None = None) -> int:
         aux_max_seconds=args.max_aux_seconds,
         aux_max_kernels=args.max_aux_kernels,
         aux_max_datasets=args.max_aux_datasets,
+        recently_updated=args.recently_updated,
     )
     print(f"Downloaded {len(manifest['entries'])} top kernels into {args.output_dir}")
     return 0

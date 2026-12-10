@@ -38,7 +38,7 @@ from typing import Any, Sequence
 
 import numpy as np
 
-from vqcc import REF_COST
+from vqcc import REF_COST, TARGET_GM_SCORE
 
 # Official acceptance gates (equality fails).
 ERROR_GATE = 0.020
@@ -448,7 +448,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="Explicit dfthcsos directory (default: richest npz under downloads/)",
     )
     parser.add_argument("--verifiers-dir", default=None)
-    parser.add_argument("--target-gm", type=float, default=35.60678)
+    parser.add_argument("--target-gm", type=float, default=TARGET_GM_SCORE)
     parser.add_argument("--report", default="analysis/FRONTIER_PROBE.md")
     parser.add_argument("--json-out", default="analysis/frontier_probe.json")
     args = parser.parse_args(list(argv) if argv is not None else None)
