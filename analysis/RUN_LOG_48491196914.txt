@@ -1,0 +1,136 @@
+# job log for run 48491196914
+48491196914 Download and Analyze Top 10 Kaggle Entries completed/failure arena/fa155431-google-verifiable-quantum-circ workflow_dispatch
+
+download-and-analyze	Safety check and commit analysis artifacts to this branch	﻿2026-12-10T07:48:50.4586551Z ##[group]Run set -euo pipefail
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4587219Z ^[[36;1mset -euo pipefail^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4587794Z ^[[36;1mMAX_BYTES=$((95 * 1024 * 1024))^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4588874Z ^[[36;1mALLOWLIST=("analysis/top10_manifest.json" "analysis/ANALYSIS_REPORT.md" "analysis/top10_bundle_report.json")^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4589992Z ^[[36;1m^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4591967Z ^[[36;1mSECRET_REGEX='KGAT_[A-Za-z0-9_-]{8,}|(ghp|gho|ghu|ghs)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----'^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4593244Z ^[[36;1m^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4593692Z ^[[36;1mfor f in "${ALLOWLIST[@]}"; do^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4594307Z ^[[36;1m  if [ ! -f "${f}" ]; then^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4594982Z ^[[36;1m    echo "::error::Missing expected output file: ${f}"^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4595670Z ^[[36;1m    exit 1^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4596122Z ^[[36;1m  fi^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4596557Z ^[[36;1m  size=$(wc -c < "${f}")^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4597151Z ^[[36;1m  if [ "${size}" -gt "${MAX_BYTES}" ]; then^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4597971Z ^[[36;1m    echo "::error::File ${f} (${size} bytes) exceeds 95 MB limit."^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4598700Z ^[[36;1m    exit 1^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4599115Z ^[[36;1m  fi^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4599606Z ^[[36;1m  if grep -qE "${SECRET_REGEX}" "${f}"; then^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4600410Z ^[[36;1m    echo "::error::Potential secret or token detected in ${f}."^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4601395Z ^[[36;1m    exit 1^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4601832Z ^[[36;1m  fi^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4602270Z ^[[36;1mdone^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4602674Z ^[[36;1m^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4603177Z ^[[36;1mgit config user.name "github-actions[bot]"^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4604094Z ^[[36;1mgit config user.email "41898282+github-actions[bot]@users.noreply.github.com"^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4604983Z ^[[36;1m^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4605436Z ^[[36;1mgit add -- "${ALLOWLIST[@]}"^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4606042Z ^[[36;1mif git diff --cached --quiet; then^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4606998Z ^[[36;1m  echo "No changes in analysis/top10_manifest.json or analysis/ANALYSIS_REPORT.md."^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4607851Z ^[[36;1m  exit 0^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4608268Z ^[[36;1mfi^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4608643Z ^[[36;1m^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4609144Z ^[[36;1mif git diff --cached | grep -qE "${SECRET_REGEX}"; then^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4610006Z ^[[36;1m  echo "::error::Potential secret detected in staged git diff."^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4610730Z ^[[36;1m  exit 1^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4611411Z ^[[36;1mfi^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4611799Z ^[[36;1m^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4612832Z ^[[36;1mPYTHONPATH=src python -c "from pathlib import Path; from vqcc.repo_sync import verify_staged_safe; verify_staged_safe(Path('.'))"^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4614306Z ^[[36;1m^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4614976Z ^[[36;1mgit commit -m "chore(m1): update top-10 Kaggle manifest and analysis [skip ci]"^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4615808Z ^[[36;1m^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4616207Z ^[[36;1mfor attempt in 1 2 3; do^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4616842Z ^[[36;1m  if git push origin "HEAD:${GITHUB_REF_NAME}"; then^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4617508Z ^[[36;1m    exit 0^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4617934Z ^[[36;1m  fi^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4618701Z ^[[36;1m  echo "Push attempt ${attempt} failed; rebasing on origin/${GITHUB_REF_NAME}..."^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4619629Z ^[[36;1m  git fetch origin "${GITHUB_REF_NAME}"^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4620511Z ^[[36;1m  git rebase "origin/${GITHUB_REF_NAME}" || git rebase --abort || true^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4621524Z ^[[36;1mdone^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4622274Z ^[[36;1mecho "::error::Failed to push analysis commit to ${GITHUB_REF_NAME} after 3 attempts."^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4623193Z ^[[36;1mexit 1^[[0m
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4671192Z shell: /usr/bin/bash -e {0}
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4671692Z env:
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4672236Z   pythonLocation: /opt/hostedtoolcache/Python/3.13.18/x64
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4673130Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib/pkgconfig
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4674023Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4675215Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4676064Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.13.18/x64
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4676874Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.13.18/x64/lib
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.4677544Z ##[endgroup]
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.6262404Z [arena/fa155431-google-verifiable-quantum-circ de8a56c] chore(m1): update top-10 Kaggle manifest and analysis [skip ci]
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.6263253Z  3 files changed, 1323 insertions(+), 1061 deletions(-)
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.6263680Z  create mode 100644 analysis/top10_bundle_report.json
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.8554494Z To https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.8555972Z  ! [rejected]        HEAD -> arena/fa155431-google-verifiable-quantum-circ (fetch first)
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.8557648Z error: failed to push some refs to 'https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation'
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.8567799Z hint: Updates were rejected because the remote contains work that you do not
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.8569009Z hint: have locally. This is usually caused by another repository pushing to
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.8569929Z hint: the same ref. If you want to integrate the remote changes, use
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.8570610Z hint: 'git pull' before pushing again.
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.8571450Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:50.8572420Z Push attempt 1 failed; rebasing on origin/arena/fa155431-google-verifiable-quantum-circ...
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.0520238Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.0521202Z  * branch            arena/fa155431-google-verifiable-quantum-circ -> FETCH_HEAD
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.0521999Z    fa194d5..237e036  arena/fa155431-google-verifiable-quantum-circ -> origin/arena/fa155431-google-verifiable-quantum-circ
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.1754181Z Auto-merging analysis/ANALYSIS_REPORT.md
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.1755108Z CONFLICT (content): Merge conflict in analysis/ANALYSIS_REPORT.md
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.1755692Z Auto-merging analysis/top10_manifest.json
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.1756264Z CONFLICT (content): Merge conflict in analysis/top10_manifest.json
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.2294464Z Rebasing (1/1)
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.2295422Z error: could not apply de8a56c... chore(m1): update top-10 Kaggle manifest and analysis [skip ci]
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.2296245Z hint: Resolve all conflicts manually, mark them as resolved with
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.2296930Z hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.2298234Z hint: You can instead skip this commit: run "git rebase --skip".
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.2299134Z hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.2299900Z hint: Disable this message with "git config set advice.mergeConflict false"
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.2300722Z Could not apply de8a56c... # chore(m1): update top-10 Kaggle manifest and analysis [skip ci]
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.4869539Z To https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.4870516Z  ! [rejected]        HEAD -> arena/fa155431-google-verifiable-quantum-circ (non-fast-forward)
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.4871611Z error: failed to push some refs to 'https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation'
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.4902023Z hint: Updates were rejected because the tip of your current branch is behind
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.4903058Z hint: its remote counterpart. If you want to integrate the remote changes,
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.4903556Z hint: use 'git pull' before pushing again.
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.4904000Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.4905760Z Push attempt 2 failed; rebasing on origin/arena/fa155431-google-verifiable-quantum-circ...
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.6329245Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.6330936Z  * branch            arena/fa155431-google-verifiable-quantum-circ -> FETCH_HEAD
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.7467544Z Auto-merging analysis/ANALYSIS_REPORT.md
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.7468306Z CONFLICT (content): Merge conflict in analysis/ANALYSIS_REPORT.md
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.7468951Z Auto-merging analysis/top10_manifest.json
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.7469587Z CONFLICT (content): Merge conflict in analysis/top10_manifest.json
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.8008299Z Rebasing (1/1)
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.8009430Z error: could not apply de8a56c... chore(m1): update top-10 Kaggle manifest and analysis [skip ci]
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.8010517Z hint: Resolve all conflicts manually, mark them as resolved with
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.8011848Z hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.8012776Z hint: You can instead skip this commit: run "git rebase --skip".
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.8013730Z hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.8014751Z hint: Disable this message with "git config set advice.mergeConflict false"
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:51.8015761Z Could not apply de8a56c... # chore(m1): update top-10 Kaggle manifest and analysis [skip ci]
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.0560256Z To https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.0562072Z  ! [rejected]        HEAD -> arena/fa155431-google-verifiable-quantum-circ (non-fast-forward)
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.0563658Z error: failed to push some refs to 'https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation'
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.0592386Z hint: Updates were rejected because the tip of your current branch is behind
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.0593437Z hint: its remote counterpart. If you want to integrate the remote changes,
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.0594240Z hint: use 'git pull' before pushing again.
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.0595004Z hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.0596590Z Push attempt 3 failed; rebasing on origin/arena/fa155431-google-verifiable-quantum-circ...
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.1964583Z From https://github.com/johnlikescarrot/google-verifiable-quantum-circuit-compilation
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.1965797Z  * branch            arena/fa155431-google-verifiable-quantum-circ -> FETCH_HEAD
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3072297Z Auto-merging analysis/ANALYSIS_REPORT.md
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3073438Z CONFLICT (content): Merge conflict in analysis/ANALYSIS_REPORT.md
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3074172Z Auto-merging analysis/top10_manifest.json
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3075080Z CONFLICT (content): Merge conflict in analysis/top10_manifest.json
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3614024Z Rebasing (1/1)
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3615249Z error: could not apply de8a56c... chore(m1): update top-10 Kaggle manifest and analysis [skip ci]
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3616300Z hint: Resolve all conflicts manually, mark them as resolved with
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3617344Z hint: "git add/rm <conflicted_files>", then run "git rebase --continue".
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3618245Z hint: You can instead skip this commit: run "git rebase --skip".
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3619166Z hint: To abort and get back to the state before "git rebase", run "git rebase --abort".
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3620136Z hint: Disable this message with "git config set advice.mergeConflict false"
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3621340Z Could not apply de8a56c... # chore(m1): update top-10 Kaggle manifest and analysis [skip ci]
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3881523Z ##[error]Failed to push analysis commit to arena/fa155431-google-verifiable-quantum-circ after 3 attempts.
+download-and-analyze	Safety check and commit analysis artifacts to this branch	2026-12-10T07:48:52.3884389Z ##[error]Process completed with exit code 1.
