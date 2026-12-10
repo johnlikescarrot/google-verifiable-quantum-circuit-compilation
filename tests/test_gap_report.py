@@ -121,7 +121,7 @@ def test_cli_default_tracks_latest_record_target(tmp_path: Path, capsys: pytest.
     rc = main(["--summary", str(path), "--json", "--out", str(out_path)])
     assert rc == 1  # the fixture score remains below the current record target
     payload = json.loads(out_path.read_text(encoding="utf-8"))
-    assert payload["target_gm"] == TARGET_GM_SCORE == pytest.approx(35.60678)
+    assert payload["target_gm"] == TARGET_GM_SCORE == pytest.approx(35.66331)
     capsys.readouterr()
 
 

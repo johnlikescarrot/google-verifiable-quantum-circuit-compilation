@@ -299,7 +299,7 @@ jobs:
         run: |
           PYTHONPATH=src python -m vqcc.gap_report \
             --summary artifacts/verification_summary.json \
-            --target 35.60678 \
+            --target 35.66331 \
             --out analysis/GAP_REPORT.md || true
           sha256sum artifacts/submission.zip
 
@@ -370,8 +370,8 @@ jobs:
           local_worst_salt_gm=${GM}
           kaggle_ref=${REF}
           kaggle_public_score=${SCORE}
-          record_target=35.60678
-          record_achieved=$([ "${SCORE}" != "None" ] && python -c "import sys;raise SystemExit(0 if float(sys.argv[1])>35.60678 else 1)" "${SCORE}" && echo YES || echo NO)"
+          record_target=35.66331
+          record_achieved=$([ "${SCORE}" != "None" ] && python -c "import sys;raise SystemExit(0 if float(sys.argv[1])>35.66331 else 1)" "${SCORE}" && echo YES || echo NO)"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" $FILES --clobber
           else

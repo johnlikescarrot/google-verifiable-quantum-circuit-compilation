@@ -1,0 +1,29 @@
+{
+  "updated_at_utc": "2026-12-10T03:30:00Z",
+  "branch": "arena/d0508a11-google-verifiable-quantum-circ",
+  "task": "Download top-10 Kaggle code submissions, analyze, build/optimize, submit highest-scoring submission.zip; surpass 35.66331 target.",
+  "status": "in_progress",
+  "done": [
+    "Examined full repository structure, source, workflows, analysis, and state.",
+    "Confirmed existing top10 manifest has 10 entries (analysis/top10_manifest.json) and analysis report exists.",
+    "Confirmed best verified Kaggle score is 33.6252 (refs 59526548 etc.) and best local 4-salt GM is 33.62501925 (dec6310efcbc).",
+    "Confirmed leaderboard #1 is Entangled Team 35.60678 (target > 35.66331 requested by user).",
+    "Patched workflows to accept optional masked kaggle_token input fallback (no secrets committed).",
+    "Need to trigger archive_top10_complete, auth diag, and apex_submit via GitHub Actions."
+  ],
+  "next": [
+    "Trigger kaggle_auth_diag.yml on this branch to confirm token validity.",
+    "Trigger archive_top10_complete.yml on this branch (download all 10 highest-scoring code entries + all outputs).",
+    "Trigger apex_submit.yml (mode=optimize, download_top10=true, submit=true) to build/verify/select/submit highest verified archive.",
+    "Poll workflow runs, collect submission.zip score, and record in state.",
+    "Open/merge PR from this branch; rank PRs by submission score."
+  ],
+  "blockers": [
+    "KAGGLE_API_TOKEN repo secret may be stale (401 previously). User provided a fresh token in chat; pass as kaggle_token workflow input when dispatching if secret fails."
+  ],
+  "notes": [
+    "Do not commit Kaggle tokens. Use workflow input kaggle_token (masked in workflow) only for dispatch.",
+    "Kaggle quota is 5 submissions/day UTC; submit only highest verified archive.",
+    "Current best 4-salt verified archive: dec6310efcbc (33.62501925). Best 2-salt-only: f0585759e2f1 (33.62514367) - not submittable without 4-salt pass."
+  ]
+}
