@@ -285,3 +285,23 @@ eligible archive is the one uploaded, and the run records Kaggle's
   (this document), two submission paths driven to Kaggle (5/5 slots used
   account-wide today), two pipeline defects found and fixed, and every open
   PR ranked by `submission.zip` score and merged (§7).
+
+---
+
+## 9. Addendum — fixed Stage-2 outcome (run `48511918109`)
+
+Dispatched `09:11Z` after the two fixes in this branch landed; **every step
+succeeded** (pool unpack → analyse → build+optimize+4-salt verify → select →
+gap report → quota-aware upload → commit → release):
+
+| field | value |
+| :--- | :--- |
+| run | `48511918109` (`Stage 2 - Deep Top-10 Harvest, Verify, Always Submit`), `completed/success` at ~`11:55Z` |
+| selected archive | `bd8b87975eeb…` — local worst-salt GM **`33.6251325343872`** (4/4 salts PASS) |
+| release | **`stage2-bd8b87975eeb`** (created `10:54:20Z`) carrying `submission.zip`, `verification_summary.json`, `submission_result.json` |
+| upload | `skipped_quota` (exit 0) — `5/5` slots already spent; **nothing consumed**, per the always-submit quota contract |
+| selection note | the merged `MIN_SUBMISSION_DELTA` rule (PR #199) kept the measured-best archive: the fresh build did **not** beat `33.62513` by `≥0.005`, so the §4.2 recombination projection (`≈33.6316`) did **not** materialise as a verified build — it stays a projection, not a claim |
+| evidence caveat | the final `git push` of the run's receipts hit a non-fast-forward (the PR #200 resolver had moved the branch at `09:35Z`) and the retry loop could not rebase; the durable evidence is the Release above, and the fresh `analysis/top10_manifest.json` from the earlier attempt is already on this branch (`27f0926`) |
+
+**PR state at session end:** #200 (this study + fixes) merged `09:37Z`,
+#204 merged, open PRs `0`; ranking regenerated with `vqcc.pr_ranking`.
