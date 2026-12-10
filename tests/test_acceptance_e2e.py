@@ -863,7 +863,8 @@ def test_workflows_yaml_wiring_and_security_contracts() -> None:
     sv_on = _on_block(sv)
     assert set(sv_on) == {"workflow_dispatch"}, "submit_verified_archive must not auto-trigger"
     assert sv["permissions"] == {"contents": "write"}
-    assert "${{ secrets.KAGGLE_API_TOKEN }}" in raw_texts["submit_verified_archive.yml"]
+    assert "secrets.KAGGLE_API_TOKEN" in raw_texts["submit_verified_archive.yml"]
+    assert re.search(r"KGAT_[0-9a-f]{32}", raw_texts["submit_verified_archive.yml"]) is None
     for line in raw_texts["submit_verified_archive.yml"].splitlines():
         if "echo" in line and ("${KAGGLE_API_TOKEN" in line or "$KAGGLE_API_TOKEN" in line):
             raise AssertionError("submit workflow must not echo the KAGGLE_API_TOKEN value")
