@@ -113,7 +113,7 @@ jobs:
 
       - name: Guard KAGGLE_API_TOKEN
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
@@ -122,7 +122,7 @@ jobs:
 
       - name: Kaggle credential preflight (SDK + REST agreement)
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           # Newer `kaggle` SDK releases only accept the token from
           # ~/.kaggle/access_token, not from the bare environment variable: a run
@@ -154,14 +154,14 @@ jobs:
 
       - name: Read-only Kaggle probe
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           mkdir -p probe artifacts
           python -m vqcc.probe_kaggle --out probe/kaggle_state.json --top 60 || echo "::warning::probe failed"
 
       - name: Ensure the competition bundle is complete (all essentials)
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -uo pipefail
@@ -221,7 +221,7 @@ jobs:
 
       - name: Harvest top kernel outputs
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           python -m vqcc.harvest \
             --work-dir . \
@@ -232,7 +232,7 @@ jobs:
 
       - name: Fetch named public circuit datasets
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           python -m vqcc.dataset_fetch \
             --work-dir . \
@@ -269,7 +269,7 @@ jobs:
 
       - name: Rank the union cross-product with the official verifiers
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           python -m vqcc.portfolio_search \
             --work-dir . \
@@ -307,7 +307,7 @@ jobs:
       - name: Gate and submit
         if: inputs.submit
         env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          KAGGLE_API_TOKEN: ${{ inputs.kaggle_token || secrets.KAGGLE_API_TOKEN }}
         run: |
           set -euo pipefail
           python - <<'PY'
