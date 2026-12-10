@@ -1170,3 +1170,34 @@ def test_failed_output_download_is_partial_not_ok(tmp_path: Path) -> None:
     assert entries[0]["output_status"] == "partial_output"
     assert entries[0]["output_files_listed"] == 1
     assert entries[0]["output_files_failed"] == 1
+
+
+@pytest.mark.parametrize('declared', ['10', '2', '0'])
+def test_stream_length_mismatch_never_promotes_partial_file(tmp_path, declared):
+    response = FakeHTTPResponse(b'partial', headers={'Content-Length': declared})
+    session = SimpleNamespace(get=lambda *a, **kw: response)
+    client = KaggleClient(work_dir=tmp_path, api=object(), http_session=session,
+                          min_free_disk_bytes=0)
+    dest = tmp_path / 'submission.zip'
+    dest.write_bytes(b'previous-complete-file')
+    with pytest.raises(RuntimeError, match='Incomplete download'):
+        client._stream_download('https://example.invalid/file', dest)
+    assert dest.read_bytes() == b'previous-complete-file'
+    assert not (tmp_path / 'submission.zip.part').exists()
+    assert client.budget.downloaded_bytes == 0
+    assert response.closed
+
+
+@pytest.mark.parametrize('headers', [
+    {}, {'Content-Length': 'unknown'},
+    {'Content-Length': '3', 'Content-Encoding': 'gzip'},
+])
+def test_stream_unknown_or_encoded_length_accepts_decoded_bytes(tmp_path, headers):
+    response = FakeHTTPResponse(b'decoded-payload', headers=headers)
+    session = SimpleNamespace(get=lambda *a, **kw: response)
+    client = KaggleClient(work_dir=tmp_path, api=object(), http_session=session,
+                          min_free_disk_bytes=0)
+    dest = tmp_path / 'out.bin'
+    info = client._stream_download('https://example.invalid/file', dest)
+    assert dest.read_bytes() == b'decoded-payload'
+    assert info['size_bytes'] == len(b'decoded-payload')

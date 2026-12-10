@@ -103,8 +103,7 @@ jobs:
           pip install -r requirements.txt
           pip install -e . --no-deps
 
-
-      - name: Materialize repository Kaggle token
+      - name: Guard KAGGLE_API_TOKEN
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -112,9 +111,7 @@ jobs:
             echo "::error::KAGGLE_API_TOKEN repository secret is missing or empty."
             exit 1
           fi
-          mkdir -p ~/.kaggle
-          printf '%s' "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
-          chmod 600 ~/.kaggle/access_token
+
       - name: Unit tests (fast gate)
         run: PYTHONPATH=src pytest -q -m "not integration" tests/test_angle_synth.py tests/test_record_round.py
 

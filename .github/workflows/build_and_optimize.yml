@@ -109,21 +109,21 @@ jobs:
           pip install -r requirements.txt pytest
           pip install -e . --no-deps
 
-      - name: Materialize repository Kaggle token (optional for reuse-only runs)
+      - name: Check KAGGLE_API_TOKEN availability
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           if [ -z "${KAGGLE_API_TOKEN:-}" ]; then
-            echo "::warning::KAGGLE_API_TOKEN is not configured; reuse-only Release selection can continue."
+            echo "::warning::KAGGLE_API_TOKEN is not configured for this repository."
             if [ "${{ inputs.source_run_id }}" != "" ]; then
-              echo "::error::source_run_id requires the KAGGLE_API_TOKEN repository secret."
+              echo "::error::source_run_id requires KAGGLE_API_TOKEN to fetch competition binaries."
               exit 1
             fi
-            exit 0
+            echo "Continuing: this run can reuse the archived Release assets."
+          else
+            echo "KAGGLE_API_TOKEN is present."
           fi
-          mkdir -p ~/.kaggle
-          printf '%s' "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
-          chmod 600 ~/.kaggle/access_token
+
       - name: Resolve top10 source workflow run ID
         if: ${{ !inputs.challenger_mode }}
         id: resolve_run
