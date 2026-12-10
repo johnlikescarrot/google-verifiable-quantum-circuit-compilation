@@ -98,6 +98,11 @@ class GitHubClient:
             page += 1
         return out[:limit]
 
+    def closed_pulls(self, limit: int = 100) -> list[dict[str, Any]]:
+        """Most recently merged PRs (newest first) — the ranking is over all PRs."""
+        data = self.get(f"/repos/{self.repo}/pulls?state=closed&sort=updated&direction=desc&per_page={int(limit)}")
+        return list(data or [])
+
     def open_pulls(self) -> list[dict[str, Any]]:
         return self.get(f"/repos/{self.repo}/pulls?state=open&per_page=100")
 
@@ -393,6 +398,42 @@ def rank_pulls(
         rows.append(row)
 
     rows.sort(key=lambda r: r.rank_key())
+
+    # Merged PRs: same evidence rules, so "merge all PRs and rank them by the
+    # score of the submission.zip they carried" is answerable in one place.
+    merged_rows: list[PullRanking] = []
+    try:
+        closed = list(client.closed_pulls())
+    except Exception:
+        closed = []
+    for pr in closed:
+        if not pr.get("merged_at"):
+            continue
+        head_ref = str((pr.get("head") or {}).get("ref") or "")
+        row = PullRanking(
+            number=int(pr.get("number") or 0),
+            title=str(pr.get("title") or ""),
+            head_ref=head_ref,
+            url=str(pr.get("html_url") or ""),
+            created_at=pr.get("created_at"),
+        )
+        row.merged_at = pr.get("merged_at")
+        if read_files:
+            # A merged branch is often deleted, so read the evidence from the merge
+            # commit's tree when the head ref is gone. That is what links a merged
+            # PR to the release holding the bytes it shipped.
+            for ref in (head_ref, str(pr.get("merge_commit_sha") or "")):
+                if not ref:
+                    continue
+                row.state_best = client.raw_file(ref, "state/best_submission.json")
+                row.summary = client.raw_file(ref, "artifacts/verification_summary.json")
+                row.result = client.raw_file(ref, "artifacts/submission_result.json")
+                if row.state_best or row.summary or row.result:
+                    break
+        _match_archives(row, archives, by_ref)
+        merged_rows.append(row)
+    merged_rows.sort(key=lambda r: r.rank_key())
+
     return {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "repo": client.repo,
@@ -401,12 +442,13 @@ def rank_pulls(
         "open_pulls": len(rows),
         "order": [r.number for r in rows],
         "ranking": [r.as_dict() for r in rows],
+        "merged": [r.as_dict() for r in merged_rows],
     }
 
 
 def render_markdown(payload: Mapping[str, Any]) -> str:
     lines = [
-        "# Open pull requests ranked by the score of their `submission.zip`",
+        "# Pull requests ranked by the score of their `submission.zip`",
         "",
         f"Generated `{payload['generated_at_utc']}` for `{payload['repo']}`.",
         "",
@@ -454,8 +496,47 @@ def render_markdown(payload: Mapping[str, Any]) -> str:
         "",
         "Tier `C` rows are merged last because they carry no archive: merging them",
         "first would only add review surface for zero score.",
-        "",
     ]
+    merged = list(payload.get("merged") or [])
+    if merged:
+        lines += [
+            "",
+            "## Merged, ranked by the score of the archive they shipped",
+            "",
+            "Open PRs are the review queue; the ranking the request asks for is over",
+            "*all* PRs that carried an archive. Rows appear here once merged, ordered",
+            "by the same tier/score rule, so the best archive a session produced is the",
+            "first row.",
+            "",
+            "| # | PR | Tier | Score | Kind | Evidence | Merged (UTC) |",
+            "| ---: | :--- | :---: | ---: | :--- | :--- | :--- |",
+        ]
+        for index, row in enumerate(merged, start=1):
+            arc = row.get("matched_archive") or {}
+            if arc:
+                ev = f"release `{arc.get('tag')}`, sha12 `{arc.get('sha12')}`"
+                if arc.get("kaggle_ref"):
+                    ev += f", ref `{arc['kaggle_ref']}`"
+            elif row.get("summary_gm") is not None:
+                ev = f"branch summary GM `{row['summary_gm']}`"
+            elif row.get("state_best_kaggle_score") is not None:
+                ev = f"branch state `{row['state_best_kaggle_score']}`"
+            else:
+                ev = "no archive"
+            score = row.get("score")
+            lines.append(
+                "| {rank} | #{n} `{head}` | {tier} | {score} | {kind} | {ev} | {merged_at} |".format(
+                    rank=index,
+                    n=row.get("number"),
+                    head=row.get("head_ref"),
+                    tier=row.get("tier"),
+                    score="—" if score is None else f"{score:.5f}",
+                    kind=row.get("score_kind"),
+                    ev=ev,
+                    merged_at=str(row.get("merged_at") or "")[:19],
+                )
+            )
+    lines.append("")
     return "\n".join(lines)
 
 
