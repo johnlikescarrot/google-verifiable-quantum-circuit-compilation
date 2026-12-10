@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 
+from vqcc import TARGET_GM_SCORE
 from vqcc.circuit_anatomy import (
     analyze_dfthcsos_dir,
     analyze_workspace,
@@ -124,12 +125,12 @@ def test_workspace_scan_and_markdown_roundtrip(tmp_path: Path):
     assert report["circuits"]["dfthcsos"], "dfthcsos dir should be discovered"
     assert report["baseline_gm"] > 30.0
     assert report["plan_35_49916"]["required_product_gain"] > 1.1  # retained historical comparator
-    assert report["plan_current_target"]["target_gm"] == 35.66331
+    assert report["plan_current_target"]["target_gm"] == TARGET_GM_SCORE == 35.66331
     assert report["plan_current_target"]["required_product_gain"] > report["plan_35_49916"]["required_product_gain"]
 
     md = render_markdown(report)
     assert "# Circuit Anatomy Report" in md
-    assert "Latest observed record target:** `35.66331`" in md
+    assert f"Latest observed record target:** `{TARGET_GM_SCORE:.5f}`" in md
     assert "invsqrt" in md and "dqi" in md and "dfthcsos" in md
     # JSON serialization must not explode
     json.dumps(report, default=str)

@@ -47,11 +47,6 @@ on:
         required: false
         default: ",private-1,private-2,private-3"
         type: string
-  push:
-    branches:
-      - "arena/**"
-    paths:
-      - ".github/workflows/stage2_top10_harvest.yml"
 
 permissions:
   contents: write

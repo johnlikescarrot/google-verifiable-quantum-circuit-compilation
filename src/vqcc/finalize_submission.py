@@ -45,6 +45,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterable, Sequence
+from vqcc import LOCAL_VERIFIER_OPTIMISM
 
 DEFAULT_STATE = Path("state/best_submission.json")
 DEFAULT_OUT = Path("artifacts/submission.zip")
@@ -499,19 +500,27 @@ def decide(
         return out
     if known_best_score is not None and best.worst_salt_gm is not None:
         # A release body publishes only a 12-hex prefix, so "same archive" is decided
-        # on the digest when it is known and on the GM otherwise. Equality is the
-        # normal case here: the repository's best archive is already uploaded.
-        # 5e-4 covers the public-score rounding (33.62520 vs local 33.625019).
-        if best.worst_salt_gm < known_best_score - 5e-4 and not allow_equal:
+        # on the digest when it is known and on the GM otherwise.
+        #
+        # The tolerance is NOT public-score rounding. It is the measured optimism of
+        # the local multi-salt verifier: four archives submitted on 2026-12-10 all
+        # scored 33.57394 on Kaggle while this verifier predicted 33.6251325343872,
+        # i.e. it over-predicts by 0.0512 (analysis/VERIFIER_FIDELITY_GAP_2026-12-10.md).
+        # Comparing a local GM with a Kaggle score therefore needs LOCAL_VERIFIER_OPTIMISM
+        # of headroom; the previous 5e-4 let four slots be spent on archives that lost
+        # 0.05 each.
+        if best.worst_salt_gm < known_best_score + float(LOCAL_VERIFIER_OPTIMISM) and not allow_equal:
             out["reason"] = (
-                f"best verified local GM {best.worst_salt_gm:.5f} is below the recorded "
-                f"Kaggle score {known_best_score:.5f}; upload would regress"
+                f"best verified local GM {best.worst_salt_gm:.5f} does not clear the recorded "
+                f"Kaggle score {known_best_score:.5f} by more than the measured local-verifier "
+                f"optimism {float(LOCAL_VERIFIER_OPTIMISM):.3f}; upload would regress"
             )
             return out
-        if abs(best.worst_salt_gm - known_best_score) < 5e-4 and not allow_equal:
+        if best.worst_salt_gm < known_best_score + float(LOCAL_VERIFIER_OPTIMISM) and not allow_equal:
             out["reason"] = (
-                f"best verified candidate reproduces the recorded Kaggle score "
-                f"{known_best_score:.5f} (no new archive to score); nothing to gain"
+                f"best verified local GM {best.worst_salt_gm:.5f} does not clear the recorded "
+                f"Kaggle score {known_best_score:.5f} by more than the measured local-verifier "
+                f"optimism {float(LOCAL_VERIFIER_OPTIMISM):.3f}; upload would not be an improvement"
             )
             return out
     out["upload"] = True
