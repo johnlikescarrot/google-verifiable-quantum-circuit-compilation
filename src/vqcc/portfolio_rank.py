@@ -115,10 +115,11 @@ def load_certificate(summary_path: Path | str, *, label: str | None = None) -> C
     raw_zip = summary.get("submission_zip_path")
     if raw_zip:
         candidate = Path(str(raw_zip))
-        if not candidate.is_absolute():
-            candidate = p.parent / candidate
-        if candidate.is_file():
-            zip_path = candidate
+        # verifier_runner records workspace-relative paths (artifacts/...),
+        # while portable certificates may use summary-relative paths. Do not
+        # prepend the certificate directory to an already valid workspace path.
+        options = [candidate] if candidate.is_absolute() else [candidate, p.parent / candidate]
+        zip_path = next((path for path in options if path.is_file()), None)
     return Certificate(
         sha256=str(metrics.get("submission_zip_sha256") or ""),
         zip_path=zip_path,

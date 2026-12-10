@@ -1,6 +1,6 @@
 # `invsqrt` fresh-synthesis probe
 
-Generated `2026-12-09T15:58:23.398118+00:00` by `python -m vqcc.compact_probe`.
+Generated `2026-12-10T05:36:47.077831+00:00` by `python -m vqcc.compact_probe`.
 
 Static cost is `Q * (Toffoli_like + T_total/4)` -- the official `invsqrt` cost
 formula evaluated on static counts (no simulation), so it is an *upper bound*
