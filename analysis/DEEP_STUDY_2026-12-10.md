@@ -146,10 +146,12 @@ Leaderboard (unchanged, `probe/kaggle_state.json`):
 | 4 | Strusia | `34.50487` |
 
 So the *public code* frontier sits ~2.0 GM below the #1 leaderboard entry. The
-0.007 GM that appeared today is a `dfthcsos` factorisation tweak (the titles name
-the loader: "3,220-CCX Chemistry Loader" is the incumbent loader's per-pass CCX
-count of `6448/2 = 3224`, i.e. a re-parameterisation, not a new loader), and it
-is worth at most +0.007 GM — 0.1 % of the 3.0 GM still missing.
+0.007 GM that appeared today is a `dfthcsos` factorisation tweak, not a loader
+rewrite: the title "3,220-CCX Chemistry Loader" matches the incumbent loader's
+per-pass Toffoli mean (`angles_toffoli = 6 448` over `U_T·U_T†`, i.e. `3 224` per
+pass), and a genuinely halved loader would have moved the score by ~+3 GM (§8
+arithmetic), not by 0.007. So today's frontier movement is worth at most
++0.007 GM — 0.1 % of the 3.0 GM still missing.
 
 **Consequence for this session's submission:** the best archive obtainable from
 public artefacts is one of these ~33.63 portfolios, i.e. a genuine but tiny
