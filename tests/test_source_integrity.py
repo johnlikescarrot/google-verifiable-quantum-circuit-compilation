@@ -36,9 +36,9 @@ def test_best_archive_workflow_submits_by_default_and_uses_requested_target():
         "      poll_timeout_minutes:", 1
     )[0]
     assert 'default: "true"' in submit_input
-    assert 'default: "35.60678"' in target_input
+    assert 'default: "35.66331"' in target_input
     assert 'SUBMIT_REQUESTED:-true' in workflow
-    assert "inputs.target_gm || '35.60678'" in workflow
+    assert "inputs.target_gm || '35.66331'" in workflow
 
 
 def test_apex_submit_uses_current_record_target_and_submits_by_default():
@@ -49,9 +49,9 @@ def test_apex_submit_uses_current_record_target_and_submits_by_default():
     assert 'default: true' in workflow
     assert 'download_aux_sources' in workflow
     assert 'inputs.download_aux_sources' in workflow
-    assert '--target 35.60678' in workflow
-    assert 'record_target=35.60678' in workflow
-    assert 'float(sys.argv[1])>35.60678' in workflow
+    assert '--target 35.66331' in workflow
+    assert 'record_target=35.66331' in workflow
+    assert 'float(sys.argv[1])>35.66331' in workflow
 
 
 def test_no_merge_conflict_markers_in_committed_artifacts():
