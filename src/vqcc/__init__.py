@@ -15,6 +15,9 @@ TARGET_GM_SCORE = 35.66331
 PRIOR_TARGET_GM_SCORE = 35.49916
 # Stretch record requested for this session: strictly above TARGET_GM_SCORE.
 RECORD_GM_SCORE = 35.66331
+# Alias kept separate so a dispatch can name the threshold explicitly; both point
+# at the live public #1 observed 2026-12-10T03:16Z (Entangled Team, 35.66331).
+REQUESTED_TARGET_GM_SCORE = 35.66331
 MAX_DAILY_SUBMISSIONS = 5
 MAX_GIT_FILE_BYTES = 95 * 1024 * 1024
 MIN_SUBMISSION_DELTA = 0.005
@@ -26,6 +29,7 @@ __all__ = [
     "TARGET_GM_SCORE",
     "PRIOR_TARGET_GM_SCORE",
     "RECORD_GM_SCORE",
+    "REQUESTED_TARGET_GM_SCORE",
     "MAX_DAILY_SUBMISSIONS",
     "MAX_GIT_FILE_BYTES",
     "MIN_SUBMISSION_DELTA",

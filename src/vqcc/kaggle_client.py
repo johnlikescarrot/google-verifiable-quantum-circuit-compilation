@@ -704,6 +704,7 @@ class KaggleClient:
                 expected_bytes = int(content_length_raw)
             except ValueError:
                 expected_bytes = 0
+                content_length_raw = None
 
         if self.max_output_file_bytes is not None and expected_bytes > self.max_output_file_bytes:
             resp.close()
@@ -732,6 +733,17 @@ class KaggleClient:
                         )
                     h.update(chunk)
                     f.write(chunk)
+            # requests decodes Content-Encoding while streaming, so compare the
+            # wire Content-Length only for an identity response. Never promote a
+            # truncated .part file to a complete, hash-inventoried artifact.
+            encoding = (resp.headers.get("Content-Encoding") or
+                        resp.headers.get("content-encoding") or "identity").lower()
+            if content_length_raw is not None and encoding == "identity" and expected_bytes >= 0:
+                if total_written != expected_bytes:
+                    raise RuntimeError(
+                        f"Incomplete download for {dest_path.name}: "
+                        f"expected {expected_bytes} bytes, received {total_written}"
+                    )
         except Exception:
             tmp_path.unlink(missing_ok=True)
             raise
@@ -958,8 +970,9 @@ class KaggleClient:
             for item in getattr(resp, "files", None) or []:
                 fname = getattr(item, "file_name", "") or ""
                 url = getattr(item, "url", "") or ""
-                if fname and url:
-                    all_files.append({"file_name": fname, "url": url})
+                if not fname or not url:
+                    raise RuntimeError("Kaggle listed an output without a filename or a download URL")
+                all_files.append({"file_name": fname, "url": url})
 
             if not combined_log:
                 combined_log = getattr(resp, "log", "") or ""
@@ -1043,6 +1056,7 @@ class KaggleClient:
                     continue
                 meta_file = probe_dir / "kernel-metadata.json"
                 if not meta_file.exists():
+                    skipped.append({"ref": ref, "reason": "missing_kernel_metadata"})
                     continue
                 meta = json.loads(meta_file.read_text(encoding="utf-8"))
                 comp_sources = list(meta.get("competition_sources") or [])
