@@ -162,43 +162,20 @@ PYTHONPATH=src pytest -v -m "not integration" tests/
 ```
 
 <!-- SYNC_STATUS_START -->
-## Submission & Sync Snapshot
-
-Last synchronized **2026-12-09T15:40Z**. The ledger
-(`analysis/SCORE_LEDGER.md`) is the authority; this block only restates it.
+## Live Submission & Sync Status
 
 | Metric | Value |
 | :--- | :--- |
 | Competition | `google-verifiable-quantum-circuit-compilation` |
 | Target GM Score | `> 35.66331` |
-| Best Verified Kaggle Score | `33.6252` (ref `59526548`, COMPLETE) |
-| Best Local Worst-Salt GM (4/4 salts) | `33.62501925` (archive `dec6310efcbc`) |
-| Highest local GM (2 salts, not submittable) | `33.62514367` (`f0585759e2f1`) |
-| Best Verified Archive SHA-256 | `dec6310efcbc…` |
-| GitHub Release Tag | `record-dec6310efcbc` |
+| Best Verified Kaggle Score | `33.6252` (ref `59525614`) |
+| Best Local Worst-Salt GM | `33.62514367311312` |
+| Best Local Default-Salt GM | `33.62501924877879` |
+| Best Archive SHA-256 | `38c9c78a3a5d6707a50e8d3033d0c948b703c23ba1482b0a5c4e9b4cd06cee56` |
+| GitHub Release Tag | `arena-38c9c78a3a5d` |
 | Target Achieved | `NO` |
-| Recorded Submissions | `11` COMPLETE — 9 at `33.6252`, 2 early at `27.32`/`28.10` |
-| Kaggle credential state | **`401 Unauthenticated`** — the `KAGGLE_API_TOKEN` Actions secret must be re-issued |
-| Last Checked (UTC) | `2026-12-09T15:39:00Z` |
-
-Every Kaggle endpoint answers `401 {"code":401,"message":"Unauthenticated"}` for a
-present, well-formed `KGAT…` token (`analysis/KAGGLE_AUTH_PROBE_*.md`), so no
-harvest, no build from public artefacts and **no submission** is possible: the
-failure is a credential, not a rate limit. Re-issue the token at
-<https://www.kaggle.com/settings/api> and update the `KAGGLE_API_TOKEN` secret; the
-schedules resume on their own.
-
-Two 2026-12-09 dispatches of `Submit Best Archive` passed selection and the safety
-gate and failed at upload, with the reason now persisted on the branch:
-`analysis/rounds/SUBMIT_FAILURE_48336895599.md` (the highest-GM archive has only a
-two-salt summary) and `analysis/rounds/SUBMIT_FAILURE_48337989172.md` (`401`).
-
-The active acceptance threshold is the user-specified `35.66331`, strictly greater.
-The last authenticated leaderboard read (2026-12-08) only observed `35.60678`
-(Entangled Team), `35.51231` and `35.03188`; those are historical evidence, not the
-active target. `analysis/STUDY_AND_CEILING_2026-12-09.md` and
-`analysis/LOADER_FRONTIER.md` show what would have to be *built* to exceed the
-observed frontier, and why re-packaging cannot.
+| Recorded Submissions | `21` |
+| Last Checked (UTC) | `2026-12-10T13:00:17Z` |
 <!-- SYNC_STATUS_END -->
 
 ## Current state (2026-12-09)
