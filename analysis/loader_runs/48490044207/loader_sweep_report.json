@@ -1,0 +1,122 @@
+{
+  "schema": 1,
+  "input_archive": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/artifacts/loader_input/submission.zip",
+  "input_archive_sha256": "38c9c78a3a5d6707a50e8d3033d0c948b703c23ba1482b0a5c4e9b4cd06cee56",
+  "baseline_dfthcsos_cost": 244258787.43249878,
+  "optimizer_improved": false,
+  "optimizer_baseline_cost": 244258787.43249878,
+  "optimizer_optimized_cost": 244258787.43249878,
+  "optimizer_metrics": {
+    "loader": {
+      "gates_cancelled": 0,
+      "max_qubits": 0
+    },
+    "weights": {
+      "status": "no_improvement",
+      "gauge": {},
+      "refit": {}
+    },
+    "compact": {
+      "status": "skipped"
+    },
+    "anf": {
+      "tried_J": [
+        {
+          "J": 1,
+          "status": "PASS",
+          "cost": 542759534.9982183,
+          "tof": 24300.0
+        },
+        {
+          "J": 2,
+          "status": "PASS",
+          "cost": 451994247.0340882,
+          "tof": 18696.0
+        },
+        {
+          "J": 3,
+          "status": "PASS",
+          "cost": 419996713.74357927,
+          "tof": 16500.0
+        },
+        {
+          "J": 4,
+          "status": "PASS",
+          "cost": 413191948.4221651,
+          "tof": 15732.0
+        },
+        {
+          "J": 5,
+          "status": "PASS",
+          "cost": 405427833.49907064,
+          "tof": 14940.0
+        },
+        {
+          "J": 6,
+          "status": "PASS",
+          "cost": 443751113.37181956,
+          "tof": 16562.0
+        },
+        {
+          "J": 7,
+          "status": "PASS",
+          "cost": 471239722.2790503,
+          "tof": 17578.0
+        },
+        {
+          "J": 8,
+          "status": "PASS",
+          "cost": 533611504.85253584,
+          "tof": 20308.0
+        }
+      ]
+    },
+    "jsweep": {
+      "status": "skipped",
+      "reason": "no finite lambda_eff"
+    },
+    "brot": {
+      "status": "ok",
+      "candidates": [
+        {
+          "target_brot": 6,
+          "gauge_accepted": false,
+          "refit_feasible": false,
+          "error_1": 4.637249408339976,
+          "error_2": 0.8781973051354375,
+          "E_gap": 19.5896663327876,
+          "Lambda": 298.0998872206889,
+          "lambda_eff": 106.28075847471108,
+          "feasible": false
+        },
+        {
+          "target_brot": 5,
+          "gauge_accepted": false,
+          "refit_feasible": false,
+          "error_1": 8.497899773858475,
+          "error_2": 1.6298912643419312,
+          "E_gap": 38.80894355957935,
+          "Lambda": 317.31916444748236,
+          "lambda_eff": 152.06416075663532,
+          "feasible": false
+        }
+      ]
+    },
+    "collapse": {
+      "status": "skipped"
+    }
+  },
+  "fixed_words": false,
+  "brot_candidates": [
+    6,
+    5
+  ],
+  "submission_zip": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/artifacts/loader_sweep/submission.zip",
+  "submission_zip_sha256": "986c5b0ec4da902f7184da7d851d878a3921b32ba4ede5322e13c474ca5a784f",
+  "submission_zip_bytes": 151417397,
+  "all_salts_pass": true,
+  "worst_salt_gm_score": 33.62501924877879,
+  "incumbent_worst_salt_gm": 33.62501924877879,
+  "published": false,
+  "verification_summary": "/home/runner/work/google-verifiable-quantum-circuit-compilation/google-verifiable-quantum-circuit-compilation/artifacts/loader_sweep/verification_summary.json"
+}

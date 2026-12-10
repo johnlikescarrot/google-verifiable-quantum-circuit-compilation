@@ -1,33 +1,145 @@
-..................................................................F..... [ 11%]
-........................................................................ [ 22%]
-........................................................................ [ 33%]
-........................................................................ [ 44%]
-........................................................................ [ 55%]
-........................................................................ [ 67%]
-........................................................................ [ 78%]
-........................................................................ [ 89%]
-...................................................................      [100%]
+........................................................................ [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 42%]
+....................F...F............................................... [ 53%]
+............................................F........................... [ 64%]
+........................................................................ [ 75%]
+............................................................F..........F [ 85%]
+F...............F....................................................... [ 96%]
+......................                                                   [100%]
 [vqcc-conftest] python=3.13 verifiers_dir=True dfthcsos_scoreinfra=True kickmix.so=True
 
 =================================== FAILURES ===================================
-________ test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix ________
+______________ test_required_multiplier_matches_record_arithmetic ______________
 
-tmp_path = PosixPath('/tmp/pytest-of-runner/pytest-0/test_stage_submission_dir_refu0')
+    def test_required_multiplier_matches_record_arithmetic() -> None:
+        mult = required_cost_product_multiplier(RECORD_GM)
+>       assert mult == pytest.approx(1.1874, abs=5e-5)
+E       assert 1.1931008043346703 == 1.1874 ± 5.0e-05
+E         
+E         comparison failed
+E         Obtained: 1.1931008043346703
+E         Expected: 1.1874 ± 5.0e-05
 
-    def test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix(tmp_path: Path) -> None:
-        from vqcc.build_submission import BuildSubmissionError
-    
-        inv_kmx = tmp_path / "invsqrt.kmx"
-        dqi_kmb = tmp_path / "dqi.kmb"
-        inv_kmx.write_text("X q0\n", encoding="utf-8")
-        dqi_kmb.write_bytes(b"DQI")
-        dft_src = _make_dfth_dir(tmp_path / "src_dft", b"NPZ", [b"A0"])
-    
->       with pytest.raises(BuildSubmissionError, match="Cannot convert"):
-             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       Failed: DID NOT RAISE BuildSubmissionError
+tests/test_lambda_frontier.py:37: AssertionError
+___________________ test_record_breaking_lambda_is_about_200 ___________________
 
-tests/test_build_submission.py:269: Failed
+    def test_record_breaking_lambda_is_about_200() -> None:
+        lam, margin = record_breaking_lambda()
+>       assert lam == pytest.approx(200.87, abs=0.05)
+E       assert 198.9855466908324 == 200.87 ± 0.05
+E         
+E         comparison failed
+E         Obtained: 198.9855466908324
+E         Expected: 200.87 ± 0.05
+
+tests/test_lambda_frontier.py:60: AssertionError
+___________ test_reachability_is_honest_about_what_clears_the_target ___________
+
+    def test_reachability_is_honest_about_what_clears_the_target() -> None:
+        report = lf.reachability()
+>       assert report["cost_reduction_needed_pct"] == pytest.approx(15.785, abs=0.01)
+E       assert 16.184820603253247 == 15.785 ± 0.01
+E         
+E         comparison failed
+E         Obtained: 16.184820603253247
+E         Expected: 15.785 ± 0.01
+
+tests/test_loader_frontier.py:33: AssertionError
+____________ test_configured_objective_is_included_in_default_plan _____________
+
+    def test_configured_objective_is_included_in_default_plan() -> None:
+>       assert TARGET_GM_SCORE == pytest.approx(35.60678)
+E       assert 35.66331 == 35.60678 ± 3.6e-05
+E         
+E         comparison failed
+E         Obtained: 35.66331
+E         Expected: 35.60678 ± 3.6e-05
+
+tests/test_score_model.py:34: AssertionError
+___________________ test_report_and_markdown_are_consistent ____________________
+
+    def test_report_and_markdown_are_consistent() -> None:
+        report = build_report((35.36103, 35.49916, TARGET_GM_SCORE))
+        assert report["reproduction"]["max_relative_error"] < 2e-6
+>       assert set(report["plans"]) == {"35.36103", "35.49916", "35.60678"}
+E       AssertionError: assert {'35.36103', ...', '35.66331'} == {'35.36103', ...', '35.60678'}
+E         
+E         Extra items in the left set:
+E         '35.66331'
+E         Extra items in the right set:
+E         '35.60678'
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           {
+E               '35.36103',
+E               '35.49916',
+E         -     '35.60678',
+E         ?          - ^^
+E         +     '35.66331',
+E         ?           ^^^
+E           }
+
+tests/test_score_model.py:147: AssertionError
+____________ test_current_record_mark_is_the_default_report_target _____________
+
+    def test_current_record_mark_is_the_default_report_target() -> None:
+>       assert TARGET_GM_SCORE == 35.60678
+E       assert 35.66331 == 35.60678
+
+tests/test_score_model.py:162: AssertionError
+______ test_apex_submit_uses_current_record_target_and_submits_by_default ______
+
+    def test_apex_submit_uses_current_record_target_and_submits_by_default():
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github" / "workflows" / "apex_submit.yml").read_text(
+            encoding="utf-8"
+        )
+        assert 'default: true' in workflow
+        assert 'download_aux_sources' in workflow
+        assert 'inputs.download_aux_sources' in workflow
+>       assert '--target 35.60678' in workflow
+E       assert '--target 35.60678' in 'name: Apex Submit (branch-scoped, single job)\n\n# One dispatch = the complete companion request, in a single job so ...op.get(\'team\')})")\n          Path(out).open("a", encoding="utf-8").write("\\n".join(lines) + "\\n")\n          PY\n'
+
+tests/test_source_integrity.py:52: AssertionError
 =========================== short test summary info ============================
-FAILED tests/test_build_submission.py::test_stage_submission_dir_refuses_raw_kmx_copy_without_kickmix - Failed: DID NOT RAISE BuildSubmissionError
-1 failed, 642 passed, 7 deselected in 72.74s (0:01:12)
+FAILED tests/test_lambda_frontier.py::test_required_multiplier_matches_record_arithmetic - assert 1.1931008043346703 == 1.1874 ± 5.0e-05
+  
+  comparison failed
+  Obtained: 1.1931008043346703
+  Expected: 1.1874 ± 5.0e-05
+FAILED tests/test_lambda_frontier.py::test_record_breaking_lambda_is_about_200 - assert 198.9855466908324 == 200.87 ± 0.05
+  
+  comparison failed
+  Obtained: 198.9855466908324
+  Expected: 200.87 ± 0.05
+FAILED tests/test_loader_frontier.py::test_reachability_is_honest_about_what_clears_the_target - assert 16.184820603253247 == 15.785 ± 0.01
+  
+  comparison failed
+  Obtained: 16.184820603253247
+  Expected: 15.785 ± 0.01
+FAILED tests/test_score_model.py::test_configured_objective_is_included_in_default_plan - assert 35.66331 == 35.60678 ± 3.6e-05
+  
+  comparison failed
+  Obtained: 35.66331
+  Expected: 35.60678 ± 3.6e-05
+FAILED tests/test_score_model.py::test_report_and_markdown_are_consistent - AssertionError: assert {'35.36103', ...', '35.66331'} == {'35.36103', ...', '35.60678'}
+  
+  Extra items in the left set:
+  '35.66331'
+  Extra items in the right set:
+  '35.60678'
+  
+  Full diff: (-: missing in left side, +: extra in left side)
+    {
+        '35.36103',
+        '35.49916',
+  -     '35.60678',
+  ?          - ^^
+  +     '35.66331',
+  ?           ^^^
+    }
+FAILED tests/test_score_model.py::test_current_record_mark_is_the_default_report_target - assert 35.66331 == 35.60678
+FAILED tests/test_source_integrity.py::test_apex_submit_uses_current_record_target_and_submits_by_default - assert '--target 35.60678' in 'name: Apex Submit (branch-scoped, single job)\n\n# One dispatch = the complete companion request, in a single job so ...op.get(\'team\')})")\n          Path(out).open("a", encoding="utf-8").write("\\n".join(lines) + "\\n")\n          PY\n'
+7 failed, 663 passed, 7 deselected in 74.76s (0:01:14)
