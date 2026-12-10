@@ -115,3 +115,21 @@ def test_scoreboard_row_shape(tmp_path: Path) -> None:
     assert row["invsqrt_qubits"] == 36
     assert row["label"] == "x"
     assert row["sha256_12"] == "a" * 12
+
+
+def test_certificate_resolves_verifier_workspace_relative_zip(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    zip_path = Path('artifacts/pipeline/submission.zip')
+    zip_path.parent.mkdir(parents=True)
+    zip_path.write_bytes(b'archive')
+    summary = Path('artifacts/certificates/pipeline/verification_summary.json')
+    summary.parent.mkdir(parents=True)
+    summary.write_text(json.dumps({'submission_zip_path': str(zip_path)}))
+    assert load_certificate(summary).zip_path == zip_path
+
+
+def test_certificate_still_accepts_summary_relative_zip(tmp_path):
+    summary = tmp_path / 'verification_summary.json'
+    (tmp_path / 'portable.zip').write_bytes(b'archive')
+    summary.write_text(json.dumps({'submission_zip_path': 'portable.zip'}))
+    assert load_certificate(summary).zip_path == tmp_path / 'portable.zip'

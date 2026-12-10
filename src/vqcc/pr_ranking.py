@@ -104,10 +104,23 @@ class GitHubClient:
         return list(data or [])
 
     def open_pulls(self) -> list[dict[str, Any]]:
-        return self.get(f"/repos/{self.repo}/pulls?state=open&per_page=100")
+        return self.list_pulls("open")
+
+    def _pages(self, path: str) -> list[dict[str, Any]]:
+        items: list[dict[str, Any]] = []
+        separator = "&" if "?" in path else "?"
+        for page in range(1, 32):  # GitHub caps PR file listings at 3,000.
+            batch = self.get(f"{path}{separator}per_page=100&page={page}")
+            items.extend(batch)
+            if len(batch) < 100:
+                return items
+        return items
+
+    def list_pulls(self, state: str) -> list[dict[str, Any]]:
+        return self._pages(f"/repos/{self.repo}/pulls?state={state}")
 
     def pull_files(self, number: int) -> list[dict[str, Any]]:
-        return self.get(f"/repos/{self.repo}/pulls/{number}/files?per_page=300")
+        return self._pages(f"/repos/{self.repo}/pulls/{number}/files")
 
     def raw_file(self, ref: str, path: str) -> dict[str, Any] | None:
         try:
@@ -251,6 +264,7 @@ class PullRanking:
     head_ref: str
     url: str
     created_at: str | None = None
+    state: str = "open"
     changed_paths: list[str] = field(default_factory=list)
     state_best: dict[str, Any] | None = None
     summary: dict[str, Any] | None = None
@@ -319,6 +333,7 @@ class PullRanking:
             "url": self.url,
             "created_at": self.created_at,
             "merged_at": self.merged_at,
+            "state": self.state,
             "tier": self.tier,
             "score": self.score,
             "score_kind": self.score_kind,
@@ -373,10 +388,11 @@ def rank_pulls(
     releases: Sequence[Mapping[str, Any]] | None = None,
     pulls: Sequence[Mapping[str, Any]] | None = None,
     read_files: bool = True,
+    include_closed: bool = False,
 ) -> dict[str, Any]:
     """Rank open pull requests by the verified score of the archive each carries."""
     rels = list(releases if releases is not None else client.releases())
-    pls = list(pulls if pulls is not None else client.open_pulls())
+    pls = list(pulls if pulls is not None else (client.list_pulls("all") if include_closed else client.open_pulls()))
     archives = collect_archives(client, rels)
     by_ref: dict[str, list[ArchiveEvidence]] = {}
     for arc in archives:
@@ -392,6 +408,7 @@ def rank_pulls(
             head_ref=head_ref,
             url=str(pr.get("html_url") or ""),
             created_at=pr.get("created_at"),
+            state="merged" if pr.get("merged_at") else str(pr.get("state") or "open"),
         )
         body_scores = _SCORE_RE.findall(str(pr.get("body") or ""))
         if body_scores:
@@ -401,9 +418,16 @@ def rank_pulls(
                 row.changed_paths = [f.get("filename") or "" for f in client.pull_files(row.number)]
             except Exception:
                 row.changed_paths = []
-            row.state_best = client.raw_file(head_ref, "state/best_submission.json")
-            row.summary = client.raw_file(head_ref, "artifacts/verification_summary.json")
-            row.result = client.raw_file(head_ref, "artifacts/submission_result.json")
+            # An inherited state file is not an archive produced by this PR.
+            # Use the immutable PR head; Arena branch names can be reused.
+            head_sha = (pr.get("head") or {}).get("sha") or head_ref
+            for attr, path in (
+                ("state_best", "state/best_submission.json"),
+                ("summary", "artifacts/verification_summary.json"),
+                ("result", "artifacts/submission_result.json"),
+            ):
+                if path in row.changed_paths:
+                    setattr(row, attr, client.raw_file(head_sha, path))
         _match_archives(row, archives, by_ref)
         rows.append(row)
 
@@ -413,8 +437,12 @@ def rank_pulls(
     # score of the submission.zip they carried" is answerable in one place.
     merged_rows: list[PullRanking] = []
     try:
-        closed = list(client.closed_pulls())
+        closed = list(client.list_pulls("all") if include_closed else client.closed_pulls())
     except Exception:
+        closed = []
+    if include_closed:
+        # `list_pulls("all")` already returned merged PRs; they are in `rows`.
+        merged_rows = [r for r in rows if r.state == "merged"]
         closed = []
     for pr in closed:
         if not pr.get("merged_at"):
@@ -462,8 +490,9 @@ def rank_pulls(
         "repo": client.repo,
         "releases_scanned": len(rels),
         "archives_found": len(archives),
-        "open_pulls": len(rows),
-        "order": [r.number for r in rows],
+        "scope": "all" if include_closed else "open",
+        "open_pulls": sum(r.state == "open" for r in rows),
+        "order": [r.number for r in rows if r.state == "open"],
         "ranking": [r.as_dict() for r in rows],
         "merged": [r.as_dict() for r in merged_rows],
         "superseded": {str(k): v for k, v in superseded.items()},
@@ -511,7 +540,7 @@ def _find_superseded(rows: Sequence[PullRanking]) -> dict[int, dict[str, Any]]:
 
 def render_markdown(payload: Mapping[str, Any]) -> str:
     lines = [
-        "# Pull requests ranked by the score of their `submission.zip`",
+        f"# {'All' if payload.get('scope') == 'all' else 'Open'} pull requests ranked by `submission.zip` score",
         "",
         f"Generated `{payload['generated_at_utc']}` for `{payload['repo']}`.",
         "",
@@ -524,7 +553,7 @@ def render_markdown(payload: Mapping[str, Any]) -> str:
         "| # | PR | Tier | Score | Kind | Evidence |",
         "| ---: | :--- | :---: | ---: | :--- | :--- |",
     ]
-    for row in payload.get("ranking") or []:
+    for index, row in enumerate(payload.get("ranking") or [], start=1):
         arc = row.get("matched_archive") or {}
         if arc:
             ev = f"release `{arc.get('tag')}`, sha12 `{arc.get('sha12')}`"
@@ -539,7 +568,7 @@ def render_markdown(payload: Mapping[str, Any]) -> str:
         score = row.get("score")
         lines.append(
             "| {rank} | #{n} `{head}` | {tier} | {score} | {kind} | {ev} |".format(
-                rank=len(lines) - 7,
+                rank=index,
                 n=row.get("number"),
                 head=row.get("head_ref"),
                 tier=row.get("tier"),
@@ -553,7 +582,10 @@ def render_markdown(payload: Mapping[str, Any]) -> str:
         "## Merge order",
         "",
     ]
-    for index, row in enumerate(payload.get("ranking") or [], start=1):
+    open_rows = [r for r in payload.get("ranking") or [] if r.get("state", "open") == "open"]
+    if not open_rows:
+        lines.append("No open pull requests.")
+    for index, row in enumerate(open_rows, start=1):
         lines.append(f"{index}. PR #{row.get('number')} — {row.get('title')}")
     lines += [
         "",
@@ -623,13 +655,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--out", default="analysis/PR_RANKING.md")
     ap.add_argument("--json-out", default="analysis/PR_RANKING.json")
     ap.add_argument("--no-files", action="store_true", help="skip per-PR file reads")
+    ap.add_argument("--all", action="store_true", help="include historical PRs, but only open PRs in merge order")
     args = ap.parse_args(argv)
 
     import os
 
     token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
     client = GitHubClient(args.repo, token=token)
-    payload = rank_pulls(client, read_files=not args.no_files)
+    payload = rank_pulls(client, read_files=not args.no_files, include_closed=args.all)
 
     from pathlib import Path
 

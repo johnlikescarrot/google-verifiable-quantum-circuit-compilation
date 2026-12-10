@@ -223,6 +223,18 @@ def _split_ref(ref: str) -> tuple[str, str]:
     return "unknown", clean or "kernel"
 
 
+def _item_field(item: Any, *names: str, default: Any = None) -> Any:
+    """Read a field from either a Kaggle SDK model or a REST JSON mapping."""
+    for name in names:
+        if isinstance(item, dict) and name in item:
+            value = item[name]
+        else:
+            value = getattr(item, name, None)
+        if value is not None:
+            return value
+    return default
+
+
 def _rel_path(path: Path, root: Path) -> str:
     try:
         return path.resolve().relative_to(root.resolve()).as_posix()
@@ -712,6 +724,7 @@ class KaggleClient:
                 expected_bytes = int(content_length_raw)
             except ValueError:
                 expected_bytes = 0
+                content_length_raw = None
 
         if self.max_output_file_bytes is not None and expected_bytes > self.max_output_file_bytes:
             resp.close()
@@ -740,6 +753,17 @@ class KaggleClient:
                         )
                     h.update(chunk)
                     f.write(chunk)
+            # requests decodes Content-Encoding while streaming, so compare the
+            # wire Content-Length only for an identity response. Never promote a
+            # truncated .part file to a complete, hash-inventoried artifact.
+            encoding = (resp.headers.get("Content-Encoding") or
+                        resp.headers.get("content-encoding") or "identity").lower()
+            if content_length_raw is not None and encoding == "identity" and expected_bytes >= 0:
+                if total_written != expected_bytes:
+                    raise RuntimeError(
+                        f"Incomplete download for {dest_path.name}: "
+                        f"expected {expected_bytes} bytes, received {total_written}"
+                    )
         except Exception:
             tmp_path.unlink(missing_ok=True)
             raise
@@ -966,8 +990,9 @@ class KaggleClient:
             for item in getattr(resp, "files", None) or []:
                 fname = getattr(item, "file_name", "") or ""
                 url = getattr(item, "url", "") or ""
-                if fname and url:
-                    all_files.append({"file_name": fname, "url": url})
+                if not fname or not url:
+                    raise RuntimeError("Kaggle listed an output without a filename or a download URL")
+                all_files.append({"file_name": fname, "url": url})
 
             if not combined_log:
                 combined_log = getattr(resp, "log", "") or ""
@@ -1053,8 +1078,8 @@ class KaggleClient:
             for item in raw_kernels:
                 if len(entries) >= limit:
                     break
-                ref = getattr(item, "ref", "") or ""
-                if not ref:
+                ref = _item_field(item, "ref", "kernel_ref", default="") or ""
+                if not isinstance(ref, str) or not ref:
                     continue
                 owner, slug = _split_ref(ref)
                 probe_dir = staging_dir / _safe_slug_dir(ref)
@@ -1102,6 +1127,7 @@ class KaggleClient:
                     pull_budget_left_s -= (time.monotonic() - pull_t0)
                 meta_file = probe_dir / "kernel-metadata.json"
                 if not meta_file.exists():
+                    skipped.append({"ref": ref, "reason": "missing_kernel_metadata"})
                     continue
                 meta = json.loads(meta_file.read_text(encoding="utf-8"))
                 comp_sources = list(meta.get("competition_sources") or [])
@@ -1190,8 +1216,8 @@ class KaggleClient:
                 if output_error is not None:
                     output_status = "listing_error"
                 nb_text = _read_notebook_text(notebook_path if notebook_path.exists() else None)
-                title = getattr(item, "title", None) or meta.get("title") or ref
-                last_run = getattr(item, "last_run_time", None)
+                title = _item_field(item, "title", default=None) or meta.get("title") or ref
+                last_run = _item_field(item, "last_run_time", "lastRunTime", default=None)
                 if isinstance(last_run, datetime):
                     last_run_str = last_run.astimezone(timezone.utc).isoformat()
                 elif last_run is not None:
@@ -1207,9 +1233,9 @@ class KaggleClient:
                         "rank": rank,
                         "ref": ref,
                         "title": title,
-                        "author": getattr(item, "author", None) or owner,
+                        "author": _item_field(item, "author", "author_user_name", default=owner) or owner,
                         "last_run_time": last_run_str,
-                        "total_votes": int(getattr(item, "total_votes", 0) or 0),
+                        "total_votes": int(_item_field(item, "total_votes", "totalVotes", default=0) or 0),
                         "claimed_score": claimed_score,
                         "output_status": output_status,
                         "output_error": output_error,

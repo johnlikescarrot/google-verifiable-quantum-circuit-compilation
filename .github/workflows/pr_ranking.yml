@@ -53,7 +53,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python -m vqcc.pr_ranking \
-            --repo "${{ github.repository }}" \
+            --repo "${{ github.repository }}" --all \
             --out analysis/PR_RANKING.md \
             --json-out analysis/PR_RANKING.json
 

@@ -97,3 +97,100 @@ def test_final_push_never_claims_a_record_above_the_target():
     assert "result.public_score > TARGET_GM_SCORE" in src
     # no hard-coded success path that sets record without a Kaggle score
     assert "record = True" not in src
+
+
+def test_fresh_build_is_compared_with_release_incumbent():
+    text = _text()
+    step = text.split('- name: Select the archive to submit', 1)[1].split('- name: Safety gate', 1)[0]
+    assert 'Using the archive built in this run.' not in step
+    assert 'vqcc.select_submission --artifacts artifacts' in step
+    gate = text.split('- name: Safety gate', 1)[1].split('- name: Submit (or dry-run)', 1)[0]
+    assert 'verified_summary(summary_path, zip_path)' in gate
+    assert 'dfthcsos/submission.npz' in gate
+
+
+def test_signoff_dispatch_inputs_are_not_nested_under_schedule():
+    import yaml
+    path = WORKFLOW.with_name('signoff_best_archive.yml')
+    workflow = yaml.safe_load(path.read_text())
+    triggers = workflow.get('on', workflow.get(True))
+    assert {'publish', 'record_name', 'salts', 'submit'} <= triggers['workflow_dispatch']['inputs'].keys()
+    assert all(set(item) == {'cron'} for item in triggers['schedule'])
+
+
+def test_complete_archive_writes_failure_checkpoint_without_claiming_raw_resume():
+    import yaml
+    workflow = yaml.safe_load(WORKFLOW.with_name('archive_top10_complete.yml').read_text())
+    steps = workflow['jobs']['archive']['steps']
+    checkpoint = next(s for s in steps if s['name'] == 'Persist stage checkpoint on the dispatched branch')
+    assert checkpoint['if'] == 'always()'
+    assert 'complete_raw_archive_uploaded' in checkpoint['run']
+    assert 'does not preserve partial multi-gigabyte downloads' in checkpoint['run']
+    assert 'HEAD:${GITHUB_REF_NAME}' in checkpoint['run']
+
+
+def test_build_verify_submit_compares_releases_and_does_not_swallow_upload_failure():
+    import yaml
+    workflow = yaml.safe_load(WORKFLOW.with_name('build_verify_submit.yml').read_text())
+    steps = workflow['jobs']['build-verify-submit']['steps']
+    compare = next(i for i, s in enumerate(steps) if s['name'] == 'Compare the build with every eligible published archive')
+    upload = next(i for i, s in enumerate(steps) if s['name'] == 'Submit highest fully verified archive to Kaggle')
+    assert compare < upload
+    assert 'vqcc.select_submission' in steps[compare]['run']
+    assert "inputs.submit == true" in steps[upload]['if']
+    assert 'vqcc.arena_submit' in steps[upload]['run']
+    assert '|| echo' not in steps[upload]['run']
+
+
+def test_signoff_accepts_packed_angle_family_not_75_files(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import zipfile
+    import yaml
+    workflow = yaml.safe_load(WORKFLOW.with_name('signoff_best_archive.yml').read_text())
+    steps = workflow['jobs']['signoff']['steps']
+    step = next(s for s in steps if s['name'] == 'Validate the archive layout')
+    script = step['run'].split("python - <<'PY'\n", 1)[1].rsplit('\nPY', 1)[0]
+    monkeypatch.chdir(tmp_path)
+    out = tmp_path / 'artifacts/best'
+    out.mkdir(parents=True)
+    archive = out / 'submission.zip'
+    with zipfile.ZipFile(archive, 'w') as zf:
+        for name in ['invsqrt.kmb', 'dqi.kmb', 'dfthcsos/submission.npz']:
+            zf.writestr(name, b'fixture')
+        for i in range(15):
+            zf.writestr(f'dfthcsos/angle_k_{i}.kmb', b'fixture')
+    (out / 'verification_summary.json').write_text(json.dumps({
+        'stage': 'B', 'all_salts_pass': True,
+        'salts_tested': ['', 'private-1', 'private-2', 'private-3'],
+        'worst_salt_gm_score': 33.6,
+        'submission_zip_sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
+    }))
+    exec(compile(script, 'signoff_layout', 'exec'), {})
+    assert json.loads((out / 'layout.json').read_text())['layout_ok'] is True
+
+
+def test_scheduled_signoff_has_dispatch_inputs_and_automatic_submit():
+    import yaml
+
+    workflow = WORKFLOW.with_name("signoff_best_archive.yml")
+    parsed = yaml.safe_load(workflow.read_text())
+    triggers = parsed[True]
+    assert set(triggers["schedule"][0]) == {"cron"}
+    assert {"publish", "record_name", "salts", "submit"} <= triggers["workflow_dispatch"]["inputs"].keys()
+    steps = {step["name"]: step for step in parsed["jobs"]["signoff"]["steps"]}
+    assert steps["Attempt the Kaggle submission"]["if"] == "github.event_name == 'schedule' || inputs.submit"
+    assert "private-3" in steps["Re-verify across salts with the official verifiers (when available)"]["env"]["VERIFY_SALTS"]
+
+
+def test_credentials_are_never_plain_workflow_dispatch_inputs():
+    import yaml
+    for path in WORKFLOW.parent.glob('*.yml'):
+        text = path.read_text()
+        data = yaml.safe_load(text)
+        triggers = data.get('on', data.get(True, {}))
+        dispatch = triggers.get('workflow_dispatch') or {}
+        names = (dispatch.get('inputs') or {}).keys()
+        assert not any('token' in name.lower() or 'password' in name.lower() for name in names), path.name
+        assert 'inputs.kaggle_token' not in text, path.name
+        assert 'inputs.kaggle_api_token' not in text, path.name

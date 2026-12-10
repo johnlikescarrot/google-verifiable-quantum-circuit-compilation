@@ -1,0 +1,38 @@
+{
+  "updated_at_utc": "2026-12-10T05:20:00Z",
+  "branch": "arena/4de3e953-google-verifiable-quantum-circ",
+  "task": "Download all top-10 Kaggle code submissions (notebooks/inputs/outputs/logs) via Actions, analyze, build/optimize submission.zip, ALWAYS submit the highest-scoring archive; record target > 35.66331. Ship work as PRs, rank by submission.zip score, merge all.",
+  "status": "in_progress",
+  "runs": {
+    "kaggle_auth_diag_dispatch": "48464565556 CANCELLED (push-sibling churn; cancel-in-progress)",
+    "archive_top10_complete_dispatch": "48464568959 queued (runner starvation ~2h)",
+    "apex_submit_optimize_dispatch": "48464573761 queued (runner starvation ~2h)",
+    "stage1_submit_verified_dispatch": "48465066708 queued (runner starvation ~2h)",
+    "stage2_top10_harvest_dispatch": "48465069748 queued (runner starvation ~2h)"
+  },
+  "done": [
+    "Rebased arena branch onto origin/main (squashed snapshot tagged snapshot-3ea051a; real main history now).",
+    "Set up masked kaggle_token workflow-input override (merged pattern from PR #174) and fixed the declaration defect in 34 workflows that used inputs.kaggle_token without declaring it.",
+    "Dispatched kaggle_auth_diag, archive_top10_complete (limit=10, aux sources, 30d retention) and apex_submit (mode=optimize, download_top10=true, submit=true) with the user-provided KGAT token as masked input.",
+    "RECORD_GM_SCORE updated to the user-asserted 35.66331 threshold.",
+    "Uniform repair: all 40 Kaggle workflows declare the masked kaggle_token input and wire KAGGLE_API_TOKEN: inputs.kaggle_token || secrets.KAGGLE_API_TOKEN (main had reverted to secrets-only while the secret is 401).",
+    "Acceptance security-contract updated to accept both non-literal wirings; full local suite green (648 tests).",
+    "Cancelled 4 push-triggered duplicate runs that queued ahead of the dispatched rounds in the same concurrency groups; stripped push self-triggers from stage1/stage2/kaggle_auth_diag (dispatch-only).",
+    "Absorbed the merged top-10 evidence pack (run 48463204879): 10 entries, 302 files, 125 unique blobs (2.56 GB), 162 unpacked submission members; claimed scores of the code-tab top-10 top out at 33.632 \u2014 the public corpus holds no 35.x archive."
+  ],
+  "next": [
+    "WAIT for runs 48464568959 / 48464573761 / 48465066708 / 48465069748 (do not re-dispatch while queued; do not push without [skip ci] so no churn runs join their groups).",
+    "On completion: read receipts in analysis/rounds/ + probe/kaggle_auth_diag.json + research/top10/<run>/; a Kaggle ref + terminal grade is the only score claim.",
+    "Ship results as follow-up PR(s) from this branch; run pr_ranking; merge PRs in score order (infrastructure PR #184 first).",
+    "If all rounds end with no upload (auth or nothing-to-gain), report the exact receipts and the rotated-secret requirement."
+  ],
+  "blockers": [
+    "Repo Actions secret KAGGLE_API_TOKEN is stale (401); the integration token cannot write Actions secrets (403), so the masked workflow-input override is the only executable transport. Owner should still rotate the secret at https://www.kaggle.com/settings/api and gh secret set KAGGLE_API_TOKEN."
+  ],
+  "notes": [
+    "Never commit the KGAT token. It is passed only as a masked workflow_dispatch input.",
+    "Kaggle quota: 5 submissions/day UTC shared with parallel sessions; guards dedupe by archive SHA-256 and require monotonic improvement unless force_upload.",
+    "Best verified 4-salt archive: dec6310efcbc (33.62501925 local / 33.62520 Kaggle, ref 59526548). Best local GM: f0585759e2f1 (33.62514367, 2-salt summary; stage1 restore_complete_salts re-verifies it at 4 salts).",
+    "Record gap: from 33.62514367 to >35.66331 needs >16.18% cost-product cut (analysis/ROUND_2026-12-10_3566331.md)."
+  ]
+}
