@@ -18,7 +18,7 @@ except ImportError:  # pragma: no cover - fallback when package metadata is not 
     _vqcc = None
 
 MAX_GIT_FILE_BYTES: int = int(getattr(_vqcc, "MAX_GIT_FILE_BYTES", 95 * 1024 * 1024))
-TARGET_GM_SCORE: float = float(getattr(_vqcc, "TARGET_GM_SCORE", 35.60678))
+TARGET_GM_SCORE: float = float(getattr(_vqcc, "TARGET_GM_SCORE", 35.66331))
 DEFAULT_SYNC_PATHS: tuple[str, ...] = ("analysis", "state", "README.md")
 SYNC_STATUS_START = "<!-- SYNC_STATUS_START -->"
 SYNC_STATUS_END = "<!-- SYNC_STATUS_END -->"

@@ -204,8 +204,8 @@ jobs:
           print(f"{'T*Q':>13} {'T':>8} {'Q':>5}  shape        brot  J   vs incumbent")
           for TQ, T, Q, R, B, C, brot, J in rows[:30]:
               print(f"{TQ:>13,.0f} {T:>8,.0f} {Q:>5,}  ({R},{B},{C})  {brot:>3}  {J:>2}   {TQ/inc_vol*100-100:+7.2f}%")
-          feasible_need = 1 / ((35.60678 / 33.62502) ** 3)
-          print(f"\nTo reach 35.60678 from dfthcsos alone the volume must fall to "
+          feasible_need = 1 / ((35.66331 / 33.62502) ** 3)
+          print(f"\nTo reach 35.66331 from dfthcsos alone the volume must fall to "
                 f"{inc_vol*feasible_need:,.0f} ({feasible_need*100:.2f}%).")
           PY
 

@@ -27,7 +27,7 @@ on:
         description: "Record score the search aims at"
         required: false
         type: string
-        default: "35.60678"
+        default: "35.66331"
       top_k:
         description: "Survivors to re-derive exactly"
         required: false
@@ -275,7 +275,7 @@ jobs:
       - name: Regenerate the Lambda-frontier report
         run: |
           PYTHONPATH=src python -m vqcc.lambda_frontier \
-            --record "${{ inputs.record_gm || '35.60678' }}" \
+            --record "${{ inputs.record_gm || '35.66331' }}" \
             --markdown --out analysis/LAMBDA_FRONTIER_LATEST.md
 
       - name: Job summary

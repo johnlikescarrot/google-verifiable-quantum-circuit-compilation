@@ -50,7 +50,7 @@ on:
       target_gm:
         description: "Record target the ledger reports against"
         required: false
-        default: "35.60678"
+        default: "35.66331"
         type: string
       poll_timeout_minutes:
         description: "How long to poll Kaggle for the final score"
@@ -268,7 +268,7 @@ jobs:
             --probe probe/kaggle_state.json \
             --state state/best_submission.json \
             --verified-json artifacts/verified_archives.json \
-            --target-gm "${{ inputs.target_gm || '35.60678' }}" \
+            --target-gm "${{ inputs.target_gm || '35.66331' }}" \
             --out-json analysis/SCORE_LEDGER.json \
             --out-md analysis/SCORE_LEDGER.md || echo "::warning::ledger failed"
 

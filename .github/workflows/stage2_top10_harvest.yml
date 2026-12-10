@@ -254,12 +254,12 @@ jobs:
           test -f artifacts/submission.zip || { echo "::error::no submission.zip selected"; exit 1; }
           sha256sum artifacts/submission.zip
 
-      - name: Gap report against 35.60678
+      - name: Gap report against 35.66331
         run: |
           PYTHONPATH=src python -m vqcc.gap_report --summary artifacts/verification_summary.json \
-            --target 35.60678 --out analysis/GAP_REPORT.md || true
-          PYTHONPATH=src python -m vqcc.score_model --target 35.60678 \
-            --out analysis/OPTIMIZATION_PLAN_35.60678.md || true
+            --target 35.66331 --out analysis/GAP_REPORT.md || true
+          PYTHONPATH=src python -m vqcc.score_model --target 35.66331 \
+            --out analysis/OPTIMIZATION_PLAN_35.66331.md || true
 
       - name: Upload the selected archive to Kaggle (always-submit, quota-aware)
         env:
