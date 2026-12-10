@@ -160,33 +160,38 @@ jobs:
           manifest_path = Path("analysis/top10_manifest.json")
           manifest = json.loads(manifest_path.read_text())
           entries = manifest.get("entries") or []
-          if len(entries) != 10:
-              raise SystemExit(f"expected 10 entries, got {len(entries)}")
+          refs = {entry.get("ref") for entry in entries}
+          if len(entries) != 10 or len(refs) != 10 or None in refs:
+              raise SystemExit(f"expected 10 distinct entries, got {len(entries)} entries and {len(refs)} refs")
+          if manifest.get("skipped_kernels"):
+              raise SystemExit("a higher-ranked entry could not be checked; cannot certify the top 10")
           bad = []
           missing = []
           for entry in entries:
-              if entry.get("output_status") != "ok":
+              outputs = entry.get("output_files") or []
+              if (entry.get("output_status") not in {"ok", "empty_output"}
+                  or entry.get("output_files_listed") != len(outputs)):
                   bad.append(entry.get("ref"))
               for key in ("notebook_path", "metadata_path", "log_path"):
                   rel = entry.get(key)
-                  if rel and not Path(rel).is_file():
-                      missing.append(rel)
-              for item in entry.get("output_files") or []:
+                  if (key != "log_path" or rel) and (not rel or not Path(rel).is_file()):
+                      missing.append(rel or f"{entry.get('ref')}: {key}")
+              for item in outputs:
                   rel = item.get("local_path")
-                  if rel and not Path(rel).is_file():
-                      missing.append(rel)
+                  if not rel or not Path(rel).is_file():
+                      missing.append(rel or f"{entry.get('ref')}: {item.get('name')}")
           if bad:
               raise SystemExit(f"entries without complete outputs: {bad}")
           if missing:
               raise SystemExit(f"missing downloaded files: {missing[:8]}")
-          if not manifest.get("competition_files"):
-              files = []
-              for path in sorted(Path("downloads/competition").rglob("*")):
-                  if path.is_file():
-                      files.append({"name": path.relative_to("downloads/competition").as_posix(),
-                                    "local_path": path.as_posix(), "size_bytes": path.stat().st_size})
-              manifest["competition_files"] = files
-              manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
+          comp = manifest.get("competition_files") or []
+          if not comp or any(not row.get("local_path") or not Path(row["local_path"]).is_file() for row in comp):
+              raise SystemExit("not all listed competition files are present")
+          aux = [source for rows in (manifest.get("auxiliary_sources") or {}).values() for source in rows]
+          incomplete = [source.get("ref") for source in aux if source.get("status") != "ok"]
+          models = sorted({ref for entry in entries for ref in entry.get("data_sources", {}).get("models", [])})
+          if incomplete or models:
+              print(f"::warning::Auxiliary sources are partial: unavailable={incomplete}, model refs not collected={models}")
           print(f"confirmed {len(entries)} entries, {len(manifest.get('competition_files') or [])} competition files, "
                 f"and {sum(len(v or []) for v in (manifest.get('auxiliary_sources') or {}).values())} auxiliary source records")
           PY
@@ -202,19 +207,27 @@ jobs:
                 --output-dir downloads \
                 --manifest analysis/top10_manifest.json \
                 --limit "${LIMIT}" \
-                --skip-competition \
                 "${AUX_ARGS[@]}" 2>&1 | tee artifacts/complete_download.log \
               && python /tmp/check_complete_top10.py; then
               ok=1
               break
             fi
             tail -n 12 artifacts/complete_download.log || true
-            sleep $((60 * attempt))
+            if [ "$attempt" -lt 4 ]; then sleep $((60 * attempt)); fi
           done
           if [ "${ok}" != "1" ]; then
             echo "::error::Complete top-10 download failed after four attempts."
             exit 1
           fi
+
+      - name: Preserve download diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: top10-download-diagnostics-${{ github.run_id }}
+          path: artifacts/complete_download.log
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Analyze entries
         run: |
