@@ -313,16 +313,27 @@ jobs:
               --prerelease
           fi
 
-      - name: Sync decision + state back to branch
-        if: always() && hashFiles('artifacts/rank_report.json') != ''
+      - name: Sync decision + state back to branch (always, for resumability)
+        if: always()
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p analysis
-          cp artifacts/rank_report.json analysis/certificate_ranking.json
-          git add analysis/certificate_ranking.json state/best_submission.json || true
-          if git diff --cached --quiet; then exit 0; fi
+          mkdir -p analysis diagnostics
+          # Always capture whatever diagnostics exist so a resumed/parallel session
+          # can see why a submission was or was not produced (survives the call limit).
+          present=()
+          [ -f artifacts/rank_report.json ] && { cp artifacts/rank_report.json analysis/certificate_ranking.json; present+=(rank_report); }
+          [ -f artifacts/verification_summary.json ] && present+=(verification_summary)
+          [ -f artifacts/submission_decision.json ] && present+=(submission_decision)
+          [ -f artifacts/submission.zip ] && present+=(submission_zip)
+          {
+            echo "build_run: ${GITHUB_RUN_ID}"
+            echo "present_diagnostics: ${present[*]:-NONE}"
+            echo "submission_zip_present: $([ -f artifacts/submission.zip ] && echo yes || echo no)"
+          } > analysis/last_build_diagnostics.txt
+          git add analysis/certificate_ranking.json analysis/last_build_diagnostics.txt state/best_submission.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nothing to sync"; exit 0; fi
           git commit -m "chore(submit): record certificate ranking and submission state [skip ci]"
           for attempt in 1 2 3; do
             if git push origin "HEAD:${GITHUB_REF_NAME}"; then exit 0; fi
