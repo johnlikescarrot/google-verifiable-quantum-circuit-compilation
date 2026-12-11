@@ -1,8 +1,8 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-10T23:07:57Z`
-- Probe taken (UTC): `2026-12-10T23:07:17.337555+00:00`
-- Target GM: `35.66821`
+- Generated (UTC): `2026-12-11T15:25:11Z`
+- Probe taken (UTC): `2026-12-11T15:24:28.190305+00:00`
+- Target GM: `35.69941`
 - Target achieved (verified only): `NO`
 
 ## Best claim
@@ -23,22 +23,22 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 
 | Quantity | Value |
 | :--- | ---: |
-| GM multiplier required | `1.060758x` |
-| Cost-product multiplier required | `1.193574x` |
-| Cost reduction required | `16.218%` |
+| GM multiplier required | `1.061686x` |
+| Cost-product multiplier required | `1.196709x` |
+| Cost reduction required | `16.437%` |
 
 ## Leaderboard (top rows)
 
 | Rank | Team | Score | Submitted |
 | ---: | :--- | ---: | :--- |
-| 1 | Z³C¹oherence | `35.66821` | `2026-12-10T21:26:09.2033333Z` |
-| 2 | Entangled Team | `35.66331` | `2026-12-09T23:50:50.5Z` |
+| 1 | Z³C¹oherence | `35.69941` | `2026-12-11T01:51:04.5633333Z` |
+| 2 | Entangled Team | `35.66331` | `2026-12-11T02:24:01.69Z` |
 | 3 | Cat with 2 Qubits | `35.03188` | `2026-12-09T19:36:54.7966667Z` |
 | 4 | Strusia | `34.50487` | `2026-12-08T08:09:43.8566667Z` |
-| 5 | codebeforework | `34.31837` | `2026-12-10T11:00:51.8Z` |
+| 5 | codebeforework | `34.39358` | `2026-12-11T11:00:51.7166667Z` |
 | 6 | Remielle Dan | `34.25719` | `2026-12-09T09:52:36.1233333Z` |
-| 7 | Yicheng Guang & Taiseiu | `34.18741` | `2026-12-10T19:34:43.11Z` |
-| 8 | ThemBones | `34.18196` | `2026-12-10T11:50:09.15Z` |
+| 7 | ThemBones | `34.2508` | `2026-12-11T01:13:18.04Z` |
+| 8 | Yicheng Guang & Taiseiu | `34.18741` | `2026-12-10T19:34:43.11Z` |
 | 9 | Quinn Gao | `34.16873` | `2026-12-06T16:49:20.07Z` |
 | 10 | Md Boktiar Mahbub Murad | `34.16254` | `2026-12-03T10:21:41.5533333Z` |
 
