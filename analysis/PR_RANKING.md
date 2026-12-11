@@ -1,6 +1,6 @@
 # All pull requests ranked by `submission.zip` score
 
-Generated `2026-12-10T09:58:24.000339+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
+Generated `2026-12-11T06:00:06.781590+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
 
 Ordering rule: tier `A` (Kaggle `COMPLETE` score for a release-pinned
 archive) before tier `B` (locally verified archive, all salts pass) before
@@ -213,6 +213,7 @@ ranking — it is reported only to expose an overstatement.
 | 201 | #201 `arena/47336c84-google-verifiable-quantum-circ` | C | — | none | no archive |
 | 202 | #202 `arena/82fc82b9-google-verifiable-quantum-circ` | C | — | none | no archive |
 | 203 | #203 `arena/0b4f7da6-google-verifiable-quantum-circ` | C | — | none | no archive |
+| 204 | #204 `arena/eca9575d-google-verifiable-quantum-circ` | C | — | none | no archive |
 
 ## Merge order
 
@@ -232,4 +233,4 @@ first row.
 | ---: | :--- | :---: | ---: | :--- | :--- | :--- |
 | 1 | #127 `arena/b7ce44be-google-verifiable-quantum-circ` | B | 33.62514 | local | release `solve-f0585759e2f1`, sha12 `f0585759e2f1` |  |
 | 2 | #39 `arena/a2f37224-google-verifiable-quantum-circ` | B | 33.62502 | local | release `arena-38c9c78a3a5d`, sha12 `38c9c78a3a5d`, ref `59500120` (+4 byte-identical re-runs) |  |
-| 3 | #1 `arena/c1f0699d-google-verifiable-quantum-circ` | C | — | none | no archive (+184 byte-identical re-runs) |  |
+| 3 | #1 `arena/c1f0699d-google-verifiable-quantum-circ` | C | — | none | no archive (+185 byte-identical re-runs) |  |
