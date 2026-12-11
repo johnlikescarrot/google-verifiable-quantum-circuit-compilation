@@ -1,6 +1,6 @@
 # All pull requests ranked by `submission.zip` score
 
-Generated `2026-12-11T06:00:06.781590+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
+Generated `2026-12-11T23:46:19.473359+00:00` for `johnlikescarrot/google-verifiable-quantum-circuit-compilation`.
 
 Ordering rule: tier `A` (Kaggle `COMPLETE` score for a release-pinned
 archive) before tier `B` (locally verified archive, all salts pass) before
