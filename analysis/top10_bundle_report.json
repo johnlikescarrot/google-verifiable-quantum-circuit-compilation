@@ -1,584 +1,124 @@
 {
-  "copied_files": 171,
-  "skipped_files": 434,
-  "total_bytes": 461355190,
-  "top10_file_count": 434,
-  "covered_top10_file_count": 168,
+  "copied_files": 351,
+  "skipped_files": 132,
+  "total_bytes": 461352326,
+  "top10_file_count": 334,
+  "covered_top10_file_count": 316,
   "uncovered_top10_files": [
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/data/angle_words.npz",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/DQI-Canvas.blend",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/Fran-Quantum-Lab.blend",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/angle-xor.gif",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/angle-xor.png",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/cover.gif",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/dqi-canvas.gif",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/dqi-canvas.png",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/evaluation.gif",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/evaluation.png",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/optics.gif",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/quantum-walk.gif",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/quantum-walk.png",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/sign-gauge.gif",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/sign-gauge.png",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/twin-search.gif",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/media/twin-search.png",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/presentation/Fran-Quantum-Lab-en.mp4",
-    "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab/presentation/Fran-Quantum-Lab-en.pdf",
-    "downloads/top10/03_cosmorin__how-to-reproduce-quantum-circuits-33-29012/how-to-reproduce-quantum-circuits-33-29012.ipynb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dfthcsos/submission.npz",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/dqi.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/_unpacked/submission/invsqrt.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/04559d0304b3/dqi.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/0af7b819b629/dqi.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6a29c8b5310f/dfthcsos/submission.npz",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/6eb84a6c9fd8/invsqrt.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/d89da7a3e741/dfthcsos/submission.npz",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/eb7323e7d480/dfthcsos/submission.npz",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/candidates/f7b128e93247/dfthcsos/submission.npz",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/figures/fig1_components.png",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/figures/fig2_cost_by_source.png",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/figures/fig3_geometric_mean.png",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/figures/fig4_cheapest_set.png",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/figures/fig5_own_attempts.png",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/figures/fig7_ledger.png",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dfthcsos/submission.npz",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/dqi.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/final_check/invsqrt.kmb",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/receipts/draw_ladder.png",
-    "downloads/top10/04_prvsiyan__verifier-guided-quantum-circuit-optimization/output/submission.zip",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dfthcsos/submission.npz",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/dqi.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/_unpacked/submission/invsqrt.kmb",
-    "downloads/top10/05_evgendvorkin__google-quantum-ai-deep-eda-with-analogies/output/submission.zip",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dfthcsos/submission.npz",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/dqi.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/_unpacked/submission/invsqrt.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/04559d0304b3/dqi.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6a29c8b5310f/dfthcsos/submission.npz",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/6eb84a6c9fd8/invsqrt.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/candidates/7d41e485d286/dfthcsos/submission.npz",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/figures/fig1_components.png",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/figures/fig2_cost_by_source.png",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/figures/fig3_geometric_mean.png",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/figures/fig5_own_attempts.png",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/figures/fig7_ledger.png",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dfthcsos/submission.npz",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/dqi.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/final_check/invsqrt.kmb",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/receipts/draw_ladder.png",
-    "downloads/top10/07_prvsiyan__quantum-circuit-compilation-visual-guide/output/submission.zip",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dfthcsos/submission.npz",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/dqi.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/_unpacked/submission/invsqrt.kmb",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/cost-surface-v17-chemistry.png",
-    "downloads/top10/08_areebbb__qai-trim-the-loader-tune-the-circuit-33-63202/output/submission.zip",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/sota_apex_dashboard.png",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_0.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_1.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_10.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_11.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_12.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_13.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_14.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_2.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_3.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_4.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_5.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_6.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_7.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_8.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/angle_k_9.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dfthcsos/submission.npz",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/dqi.kmb",
-    "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission/invsqrt.kmb"
+    "downloads/top10/03_dionysuscamus__qcc-33-63237-dqi-reuse-clean/output/_unpacked/submission/dqi.kmb",
+    "downloads/top10/03_dionysuscamus__qcc-33-63237-dqi-reuse-clean/output/submission.zip",
+    "downloads/top10/04_manwithacat__the-real-150k-was-the-friends-we-made/output/credits.csv",
+    "downloads/top10/04_manwithacat__the-real-150k-was-the-friends-we-made/output/frontier_path.gif",
+    "downloads/top10/04_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/_engine.abi3.so",
+    "downloads/top10/05_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dqi.kmb",
+    "downloads/top10/05_avazaku__gauge-prox-sign-copy-qrom/output/submission.zip",
+    "downloads/top10/07_ozertuu__google-quantum-ai-vqcc-33-63239-sota-apex/output/_unpacked/submission/dqi.kmb",
+    "downloads/top10/07_ozertuu__google-quantum-ai-vqcc-33-63239-sota-apex/output/submission.zip",
+    "downloads/top10/07_ozertuu__google-quantum-ai-vqcc-33-63239-sota-apex/output/submission/dqi.kmb",
+    "downloads/top10/08_mizeroluckygall__quantum-circuits-33-63239-early-measure-dqi/output/_unpacked/submission/dqi.kmb",
+    "downloads/top10/08_mizeroluckygall__quantum-circuits-33-63239-early-measure-dqi/output/submission.zip",
+    "downloads/top10/08_mizeroluckygall__quantum-circuits-33-63239-early-measure-dqi/output/submission/dqi.kmb",
+    "downloads/top10/09_mos3santos__quantum-ai-vqcc-33-625/output/_unpacked/submission/dqi.kmb",
+    "downloads/top10/09_mos3santos__quantum-ai-vqcc-33-625/output/submission.zip",
+    "downloads/top10/09_mos3santos__quantum-ai-vqcc-33-625/output/submission/dqi.kmb",
+    "downloads/top10/10_kalidenaiarys__vqcc-33-63239-lb-apex-dqi-chemistry-refit/output/_unpacked/submission/dqi.kmb",
+    "downloads/top10/10_kalidenaiarys__vqcc-33-63239-lb-apex-dqi-chemistry-refit/output/submission.zip"
   ],
   "coverage_complete": false,
   "preserved_archives": [
     {
-      "source": "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab-reproduction.zip",
-      "bundle_path": "downloads/top10/02_franciscoangulo__fran-quantum-lab-femoco-and-dqi/output/Fran-Quantum-Lab-reproduction.zip",
-      "sha256": "5da59517ac58711f8473c78b96de889c2df2365fa47bb593f8ea8c9446f31f5a",
-      "size_bytes": 3748439,
+      "source": "downloads/top10/01_kirilltym__quantum-circuits-exact-gauge-5-word-qrom/output/submission.zip",
+      "bundle_path": "downloads/top10/01_kirilltym__quantum-circuits-exact-gauge-5-word-qrom/output/submission.zip",
+      "sha256": "f23332e9af2f472fca20c86b79a2aa14fe1487b8597c1e8e7fadf0dbd0e40a73",
+      "size_bytes": 28500007,
       "members": [
         {
-          "name": "Fran-Quantum-Lab/.gitignore",
-          "size_bytes": 45
+          "name": "dfthcsos/angle_k_0.kmb",
+          "size_bytes": 402559
         },
         {
-          "name": "Fran-Quantum-Lab/CITATION.cff",
-          "size_bytes": 489
+          "name": "dfthcsos/angle_k_1.kmb",
+          "size_bytes": 401141
         },
         {
-          "name": "Fran-Quantum-Lab/codemeta.json",
-          "size_bytes": 659
+          "name": "dfthcsos/angle_k_10.kmb",
+          "size_bytes": 352755
         },
         {
-          "name": "Fran-Quantum-Lab/data/angle_words.npz",
-          "size_bytes": 77853
+          "name": "dfthcsos/angle_k_11.kmb",
+          "size_bytes": 308137
         },
         {
-          "name": "Fran-Quantum-Lab/data/tree-edges.json",
-          "size_bytes": 727
+          "name": "dfthcsos/angle_k_12.kmb",
+          "size_bytes": 352979
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/blender.json",
-          "size_bytes": 261
+          "name": "dfthcsos/angle_k_13.kmb",
+          "size_bytes": 308119
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/control-metric.json",
-          "size_bytes": 1527
+          "name": "dfthcsos/angle_k_14.kmb",
+          "size_bytes": 352858
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/dqi-canvas.json",
-          "size_bytes": 360
+          "name": "dfthcsos/angle_k_2.kmb",
+          "size_bytes": 394726
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/dqi.json",
-          "size_bytes": 1147
+          "name": "dfthcsos/angle_k_3.kmb",
+          "size_bytes": 400674
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/grouped-comparison.json",
-          "size_bytes": 597
+          "name": "dfthcsos/angle_k_4.kmb",
+          "size_bytes": 354278
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/hemisphere.json",
-          "size_bytes": 5460
+          "name": "dfthcsos/angle_k_5.kmb",
+          "size_bytes": 308964
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/incumbent-chemistry.json",
-          "size_bytes": 1527
+          "name": "dfthcsos/angle_k_6.kmb",
+          "size_bytes": 351298
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/leaf-lower.json",
-          "size_bytes": 165
+          "name": "dfthcsos/angle_k_7.kmb",
+          "size_bytes": 304732
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/leaf-search.json",
-          "size_bytes": 775
+          "name": "dfthcsos/angle_k_8.kmb",
+          "size_bytes": 352449
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/legacy.json",
-          "size_bytes": 2210
+          "name": "dfthcsos/angle_k_9.kmb",
+          "size_bytes": 307434
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/native.json",
-          "size_bytes": 10699
+          "name": "dfthcsos/submission.npz",
+          "size_bytes": 1999484
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/physics.json",
-          "size_bytes": 576
+          "name": "dqi.kmb",
+          "size_bytes": 544419428
         },
         {
-          "name": "Fran-Quantum-Lab/evidence/point-all.json",
-          "size_bytes": 403
-        },
-        {
-          "name": "Fran-Quantum-Lab/evidence/point-four.json",
-          "size_bytes": 404
-        },
-        {
-          "name": "Fran-Quantum-Lab/evidence/point-leaf.json",
-          "size_bytes": 404
-        },
-        {
-          "name": "Fran-Quantum-Lab/evidence/point-outer.json",
-          "size_bytes": 405
-        },
-        {
-          "name": "Fran-Quantum-Lab/evidence/portfolio-comparison.json",
-          "size_bytes": 411
-        },
-        {
-          "name": "Fran-Quantum-Lab/evidence/previous-lab.json",
-          "size_bytes": 497
-        },
-        {
-          "name": "Fran-Quantum-Lab/evidence/shared.json",
-          "size_bytes": 10449
-        },
-        {
-          "name": "Fran-Quantum-Lab/evidence/twin-metric.json",
-          "size_bytes": 1527
-        },
-        {
-          "name": "Fran-Quantum-Lab/evidence/twin.json",
-          "size_bytes": 11813
-        },
-        {
-          "name": "Fran-Quantum-Lab/evidence/two-mode.json",
-          "size_bytes": 854
-        },
-        {
-          "name": "Fran-Quantum-Lab/LICENSE",
-          "size_bytes": 1086
-        },
-        {
-          "name": "Fran-Quantum-Lab/licenses/CHEMISTRY-UPSTREAM-NOTICE.md",
-          "size_bytes": 40193
-        },
-        {
-          "name": "Fran-Quantum-Lab/licenses/LICENSE-Apache-2.0.txt",
-          "size_bytes": 11358
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/angle-xor.gif",
-          "size_bytes": 81398
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/angle-xor.png",
-          "size_bytes": 33076
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/cover.gif",
-          "size_bytes": 161997
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/cover.png",
-          "size_bytes": 31700
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/DQI-Canvas.blend",
-          "size_bytes": 477112
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/dqi-canvas.gif",
-          "size_bytes": 222234
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/dqi-canvas.png",
-          "size_bytes": 32562
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/evaluation.gif",
-          "size_bytes": 47132
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/evaluation.png",
-          "size_bytes": 36816
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/Fran-Quantum-Lab.blend",
-          "size_bytes": 201161
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/optics.gif",
-          "size_bytes": 213654
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/optics.png",
-          "size_bytes": 30890
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/quantum-walk.gif",
-          "size_bytes": 208113
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/quantum-walk.png",
-          "size_bytes": 33256
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/sign-gauge.gif",
-          "size_bytes": 76256
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/sign-gauge.png",
-          "size_bytes": 34242
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/twin-search.gif",
-          "size_bytes": 65728
-        },
-        {
-          "name": "Fran-Quantum-Lab/media/twin-search.png",
-          "size_bytes": 32770
-        },
-        {
-          "name": "Fran-Quantum-Lab/NOTICE.md",
-          "size_bytes": 4935
-        },
-        {
-          "name": "Fran-Quantum-Lab/presentation/captions-en.vtt",
-          "size_bytes": 1027
-        },
-        {
-          "name": "Fran-Quantum-Lab/presentation/Fran-Quantum-Lab-en.mp4",
-          "size_bytes": 1958759
-        },
-        {
-          "name": "Fran-Quantum-Lab/presentation/Fran-Quantum-Lab-en.pdf",
-          "size_bytes": 301881
-        },
-        {
-          "name": "Fran-Quantum-Lab/PROTOCOL.md",
-          "size_bytes": 2913
-        },
-        {
-          "name": "Fran-Quantum-Lab/README.md",
-          "size_bytes": 13727
-        },
-        {
-          "name": "Fran-Quantum-Lab/requirements.txt",
-          "size_bytes": 132
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/benchmark.py",
-          "size_bytes": 4765
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/blender_dqi.py",
-          "size_bytes": 5281
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/blender_walk.py",
-          "size_bytes": 5721
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/hemisphere.py",
-          "size_bytes": 3469
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/leaf_search.py",
-          "size_bytes": 2935
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/legacy_controls.py",
-          "size_bytes": 6783
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/physics.py",
-          "size_bytes": 5414
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/quantum_model.py",
-          "size_bytes": 8195
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/replay.py",
-          "size_bytes": 2873
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/rom.py",
-          "size_bytes": 6861
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/shared_basis.py",
-          "size_bytes": 4690
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/twin_acquisition.py",
-          "size_bytes": 1541
-        },
-        {
-          "name": "Fran-Quantum-Lab/src/twin_search.py",
-          "size_bytes": 6291
-        },
-        {
-          "name": "Fran-Quantum-Lab/tools/figures.py",
-          "size_bytes": 12019
-        },
-        {
-          "name": "Fran-Quantum-Lab/tools/reproduce.py",
-          "size_bytes": 1680
-        },
-        {
-          "name": "Fran-Quantum-Lab/SHA256SUMS",
-          "size_bytes": 6202
+          "name": "invsqrt.kmb",
+          "size_bytes": 450013
         }
       ]
     },
     {
-      "source": "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission.zip",
-      "bundle_path": "downloads/top10/10_ozertuu__google-quantum-ai-vqcc-33-63202-sota-apex/output/submission.zip",
-      "sha256": "f3fe8e515092cf68bd7ee7cc3dfd175969c895dc9aacafc91c4df5e2bdeba19c",
-      "size_bytes": 151446377,
+      "source": "downloads/top10/04_manwithacat__the-real-150k-was-the-friends-we-made/output/submission.zip",
+      "bundle_path": "downloads/top10/04_manwithacat__the-real-150k-was-the-friends-we-made/output/submission.zip",
+      "sha256": "407645d1886f8023837eee3459da43f5f33578a52cf018af721cee68ccfed6b4",
+      "size_bytes": 151446875,
       "members": [
-        {
-          "name": "dqi.kmb",
-          "size_bytes": 1014611760
-        },
         {
           "name": "invsqrt.kmb",
           "size_bytes": 300783
+        },
+        {
+          "name": "dqi.kmb",
+          "size_bytes": 1014608988
         },
         {
           "name": "dfthcsos/angle_k_0.kmb",
@@ -642,104 +182,16 @@
         },
         {
           "name": "dfthcsos/submission.npz",
-          "size_bytes": 1181164
+          "size_bytes": 1181331
         }
       ]
     },
     {
-      "source": "downloads/top10/06_leoprovorov__the-unbearable-lightness-of-quantum-circuits/output/submission.zip",
-      "bundle_path": "downloads/top10/06_leoprovorov__the-unbearable-lightness-of-quantum-circuits/output/submission.zip",
-      "sha256": "5649146b14425bb5420272bee122df3154980e787fecaf66cf23402c93fc3f3b",
-      "size_bytes": 151450805,
+      "source": "downloads/top10/06_areebbb__qai-trim-the-loader-tune-the-circuit-33-63239/output/submission.zip",
+      "bundle_path": "downloads/top10/06_areebbb__qai-trim-the-loader-tune-the-circuit-33-63239/output/submission.zip",
+      "sha256": "55884139bd98110672da30d1fdf40b58ffd3a2de4f0965f1bf7bfc9f00be0ee5",
+      "size_bytes": 151447421,
       "members": [
-        {
-          "name": "dfthcsos/angle_k_0.kmb",
-          "size_bytes": 461984
-        },
-        {
-          "name": "dfthcsos/angle_k_1.kmb",
-          "size_bytes": 461260
-        },
-        {
-          "name": "dfthcsos/angle_k_2.kmb",
-          "size_bytes": 338560
-        },
-        {
-          "name": "dfthcsos/angle_k_3.kmb",
-          "size_bytes": 330913
-        },
-        {
-          "name": "dfthcsos/angle_k_4.kmb",
-          "size_bytes": 334041
-        },
-        {
-          "name": "dfthcsos/angle_k_5.kmb",
-          "size_bytes": 460897
-        },
-        {
-          "name": "dfthcsos/angle_k_6.kmb",
-          "size_bytes": 341278
-        },
-        {
-          "name": "dfthcsos/angle_k_7.kmb",
-          "size_bytes": 463886
-        },
-        {
-          "name": "dfthcsos/angle_k_8.kmb",
-          "size_bytes": 338912
-        },
-        {
-          "name": "dfthcsos/angle_k_9.kmb",
-          "size_bytes": 330782
-        },
-        {
-          "name": "dfthcsos/angle_k_10.kmb",
-          "size_bytes": 327237
-        },
-        {
-          "name": "dfthcsos/angle_k_11.kmb",
-          "size_bytes": 460957
-        },
-        {
-          "name": "dfthcsos/angle_k_12.kmb",
-          "size_bytes": 341666
-        },
-        {
-          "name": "dfthcsos/angle_k_13.kmb",
-          "size_bytes": 326757
-        },
-        {
-          "name": "dfthcsos/angle_k_14.kmb",
-          "size_bytes": 326605
-        },
-        {
-          "name": "dfthcsos/submission.npz",
-          "size_bytes": 1855560
-        },
-        {
-          "name": "dqi.kmb",
-          "size_bytes": 1014611760
-        },
-        {
-          "name": "invsqrt.kmb",
-          "size_bytes": 300783
-        }
-      ]
-    },
-    {
-      "source": "downloads/top10/09_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/submission.zip",
-      "bundle_path": "downloads/top10/09_alexchilton__33-63-lb-which-circuits-survive-private-salt/output/submission.zip",
-      "sha256": "eea519dba38b2094303c3a131c71d6e304e0f657a65a01ca08839470f4c415e4",
-      "size_bytes": 151450805,
-      "members": [
-        {
-          "name": "invsqrt.kmb",
-          "size_bytes": 300783
-        },
-        {
-          "name": "dqi.kmb",
-          "size_bytes": 1014611760
-        },
         {
           "name": "dfthcsos/angle_k_0.kmb",
           "size_bytes": 461984
@@ -802,7 +254,15 @@
         },
         {
           "name": "dfthcsos/submission.npz",
-          "size_bytes": 1855560
+          "size_bytes": 1181887
+        },
+        {
+          "name": "dqi.kmb",
+          "size_bytes": 1014608988
+        },
+        {
+          "name": "invsqrt.kmb",
+          "size_bytes": 300783
         }
       ]
     }
