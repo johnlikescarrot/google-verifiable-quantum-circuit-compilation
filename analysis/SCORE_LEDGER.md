@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-12T09:46:48Z`
-- Probe taken (UTC): `2026-12-12T09:46:12.380260+00:00`
+- Generated (UTC): `2026-12-13T04:41:46Z`
+- Probe taken (UTC): `2026-12-13T04:41:09.938357+00:00`
 - Target GM: `36.02735`
 - Target achieved (verified only): `NO`
 
@@ -31,16 +31,16 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 
 | Rank | Team | Score | Submitted |
 | ---: | :--- | ---: | :--- |
-| 1 | Entangled Team | `36.02735` | `2026-12-12T03:45:57.05Z` |
+| 1 | Entangled Team | `36.02735` | `2026-12-12T23:27:56.17Z` |
 | 2 | Z³C¹oherence | `35.83665` | `2026-12-12T02:42:59.0266667Z` |
 | 3 | Cat with 2 Qubits | `35.03188` | `2026-12-09T19:36:54.7966667Z` |
-| 4 | Md Boktiar Mahbub Murad | `34.62051` | `2026-12-11T20:49:29.8566667Z` |
-| 5 | Strusia | `34.50623` | `2026-12-11T21:10:57.1533333Z` |
-| 6 | codebeforework | `34.41809` | `2026-12-11T23:41:32.6266667Z` |
-| 7 | ThemBones | `34.26815` | `2026-12-12T05:00:18.58Z` |
-| 8 | Remielle Dan | `34.25719` | `2026-12-09T09:52:36.1233333Z` |
-| 9 | Yicheng Guang & Taiseiu | `34.18741` | `2026-12-10T19:34:43.11Z` |
-| 10 | Quinn Gao | `34.16873` | `2026-12-06T16:49:20.07Z` |
+| 4 | Jiale Lin #2 | `34.80661` | `2026-12-13T02:32:14.37Z` |
+| 5 | Qitsune | `34.76391` | `2026-12-13T03:13:39.4333333Z` |
+| 6 | VAGO Superposition | `34.704` | `2026-12-12T15:29:40.7633333Z` |
+| 7 | Md Boktiar Mahbub Murad | `34.62051` | `2026-12-11T20:49:29.8566667Z` |
+| 8 | codebeforework | `34.53968` | `2026-12-12T23:37:31.9566667Z` |
+| 9 | Strusia | `34.50623` | `2026-12-11T21:10:57.1533333Z` |
+| 10 | Slow and Steady | `34.42921` | `2026-12-12T19:10:32.0866667Z` |
 
 ## Own submissions (evidence class)
 
@@ -55,9 +55,9 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 | 59501251 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
 | 59500120 | `33.6252` | `complete` | `38c9c78a3a5d` | `yes` |
 | 59482755 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
+| 59769850 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 | 59717450 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 | 59642949 | `33.57394` | `complete` | `None` | `no` |
-| 59636963 | `33.57394` | `complete` | `None` | `no` |
 
 ## How to read this
 
