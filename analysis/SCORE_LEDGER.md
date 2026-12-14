@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-13T21:56:38Z`
-- Probe taken (UTC): `2026-12-13T21:56:07.956198+00:00`
+- Generated (UTC): `2026-12-14T14:31:20Z`
+- Probe taken (UTC): `2026-12-14T14:30:42.840264+00:00`
 - Target GM: `36.40105`
 - Target achieved (verified only): `NO`
 
@@ -31,16 +31,16 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 
 | Rank | Team | Score | Submitted |
 | ---: | :--- | ---: | :--- |
-| 1 | Entangled Team | `36.40105` | `2026-12-13T17:58:12.3833333Z` |
+| 1 | Entangled Team | `36.40105` | `2026-12-14T11:53:00.7466667Z` |
 | 2 | Z³C¹oherence | `36.06093` | `2026-12-13T17:08:27.3166667Z` |
-| 3 | Md Boktiar Mahbub Murad | `35.29081` | `2026-12-13T04:27:30.5266667Z` |
-| 4 | VAGO Superposition | `35.16974` | `2026-12-13T12:05:21.2666667Z` |
-| 5 | Qitsune | `35.10532` | `2026-12-13T09:23:16.6433333Z` |
+| 3 | VAGO Superposition | `35.59467` | `2026-12-14T06:48:27.7533333Z` |
+| 4 | Qitsune | `35.50237` | `2026-12-14T13:40:17.3766667Z` |
+| 5 | Md Boktiar Mahbub Murad | `35.29081` | `2026-12-13T04:27:30.5266667Z` |
 | 6 | Cat with 2 Qubits | `35.03188` | `2026-12-09T19:36:54.7966667Z` |
 | 7 | Jiale Lin #2 | `34.8571` | `2026-12-13T12:27:09.4666667Z` |
-| 8 | Isaiah @ Tufa Labs | `34.60065` | `2026-12-13T19:14:35.7266667Z` |
-| 9 | ThemBones | `34.55511` | `2026-12-13T13:43:01.2666667Z` |
-| 10 | codebeforework | `34.53968` | `2026-12-12T23:37:31.9566667Z` |
+| 8 | Max Jeblick | `34.74393` | `2026-12-14T11:47:36.3766667Z` |
+| 9 | ThemBones | `34.63898` | `2026-12-14T04:09:51.13Z` |
+| 10 | Isaiah @ Tufa Labs | `34.60065` | `2026-12-13T19:14:35.7266667Z` |
 
 ## Own submissions (evidence class)
 
