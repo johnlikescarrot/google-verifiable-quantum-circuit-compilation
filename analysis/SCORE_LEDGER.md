@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-14T14:31:20Z`
-- Probe taken (UTC): `2026-12-14T14:30:42.840264+00:00`
+- Generated (UTC): `2026-12-15T14:10:21Z`
+- Probe taken (UTC): `2026-12-15T14:09:45.207011+00:00`
 - Target GM: `36.40105`
 - Target achieved (verified only): `NO`
 
@@ -33,14 +33,14 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 | ---: | :--- | ---: | :--- |
 | 1 | Entangled Team | `36.40105` | `2026-12-14T11:53:00.7466667Z` |
 | 2 | Z³C¹oherence | `36.06093` | `2026-12-13T17:08:27.3166667Z` |
-| 3 | VAGO Superposition | `35.59467` | `2026-12-14T06:48:27.7533333Z` |
-| 4 | Qitsune | `35.50237` | `2026-12-14T13:40:17.3766667Z` |
-| 5 | Md Boktiar Mahbub Murad | `35.29081` | `2026-12-13T04:27:30.5266667Z` |
-| 6 | Cat with 2 Qubits | `35.03188` | `2026-12-09T19:36:54.7966667Z` |
-| 7 | Jiale Lin #2 | `34.8571` | `2026-12-13T12:27:09.4666667Z` |
-| 8 | Max Jeblick | `34.74393` | `2026-12-14T11:47:36.3766667Z` |
-| 9 | ThemBones | `34.63898` | `2026-12-14T04:09:51.13Z` |
-| 10 | Isaiah @ Tufa Labs | `34.60065` | `2026-12-13T19:14:35.7266667Z` |
+| 3 | Qitsune | `35.76775` | `2026-12-15T08:11:11.5033333Z` |
+| 4 | VAGO Superposition | `35.75786` | `2026-12-15T09:48:06.9666667Z` |
+| 5 | Md Boktiar Mahbub Murad | `35.6792` | `2026-12-15T01:55:01.2333333Z` |
+| 6 | yunix_kyopro | `35.20359` | `2026-12-15T03:55:37.79Z` |
+| 7 | Cat with 2 Qubits | `35.03188` | `2026-12-09T19:36:54.7966667Z` |
+| 8 | Jiale Lin #2 | `34.8571` | `2026-12-13T12:27:09.4666667Z` |
+| 9 | Unlimited Possibility | `34.77607` | `2026-12-15T06:50:14.3033333Z` |
+| 10 | Isaiah @ Tufa Labs | `34.76258` | `2026-12-14T18:13:45.07Z` |
 
 ## Own submissions (evidence class)
 
@@ -55,9 +55,9 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 | 59501251 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
 | 59500120 | `33.6252` | `complete` | `38c9c78a3a5d` | `yes` |
 | 59482755 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
+| 59886350 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 | 59824876 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 | 59769850 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
-| 59717450 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 
 ## How to read this
 
