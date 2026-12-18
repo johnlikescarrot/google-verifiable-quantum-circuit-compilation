@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-18T05:37:51Z`
-- Probe taken (UTC): `2026-12-18T05:37:12.238884+00:00`
+- Generated (UTC): `2026-12-18T13:01:07Z`
+- Probe taken (UTC): `2026-12-18T13:00:25.212978+00:00`
 - Target GM: `36.64949`
 - Target achieved (verified only): `NO`
 
@@ -38,9 +38,9 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 | 5 | Qitsune | `36.07067` | `2026-12-17T04:07:29.5433333Z` |
 | 6 | makerY | `35.26542` | `2026-12-17T08:51:27.3933333Z` |
 | 7 | yunix_kyopro | `35.20359` | `2026-12-15T03:55:37.79Z` |
-| 8 | Soumya | `35.0324` | `2026-12-17T07:23:42.1066667Z` |
-| 9 | Cat with 2 Qubits | `35.03188` | `2026-12-09T19:36:54.7966667Z` |
-| 10 | susuky | `35.02369` | `2026-12-17T10:21:01.65Z` |
+| 8 | Yicheng Guang & Taiseiu | `35.03531` | `2026-12-18T06:57:46.7433333Z` |
+| 9 | Soumya | `35.0324` | `2026-12-17T07:23:42.1066667Z` |
+| 10 | Cat with 2 Qubits | `35.03188` | `2026-12-09T19:36:54.7966667Z` |
 
 ## Own submissions (evidence class)
 
@@ -55,9 +55,9 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 | 59501251 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
 | 59500120 | `33.6252` | `complete` | `38c9c78a3a5d` | `yes` |
 | 59482755 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
+| 60057327 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 | 60007018 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 | 59972050 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
-| 59941309 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 
 ## How to read this
 
