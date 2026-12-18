@@ -1,8 +1,8 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-18T13:01:07Z`
-- Probe taken (UTC): `2026-12-18T13:00:25.212978+00:00`
-- Target GM: `36.64949`
+- Generated (UTC): `2026-12-18T22:11:29Z`
+- Probe taken (UTC): `2026-12-18T22:10:53.584735+00:00`
+- Target GM: `36.81243`
 - Target achieved (verified only): `NO`
 
 ## Best claim
@@ -23,24 +23,24 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 
 | Quantity | Value |
 | :--- | ---: |
-| GM multiplier required | `1.089941x` |
-| Cost-product multiplier required | `1.294819x` |
-| Cost reduction required | `22.769%` |
+| GM multiplier required | `1.094787x` |
+| Cost-product multiplier required | `1.312166x` |
+| Cost reduction required | `23.790%` |
 
 ## Leaderboard (top rows)
 
 | Rank | Team | Score | Submitted |
 | ---: | :--- | ---: | :--- |
-| 1 | Entangled Team | `36.64949` | `2026-12-17T08:19:04.99Z` |
+| 1 | Entangled Team | `36.81243` | `2026-12-18T12:52:20.0133333Z` |
 | 2 | Z³C¹oherence | `36.41418` | `2026-12-17T06:43:26.4066667Z` |
 | 3 | Md Boktiar Mahbub Murad | `36.23979` | `2026-12-17T03:53:43.9033333Z` |
-| 4 | VAGO Superposition | `36.10409` | `2026-12-16T12:18:13.6633333Z` |
+| 4 | VAGO Superposition | `36.19938` | `2026-12-18T16:17:03.31Z` |
 | 5 | Qitsune | `36.07067` | `2026-12-17T04:07:29.5433333Z` |
 | 6 | makerY | `35.26542` | `2026-12-17T08:51:27.3933333Z` |
 | 7 | yunix_kyopro | `35.20359` | `2026-12-15T03:55:37.79Z` |
-| 8 | Yicheng Guang & Taiseiu | `35.03531` | `2026-12-18T06:57:46.7433333Z` |
-| 9 | Soumya | `35.0324` | `2026-12-17T07:23:42.1066667Z` |
-| 10 | Cat with 2 Qubits | `35.03188` | `2026-12-09T19:36:54.7966667Z` |
+| 8 | insane in the m-brane | `35.20103` | `2026-12-18T15:19:04.62Z` |
+| 9 | Ali Shirvani | `35.15696` | `2026-12-18T16:31:57.41Z` |
+| 10 | Yicheng Guang & Taiseiu | `35.03531` | `2026-12-18T06:57:46.7433333Z` |
 
 ## Own submissions (evidence class)
 
