@@ -7,8 +7,8 @@
     "limit": 10,
     "recentlyUpdatedSlots": 3
   },
-  "fetched_at_utc": "2026-12-17T12:51:44.953521+00:00",
-  "downloaded_bytes": 4861226526,
+  "fetched_at_utc": "2026-12-18T12:29:41.836271+00:00",
+  "downloaded_bytes": 5803475372,
   "competition_files": [
     {
       "name": "kickmix/LICENSE.txt",
@@ -184,232 +184,289 @@
   "auxiliary_sources": {
     "datasets": [
       {
-        "ref": "cosmorin/quantum-sim-linalg-cache-v113",
-        "status": "skipped_budget",
-        "reason": "expected size 2044155560 exceeds per-source cap 1610612736",
-        "total_bytes": 2044155560
+        "ref": "busyaprime/qcc33-verified-circuits",
+        "status": "ok",
+        "total_bytes": 815703863,
+        "files": [
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/LICENSE",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/README.md",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/SHA256SUMS",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dfthcsos/angle_k_0.kmb",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dfthcsos/angle_k_1.kmb",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dfthcsos/angle_k_2.kmb",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dfthcsos/angle_k_3.kmb",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dfthcsos/angle_k_4.kmb",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dfthcsos/angle_k_5.kmb",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dfthcsos/angle_k_6.kmb",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dfthcsos/angle_k_7.kmb",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dfthcsos/submission.npz",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/dqi.kmb",
+          "downloads/datasets/busyaprime__qcc33-verified-circuits/invsqrt.kmb"
+        ]
+      },
+      {
+        "ref": "manwithacat/kickmix-fork-wheels",
+        "status": "ok",
+        "total_bytes": 2222878,
+        "files": [
+          "downloads/datasets/manwithacat__kickmix-fork-wheels/SHA256SUMS",
+          "downloads/datasets/manwithacat__kickmix-fork-wheels/kickmix-0.3.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "downloads/datasets/manwithacat__kickmix-fork-wheels/kickmix-0.3.1-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl"
+        ]
+      },
+      {
+        "ref": "manwithacat/kickmix-engine-wheels",
+        "status": "ok",
+        "total_bytes": 1622530,
+        "files": [
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/LICENSE",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/NOTICE",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/README.md",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/SHA256SUMS.txt",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/kickmix_engine-0.6.0-cp312-abi3-macosx_11_0_arm64.whl",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/kickmix_engine-0.6.0-cp312-abi3-manylinux_2_28_x86_64.whl",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/parity/README.md",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/parity/cases.json",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/parity/circuits/random_ops.kmb",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/parity/circuits/random_ops.kmx",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/parity/make_cases.py",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/parity/reports/2026-12-14-macos-arm64.json",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/parity/run_parity.py",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/release-manifest.github.json",
+          "downloads/datasets/manwithacat__kickmix-engine-wheels/release-manifest.json"
+        ]
+      },
+      {
+        "ref": "manwithacat/vqcc-apache-public-picks",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0",
+        "total_bytes": 1054979751,
+        "files": [
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/NOTICE",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_0.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_1.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_10.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_11.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_12.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_13.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_14.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_2.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_3.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_4.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_5.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_6.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_7.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_8.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/8ab213a7a8ea/angle_k_9.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_0.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_1.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_10.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_11.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_12.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_13.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_14.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_2.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_3.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_4.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_5.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_6.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_7.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_8.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/angle_k_9.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/chemistry/fe13b519497d/submission.npz",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/dqi/3792b58e1a6c.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/circuits/invsqrt/f926b359206a.kmb",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/factorizations/fe13b519497d.npz",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/leaderboard/leaderboard_summary.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/manifest.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/angle_circuits.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/assembly_best.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/compatibility.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/dqi_draw_risk.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/events.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/factorizations.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/families.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/summary.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/word_table_blocks.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/word_tables.csv",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/042775fd2d4f.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/0abb07840d26.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/0e503270c776.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/148ba5c54793.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/153205254242.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/154bacc8f6f6.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/1a05c52fa97b.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/1ccbb3ad54f3.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/20b9180613d9.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/21291e5220be.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/21ae89ea1086.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/24ae2571d37f.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/27c22740f98d.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/2af48e074c0f.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/3146007907ea.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/322143d8d7b2.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/32bbacd07a56.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/334cdb1826e3.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/335b68a9af73.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/3512615198ef.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/382c78f5fbd6.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/3a048965a112.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/3ce0cf597861.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/3d321879c0e3.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/3fc77a1ff45b.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/42dd283f1e6e.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/454c505fbef0.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/495df4ada73d.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/4bd99caf7b45.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/4bfe357f5a88.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/4e3c8f079137.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/50b0b45c9c47.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/515db412bb86.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/56bdbb3a1552.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/62077c394a6d.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/69f92efffc2d.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/6ab0a248cc91.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/6d55e2a13ddb.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/6f2b1b5635b6.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/73d6402f41b8.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/76df5847c1dc.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/78a3928dbd65.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/79ae6b445f22.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/7a7b5f706756.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/81dbfe56d339.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/893bb702abaa.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/8da008db716b.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/8ea1722e0d5f.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/8effd4ab2ad4.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/923126e06548.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/948e401d2dbc.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/9ade4f0907f3.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/a275590f04c6.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/a5259408a9bd.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/a5554aa000af.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/a9437de20650.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/a97dd6931a6b.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/ad11d829ce80.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/aed55b9052e8.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/b192e44f319d.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/b1e92774cfff.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/b7e3f98720cc.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/b88667f42203.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/bd51dd75f149.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/c338693bd03d.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/ccadd6d7bf68.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/d3287c1cfe27.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/d45c0c91fc46.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/db9258c5aaa5.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/dcdcb8b169b7.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/dde29d5731fa.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/dfaeecbe6aa1.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/e73c5209cb8e.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/ea8623288d9d.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/f140f30b3c43.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/f240961f3998.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/f56a3b431d31.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/faebaeacde3a.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/fcd9bff71a02.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/fd0615575658.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/feb7cb9a5d9e.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/parts/words/ffcf5769d623.npy",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/003282c480bf.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/004d3c3d0ae4.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/0074663dfadb.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/008343660b34.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/00ac37d4ae4e.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/0104d1b44d73.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/0110f36e39fa.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/0161fd2a6e50.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/01af588b8df6.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/01dc4332d92d.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/021550d932c0.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/0234c74d1bec.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/024d6448b9c2.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/02640a627d0d.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/02f8f7d9d75a.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/032f53b71f97.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/033dea740416.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/034c7c2a54d5.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/039ee66076c8.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/04011855be3d.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/0418007f2646.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/043642216848.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/045d092cd78b.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/04900d11e231.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/04fa39515f41.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/05453a3aec72.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/057437b2d946.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/05b11c52d631.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/06108e32851a.json",
+          "downloads/datasets/manwithacat__vqcc-apache-public-picks/structure/cards/0612d0791f05.json"
+        ]
+      },
+      {
+        "ref": "manwithacat/vqcc-hedge-wizardry",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "manwithacat/vqcc-chemistry-negative-results",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
       },
       {
         "ref": "prvsiyan/vqcc-verified-best-of-circuits-1106a",
-        "status": "skipped_budget",
-        "reason": "expected size 6452262558 exceeds per-source cap 1610612736",
-        "total_bytes": 6452262558
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
       },
       {
         "ref": "heliosli/qcc-circuits-live",
-        "status": "ok",
-        "total_bytes": 26909490,
-        "files": [
-          "downloads/datasets/heliosli__qcc-circuits-live/CREDITS.md",
-          "downloads/datasets/heliosli__qcc-circuits-live/LICENSE.md",
-          "downloads/datasets/heliosli__qcc-circuits-live/QCC_RELEASE_MANIFEST.json",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_0.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_1.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_10.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_11.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_12.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_13.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_14.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_2.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_3.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_4.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_5.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_6.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_7.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_8.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__angle_k_9.kmb",
-          "downloads/datasets/heliosli__qcc-circuits-live/dfthcsos__submission.npz",
-          "downloads/datasets/heliosli__qcc-circuits-live/dqi.kmb.xz",
-          "downloads/datasets/heliosli__qcc-circuits-live/invsqrt.kmb"
-        ]
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
       },
       {
         "ref": "maoxin123/qcc-dqi-392k-toffoli-decoder",
-        "status": "ok",
-        "total_bytes": 11271588,
-        "files": [
-          "downloads/datasets/maoxin123__qcc-dqi-392k-toffoli-decoder/dqi.kmb.xz"
-        ]
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
       },
       {
         "ref": "syed3000/vqcc-own-circuit-portfolio",
         "status": "skipped_time_budget",
-        "reason": "exceeded max_aux_seconds=180.0",
-        "total_bytes": 1066661883,
-        "files": [
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/LICENSE",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/NOTICE",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/README.md",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/SHA256SUMS",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/SOURCES.sha256",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_0.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_1.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_10.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_11.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_12.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_13.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_14.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_2.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_3.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_4.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_5.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_6.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_7.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_8.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__angle_k_9.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos__submission.npz",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/COMPARISON.md",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/FILE_HASHES.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/LICENSE",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/NOTICE",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/PROVENANCE.md",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/all_branch_proof.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/build.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/emit_k0.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/emit_k0c.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/emit_plan.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/extract_matching.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/gauge_plan_fit.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/helper_coordinates.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/high_subspace_emitter.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/k0_windows.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/low_helper_cache.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/own_guard.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/padding_completion.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/parity_recover.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/stream_compact.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/compiler/transport_cuts.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/construction.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/kme_verify.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/kme_verify.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/layout.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/manifest.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify_salt1.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify_salt1.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify_saltpro3-sector-20261118.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/official_verify_saltpro3-sector-20261118.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_0.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_1.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_10.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_11.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_12.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_13.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_14.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_2.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_3.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_4.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_5.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_6.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_7.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_8.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/plans/angle_k_9.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/proof.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/rebuild.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/rebuild.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/rebuild_verification.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/six_conditions.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_0.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_0.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_1.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_1.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_10.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_10.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_11.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_11.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_12.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_12.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_13.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_13.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_14.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_14.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_2.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_2.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_3.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_3.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_4.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_4.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_5.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_5.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_6.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_6.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_7.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_7.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_8.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_8.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_9.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/sources/angle_k_9.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/submission.npz",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/README.md",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/TAKEOVER_COMMON.md",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/TASK_PRO3_CHEM_ARCH.md",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/high_rows/one_screen.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/high_rows/project.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/clique_psd/component.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/package37_bounds/bounds.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/package37_bounds/run.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/revalidation_20261118/reference_restoration.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/span_learning/cache.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/lab/chem_arch/span_learning/harmonic.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/local/guard.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_bounds.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_canonical.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_compile0.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_fits.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_fixed1.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_one_ray.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_unit1.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_unit2.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector14_unit_train.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/logs/sector_cache_prices.log",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/align.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/bank.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/batch_schedule.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/block_design.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/block_score.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/cache_price.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/cache_prices.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/canonical_component.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/channel_prices.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/check_prices.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/commuting_edges.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compile_cache_sector.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compile_sector.py",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/angle_k_14.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/angle_k_14.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/angle_k_14.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/angle_k_14.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/banked_face_physics.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/angle_k_14.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/angle_k_14.kmb",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/angle_k_14.kmx",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/angle_k_14.plan.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/canonical/compiled.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/compiled.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/continued46_48_physics.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/continued_face_physics.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/copy_scale_physics.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/fixed_one_physics.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/gauge1.npz",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/compiled/one14n1i0h11t7fa3056/gauge1_physics.json",
-          "downloads/datasets/syed3000__vqcc-own-circuit-portfolio/dfthcsos_generator/dfthcsos_generator/table_chain/research/CODEX_TAKEOVER_20261118/pro3_chem_arch/product_rows/concentrate.py"
-        ]
+        "reason": "exceeded max_aux_seconds=180.0"
       },
       {
         "ref": "manwithacat/vqcc-apache-public-circuits",
         "status": "skipped_time_budget",
         "reason": "exceeded max_aux_seconds=180.0"
-      }
-    ],
-    "kernels": [
+      },
       {
-        "ref": "prvsiyan/verifier-guided-quantum-circuit-optimization",
+        "ref": "konradbhopenottaken/qcc-light-mu-selector-dqi",
         "status": "skipped_time_budget",
         "reason": "exceeded max_aux_seconds=180.0"
       },
       {
-        "ref": "cosmorin/pinned-v26-chemistry-bundle-byte-identical",
+        "ref": "ozertuu/quantum-sim-linalg-cache",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_datasets=12"
+      },
+      {
+        "ref": "aaronflouro/vqcc-33-62172-bundle",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_datasets=12"
+      }
+    ],
+    "kernels": [
+      {
+        "ref": "atakanaldemir/qcc-cost-surface-and-phase-checks",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "manwithacat/dqi-salt-check-public-frontier",
+        "status": "skipped_time_budget",
+        "reason": "exceeded max_aux_seconds=180.0"
+      },
+      {
+        "ref": "manwithacat/kickmix-tools",
         "status": "skipped_time_budget",
         "reason": "exceeded max_aux_seconds=180.0"
       },
@@ -460,8 +517,8 @@
       },
       {
         "ref": "maoxin123/qcc-33-314-37-qubit-invsqrt-at-60-639",
-        "status": "skipped_time_budget",
-        "reason": "exceeded max_aux_seconds=180.0"
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
       },
       {
         "ref": "konradbhopenottaken/qcc-best-per-task-merge-lb-33-31051",
@@ -509,17 +566,12 @@
         "reason": "exceeded max_aux_kernels=12"
       },
       {
-        "ref": "ozertuu/google-quantum-ai-vqcc-apex-margin-search",
-        "status": "skipped_limit",
-        "reason": "exceeded max_aux_kernels=12"
-      },
-      {
-        "ref": "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6390",
-        "status": "skipped_limit",
-        "reason": "exceeded max_aux_kernels=12"
-      },
-      {
         "ref": "evgendvorkin/google-quantum-ai-deep-eda-with-analogies",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "anazemcev/q26z-alder19",
         "status": "skipped_limit",
         "reason": "exceeded max_aux_kernels=12"
       },
@@ -529,12 +581,17 @@
         "reason": "exceeded max_aux_kernels=12"
       },
       {
-        "ref": "kalidenaiarys/vqcc-33-63922-lb-seven-controls-direct-dqi",
+        "ref": "kalidenaiarys/vqcc-33-64318-lb-seven-controls-dfthc-refit",
         "status": "skipped_limit",
         "reason": "exceeded max_aux_kernels=12"
       },
       {
-        "ref": "maoxin123/qcc-33-632-3-220-ccx-chemistry-loader",
+        "ref": "avazaku/gauge-prox-sign-copy-qrom",
+        "status": "skipped_limit",
+        "reason": "exceeded max_aux_kernels=12"
+      },
+      {
+        "ref": "ozertuu/google-quantum-ai-vqcc-apex-margin-search",
         "status": "skipped_limit",
         "reason": "exceeded max_aux_kernels=12"
       }
@@ -544,192 +601,51 @@
   "entries": [
     {
       "rank": 1,
-      "ref": "cosmorin/how-to-reach-33-63922-in-quantum-direct-dqi",
-      "title": "How to Reach 33.63922 in Quantum: Direct DQI",
+      "ref": "cosmorin/11-94676-busyaprime-public-verified-lab-x-glm-5-4",
+      "title": "11.94676 Busyaprime Public Verified Lab x GLM 5.4",
       "author": "cosmorin",
-      "last_run_time": "2026-12-17T11:07:29.503000+00:00",
+      "last_run_time": "2026-12-18T12:17:25.600000+00:00",
       "total_votes": 0,
-      "claimed_score": 33.63922,
+      "claimed_score": 11.94676,
       "output_status": "ok",
       "output_error": null,
-      "notebook_path": "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/how-to-reach-33-63922-in-quantum-direct-dqi.ipynb",
-      "metadata_path": "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/kernel-metadata.json",
-      "log_path": "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/how-to-reach-33-63922-in-quantum-direct-dqi.log",
-      "output_files": [
-        {
-          "size_bytes": 180873254,
-          "sha256": "e2caa721b05a2acc0c700167be68aa386569a0448c337bc21a42077d4fd125b1",
-          "deduplicated": false,
-          "local_path": "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/submission.zip",
-          "name": "submission.zip",
-          "unpack_status": "unpacked"
-        },
-        {
-          "size_bytes": 7355,
-          "sha256": "c0d8f850c6689d2003faa3a232f4c8f0662b2e9fa727ba70c3c0082f9304cce3",
-          "deduplicated": false,
-          "local_path": "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/verification.json",
-          "name": "verification.json"
-        }
-      ],
-      "output_files_listed": 2,
+      "notebook_path": "downloads/top10/01_cosmorin__11-94676-busyaprime-public-verified-lab-x-glm-5-4/11-94676-busyaprime-public-verified-lab-x-glm-5-4.ipynb",
+      "metadata_path": "downloads/top10/01_cosmorin__11-94676-busyaprime-public-verified-lab-x-glm-5-4/kernel-metadata.json",
+      "log_path": "downloads/top10/01_cosmorin__11-94676-busyaprime-public-verified-lab-x-glm-5-4/11-94676-busyaprime-public-verified-lab-x-glm-5-4.log",
+      "output_files": [],
+      "output_files_listed": 0,
       "output_files_failed": 0,
       "data_sources": {
         "competition": [
           "google-verifiable-quantum-circuit-compilation"
         ],
         "datasets": [
-          "cosmorin/quantum-sim-linalg-cache-v113"
+          "busyaprime/qcc33-verified-circuits"
         ],
-        "kernels": [
-          "prvsiyan/verifier-guided-quantum-circuit-optimization",
-          "atakanaldemir/qcc-cost-surface-and-phase-checks",
-          "cosmorin/pinned-v26-chemistry-bundle-byte-identical"
-        ],
+        "kernels": [],
         "models": []
       },
       "extracted_candidates": {
-        "invsqrt": [
-          {
-            "path": "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/invsqrt.kmb",
-            "sha256": "8dddc177d4afd1bb557eeb0e703b39b1e0be5fa5556772c88a8453c70f159d56"
-          }
-        ],
-        "dqi": [
-          {
-            "path": "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dqi.kmb",
-            "sha256": "6c718bf4dc78dd4e605cab17e1fcea277a4d3354b8fb8741dc69d7946bb84820"
-          }
-        ],
-        "dfthcsos": [
-          {
-            "dir": "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos",
-            "npz_sha256": "18cf91881913870d6585c17dcbae7ab0c7aae5c8142781d671c8e502072cbafe",
-            "angle_count": 15,
-            "angle_files": [
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
-              "downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
-            ]
-          }
-        ]
+        "invsqrt": [],
+        "dqi": [],
+        "dfthcsos": []
       }
     },
     {
       "rank": 2,
-      "ref": "cosmorin/how-to-reach-33-63922-in-quantum-milestone",
-      "title": "How to Reach 33.63922 in Quantum: Milestone",
-      "author": "cosmorin",
-      "last_run_time": "2026-12-17T11:07:05.277000+00:00",
-      "total_votes": 2,
-      "claimed_score": 33.63922,
+      "ref": "katsudonchan/road-to-259th-33-64356-quantum-verified-lab",
+      "title": "Road to 259th: 33.64356 Quantum Verified Lab",
+      "author": "udon",
+      "last_run_time": "2026-12-18T11:09:35.307000+00:00",
+      "total_votes": 6,
+      "claimed_score": 33.64356,
       "output_status": "ok",
       "output_error": null,
-      "notebook_path": "downloads/top10/02_cosmorin__how-to-reach-33-63922-in-quantum-milestone/how-to-reach-33-63922-in-quantum-milestone.ipynb",
-      "metadata_path": "downloads/top10/02_cosmorin__how-to-reach-33-63922-in-quantum-milestone/kernel-metadata.json",
-      "log_path": "downloads/top10/02_cosmorin__how-to-reach-33-63922-in-quantum-milestone/how-to-reach-33-63922-in-quantum-milestone.log",
+      "notebook_path": "downloads/top10/02_katsudonchan__road-to-259th-33-64356-quantum-verified-lab/road-to-259th-33-64356-quantum-verified-lab.ipynb",
+      "metadata_path": "downloads/top10/02_katsudonchan__road-to-259th-33-64356-quantum-verified-lab/kernel-metadata.json",
+      "log_path": "downloads/top10/02_katsudonchan__road-to-259th-33-64356-quantum-verified-lab/road-to-259th-33-64356-quantum-verified-lab.log",
       "output_files": [],
       "output_files_listed": 0,
-      "output_files_failed": 0,
-      "data_sources": {
-        "competition": [
-          "google-verifiable-quantum-circuit-compilation"
-        ],
-        "datasets": [
-          "cosmorin/quantum-sim-linalg-cache-v113"
-        ],
-        "kernels": [
-          "prvsiyan/verifier-guided-quantum-circuit-optimization",
-          "atakanaldemir/qcc-cost-surface-and-phase-checks",
-          "cosmorin/pinned-v26-chemistry-bundle-byte-identical"
-        ],
-        "models": []
-      },
-      "extracted_candidates": {
-        "invsqrt": [],
-        "dqi": [],
-        "dfthcsos": []
-      }
-    },
-    {
-      "rank": 3,
-      "ref": "cosmorin/how-to-reach-33-63922-in-quantum-reader-q-a",
-      "title": "How to Reach 33.63922 in Quantum: Reader Q&A",
-      "author": "cosmorin",
-      "last_run_time": "2026-12-17T11:06:59.243000+00:00",
-      "total_votes": 2,
-      "claimed_score": 33.63922,
-      "output_status": "ok",
-      "output_error": null,
-      "notebook_path": "downloads/top10/03_cosmorin__how-to-reach-33-63922-in-quantum-reader-q-a/how-to-reach-33-63922-in-quantum-reader-q-a.ipynb",
-      "metadata_path": "downloads/top10/03_cosmorin__how-to-reach-33-63922-in-quantum-reader-q-a/kernel-metadata.json",
-      "log_path": "downloads/top10/03_cosmorin__how-to-reach-33-63922-in-quantum-reader-q-a/how-to-reach-33-63922-in-quantum-reader-q-a.log",
-      "output_files": [],
-      "output_files_listed": 0,
-      "output_files_failed": 0,
-      "data_sources": {
-        "competition": [
-          "google-verifiable-quantum-circuit-compilation"
-        ],
-        "datasets": [
-          "cosmorin/quantum-sim-linalg-cache-v113"
-        ],
-        "kernels": [
-          "prvsiyan/verifier-guided-quantum-circuit-optimization",
-          "atakanaldemir/qcc-cost-surface-and-phase-checks",
-          "cosmorin/pinned-v26-chemistry-bundle-byte-identical"
-        ],
-        "models": []
-      },
-      "extracted_candidates": {
-        "invsqrt": [],
-        "dqi": [],
-        "dfthcsos": []
-      }
-    },
-    {
-      "rank": 4,
-      "ref": "avazaku/gauge-prox-sign-copy-qrom",
-      "title": "Gauge-Prox + Sign-Copy QROM",
-      "author": "Sargis Khachatryan",
-      "last_run_time": "2026-12-17T11:09:32.537000+00:00",
-      "total_votes": 38,
-      "claimed_score": null,
-      "output_status": "ok",
-      "output_error": null,
-      "notebook_path": "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/gauge-prox-sign-copy-qrom.ipynb",
-      "metadata_path": "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/kernel-metadata.json",
-      "log_path": "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/gauge-prox-sign-copy-qrom.log",
-      "output_files": [
-        {
-          "size_bytes": 2095,
-          "sha256": "6b17120d6b51fb612141f92e0b40dcc61d462c53e173b84fea842af12959ec05",
-          "deduplicated": false,
-          "local_path": "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/candidate-receipt.json",
-          "name": "candidate-receipt.json"
-        },
-        {
-          "size_bytes": 151424642,
-          "sha256": "bb9068efae42e292c5b26c44c5cbf6701387d617c8460c8053708a14e05ef32c",
-          "deduplicated": false,
-          "local_path": "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/submission.zip",
-          "name": "submission.zip",
-          "unpack_status": "unpacked"
-        }
-      ],
-      "output_files_listed": 2,
       "output_files_failed": 0,
       "data_sources": {
         "competition": [
@@ -740,86 +656,53 @@
         "models": []
       },
       "extracted_candidates": {
-        "invsqrt": [
-          {
-            "path": "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/invsqrt.kmb",
-            "sha256": "f926b359206ae809acbf7fd62ea7c4f178004359bb5292421210dd84182d5452"
-          }
-        ],
-        "dqi": [
-          {
-            "path": "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dqi.kmb",
-            "sha256": "d601314dfb34d01c33a2058148219fa518a7ec0c389f4e071dedfa78b0902799"
-          }
-        ],
-        "dfthcsos": [
-          {
-            "dir": "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos",
-            "npz_sha256": "21765733c9325c954b6ab9571a1c3ee59277f4c5d105209e652d44243246f487",
-            "angle_count": 15,
-            "angle_files": [
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
-              "downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
-            ]
-          }
-        ]
+        "invsqrt": [],
+        "dqi": [],
+        "dfthcsos": []
       }
     },
     {
-      "rank": 5,
-      "ref": "mizeroluckygall/quantum-circuits-gauge-prox-region-dqi",
-      "title": "Quantum Circuits | Gauge-Prox Region DQI",
-      "author": "Mizero Lucky Gall",
-      "last_run_time": "2026-12-17T12:01:52.167000+00:00",
-      "total_votes": 64,
-      "claimed_score": 33.592,
+      "rank": 3,
+      "ref": "youichwada/vqcc-33-64347-two-window-dqi-coset-dfthc",
+      "title": "VQCC 33 64347 Two Window DQI Coset DFTHC",
+      "author": "youich wada",
+      "last_run_time": "2026-12-18T09:13:09.907000+00:00",
+      "total_votes": 0,
+      "claimed_score": 33.64347,
       "output_status": "ok",
       "output_error": null,
-      "notebook_path": "downloads/top10/05_mizeroluckygall__quantum-circuits-gauge-prox-region-dqi/quantum-circuits-gauge-prox-region-dqi.ipynb",
-      "metadata_path": "downloads/top10/05_mizeroluckygall__quantum-circuits-gauge-prox-region-dqi/kernel-metadata.json",
-      "log_path": "downloads/top10/05_mizeroluckygall__quantum-circuits-gauge-prox-region-dqi/quantum-circuits-gauge-prox-region-dqi.log",
+      "notebook_path": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/vqcc-33-64347-two-window-dqi-coset-dfthc.ipynb",
+      "metadata_path": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/kernel-metadata.json",
+      "log_path": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/vqcc-33-64347-two-window-dqi-coset-dfthc.log",
       "output_files": [
         {
-          "size_bytes": 1206,
-          "sha256": "ab391935dcb52d74a10d7e42d2fbd9a1cfbc79002cbd4068ba48c012fcf86044",
+          "size_bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
           "deduplicated": false,
-          "local_path": "downloads/top10/05_mizeroluckygall__quantum-circuits-gauge-prox-region-dqi/output/SOURCE_CREDITS.md",
-          "name": "SOURCE_CREDITS.md"
+          "local_path": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/LICENSE",
+          "name": "LICENSE"
         },
         {
-          "size_bytes": 1066,
-          "sha256": "01073e74dd6c670ef85eda5530d69ff1653c0191b6c840ba22eaf2a18385969b",
+          "size_bytes": 24500,
+          "sha256": "c1eaf950eb99b77c28e6ae93f5027696c46c5520ec31f1f5de251750257ef6be",
           "deduplicated": false,
-          "local_path": "downloads/top10/05_mizeroluckygall__quantum-circuits-gauge-prox-region-dqi/output/SYED_ASAD_ALI_NOTICE",
-          "name": "SYED_ASAD_ALI_NOTICE"
+          "local_path": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/NOTICE",
+          "name": "NOTICE"
         },
         {
-          "size_bytes": 2095,
-          "sha256": "6b17120d6b51fb612141f92e0b40dcc61d462c53e173b84fea842af12959ec05",
-          "deduplicated": true,
-          "local_path": "downloads/top10/05_mizeroluckygall__quantum-circuits-gauge-prox-region-dqi/output/candidate-receipt.json",
-          "name": "candidate-receipt.json"
-        },
-        {
-          "size_bytes": 151424642,
-          "sha256": "bb9068efae42e292c5b26c44c5cbf6701387d617c8460c8053708a14e05ef32c",
-          "deduplicated": true,
-          "local_path": "downloads/top10/05_mizeroluckygall__quantum-circuits-gauge-prox-region-dqi/output/submission.zip",
+          "size_bytes": 184190810,
+          "sha256": "2003a71390de8a21b569df5c7ec0105a430536932f9680a57ee678173c71f867",
+          "deduplicated": false,
+          "local_path": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/submission.zip",
           "name": "submission.zip",
-          "unpack_status": "skipped_duplicate"
+          "unpack_status": "unpacked"
+        },
+        {
+          "size_bytes": 5288,
+          "sha256": "b239341a27016b999cef19696a76f11345ee454156262724a01815e18e6f399f",
+          "deduplicated": false,
+          "local_path": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/verification_sprint8.json",
+          "name": "verification_sprint8.json"
         }
       ],
       "output_files_listed": 4,
@@ -830,82 +713,593 @@
         ],
         "datasets": [],
         "kernels": [
-          "avazaku/gauge-prox-sign-copy-qrom"
+          "atakanaldemir/qcc-cost-surface-and-phase-checks",
+          "kozykappa/vqcc-33-6435605-lb-constrained-chemistry-refit"
         ],
         "models": []
       },
       "extracted_candidates": {
-        "invsqrt": [],
-        "dqi": [],
-        "dfthcsos": []
+        "invsqrt": [
+          {
+            "path": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "f926b359206ae809acbf7fd62ea7c4f178004359bb5292421210dd84182d5452"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dqi.kmb",
+            "sha256": "d692a63ab7bddb7c584bdf131248f0c9cb1e6cf816e849b16b873d7bcfc4c892"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "60c4dd240892a56f163d1c46046ea2648bf4f21447ab9b3a40c5c67e14189970",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 4,
+      "ref": "kozykappa/vqcc-33-6435605-lb-constrained-chemistry-refit",
+      "title": "VQCC | 33.6435605 LB | Constrained Chemistry Refit",
+      "author": "Kydyrbek Kozykorpesh",
+      "last_run_time": "2026-12-18T09:58:02.513000+00:00",
+      "total_votes": 63,
+      "claimed_score": 33.64356,
+      "output_status": "ok",
+      "output_error": null,
+      "notebook_path": "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/vqcc-33-6435605-lb-constrained-chemistry-refit.ipynb",
+      "metadata_path": "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/kernel-metadata.json",
+      "log_path": "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/vqcc-33-6435605-lb-constrained-chemistry-refit.log",
+      "output_files": [
+        {
+          "size_bytes": 3037,
+          "sha256": "f9b7a93bedc072b8680416634f660040d3c4ac4edcc8f23a1ab98ef3af955e7d",
+          "deduplicated": false,
+          "local_path": "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/VQCC_3364356_report.json",
+          "name": "VQCC_3364356_report.json"
+        },
+        {
+          "size_bytes": 184190908,
+          "sha256": "a2031a09f337c717f31320c9aca7d88cb49a0d258377fa044b858ff25958d898",
+          "deduplicated": false,
+          "local_path": "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        }
+      ],
+      "output_files_listed": 2,
+      "output_files_failed": 0,
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [],
+        "kernels": [
+          "manwithacat/the-real-150k-was-the-friends-we-made"
+        ],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "f926b359206ae809acbf7fd62ea7c4f178004359bb5292421210dd84182d5452"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dqi.kmb",
+            "sha256": "3792b58e1a6c5f75b97228c1a017dbc7936af6e1a56071ec7e25803474ca215f"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "0dcd8740fc245032e37ae88d4412994bc8d9c2b4135a646e22fb4536bbc965e6",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 5,
+      "ref": "manwithacat/the-real-150k-was-the-friends-we-made",
+      "title": "The Real $150K Was the Friends We Made",
+      "author": "manwithacat",
+      "last_run_time": "2026-12-18T10:46:16.573000+00:00",
+      "total_votes": 167,
+      "claimed_score": 33.64353,
+      "output_status": "ok",
+      "output_error": null,
+      "notebook_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/the-real-150k-was-the-friends-we-made.ipynb",
+      "metadata_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/kernel-metadata.json",
+      "log_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/the-real-150k-was-the-friends-we-made.log",
+      "output_files": [
+        {
+          "size_bytes": 2731,
+          "sha256": "db6b235a6a237ee9f25d35265789dbf23638844547e1c4c6d5cd6eafa20c54d7",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/check.json",
+          "name": "check.json"
+        },
+        {
+          "size_bytes": 464,
+          "sha256": "182941de73fea4b94586d4f2d2ca8879d91c90ba73a7b74a10e02a5a410db8b1",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/checks.csv",
+          "name": "checks.csv"
+        },
+        {
+          "size_bytes": 3331,
+          "sha256": "9bd2971f560ca74a7e2fadeeb1b4d70e84022182e2f79a8184ddd7ecd07abb91",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/chemistry_current_table.csv",
+          "name": "chemistry_current_table.csv"
+        },
+        {
+          "size_bytes": 335860,
+          "sha256": "56fd01524bd0ed5664645a0332c7502dba8079c269184e055642d5090cbf67a8",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/credits.csv",
+          "name": "credits.csv"
+        },
+        {
+          "size_bytes": 127989,
+          "sha256": "f99eba39c41c2fe3c4fda185d89190e16e3bd1ed796c3cc127244d4adee19355",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/credits.parquet",
+          "name": "credits.parquet"
+        },
+        {
+          "size_bytes": 999,
+          "sha256": "dc3c159394d08346012acbe706b2c7a3a750338ae26b78987bdc565d41247595",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/frontier_commentary.md",
+          "name": "frontier_commentary.md"
+        },
+        {
+          "size_bytes": 3826,
+          "sha256": "960a7b1b8087943d2d32e65cfb576f29e5362446f1acdbbc8b2f0f45cd0ad741",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/frontier_commentary_facts.json",
+          "name": "frontier_commentary_facts.json"
+        },
+        {
+          "size_bytes": 3877037,
+          "sha256": "1e23997ffe1cde1671fab9fc1ceae521b840544b8a4e361c589ea541993cc6f5",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/frontier_path.gif",
+          "name": "frontier_path.gif"
+        },
+        {
+          "size_bytes": 97863,
+          "sha256": "b670cbae50d6ff47a530b5e56da864d77dde1a5bc9bcafdf630969c93fcbdb50",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/frontier_steps.csv",
+          "name": "frontier_steps.csv"
+        },
+        {
+          "size_bytes": 1419,
+          "sha256": "988d76707d6667f5a60c090a7963e1c974424f1fdbaed6ab00014f68e40ec358",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/hedge_blend_used.json",
+          "name": "hedge_blend_used.json"
+        },
+        {
+          "size_bytes": 165,
+          "sha256": "a09acf8e9b91c2c734a173bf7a88408949ea19338d2bbe204ff3adfcbc11aca5",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/bin/kickmix-engine",
+          "name": "kickmix_engine/bin/kickmix-engine"
+        },
+        {
+          "size_bytes": 4,
+          "sha256": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/INSTALLER",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/INSTALLER"
+        },
+        {
+          "size_bytes": 44014,
+          "sha256": "fbe31bac00e67dc0ac53a383438378c3feae54e4a6b498c6de4fe9af99eb807f",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/METADATA",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/METADATA"
+        },
+        {
+          "size_bytes": 2760,
+          "sha256": "37232a8bd7eeada9c4ae8297ce79d7904f15255698262b7d91bec3ae225e6371",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/RECORD",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/RECORD"
+        },
+        {
+          "size_bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/REQUESTED",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/REQUESTED"
+        },
+        {
+          "size_bytes": 108,
+          "sha256": "adf557ca73031d306a25103bf255368f4fb776cc3b30f861cca8ed063c97069a",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/WHEEL",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/WHEEL"
+        },
+        {
+          "size_bytes": 302,
+          "sha256": "396cc3f5dcb4eb09dd9d67951b5c1c4b503bfe0195ccb344cb0c4515f61b1fa9",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/direct_url.json",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/direct_url.json"
+        },
+        {
+          "size_bytes": 57,
+          "sha256": "8aa9ab412cd9bc8bb4d79db9608c42f2dc32d25d0ceb5cbe7ae2b2e4b204a350",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/entry_points.txt",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/entry_points.txt"
+        },
+        {
+          "size_bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "deduplicated": true,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/licenses/LICENSE",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/licenses/LICENSE"
+        },
+        {
+          "size_bytes": 3812,
+          "sha256": "32796a9295bbd4cd4594055269318c9714f005f29766a0442eff93c3195c4a31",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/licenses/NOTICE",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/licenses/NOTICE"
+        },
+        {
+          "size_bytes": 38394,
+          "sha256": "40b6f131dec4098bec7453816d75aa7fc65d83516b1954f42e0965b62b72cc4e",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine-0.6.0.dist-info/sboms/kickmix-engine.cyclonedx.json",
+          "name": "kickmix_engine/kickmix_engine-0.6.0.dist-info/sboms/kickmix-engine.cyclonedx.json"
+        },
+        {
+          "size_bytes": 10986,
+          "sha256": "49be3b606d524eb11518435369c3eee68f61aa215899fcf5066958b7e1682344",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__init__.py",
+          "name": "kickmix_engine/kickmix_engine/__init__.py"
+        },
+        {
+          "size_bytes": 50,
+          "sha256": "f35124e530c67e144b61bdfca212301084982fc1408a2315f382617faa6e920f",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__main__.py",
+          "name": "kickmix_engine/kickmix_engine/__main__.py"
+        },
+        {
+          "size_bytes": 16840,
+          "sha256": "d3d9e1d0f18665f468729097d0d5ff47efaccca024cfb9c0fbaaef0787c49ae5",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/__init__.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/__init__.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 281,
+          "sha256": "2874ae1f958768782f3af9fa32805f5c24cd3257f9d6873506e8378fea5d3956",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/__main__.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/__main__.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 21484,
+          "sha256": "c9cadc46932a5b138a3b09353ec1c7db637519fd086b2b4a1347bd1a3f69cf89",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/cache.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/cache.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 30572,
+          "sha256": "cf03e1bcda11c09617c67df8304b31d891783a720312b41def8f0eecf87d038d",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/cli.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/cli.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 35235,
+          "sha256": "b403bbe94abf371b4281663afcc029c0b4bbd9ab6133b7c55e775c734fa64c66",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/dfthcsos.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/dfthcsos.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 38657,
+          "sha256": "c3e018786689a231f05c29187717248da3418ac0446f148d124e700f3acaa9f0",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/diff.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/diff.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 18039,
+          "sha256": "3ec8cad0362c6004981ac16ee4928d13d2ca5059a314cebb5be0f0266ce7f2ba",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/doctor.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/doctor.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 38768,
+          "sha256": "79f816d3d77efabf04e030e14184fff14697e488c79f38df92c487c14a286fd1",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/dqi.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/dqi.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 18424,
+          "sha256": "d43049ba213578d79a5200cd1de954f41213c7c20cf7ed39cfa3a7b6ce25fb2b",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/invsqrt.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/invsqrt.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 14478,
+          "sha256": "db41f7785f8b38735f1f13796d87cef3305a56eee27598f8d3be4689ddf058aa",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/pair.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/pair.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 41925,
+          "sha256": "30df64bf778f4755c2196183c4934e8ef834c3ae71c5bde5ce03d2f5d5f76d56",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/plugins.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/plugins.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 13145,
+          "sha256": "e3fa5ee9e9bf4cbefa83f06f64e5be2f545bbc0b784f947aa83e6b6f928360c8",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/__pycache__/resident.cpython-313.pyc",
+          "name": "kickmix_engine/kickmix_engine/__pycache__/resident.cpython-313.pyc"
+        },
+        {
+          "size_bytes": 1331192,
+          "sha256": "74e205f8120bbfdbf5b759b42c1f344c842ed8c543da127adecf4dad1cd7db5c",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/_engine.abi3.so",
+          "name": "kickmix_engine/kickmix_engine/_engine.abi3.so"
+        },
+        {
+          "size_bytes": 11617,
+          "sha256": "24a7ee06eda8dc8076197175231f473c9330112336fdfc40f9d2eeb65bb69bf2",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/cache.py",
+          "name": "kickmix_engine/kickmix_engine/cache.py"
+        },
+        {
+          "size_bytes": 20739,
+          "sha256": "70db485413cab4001dd35191380cf4b9683d17cfcc1ed319cf63120c4acf69b8",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/cli.py",
+          "name": "kickmix_engine/kickmix_engine/cli.py"
+        },
+        {
+          "size_bytes": 23154,
+          "sha256": "b53f38899e40909c90e15cf5c58d62336b60d24a6bfc1ae3a628a57c7cb97b8c",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/dfthcsos.py",
+          "name": "kickmix_engine/kickmix_engine/dfthcsos.py"
+        },
+        {
+          "size_bytes": 24434,
+          "sha256": "660ec2f766b7cbb3cb1d273a2f9679acc8ed87d44b1ddc5a6af905ebddef7000",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/diff.py",
+          "name": "kickmix_engine/kickmix_engine/diff.py"
+        },
+        {
+          "size_bytes": 10093,
+          "sha256": "6c01dbb667d061bb16dabe1d83a6a4c74e7dd2bc018803adbe27cf1a514baf40",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/doctor.py",
+          "name": "kickmix_engine/kickmix_engine/doctor.py"
+        },
+        {
+          "size_bytes": 23301,
+          "sha256": "47283f3af65341c3dc007163527e8fb3c084574f78ecc17d71a781b5970cccb5",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/dqi.py",
+          "name": "kickmix_engine/kickmix_engine/dqi.py"
+        },
+        {
+          "size_bytes": 12289,
+          "sha256": "17c92fe7a6a48a470dcc3c7398bd3021b3b19e09caf2381b02dfdc976ebfb38f",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/invsqrt.py",
+          "name": "kickmix_engine/kickmix_engine/invsqrt.py"
+        },
+        {
+          "size_bytes": 8707,
+          "sha256": "d2cc9cb8e1264dc9c857066efd5ef9cace98da5ebcd3ba6bf16aa7d5554fa191",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/pair.py",
+          "name": "kickmix_engine/kickmix_engine/pair.py"
+        },
+        {
+          "size_bytes": 25813,
+          "sha256": "30ba31785c78e42ff24d61fb4ddbc4751008b88d4f444e4b3ea804cff17cfccf",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/plugins.py",
+          "name": "kickmix_engine/kickmix_engine/plugins.py"
+        },
+        {
+          "size_bytes": 7722,
+          "sha256": "a6ff7f13c0bd6c5a95577d8a66916f3d00357f1a14f4ecc51ce838d83d0b6dbe",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/kickmix_engine/kickmix_engine/resident.py",
+          "name": "kickmix_engine/kickmix_engine/resident.py"
+        },
+        {
+          "size_bytes": 72400,
+          "sha256": "0e907956ab8966acefd4274cfeb0665e73251c7e862818bd082f9e9aeb9e14ae",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/leaderboard_summary.csv",
+          "name": "leaderboard_summary.csv"
+        },
+        {
+          "size_bytes": 3336,
+          "sha256": "8d225f30861b48d2e6c22d7bfe7f57e5595b51d6c4fa4e48d7d205a08fb820ed",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/receipt.json",
+          "name": "receipt.json"
+        },
+        {
+          "size_bytes": 151366906,
+          "sha256": "a664f9b3489ec514388b77ad5dd3ca17347a4d192f0ed9bdbde33a8db66d4d81",
+          "deduplicated": false,
+          "local_path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        }
+      ],
+      "output_files_listed": 49,
+      "output_files_failed": 0,
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "manwithacat/kickmix-fork-wheels",
+          "manwithacat/kickmix-engine-wheels",
+          "manwithacat/vqcc-apache-public-picks",
+          "manwithacat/vqcc-hedge-wizardry",
+          "manwithacat/vqcc-chemistry-negative-results"
+        ],
+        "kernels": [
+          "manwithacat/dqi-salt-check-public-frontier",
+          "manwithacat/kickmix-tools"
+        ],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "f926b359206ae809acbf7fd62ea7c4f178004359bb5292421210dd84182d5452"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dqi.kmb",
+            "sha256": "3792b58e1a6c5f75b97228c1a017dbc7936af6e1a56071ec7e25803474ca215f"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "0dcd8740fc245032e37ae88d4412994bc8d9c2b4135a646e22fb4536bbc965e6",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
       }
     },
     {
       "rank": 6,
-      "ref": "areebbb/qai-beyond-the-quantum-frontier-33-64305",
-      "title": "QAI | Beyond the Quantum Frontier | 33.64305",
+      "ref": "areebbb/qai-beyond-the-quantum-frontier-33-6435",
+      "title": "QAI | Beyond the Quantum Frontier | 33.6435",
       "author": "Areeb Ali",
-      "last_run_time": "2026-12-17T12:36:21.067000+00:00",
-      "total_votes": 126,
-      "claimed_score": 33.64305,
+      "last_run_time": "2026-12-18T07:33:09.130000+00:00",
+      "total_votes": 142,
+      "claimed_score": 33.64356,
       "output_status": "ok",
       "output_error": null,
-      "notebook_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/qai-beyond-the-quantum-frontier-33-64305.ipynb",
-      "metadata_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/kernel-metadata.json",
-      "log_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/qai-beyond-the-quantum-frontier-33-64305.log",
+      "notebook_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/qai-beyond-the-quantum-frontier-33-6435.ipynb",
+      "metadata_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/kernel-metadata.json",
+      "log_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/qai-beyond-the-quantum-frontier-33-6435.log",
       "output_files": [
         {
           "size_bytes": 11358,
           "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-          "deduplicated": false,
-          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/output/LICENSE",
+          "deduplicated": true,
+          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/LICENSE",
           "name": "LICENSE"
         },
         {
-          "size_bytes": 16607,
-          "sha256": "1a0aa98e3c4d8e40684850bc6eaf7706bc515caea0f038c11b932fc0e70bc4d8",
+          "size_bytes": 24636,
+          "sha256": "ec81d703760074f9d83c464228a30d87d2dbf5fd795a6267e8b11d73860fddfc",
           "deduplicated": false,
-          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/output/NOTICE",
+          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/NOTICE",
           "name": "NOTICE"
         },
         {
-          "size_bytes": 2095,
-          "sha256": "6b17120d6b51fb612141f92e0b40dcc61d462c53e173b84fea842af12959ec05",
-          "deduplicated": true,
-          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/output/candidate-receipt.json",
-          "name": "candidate-receipt.json"
-        },
-        {
-          "size_bytes": 42474,
-          "sha256": "efc305b366fe90204e3b1214c58e97b8b6997546c1a7124f3db0f3ba40472c08",
+          "size_bytes": 151366902,
+          "sha256": "f4c6fcd09d3a62b27de35229118c2fd656e5b25794e2e9e163260a613e0404af",
           "deduplicated": false,
-          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/output/chemistry-cost-savings.png",
-          "name": "chemistry-cost-savings.png"
-        },
-        {
-          "size_bytes": 37413,
-          "sha256": "41aabf071f580a623ded8482c183a8046599fbb003b5539761526951808b83c9",
-          "deduplicated": false,
-          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/output/decoder-gate-savings.png",
-          "name": "decoder-gate-savings.png"
-        },
-        {
-          "size_bytes": 151424642,
-          "sha256": "bb9068efae42e292c5b26c44c5cbf6701387d617c8460c8053708a14e05ef32c",
-          "deduplicated": true,
-          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/output/submission.zip",
+          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/submission.zip",
           "name": "submission.zip",
-          "unpack_status": "skipped_duplicate"
+          "unpack_status": "unpacked"
         },
         {
-          "size_bytes": 3593,
-          "sha256": "d25476d3dd572ddc379ef79ed3fe8963c86fd9886b78c0b85c5275a6da7d5539",
+          "size_bytes": 6778,
+          "sha256": "3aebf59ad1f6e2e418bfa67c0e0719f2bcec1aad6ddb093e820e8cf4e689cb96",
           "deduplicated": false,
-          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-64305/output/verification.json",
+          "local_path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/verification.json",
           "name": "verification.json"
         }
       ],
-      "output_files_listed": 7,
+      "output_files_listed": 4,
       "output_files_failed": 0,
       "data_sources": {
         "competition": [
@@ -938,55 +1332,104 @@
           "kalidenaiarys/vqcc-33-63299-lb-apex-adaptive-invsqrt-dqi",
           "varianceofx/vqcc-eight-control-inverse-shift",
           "omralinovtllama/vqcc-chemistry-refit-assignment-guard-c-u",
-          "ozertuu/google-quantum-ai-vqcc-apex-margin-search",
-          "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6390",
           "evgendvorkin/google-quantum-ai-deep-eda-with-analogies",
-          "alexchilton/33-64-lb-which-circuits-survive-private-salt",
-          "kalidenaiarys/vqcc-33-63922-lb-seven-controls-direct-dqi",
-          "atakanaldemir/qcc-cost-surface-and-phase-checks",
           "anazemcev/q26z-alder19",
+          "alexchilton/33-64-lb-which-circuits-survive-private-salt",
+          "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6436",
+          "atakanaldemir/qcc-cost-surface-and-phase-checks",
+          "kalidenaiarys/vqcc-33-64318-lb-seven-controls-dfthc-refit",
           "avazaku/gauge-prox-sign-copy-qrom",
-          "areebbb/qai-beyond-the-quantum-frontier-33-64305"
+          "ozertuu/google-quantum-ai-vqcc-apex-margin-search",
+          "kozykappa/vqcc-33-6435605-lb-constrained-chemistry-refit",
+          "areebbb/qai-beyond-the-quantum-frontier-33-6435",
+          "manwithacat/the-real-150k-was-the-friends-we-made"
         ],
         "models": []
       },
       "extracted_candidates": {
-        "invsqrt": [],
-        "dqi": [],
-        "dfthcsos": []
+        "invsqrt": [
+          {
+            "path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "f926b359206ae809acbf7fd62ea7c4f178004359bb5292421210dd84182d5452"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dqi.kmb",
+            "sha256": "3792b58e1a6c5f75b97228c1a017dbc7936af6e1a56071ec7e25803474ca215f"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "d0911166d9b66be378e72072ec42b1cf3c6673b69fd52d84d7bf1c4c19f9c329",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
       }
     },
     {
       "rank": 7,
-      "ref": "banany338/vqcc-33-643-explained-circuits-costs-lineage",
-      "title": "VQCC 33.643 Explained: Circuits, Costs, Lineage",
-      "author": "banany338",
-      "last_run_time": "2026-12-17T12:09:25.807000+00:00",
-      "total_votes": 1,
-      "claimed_score": 33.643,
+      "ref": "mizeroluckygall/quantum-circuits-friends-best-public-picks-fast",
+      "title": "Quantum Circuits | Friends Best Public Picks Fast",
+      "author": "Mizero Lucky Gall",
+      "last_run_time": "2026-12-18T07:18:53.943000+00:00",
+      "total_votes": 68,
+      "claimed_score": 33.64305,
       "output_status": "ok",
       "output_error": null,
-      "notebook_path": "downloads/top10/07_banany338__vqcc-33-643-explained-circuits-costs-lineage/vqcc-33-643-explained-circuits-costs-lineage.ipynb",
-      "metadata_path": "downloads/top10/07_banany338__vqcc-33-643-explained-circuits-costs-lineage/kernel-metadata.json",
-      "log_path": "downloads/top10/07_banany338__vqcc-33-643-explained-circuits-costs-lineage/vqcc-33-643-explained-circuits-costs-lineage.log",
+      "notebook_path": "downloads/top10/07_mizeroluckygall__quantum-circuits-friends-best-public-picks-fast/quantum-circuits-friends-best-public-picks-fast.ipynb",
+      "metadata_path": "downloads/top10/07_mizeroluckygall__quantum-circuits-friends-best-public-picks-fast/kernel-metadata.json",
+      "log_path": "downloads/top10/07_mizeroluckygall__quantum-circuits-friends-best-public-picks-fast/quantum-circuits-friends-best-public-picks-fast.log",
       "output_files": [
         {
-          "size_bytes": 2095,
-          "sha256": "6b17120d6b51fb612141f92e0b40dcc61d462c53e173b84fea842af12959ec05",
-          "deduplicated": true,
-          "local_path": "downloads/top10/07_banany338__vqcc-33-643-explained-circuits-costs-lineage/output/candidate-receipt.json",
-          "name": "candidate-receipt.json"
+          "size_bytes": 1416,
+          "sha256": "223dcd853f57d7baa7e4a661153639410cd8e53a5cf45d9e10bfee6a7dd863af",
+          "deduplicated": false,
+          "local_path": "downloads/top10/07_mizeroluckygall__quantum-circuits-friends-best-public-picks-fast/output/SOURCE_CREDITS.md",
+          "name": "SOURCE_CREDITS.md"
         },
         {
-          "size_bytes": 151424642,
-          "sha256": "bb9068efae42e292c5b26c44c5cbf6701387d617c8460c8053708a14e05ef32c",
+          "size_bytes": 1066,
+          "sha256": "01073e74dd6c670ef85eda5530d69ff1653c0191b6c840ba22eaf2a18385969b",
+          "deduplicated": false,
+          "local_path": "downloads/top10/07_mizeroluckygall__quantum-circuits-friends-best-public-picks-fast/output/SYED_ASAD_ALI_NOTICE",
+          "name": "SYED_ASAD_ALI_NOTICE"
+        },
+        {
+          "size_bytes": 2710,
+          "sha256": "ca6799e6c92d2fa00c09be017346217108614d997bb881a0463b5c6801885145",
+          "deduplicated": false,
+          "local_path": "downloads/top10/07_mizeroluckygall__quantum-circuits-friends-best-public-picks-fast/output/source_check.json",
+          "name": "source_check.json"
+        },
+        {
+          "size_bytes": 151366902,
+          "sha256": "f4c6fcd09d3a62b27de35229118c2fd656e5b25794e2e9e163260a613e0404af",
           "deduplicated": true,
-          "local_path": "downloads/top10/07_banany338__vqcc-33-643-explained-circuits-costs-lineage/output/submission.zip",
+          "local_path": "downloads/top10/07_mizeroluckygall__quantum-circuits-friends-best-public-picks-fast/output/submission.zip",
           "name": "submission.zip",
           "unpack_status": "skipped_duplicate"
         }
       ],
-      "output_files_listed": 2,
+      "output_files_listed": 4,
       "output_files_failed": 0,
       "data_sources": {
         "competition": [
@@ -994,8 +1437,7 @@
         ],
         "datasets": [],
         "kernels": [
-          "anazemcev/q26z-alder19",
-          "avazaku/gauge-prox-sign-copy-qrom"
+          "manwithacat/the-real-150k-was-the-friends-we-made"
         ],
         "models": []
       },
@@ -1007,288 +1449,30 @@
     },
     {
       "rank": 8,
-      "ref": "anazemcev/q26z-alder19",
-      "title": "q26z-alder19",
-      "author": "Artem1410",
-      "last_run_time": "2026-12-17T09:54:37.790000+00:00",
-      "total_votes": 6,
-      "claimed_score": null,
+      "ref": "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6436",
+      "title": "QCC | Past the One-Norm Kink | LB 33.6436",
+      "author": "goodpjw2008",
+      "last_run_time": "2026-12-18T08:40:44.573000+00:00",
+      "total_votes": 103,
+      "claimed_score": 33.592184,
       "output_status": "ok",
       "output_error": null,
-      "notebook_path": "downloads/top10/08_anazemcev__q26z-alder19/q26z-alder19.ipynb",
-      "metadata_path": "downloads/top10/08_anazemcev__q26z-alder19/kernel-metadata.json",
-      "log_path": "downloads/top10/08_anazemcev__q26z-alder19/q26z-alder19.log",
+      "notebook_path": "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/qcc-past-the-one-norm-kink-lb-33-6436.ipynb",
+      "metadata_path": "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/kernel-metadata.json",
+      "log_path": "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/qcc-past-the-one-norm-kink-lb-33-6436.log",
       "output_files": [
         {
-          "size_bytes": 11358,
-          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-          "deduplicated": true,
-          "local_path": "downloads/top10/08_anazemcev__q26z-alder19/output/LICENSE",
-          "name": "LICENSE"
+          "size_bytes": 6917,
+          "sha256": "f994eefeb3f28c72c99df265bb21fadca3791c18e8ca438dd82e249196b20587",
+          "deduplicated": false,
+          "local_path": "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/receipt.json",
+          "name": "receipt.json"
         },
         {
-          "size_bytes": 6112,
-          "sha256": "0e2479b8baf617bb180108ef0df853b604717c79737e5bf9d186b800e3e61f15",
+          "size_bytes": 151366902,
+          "sha256": "3541e857d6bfed376700e88c48b39934354324a2f43bdf9c74ea15946e77cb9e",
           "deduplicated": false,
-          "local_path": "downloads/top10/08_anazemcev__q26z-alder19/output/NOTICE",
-          "name": "NOTICE"
-        },
-        {
-          "size_bytes": 2611,
-          "sha256": "d0f7c882671c14857d78304475109449e2d89551c7ab9bec3dde2d8de78bba7e",
-          "deduplicated": false,
-          "local_path": "downloads/top10/08_anazemcev__q26z-alder19/output/braid_receipt.json",
-          "name": "braid_receipt.json"
-        },
-        {
-          "size_bytes": 1151,
-          "sha256": "97c2bbe76228994e369932bcf6f6bfcf09bf2446cee8a838497320c62441f463",
-          "deduplicated": false,
-          "local_path": "downloads/top10/08_anazemcev__q26z-alder19/output/guard.json",
-          "name": "guard.json"
-        },
-        {
-          "size_bytes": 2192,
-          "sha256": "267a7c6aeee03511b673eb84ccbab22b5b3de3478460f2b3657c98dc93b8cbdd",
-          "deduplicated": false,
-          "local_path": "downloads/top10/08_anazemcev__q26z-alder19/output/sources.json",
-          "name": "sources.json"
-        },
-        {
-          "size_bytes": 184256653,
-          "sha256": "768ecd490f2ab492f875fb417cf1453f580b3e8f21232c7b78123e6105c64ed2",
-          "deduplicated": false,
-          "local_path": "downloads/top10/08_anazemcev__q26z-alder19/output/submission.zip",
-          "name": "submission.zip",
-          "unpack_status": "unpacked"
-        },
-        {
-          "size_bytes": 4793,
-          "sha256": "e458e1a36e01a51fbf1e559ba3bd3c343cd52f69218dd7ee8e012f8bb00afe7b",
-          "deduplicated": false,
-          "local_path": "downloads/top10/08_anazemcev__q26z-alder19/output/validation.json",
-          "name": "validation.json"
-        }
-      ],
-      "output_files_listed": 7,
-      "output_files_failed": 0,
-      "data_sources": {
-        "competition": [
-          "google-verifiable-quantum-circuit-compilation"
-        ],
-        "datasets": [
-          "manwithacat/vqcc-apache-public-circuits"
-        ],
-        "kernels": [],
-        "models": []
-      },
-      "extracted_candidates": {
-        "invsqrt": [
-          {
-            "path": "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/invsqrt.kmb",
-            "sha256": "6b16f16c14ab09c82b6d56599533333712c185999ef8c1c5e6fe69af9dc88864"
-          }
-        ],
-        "dqi": [
-          {
-            "path": "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dqi.kmb",
-            "sha256": "d601314dfb34d01c33a2058148219fa518a7ec0c389f4e071dedfa78b0902799"
-          }
-        ],
-        "dfthcsos": [
-          {
-            "dir": "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos",
-            "npz_sha256": "2b75c0d252b663c5230e5966c07f51e842f88ead119eb51071d7ae7144e05556",
-            "angle_count": 15,
-            "angle_files": [
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
-              "downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "rank": 9,
-      "ref": "atakanaldemir/qcc-cost-surface-and-phase-checks",
-      "title": "QCC: Cost Surface and Phase Checks",
-      "author": "Atakan Aldemir",
-      "last_run_time": "2026-12-17T09:06:57.257000+00:00",
-      "total_votes": 35,
-      "claimed_score": null,
-      "output_status": "ok",
-      "output_error": null,
-      "notebook_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/qcc-cost-surface-and-phase-checks.ipynb",
-      "metadata_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/kernel-metadata.json",
-      "log_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/qcc-cost-surface-and-phase-checks.log",
-      "output_files": [
-        {
-          "size_bytes": 11358,
-          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
-          "deduplicated": true,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/LICENSE",
-          "name": "LICENSE"
-        },
-        {
-          "size_bytes": 10167,
-          "sha256": "8a129682948e73d8f06b58fc54168c5c42650a18078f4ae5fbacf86d90356864",
-          "deduplicated": false,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/NOTICE",
-          "name": "NOTICE"
-        },
-        {
-          "size_bytes": 1554,
-          "sha256": "9d8832ca1cc39147ecb56a7f9beb583895d7f0111b3961ab6003828b7bd0078b",
-          "deduplicated": false,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/dfthcsos-alternate-full.json",
-          "name": "dfthcsos-alternate-full.json"
-        },
-        {
-          "size_bytes": 1555,
-          "sha256": "a61a675c53385437ac41d9d5a3d8ed397ddf94335e290b0dd2330cbceae0c5f0",
-          "deduplicated": false,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/dfthcsos-full.json",
-          "name": "dfthcsos-full.json"
-        },
-        {
-          "size_bytes": 1095,
-          "sha256": "e0241e1cdfb72c627495e4fa3af5e3719b0ac6d916f32392f8ac3e5331a7bf85",
-          "deduplicated": false,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/dqi-alternate-full.json",
-          "name": "dqi-alternate-full.json"
-        },
-        {
-          "size_bytes": 1090,
-          "sha256": "21d689c34eab078a1017193d7f8272912fe0050f226b80d693ed5e881a79d6c7",
-          "deduplicated": false,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/dqi-full.json",
-          "name": "dqi-full.json"
-        },
-        {
-          "size_bytes": 566,
-          "sha256": "66ff0de6a375eab10b8742f75e1cd506e9d6a3b643909728e48f2b693f0efd72",
-          "deduplicated": false,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/invsqrt-alternate-full.json",
-          "name": "invsqrt-alternate-full.json"
-        },
-        {
-          "size_bytes": 566,
-          "sha256": "60b3ab4c60fbaf2aa5b7dd9af992ec16510fba04c8fd90e61c51c4b4afa27cfc",
-          "deduplicated": false,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/invsqrt-full.json",
-          "name": "invsqrt-full.json"
-        },
-        {
-          "size_bytes": 11936,
-          "sha256": "a0e94c4ed7f14a6f22c908b123e7849e176f2fee7f5bfa0db12b95f22c5d3dfc",
-          "deduplicated": false,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/release_audit.json",
-          "name": "release_audit.json"
-        },
-        {
-          "size_bytes": 167519506,
-          "sha256": "c32d39e48282fa53a0950872d2f05a96e5a56529c6b3acd23431df3ba524bd37",
-          "deduplicated": false,
-          "local_path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/submission.zip",
-          "name": "submission.zip",
-          "unpack_status": "unpacked"
-        }
-      ],
-      "output_files_listed": 10,
-      "output_files_failed": 0,
-      "data_sources": {
-        "competition": [
-          "google-verifiable-quantum-circuit-compilation"
-        ],
-        "datasets": [
-          "",
-          "",
-          ""
-        ],
-        "kernels": [
-          "kalidenaiarys/vqcc-verified-circuit-refinement-33-62699-lb",
-          "maoxin123/qcc-33-632-3-220-ccx-chemistry-loader"
-        ],
-        "models": []
-      },
-      "extracted_candidates": {
-        "invsqrt": [
-          {
-            "path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/invsqrt.kmb",
-            "sha256": "f926b359206ae809acbf7fd62ea7c4f178004359bb5292421210dd84182d5452"
-          }
-        ],
-        "dqi": [
-          {
-            "path": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dqi.kmb",
-            "sha256": "e24f98be90451fdf6f7a60732d029b47a27f02b6c07ff32382e66dc9e084a27e"
-          }
-        ],
-        "dfthcsos": [
-          {
-            "dir": "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos",
-            "npz_sha256": "3097f3970f07e8397c04bab05a3a49ca51cfaa5b98d54dd2a381385ca2ea72f2",
-            "angle_count": 15,
-            "angle_files": [
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
-              "downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "rank": 10,
-      "ref": "kozykappa/vqcc-33-64305-lb-chemistry-refit-5-815e-6",
-      "title": "VQCC | 33.64305 LB | Chemistry Refit +5.815e-6",
-      "author": "Kydyrbek Kozykorpesh",
-      "last_run_time": "2026-12-17T12:27:09.223000+00:00",
-      "total_votes": 108,
-      "claimed_score": 33.64305,
-      "output_status": "ok",
-      "output_error": null,
-      "notebook_path": "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/vqcc-33-64305-lb-chemistry-refit-5-815e-6.ipynb",
-      "metadata_path": "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/kernel-metadata.json",
-      "log_path": "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/vqcc-33-64305-lb-chemistry-refit-5-815e-6.log",
-      "output_files": [
-        {
-          "size_bytes": 2566,
-          "sha256": "7f7bcd518eab41406f0e00e701ab45e57d6888856c21e09037ed88b71d0cee92",
-          "deduplicated": false,
-          "local_path": "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/VQCC_3364305_report.json",
-          "name": "VQCC_3364305_report.json"
-        },
-        {
-          "size_bytes": 184182859,
-          "sha256": "928493f4e1f9370f1bc0ea4d505e2d36cd7e5cb4335eff33f84a3c65369364ae",
-          "deduplicated": false,
-          "local_path": "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/submission.zip",
+          "local_path": "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/submission.zip",
           "name": "submission.zip",
           "unpack_status": "unpacked"
         }
@@ -1299,46 +1483,242 @@
         "competition": [
           "google-verifiable-quantum-circuit-compilation"
         ],
-        "datasets": [],
+        "datasets": [
+          "konradbhopenottaken/qcc-light-mu-selector-dqi",
+          "ozertuu/quantum-sim-linalg-cache",
+          "aaronflouro/vqcc-33-62172-bundle"
+        ],
         "kernels": [
-          "avazaku/gauge-prox-sign-copy-qrom"
+          "manwithacat/the-real-150k-was-the-friends-we-made",
+          "mizeroluckygall/quantum-circuits-friends-best-public-picks-fast",
+          "areebbb/qai-beyond-the-quantum-frontier-33-6435"
         ],
         "models": []
       },
       "extracted_candidates": {
         "invsqrt": [
           {
-            "path": "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/invsqrt.kmb",
+            "path": "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/invsqrt.kmb",
             "sha256": "f926b359206ae809acbf7fd62ea7c4f178004359bb5292421210dd84182d5452"
           }
         ],
         "dqi": [
           {
-            "path": "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dqi.kmb",
-            "sha256": "d601314dfb34d01c33a2058148219fa518a7ec0c389f4e071dedfa78b0902799"
+            "path": "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dqi.kmb",
+            "sha256": "3792b58e1a6c5f75b97228c1a017dbc7936af6e1a56071ec7e25803474ca215f"
           }
         ],
         "dfthcsos": [
           {
-            "dir": "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos",
-            "npz_sha256": "e6984b4a57882ac0bbbfe8cc5bd08cd8b9f196714688770ce0efdb4a4f190b02",
+            "dir": "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "d0911166d9b66be378e72072ec42b1cf3c6673b69fd52d84d7bf1c4c19f9c329",
             "angle_count": 15,
             "angle_files": [
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
-              "downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "rank": 9,
+      "ref": "fhjzwh/qai-beyond-the-quantum-frontier-33-64356",
+      "title": "QAI | Beyond the Quantum Frontier | 33.64356",
+      "author": "naminorin",
+      "last_run_time": "2026-12-18T08:35:53.097000+00:00",
+      "total_votes": 0,
+      "claimed_score": 33.64356,
+      "output_status": "ok",
+      "output_error": null,
+      "notebook_path": "downloads/top10/09_fhjzwh__qai-beyond-the-quantum-frontier-33-64356/qai-beyond-the-quantum-frontier-33-64356.ipynb",
+      "metadata_path": "downloads/top10/09_fhjzwh__qai-beyond-the-quantum-frontier-33-64356/kernel-metadata.json",
+      "log_path": "downloads/top10/09_fhjzwh__qai-beyond-the-quantum-frontier-33-64356/qai-beyond-the-quantum-frontier-33-64356.log",
+      "output_files": [
+        {
+          "size_bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "deduplicated": true,
+          "local_path": "downloads/top10/09_fhjzwh__qai-beyond-the-quantum-frontier-33-64356/output/LICENSE",
+          "name": "LICENSE"
+        },
+        {
+          "size_bytes": 24636,
+          "sha256": "ec81d703760074f9d83c464228a30d87d2dbf5fd795a6267e8b11d73860fddfc",
+          "deduplicated": true,
+          "local_path": "downloads/top10/09_fhjzwh__qai-beyond-the-quantum-frontier-33-64356/output/NOTICE",
+          "name": "NOTICE"
+        },
+        {
+          "size_bytes": 151366902,
+          "sha256": "f4c6fcd09d3a62b27de35229118c2fd656e5b25794e2e9e163260a613e0404af",
+          "deduplicated": true,
+          "local_path": "downloads/top10/09_fhjzwh__qai-beyond-the-quantum-frontier-33-64356/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "skipped_duplicate"
+        },
+        {
+          "size_bytes": 6778,
+          "sha256": "3aebf59ad1f6e2e418bfa67c0e0719f2bcec1aad6ddb093e820e8cf4e689cb96",
+          "deduplicated": true,
+          "local_path": "downloads/top10/09_fhjzwh__qai-beyond-the-quantum-frontier-33-64356/output/verification.json",
+          "name": "verification.json"
+        }
+      ],
+      "output_files_listed": 4,
+      "output_files_failed": 0,
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [
+          "prvsiyan/vqcc-verified-best-of-circuits-1106a",
+          "heliosli/qcc-circuits-live",
+          "maoxin123/qcc-dqi-392k-toffoli-decoder",
+          "syed3000/vqcc-own-circuit-portfolio",
+          "manwithacat/vqcc-apache-public-circuits"
+        ],
+        "kernels": [
+          "maoxin123/qcc-v25-coded-word-chemistry",
+          "atakanaldemir/qcc-gap-3-residue-repair-and-c43-native-compiler",
+          "mizeroluckygall/quantum-circuits-28-06-stack-4028-chemistry",
+          "atakanaldemir/qcc-terminal-readout-and-phase-folds",
+          "maoxin123/qcc-v27-a-44-qubit-invsqrt-on-the-28-09-frontier",
+          "asteriospanoras/qcc-28-18084-could-be-top-1-public-try-it",
+          "boristown/vqcc-33-102-lb-dag-splicing-visual-guide",
+          "leotang09/vqcc-t7421-submission",
+          "mizeroluckygall/qcc-chemistry-37q-invsqrt",
+          "maoxin123/qcc-33-314-37-qubit-invsqrt-at-60-639",
+          "konradbhopenottaken/qcc-best-per-task-merge-lb-33-31051",
+          "goodpjw2008/qcc-shorter-chemistry-loaders-lb-33-62285",
+          "manwithacat/vqcc-hedge-wizardry-notebook",
+          "dennis6886/quantum-circuits-21-37712-fused-dqi-reproduction",
+          "kalidenaiarys/vqcc-verified-circuit-refinement-33-62699-lb",
+          "lightningv08/33-63281-inverse-sqrt-9-masks-phase-reuse",
+          "kalidenaiarys/vqcc-33-63299-lb-apex-adaptive-invsqrt-dqi",
+          "varianceofx/vqcc-eight-control-inverse-shift",
+          "omralinovtllama/vqcc-chemistry-refit-assignment-guard-c-u",
+          "evgendvorkin/google-quantum-ai-deep-eda-with-analogies",
+          "anazemcev/q26z-alder19",
+          "alexchilton/33-64-lb-which-circuits-survive-private-salt",
+          "goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6436",
+          "atakanaldemir/qcc-cost-surface-and-phase-checks",
+          "kalidenaiarys/vqcc-33-64318-lb-seven-controls-dfthc-refit",
+          "avazaku/gauge-prox-sign-copy-qrom",
+          "ozertuu/google-quantum-ai-vqcc-apex-margin-search",
+          "kozykappa/vqcc-33-6435605-lb-constrained-chemistry-refit",
+          "manwithacat/the-real-150k-was-the-friends-we-made",
+          "areebbb/qai-beyond-the-quantum-frontier-33-6435"
+        ],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [],
+        "dqi": [],
+        "dfthcsos": []
+      }
+    },
+    {
+      "rank": 10,
+      "ref": "avazaku/matched-decoder-costs-with-gauge-prox-chemistry",
+      "title": "Matched Decoder Costs with Gauge-Prox Chemistry",
+      "author": "Sargis Khachatryan",
+      "last_run_time": "2026-12-18T09:23:57.847000+00:00",
+      "total_votes": 0,
+      "claimed_score": 33.983,
+      "output_status": "ok",
+      "output_error": null,
+      "notebook_path": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/matched-decoder-costs-with-gauge-prox-chemistry.ipynb",
+      "metadata_path": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/kernel-metadata.json",
+      "log_path": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/matched-decoder-costs-with-gauge-prox-chemistry.log",
+      "output_files": [
+        {
+          "size_bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "deduplicated": true,
+          "local_path": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/LICENSE",
+          "name": "LICENSE"
+        },
+        {
+          "size_bytes": 65059,
+          "sha256": "10d946e9d886aac5f6c05705949b7c97dc18e9a9c222d1971451187e87c12c1d",
+          "deduplicated": false,
+          "local_path": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/NOTICE",
+          "name": "NOTICE"
+        },
+        {
+          "size_bytes": 2095,
+          "sha256": "5b4f674852aaaca3dd7e879627594bdacb95f774493859f62877a7d18c3cb1d2",
+          "deduplicated": false,
+          "local_path": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/candidate-receipt.json",
+          "name": "candidate-receipt.json"
+        },
+        {
+          "size_bytes": 151421240,
+          "sha256": "d3b57aba8fd4c3f827cc9262347ff61c0069774131f55afd377e21237a8b5379",
+          "deduplicated": false,
+          "local_path": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/submission.zip",
+          "name": "submission.zip",
+          "unpack_status": "unpacked"
+        }
+      ],
+      "output_files_listed": 4,
+      "output_files_failed": 0,
+      "data_sources": {
+        "competition": [
+          "google-verifiable-quantum-circuit-compilation"
+        ],
+        "datasets": [],
+        "kernels": [],
+        "models": []
+      },
+      "extracted_candidates": {
+        "invsqrt": [
+          {
+            "path": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/invsqrt.kmb",
+            "sha256": "f926b359206ae809acbf7fd62ea7c4f178004359bb5292421210dd84182d5452"
+          }
+        ],
+        "dqi": [
+          {
+            "path": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dqi.kmb",
+            "sha256": "3792b58e1a6c5f75b97228c1a017dbc7936af6e1a56071ec7e25803474ca215f"
+          }
+        ],
+        "dfthcsos": [
+          {
+            "dir": "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos",
+            "npz_sha256": "21765733c9325c954b6ab9571a1c3ee59277f4c5d105209e652d44243246f487",
+            "angle_count": 15,
+            "angle_files": [
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_0.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_1.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_2.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_3.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_4.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_5.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_6.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_7.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_8.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_9.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_10.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_11.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_12.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_13.kmb",
+              "downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos/angle_k_14.kmb"
             ]
           }
         ]

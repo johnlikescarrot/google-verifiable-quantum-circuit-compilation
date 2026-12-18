@@ -1,15 +1,23 @@
 # Top-10 Kaggle Entries Analysis Report
 
 - **Competition:** `google-verifiable-quantum-circuit-compilation` (`competitionId=161954`)
-- **Analyzed (UTC):** `2026-12-17T12:51:46.577313+00:00`
+- **Analyzed (UTC):** `2026-12-18T12:29:43.767976+00:00`
 - **Entries Analyzed:** `10`
 - **Harvest coverage:** KNOWN GAPS — do not describe this as an all-files download.
-  - datasets/cosmorin/quantum-sim-linalg-cache-v113: skipped_budget.
-  - datasets/prvsiyan/vqcc-verified-best-of-circuits-1106a: skipped_budget.
+  - datasets/manwithacat/vqcc-apache-public-picks: skipped_time_budget.
+  - datasets/manwithacat/vqcc-hedge-wizardry: skipped_time_budget.
+  - datasets/manwithacat/vqcc-chemistry-negative-results: skipped_time_budget.
+  - datasets/prvsiyan/vqcc-verified-best-of-circuits-1106a: skipped_time_budget.
+  - datasets/heliosli/qcc-circuits-live: skipped_time_budget.
+  - datasets/maoxin123/qcc-dqi-392k-toffoli-decoder: skipped_time_budget.
   - datasets/syed3000/vqcc-own-circuit-portfolio: skipped_time_budget.
   - datasets/manwithacat/vqcc-apache-public-circuits: skipped_time_budget.
-  - kernels/prvsiyan/verifier-guided-quantum-circuit-optimization: skipped_time_budget.
-  - kernels/cosmorin/pinned-v26-chemistry-bundle-byte-identical: skipped_time_budget.
+  - datasets/konradbhopenottaken/qcc-light-mu-selector-dqi: skipped_time_budget.
+  - datasets/ozertuu/quantum-sim-linalg-cache: skipped_limit.
+  - datasets/aaronflouro/vqcc-33-62172-bundle: skipped_limit.
+  - kernels/atakanaldemir/qcc-cost-surface-and-phase-checks: skipped_time_budget.
+  - kernels/manwithacat/dqi-salt-check-public-frontier: skipped_time_budget.
+  - kernels/manwithacat/kickmix-tools: skipped_time_budget.
   - kernels/maoxin123/qcc-v25-coded-word-chemistry: skipped_time_budget.
   - kernels/atakanaldemir/qcc-gap-3-residue-repair-and-c43-native-compiler: skipped_time_budget.
   - kernels/mizeroluckygall/quantum-circuits-28-06-stack-4028-chemistry: skipped_time_budget.
@@ -19,7 +27,7 @@
   - kernels/boristown/vqcc-33-102-lb-dag-splicing-visual-guide: skipped_time_budget.
   - kernels/leotang09/vqcc-t7421-submission: skipped_time_budget.
   - kernels/mizeroluckygall/qcc-chemistry-37q-invsqrt: skipped_time_budget.
-  - kernels/maoxin123/qcc-33-314-37-qubit-invsqrt-at-60-639: skipped_time_budget.
+  - kernels/maoxin123/qcc-33-314-37-qubit-invsqrt-at-60-639: skipped_limit.
   - kernels/konradbhopenottaken/qcc-best-per-task-merge-lb-33-31051: skipped_limit.
   - kernels/goodpjw2008/qcc-shorter-chemistry-loaders-lb-33-62285: skipped_limit.
   - kernels/manwithacat/vqcc-hedge-wizardry-notebook: skipped_limit.
@@ -29,15 +37,15 @@
   - kernels/kalidenaiarys/vqcc-33-63299-lb-apex-adaptive-invsqrt-dqi: skipped_limit.
   - kernels/varianceofx/vqcc-eight-control-inverse-shift: skipped_limit.
   - kernels/omralinovtllama/vqcc-chemistry-refit-assignment-guard-c-u: skipped_limit.
-  - kernels/ozertuu/google-quantum-ai-vqcc-apex-margin-search: skipped_limit.
-  - kernels/goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6390: skipped_limit.
   - kernels/evgendvorkin/google-quantum-ai-deep-eda-with-analogies: skipped_limit.
+  - kernels/anazemcev/q26z-alder19: skipped_limit.
   - kernels/alexchilton/33-64-lb-which-circuits-survive-private-salt: skipped_limit.
-  - kernels/kalidenaiarys/vqcc-33-63922-lb-seven-controls-direct-dqi: skipped_limit.
-  - kernels/maoxin123/qcc-33-632-3-220-ccx-chemistry-loader: skipped_limit.
-- **Best Public Claimed Score:** `33.64305`
+  - kernels/kalidenaiarys/vqcc-33-64318-lb-seven-controls-dfthc-refit: skipped_limit.
+  - kernels/avazaku/gauge-prox-sign-copy-qrom: skipped_limit.
+  - kernels/ozertuu/google-quantum-ai-vqcc-apex-margin-search: skipped_limit.
+- **Best Public Claimed Score:** `33.98300`
 - **Target Private SOTA Score:** `> 35.66331`
-- **Required Product Cost-Ratio Multiplier:** `1.1912x` (**`+19.12%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
+- **Required Product Cost-Ratio Multiplier:** `1.1558x` (**`+15.58%`** combined across `invsqrt`, `dqi`, `dfthcsos`)
 
 ---
 
@@ -59,134 +67,131 @@ $$\text{GM} = \left(\frac{C_{\text{ref, invsqrt}}}{C_{\text{invsqrt}}} \cdot \fr
 
 | Rank | Kernel (`owner/slug`) | Claimed Score | Output Status | Votes | Output Files | Candidates (`inv`/`dqi`/`dft`) | Key Techniques |
 |---:|---|---:|---|---:|---:|---|---|
-| 1 | `cosmorin/how-to-reach-33-63922-in-quantum-direct-dqi` | 33.63922 | `ok` | 0 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 2 | `cosmorin/how-to-reach-33-63922-in-quantum-milestone` | 33.63922 | `ok` | 2 | 0 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 3 | `cosmorin/how-to-reach-33-63922-in-quantum-reader-q-a` | 33.63922 | `ok` | 2 | 0 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 4 | `avazaku/gauge-prox-sign-copy-qrom` | N/A | `ok` | 38 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 5 | `mizeroluckygall/quantum-circuits-gauge-prox-region-dqi` | 33.59200 | `ok` | 64 | 4 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 6 | `areebbb/qai-beyond-the-quantum-frontier-33-64305` | 33.64305 | `ok` | 126 | 7 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 7 | `banany338/vqcc-33-643-explained-circuits-costs-lineage` | 33.64300 | `ok` | 1 | 2 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 8 | `anazemcev/q26z-alder19` | N/A | `ok` | 6 | 7 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 9 | `atakanaldemir/qcc-cost-surface-and-phase-checks` | N/A | `ok` | 35 | 10 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
-| 10 | `kozykappa/vqcc-33-64305-lb-chemistry-refit-5-815e-6` | 33.64305 | `ok` | 108 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 1 | `cosmorin/11-94676-busyaprime-public-verified-lab-x-glm-5-4` | 11.94676 | `ok` | 0 | 0 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 2 | `katsudonchan/road-to-259th-33-64356-quantum-verified-lab` | 33.64356 | `ok` | 6 | 0 | 0 / 0 / 0 | gauge rotation / one-norm refit, fused / Schur / MBUC DQI, private-salt / tightness audit |
+| 3 | `youichwada/vqcc-33-64347-two-window-dqi-coset-dfthc` | 33.64347 | `ok` | 0 | 4 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 4 | `kozykappa/vqcc-33-6435605-lb-constrained-chemistry-refit` | 33.64356 | `ok` | 63 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 5 | `manwithacat/the-real-150k-was-the-friends-we-made` | 33.64353 | `ok` | 167 | 49 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 6 | `areebbb/qai-beyond-the-quantum-frontier-33-6435` | 33.64356 | `ok` | 142 | 4 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 7 | `mizeroluckygall/quantum-circuits-friends-best-public-picks-fast` | 33.64305 | `ok` | 68 | 4 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 8 | `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6436` | 33.59218 | `ok` | 103 | 2 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 9 | `fhjzwh/qai-beyond-the-quantum-frontier-33-64356` | 33.64356 | `ok` | 0 | 4 | 0 / 0 / 0 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
+| 10 | `avazaku/matched-decoder-costs-with-gauge-prox-chemistry` | 33.98300 | `ok` | 0 | 4 | 1 / 1 / 1 | minimax / LP rotation tuning, qubit compaction / wire reuse, gauge rotation / one-norm refit |
 
 ---
 
 ## 3. Unique Candidate Artifacts & Deduplication Summary
 
-### `invsqrt` (3 unique SHA-256 artifact(s))
-- `8dddc177d4af...` referenced by: `cosmorin/how-to-reach-33-63922-in-quantum-direct-dqi`
-- `f926b359206a...` referenced by: `avazaku/gauge-prox-sign-copy-qrom`, `atakanaldemir/qcc-cost-surface-and-phase-checks`, `kozykappa/vqcc-33-64305-lb-chemistry-refit-5-815e-6`
-- `6b16f16c14ab...` referenced by: `anazemcev/q26z-alder19`
+### `invsqrt` (1 unique SHA-256 artifact(s))
+- `f926b359206a...` referenced by: `youichwada/vqcc-33-64347-two-window-dqi-coset-dfthc`, `kozykappa/vqcc-33-6435605-lb-constrained-chemistry-refit`, `manwithacat/the-real-150k-was-the-friends-we-made`, `areebbb/qai-beyond-the-quantum-frontier-33-6435`, `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6436`, `avazaku/matched-decoder-costs-with-gauge-prox-chemistry`
 
-### `dqi` (3 unique SHA-256 artifact(s))
-- `6c718bf4dc78...` referenced by: `cosmorin/how-to-reach-33-63922-in-quantum-direct-dqi`
-- `d601314dfb34...` referenced by: `avazaku/gauge-prox-sign-copy-qrom`, `anazemcev/q26z-alder19`, `kozykappa/vqcc-33-64305-lb-chemistry-refit-5-815e-6`
-- `e24f98be9045...` referenced by: `atakanaldemir/qcc-cost-surface-and-phase-checks`
+### `dqi` (2 unique SHA-256 artifact(s))
+- `d692a63ab7bd...` referenced by: `youichwada/vqcc-33-64347-two-window-dqi-coset-dfthc`
+- `3792b58e1a6c...` referenced by: `kozykappa/vqcc-33-6435605-lb-constrained-chemistry-refit`, `manwithacat/the-real-150k-was-the-friends-we-made`, `areebbb/qai-beyond-the-quantum-frontier-33-6435`, `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6436`, `avazaku/matched-decoder-costs-with-gauge-prox-chemistry`
 
-### `dfthcsos` (5 unique SHA-256 artifact(s))
-- `18cf91881913...` referenced by: `cosmorin/how-to-reach-33-63922-in-quantum-direct-dqi`
-- `21765733c932...` referenced by: `avazaku/gauge-prox-sign-copy-qrom`
-- `2b75c0d252b6...` referenced by: `anazemcev/q26z-alder19`
-- `3097f3970f07...` referenced by: `atakanaldemir/qcc-cost-surface-and-phase-checks`
-- `e6984b4a5788...` referenced by: `kozykappa/vqcc-33-64305-lb-chemistry-refit-5-815e-6`
+### `dfthcsos` (4 unique SHA-256 artifact(s))
+- `60c4dd240892...` referenced by: `youichwada/vqcc-33-64347-two-window-dqi-coset-dfthc`
+- `0dcd8740fc24...` referenced by: `kozykappa/vqcc-33-6435605-lb-constrained-chemistry-refit`, `manwithacat/the-real-150k-was-the-friends-we-made`
+- `d0911166d9b6...` referenced by: `areebbb/qai-beyond-the-quantum-frontier-33-6435`, `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6436`
+- `21765733c932...` referenced by: `avazaku/matched-decoder-costs-with-gauge-prox-chemistry`
 
 ---
 
 ## 4. Per-Entry Technical Breakdown
 
-### #1 — `cosmorin/how-to-reach-33-63922-in-quantum-direct-dqi`
-- **Title:** How to Reach 33.63922 in Quantum: Direct DQI
+### #1 — `cosmorin/11-94676-busyaprime-public-verified-lab-x-glm-5-4`
+- **Title:** 11.94676 Busyaprime Public Verified Lab x GLM 5.4
 - **Author:** `cosmorin` | **Votes:** `0` | **Output Status:** `ok`
-- **Claimed Score:** `33.63922` | **Extracted Metrics:** `{"gm_score": 33.63922}`
-- **Notebook:** `code_cells=10`, `markdown_cells=6`, `log_lines=52`, `output_files=2`
-- **Data Sources:** `datasets=1`, `kernels=3`
-- **Notebook Headings:** # Seven Controls · Direct DQI and a tighter inverse square root | ## V4 · A quadratic flag with seven controls | ## V3 · How the inputs were chosen | ## Seven Controls V2 · A cheaper inverse shift | ## V1 as a reference | ## How the seventh control works
-- **JSON Receipts/Audits:** `verification.json`
-- **DF-THC Factorization (`downloads/top10/01_cosmorin__how-to-reach-33-63922-in-quantum-direct-dqi/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=18cf91881913`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #2 — `cosmorin/how-to-reach-33-63922-in-quantum-milestone`
-- **Title:** How to Reach 33.63922 in Quantum: Milestone
-- **Author:** `cosmorin` | **Votes:** `2` | **Output Status:** `ok`
-- **Claimed Score:** `33.63922` | **Extracted Metrics:** `{"gm_score": 33.63922}`
-- **Notebook:** `code_cells=10`, `markdown_cells=8`, `log_lines=7`, `output_files=0`
-- **Data Sources:** `datasets=1`, `kernels=3`
-- **Notebook Headings:** # 33.63922 | Quantum Circuit Compilation — Milestone | # Seven Controls · Direct DQI and a tighter inverse square root | ## V4 · A quadratic flag with seven controls | ## V3 · How the inputs were chosen | ## Seven Controls V2 · A cheaper inverse shift | ## V1 as a reference
-
-### #3 — `cosmorin/how-to-reach-33-63922-in-quantum-reader-q-a`
-- **Title:** How to Reach 33.63922 in Quantum: Reader Q&A
-- **Author:** `cosmorin` | **Votes:** `2` | **Output Status:** `ok`
-- **Claimed Score:** `33.63922` | **Extracted Metrics:** `{"gm_score": 33.63922}`
-- **Notebook:** `code_cells=10`, `markdown_cells=8`, `log_lines=7`, `output_files=0`
-- **Data Sources:** `datasets=1`, `kernels=3`
-- **Notebook Headings:** # 33.63922 | Quantum Circuit Compilation — Reader Q&A | # Seven Controls · Direct DQI and a tighter inverse square root | ## V4 · A quadratic flag with seven controls | ## V3 · How the inputs were chosen | ## Seven Controls V2 · A cheaper inverse shift | ## V1 as a reference
-
-### #4 — `avazaku/gauge-prox-sign-copy-qrom`
-- **Title:** Gauge-Prox + Sign-Copy QROM
-- **Author:** `Sargis Khachatryan` | **Votes:** `38` | **Output Status:** `ok`
-- **Claimed Score:** `None` | **Extracted Metrics:** `{}`
-- **Notebook:** `code_cells=5`, `markdown_cells=6`, `log_lines=19`, `output_files=2`
-- **Data Sources:** `datasets=0`, `kernels=0`
-- **Notebook Headings:** # Gauge-Prox | Region-based DQI and three-product inverse | ## Compare the two decoders on the same verifier inputs | ## Earlier work in V31 | ## Move the inverse phase correction into three existing products | ## Attribution for the V30 baseline | ## Pin both source versions
-- **JSON Receipts/Audits:** `candidate-receipt.json`
-- **DF-THC Factorization (`downloads/top10/04_avazaku__gauge-prox-sign-copy-qrom/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=21765733c932`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
-
-### #5 — `mizeroluckygall/quantum-circuits-gauge-prox-region-dqi`
-- **Title:** Quantum Circuits | Gauge-Prox Region DQI
-- **Author:** `Mizero Lucky Gall` | **Votes:** `64` | **Output Status:** `ok`
-- **Claimed Score:** `33.592` | **Extracted Metrics:** `{"gm_score": 33.592}`
-- **Notebook:** `code_cells=3`, `markdown_cells=6`, `log_lines=46`, `output_files=4`
-- **Data Sources:** `datasets=0`, `kernels=1`
-- **Notebook Headings:** # Quantum Circuits | Gauge-Prox Region DQI Fast | ## Licence and credit | ## What's in this release | ## What score to expect | ## Taking the published zip | ## A quick chemistry check
-- **JSON Receipts/Audits:** `candidate-receipt.json`
-
-### #6 — `areebbb/qai-beyond-the-quantum-frontier-33-64305`
-- **Title:** QAI | Beyond the Quantum Frontier | 33.64305
-- **Author:** `Areeb Ali` | **Votes:** `126` | **Output Status:** `ok`
-- **Claimed Score:** `33.64305` | **Extracted Metrics:** `{"gm_score": 33.64305}`
-- **Notebook:** `code_cells=6`, `markdown_cells=6`, `log_lines=25`, `output_files=7`
-- **Data Sources:** `datasets=5`, `kernels=28`
-- **Notebook Headings:** # Combine the regional decoder with the Gauge-Prox fit | ## Audit the exact archive | ## Recheck chemistry and match the decoder receipt | ## Compare the measured costs | ## Reproduce the submission | ## Credits and references
-- **JSON Receipts/Audits:** `candidate-receipt.json`, `verification.json`
-
-### #7 — `banany338/vqcc-33-643-explained-circuits-costs-lineage`
-- **Title:** VQCC 33.643 Explained: Circuits, Costs, Lineage
-- **Author:** `banany338` | **Votes:** `1` | **Output Status:** `ok`
-- **Claimed Score:** `33.643` | **Extracted Metrics:** `{"gm_score": 33.643}`
-- **Notebook:** `code_cells=6`, `markdown_cells=6`, `log_lines=21`, `output_files=2`
-- **Data Sources:** `datasets=0`, `kernels=2`
-- **Notebook Headings:** # VQCC 33.643 explained: what each circuit is, how it is scored, who built it | ## Version history | ## The competition in one minute | ## What version 4 runs (in short) | ## How to read the version table later | ### Original introduction (avazaku, Gauge-Prox V32)
-- **JSON Receipts/Audits:** `candidate-receipt.json`
-
-### #8 — `anazemcev/q26z-alder19`
-- **Title:** q26z-alder19
-- **Author:** `Artem1410` | **Votes:** `6` | **Output Status:** `ok`
-- **Claimed Score:** `None` | **Extracted Metrics:** `{"dqi_qubits": 900}`
-- **Notebook:** `code_cells=9`, `markdown_cells=11`, `log_lines=50`, `output_files=7`
+- **Claimed Score:** `11.94676` | **Extracted Metrics:** `{"gm_score": 11.94676}`
+- **Notebook:** `code_cells=9`, `markdown_cells=10`, `log_lines=7`, `output_files=0`
 - **Data Sources:** `datasets=1`, `kernels=0`
-- **Notebook Headings:** # Circuit compilation | Reusing an accumulator to correct a sign | ## Sources and changes | ## Inputs and license | ## Recover the reference files | ## Fixed-angle objective | ## Stabilize the chemistry weights
-- **JSON Receipts/Audits:** `braid_receipt.json`, `guard.json`, `sources.json`, `validation.json`
-- **DF-THC Factorization (`downloads/top10/08_anazemcev__q26z-alder19/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=2b75c0d252b6`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+- **Notebook Headings:** # 33 | LB 11.94676 · 78-Qubit invsqrt, All Verified | ## 1. How a cost becomes a score | ## 2. The three bills | ## 3. invsqrt: 82 to 78 qubits, one verified step at a time | ## 4. Verified in this run | ## 5. Reproduce
 
-### #9 — `atakanaldemir/qcc-cost-surface-and-phase-checks`
-- **Title:** QCC: Cost Surface and Phase Checks
-- **Author:** `Atakan Aldemir` | **Votes:** `35` | **Output Status:** `ok`
-- **Claimed Score:** `None` | **Extracted Metrics:** `{"invsqrt_cost": 2005409.0, "gm_score": 244110470.21344382}`
-- **Notebook:** `code_cells=4`, `markdown_cells=1`, `log_lines=40`, `output_files=10`
-- **Data Sources:** `datasets=3`, `kernels=2`
-- **Notebook Headings:** # Cost Surface and Phase Checks | ## Recover a measured sign using three existing products | ## Can a different 20-bit test recover a lost sign? | ## How much can a few parity bits tell us? | ## How the 27 products disappear | ## V23 baseline
-- **JSON Receipts/Audits:** `dfthcsos-alternate-full.json`, `dfthcsos-full.json`, `dqi-alternate-full.json`, `dqi-full.json`, `invsqrt-alternate-full.json`, `invsqrt-full.json`, `release_audit.json`
-- **DF-THC Factorization (`downloads/top10/09_atakanaldemir__qcc-cost-surface-and-phase-checks/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=3097f3970f07`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+### #2 — `katsudonchan/road-to-259th-33-64356-quantum-verified-lab`
+- **Title:** Road to 259th: 33.64356 Quantum Verified Lab
+- **Author:** `udon` | **Votes:** `6` | **Output Status:** `ok`
+- **Claimed Score:** `33.64356` | **Extracted Metrics:** `{"gm_score": 33.64356}`
+- **Notebook:** `code_cells=1`, `markdown_cells=1`, `log_lines=26`, `output_files=0`
+- **Data Sources:** `datasets=0`, `kernels=0`
+- **Notebook Headings:** # Road to 259th: Quantum 33.64356 Verified Lab | ## What this is | ## Independent verification (ours) | ## Ladder
 
-### #10 — `kozykappa/vqcc-33-64305-lb-chemistry-refit-5-815e-6`
-- **Title:** VQCC | 33.64305 LB | Chemistry Refit +5.815e-6
-- **Author:** `Kydyrbek Kozykorpesh` | **Votes:** `108` | **Output Status:** `ok`
-- **Claimed Score:** `33.64305` | **Extracted Metrics:** `{"gm_score": 33.64305}`
-- **Notebook:** `code_cells=6`, `markdown_cells=5`, `log_lines=41`, `output_files=2`
+### #3 — `youichwada/vqcc-33-64347-two-window-dqi-coset-dfthc`
+- **Title:** VQCC 33 64347 Two Window DQI Coset DFTHC
+- **Author:** `youich wada` | **Votes:** `0` | **Output Status:** `ok`
+- **Claimed Score:** `33.64347` | **Extracted Metrics:** `{"dqi_qubits": 900, "dfthcsos_qubits": 405, "gm_score": 33.64347}`
+- **Notebook:** `code_cells=5`, `markdown_cells=1`, `log_lines=61`, `output_files=4`
+- **Data Sources:** `datasets=0`, `kernels=2`
+- **Notebook Headings:** # VQCC 33.64347 | Two-Window DQI (-10 Toffolis, Coset Min-Weight) + Tight-Slack DFTHC Refit | ## Key Improvements | ## Credits & Apache-2.0 Lineage
+- **JSON Receipts/Audits:** `verification_sprint8.json`
+- **DF-THC Factorization (`downloads/top10/03_youichwada__vqcc-33-64347-two-window-dqi-coset-dfthc/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=60c4dd240892`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+
+### #4 — `kozykappa/vqcc-33-6435605-lb-constrained-chemistry-refit`
+- **Title:** VQCC | 33.6435605 LB | Constrained Chemistry Refit
+- **Author:** `Kydyrbek Kozykorpesh` | **Votes:** `63` | **Output Status:** `ok`
+- **Claimed Score:** `33.64356` | **Extracted Metrics:** `{"gm_score": 33.64356}`
+- **Notebook:** `code_cells=7`, `markdown_cells=5`, `log_lines=43`, `output_files=2`
 - **Data Sources:** `datasets=0`, `kernels=1`
-- **Notebook Headings:** # VQCC | 33.64305 · Gauge-Prox chemistry refit | ### 1 · Pin the source and check the archive | ### 2 · Score the unmodified table | ### 3 · Continue from the fitted weights | ### 4 · Verify and package | ## Attribution and changes
-- **JSON Receipts/Audits:** `VQCC_3364305_report.json`
-- **DF-THC Factorization (`downloads/top10/10_kozykappa__vqcc-33-64305-lb-chemistry-refit-5-815e-6/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=e6984b4a5788`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+- **Notebook Headings:** # VQCC | 33.64356 · Constrained chemistry refit | ### 1 · Match the three components | ### 2 · Score the unmodified table | ### 3 · Continue the fit at fixed angle words | ### 4 · Verify the loaders and package the archive | ## Source credits
+- **JSON Receipts/Audits:** `VQCC_3364356_report.json`
+- **DF-THC Factorization (`downloads/top10/04_kozykappa__vqcc-33-6435605-lb-constrained-chemistry-refit/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=0dcd8740fc24`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+
+### #5 — `manwithacat/the-real-150k-was-the-friends-we-made`
+- **Title:** The Real $150K Was the Friends We Made
+- **Author:** `manwithacat` | **Votes:** `167` | **Output Status:** `ok`
+- **Claimed Score:** `33.64353` | **Extracted Metrics:** `{"gm_score": 33.64353}`
+- **Notebook:** `code_cells=16`, `markdown_cells=11`, `log_lines=55`, `output_files=49`
+- **Data Sources:** `datasets=5`, `kernels=2`
+- **Notebook Headings:** ## How the public frontier developed | ## Public-circuits dataset frontier | ## New circuits in the dataset (latest day) | ## Chemistry: progress on the current word table | ### How the frontier moved between word tables | ## Where the heat is
+- **JSON Receipts/Audits:** `check.json`, `frontier_commentary_facts.json`, `hedge_blend_used.json`, `kickmix_engine/kickmix_engine-0.6.0.dist-info/direct_url.json`, `kickmix_engine/kickmix_engine-0.6.0.dist-info/sboms/kickmix-engine.cyclonedx.json`, `receipt.json`
+- **DF-THC Factorization (`downloads/top10/05_manwithacat__the-real-150k-was-the-friends-we-made/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=0dcd8740fc24`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+
+### #6 — `areebbb/qai-beyond-the-quantum-frontier-33-6435`
+- **Title:** QAI | Beyond the Quantum Frontier | 33.6435
+- **Author:** `Areeb Ali` | **Votes:** `142` | **Output Status:** `ok`
+- **Claimed Score:** `33.64356` | **Extracted Metrics:** `{"gm_score": 33.64356}`
+- **Notebook:** `code_cells=5`, `markdown_cells=6`, `log_lines=29`, `output_files=4`
+- **Data Sources:** `datasets=5`, `kernels=30`
+- **Notebook Headings:** # Keep the decoder, improve the chemistry | ## Audit the scored portfolio | ## Preserve the nine-product reuse decoder | ## Chemistry — two changes to the eigenvector assignment | ## Reproduce the result | ## Credits and references
+- **JSON Receipts/Audits:** `verification.json`
+- **DF-THC Factorization (`downloads/top10/06_areebbb__qai-beyond-the-quantum-frontier-33-6435/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=d0911166d9b6`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+
+### #7 — `mizeroluckygall/quantum-circuits-friends-best-public-picks-fast`
+- **Title:** Quantum Circuits | Friends Best Public Picks Fast
+- **Author:** `Mizero Lucky Gall` | **Votes:** `68` | **Output Status:** `ok`
+- **Claimed Score:** `33.64305` | **Extracted Metrics:** `{"gm_score": 33.64305}`
+- **Notebook:** `code_cells=3`, `markdown_cells=6`, `log_lines=49`, `output_files=4`
+- **Data Sources:** `datasets=0`, `kernels=1`
+- **Notebook Headings:** # Quantum Circuits | Friends Best Public Picks Fast | ## Licence and credit | ## What's in this release | ## What score to expect | ## Taking the published zip | ## A quick chemistry check
+- **JSON Receipts/Audits:** `source_check.json`
+
+### #8 — `goodpjw2008/qcc-past-the-one-norm-kink-lb-33-6436`
+- **Title:** QCC | Past the One-Norm Kink | LB 33.6436
+- **Author:** `goodpjw2008` | **Votes:** `103` | **Output Status:** `ok`
+- **Claimed Score:** `33.592184` | **Extracted Metrics:** `{"gm_score": 33.592184}`
+- **Notebook:** `code_cells=6`, `markdown_cells=7`, `log_lines=84`, `output_files=2`
+- **Data Sources:** `datasets=3`, `kernels=3`
+- **Notebook Headings:** # QCC | Past the One-Norm Kink | LB 33.6436 | ## 1. The leading public notebooks, member by member | ## 2. What one unit of each lever is worth | ## 3. Our improvement: a refit that smooths the one-norm | ## 4. Reproduction: the 18 files, the official verifiers, `submission.zip` | ## 5. The refit, runnable
+- **JSON Receipts/Audits:** `receipt.json`
+- **DF-THC Factorization (`downloads/top10/08_goodpjw2008__qcc-past-the-one-norm-kink-lb-33-6436/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=d0911166d9b6`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
+
+### #9 — `fhjzwh/qai-beyond-the-quantum-frontier-33-64356`
+- **Title:** QAI | Beyond the Quantum Frontier | 33.64356
+- **Author:** `naminorin` | **Votes:** `0` | **Output Status:** `ok`
+- **Claimed Score:** `33.64356` | **Extracted Metrics:** `{"gm_score": 33.64356}`
+- **Notebook:** `code_cells=5`, `markdown_cells=6`, `log_lines=29`, `output_files=4`
+- **Data Sources:** `datasets=5`, `kernels=30`
+- **Notebook Headings:** # Keep the decoder, improve the chemistry | ## Audit the scored portfolio | ## Preserve the nine-product reuse decoder | ## Chemistry — two changes to the eigenvector assignment | ## Reproduce the result | ## Credits and references
+- **JSON Receipts/Audits:** `verification.json`
+
+### #10 — `avazaku/matched-decoder-costs-with-gauge-prox-chemistry`
+- **Title:** Matched Decoder Costs with Gauge-Prox Chemistry
+- **Author:** `Sargis Khachatryan` | **Votes:** `0` | **Output Status:** `ok`
+- **Claimed Score:** `33.983` | **Extracted Metrics:** `{"gm_score": 33.983}`
+- **Notebook:** `code_cells=6`, `markdown_cells=5`, `log_lines=24`, `output_files=4`
+- **Data Sources:** `datasets=0`, `kernels=0`
+- **Notebook Headings:** # Matched Decoder Costs with Gauge-Prox Chemistry | ## Native decoder checks | ## Chemistry precision and resource counts | ## Source notices and redistribution terms | ## Reproduce the fixed-input comparison
+- **JSON Receipts/Audits:** `candidate-receipt.json`
+- **DF-THC Factorization (`downloads/top10/10_avazaku__matched-decoder-costs-with-gauge-prox-chemistry/output/_unpacked/submission/dfthcsos`):** `angles=15`, `npz_sha256=21765733c932`, `arrays={"U": [9, 127, 76], "W": [9, 127, 45], "H2_I": [9, 45], "H1_I": [], "Hsym_lower": [2926], "tree_edges": [75, 2], "angle_words": [1219, 75]}`
 
 ---
 
