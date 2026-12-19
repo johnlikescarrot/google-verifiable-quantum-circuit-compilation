@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-19T05:28:05Z`
-- Probe taken (UTC): `2026-12-19T05:27:29.223326+00:00`
+- Generated (UTC): `2026-12-19T12:31:37Z`
+- Probe taken (UTC): `2026-12-19T12:31:00.698332+00:00`
 - Target GM: `36.81243`
 - Target achieved (verified only): `NO`
 
@@ -36,9 +36,9 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 | 3 | Md Boktiar Mahbub Murad | `36.23979` | `2026-12-17T03:53:43.9033333Z` |
 | 4 | VAGO Superposition | `36.19938` | `2026-12-18T16:17:03.31Z` |
 | 5 | Qitsune | `36.07067` | `2026-12-17T04:07:29.5433333Z` |
-| 6 | insane in the m-brane | `35.34156` | `2026-12-18T22:51:49.32Z` |
-| 7 | makerY | `35.26542` | `2026-12-17T08:51:27.3933333Z` |
-| 8 | Ali Shirvani | `35.21602` | `2026-12-19T02:59:44.0533333Z` |
+| 6 | Ali Shirvani | `35.57255` | `2026-12-19T09:58:26.0333333Z` |
+| 7 | insane in the m-brane | `35.34156` | `2026-12-18T22:51:49.32Z` |
+| 8 | makerY | `35.26542` | `2026-12-17T08:51:27.3933333Z` |
 | 9 | yunix_kyopro | `35.20359` | `2026-12-15T03:55:37.79Z` |
 | 10 | ER=EPR | `35.09971` | `2026-12-19T01:45:07.54Z` |
 
@@ -55,9 +55,9 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 | 59501251 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
 | 59500120 | `33.6252` | `complete` | `38c9c78a3a5d` | `yes` |
 | 59482755 | `33.6252` | `complete` | `40861bdd6de0` | `yes` |
+| 60107426 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 | 60057327 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 | 60007018 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
-| 59972050 | `33.57394` | `complete` | `bd8b87975eeb` | `yes` |
 
 ## How to read this
 
