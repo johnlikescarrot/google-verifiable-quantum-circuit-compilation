@@ -1,7 +1,7 @@
 # Score ledger (Kaggle-backed)
 
-- Generated (UTC): `2026-12-18T22:11:29Z`
-- Probe taken (UTC): `2026-12-18T22:10:53.584735+00:00`
+- Generated (UTC): `2026-12-19T05:28:05Z`
+- Probe taken (UTC): `2026-12-19T05:27:29.223326+00:00`
 - Target GM: `36.81243`
 - Target achieved (verified only): `NO`
 
@@ -32,15 +32,15 @@ Local worst-salt GM `33.62514367311312` for archive `38c9c78a3a5d`. This is the 
 | Rank | Team | Score | Submitted |
 | ---: | :--- | ---: | :--- |
 | 1 | Entangled Team | `36.81243` | `2026-12-18T12:52:20.0133333Z` |
-| 2 | Z³C¹oherence | `36.41418` | `2026-12-17T06:43:26.4066667Z` |
+| 2 | Z³C¹onverG¹ence | `36.41418` | `2026-12-19T01:42:17.51Z` |
 | 3 | Md Boktiar Mahbub Murad | `36.23979` | `2026-12-17T03:53:43.9033333Z` |
 | 4 | VAGO Superposition | `36.19938` | `2026-12-18T16:17:03.31Z` |
 | 5 | Qitsune | `36.07067` | `2026-12-17T04:07:29.5433333Z` |
-| 6 | makerY | `35.26542` | `2026-12-17T08:51:27.3933333Z` |
-| 7 | yunix_kyopro | `35.20359` | `2026-12-15T03:55:37.79Z` |
-| 8 | insane in the m-brane | `35.20103` | `2026-12-18T15:19:04.62Z` |
-| 9 | Ali Shirvani | `35.15696` | `2026-12-18T16:31:57.41Z` |
-| 10 | Yicheng Guang & Taiseiu | `35.03531` | `2026-12-18T06:57:46.7433333Z` |
+| 6 | insane in the m-brane | `35.34156` | `2026-12-18T22:51:49.32Z` |
+| 7 | makerY | `35.26542` | `2026-12-17T08:51:27.3933333Z` |
+| 8 | Ali Shirvani | `35.21602` | `2026-12-19T02:59:44.0533333Z` |
+| 9 | yunix_kyopro | `35.20359` | `2026-12-15T03:55:37.79Z` |
+| 10 | ER=EPR | `35.09971` | `2026-12-19T01:45:07.54Z` |
 
 ## Own submissions (evidence class)
 
